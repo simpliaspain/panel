@@ -1172,6 +1172,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
         leido_en: iso(Date.now() - (Math.floor(Date.now() / 1000) % 75) * 1000 - 5000), ultimo_error: null, ultimo_error_ia: null, ultimo_error_ia_en: null,
         desde: iso(AHORA - 75 * DIA), carpetas_entrada: ['INBOX'], carpetas_enviados: ['Enviados'] }] }),
     mt_correo_marcas: () => ({ ...CR_MARCAS, solo_mirar: false }),
+    mt_correo_pegar_estado: () => ({ puede: true, conectado: true, usados: PEGADOS, tope: 20 }),
     mt_correo_faltan: () => ({ puede_marcar: true, datos: FALTAN.map(d => ({ ...d })),
       hoja: { url: 'https://docs.google.com/spreadsheets/d/demo-coworking', pestanas: [{ clave: 'centros', gid: '0' }, { clave: 'tarifas', gid: '1' }, { clave: 'reglas', gid: '2' }] } }),
     mt_correo_marcar_leido: a => { const en = iso(Date.now()); for (const id of a?.p_hilos || []) CR_MARCAS.leidos[id] = { leido: !!a.p_leido, en }; return { ok: true }; },
@@ -1291,8 +1292,23 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       Object.assign(h.borrador, { estado: 'enviando', envio: id, quien: YO, error: null, reintento: false });
       return json({ envio: id, ms: 10000 });
     }
+    // «Pegar un correo» (28/11): una respuesta inventada de Coworking Demo, tras unos segundos para que se vea el progreso.
+    if (/\/correo\/pegar$/.test(u.pathname)) {
+      let b = {}; try { b = JSON.parse(o && o.body || '{}'); } catch (e) {}
+      const texto = String(b.texto || '');
+      if (texto.trim().length < 20) return json({ error: 'Pega el correo entero: con tan poco texto no se puede contestar.' }, 400);
+      const de = String(b.de || (texto.match(/^\s*(?:De|From)\s*:\s*(.+)$/im) || [])[1] || '').trim();
+      const nombre = (de.replace(/<[^>]*>/g, '').replace(/["']/g, '').trim().split(/\s+/)[0] || '').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñü-]/g, '');
+      const para = (de.match(/[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/) || [''])[0];
+      const asunto = String(b.asunto || (texto.match(/^\s*(?:Asunto|Subject)\s*:\s*(.+)$/im) || [])[1] || '').trim();
+      PEGADOS++;
+      return new Promise(r => setTimeout(() => r(json({
+        respuesta: `Hola${nombre ? ', ' + nombre : ''}:\n\nGracias por escribirnos. En Castellana 120 tenemos libre un despacho privado para 4 personas, exterior y con luz natural, por 1.250 €/mes + IVA. Incluye limpieza, fibra de 1 Gb, recepción, café y 6 horas al mes de sala de reuniones.\n\n¿Para cuántas personas lo necesitáis y desde cuándo? Si os encaja, podéis venir a verlo cualquier día de la semana.\n\nUn saludo`,
+        faltan: [], equipo: [], fotos: [], para, asunto, usados: PEGADOS, tope: 20 })), 7000));
+    }
     return json({ ok: false, demo: true }, /\/correo\/(foto|adjunto)$/.test(u.pathname) ? 404 : 503);
   }
+  let PEGADOS = 0;
   window.fetch = (u, o) => {
     const url = String(u && u.url || u);
     if (/easypanel\.host/.test(url)) return new Promise(r => setTimeout(() => r(n8n(url, o)), 180 + azar() * 220));
