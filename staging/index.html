@@ -2513,7 +2513,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-11-27e · «Pegar un correo» a la altura de la pantalla, sin hueco; un periodo para todo el Latido; «Tiempo liberado»';
+const VERSION = '2026-11-29a · las respuestas con avisos también van a Borradores del buzón (SQL 199)';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4992,7 +4992,7 @@ function crDetalle(h, enVentana){
             <div class="co-msgt">Intervención equipo</div>
             <div class="cr-eqlista"><b>Lo tiene que hacer el equipo:</b>
               ${equipo.length > 1 ? `<ul>${equipo.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ` ${esc(equipo[0])}.`}</div>
-            <p class="co-para">${h.activo ? 'Hasta que alguien la revise y la guarde, no se deja en Borradores.' : 'Esta respuesta no se enviaría sola: antes tiene que actuar alguien del equipo.'}</p>
+            <p class="co-para">${h.activo ? 'La respuesta también está en Borradores de vuestro correo. Si la enviáis desde allí, haced esto antes.' : 'Esta respuesta no se enviaría sola: antes tiene que actuar alguien del equipo.'}</p>
           </section>` : ''}
           ${h.activo ? crRespuestaHTML(h) : `<section class="co-msg co-msgresp" aria-label="Respuesta propuesta">
             <div class="co-msgt">Respuesta propuesta <span class="co-msgq">${equipo.length ? 'no se enviaría sola · modo sombra' : 'no se envía · modo sombra'}</span></div>
@@ -5040,8 +5040,7 @@ function crRespuestaHTML(h){
   if (bo.estado === 'dudoso') return caja(cab('comprobar el envío') + `<div class="co-alerta">${esc(bo.error || 'No sabemos si este correo ha salido. Mirad en Enviados.')} Si salió, pulsa «Marcar como respondido».</div>` + ver);
   if (nuevoCorreo || bo.estado === 'sustituido') return caja(cab('la persona ha vuelto a escribir') + '<p class="co-para">El asistente está preparando otra respuesta.</p>');
   if (bo.estado === 'descartado') return caja(cab('descartada') + ver + (puede ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="bo-descartar" data-id="${id}" data-v="">Recuperar</button></div>` : ''));
-  const sinGuardar = !bo.en_buzon && !bo.revisado && (faltan.length || crEquipo(h).length);
-  return caja(cab(bo.en_buzon ? 'también en Borradores del buzón' : sinGuardar ? 'al guardarla pasa a Borradores' : 'la envía una persona')
+  return caja(cab(bo.en_buzon ? 'también en Borradores del buzón' : 'la envía una persona')
     + (bo.estado === 'editado' ? '<div class="co-alerta">Alguien ha cambiado este borrador en su programa de correo. Antes de enviarlo desde aquí, comprueba que no lo estén usando.</div>' : '')
     + (bo.error ? `<div class="co-alerta">${esc(bo.error)}</div>` : '')
     + (puede ? `<label class="sr" for="crbo-${esc(bo.id)}">Respuesta</label><div class="cr-bocaja" data-v="${esc(crTextoEdit(bo))}"><textarea class="cr-botxt" id="crbo-${esc(bo.id)}" data-crbo="${esc(bo.id)}" rows="1">${esc(crTextoEdit(bo))}</textarea></div>${crFirmaHTML()}${crFotos(bo)}
