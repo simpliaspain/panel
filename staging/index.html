@@ -202,21 +202,6 @@
   @media (max-width:820px){
   }
 
-  /* ---------- LO QUE HA TRAÍDO EL ASISTENTE (30/11, SQL 203) ----------
-     Tres capas que no se suman: medido (lo apunta el sistema), declarado
-     (lo pone el equipo del cliente) y estimado (sale de Configuración). */
-  .vl-capa{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
-           padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
-  .vl-medido{background:#E8F1FF;color:#0A5FD6}
-  .vl-declarado{background:#E7F6EC;color:#1F7A45}
-  .vl-estimado{background:#F1F5F9;color:#64748B}
-  .vl-embudo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-  .vl-embudo div{border:1px solid var(--linea);border-radius:10px;padding:8px 10px}
-  .vl-embudo b{display:block;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700}
-  .vl-embudo span{font-size:11.5px;color:var(--gris);line-height:1.3;display:block}
-  .vl-gris .tn-eur{color:var(--gris)}
-  @media (max-width:520px){.vl-embudo{grid-template-columns:repeat(2,1fr)}}
-
   /* ---------- DEMANDA, en el Latido (30/11) ----------
      Lo que piden y no se puede dar. Una línea por petición, que al abrirse
      dice quién la hizo; al lado, quién espera hueco. */
@@ -2564,7 +2549,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-11-30f · Sin la pestaña «Socios» (los resultados van por correo); y 30e: Demanda dentro del Latido: lo que no se pudo dar y quién espera hueco; Ubicaciones y Servicios con más detalle (SQL 210-211)';
+const VERSION = '2026-11-30g · Latido: vuelve «Tus números» (fuera «Lo que ha traído el asistente»); demanda en el Latido (SQL 210-211)';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7886,7 +7871,7 @@ async function refrescar(){
    recuento de 24 horas no vale para «7 días». Se vacía al entrar. */
 let LATIDO_CACHE = new Map();
 let ACT_PERS = null;   // mt_actividad_personas (SQL 111); null = no ha llegado
-const DEPENDE_RANGO = new Set(['resumen', 'porHora', 'lat', 'lugares', 'patron', 'numeros', 'valor', 'demanda']);
+const DEPENDE_RANGO = new Set(['resumen', 'porHora', 'lat', 'lugares', 'patron', 'numeros', 'demanda']);
 
 async function datos(periodo = PERIODO){
   const desde = periodoDesde(periodo).toISOString(), horas = periodoHoras(periodo);
@@ -7905,7 +7890,7 @@ async function datos(periodo = PERIODO){
   // el panel abierto (lo normal en una demostración) salía como un
   // número de WhatsApp y con «Llamar» roto. Si fallan, se queda la
   // lista que había.
-  const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers, valor, demanda, espera] = await Promise.all([
+  const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers, demanda, espera] = await Promise.all([
     supabase.rpc('mt_mis_contactos'),
     supabase.rpc('mt_conversaciones_lista', { p_limite: 1000 }),
     supabase.rpc('mt_resumen',    { p_horas: horas, p_desde: desde }),
@@ -7922,9 +7907,6 @@ async function datos(periodo = PERIODO){
     // 20/11: Actividad reciente por persona (SQL 111). Si falla, se usa
     // la de antes (mt_actividad), agrupada aquí.
     supabase.rpc('mt_actividad_personas', { p_limite: 40 }),
-    // 30/11: «Lo que ha traído el asistente» (SQL 203): medido, declarado
-    // y estimado, sin sumarlos. Sustituye a «Tus números».
-    supabase.rpc('mt_valor', { p_desde: desde }),
     // 30/11 (SQL 210-211): lo que no se pudo dar y quién espera hueco.
     supabase.rpc('mt_mi_demanda', { p_desde: desde }),
     supabase.rpc('mt_mi_lista_espera')
@@ -7940,7 +7922,7 @@ async function datos(periodo = PERIODO){
   //   · al día: ha llegado ahora;
   //   · viejos: no ha llegado, y se usa lo último que llegó;
   //   · fallos: no ha llegado nunca, y su bloque lo dice.
-  const R = { convs, resumen, porHora, lat, reciente, lugares, patron, numeros, valor, demanda };
+  const R = { convs, resumen, porHora, lat, reciente, lugares, patron, numeros, demanda };
   const clave = k => DEPENDE_RANGO.has(k) ? k + '|' + periodo : k;
   const D = {}, fallos = new Set(), viejos = new Set();
   for (const k of Object.keys(R)){
@@ -7988,7 +7970,6 @@ async function datos(periodo = PERIODO){
   return {
     convs: cs,
     num: fila('numeros'),
-    val: fila('valor'),
     dem: fila('demanda'),
     res,
     porHora: lista('porHora'),
@@ -8008,7 +7989,7 @@ const LECTURAS_LATIDO = {
   convs:'las conversaciones', resumen:'el recuento de mensajes',
   porHora:'el cardiograma', lat:'el tiempo de respuesta',
   reciente:'las últimas conversaciones', lugares:'servicios y zonas',
-  patron:'cuándo escriben', numeros:'tus números', valor:'lo que ha traído el asistente',
+  patron:'cuándo escriben', numeros:'tus números',
   demanda:'lo que no se pudo dar'
 };
 
@@ -8289,7 +8270,7 @@ function pintarLatidoCon(d, silencioso){
 
     <div class="rejilla2">
       ${F.has('lugares') ? sinDato(E('ubicacion_titulo')) : seguro(E('ubicacion_titulo'), () => bloqueTemas(d, 'ubicacion'))}
-      ${F.has('valor') || !d.val ? sinDato('Lo que ha traído el asistente') : seguro('Lo que ha traído el asistente', () => bloqueValor(d.val))}
+      ${F.has('numeros') ? sinDato('Tus números') : seguro('Tus números', () => bloqueNumeros(d.num))}
     </div>
 
     ${F.has('demanda') ? (demOculto() ? '' : sinDato('No se les pudo dar')) : seguro('No se les pudo dar', () => bloqueDemanda(d))}
@@ -8612,71 +8593,6 @@ function bloqueNumeros(n){
     <div class="tn">${partidas}
       <div class="tn-tot"><span>= Total${PERIODO === 'dia' ? ' de hoy' : PERIODO === 'todo' ? '' : ' del periodo'}${!nada && (faltaT || faltaK) ? ' (sin lo que falta)' : ''}</span>
         <span class="tn-eur">${nada ? '—' : eur(total)}</span></div>
-    </div>
-  </div>`;
-}
-
-// 30/11 (SQL 203, mt_valor): lo que ha traído el asistente en el periodo,
-// en tres capas que NUNCA se suman: medido (lo apunta el sistema),
-// declarado (lo pone vuestro equipo: correo al director o el Embudo) y
-// estimado (tiempo liberado, con los datos de Configuración). Un alquiler
-// sin importe cuenta, pero no se rellena con un «ticket medio».
-function bloqueValor(v){
-  const m = v.medido || {}, dc = v.declarado || {}, es = v.estimado || {};
-  const eur = x => nf.format(Math.round(Number(x) || 0)) + '&nbsp;€';
-  const n = x => nf.format(Number(x) || 0);
-  const pl = (x, uno, varios) => `${n(x)} ${Number(x) === 1 ? uno : varios}`;
-  const alq = Number(dc.alquileres) || 0, conImp = Number(dc.con_importe) || 0;
-  const editor = CFG.rol === 'operador' || TENANT?.puede_escribir;
-  const grande = alq && conImp
-    ? `${nf.format(Math.round(Number(dc.eur_mes) || 0))}<span>€/mes</span>`
-    : alq ? `${n(alq)}<span>${alq === 1 ? 'alquiler' : 'alquileres'}</span>` : '—';
-  const pasos = [
-    [m.conversaciones, Number(m.conversaciones) === 1 ? 'conversación atendida' : 'conversaciones atendidas'],
-    [m.visitas, Number(m.visitas) === 1 ? 'visita reservada' : 'visitas reservadas'],
-    [m.vinieron, Number(m.vinieron) === 1 ? 'vino' : 'vinieron'],
-    [alq, alq === 1 ? 'alquiló' : 'alquilaron']
-  ];
-  const detVisitas = [
-    m.sin_confirmar ? pl(m.sin_confirmar, 'sin confirmar', 'sin confirmar') : '',
-    m.no_vinieron ? pl(m.no_vinieron, 'no vino', 'no vinieron') : '',
-    m.otra ? pl(m.otra, 'con «otra cosa»', 'con «otra cosa»') : '',
-    m.proximas ? pl(m.proximas, 'por venir', 'por venir') : ''
-  ].filter(Boolean).join(' · ');
-  const tiempoFalta = es.tiempo_eur == null;
-  const frase = PER_FRASE[PERIODO] || '';
-  return `<div class="panel" id="p-valor">
-    <div class="cabpanel">
-      <div>
-        <h3>Lo que ha traído el asistente</h3>
-        <p class="ph">${frase ? esc(frase[0].toUpperCase() + frase.slice(1)) + '. ' : ''}Cada cifra dice de dónde sale y no se suman entre sí.</p>
-      </div>
-      <button class="binfo" id="binum" title="Cambiar los valores del cálculo"
-        aria-label="Cambiar los valores del cálculo en Configuración">i</button>
-    </div>
-    <div class="tn-total">${grande}</div>
-    <div class="tn">
-      <div class="tn-fila">
-        <div class="tn-cab"><b>Del primer mensaje al alquiler<span class="vl-capa vl-medido">Medido</span></b></div>
-        <div class="vl-embudo">${pasos.map(([x, t]) => `<div><b>${n(x)}</b><span>${t}</span></div>`).join('')}</div>
-        <div class="tn-cuenta">Visitas que reservó el asistente, por la fecha de la visita${detVisitas ? ': ' + detVisitas : ''}. Si vino o no lo contesta cada centro en el correo «¿Vino?».</div>
-      </div>
-      <div class="tn-fila">
-        <div class="tn-cab"><b>Contratos nuevos<span class="vl-capa vl-declarado">Declarado</span></b>
-          <span class="tn-eur">${conImp ? eur(dc.eur_mes) + '/mes' : '—'}</span></div>
-        <div class="tn-cuenta">${alq
-          ? `<strong>${pl(alq, 'alquiler', 'alquileres')}</strong> de personas que captó el asistente${dc.con_visita ? ` (${n(dc.con_visita)} con la visita reservada por él)` : ''}${dc.sin_importe ? `; ${pl(dc.sin_importe, 'sin importe', 'sin importe')}, que no suma` : ''}.`
-            + (Number(dc.con_meses) ? ` Con la permanencia apuntada (${pl(dc.con_meses, 'contrato', 'contratos')}): <strong>${eur(dc.eur_firmado)}</strong> en lo firmado.` : '')
-          : 'Todavía no hay alquileres apuntados en este periodo.'}
-          Lo apunta vuestro equipo: el director lo contesta en un correo una semana después de cada visita${editor ? ', o se pone en el Embudo al pasar a alguien a «Cliente»' : ''}.</div>
-      </div>
-      <div class="tn-fila vl-gris">
-        <div class="tn-cab"><b>Tiempo liberado<span class="vl-capa vl-estimado">Estimado</span></b>
-          <span class="tn-eur">${tiempoFalta ? '—' : eur(es.tiempo_eur)}</span></div>
-        <div class="tn-cuenta${tiempoFalta ? ' tn-falta' : ''}">${tiempoFalta
-          ? (editor ? 'Falta un dato: ponlo en Configuración, en «Parámetros de cálculo».' : 'Falta un dato de cálculo. Pídeselo a quien administra vuestra cuenta.')
-          : `<strong>${n(m.conversaciones)}</strong> ${Number(m.conversaciones) === 1 ? 'conversación atendida' : 'conversaciones atendidas'} × <strong>${nf.format(Number(es.minutos_por_conv))}&nbsp;min</strong> = <strong>${horasTexto(Number(es.minutos) || 0)}</strong> × <strong>${nf.format(Number(es.coste_hora))}&nbsp;€</strong> la hora. Es una estimación: no se suma a los contratos.`}</div>
-      </div>
     </div>
   </div>`;
 }
