@@ -142,6 +142,13 @@
   /* «Mantener la sesión iniciada»: casilla pequeña, sin el aspecto de
      los campos de texto (el estilo general de input le daba ancho
      completo y borde). */
+  /* 30/11 (auditoría, fase 4): ver la contraseña y recuperarla. */
+  .pwcaja{position:relative}
+  .pwcaja input{padding-right:92px}
+  .vercontra{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--pulso-texto);font:inherit;font-size:14px;font-weight:600;padding:8px 10px;min-height:40px;cursor:pointer}
+  .olvido{display:block;margin:14px auto 0;background:none;border:0;color:var(--pulso-texto);font:inherit;font-size:15px;font-weight:600;text-decoration:underline;cursor:pointer;padding:8px;min-height:44px}
+  .olvmsg{font-size:15px;line-height:1.5;color:var(--tinta);margin-top:6px;text-align:center}
+  .olvmsg:empty{display:none}
   .recordar{display:flex;align-items:center;gap:8px;font-weight:500;
     color:var(--tinta-suave);margin:-4px 0 18px;cursor:pointer}
   .recordar input{width:16px;height:16px;margin:0;padding:0;flex:none;
@@ -189,6 +196,14 @@
         font-weight:600;min-width:0}
   .vivo span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .salir{background:none;color:var(--gris);font-size:13px;padding:8px 12px;border-radius:10px}
+  .salir.ayudab{color:var(--pulso-texto);font-weight:600}
+  /* 30/11 (auditoría, fase 4): la ventana de Ayuda. */
+  .ayuda{font-size:15px;line-height:1.55;color:var(--tinta)}
+  .ayuda h3{font-size:20px;margin:0 0 4px}
+  .ayuda h4{font-size:16px;margin:20px 0 6px}
+  .ayuda dl{margin:0} .ayuda dt{font-weight:700;margin-top:10px} .ayuda dd{margin:2px 0 0}
+  .ayuda ol{margin:4px 0 0;padding-left:20px} .ayuda li{margin:3px 0}
+  .ayuda details{border-top:1px solid var(--linea);padding:10px 0} .ayuda summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
   .salir:hover{background:var(--aire);color:var(--profundo)}
   main{padding:32px 24px 64px;max-width:1440px;margin:0 auto}
   h2.tit{font-size:32px;letter-spacing:-.03em;margin-bottom:5px}
@@ -582,17 +597,25 @@
   @media (prefers-reduced-motion:reduce){.esq{animation:none}}
 
 
+  /* 30/11 (auditoría, fase 4): en pantallas táctiles, botones de al menos 44 px en
+     WhatsApp, Embudo, Agenda, Configuración y Cuentas (Latido y Correo, como están). */
+  @media (pointer:coarse){
+    body:is([data-vista="convs"],[data-vista="embudo"],[data-vista="agenda"],[data-vista="ajustes"],[data-vista="cuentas"]) #vista :is(button,.cbtn,.rg,select,summary,.emb-mover){min-height:44px}
+    body:is([data-vista="convs"],[data-vista="embudo"],[data-vista="agenda"],[data-vista="ajustes"],[data-vista="cuentas"]) #vista :is(input,select,textarea){font-size:16px}
+  }
+
   /* ---------- MÓVIL ---------- */
   @media(max-width:820px){
     header{padding:0;gap:0}
     .marca{order:1;padding:12px 16px;flex:1 1 auto}
     .hend{order:2;padding:12px 16px;margin-left:0;flex:0 0 auto}
     .hend .vivo span:last-child{max-width:110px}
-    nav{order:3;flex:0 0 100%;width:100%;padding:0 8px;
-        border-top:1px solid var(--linea);overflow-x:auto;
-        scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    nav::-webkit-scrollbar{display:none}
-    nav button{padding:12px 12px;font-size:13px;white-space:nowrap;flex:0 0 auto}
+    /* 30/11 (auditoría, fase 4): todas las pestañas a la vista, en dos filas si hace
+       falta. Antes el menú se desplazaba de lado sin señal y Embudo, Agenda y
+       Configuración quedaban fuera de la pantalla. */
+    nav{order:3;flex:0 0 100%;width:100%;padding:4px 8px;
+        border-top:1px solid var(--linea);display:flex;flex-wrap:wrap;gap:2px}
+    nav button{padding:10px 10px;font-size:14px;white-space:nowrap;flex:1 1 auto;min-height:44px}
     main{padding:24px 16px 64px}
     h2.tit{font-size:26px}
     .panel{padding:20px 16px}
@@ -2508,14 +2531,17 @@
         <h2>Tu operación<br><em>nunca duerme.</em></h2>
         <div class="estado"><span class="dot"></span><span id="ping">Comprobando el servicio</span></div>
         <div class="err" id="err"></div>
-        <label for="em">Email</label>
+        <label for="em">Correo electrónico</label>
         <input id="em" type="email" autocomplete="email" placeholder="tu@empresa.com">
         <label for="pw">Contraseña</label>
-        <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+        <div class="pwcaja"><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="vercontra" id="vercontra" aria-pressed="false" aria-controls="pw">Mostrar</button></div>
         <label class="recordar" for="recordar" title="Desmárcala en un ordenador compartido: la sesión se cerrará al cerrar la pestaña.">
           <input id="recordar" type="checkbox" checked> Mantener la sesión iniciada
         </label>
         <button class="btn" id="entrar">Entrar al panel</button>
+        <button class="olvido" id="olvido" type="button">¿Has olvidado la contraseña?</button>
+        <div class="olvmsg" id="olvmsg" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -2538,6 +2564,7 @@
       <!-- 20/11: sin botón de actualizar ni «hace X»: el panel se pone al
            día solo (ver autoRefresco) sin recargar la página. -->
       <div class="vivo"><span class="dot on"></span><span id="cliente">—</span></div>
+      <button class="salir ayudab" id="ayuda" type="button">Ayuda</button>
       <button class="salir" id="salir">Salir</button>
     </div>
   </header>
@@ -2575,7 +2602,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-11-30l · Rendimiento: el Latido carga una vez y no se repinta si no cambia, lo pesado del refresco cada 2 min, WhatsApp y Agenda sin esperas en cadena, Embudo que no dice «Movido» si falla';
+const VERSION = '2026-11-30m · Experiencia: móvil con todas las pestañas y «atrás» que cierra, recuperar contraseña, botón Ayuda, teléfonos legibles, «Volver a intentar», aviso de cambios sin guardar, sonidos apagados de serie';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -2858,6 +2885,33 @@ supabase.auth.onAuthStateChange?.(ev => {
 /* ---------- login ---------- */
 $('#entrar').addEventListener('click', entrar);
 $('#pw').addEventListener('keydown', e => e.key === 'Enter' && entrar());
+// 30/11 (auditoría, fase 4): ver lo que se escribe en la contraseña.
+$('#vercontra').addEventListener('click', () => {
+  const pw = $('#pw'), ver = pw.type === 'password';
+  pw.type = ver ? 'text' : 'password';
+  $('#vercontra').textContent = ver ? 'Ocultar' : 'Mostrar';
+  $('#vercontra').setAttribute('aria-pressed', String(ver));
+});
+// «¿Has olvidado la contraseña?» ([MT] Panel · Recuperar contraseña, SQL 235). La
+// respuesta es siempre la misma, tenga cuenta el correo o no.
+const N8N_RECUPERAR = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/recuperar';
+$('#olvido').addEventListener('click', async () => {
+  const b = $('#olvido'), msg = $('#olvmsg'), email = $('#em').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+    msg.textContent = 'Escribe arriba tu correo electrónico y vuelve a pulsar «¿Has olvidado la contraseña?».';
+    return $('#em').focus();
+  }
+  b.disabled = true; msg.textContent = 'Un momento…';
+  const base = /\/staging\//.test(location.pathname) ? location.origin + '/staging/' : location.origin + '/';
+  try {
+    const r = await fetchN8n(N8N_RECUPERAR, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ email, base }) }, 20000);
+    if (!r.ok) throw new Error(r.status);
+    msg.textContent = `Si ${email} tiene acceso al panel, en unos minutos te llegará un correo con un enlace para poner una contraseña nueva. Mira también en el correo no deseado.`;
+  } catch {
+    msg.textContent = 'No se ha podido pedir ahora. Revisa la conexión y vuelve a intentarlo en un momento.';
+  }
+  setTimeout(() => { b.disabled = false; }, 30000);
+});
 $('#em').addEventListener('keydown', e => e.key === 'Enter' && $('#pw').focus());
 
 async function entrar(){
@@ -3004,13 +3058,64 @@ async function volverAlSitio(){
   await irA(x.v);
   return true;
 }
+/* 30/11 (auditoría, fase 4): Configuración tiene varios «Guardar». Si se cambia algo
+   y se sale sin guardar (otra pestaña o cerrar), el panel lo pregunta. Cuenta como
+   guardado al pulsar uno de sus botones de guardar. */
+let AJ_SUCIO = false;
+const ajGuardarIds = ['guardar', 'guardarhor', 'guardarpar'];
+document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo]')) AJ_SUCIO = true; });
+document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista')) AJ_SUCIO = true; });
+document.addEventListener('click', e => { const b = e.target.closest?.('#vista button'); if (VISTA === 'ajustes' && b && (ajGuardarIds.includes(b.id) || /^\s*Guardar/.test(b.textContent))) AJ_SUCIO = false; }, true);
+addEventListener('beforeunload', e => { if (VISTA === 'ajustes' && AJ_SUCIO){ e.preventDefault(); e.returnValue = ''; } });
+// 30/11 (auditoría, fase 4, decisión del usuario): un botón «Ayuda» en vez de un
+// recorrido: qué es cada pestaña (solo las que se ven) y «cómo hago…».
+const AYUDA_PESTANAS = {
+  latido: ['Latido', 'El resumen: cuántas personas ha atendido el asistente, cuándo escriben y las últimas conversaciones. Arriba eliges el periodo (hoy, semana, mes…).'],
+  convs: ['WhatsApp', 'Todas las conversaciones del asistente por WhatsApp. Pulsa una persona para leer lo que ha hablado, llamarla o pararle el asistente.'],
+  correo: ['Correo', 'Los correos que llegan al buzón. En los de clientes nuevos, el asistente deja preparada una respuesta: la revisas, la cambias si quieres y la envías tú.'],
+  idealista: ['Idealista', 'Los mensajes de idealista. El asistente propone la respuesta; la copias y la pegas en el chat de idealista.'],
+  embudo: ['Embudo', 'En qué punto está cada persona: interesada, con visita, cliente o perdida. Cada una se coloca sola; si hace falta, la mueves con «Mover».'],
+  agenda: ['Agenda', 'Las visitas reservadas, las próximas primero. Desde aquí puedes llamar a la persona o añadir la cita a tu calendario.'],
+  ajustes: ['Configuración', 'Los datos de tu centro que usa el asistente, el horario de tu equipo y cómo quieres que funcione el panel.'],
+  cuentas: ['Cuentas', 'Quién puede entrar en el panel de cada empresa (solo el equipo de SimpliaSpain).']
+};
+const AYUDA_COMO = [
+  ['Parar el asistente con una persona', ['Entra en WhatsApp y pulsa la persona.', 'Pulsa «Parar al asistente» y elige cuánto tiempo.', 'Para que vuelva a contestar, pulsa «Quitar la pausa».']],
+  ['Contestar un correo', ['Entra en Correo y abre el correo.', 'Revisa la respuesta que ha preparado el asistente y cámbiala si quieres.', 'Pulsa «Enviar». Durante 10 segundos puedes pulsar «Deshacer».']],
+  ['Quitar una foto de una respuesta', ['Pulsa la ✕ de la foto, o pulsa la foto y después la tecla Supr.', 'Si te equivocas, pulsa «Deshacer» en el aviso de abajo.']],
+  ['Mover a alguien en el Embudo', ['Entra en Embudo.', 'Pulsa «Mover» en su tarjeta y elige la columna.']],
+  ['Cambiar el horario de tu equipo', ['Entra en Configuración, apartado General.', 'Cambia las horas en «Horario de tu equipo» y pulsa «Guardar horario».']],
+  ['He olvidado la contraseña', ['Pulsa «Salir».', 'En la pantalla de entrada, pulsa «¿Has olvidado la contraseña?» y escribe tu correo.', 'Te llegará un enlace para poner una nueva.']]
+];
+function ayudaPanel(){
+  const vistas = [...document.querySelectorAll('nav button[data-v]')].filter(b => !b.hidden && getComputedStyle(b).display !== 'none').map(b => b.dataset.v);
+  const pest = vistas.filter(v => AYUDA_PESTANAS[v]).map(v => `<dt>${esc(AYUDA_PESTANAS[v][0])}</dt><dd>${esc(AYUDA_PESTANAS[v][1])}</dd>`).join('');
+  const como = AYUDA_COMO.map(([t, pasos]) => `<details><summary>${esc(t)}</summary><ol>${pasos.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`).join('');
+  $('#mbox').innerHTML = `<div class="ayuda"><button class="cerrar" type="button" aria-label="Cerrar">×</button>
+    <h3>Ayuda</h3><p>El panel se pone al día solo: no hace falta recargar la página.</p>
+    <h4>Qué hay en cada pestaña</h4><dl>${pest}</dl>
+    <h4>Cómo hago…</h4>${como}
+    <p style="margin-top:18px">¿Algo no funciona o no lo encuentras? Escribe a SimpliaSpain y te ayudamos.</p></div>`;
+  $('#mbox').classList.remove('co-mboxancho');
+  $('#mbox .ayuda .cerrar').addEventListener('click', cerrar);
+  $('#modal').style.display = 'block';
+  $('#mbox .ayuda summary')?.focus();
+}
+$('#ayuda')?.addEventListener('click', ayudaPanel);
 function irA(v){
+  if (VISTA === 'ajustes' && v !== 'ajustes' && AJ_SUCIO){
+    crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado algo en Configuración y no lo has guardado. Si sales ahora, se pierde.',
+      si: 'Salir sin guardar', no: 'Seguir aquí' }).then(salir => { if (salir){ AJ_SUCIO = false; irA(v); } });
+    return;
+  }
+  if (v === 'ajustes') AJ_SUCIO = false;
   // Se empieza por arriba: con la cabecera fija ya se puede cambiar de
   // pestaña con la página bajada, y en el móvil se aterrizaba a mitad.
   window.scrollTo(0, 0);
   document.querySelectorAll('nav button').forEach(x =>
     x.classList.toggle('on', x.dataset.v === v));
   VISTA = v;
+  document.body.dataset.vista = v;   // 30/11: para los estilos que solo van en algunas pestañas
   // Al salir del Latido se tira el mapa, y con él su observador:
   // seguiría vigilando un contenedor que ya no existe.
   if (v !== 'latido' && LMAP){
@@ -5739,7 +5844,9 @@ function crAbrirVentana(id){
    ===================================================================== */
 const crLeer = (k, def) => { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch { return def; } };
 const crGuardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const crPref = k => crLeer('cr-pref-' + k, true) !== false;
+// 30/11 (auditoría, fase 4, decisión del usuario): los sonidos, apagados de serie; quien
+// los encendió o apagó a mano se queda como estaba.
+const crPref = k => crLeer('cr-pref-' + k, k !== 'sonidos') !== false;
 
 // --- Sonidos (Web Audio). El navegador no deja sonar nada hasta el primer clic o tecla.
 let CR_AUDIO = null, CR_ULTIMO_SON = {};
@@ -7823,7 +7930,7 @@ async function pintarCuentas(desdeMenu){
   if (!CU.datos || desdeMenu) $('#vista').innerHTML = esqueleto('latido');
   const { data, error } = await supabase.rpc('mt_cuentas_panel');
   if (error){
-    $('#vista').innerHTML = `<div class="panel"><div class="vacio"><strong>No se han podido cargar las cuentas.</strong><br>${esc(error.message || '')}</div></div>`;
+    $('#vista').innerHTML = `<div class="panel"><div class="vacio"><strong>No se han podido cargar las cuentas.</strong><br>${esc(mensajeError(error))}${REINTENTAR}</div></div>`;
     return;
   }
   CU.datos = data || { cuentas:[], empresas:[] };
@@ -9608,7 +9715,7 @@ const SENALES = {
   // resultados se esconden solos. Hacen falta para poder encontrar a
   // quien se dejó fuera y volver a incluirlo.
   pausado:       { etq: 'En pausa',      campo: c => !!c.pausado_hasta, pill: 'nt' },
-  fuera:         { etq: 'Fuera del recuento', campo: c => !!c.fuera_del_recuento, pill: 'nt' },
+  fuera:         { etq: 'No cuenta en las cifras', campo: c => !!c.fuera_del_recuento, pill: 'nt' },
   contactado:    { etq: 'Contactado por fuera', campo: c => CONTACTADOS.has(c.user_ref), pill: 'nt' }
 };
 const aplicaFiltros = (lista, filtros) =>
@@ -9635,7 +9742,7 @@ async function pintarConvs(silencioso){
 
   if (error){
     pintaEn(`<h2 class="tit convs-tit">WhatsApp</h2><div class="panel">
-      <div class="vacio">No se han podido cargar.<br>${esc(mensajeError(error))}</div>
+      <div class="vacio">No se han podido cargar las conversaciones.<br>${esc(mensajeError(error))}${REINTENTAR}</div>
     </div>`, silencioso);
     return;
   }
@@ -9723,7 +9830,7 @@ function render(busqueda){
           ? `<p class="ph" style="margin:2px 0 0">${
               FILTRO.size ? `de ${nf.format(CONTACTOS.length)}` : ''}${
               FILTRO.size && fuera ? ' · ' : ''}${
-              fuera ? `${nf.format(fuera)} fuera del recuento` : ''}</p>`
+              fuera ? `${nf.format(fuera)} no cuentan en las cifras` : ''}</p>`
           : ''}
       </div>
     </div>
@@ -9926,7 +10033,7 @@ const filaC = c => {
   // fila. Si alguien está fuera del recuento, saber que tiene
   // "Interés" importa menos que saber que no cuenta.
   const senales = [
-    c.fuera_del_recuento ? '<span class="pill hist">Fuera del recuento</span>' : '',
+    c.fuera_del_recuento ? '<span class="pill hist">No cuenta en las cifras</span>' : '',
     CONTACTADOS.has(c.user_ref) ? '<span class="pill hist">Contactado por fuera</span>' : '',
     c.pausado_hasta      ? '<span class="pill nt">En pausa</span>'             : '',
     c.cita          ? '<span class="pill vd">Cita</span>'          : '',
@@ -9942,10 +10049,10 @@ const filaC = c => {
     <div class="pcuerpo">
       <div class="pnom">${c.nombre
         ? `<bdi>${marca(c.nombre)}</bdi>`
-        : `<span class="mono">${marca(c.telefono || c.user_ref)}</span>
+        : `<span class="mono">${marca(telVer(c.telefono || c.user_ref))}</span>
            <span class="csin"> sin nombre</span>`}</div>
       <div class="pdat">${c.nombre
-        ? `<span class="mono">${marca(c.telefono || c.user_ref)}</span>`
+        ? `<span class="mono">${marca(telVer(c.telefono || c.user_ref))}</span>`
         : (c.email ? marca(c.email) : '')}</div>
       ${senales && waPref('marcas', true) ? `<div class="pmarcas">${senales}</div>` : ''}
     </div>
@@ -9993,7 +10100,7 @@ async function pintarAgenda(silencioso){
 
   if (error){
     pintaEn(`<h2 class="tit">Agenda</h2><div class="panel">
-      <div class="vacio">No se ha podido cargar la agenda.<br>${esc(mensajeError(error))}</div>
+      <div class="vacio">No se ha podido cargar la agenda.<br>${esc(mensajeError(error))}${REINTENTAR}</div>
     </div>`, silencioso);
     return;
   }
@@ -10073,10 +10180,10 @@ function bloqueCitas(titulo, lista, destacar){
             : `<span class="cmes">sin fecha</span>`}
         </div>
         <div class="ccuerpo">
-          <strong>${c.nombre ? esc(c.nombre) : esc(c.telefono || c.email || 'Contacto')}${c.canal
+          <strong>${c.nombre ? esc(c.nombre) : esc(c.telefono ? telVer(c.telefono) : c.email || 'Contacto')}${c.canal
             ? ` <span class="pill ${c.canal === 'correo' ? 'az' : 'vd'} co-canal">${c.canal === 'correo' ? 'Correo' : 'WhatsApp'}</span>` : ''}</strong>
           ${c.descripcion ? `<span>${esc(c.descripcion)}</span>` : ''}
-          <span class="cmeta mono">${esc(c.telefono || '')}${
+          <span class="cmeta mono">${esc(c.telefono ? telVer(c.telefono) : '')}${
             c.email ? '' : ''}</span>
           ${c.ubicacion ? `<span class="cmeta">${esc(c.ubicacion)}</span>` : ''}
         </div>
@@ -10795,16 +10902,17 @@ function gestion(c){
 
   // Lo que se usa de vez en cuando va dentro de «Más»: en una línea de
   // botones cabe más conversación debajo.
+  // 30/11 (auditoría, fase 4): «Parar al asistente» va a la vista, no dentro de «Más»:
+  // es lo que hace falta encontrar rápido cuando hay prisa.
+  const pausar = puedo && !pedida && !auto ? '<button class="cbtn" id="gpausar">Parar al asistente</button>' : '';
   const extra = [
-    puedo && !pedida && !auto
-      ? '<button class="cbtn" id="gpausar">Parar al asistente</button>' : '',
     puedo && !c.fuera_del_recuento
-      ? '<button class="cbtn" id="gexcluir">Dejar fuera del recuento</button>' : '',
+      ? '<button class="cbtn" id="gexcluir">No contar en las cifras</button>' : '',
     puedo && CONTACTADOS_OK && !CONTACTADOS.has(c.user_ref)
       ? '<button class="cbtn" id="gfuera">Contactado por fuera del sistema</button>' : ''
   ].join('');
-  const botones = extra ? `<details class="dmas"><summary class="cbtn" aria-label="Más acciones">Más<span aria-hidden="true"> ▾</span></summary>
-    <div class="dmenu">${extra}</div></details>` : '';
+  const botones = pausar + (extra ? `<details class="dmas"><summary class="cbtn" aria-label="Más acciones">Más<span aria-hidden="true"> ▾</span></summary>
+    <div class="dmenu">${extra}</div></details>` : '');
 
   const avisos = [];
   const visita = avisoVisita(c);
@@ -10825,7 +10933,7 @@ function gestion(c){
   }
   if (c.fuera_del_recuento){
     avisos.push(`<div class="gav"><span class="gtx">
-      <b>Fuera del recuento.</b> Sus conversaciones no entran en el Latido
+      <b>No cuenta en las cifras.</b> Sus conversaciones no entran en el Latido
       ni en tus números. Puedes seguir leyéndolas.</span>
       ${puedo ? '<button class="cbtn sec" id="gincluir">Volver a contar</button>' : ''}</div>`);
   }
@@ -11070,14 +11178,14 @@ function htmlDetalle(contact, msgs, conCerrar){
     <div class="dcab">
       <div class="dfila">
         ${avatar(c, 'ini dav')}
-        <div class="dnom"><h2>${nom(c.nombre, tel)}</h2>
+        <div class="dnom"><h2>${nom(c.nombre, telVer(tel))}</h2>
       ${(() => {
         // Teléfono y correo en una sola línea: la cabecera es fija y
         // cada línea que ocupa es conversación que no se ve.
         const partes = [
           c.nombre ? (marcar
-            ? `<a href="tel:${esc(marcar)}" class="mono">${esc(marcar)}</a>`
-            : `<span class="mono">${esc(tel)}</span>`) : '',
+            ? `<a href="tel:${esc(marcar)}" class="mono">${esc(telVer(marcar))}</a>`
+            : `<span class="mono">${esc(telVer(tel))}</span>`) : '',
           mailOk ? `<a href="mailto:${esc(correo)}">${esc(correo)}</a>` : crudo ? esc(crudo) : ''
         ].filter(Boolean);
         return partes.length ? `<p class="dmeta">${partes.join(' · ')}</p>` : '';
@@ -11239,6 +11347,16 @@ function cerrar(){
   $('#mbox').classList.remove('co-mboxancho');
 }
 $('#modal').addEventListener('click', e => e.target.id === 'modal' && cerrar());
+/* 30/11 (auditoría, fase 4): «atrás» del móvil (o del navegador) cierra la ventana
+   abierta en vez de salir del panel. Al abrirse se apunta un paso en el historial;
+   al cerrarse con la × o fuera, se quita ese paso. */
+let MODAL_HIST = false, MODAL_ATRAS = false;
+new MutationObserver(() => {
+  const abierto = $('#modal').style.display === 'block';
+  if (abierto && !MODAL_HIST){ history.pushState({ panelVentana: true }, ''); MODAL_HIST = true; }
+  else if (!abierto && MODAL_HIST){ MODAL_HIST = false; if (!MODAL_ATRAS) history.back(); MODAL_ATRAS = false; }
+}).observe($('#modal'), { attributes: true, attributeFilter: ['style'] });
+addEventListener('popstate', () => { if (MODAL_HIST && $('#modal').style.display === 'block'){ MODAL_ATRAS = true; cerrar(); } });
 document.addEventListener('keydown', e => e.key === 'Escape' && cerrar());
 
 
@@ -11342,7 +11460,8 @@ function ordenLeads(a, b){
    una visita futura. En WhatsApp también se cambia la etapa del lead
    (mt_mover_lead), que queda en el historial de su ficha.
    ============================================================ */
-let EMB_MODO = (() => { try { return localStorage.getItem('emb_modo') === 'lista' ? 'lista' : 'tablero'; } catch { return 'tablero'; } })();
+// 30/11 (fase 4): sin elección guardada, en el móvil se abre en Lista (el tablero de 5 columnas se desplaza de lado).
+let EMB_MODO = (() => { try { const v = localStorage.getItem('emb_modo'); return v === 'lista' || v === 'tablero' ? v : (window.innerWidth < 820 ? 'lista' : 'tablero'); } catch { return 'tablero'; } })();
 let EMB_CITAS = [], EMB_MARCAS = new Map(), EMB_CANAL = 'todos', EMB_PERIODO = 30, EMB_BUSCA = '', EMB_EXP = {};
 const EMB_COLS = [
   ['pregunto',  'Preguntó',         'Escribió y aún no ha dejado sus datos.'],
@@ -11445,7 +11564,7 @@ function embPersonas(){
   return out;
 }
 
-const embNombre = p => p.nombre ? `<bdi>${esc(p.nombre)}</bdi>` : `<span class="mono">${esc(p.tel || p.email || 'Sin nombre')}</span>`;
+const embNombre = p => p.nombre ? `<bdi>${esc(p.nombre)}</bdi>` : `<span class="mono">${esc(p.tel ? telVer(p.tel) : p.email || 'Sin nombre')}</span>`;
 const embCanalPill = p => `<span class="pill emb-c-${p.canal}">${EMB_CANALES[p.canal]}</span>`;
 
 function pintarTablero(){
@@ -11480,7 +11599,7 @@ function pintarTablero(){
       ${pasos.map(([t, v, p]) => `<div class="et-paso"><b>${nf.format(v)}</b><span class="et-pt">${t}</span><span class="et-pp">${p}</span></div>`).join('')}
     </div>
 
-    <p class="emb-ayuda">Cada persona se coloca sola. Si la habéis contactado por otro sitio, arrastra su tarjeta a otra columna o pulsa «Mover».</p>
+    <p class="emb-ayuda">Cada persona se coloca sola. Si la habéis contactado por otro sitio, pulsa «Mover» en su tarjeta${window.matchMedia?.('(pointer:fine)').matches ? ' o arrástrala a otra columna' : ''}.</p>
     <div id="emb-cols" class="emb-cols"></div>`;
   embPintarCols(lista);
 }
@@ -11715,7 +11834,7 @@ async function pintarEmbudo(silencioso){
 
   if (a.error){
     pintaEn(`${embudoCabecera()}<div class="panel"><div class="vacio">
-      No se ha podido cargar.<br>${esc(mensajeError(a.error))}</div></div>`, silencioso);
+      No se ha podido cargar el embudo.<br>${esc(mensajeError(a.error))}${REINTENTAR}</div></div>`, silencioso);
     return;
   }
   LEADS = a.data || []; EMBUDO = b.data || [];
@@ -12193,7 +12312,7 @@ function filaEspera(e){
     aria-label="${esc(e.nombre || tel)}. ${esc(cuando)}">
     <div class="lfila-txt">
       <div class="lfila-nom${e.nombre ? '' : ' mono'}">${
-        e.nombre ? `<bdi>${esc(e.nombre)}</bdi>` : esc(String(tel).split('@')[0])}</div>
+        e.nombre ? `<bdi>${esc(e.nombre)}</bdi>` : esc(telVer(tel))}</div>
       <div class="lfila-pide">${busca ? esc(busca) : 'Sin concretar qué busca'}</div>
       <div class="lfila-esp${activa ? '' : ' avisada'}">${esc(cuando)}</div>
     </div>
@@ -12799,6 +12918,20 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt
 // sistema es el número de WhatsApp sin «+» (34600…): un iPhone en España
 // lo marcaba como nacional y no conectaba. Si no parece un teléfono (un
 // identificador @lid de WhatsApp, por ejemplo), null: no se ofrece llamar.
+// 30/11 (auditoría, fase 4): el teléfono para leerlo y dictarlo: «+34 684 12 98 65»
+// en vez de «34684129865». Lo que no es un teléfono se deja como estaba.
+// 30/11 (fase 4): en los errores de carga, un botón para volver a intentarlo (antes solo
+// decía «No se ha podido cargar» y la persona no sabía qué hacer).
+const REINTENTAR = `<div style="margin-top:14px"><button class="btn corto" type="button" data-reintentar>Volver a intentar</button></div>
+  <div style="margin-top:8px;font-size:14px">Si sigue pasando, avisa a SimpliaSpain.</div>`;
+document.addEventListener('click', e => { if (e.target.closest?.('[data-reintentar]')) irA(VISTA); });
+function telVer(t){
+  const e = telefonoE164(t);
+  if (!e) return String(t ?? '').split('@')[0];
+  const m = e.match(/^\+34(\d{3})(\d{2})(\d{2})(\d{2})$/);
+  if (m) return `+34 ${m[1]} ${m[2]} ${m[3]} ${m[4]}`;
+  return e;   // otro país: no se sabe dónde acaba el prefijo; con «+» ya se entiende
+}
 function telefonoE164(t){
   const s = String(t ?? '').trim();
   if (!s) return null;
