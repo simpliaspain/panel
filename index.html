@@ -2602,7 +2602,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-11-30n · Coherencia: hora de Madrid en fechas y Agenda, «%» igual en todas partes, errores de Cuentas en el mismo tono; pruebas al día y en cada subida';
+const VERSION = '2026-11-30o · Expansión: el Latido mide cuánto tarda con usuarios reales (SQL 237) y el selector del Correo sale de las listas de acceso';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -2949,6 +2949,7 @@ async function entrar(){
   }
   $('#login').style.display = 'none';
   $('#app').style.display = 'block';
+  ENTRO_CON_CLAVE = true;   // 30/11: el tiempo del Latido no se mide (incluiría lo que se tarda en teclear)
   // Al entrar con contraseña, el equipo de Simplia elige empresa (al
   // recargar, no: sigue en la misma con el candado cerrado).
   OP.elegir = true;
@@ -3109,6 +3110,8 @@ function irA(v){
     return;
   }
   if (v === 'ajustes') AJ_SUCIO = false;
+  // 30/11 (fase 6): el tiempo del Latido solo vale si es lo primero que se ve al abrir.
+  if (v !== 'latido') LATIDO_MEDIDO = true;
   // Se empieza por arriba: con la cabecera fija ya se puede cambiar de
   // pestaña con la página bajada, y en el móvil se aterrizaba a mitad.
   window.scrollTo(0, 0);
@@ -3438,7 +3441,20 @@ function correoPermitido(){
 // Añadir y quitar usuarios: el administrador de la empresa (o el equipo de Simplia).
 const esAdminCorreo = () => esSimplia() || TENANT?.rol === 'admin';
 // Clientes que puede elegir el equipo de Simplia (en la versión real, mt_tenants).
-const CO_CLIENTES = [{ slug:'oficinasya', nombre:'Oficinas YA!' }, { slug:'simplia', nombre:'Simplia Spain' }];
+// 30/11 (auditoría, fase 6): las empresas del selector del Correo (equipo de Simplia)
+// salen de las listas de acceso de arriba y sus nombres de mt_mis_clientes; para dar
+// correo a un cliente nuevo basta con añadir su slug a CO_EMPRESAS_CON_ACCESO.
+// Mientras llega la lista, la de siempre.
+let CO_CLIENTES = [{ slug:'oficinasya', nombre:'Oficinas YA!' }, { slug:'simplia', nombre:'Simplia Spain' }];
+async function coCargarClientes(){
+  try {
+    const { data, error } = await supabase.rpc('mt_mis_clientes');
+    if (error || !Array.isArray(data)) return;
+    const con = new Set([...CO_EMPRESAS_CON_ACCESO, ...(CO_EN_PRODUCCION ? [] : CO_EMPRESAS_EN_PRUEBAS), 'simplia']);
+    const l = data.filter(e => e?.slug && con.has(e.slug)).map(e => ({ slug: e.slug, nombre: e.nombre || e.slug }));
+    if (l.length) CO_CLIENTES = l;
+  } catch {}
+}
 CO.usuarios = {
   oficinasya: [
     { email:'roberto@oficinasya.es', nombre:'Roberto', rol:'admin', idioma:'es', foto:'' },
@@ -8070,6 +8086,7 @@ async function arrancar(){
   // sigue en la misma, pero el candado vuelve a cerrarse.
   if (t?.es_operador){
     OP.activo = true;
+    coCargarClientes();   // 30/11: nombres del selector del Correo
     // Desde el enlace del aviso del tope se entra directo en esa empresa.
     const tope = leerTope();
     if (tope && t.slug !== tope){
@@ -8547,6 +8564,19 @@ function pintarSinLatido(motivo){
 // automático, si no llega NADA, deja el que hay. Si llega algo, se
 // pinta siempre: lo que no ha llegado sale con lo último que llegó y
 // marcado como «sin actualizar», así que nada se queda congelado.
+/* 30/11 (auditoría, fase 6, SQL 237): cuánto tarda de verdad el Latido en salir con
+   datos al abrir el panel, una vez por carga de página. No se mide si se acaba de
+   escribir la contraseña (contaría lo que se tarda en teclear y, al equipo de
+   Simplia, lo que tarda en elegir empresa). El resumen: mt_panel_medidas_resumen(30). */
+let LATIDO_MEDIDO = false, ENTRO_CON_CLAVE = false;
+function latidoMedir(){
+  if (LATIDO_MEDIDO) return;
+  LATIDO_MEDIDO = true;
+  const ms = Math.round(performance.now());
+  if (ENTRO_CON_CLAVE || !TENANT?.slug || ms > 120000) return;
+  supabase.rpc('mt_panel_medida', { p_slug: TENANT.slug, p_que: 'latido_listo', p_ms: ms,
+    p_version: String(VERSION).split(' ')[0], p_ancho: window.innerWidth }).then(() => {}, () => {});
+}
 // Lo último pintado: los datos (para repintar sin volver a pedirlos) y su huella.
 let LATIDO_D = null, LATIDO_FIRMA = '';
 function latidoFirma(d){
@@ -8590,6 +8620,7 @@ async function pintarLatido(silencioso, forzar){
     LATIDO_FIRMA = firma;
     pintarLatidoCon(d, silencioso);
     LATIDO_PINTADO = true;
+    latidoMedir();
     embCargarCorreo();   // la Actividad reciente junta también correo e idealista
   } catch (e){
     // No debería llegar aquí: cada bloque va aislado. Si llega, se dice.
