@@ -4261,7 +4261,7 @@ const CR_TIPO = { comercial:'Comercial', cliente_actual:'Cliente actual', no_com
 const CR_VER = { igual:['Igual que el equipo','vd'], mejor:['Mejor que el equipo','vd'], peor:['Peor que el equipo','am'],
   equivocado:['Equivocado','rj'], sin_respuesta:['El equipo no contestó por correo','nt'] };
 const crSlug = () => esSimplia() ? (CO.cliente || 'ejemplo') : TENANT?.slug;
-const crFecha = f => f ? new Date(f).toLocaleString('es-ES', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+const crFecha = f => f ? new Date(f).toLocaleString('es-ES', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Madrid' }) : '';
 // El borrador lleva las marcas del asistente: [[VISITA:castellana]] se convierte en el
 // enlace de reserva al enviar (con el nombre y el teléfono de esa persona).
 // En la vista previa se enseña qué iría ahí, sin inventar el enlace.
@@ -8009,7 +8009,7 @@ function cuPintar(){
   }));
   $('#vista').querySelectorAll('[data-curol]').forEach(s => s.addEventListener('change', async () => {
     const { error } = await supabase.rpc('mt_cuentas_rol', { p_user: s.dataset.curol, p_slug: s.dataset.slug, p_rol: s.value });
-    coAviso(error ? 'No se ha podido cambiar: ' + error.message : 'Rol cambiado a ' + cuRol(s.value) + '.');
+    coAviso(error ? 'No se ha podido cambiar: ' + mensajeError(error) : 'Rol cambiado a ' + cuRol(s.value) + '.');
     await pintarCuentas();
   }));
   $('#vista').querySelectorAll('[data-cuquitar]').forEach(b => b.addEventListener('click', async () => {
@@ -8017,14 +8017,14 @@ function cuPintar(){
     const donde = b.dataset.slug ? (d.empresas.find(e => e.slug === b.dataset.slug)?.nombre || b.dataset.slug) : 'el equipo de Simplia';
     if (!confirm(`¿Quitar a ${fila} el acceso a ${donde}? La cuenta no se borra: se le puede volver a dar acceso.`)) return;
     const { error } = await supabase.rpc('mt_cuentas_quitar', { p_user: b.dataset.cuquitar, p_slug: b.dataset.slug || null });
-    coAviso(error ? 'No se ha podido: ' + error.message : 'Acceso quitado.');
+    coAviso(error ? 'No se ha podido quitar el acceso: ' + mensajeError(error) : 'Acceso quitado.');
     await pintarCuentas();
   }));
 }
 
 async function opEntrar(slug){
   const { data, error } = await supabase.rpc('mt_ver_como', { p_slug: slug, p_modo: 'lectura' });
-  if (error || data !== true){ coAviso('No se ha podido entrar en esa empresa' + (error?.message ? ': ' + error.message : '.')); return false; }
+  if (error || data !== true){ coAviso('No se ha podido entrar en esa empresa' + (error ? ': ' + mensajeError(error) : '.')); return false; }
   OP.slug = slug; OP.abierto = false; opAvisarPestanas();
   CO.cliente = slug; CO.real = null; CO.realPedidoPara = null; CO.realAbierto = null; CO.historial = [];
   document.body.classList.remove('eligiendo');
@@ -10145,7 +10145,7 @@ async function pintarAgenda(silencioso){
       ${kpi('Citas agendadas', nf.format(vivas.length), 'Desde el inicio del servicio', true)}
       ${kpi('Ya celebradas', nf.format(pasadas.length), 'Con fecha pasada')}
       ${kpi('Canceladas', nf.format(canceladas.length),
-            citas.length ? `${Math.round(canceladas.length / citas.length * 100)}% del total` : '—')}
+            citas.length ? `${Math.round(canceladas.length / citas.length * 100)} % del total` : '—')}
     </div>
 
     ${bloqueCitas('Próximas', proximas, true)}
@@ -10172,11 +10172,11 @@ function bloqueCitas(titulo, lista, destacar){
           c.estado === 'cancelada' ? ' can' : ''}">
         <div class="cfecha">
           ${c.cuando ? `<span class="cdia">${new Date(c.cuando).toLocaleDateString('es-ES',
-                {day:'2-digit'})}</span>
+                {day:'2-digit', timeZone:'Europe/Madrid'})}</span>
             <span class="cmes">${new Date(c.cuando).toLocaleDateString('es-ES',
-                {month:'short'})}</span>
+                {month:'short', timeZone:'Europe/Madrid'})}</span>
             <span class="chora mono">${new Date(c.cuando).toLocaleTimeString('es-ES',
-                {hour:'2-digit',minute:'2-digit'})}</span>`
+                {hour:'2-digit',minute:'2-digit', timeZone:'Europe/Madrid'})}</span>`
             : `<span class="cmes">sin fecha</span>`}
         </div>
         <div class="ccuerpo">
@@ -10844,7 +10844,7 @@ function diaYHora(d){
   if (f.toDateString() === otro(0))  return `hoy ${h}`;
   if (f.toDateString() === otro(1))  return `mañana ${h}`;
   if (f.toDateString() === otro(-1)) return `ayer ${h}`;
-  return `${f.toLocaleDateString('es-ES', { weekday:'short', day:'numeric', month:'short' }).replace(/\./g, '')}, ${h}`;
+  return `${f.toLocaleDateString('es-ES', { weekday:'short', day:'numeric', month:'short', timeZone:'Europe/Madrid' }).replace(/\./g, '')}, ${h}`;
 }
 // Aviso de la cabecera: qué ha pasado con la visita y, si hay uno
 // previsto, cuándo le escribirá el asistente (el reenganche). Lo mismo
@@ -12961,9 +12961,11 @@ const fechaCorta = d => {
   if (anio !== new Date().getFullYear()) op.year = 'numeric';
   return f.toLocaleDateString('es-ES', op);
 };
+// 30/11 (auditoría, fase 5): con la hora de Madrid, como el resto del servicio (Laura,
+// Cal.com, el Embudo con hoyMadrid). Desde Canarias o de viaje salía otra hora.
 const fecha = d => new Date(d).toLocaleString('es-ES',
-  { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
-const hora = d => new Date(d).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
+  { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Madrid' });
+const hora = d => new Date(d).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/Madrid' });
 // Cuándo, en corto, para la actividad reciente: la hora si es de hoy,
 // «ayer», el día de la semana esta semana, y si no la fecha. Antes solo
 // la hora: un mensaje de la semana pasada parecía de esta mañana.
