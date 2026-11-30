@@ -656,7 +656,10 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       bo = { texto: ultAgente[2], equipo: [], faltan: [], estado: 'enviado', creado_en: iso(+new Date(env.fecha) - entre(3, 50) * MIN),
         en_buzon: false, revisado: true, enviado_en: env.fecha, enviado_como: 'panel', quien: ultAgente[3]?.quien || ANDREA };
     }
-    if (bo) bo = { id: uid(), mensaje_id: ultR.id, fotos: [], version: 1, enviado_en: null, enviado_como: null, quien: null, error: null,
+    // 30/11: las respuestas propuestas llevan fotos (inventadas, dibujadas aquí) para probar «Quitar».
+    const fotosBo = bo && bo.estado === 'propuesto' ? ['entrada', 'mesa', 'ventana'].map((x, i) =>
+      ({ clave: 'castellana-3', nombre: 'Despacho 3 · ' + x + '.jpg', file_id: 'demofoto' + id.slice(0, 6) + i })) : [];
+    if (bo) bo = { id: uid(), mensaje_id: ultR.id, fotos: fotosBo, version: 1, enviado_en: null, enviado_como: null, quien: null, error: null,
       envio: null, reintento: false, modelo: 'asistente', ...bo };
     const h = {
       id, buzon: BUZON_EMAIL, asunto: o.asunto, tipo: o.tipo, subtipo: o.subtipo || null, a_persona: !!o.a_persona,
@@ -1231,6 +1234,16 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       Object.assign(h.borrador, { texto: String(a.p_texto || ''), version: h.borrador.version + 1, estado: 'propuesto', revisado: true, error: null });
       return { version: h.borrador.version };
     },
+    // SQL 230: quitar fotos (solo se pueden dejar las que propuso el asistente, en su orden).
+    mt_correo_borrador_fotos: a => {
+      const h = crHiloBo(a?.p_borrador); if (!h) throw new Error('sin borrador');
+      const bo = h.borrador;
+      if (Number(a.p_version) !== bo.version) throw new Error('Otra persona ha cambiado o enviado esta respuesta. Vuelve a abrir el correo.');
+      const base = bo.fotos_original || bo.fotos || [];
+      const piden = new Set((a.p_fotos || []).map(f => f.file_id));
+      Object.assign(bo, { fotos_original: base, fotos: base.filter(f => piden.has(f.file_id)), version: bo.version + 1, estado: 'propuesto', error: null });
+      return { ok: true, version: bo.version, fotos: bo.fotos };
+    },
     mt_correo_borrador_descartar: a => {
       const h = crHiloBo(a?.p_borrador); if (!h) throw new Error('sin borrador');
       h.borrador.estado = a.p_descartar ? 'descartado' : 'propuesto'; if (!a.p_descartar) h.borrador.version++;
@@ -1343,6 +1356,16 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       return new Promise(r => setTimeout(() => r(json({
         respuesta: `Hola${nombre ? ', ' + nombre : ''}:\n\nGracias por escribirnos. En Castellana 120 tenemos libre un despacho privado para 4 personas, exterior y con luz natural, por 1.250 €/mes + IVA. Incluye limpieza, fibra de 1 Gb, recepción, café y 6 horas al mes de sala de reuniones.\n\n¿Para cuántas personas lo necesitáis y desde cuándo? Si os encaja, podéis venir a verlo cualquier día de la semana.\n\nUn saludo`,
         faltan: [], equipo: [], fotos: [], para, asunto, usados: PEGADOS, tope: 20 })), 7000));
+    }
+    // Fotos de las respuestas (30/11): un dibujo con el nombre de la foto, sin pedir nada fuera.
+    if (/\/correo\/foto$/.test(u.pathname)) {
+      const h = crHiloBo(u.searchParams.get('b')), f = h && (h.borrador.fotos || [])[Number(u.searchParams.get('n'))];
+      if (!f) return json({ error: 'No hay foto' }, 404);
+      const tono = [205, 32, 150][Number(String(f.file_id).slice(-1)) % 3];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="hsl(${tono},45%,78%)"/>
+        <rect x="40" y="60" width="140" height="180" fill="hsl(${tono},35%,62%)"/><rect x="220" y="150" width="140" height="70" fill="hsl(${tono},30%,52%)"/>
+        <text x="200" y="40" font-family="sans-serif" font-size="22" text-anchor="middle" fill="#0A0E1A">${String(f.nombre).replace(/[<&]/g, '')}</text></svg>`;
+      return new Response(new Blob([svg], { type: 'image/svg+xml' }), { status: 200, headers: { 'Content-Type': 'image/svg+xml' } });
     }
     return json({ ok: false, demo: true }, /\/correo\/(foto|adjunto)$/.test(u.pathname) ? 404 : 503);
   }
