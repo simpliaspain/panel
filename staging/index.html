@@ -216,6 +216,39 @@
   .vl-embudo span{font-size:11.5px;color:var(--gris);line-height:1.3;display:block}
   .vl-gris .tn-eur{color:var(--gris)}
   @media (max-width:520px){.vl-embudo{grid-template-columns:repeat(2,1fr)}}
+
+  /* ---------- DEMANDA (30/11) ----------
+     Lo que piden y no se puede dar. Una línea por petición, que al abrirse
+     dice quién la hizo. */
+  .dem-grupo{border-bottom:1px solid var(--linea)}
+  .dem-grupo:last-child{border-bottom:0}
+  .dem-grupo summary{display:flex;align-items:center;gap:14px;padding:13px 0;cursor:pointer;list-style:none}
+  .dem-grupo summary::-webkit-details-marker{display:none}
+  .dem-n{flex:none;min-width:40px;font-size:24px;font-weight:800;letter-spacing:-.03em;color:var(--pulso);text-align:right}
+  .dem-frase{flex:1;min-width:0;font-size:14px;line-height:1.45}
+  .dem-motivo{flex:none;font-size:11px;font-weight:700;color:var(--gris);background:var(--fondo);border-radius:10px;padding:3px 10px}
+  .dem-flecha{flex:none;color:var(--gris);font-size:12px;transition:transform .15s}
+  .dem-grupo[open] .dem-flecha{transform:rotate(90deg)}
+  .dem-gente{margin:0 0 12px 54px;display:grid;gap:6px}
+  .dem-quien{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;width:100%;text-align:left;font:inherit;
+             background:var(--fondo);border:0;border-radius:10px;padding:9px 12px;cursor:pointer;color:inherit}
+  .dem-quien b{font-size:13px}
+  .dem-quien span{font-size:12px;color:var(--gris)}
+  .dem-quien span:last-child{margin-left:auto}
+  .dem-espera .dem-quien{background:none;border-bottom:1px solid var(--linea);border-radius:0;padding:11px 0}
+  .dem-espera .dem-quien:last-child{border-bottom:0}
+  .dem-ciudades{display:flex;flex-wrap:wrap;gap:8px}
+  .dem-ciudades span{background:var(--fondo);border-radius:10px;padding:6px 12px;font-size:13px}
+  .dem-ciudades b{color:var(--pulso);margin-left:4px}
+  .dem-tabla{overflow-x:auto}
+  .dem-tabla table{width:100%;border-collapse:collapse;font-size:13px}
+  .dem-tabla th,.dem-tabla td{padding:9px 8px;border-bottom:1px solid var(--linea);text-align:right;white-space:nowrap}
+  .dem-tabla th{font-size:11px;color:var(--gris);font-weight:600}
+  .dem-tabla th:first-child,.dem-tabla td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--blanco)}
+  .dem-tabla td.nada{color:var(--borde-fuerte)}
+  .dem-resumen{color:var(--gris);font-size:12px;margin-top:12px}
+  @media (max-width:560px){ .dem-motivo{display:none} .dem-gente{margin-left:0} .dem-n{min-width:30px;font-size:20px} }
+
   /* ---------- TUS NÚMEROS ----------
      Cada partida con su cuenta escrita debajo. Una cifra sin la
      operación que la produce no se puede defender delante de nadie. */
@@ -2493,6 +2526,7 @@
       <button data-v="correo" hidden>Correo <span class="navn" id="navcorreo" hidden></span></button>
       <button data-v="idealista" hidden>Idealista</button>
       <button data-v="embudo">Embudo</button>
+      <button data-v="demanda">Demanda</button>
       <button data-v="agenda">Agenda</button>
       <button data-v="ajustes">Configuración</button>
     </nav>
@@ -2536,7 +2570,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-11-30a · Lo que ha traído el asistente: visitas, alquileres y €/mes (SQL 202-203)';
+const VERSION = '2026-11-30b · Pantalla «Demanda» (SQL 210-211); y lo de 30a: lo que ha traído el asistente (SQL 202-203)';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -2901,6 +2935,7 @@ function tic30(){
   if (VISTA === 'convs' && !$('#buscar')?.value) return refrescarConvs();
   if (VISTA === 'embudo' && !$('#lbusca')?.value) return refrescarEmbudoVista();
   if (VISTA === 'agenda') return pintarAgenda(true);
+  if (VISTA === 'demanda') return pintarDemanda(true);
 }
 
 // 20/11 (pedido del usuario): sin botón de actualizar. Cada 20 segundos la
@@ -2980,6 +3015,7 @@ function irA(v){
   if (v === 'convs')  return pintarConvs();
   if (v === 'embudo') return CO.embudoCanal === 'correo' && correoPermitido() && CO_MAQUETA ? pintarEmbudoCorreo() : pintarEmbudo();
   if (v === 'agenda') return pintarAgenda();
+  if (v === 'demanda') return pintarDemanda();
   // Al pasar de Correo a Idealista (o al revés) la búsqueda empieza de cero.
   if ((v === 'correo' || v === 'idealista') && CO.realVista !== v){ CO.realBusca = ''; CO.realVista = v; }
   if (v === 'correo' && correoPermitido()) return pintarCorreo();
@@ -7734,6 +7770,9 @@ async function arrancar(){
   // settings.modulos.agenda = false.
   if (CFG.modulos?.agenda === false)
     document.querySelector('nav button[data-v="agenda"]')?.remove();
+  // Igual con «Demanda» (30/11): settings.modulos.demanda = false.
+  if (CFG.modulos?.demanda === false)
+    document.querySelector('nav button[data-v="demanda"]')?.remove();
 
   // Si se ha llegado desde el «Ver» del correo diario, directo a esa
   // conversación; si se ha recargado, a donde se estaba; si no, al Latido.
@@ -7839,6 +7878,7 @@ async function refrescar(){
   else if (VISTA === 'convs')   await refrescarConvs();
   else if (VISTA === 'embudo')  await refrescarEmbudoVista();
   else if (VISTA === 'agenda')  await pintarAgenda(true);
+  else if (VISTA === 'demanda') await pintarDemanda(true);
   else if (VISTA === 'correo')  coRefrescar(true);
   else                          await pintarAjustes(true);
   b?.classList.remove('girando');
@@ -11685,6 +11725,156 @@ function enlazarLeads(){
       if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ir(); }
     });
   });
+}
+
+/* ---------- vista: demanda (30/11, SQL 210-211) ----------
+   Qué piden y no se puede dar, quién espera hueco y qué se pide en general.
+   Todo lo agrupa Supabase con reglas fijas (mt_mi_demanda); la lista de
+   espera es la de siempre (mt_mi_lista_espera). */
+const DEM_PERIODOS = PERIODOS.filter(p => p[0] !== 'dia');
+const DEM = { datos:null, clave:'', turno:0, abiertos:new Set(),
+  per:(() => { try { const v = localStorage.getItem('demanda_periodo'); return ['semana','mes','ano','todo'].includes(v) ? v : 'mes'; } catch { return 'mes'; } })() };
+const DEM_TRAMOS = [['1','1'], ['2','2'], ['3-4','3-4'], ['5-9','5-9'], ['10-19','10-19'], ['20+','20 o más'], ['sin','Sin decir']];
+const DEM_PARA = { '1':'para 1 persona', '2':'para 2 personas', '3-4':'para 3 o 4 personas', '5-9':'para 5 a 9 personas',
+  '10-19':'para 10 a 19 personas', '20+':'para 20 personas o más', 'sin':'' };
+const DEM_MOTIVO = { sin_hueco:'Sin hueco', precio:'Precio', tamano:'Tamaño', barrio_sin_centro:'Zona sin centro' };
+const DEM_TILDES = { chamberi:'Chamberí', arguelles:'Argüelles', malasana:'Malasaña', lavapies:'Lavapiés', vicalvaro:'Vicálvaro',
+  tetuan:'Tetuán', chamartin:'Chamartín', leganes:'Leganés', mostoles:'Móstoles', alcorcon:'Alcorcón', torrejon:'Torrejón',
+  pacifico:'Pacífico', 'principe pio':'Príncipe Pío', 'plaza de espana':'Plaza de España', 'alcala de henares':'Alcalá de Henares' };
+// «las-tablas» → «Las Tablas»; manda el nombre del catálogo del cliente.
+const demTitulo = t => String(t || '').split(/[\s-]+/).map((p, i) => i && ['de','del','la','las'].includes(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+const demCentro = k => DEM.datos?.centros?.[k] || demTitulo(k);
+const demBarrio = b => DEM_TILDES[b] || demTitulo(b);
+
+function demFrase(g){
+  const una = g.n === 1;
+  if (g.motivo === 'barrio_sin_centro')
+    return `${una ? 'persona preguntó' : 'personas preguntaron'} por <b>${esc(demBarrio(g.barrio))}</b>, donde no hay centro`;
+  const para = DEM_PARA[g.tramo] ? ' ' + DEM_PARA[g.tramo] : '';
+  const donde = g.centro ? `en <b>${esc(demCentro(g.centro))}</b>` : 'en ningún centro';
+  if (g.motivo === 'precio')
+    return `${una ? 'persona buscó' : 'personas buscaron'} despacho${para} ${donde} y no ${una ? 'le' : 'les'} encajó el precio`;
+  if (g.motivo === 'tamano')
+    return `${una ? 'persona quería' : 'personas querían'} un despacho${para} más pequeño de lo que había libre ${donde}`;
+  return `${una ? 'persona pidió' : 'personas pidieron'} despacho${para} ${donde} y no había`;
+}
+function demDetalle(p){
+  const t = [];
+  if (p.personas) t.push(`${nf.format(p.personas)} ${p.personas === 1 ? 'persona' : 'personas'}`);
+  if (p.tipo) t.push(p.tipo);
+  if (p.presupuesto) t.push(`hasta ${nf.format(p.presupuesto)} €/mes`);
+  if (p.m2) t.push(`unos ${nf.format(p.m2)} m²`);
+  if (p.entrada) t.push(`para el ${fechaCorta(p.entrada + 'T12:00:00')}`);
+  return t.join(' · ');
+}
+const demQuien = (ref, nombre) => nombre ? `<bdi>${esc(nombre)}</bdi>` : `<span class="mono">${esc(String(ref).split('@')[0])}</span>`;
+
+function demCabecera(){
+  return `<div class="latcab">
+    <h2 class="tit">Demanda</h2>
+    <div class="latper">
+      <div class="rangos" role="group" aria-label="Periodo">
+        ${DEM_PERIODOS.map(([k, l]) => `<button class="rg${DEM.per === k ? ' on' : ''}" data-dem="${k}"
+            aria-pressed="${DEM.per === k}">${l}</button>`).join('')}
+      </div>
+      <span class="latrango">${esc(periodoRango(DEM.per))}</span>
+    </div>
+  </div>`;
+}
+function demSinAtender(d){
+  const grupos = d.sin_atender || [];
+  const desde = d.apunta_desde ? `Se apunta desde el ${fechaCorta(d.apunta_desde)}.` : '';
+  const cuerpo = grupos.length ? grupos.map(g => {
+    const clave = [g.motivo, g.centro, g.barrio, g.tramo].join('|');
+    return `<details class="dem-grupo" data-g="${esc(clave)}"${DEM.abiertos.has(clave) ? ' open' : ''}>
+      <summary><span class="dem-n">${nf.format(g.n)}</span><span class="dem-frase">${demFrase(g)}</span>
+        <span class="dem-motivo">${esc(DEM_MOTIVO[g.motivo] || g.motivo)}</span><span class="dem-flecha" aria-hidden="true">▸</span></summary>
+      <div class="dem-gente">${(g.gente || []).map(p => `<button type="button" class="dem-quien" data-ver="${esc(p.user_ref)}">
+        <b>${demQuien(p.user_ref, p.nombre)}</b><span>${esc(demDetalle(p))}</span><span>${esc(fechaCorta(p.cuando))}</span></button>`).join('')}</div>
+    </details>`;
+  }).join('') : `<div class="vacio">${d.apunta_desde
+      ? `<strong>Nada sin atender ${esc(DEM.per === 'todo' ? 'de momento' : 'en ' + PER_FRASE[DEM.per])}.</strong>`
+      : `<strong>Todavía no hay nada apuntado.</strong><br>Cuando alguien pida algo que no se le puede dar (sin hueco, por precio, por tamaño o en una zona sin centro), saldrá aquí.`}</div>`;
+  const n = d.sin_atender_personas || 0;
+  return `<div class="panel">
+    <h3>No se les pudo dar</h3>
+    <p class="ph">${n ? `${nf.format(n)} ${n === 1 ? 'persona pidió' : 'personas pidieron'} algo que no se les pudo dar. Pulsa una línea para ver quiénes son. ` : ''}${esc(desde)}</p>
+    ${cuerpo}
+  </div>`;
+}
+function demEspera(){
+  if (ESPERA === null) return '';
+  const l = esperando();
+  return `<div class="panel dem-espera">
+    <h3>Esperando hueco</h3>
+    <p class="ph">Pidieron que se les avise cuando quede un despacho libre. El asistente les avisa solo.</p>
+    ${l.length ? l.map(e => {
+      const sedes = (Array.isArray(e.centros) ? e.centros : []).filter(Boolean).map(demCentro);
+      return `<button type="button" class="dem-quien" data-espera="${esc(e.id)}">
+        <b>${demQuien(e.telefono || e.user_ref, e.nombre)}</b>
+        <span>${esc([buscaEspera({ ...e, centros: sedes }) || 'Sin concretar', e.presupuesto ? `hasta ${nf.format(e.presupuesto)} €/mes` : ''].filter(Boolean).join(' · '))}</span>
+        <span>Desde el ${esc(fechaCorta(e.creado_en))} · caduca el ${esc(fechaCorta(e.caduca_en))}</span></button>`;
+    }).join('') : '<div class="vacio"><strong>Nadie está esperando hueco ahora.</strong></div>'}
+  </div>`;
+}
+function demPiden(d){
+  const p = d.piden || {};
+  const centros = p.por_centro || [];
+  const fuera = p.fuera || [];
+  const celda = n => n ? `<td>${nf.format(n)}</td>` : '<td class="nada">·</td>';
+  const resumen = [
+    p.plazo?.meses ? `Por meses: ${nf.format(p.plazo.meses)}` : '',
+    p.plazo?.corto ? `Por horas o días: ${nf.format(p.plazo.corto)}` : '',
+    p.tipo?.exterior ? `Exterior: ${nf.format(p.tipo.exterior)}` : '',
+    p.tipo?.interior ? `Interior: ${nf.format(p.tipo.interior)}` : ''
+  ].filter(Boolean).join(' · ');
+  const n = Number(p.personas) || 0;
+  return `<div class="panel">
+    <h3>Qué te piden</h3>
+    <p class="ph">${n ? `${nf.format(n)} ${n === 1 ? 'persona ha dicho' : 'personas han dicho'} qué busca${n === 1 ? '' : 'n'}. Por centro y número de personas; quien nombra varios centros cuenta en cada uno.` : 'Lo que busca cada persona que escribe.'}</p>
+    ${centros.length ? `<div class="dem-tabla"><table>
+      <thead><tr><th scope="col">Centro</th><th scope="col">Total</th>${DEM_TRAMOS.map(([, t]) => `<th scope="col">${t}</th>`).join('')}</tr></thead>
+      <tbody>${centros.map(c => `<tr><td>${esc(demCentro(c.centro))}</td><td><b>${nf.format(c.total)}</b></td>${DEM_TRAMOS.map(([k]) => celda(c.tramos?.[k])).join('')}</tr>`).join('')}</tbody>
+    </table></div>` : `<div class="vacio">Nadie ha concretado un centro ${esc(DEM.per === 'todo' ? 'todavía' : 'en ' + PER_FRASE[DEM.per])}.</div>`}
+    ${resumen ? `<p class="dem-resumen">${esc(resumen)}</p>` : ''}
+  </div>
+  ${fuera.length ? `<div class="panel">
+    <h3>Otras ciudades</h3>
+    <p class="ph">Preguntan por una ciudad de la que el asistente no tiene la disponibilidad: los pasa a tu equipo.</p>
+    <div class="dem-ciudades">${fuera.map(f => `<span>${esc(f.ciudad)}<b>${nf.format(f.n)}</b></span>`).join('')}</div>
+  </div>` : ''}`;
+}
+async function pintarDemanda(silencioso){
+  const turno = ++DEM.turno;
+  const slug = TENANT?.slug || '';
+  const clave = slug + '|' + DEM.per;
+  if (DEM.clave.split('|')[0] !== slug){ DEM.datos = null; DEM.abiertos.clear(); ESPERA = null; }
+  if (!silencioso && (DEM.clave !== clave || !DEM.datos)) pintaEn(demCabecera() + esqueleto('lista'));
+  const [r, e] = await Promise.all([
+    supabase.rpc('mt_mi_demanda', { p_desde: periodoDesde(DEM.per) }),
+    supabase.rpc('mt_mi_lista_espera')
+  ]);
+  if (turno !== DEM.turno || VISTA !== 'demanda') return;
+  aplicaEspera(e);
+  const bueno = !r.error && r.data?.ok;
+  if (bueno){ DEM.datos = r.data; DEM.clave = clave; ULTIMA = Date.now(); pintarCuando(); }
+  // Un refresco que falla deja lo que había.
+  else if (silencioso && DEM.clave === clave) return;
+  const d = bueno ? r.data : null;
+  const y = window.scrollY;
+  pintaEn(demCabecera() + (d ? demSinAtender(d) + demEspera() + demPiden(d)
+    : `<div class="panel"><div class="vacio"><strong>No se ha podido cargar la demanda.</strong><br>${esc(r.error ? mensajeError(r.error) : 'Sin acceso a esta empresa.')}</div></div>`), silencioso);
+  if (silencioso) window.scrollTo({ top: y, behavior: 'instant' });
+  document.querySelectorAll('[data-dem]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.dem === DEM.per) return;
+    DEM.per = b.dataset.dem;
+    try { localStorage.setItem('demanda_periodo', DEM.per); } catch {}
+    pintarDemanda();
+  }));
+  document.querySelectorAll('.dem-grupo').forEach(g => g.addEventListener('toggle', () =>
+    g.open ? DEM.abiertos.add(g.dataset.g) : DEM.abiertos.delete(g.dataset.g)));
+  document.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
+  document.querySelectorAll('.dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
 }
 
 /* ---------- lista de espera ----------

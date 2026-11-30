@@ -1119,6 +1119,41 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       .concat(CITAS_CORREO.map(c => ({ ...c })))
       .sort((a, b) => new Date(b.inicio) - new Date(a.inicio)),
     mt_mi_lista_espera: () => ESPERA.map(e => ({ ...e })),
+    // Pantalla «Demanda»: peticiones inventadas sobre las personas de la demo.
+    mt_mi_demanda: a => {
+      const desde = a?.p_desde ? +new Date(a.p_desde) : 0;
+      const gente = vivas().filter(p => p.servicio === 'despacho');
+      // [motivo, centro, barrio, tramo, personas, cuántos, hace cuántos días el primero]
+      const PEDIDOS = [
+        ['sin_hueco', 'castellana', '', '5-9', 6, 6, 1], ['precio', 'chamberi', '', '2', 2, 4, 2],
+        ['sin_hueco', 'tablas', '', '10-19', 12, 3, 3], ['barrio_sin_centro', '', 'arganzuela', 'sin', null, 3, 5],
+        ['tamano', 'mendez', '', '1', 1, 2, 9], ['precio', 'castellana', '', '3-4', 4, 2, 16], ['barrio_sin_centro', '', 'pozuelo', 'sin', null, 1, 40]
+      ];
+      let i = 0;
+      const grupos = PEDIDOS.map(([motivo, centro, barrio, tramo, personas, cuantos, dias]) => {
+        const lista = [];
+        for (let k = 0; k < cuantos && gente.length; k++, i++) {
+          const p = gente[(i * 7) % gente.length], cuando = AHORA - (dias + k * 2) * DIA - (i % 9) * HORA;
+          if (cuando >= desde) lista.push({ user_ref: p.user_ref, nombre: p.nombre, personas,
+            tipo: i % 4 === 0 ? 'exterior' : null, presupuesto: motivo === 'precio' ? precioDespacho(personas) - 150 : null,
+            m2: motivo === 'tamano' ? 8 : null, entrada: null, cuando: iso(cuando) });
+        }
+        return { motivo, centro, barrio, tramo, n: lista.length, gente: lista, ultima: lista[0]?.cuando };
+      }).filter(g => g.n).sort((x, y) => y.n - x.n);
+      // Lo que piden en general, según los días del periodo.
+      const parte = !desde ? 1 : Math.min(1, Math.max(0.12, (AHORA - desde) / (120 * DIA)));
+      const q = n => Math.round(n * parte);
+      const por_centro = CENTROS.map(c => {
+        const tramos = { '1': q(c.peso), '2': q(c.peso * 0.6), '3-4': q(c.peso * 0.5), '5-9': q(c.peso * 0.3), '10-19': q(c.peso * 0.12), 'sin': q(c.peso * 0.4) };
+        return { centro: c.clave, total: Object.values(tramos).reduce((s, n) => s + n, 0), tramos };
+      });
+      const personas = por_centro.reduce((s, c) => s + c.total, 0);
+      return { ok: true, centros: Object.fromEntries(CENTROS.map(c => [c.clave, c.nombre])), apunta_desde: iso(AHORA - 75 * DIA),
+        sin_atender: grupos, sin_atender_personas: grupos.reduce((s, g) => s + g.n, 0),
+        piden: { personas, por_centro, tramos: {}, plazo: { meses: q(personas * 0.5), corto: q(personas * 0.2) },
+          tipo: { exterior: q(personas * 0.18), interior: q(personas * 0.07) },
+          fuera: OTRAS_CIUDADES.map(([ciudad, , , n]) => ({ ciudad, n: q(n) })).filter(f => f.n) } };
+    },
 
     // Escrituras: cambian lo que se ve, solo en esta pestaña.
     mt_pausar: a => { const hasta = AHORA + (a?.p_horas ? a.p_horas * HORA : 3650 * DIA); PAUSAS.set(a.p_user_ref, { hasta }); return iso(hasta); },
