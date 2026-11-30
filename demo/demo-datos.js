@@ -1163,6 +1163,9 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_contactado_fuera_marcar: a => { const x = { en: iso(Date.now()), por: 'direccion@coworkingdemo.es', nota: a?.p_nota || null }; CONTACTADOS.set(a.p_user_ref, x); return { ok: true, ...x }; },
     mt_contactado_fuera_quitar: a => { CONTACTADOS.delete(a?.p_user_ref); return { ok: true }; },
     mt_guardar_lead: a => { const l = LEADS.find(x => x.id === Number(a?.p_id)); if (l) Object.assign(l, a.p_campos || {}); return true; },
+    // Cuota al pasar a «Cliente» (SQL 202).
+    mt_lead_alquiler: a => { const l = LEADS.find(x => x.id === Number(a?.p_id));
+      if (l) Object.assign(l, { valor_mes: a.p_cuota, meses: a.p_meses, alquiler_que: a.p_que }); return { ok: true }; },
     mt_mover_lead: a => {
       const l = LEADS.find(x => x.id === Number(a?.p_id)); if (!l) return false;
       const desde = l.etapa; l.etapa = a.p_etapa;

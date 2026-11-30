@@ -2549,7 +2549,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-11-30g · Latido: vuelve «Tus números» (fuera «Lo que ha traído el asistente»); demanda en el Latido (SQL 210-211)';
+const VERSION = '2026-11-30h · Demanda en el Latido (lo que no se pudo dar y quién espera hueco; SQL 210-211) y cuota al pasar a Cliente en el Embudo (SQL 202)';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -11163,7 +11163,7 @@ function embPedirAlquiler(l){
   d.id = 'dlg-alquiler'; d.className = 'dlg-alquiler';
   d.innerHTML = `<form method="dialog">
     <h3>¿Qué ha alquilado ${l.nombre ? `<bdi>${esc(l.nombre)}</bdi>` : 'esta persona'}?</h3>
-    <p class="ph">Con la cuota, el Latido enseña lo que ha traído el asistente. Si no la sabes, déjala vacía: cuenta como alquiler, pero no suma euros.</p>
+    <p class="ph">Con la cuota, el Embudo suma en «Cerrado» lo que entra al mes. Si no la sabes, déjala vacía: cuenta como cliente, pero no suma euros.</p>
     <label for="al_que">Qué alquiló</label>
     <select id="al_que"><option value="">Sin decir</option>${QUE.map(q => `<option${q === l.alquiler_que ? ' selected' : ''}>${q}</option>`).join('')}</select>
     <div class="al-dos"><div><label for="al_cuota">Cuota al mes, sin IVA</label>

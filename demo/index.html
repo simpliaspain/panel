@@ -202,6 +202,33 @@
   @media (max-width:820px){
   }
 
+  /* ---------- DEMANDA, en el Latido (30/11) ----------
+     Lo que piden y no se puede dar. Una línea por petición, que al abrirse
+     dice quién la hizo; al lado, quién espera hueco. */
+  .dem-grupo{border-bottom:1px solid var(--linea)}
+  .dem-grupo:last-of-type{border-bottom:0}
+  .dem-grupo summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}
+  .dem-grupo summary::-webkit-details-marker{display:none}
+  .dem-n{flex:none;min-width:30px;font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--pulso);text-align:right}
+  .dem-frase{flex:1;min-width:0;font-size:13.5px;line-height:1.45}
+  .dem-motivo{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:var(--gris);background:var(--fondo);border-radius:10px;padding:1px 8px;white-space:nowrap}
+  .dem-flecha{flex:none;color:var(--gris);font-size:12px;transition:transform .15s}
+  .dem-grupo[open] .dem-flecha{transform:rotate(90deg)}
+  .dem-gente{margin:0 0 12px 42px;display:grid;gap:6px}
+  .dem-quien{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;width:100%;text-align:left;font:inherit;
+             background:var(--fondo);border:0;border-radius:10px;padding:9px 12px;cursor:pointer;color:inherit}
+  .dem-quien b{font-size:13px}
+  .dem-quien span{font-size:12px;color:var(--gris)}
+  .dem-quien span:last-of-type{margin-left:auto}
+  .dem-quien em{flex-basis:100%;font-style:normal;font-weight:400;font-size:12px;color:var(--gris)}
+  .dem-quien span{font-weight:400}
+  .dem-espera .dem-quien{background:none;border-bottom:1px solid var(--linea);border-radius:0;padding:11px 0}
+  .dem-espera .dem-quien:last-of-type{border-bottom:0}
+  .dem-mas{background:none;border:0;padding:10px 0 0;font:inherit;font-size:13px;font-weight:600;color:var(--pulso);cursor:pointer}
+  .dem-para{font-size:11.5px;color:var(--gris);margin-top:5px}
+  .panel p.dem-plazo{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--linea)}
+  @media (max-width:560px){ .dem-gente{margin-left:0} }
+
   /* ---------- TUS NÚMEROS ----------
      Cada partida con su cuenta escrita debajo. Una cifra sin la
      operación que la produce no se puede defender delante de nadie. */
@@ -2378,6 +2405,15 @@
   .emb-tnom{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .emb-tque{font-size:12px;color:var(--gris);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .emb-tpie{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  /* 30/11: ventana «¿Qué ha alquilado?» (SQL 202). */
+  .dlg-alquiler{border:1px solid var(--linea);border-radius:14px;padding:20px 22px;max-width:420px;width:calc(100% - 32px)}
+  .dlg-alquiler::backdrop{background:rgba(10,14,26,.35)}
+  .dlg-alquiler h3{margin:0 0 6px;font-size:17px}
+  .dlg-alquiler label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 4px}
+  .dlg-alquiler select,.dlg-alquiler input{box-sizing:border-box;width:100%;font:inherit;font-size:14px;border:1px solid var(--borde-fuerte);border-radius:8px;padding:8px 10px}
+  .dlg-alquiler .al-dos{display:flex;gap:10px}.dlg-alquiler .al-dos>div{flex:1}
+  .dlg-alquiler .al-botones{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px}
+  .dlg-alquiler .al-no{background:none;font:inherit;font-size:14px;font-weight:600;color:var(--gris);padding:12px 14px}
   .emb-thace{margin-left:auto;font-size:11px;color:var(--gris);white-space:nowrap}
   .emb-mover{font:inherit;font-size:11px;font-weight:600;color:var(--pulso);background:none;border:1px solid var(--linea);
              border-radius:8px;padding:2px 8px;cursor:pointer}
@@ -2513,7 +2549,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = 'demo · 2026-11-29';
+const VERSION = 'demo · 2026-11-30';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7836,7 +7872,7 @@ async function refrescar(){
    recuento de 24 horas no vale para «7 días». Se vacía al entrar. */
 let LATIDO_CACHE = new Map();
 let ACT_PERS = null;   // mt_actividad_personas (SQL 111); null = no ha llegado
-const DEPENDE_RANGO = new Set(['resumen', 'porHora', 'lat', 'lugares', 'patron', 'numeros']);
+const DEPENDE_RANGO = new Set(['resumen', 'porHora', 'lat', 'lugares', 'patron', 'numeros', 'demanda']);
 
 async function datos(periodo = PERIODO){
   const desde = periodoDesde(periodo).toISOString(), horas = periodoHoras(periodo);
@@ -7855,7 +7891,7 @@ async function datos(periodo = PERIODO){
   // el panel abierto (lo normal en una demostración) salía como un
   // número de WhatsApp y con «Llamar» roto. Si fallan, se queda la
   // lista que había.
-  const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers] = await Promise.all([
+  const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers, demanda, espera] = await Promise.all([
     supabase.rpc('mt_mis_contactos'),
     supabase.rpc('mt_conversaciones_lista', { p_limite: 1000 }),
     supabase.rpc('mt_resumen',    { p_horas: horas, p_desde: desde }),
@@ -7871,8 +7907,12 @@ async function datos(periodo = PERIODO){
     supabase.rpc('mt_mis_numeros',    { p_desde: desde }),
     // 20/11: Actividad reciente por persona (SQL 111). Si falla, se usa
     // la de antes (mt_actividad), agrupada aquí.
-    supabase.rpc('mt_actividad_personas', { p_limite: 40 })
+    supabase.rpc('mt_actividad_personas', { p_limite: 40 }),
+    // 30/11 (SQL 210-211): lo que no se pudo dar y quién espera hueco.
+    supabase.rpc('mt_mi_demanda', { p_desde: desde }),
+    supabase.rpc('mt_mi_lista_espera')
   ]);
+  aplicaEspera(espera);
   if (cts && !cts.error && Array.isArray(cts.data)) CONTACTOS = cts.data;
   if (pers && !pers.error && Array.isArray(pers.data)) ACT_PERS = pers.data;
 
@@ -7883,7 +7923,7 @@ async function datos(periodo = PERIODO){
   //   · al día: ha llegado ahora;
   //   · viejos: no ha llegado, y se usa lo último que llegó;
   //   · fallos: no ha llegado nunca, y su bloque lo dice.
-  const R = { convs, resumen, porHora, lat, reciente, lugares, patron, numeros };
+  const R = { convs, resumen, porHora, lat, reciente, lugares, patron, numeros, demanda };
   const clave = k => DEPENDE_RANGO.has(k) ? k + '|' + periodo : k;
   const D = {}, fallos = new Set(), viejos = new Set();
   for (const k of Object.keys(R)){
@@ -7931,6 +7971,7 @@ async function datos(periodo = PERIODO){
   return {
     convs: cs,
     num: fila('numeros'),
+    dem: fila('demanda'),
     res,
     porHora: lista('porHora'),
     total: res.mensajes || 0,
@@ -7949,7 +7990,8 @@ const LECTURAS_LATIDO = {
   convs:'las conversaciones', resumen:'el recuento de mensajes',
   porHora:'el cardiograma', lat:'el tiempo de respuesta',
   reciente:'las últimas conversaciones', lugares:'servicios y zonas',
-  patron:'cuándo escriben', numeros:'tus números'
+  patron:'cuándo escriben', numeros:'tus números',
+  demanda:'lo que no se pudo dar'
 };
 
 /* ---------- vista: latido ---------- */
@@ -8141,6 +8183,8 @@ function pintarLatidoCon(d, silencioso){
     ? LMAP.getContainer() : null;
 
   const F = d.fallos;
+  // Demanda (SQL 211): la usan la fila nueva y «Ubicaciones» y «Servicios».
+  DEM.datos = d.dem?.ok ? d.dem : null;
   const NO_LLEGA = 'No ha llegado el dato';
   // El bloque cuya lectura no ha llegado lo dice con su título, en vez
   // de desaparecer o enseñar ceros.
@@ -8230,6 +8274,8 @@ function pintarLatidoCon(d, silencioso){
       ${F.has('numeros') ? sinDato('Tus números') : seguro('Tus números', () => bloqueNumeros(d.num))}
     </div>
 
+    ${F.has('demanda') ? (demOculto() ? '' : sinDato('No se les pudo dar')) : seguro('No se les pudo dar', () => bloqueDemanda(d))}
+
     ${F.has('patron') ? sinDato('Cuándo escriben') : seguro('Cuándo escriben', () => bloquePatron(d))}
 
     <div class="rejilla2">
@@ -8262,6 +8308,7 @@ function pintarLatidoCon(d, silencioso){
   // El mapa lo monta su observador cuando entra en pantalla, no
   // aquí: así Leaflet solo se descarga si alguien baja hasta él.
   tramo('Señales', activarSenales);
+  tramo('Demanda', activarDemanda);
 
   tramo('Actividad reciente', () => {
     // desde la actividad reciente se abre la conversación completa
@@ -8730,12 +8777,14 @@ function bloqueTemas(d, cat){
           </div>
           <div class="btrack"><div class="bfill az"
             style="width:${(t.conversaciones / max * 100).toFixed(1)}%"></div></div>
+          ${cat === 'ubicacion' ? demParaCuantos(t.nombre) : ''}
         </div>`).join('')}
       </div>` : ''}
       ${gen.length ? `<p class="nota" style="margin:${list.length ? '16px' : '0'} 0 0">
         ${gen.map(g => `${nf.format(g.conversaciones)} ${
           Number(g.conversaciones) === 1 ? 'conversación nombra' : 'conversaciones nombran'}
           ${esc(g.nombre)} sin concretar.`).join(' ')}</p>` : ''}
+      ${cat === 'servicio' ? demPlazo() : ''}
       ${!list.length ? `<div class="vacio">Sin menciones concretas a
         ${esc(E(cat + '_vacio'))}.</div>` : ''}
   </div>`;
@@ -11102,12 +11151,59 @@ function pintarTablero(){
   embPintarCols(lista);
 }
 
+
+// 30/11 (SQL 202): suma al mes de los clientes con importe, y la ventana
+// para apuntar qué alquiló y su cuota al pasar a alguien a «Cliente».
+// Sin cuota cuenta como alquiler, pero no suma euros (nada de ticket medio).
+const embSumaMes = l => Math.round(l.filter(p => p.cerrado === 'ganado')
+  .reduce((t, p) => t + (Number(p.lead?.valor_mes) > 0 ? Number(p.lead.valor_mes) : 0), 0));
+function embPedirAlquiler(l){
+  if (!l || !(CFG.rol === 'operador' || TENANT?.puede_escribir)) return;
+  $('#dlg-alquiler')?.remove();
+  const QUE = ['Despacho', 'Puesto en coworking', 'Oficina virtual', 'Sala', 'Otro'];
+  const d = document.createElement('dialog');
+  d.id = 'dlg-alquiler'; d.className = 'dlg-alquiler';
+  d.innerHTML = `<form method="dialog">
+    <h3>¿Qué ha alquilado ${l.nombre ? `<bdi>${esc(l.nombre)}</bdi>` : 'esta persona'}?</h3>
+    <p class="ph">Con la cuota, el Embudo suma en «Cerrado» lo que entra al mes. Si no la sabes, déjala vacía: cuenta como cliente, pero no suma euros.</p>
+    <label for="al_que">Qué alquiló</label>
+    <select id="al_que"><option value="">Sin decir</option>${QUE.map(q => `<option${q === l.alquiler_que ? ' selected' : ''}>${q}</option>`).join('')}</select>
+    <div class="al-dos"><div><label for="al_cuota">Cuota al mes, sin IVA</label>
+      <input id="al_cuota" inputmode="decimal" placeholder="Ej.: 450" value="${Number(l.valor_mes) > 0 ? esc(String(l.valor_mes).replace('.', ',')) : ''}"></div>
+      <div><label for="al_meses">Permanencia (meses)</label>
+      <input id="al_meses" inputmode="numeric" placeholder="Si se sabe" value="${l.meses ? esc(String(l.meses)) : ''}"></div></div>
+    <p class="faviso mal" id="al_aviso" hidden></p>
+    <div class="al-botones"><button value="no" class="al-no">Ahora no</button><button value="si" id="al_ok" class="btn corto">Guardar</button></div>
+  </form>`;
+  document.body.appendChild(d);
+  const num = t => { t = String(t || '').trim().replace(/\s*(€|eur|euros)$/i, ''); if (!t) return null;
+    if (!/^\d[\d.,]*$/.test(t)) return NaN;
+    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    return Number(t); };
+  d.querySelector('#al_ok').addEventListener('click', async ev => {
+    ev.preventDefault();
+    const cuota = num(d.querySelector('#al_cuota').value), meses = num(d.querySelector('#al_meses').value);
+    const mal = t => { const a = d.querySelector('#al_aviso'); a.textContent = t; a.hidden = false; };
+    if (Number.isNaN(cuota) || (cuota != null && (cuota <= 0 || cuota > 1e6))) return mal('La cuota tiene que ser un importe al mes, por ejemplo 450 o 1.200,50.');
+    if (Number.isNaN(meses) || (meses != null && (!Number.isInteger(meses) || meses < 1 || meses > 120))) return mal('La permanencia va en meses, de 1 a 120 (o déjala vacía).');
+    const { error } = await supabase.rpc('mt_lead_alquiler', { p_id: l.id, p_cuota: cuota, p_meses: meses, p_que: d.querySelector('#al_que').value || null });
+    if (error) return mal('No se ha podido guardar: ' + (mensajeError(error) || 'error'));
+    l.valor_mes = cuota; l.meses = meses;
+    d.close(); d.remove();
+    coAviso(cuota ? `Guardado: ${nf.format(cuota)} € al mes.` : 'Guardado como cliente, sin importe.');
+    await refrescarEmbudo();
+  });
+  d.addEventListener('close', () => d.remove());
+  d.showModal();
+  d.querySelector('#al_cuota').focus();
+}
+
 function embTarjeta(p, k){
   const hora = t => new Date(t).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
   return `<div class="emb-tarjeta" draggable="true" data-embk="${esc(p.k)}" tabindex="0" role="button" aria-label="${esc(p.nombre || p.tel || p.email || 'Sin nombre')}">
     <span class="emb-tnom">${embNombre(p)}</span>
     <span class="emb-tque">${esc(p.que || 'Sin concretar qué busca')}</span>
-    <span class="emb-tpie">${embCanalPill(p)}${p.cerrado ? `<span class="pill ${p.cerrado === 'ganado' ? 'vd' : 'nt'}">${p.cerrado === 'ganado' ? 'Cliente' : 'Perdido'}</span>` : ''}
+    <span class="emb-tpie">${embCanalPill(p)}${p.cerrado ? `<span class="pill ${p.cerrado === 'ganado' ? 'vd' : 'nt'}">${p.cerrado === 'ganado' ? 'Cliente' : 'Perdido'}</span>` : ''}${p.cerrado === 'ganado' && Number(p.lead?.valor_mes) > 0 ? `<span class="pill vd" title="Cuota al mes, sin IVA">${nf.format(Number(p.lead.valor_mes))}&nbsp;€/mes</span>` : ''}
       <span class="emb-thace">${k === 'reservada' && p.fut ? esc(fechaCorta(new Date(p.fut).toISOString())) + ' · ' + hora(p.fut) : p.ultima ? esc(desdeEntonces(p.ultima).txt) : ''}</span>
       <button type="button" class="emb-mover" data-embmover="${esc(p.k)}" aria-haspopup="menu" title="Mover a otra columna">Mover</button></span>
   </div>`;
@@ -11125,7 +11221,7 @@ function embPintarCols(lista){
       k === 'reservada' ? (a.fut || 0) - (b.fut || 0) : new Date(b.ultima || 0) - new Date(a.ultima || 0));
     const vistos = EMB_EXP[k] ? dentro : dentro.slice(0, EMB_POR_COL);
     return `<section class="emb-col emb-col-${k}" data-embcol="${k}" aria-label="${t}">
-      <div class="emb-ccab" title="${esc(ayuda)}"><b>${t}</b><span class="emb-n">${nf.format(dentro.length)}</span></div>
+      <div class="emb-ccab" title="${esc(ayuda)}"><b>${t}</b>${k === 'cerrado' && embSumaMes(dentro) ? `<span class="emb-n" title="Cuotas al mes de los clientes de esta columna (las que tienen importe)">${nf.format(embSumaMes(dentro))}&nbsp;€/mes</span>` : ''}<span class="emb-n">${nf.format(dentro.length)}</span></div>
       <div class="emb-tarjetas">
         ${vistos.map(p => embTarjeta(p, k)).join('') || '<p class="emb-vacia">Nadie</p>'}
         ${dentro.length > vistos.length ? `<button type="button" class="lmas" data-embmas="${k}">Ver ${dentro.length - vistos.length} más</button>` : ''}
@@ -11157,6 +11253,7 @@ async function embMover(k, destino){
     if (l && l.etapa !== EMB_A_ETAPA[destino]){
       const m = await supabase.rpc('mt_mover_lead', { p_id: l.id, p_etapa: EMB_A_ETAPA[destino], p_nota: 'Movido en el tablero' });
       if (!m?.error) l.etapa = EMB_A_ETAPA[destino];
+      if (!m?.error && destino === 'ganado') setTimeout(() => embPedirAlquiler(l), 0);
     }
   }
   if (error){
@@ -11547,6 +11644,145 @@ function enlazarLeads(){
       if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ir(); }
     });
   });
+}
+
+/* ---------- Latido: demanda (30/11, SQL 210-211) ----------
+   Lo que no se pudo dar y quién espera hueco, en una fila del Latido y con
+   su periodo. Además, el detalle que mejora «Ubicaciones» (para cuántas
+   personas buscan en cada centro) y «Servicios» (plazo y tipo). Todo lo
+   agrupa Supabase con reglas fijas (mt_mi_demanda); la lista de espera es
+   la de siempre (mt_mi_lista_espera). Se oculta con
+   settings.modulos.demanda = false. */
+const DEM = { datos:null, abiertos:new Set(), todos:new Set() };
+const DEM_CORTO = 5;   // líneas a la vista en cada bloque; el resto, al pulsar
+const DEM_PARA = { '1':'para 1 persona', '2':'para 2 personas', '3-4':'para 3 o 4 personas', '5-9':'para 5 a 9 personas',
+  '10-19':'para 10 a 19 personas', '20+':'para 20 personas o más', 'sin':'' };
+const DEM_MOTIVO = { sin_hueco:'Sin hueco', precio:'Precio', tamano:'Tamaño', barrio_sin_centro:'Zona sin centro' };
+const DEM_TILDES = { chamberi:'Chamberí', arguelles:'Argüelles', malasana:'Malasaña', lavapies:'Lavapiés', vicalvaro:'Vicálvaro',
+  tetuan:'Tetuán', chamartin:'Chamartín', leganes:'Leganés', mostoles:'Móstoles', alcorcon:'Alcorcón', torrejon:'Torrejón',
+  pacifico:'Pacífico', 'principe pio':'Príncipe Pío', 'plaza de espana':'Plaza de España', 'alcala de henares':'Alcalá de Henares' };
+// «las-tablas» → «Las Tablas»; manda el nombre del catálogo del cliente.
+const demTitulo = t => String(t || '').split(/[\s-]+/).map((p, i) => i && ['de','del','la','las'].includes(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+const demCentro = k => DEM.datos?.centros?.[k] || demTitulo(k);
+const demBarrio = b => DEM_TILDES[b] || demTitulo(b);
+const demLlano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+const demOculto = () => CFG.modulos?.demanda === false;
+
+function demFrase(g){
+  const una = g.n === 1;
+  if (g.motivo === 'barrio_sin_centro')
+    return `${una ? 'persona preguntó' : 'personas preguntaron'} por <b>${esc(demBarrio(g.barrio))}</b>, donde no hay centro`;
+  const para = DEM_PARA[g.tramo] ? ' ' + DEM_PARA[g.tramo] : '';
+  const donde = g.centro ? `en <b>${esc(demCentro(g.centro))}</b>` : 'en ningún centro';
+  if (g.motivo === 'precio')
+    return `${una ? 'persona buscó' : 'personas buscaron'} despacho${para} ${donde} y no ${una ? 'le' : 'les'} encajó el precio`;
+  if (g.motivo === 'tamano')
+    return `${una ? 'persona quería' : 'personas querían'} un despacho${para} más pequeño de lo que había libre ${donde}`;
+  return `${una ? 'persona pidió' : 'personas pidieron'} despacho${para} ${donde} y no había`;
+}
+function demDetalle(p){
+  const t = [];
+  if (p.personas) t.push(`${nf.format(p.personas)} ${p.personas === 1 ? 'persona' : 'personas'}`);
+  if (p.tipo) t.push(p.tipo);
+  if (p.presupuesto) t.push(`hasta ${nf.format(p.presupuesto)} €/mes`);
+  if (p.m2) t.push(`unos ${nf.format(p.m2)} m²`);
+  if (p.entrada) t.push(`para el ${fechaCorta(p.entrada + 'T12:00:00')}`);
+  return t.join(' · ');
+}
+const demQuien = (ref, nombre) => nombre ? `<bdi>${esc(nombre)}</bdi>` : `<span class="mono">${esc(String(ref).split('@')[0])}</span>`;
+// Las primeras líneas, y un botón para ver el resto (se recuerda al refrescar).
+function demCortar(clave, lineas){
+  const todo = DEM.todos.has(clave);
+  if (lineas.length <= DEM_CORTO) return lineas.join('');
+  return (todo ? lineas : lineas.slice(0, DEM_CORTO)).join('')
+    + `<button type="button" class="dem-mas" data-mas="${clave}">${todo ? 'Ver menos' : `Ver todo (${nf.format(lineas.length)})`}</button>`;
+}
+function demSinAtender(d){
+  const grupos = d.sin_atender || [];
+  const lineas = grupos.map(g => {
+    const clave = [g.motivo, g.centro, g.barrio, g.tramo].join('|');
+    return `<details class="dem-grupo" data-g="${esc(clave)}"${DEM.abiertos.has(clave) ? ' open' : ''}>
+      <summary><span class="dem-n">${nf.format(g.n)}</span><span class="dem-frase">${demFrase(g)}<span class="dem-motivo">${esc(DEM_MOTIVO[g.motivo] || g.motivo)}</span></span><span class="dem-flecha" aria-hidden="true">▸</span></summary>
+      <div class="dem-gente">${(g.gente || []).map(p => `<button type="button" class="dem-quien" data-ver="${esc(p.user_ref)}">
+        <b>${demQuien(p.user_ref, p.nombre)}</b><span>${esc(demDetalle(p))}</span><span>${esc(fechaCorta(p.cuando))}</span></button>`).join('')}</div>
+    </details>`;
+  });
+  const n = d.sin_atender_personas || 0;
+  const desde = d.apunta_desde ? `Se apunta desde el ${fechaCorta(d.apunta_desde)}.` : '';
+  const resumen = n ? `${nf.format(n)} ${n === 1 ? 'persona' : 'personas'}, ${PER_FRASE[PERIODO]}. Pulsa una línea para ver quiénes son. ` : '';
+  return `<div class="panel" id="p-sinatender">
+    <h3>No se les pudo dar</h3>
+    <p class="ph">${esc(resumen + desde) || 'Lo que piden y no se les puede dar.'}</p>
+    ${lineas.length ? demCortar('sin', lineas) : `<div class="vacio">${d.apunta_desde
+      ? `Nada en este periodo.<br>Elige un periodo más largo arriba.`
+      : `<strong>Todavía no hay nada apuntado.</strong><br>Aquí saldrá lo que se pida sin hueco, fuera de precio, de otro tamaño o en una zona sin centro.`}</div>`}
+  </div>`;
+}
+function demEspera(){
+  if (ESPERA === null) return '';
+  const lineas = esperando().map(e => {
+    const sedes = (Array.isArray(e.centros) ? e.centros : []).filter(Boolean).map(demCentro);
+    const busca = [buscaEspera({ ...e, centros: sedes }) || 'Sin concretar', e.presupuesto ? `hasta ${nf.format(e.presupuesto)} €/mes` : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="dem-quien" data-espera="${esc(e.id)}">
+      <b>${demQuien(e.telefono || e.user_ref, e.nombre)}</b><span>Desde el ${esc(fechaCorta(e.creado_en))}</span>
+      <em>${esc(busca)}</em></button>`;
+  });
+  return `<div class="panel dem-espera" id="p-espera">
+    <h3>Esperando hueco</h3>
+    <p class="ph">Pidieron aviso cuando quede un despacho libre y el asistente les avisa solo. Son los de ahora, sea cual sea el periodo.</p>
+    ${lineas.length ? demCortar('espera', lineas) : '<div class="vacio">Nadie está esperando hueco ahora.</div>'}
+  </div>`;
+}
+// La fila del Latido. Un cliente sin catálogo de despachos y sin nada
+// apuntado ni en espera no la ve.
+function bloqueDemanda(d){
+  if (demOculto()) return '';
+  const dem = DEM.datos;
+  const conCatalogo = dem && Object.keys(dem.centros || {}).length > 0;
+  const a = dem && (conCatalogo || dem.apunta_desde) ? demSinAtender(dem) : '';
+  const b = a || esperando().length ? demEspera() : '';
+  return a || b ? `<div class="rejilla2">${a}${b}</div>` : '';
+}
+function activarDemanda(){
+  document.querySelectorAll('.dem-grupo').forEach(g => g.addEventListener('toggle', () =>
+    g.open ? DEM.abiertos.add(g.dataset.g) : DEM.abiertos.delete(g.dataset.g)));
+  document.querySelectorAll('.dem-mas').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.mas;
+    DEM.todos.has(k) ? DEM.todos.delete(k) : DEM.todos.add(k);
+    const hueco = b.closest('.rejilla2');
+    hueco.outerHTML = bloqueDemanda();
+    activarDemanda();
+  }));
+  document.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
+  document.querySelectorAll('.dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
+}
+// «Ubicaciones»: bajo cada centro, para cuántas personas buscan quienes lo han
+// dicho. La zona del Latido («Las Tablas (Madrid)») se casa con el centro del
+// catálogo por el nombre; si no casa, no se pone nada.
+function demParaCuantos(lugar){
+  const dem = DEM.datos;
+  if (demOculto() || !dem?.piden) return '';
+  const n = demLlano(String(lugar).replace(/\s*\([^()]*\)\s*$/, ''));
+  const c = (dem.piden.por_centro || []).find(x => {
+    const m = demLlano(demCentro(x.centro));
+    return m === n || m.startsWith(n + ' ');
+  });
+  if (!c) return '';
+  const partes = ['1', '2', '3-4', '5-9', '10-19', '20+'].filter(t => c.tramos?.[t])
+    .map(t => `${nf.format(c.tramos[t])} para ${t === '20+' ? '20 o más' : t}`);
+  return partes.length ? `<div class="dem-para">Buscan: ${partes.join(' · ')} ${c.tramos['1'] && partes.length === 1 ? 'persona' : 'personas'}</div>` : '';
+}
+// «Servicios»: de quienes lo han dicho, por meses o por horas, y exterior o interior.
+function demPlazo(){
+  const p = DEM.datos?.piden;
+  if (demOculto() || !p) return '';
+  const lista = [
+    p.plazo?.meses ? `${nf.format(p.plazo.meses)} por meses` : '',
+    p.plazo?.corto ? `${nf.format(p.plazo.corto)} por horas o días` : '',
+    p.tipo?.exterior ? `${nf.format(p.tipo.exterior)} exterior` : '',
+    p.tipo?.interior ? `${nf.format(p.tipo.interior)} interior` : ''
+  ].filter(Boolean);
+  return lista.length ? `<p class="nota dem-plazo">Entre quienes lo han dicho: ${lista.join(' · ')}.</p>` : '';
 }
 
 /* ---------- lista de espera ----------
@@ -12106,6 +12342,7 @@ function enlazarFicha(l, caja = '#mbox'){
       devolver(pendiente);
       const t = et === 'perdido' ? 'Marcado como perdido' : 'Etapa: ' + NOMBRE_ETAPA[et];
       aviso(t, true); anunciar(t);
+      if (et === 'ganado') embPedirAlquiler(nuevo);
     }
     else cerrar();
   }
