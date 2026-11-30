@@ -2562,7 +2562,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-11-30i · Correo: quitar fotos de la respuesta (✕ o Supr), descartar con confirmación, Supr ya no tira el correo abierto, lo escrito no se pierde (SQL 230)';
+const VERSION = '2026-11-30j · Correo: etiqueta de respuesta descartada o cambiada en el correo; tiempo máximo en las llamadas a n8n; pestañas de operador que no mezclan empresas; documentos solo https';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4181,6 +4181,14 @@ function crFotos(bo, ed){
    tamaño; la imagen la baja «[MT] Correo · Adjunto» del buzón (solo
    lectura, SQL 89) y la guarda 30 días. Las muy pequeñas (logos de firmas)
    no se enseñan. */
+/* 30/11 (auditoría): ninguna llamada a n8n se queda esperando para siempre. Si n8n
+   no contesta en ese tiempo, falla como un corte de conexión y se dice. */
+function fetchN8n(url, opciones = {}, ms = 30000){
+  // El temporizador no se quita al llegar la respuesta: así también corta una descarga
+  // que se atasca a medias (r.blob(), r.json()). Si ya ha terminado, abortar no hace nada.
+  const c = new AbortController(); setTimeout(() => c.abort(), ms);
+  return fetch(url, { ...opciones, signal: c.signal });
+}
 const N8N_ADJUNTO = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/correo/adjunto';
 const CR_ADJ = new Map();     // 'mensaje|n' -> URL del blob, '' si no se pudo, null pidiéndose
 const crEsImagen = a => /^image\/(jpeg|jpg|png|gif|webp)$/i.test(a?.tipo || '');
@@ -4217,7 +4225,7 @@ async function crCargarAdjuntos(){
       CR_ADJ.set(k, null);
       const [mid, n] = k.split('|');
       try {
-        const r = await fetch(`${N8N_ADJUNTO}?m=${encodeURIComponent(mid)}&n=${encodeURIComponent(n)}`, { headers:{ 'Authorization':'Bearer ' + token } });
+        const r = await fetchN8n(`${N8N_ADJUNTO}?m=${encodeURIComponent(mid)}&n=${encodeURIComponent(n)}`, { headers:{ 'Authorization':'Bearer ' + token } });
         if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw new Error(r.status);
         const url = window.URL.createObjectURL(await r.blob());   // window.URL: aquí «URL» es la de Supabase
         CR_ADJ.set(k, url); poner(k, url);
@@ -4240,7 +4248,7 @@ async function crCargarFotos(){
     if (CR_FOTOS.has(k)){ if (CR_FOTOS.get(k)) img.src = CR_FOTOS.get(k); continue; }
     CR_FOTOS.set(k, null);
     try {
-      const r = await fetch(`${N8N_FOTO}?b=${encodeURIComponent(img.dataset.crfoto)}&n=${encodeURIComponent(img.dataset.n)}`,
+      const r = await fetchN8n(`${N8N_FOTO}?b=${encodeURIComponent(img.dataset.crfoto)}&n=${encodeURIComponent(img.dataset.n)}`,
         { headers:{ 'Authorization':'Bearer ' + token } });
       if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw new Error(r.status);
       // window.URL: en este archivo «URL» es la dirección de Supabase.
@@ -4296,7 +4304,7 @@ async function crAbrirPortal(mensajeId, antes){
     const token = data?.session?.access_token;
     if (!token) throw new Error('Vuelve a entrar en el panel.');
     if (antes) await antes();
-    const r = await fetch(`${N8N_ENLACE}?m=${encodeURIComponent(mensajeId)}`, { headers:{ 'Authorization':'Bearer ' + token } });
+    const r = await fetchN8n(`${N8N_ENLACE}?m=${encodeURIComponent(mensajeId)}`, { headers:{ 'Authorization':'Bearer ' + token } });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !/^https:\/\/([a-z0-9-]+\.)*(idealista\.com|fotocasa\.es|habitaclia\.com|pisos\.com)\//i.test(j.url || '')) throw new Error(j.error || 'No se ha encontrado el enlace.');
     if (v){ v.opener = null; v.location.replace(j.url); } else window.open(j.url, '_blank', 'noopener');
@@ -4466,7 +4474,7 @@ async function crCargarTextos(){
     CR_HTML.set(id, null);
     let x;
     try {
-      const r = await fetch(`${N8N_TEXTO}?m=${encodeURIComponent(id)}&f=html`, { headers:{ 'Authorization':'Bearer ' + token } });
+      const r = await fetchN8n(`${N8N_TEXTO}?m=${encodeURIComponent(id)}&f=html`, { headers:{ 'Authorization':'Bearer ' + token } });
       const j = await r.json().catch(() => ({}));
       x = r.ok && (typeof j.html === 'string' || typeof j.texto === 'string') ? { html: j.html || null, texto: j.texto, dentro: j.dentro || [] } : { error: j.error || 'error ' + r.status };
     } catch (e) { x = { error: 'sin conexión' }; }
@@ -4904,6 +4912,9 @@ function crFila(h){
   else if (crConf(h)) eti.push(`<span class="pill ${crConfTarde(crConf(h)) ? 'rj' : 'am'}">${crConfTarde(crConf(h)) ? 'Sin confirmar' : 'Por confirmar'}</span>`);
   else if (h.activo && ['propuesto', 'editado'].includes(h.borrador?.estado) && /^No se ha enviado/.test(h.borrador.error || '')) eti.push('<span class="pill rj">No enviado</span>');
   else if (h.activo && h.borrador?.estado === 'dudoso') eti.push('<span class="pill rj">Revisar envío</span>');
+  // 30/11 (auditoría): que se vea en la lista que la respuesta se descartó o la cambiaron en su programa de correo.
+  else if (h.activo && h.borrador?.estado === 'descartado') eti.push('<span class="pill nt">Respuesta descartada</span>');
+  else if (h.activo && h.borrador?.estado === 'editado') eti.push('<span class="pill am">Cambiada en el correo</span>');
   else if (crParaEquipo(h)) eti.push('<span class="pill am">Tarea del equipo</span>');
   // Al buscar, la carpeta. Máximo dos etiquetas: el asunto se tiene que leer.
   if (CO.realBusca?.trim() && !crEnIdealista() && eti.length < 2)
@@ -5331,8 +5342,8 @@ async function crEnviarPedir(id){
   let r, j;
   try {
     const { data } = await supabase.auth.getSession();
-    r = await fetch(N8N_ENVIAR, { method:'POST', headers:{ 'Authorization':'Bearer ' + (data?.session?.access_token || ''), 'Content-Type':'application/json' },
-      body: JSON.stringify({ borrador: bo.id, texto, version: crVersionBase(bo) }) });
+    r = await fetchN8n(N8N_ENVIAR, { method:'POST', headers:{ 'Authorization':'Bearer ' + (data?.session?.access_token || ''), 'Content-Type':'application/json' },
+      body: JSON.stringify({ borrador: bo.id, texto, version: crVersionBase(bo) }) }, 90000);   // con fotos puede tardar
     j = await r.json().catch(() => ({}));
   } catch { return fuera('Se ha cortado la conexión. Mira cómo queda este correo antes de volver a enviarlo.'); }
   // 30/11: con la sesión caducada no ha salido nada; decirlo claro.
@@ -7673,6 +7684,28 @@ function opAltos(){
 }
 addEventListener('resize', () => { if (OP.activo) opAltos(); });
 
+/* 30/11 (auditoría, seguridad): la empresa elegida la guarda Supabase por persona
+   (mt_ver_como), no por pestaña. Si en otra pestaña se cambia de empresa o de
+   candado, esta escribiría en la otra empresa sin saberlo. Se avisan entre ellas
+   y la que se ha quedado atrás se bloquea hasta recargar. */
+const OP_PESTANA = Math.random().toString(36).slice(2);
+const OP_CANAL = 'BroadcastChannel' in window ? new BroadcastChannel('simplia-panel-empresa') : null;
+function opAvisarPestanas(){ try { OP_CANAL?.postMessage({ de: OP_PESTANA, slug: OP.slug, abierto: !!OP.abierto }); } catch {} }
+OP_CANAL?.addEventListener('message', ({ data: d }) => {
+  if (!d || d.de === OP_PESTANA || !OP.activo || $('#opotra')) return;
+  if (d.slug === OP.slug && d.abierto === !!OP.abierto) return;
+  const v = document.createElement('div'); v.id = 'opotra'; v.className = 'cr-confv';
+  v.setAttribute('role', 'alertdialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-labelledby', 'opotrat');
+  const candado = d.slug === OP.slug;
+  v.innerHTML = `<div class="cr-confc"><h3 id="opotrat">${candado ? (d.abierto ? 'Se ha abierto' : 'Se ha cerrado') + ' el candado en otra pestaña' : 'Has cambiado de empresa en otra pestaña'}</h3>
+    <p class="co-para">${candado ? 'El candado es el mismo en todas las pestañas.' : 'En otra pestaña has entrado en «' + esc(d.slug) + '».'}
+    Esta pestaña se ha parado para que no guardes nada ${candado ? 'sin querer' : 'en la empresa equivocada'}. Al recargarla, el candado queda cerrado en todas.</p>
+    <div class="cr-acc2"><button class="cbtn" type="button">Recargar esta pestaña</button></div></div>`;
+  v.querySelector('button').addEventListener('click', () => location.reload());
+  [...document.body.children].forEach(x => { if (!/^(SCRIPT|STYLE)$/.test(x.tagName)) x.inert = true; });
+  document.body.append(v); v.querySelector('button').focus();
+});
+
 async function opCandado(){
   const b = $('#opcandado'); if (b) b.disabled = true;
   const abrir = !OP.abierto;
@@ -7681,7 +7714,7 @@ async function opCandado(){
     if (b) b.disabled = false;
     return coAviso('No se ha podido cambiar el candado' + (error?.message ? ': ' + error.message : '.'));
   }
-  OP.abierto = abrir;
+  OP.abierto = abrir; opAvisarPestanas();
   // Lo que puede hacer se vuelve a pedir a Supabase (no se supone).
   const r = await supabase.rpc('mt_mi_config');
   const t = Array.isArray(r.data) ? r.data[0] : r.data;
@@ -7740,9 +7773,9 @@ async function cuLlamarN8n(cuerpo){
   const token = data?.session?.access_token;
   if (!token) return { ok:false, error:'La sesión ha caducado: vuelve a entrar.' };
   try {
-    const r = await fetch(N8N_CUENTAS, { method:'POST',
+    const r = await fetchN8n(N8N_CUENTAS, { method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + token },
-      body: JSON.stringify({ ...cuerpo, base: cuBase() }) });
+      body: JSON.stringify({ ...cuerpo, base: cuBase() }) }, 60000);   // manda un correo: más margen
     const j = await r.json().catch(() => ({}));
     return r.ok ? j : { ok:false, error: j.error || ('El servidor ha respondido ' + r.status) };
   } catch (e) { return { ok:false, error:'No se ha podido contactar con el servidor.' }; }
@@ -7850,7 +7883,7 @@ function cuPintar(){
 async function opEntrar(slug){
   const { data, error } = await supabase.rpc('mt_ver_como', { p_slug: slug, p_modo: 'lectura' });
   if (error || data !== true){ coAviso('No se ha podido entrar en esa empresa' + (error?.message ? ': ' + error.message : '.')); return false; }
-  OP.slug = slug; OP.abierto = false;
+  OP.slug = slug; OP.abierto = false; opAvisarPestanas();
   CO.cliente = slug; CO.real = null; CO.realPedidoPara = null; CO.realAbierto = null; CO.historial = [];
   document.body.classList.remove('eligiendo');
   SITIO = null;
@@ -7906,7 +7939,7 @@ async function arrancar(){
     if (OP.elegir){ OP.elegir = false; return opElegir(); }
     if (!OP.slug){
       OP.slug = t.slug; OP.abierto = false;
-      await supabase.rpc('mt_ver_como', { p_slug: t.slug, p_modo: 'lectura' });
+      await supabase.rpc('mt_ver_como', { p_slug: t.slug, p_modo: 'lectura' }); opAvisarPestanas();
       const r2 = await supabase.rpc('mt_mi_config');
       const t2 = Array.isArray(r2.data) ? r2.data[0] : r2.data;
       if (t2) Object.assign(t, t2);
@@ -10234,7 +10267,7 @@ async function pintarAjustes(silencioso){
       <p class="ph">Documentos que usa el asistente para responder.
          Para cambiarlos, escríbenos.</p>
       <div class="docs">
-        ${CFG.documentos.map(doc => `<a class="doc" href="${esc(doc.url)}"
+        ${CFG.documentos.filter(doc => /^https?:\/\//i.test(String(doc?.url || '').trim())).map(doc => `<a class="doc" href="${esc(String(doc.url).trim())}"
             target="_blank" rel="noopener noreferrer">
           <span class="dico" aria-hidden="true">📄</span>
           <span class="dtx">
