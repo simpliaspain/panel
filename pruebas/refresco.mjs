@@ -2,13 +2,15 @@
    leyendo: la conversación abierta en Conversaciones y la ficha
    abierta en el Embudo. Ver la explicación en refresco.js.
 
-   Uso:  node pruebas/refresco.mjs [ruta/al/index.html]            */
+   Uso:  node pruebas/refresco.mjs [ruta/al/index.html]
+   Sin argumentos prueba staging/index.html, lo que se va a subir.
+   No necesita jsdom: usa navegador-simulado.js.                    */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
 
-const archivo = process.argv[2] || 'index.html';
+const archivo = process.argv[2] || 'staging/index.html';
 const js = fs.readFileSync(archivo, 'utf8')
   .split('<script type="module">')[1].split('</script>')[0]
   .replace(/^\s*import[^\n]*\n/gm, '')

@@ -124,7 +124,9 @@ globalThis.supabase.rpc = async (fn, args = {}) => {
   if (RETRASO_FN[fn]) await espera(RETRASO_FN[fn]);
   if (FALLA.has(fn)) return { data:null, error:{ message:'sin red' } };
   if (fn === 'mt_demanda') return { data: DEMANDA.map(d => ({ ...d })), error:null };
-  if (fn === 'mt_mensajes_contacto'){
+  // leerMensajes pide hoy mt_mensajes_contacto2 (SQL 54); la de siempre
+  // queda de respaldo. Aquí devuelven lo mismo.
+  if (fn === 'mt_mensajes_contacto' || fn === 'mt_mensajes_contacto2'){
     const ref = args.p_user_ref;
     if (RETRASO[ref]) await espera(RETRASO[ref]);
     return { data: (MSGS[ref] || []).map(m => ({ ...m })), error:null };
@@ -226,6 +228,9 @@ comprobar('al volver, sigue la conversación que se estaba leyendo',
   detalle().includes('soy Ana'), true);
 
 console.log('\n=== Embudo: la ficha abierta ===');
+// Desde el 20/11 el Embudo abre en «Tablero» en pantalla ancha; la ficha
+// en la columna (#pficha) y las filas .lfila son de la vista «Lista».
+EMB_MODO = 'lista';
 VISTA = 'embudo';
 await pintarEmbudo();
 abrirLead(7);

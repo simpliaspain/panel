@@ -1,0 +1,36 @@
+# Pruebas del panel en cada subida (30/11/2026, auditoría del panel, fase 5).
+# Carga staging/index.html y producción (index.html) en un navegador simulado
+# (jsdom) con un Supabase falso: no llama a Supabase ni a n8n.
+# Si falla, GitHub lo marca en rojo en el commit; GitHub Pages publica igual,
+# así que antes de pasar staging a producción hay que mirar que esté en verde.
+name: Pruebas del panel
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', '404.html', 'staging/**', 'maestro.html', 'pruebas/**', '.github/workflows/pruebas.yml']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar jsdom
+        run: npm install --no-save --no-package-lock jsdom@24
+      - name: Staging · navegador
+        run: node pruebas/navegador.mjs staging/index.html maestro.html
+      - name: Staging · refresco
+        run: node pruebas/refresco.mjs staging/index.html
+      - name: Producción · navegador
+        run: node pruebas/navegador.mjs index.html maestro.html
+      - name: Producción · refresco
+        run: node pruebas/refresco.mjs index.html
