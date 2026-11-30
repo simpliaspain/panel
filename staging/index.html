@@ -247,6 +247,56 @@
   .dem-tabla th:first-child,.dem-tabla td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--blanco)}
   .dem-tabla td.nada{color:var(--borde-fuerte)}
   .dem-resumen{color:var(--gris);font-size:12px;margin-top:12px}
+  /* Pestaña «Socios» (30/11, Pack Socios) */
+  .soc-estados{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-8px 0 22px}
+  .soc-estados small{color:var(--gris);font-size:12px}
+  .soc-estado{font-size:12px;font-weight:600;color:var(--gris);background:var(--blanco);border:1px solid var(--linea);border-radius:10px;padding:5px 11px}
+  .soc-estado.on{color:var(--tinta);border-color:var(--verde)}
+  .soc-mes{font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;border:1px solid var(--linea);background:var(--blanco);color:var(--tinta)}
+  .soc-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+  .soc-cifra{background:var(--fondo);border-radius:10px;padding:12px 14px;display:grid;gap:2px;align-content:start}
+  .soc-cifra span{font-size:12px;color:var(--gris)}
+  .soc-cifra b{font-size:24px;font-weight:800;letter-spacing:-.03em}
+  .soc-cifra small{font-size:11px;color:var(--gris)}
+  .soc-sub{font-size:13px;margin:20px 0 8px}
+  .soc-persona{border:1px solid var(--linea);border-left-width:4px;border-radius:10px;padding:14px 16px;margin-bottom:10px}
+  .soc-persona.alto{border-left-color:var(--rojo)}
+  .soc-persona.medio{border-left-color:var(--ambar)}
+  .soc-quien{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+  .soc-quien b{font-size:14px}
+  .soc-quien span{font-size:12px;color:var(--gris)}
+  .soc-quien em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--gris)}
+  .soc-persona ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+  .soc-cita{margin:8px 0 0;font-size:13px;color:var(--gris);overflow-wrap:anywhere}
+  .soc-acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .soc-acciones a.cbtn{text-decoration:none;display:inline-block}
+  .soc-nota{margin-top:10px;display:grid;gap:6px}
+  .soc-nota label{font-size:12px;color:var(--gris)}
+  .soc-nota textarea{font:inherit;font-size:13px;width:100%;box-sizing:border-box;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;resize:vertical}
+  .soc-error{color:var(--rojo);font-size:12px}
+  .soc-fila{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;border-bottom:1px solid var(--linea);padding:10px 0}
+  .soc-fila:last-child{border-bottom:0}
+  .soc-fila span{font-size:12px;color:var(--gris)}
+  .soc-avisos{list-style:none;margin:10px 0 16px;padding:0;display:grid;gap:6px}
+  .soc-avisos li{font-size:13px;line-height:1.45;border-left:3px solid var(--linea);padding:3px 0 3px 10px}
+  .soc-avisos li.alerta{border-left-color:var(--rojo)}
+  .soc-avisos li.aviso{border-left-color:var(--ambar)}
+  .soc-avisos li.bien{border-left-color:var(--verde)}
+  .soc-barras{display:grid;gap:7px}
+  .soc-barra{display:grid;grid-template-columns:minmax(110px,200px) 1fr 40px;align-items:center;gap:12px;font-size:13px}
+  .soc-barra i{height:8px;background:var(--fondo);border-radius:4px;overflow:hidden}
+  .soc-barra u{display:block;height:100%;background:var(--verde);text-decoration:none}
+  .soc-barra u.regular{background:var(--ambar)}
+  .soc-barra u.mal{background:var(--rojo)}
+  .soc-barra b{text-align:right}
+  .soc-tema{margin-bottom:14px;font-size:13px;line-height:1.5}
+  .soc-tema p{margin:4px 0 0}
+  @media print{
+    body.soc-imprimiendo header, body.soc-imprimiendo #opfranja, body.soc-imprimiendo .soc-noimp, body.soc-imprimiendo .franja{display:none!important}
+    body.soc-imprimiendo{background:#fff}
+    body.soc-imprimiendo .panel, body.soc-imprimiendo .soc-persona{break-inside:avoid}
+    body.soc-imprimiendo .soc-cifra, body.soc-imprimiendo .soc-barra i, body.soc-imprimiendo .soc-barra u{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
   @media (max-width:560px){ .dem-motivo{display:none} .dem-gente{margin-left:0} .dem-n{min-width:30px;font-size:20px} }
 
   /* ---------- TUS NÚMEROS ----------
@@ -2527,6 +2577,7 @@
       <button data-v="idealista" hidden>Idealista</button>
       <button data-v="embudo">Embudo</button>
       <button data-v="demanda">Demanda</button>
+      <button data-v="socios" hidden>Socios</button>
       <button data-v="agenda">Agenda</button>
       <button data-v="ajustes">Configuración</button>
     </nav>
@@ -2570,7 +2621,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-11-30b · Pantalla «Demanda» (SQL 210-211); y lo de 30a: lo que ha traído el asistente (SQL 202-203)';
+const VERSION = '2026-11-30c · Pestaña «Socios» (Pack Socios, SQL 220-222); y lo de 30b y 30a';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -2936,6 +2987,7 @@ function tic30(){
   if (VISTA === 'embudo' && !$('#lbusca')?.value) return refrescarEmbudoVista();
   if (VISTA === 'agenda') return pintarAgenda(true);
   if (VISTA === 'demanda') return pintarDemanda(true);
+  if (VISTA === 'socios' && SOC.apuntando === null) return pintarSocios(true);
 }
 
 // 20/11 (pedido del usuario): sin botón de actualizar. Cada 20 segundos la
@@ -3016,6 +3068,7 @@ function irA(v){
   if (v === 'embudo') return CO.embudoCanal === 'correo' && correoPermitido() && CO_MAQUETA ? pintarEmbudoCorreo() : pintarEmbudo();
   if (v === 'agenda') return pintarAgenda();
   if (v === 'demanda') return pintarDemanda();
+  if (v === 'socios') return pintarSocios();
   // Al pasar de Correo a Idealista (o al revés) la búsqueda empieza de cero.
   if ((v === 'correo' || v === 'idealista') && CO.realVista !== v){ CO.realBusca = ''; CO.realVista = v; }
   if (v === 'correo' && correoPermitido()) return pintarCorreo();
@@ -7721,6 +7774,7 @@ async function arrancar(){
   CFG.rol = t.rol;
   CFG.ajustes = t.ajustes || {};
   correoAcceso();
+  socAcceso();   // 30/11: la pestaña «Socios», solo con el pack
   // `nombre`, no `name`: mt_mi_config devuelve la columna en
   // castellano como todo el esquema, y aquí se leía en inglés. En la
   // cabecera del panel ponía literalmente "undefined".
@@ -7879,6 +7933,7 @@ async function refrescar(){
   else if (VISTA === 'embudo')  await refrescarEmbudoVista();
   else if (VISTA === 'agenda')  await pintarAgenda(true);
   else if (VISTA === 'demanda') await pintarDemanda(true);
+  else if (VISTA === 'socios')  await pintarSocios(true);
   else if (VISTA === 'correo')  coRefrescar(true);
   else                          await pintarAjustes(true);
   b?.classList.remove('girando');
@@ -11875,6 +11930,225 @@ async function pintarDemanda(silencioso){
     g.open ? DEM.abiertos.add(g.dataset.g) : DEM.abiertos.delete(g.dataset.g)));
   document.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
   document.querySelectorAll('.dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
+}
+
+/* ---------- vista: socios (30/11, Pack Socios, SQL 220-222) ----------
+   Solo sale si la empresa tiene el pack (mt_panel_pack_socios). Cifras del
+   mes (mt_panel_informe_mensual), quién necesita atención y la encuesta
+   (mt_panel_encuestas_leer) y las reseñas de Google. Encender y cambiar
+   textos lo hace Simplia; aquí lo único que se escribe es «Ya le hemos
+   llamado» (mt_panel_encuesta_gestionar). */
+const SOC = { slug:'', mes:null, datos:null, turno:0, apuntando:null, nota:'' };
+const SOC_ESPACIO = { igual:'Se quedan igual', mas:'Necesitarán más', menos:'Necesitarán menos', valorando:'Valoran otras opciones', no_se:'Aún no lo saben' };
+
+async function socAcceso(){
+  const b = document.querySelector('nav button[data-v="socios"]');
+  if (!b) return;
+  b.hidden = true;
+  const slug = TENANT?.slug;
+  if (!slug) return;
+  // Sin la función (SQL 222 sin instalar) o sin pack: la pestaña no sale.
+  const r = await supabase.rpc('mt_panel_pack_socios', { p_slug: slug });
+  if (TENANT?.slug !== slug) return;
+  b.hidden = !(r.data?.ok && r.data.contratado);
+}
+
+const socNum = v => v === null || v === undefined || v === '' ? '·' : nf.format(v);
+const socDec = v => v === null || v === undefined ? '·' : Number(v).toLocaleString('es-ES', { minimumFractionDigits:1, maximumFractionDigits:2 });
+const socNps = v => v === null || v === undefined ? '·' : (v > 0 ? '+' : '') + v;
+const socDia = d => d ? fechaCorta(String(d).slice(0, 10) + 'T12:00:00') : '';
+const socMes = m => new Date(m + '-15T12:00:00').toLocaleDateString('es-ES', { month:'long', year:'numeric' });
+const socCifra = (titulo, valor, pie) => `<div class="soc-cifra"><span>${esc(titulo)}</span><b>${valor}</b><small>${pie || '&nbsp;'}</small></div>`;
+const socTabla = (cab, filas) => `<div class="dem-tabla"><table><thead><tr>${cab.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
+  <tbody>${filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+function socCabecera(informe, pack){
+  const meses = informe?.meses || [];
+  const e = pack?.estado || {};
+  const estado = [['Felicitaciones', e.felicitaciones], ['Reseñas', e.resenas], ['Encuestas', e.encuestas]]
+    .map(([t, on]) => `<span class="soc-estado${on ? ' on' : ''}">${t}: ${on ? 'en marcha' : 'sin encender'}</span>`).join('');
+  return `<div class="latcab">
+    <h2 class="tit">Socios</h2>
+    <div class="latper soc-noimp">
+      ${meses.length ? `<select class="soc-mes" data-soc-mes aria-label="Mes">${meses.map(m =>
+        `<option value="${esc(m)}"${m === informe.mes ? ' selected' : ''}>${esc(socMes(m))}</option>`).join('')}</select>` : ''}
+      <button type="button" class="cbtn sec" data-soc="imprimir">Imprimir o PDF</button>
+    </div>
+  </div>
+  ${pack?.estado ? `<div class="soc-estados">${estado}<small class="soc-noimp">Para encender algo o cambiar un texto, escríbenos.</small></div>` : ''}`;
+}
+
+function socAtencion(enc, puede){
+  const riesgo = (enc?.riesgo || []).filter(x => x.nivel !== 'bajo' || x.llamada_pendiente);
+  const mas = (enc?.riesgo || []).filter(x => x.oportunidad);
+  const respuestas = new Map((enc?.oleada?.respuestas || []).map(r => [Number(r.id), r]));
+  if (!riesgo.length && !mas.length)
+    return `<div class="panel"><h3>Necesitan atención</h3><div class="vacio"><strong>Nadie por ahora.</strong><br>
+      Aquí saldrá quien pida que le llaméis o dé señales de que puede irse, a partir de las encuestas.</div></div>`;
+  const persona = x => {
+    const r = respuestas.get(Number(x.respuesta_id));
+    const tel = String(r?.telefono || '').replace(/[^\d+]/g, '');
+    const abierta = SOC.apuntando !== null && SOC.apuntando === Number(x.respuesta_id);
+    return `<div class="soc-persona ${x.nivel === 'alto' ? 'alto' : x.nivel === 'medio' ? 'medio' : ''}">
+      <div class="soc-quien"><b><bdi>${esc(x.nombre || x.email)}</bdi></b>
+        <span>${esc([x.empresa, x.centro].filter(Boolean).join(' · '))}</span>
+        ${x.nivel !== 'bajo' ? `<em>Riesgo ${esc(x.nivel)}</em>` : ''}</div>
+      <ul>${(x.motivos || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>
+      ${r?.motivo ? `<p class="soc-cita">«<bdi>${esc(r.motivo)}</bdi>»</p>` : ''}
+      <div class="soc-acciones soc-noimp">
+        ${tel ? `<a class="cbtn sec" href="tel:${esc(tel)}">Llamar</a>` : ''}
+        ${x.email ? `<a class="cbtn sec" href="mailto:${esc(x.email)}">Escribir</a>` : ''}
+        ${puede && x.llamada_pendiente && x.respuesta_id && !abierta
+          ? `<button type="button" class="cbtn" data-soc="apuntar" data-id="${esc(x.respuesta_id)}">Ya le hemos llamado</button>` : ''}
+      </div>
+      ${abierta ? `<div class="soc-nota soc-noimp"><label for="socnota">¿Qué habéis hablado? (opcional)</label>
+        <textarea id="socnota" rows="2" maxlength="1000">${esc(SOC.nota)}</textarea>
+        <div class="soc-acciones"><button type="button" class="cbtn" data-soc="guardar" data-id="${esc(x.respuesta_id)}">Guardar</button>
+        <button type="button" class="cbtn sec" data-soc="cancelar">Cancelar</button><span class="soc-error" role="alert"></span></div></div>` : ''}
+    </div>`;
+  };
+  return `<div class="panel">
+    <h3>Necesitan atención</h3>
+    <p class="ph">Es una lista para decidir a quién llamar primero. Sale de las encuestas y del contrato; no asegura que alguien se vaya a ir.</p>
+    ${riesgo.length ? riesgo.map(persona).join('') : '<div class="vacio">Nadie con riesgo de baja ni esperando una llamada.</div>'}
+  </div>
+  ${mas.length ? `<div class="panel"><h3>Pueden necesitar más espacio</h3><p class="ph">Lo han dicho en la encuesta.</p>
+    ${mas.map(x => `<div class="soc-fila"><b><bdi>${esc(x.nombre || x.email)}</bdi></b><span>${esc([x.empresa, x.centro].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>` : ''}`;
+}
+
+function socResenas(c){
+  const centros = c?.centros || [];
+  if (!centros.length)
+    return `<div class="panel"><h3>Reseñas en Google</h3><div class="vacio"><strong>Todavía no hay cifras.</strong><br>
+      Antes de pedir la primera reseña se apunta la nota y el número de reseñas de cada centro.</div></div>`;
+  const desde = c.desde ? `desde el ${socDia(c.desde)}` : '';
+  return `<div class="panel">
+    <h3>Reseñas en Google</h3>
+    <p class="ph">Según la ficha pública a ${esc(socDia(c.ultima_foto))}. ${c.desde ? 'No todas las reseñas nuevas vienen de nuestros correos.' : 'Aún no se están pidiendo: estas son las cifras de partida.'}</p>
+    <div class="soc-cifras">
+      ${socCifra('Nota media', socDec(c.nota), c.desde && c.nota_partida !== null ? `Antes: ${socDec(c.nota_partida)}` : '')}
+      ${socCifra('Reseñas', socNum(c.total))}
+      ${c.desde ? socCifra('Reseñas nuevas', socNum(c.nuevas), esc(desde))
+        + socCifra('Abrieron el enlace', socNum(c.abrieron_enlace), `de ${socNum(c.pedidas)} peticiones enviadas`) : ''}
+      ${c.desde && c.con_api ? socCifra('Reseñas de socios', socNum(c.de_socios), 'identificadas por el nombre') : ''}
+    </div>
+    ${socTabla(['Centro', 'Nota', 'Reseñas', 'Nuevas'], centros.map(x => [esc(x.nombre),
+      c.desde && x.partida_nota !== null && x.partida_nota !== x.nota ? `${socDec(x.partida_nota)} → <b>${socDec(x.nota)}</b>` : socDec(x.nota),
+      socNum(x.total), x.nuevas === null ? '·' : socNum(x.nuevas)]))}
+  </div>`;
+}
+
+function socEncuesta(enc){
+  const o = enc?.oleada, cfg = enc?.config || {};
+  const proxima = cfg.activo && cfg.proxima ? `La próxima sale el lunes ${socDia(cfg.proxima)}.` : cfg.activo ? '' : 'Las encuestas no están encendidas.';
+  if (!o)
+    return `<div class="panel"><h3>Encuesta de socios</h3><div class="vacio"><strong>Todavía no ha salido ninguna.</strong><br>${esc(proxima)}</div></div>`;
+  const t = o.total || {};
+  const nombres = Object.fromEntries((o.aspectos || []).map(a => [a.clave, a.texto]));
+  const aspectos = Object.entries(t.aspectos || {}).sort((a, b) => a[1] - b[1]);
+  const centros = o.centros || [];
+  const espacio = Object.entries(t.espacio || {}).filter(([, n]) => n);
+  const temas = centros.filter(c => c.temas?.resumen);
+  return `<div class="panel">
+    <h3>Encuesta de socios${String(o.codigo).startsWith('prueba-') ? ' (prueba)' : ''}</h3>
+    <p class="ph">Del ${esc(socDia(o.abre))} al ${esc(socDia(o.cierra))}. ${esc(proxima)}</p>
+    <div class="soc-cifras">
+      ${socCifra('Recomendación (NPS)', socNps(t.nps), 'de −100 a +100')}
+      ${socCifra('Han contestado', socNum(t.respuestas), `de ${socNum(t.en_la_encuesta)}${t.tasa !== null && t.tasa !== undefined ? ` (${socNum(t.tasa)} %)` : ''}`)}
+      ${socCifra('Nota media', socDec(t.nota_media), 'sobre 10')}
+      ${socCifra('Esperan llamada', socNum(t.llamadas_pendientes), `${socNum(t.piden_llamada)} la han pedido`)}
+    </div>
+    ${aspectos.length ? `<h4 class="soc-sub">De peor a mejor valorado (1 a 5)</h4><div class="soc-barras">${aspectos.map(([k, v]) =>
+      `<div class="soc-barra"><span>${esc(nombres[k] || k)}</span><i><u class="${v < 3 ? 'mal' : v < 4 ? 'regular' : ''}" style="width:${Math.max(0, Math.min(100, v / 5 * 100))}%"></u></i><b>${socDec(v)}</b></div>`).join('')}</div>` : ''}
+    ${centros.length > 1 ? `<h4 class="soc-sub">Por centro</h4>${socTabla(['Centro', 'Respuestas', 'NPS', 'Nota'], centros.map(c =>
+      [esc(c.nombre), socNum(c.stats?.respuestas), socNps(c.stats?.nps), socDec(c.stats?.nota_media)]))}` : ''}
+    ${espacio.length ? `<p class="dem-resumen">${espacio.map(([k, n]) => `${esc(SOC_ESPACIO[k] || k)}: ${socNum(n)}`).join(' · ')}</p>` : ''}
+    ${temas.length ? `<h4 class="soc-sub">Lo que dicen</h4>${temas.map(c => `<div class="soc-tema"><b>${esc(c.nombre)}</b><p>${esc(c.temas.resumen)}</p>
+      ${(c.temas.citas || []).map(q => `<p class="soc-cita">«<bdi>${esc(q)}</bdi>»</p>`).join('')}</div>`).join('')}
+      <p class="dem-resumen">Resumen hecho con IA a partir de los comentarios, sin nombres.</p>` : ''}
+  </div>`;
+}
+
+function socMesBloque(informe){
+  if (!informe) return '';
+  const a = informe.actual || {}, s = a.socios || {}, f = a.felicitaciones || {};
+  const avisos = (informe.destacados || []).filter(d => d.donde !== 'chatbot')
+    .map(d => ({ ...d, texto: String(d.texto).replace(' en Encuestas.', '.') }));
+  return `<div class="panel">
+    <h3>${esc(socMes(informe.mes).replace(/^./, c => c.toUpperCase()))}${informe.en_curso ? ', hasta hoy' : ''}</h3>
+    ${avisos.length ? `<ul class="soc-avisos">${avisos.map(d => `<li class="${esc(d.nivel)}">${esc(d.texto)}</li>`).join('')}</ul>`
+      : '<p class="ph">Nada que destacar este mes.</p>'}
+    <div class="soc-cifras">
+      ${socCifra('Socios', socNum(s.activos_hoy), 'en la lista hoy')}
+      ${socCifra('Felicitaciones', socNum(f.enviadas), 'enviadas este mes')}
+      ${socCifra('Avisos a recepción', socNum(f.avisos_recepcion), 'de cumpleaños')}
+      ${socCifra('Bajas de correo', socNum(s.bajas_de_correo), 'este mes')}
+    </div>
+  </div>`;
+}
+
+function socDibuja(silencioso){
+  const { pack, informe, encuestas, error } = SOC.datos || {};
+  const y = window.scrollY;
+  if (error || !pack?.contratado){
+    pintaEn(socCabecera(null, null) + `<div class="panel"><div class="vacio"><strong>${error ? 'No se han podido cargar los datos de socios.' : 'Esta empresa no tiene el Pack Socios.'}</strong><br>${esc(error || '')}</div></div>`, silencioso);
+    return;
+  }
+  pintaEn(socCabecera(informe, pack)
+    + socAtencion(encuestas, pack.puede_editar)
+    + socMesBloque(informe)
+    + socResenas(pack.resenas)
+    + socEncuesta(encuestas), silencioso);
+  if (silencioso) window.scrollTo({ top: y, behavior: 'instant' });
+  document.querySelector('[data-soc-mes]')?.addEventListener('change', e => { SOC.mes = e.target.value; pintarSocios(); });
+  document.querySelector('#socnota')?.addEventListener('input', e => { SOC.nota = e.target.value; });
+  document.querySelectorAll('[data-soc]').forEach(b => b.addEventListener('click', () => socBoton(b)));
+}
+
+async function socBoton(b){
+  const que = b.dataset.soc;
+  if (que === 'imprimir'){
+    document.body.classList.add('soc-imprimiendo');
+    window.addEventListener('afterprint', () => document.body.classList.remove('soc-imprimiendo'), { once: true });
+    window.print();
+    return;
+  }
+  if (que === 'apuntar'){ SOC.apuntando = Number(b.dataset.id); SOC.nota = ''; socDibuja(true); $('#socnota')?.focus(); return; }
+  if (que === 'cancelar'){ SOC.apuntando = null; socDibuja(true); return; }
+  if (que !== 'guardar') return;
+  b.disabled = true;
+  const slug = TENANT?.slug;
+  const r = await supabase.rpc('mt_panel_encuesta_gestionar',
+    { p_slug: slug, p_respuesta: Number(b.dataset.id), p_gestionada: true, p_nota: SOC.nota.trim() || null });
+  if (r.error || !r.data?.ok){
+    b.disabled = false;
+    const e = document.querySelector('.soc-error');
+    if (e) e.textContent = r.error ? mensajeError(r.error) : (r.data?.error || 'No se ha podido guardar.');
+    return;
+  }
+  SOC.apuntando = null;
+  document.activeElement?.blur();
+  await pintarSocios(true);
+}
+
+async function pintarSocios(silencioso){
+  const turno = ++SOC.turno;
+  const slug = TENANT?.slug || '';
+  if (SOC.slug !== slug){ SOC.slug = slug; SOC.mes = null; SOC.datos = null; SOC.apuntando = null; }
+  if (!silencioso && !SOC.datos) pintaEn(socCabecera(null, null) + esqueleto('lista'));
+  const [p, i, e] = await Promise.all([
+    supabase.rpc('mt_panel_pack_socios', { p_slug: slug }),
+    supabase.rpc('mt_panel_informe_mensual', { p_slug: slug, p_mes: SOC.mes }),
+    supabase.rpc('mt_panel_encuestas_leer', { p_slug: slug, p_codigo: null })
+  ]);
+  if (turno !== SOC.turno || VISTA !== 'socios') return;
+  const fallo = [p, i, e].find(r => r.error || !r.data?.ok);
+  // Un refresco que falla deja lo que había.
+  if (fallo && silencioso && SOC.datos && !SOC.datos.error) return;
+  SOC.datos = fallo ? { error: fallo.error ? mensajeError(fallo.error) : 'Sin acceso a esta empresa.' }
+    : { pack: p.data, informe: i.data, encuestas: e.data };
+  if (!fallo){ ULTIMA = Date.now(); pintarCuando(); }
+  socDibuja(silencioso);
 }
 
 /* ---------- lista de espera ----------
