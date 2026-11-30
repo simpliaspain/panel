@@ -2,6 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- 30/11 (auditoría, seguridad): qué puede cargar la página. Los programas solo de
+     este sitio (el panel lleva su código dentro, de ahí 'unsafe-inline'); los datos
+     solo de Supabase y de n8n; nada de plugins ni formularios hacia fuera. Las
+     imágenes, de cualquier web https (fotos de perfil, mapas, iconos). Si se añade
+     un servicio nuevo, hay que añadirlo aquí o no cargará. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co wss://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- 30/11: ninguna otra web puede mostrar el panel dentro de la suya (engañar con
+     clics escondidos). GitHub Pages no deja poner la cabecera que lo prohíbe, así
+     que se hace aquí: dentro de un marco, la página no se ve y se va a la suya. -->
+<style id="sinmarco">html{display:none!important}</style>
+<script>if (window.self === window.top) document.getElementById('sinmarco').remove(); else window.top.location = window.self.location.href;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SimpliaSpain · Panel (demo)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3Cpath%20d%3D%22M9%2034h9.5l5-13.5L32%2047l6-18%204.5%205H55%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -2322,6 +2333,7 @@
   .cr-accs .cr-solopanel{margin-left:auto;font-size:11px;color:var(--gris);cursor:help}
   .cr-mano{display:block;margin:-4px 0 10px;font-size:12px}
   .cr-marco{background:#fff;border-radius:8px;overflow:hidden}
+  .cr-imgbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;padding:8px 12px;border-radius:8px;background:var(--fondo);font-size:13.5px;color:var(--gris)}
   .cr-marco iframe{display:block;width:100%;height:100%;border:0;background:#fff}
   .cr-det .co-orig{font-size:13.5px;line-height:1.5}
   .cr-det .co-orig p{margin:0 0 8px}
@@ -2545,13 +2557,13 @@
      que el panel se refresca solo. -->
 <div class="sr" id="anuncio" role="status" aria-live="polite" aria-atomic="true"></div>
 
+<!-- 30/11 (auditoría, seguridad): la librería de Supabase va dentro del propio panel
+     (/lib, sacada del paquete oficial de npm 2.117.3, dist/umd) y con su huella:
+     antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
+     Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
+     a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
 <script src="demo-datos.js"></script>
 <script type="module">
-// Versión EXACTA de la librería. Con @2 a secas, cada visita cargaba
-// la última 2.x publicada: el panel podía cambiar de comportamiento
-// sin que nadie lo tocara. 2.117.3 es la que se estaba sirviendo, así
-// que fijarla no cambia nada hoy. Para subirla, se cambia aquí, en los
-// dos paneles, y se pasan las pruebas.
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 
 const URL = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -2952,7 +2964,9 @@ window.addEventListener('focus', alVolver);
 $('#salir')?.addEventListener('click', async () => {
   clearInterval(TIMER);
   SIN_SITIO = true;
-  try { Object.keys(sessionStorage).filter(k => k.startsWith('cr-edit:')).forEach(k => sessionStorage.removeItem(k)); } catch {}   // 30/11
+  // 30/11 (auditoría): al salir no queda nada del correo en este navegador (ordenadores compartidos).
+  try { Object.keys(sessionStorage).filter(k => k.startsWith('cr-edit:')).forEach(k => sessionStorage.removeItem(k)); } catch {}
+  try { Object.keys(localStorage).filter(k => /^(simplia:correo:|cr-visto:)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
   await supabase.auth.signOut();
   location.reload();
 });
@@ -4370,9 +4384,23 @@ const crTextoDe = m => (m.texto != null && String(m.texto).trim()) ? m.texto : C
    formularios y sin poder tocar el panel. Mientras llega, o si falla, se ve
    el texto guardado. */
 const CR_HTML = new Map();   // mensaje → { html, texto, dentro, alto } | { error } | null (pidiéndose)
+/* 30/11 (auditoría, privacidad): las imágenes de fuera de un correo avisan al
+   remitente de cuándo y desde dónde se abrió (píxeles de seguimiento). No se cargan
+   hasta pulsar «Mostrar imágenes», salvo en los de idealista y los del propio buzón. */
+CO.crImgsVer = new Set();   // mensajes con las imágenes a la vista (solo en esta pestaña)
+const crImgsFuera = html => /<img[^>]+src\s*=\s*["']?\s*https?:|url\(\s*["']?\s*https?:|background\s*=\s*["']?\s*https?:/i.test(String(html || ''));
+function crImgsConfiable(m){
+  const dom = (String(m?.de || '').match(/@([a-z0-9.-]+\.[a-z]{2,})/i) || [])[1]?.toLowerCase() || '';
+  if (!dom) return false;
+  const propios = (CO.real?.buzones || []).map(b => String(b.email || '').split('@')[1]?.toLowerCase()).filter(Boolean);
+  return [...propios, 'idealista.com'].some(d => dom === d || dom.endsWith('.' + d));
+}
+const crImgsSi = m => CO.crImgsVer.has(m.id) || crImgsConfiable(m);
 function crTextoMsg(m){
   const x = CR_HTML.get(m.id), id = esc(m.id);
-  if (x?.html) return `<div class="cr-marco" data-crmarco="${id}" style="height:${x.alto || 160}px"></div>`;
+  if (x?.html) return (crImgsFuera(x.html) && !crImgsSi(m)
+      ? `<div class="cr-imgbar"><span>Las imágenes de este correo están ocultas para proteger tu privacidad.</span><button class="cbtn sec" type="button" data-cr="ver-imgs" data-id="${id}">Mostrar imágenes</button></div>` : '')
+    + `<div class="cr-marco" data-crmarco="${id}" style="height:${x.alto || 160}px"></div>`;
   const t = x && x.texto != null ? x.texto : m.texto;
   const hay = t != null && String(t).trim();
   if (x && !x.error) return hay ? `<div class="co-orig">${coParrafos(t)}</div>`
@@ -4382,7 +4410,7 @@ function crTextoMsg(m){
   return `<div data-crtxt="${id}" aria-busy="true">${hay ? `<div class="co-orig">${coParrafos(t)}</div>` : '<div class="co-orig co-para cr-txtcarga">Leyendo el correo del buzón…</div>'}</div>`;
 }
 // Solo se quita lo que podría ejecutar algo o sacar al usuario de aquí; el diseño no se toca.
-function crDocTalCual(html){
+function crDocTalCual(html, imgs = true){
   const doc = new DOMParser().parseFromString(String(html), 'text/html');
   doc.querySelectorAll('script,base,iframe,frame,frameset,object,embed,applet,meta[http-equiv]').forEach(n => n.remove());
   doc.querySelectorAll('*').forEach(n => {
@@ -4392,14 +4420,16 @@ function crDocTalCual(html){
     }
     if (n.matches('a,area')){ n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
   });
-  doc.head.insertAdjacentHTML('afterbegin', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https:; font-src data: https:; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><style>html{overflow-y:hidden;height:auto!important}</style>`);
+  doc.head.insertAdjacentHTML('afterbegin', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${imgs ? 'data: https:' : 'data:'}; style-src 'unsafe-inline' https:; font-src data: https:; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><style>html{overflow-y:hidden;height:auto!important}</style>`);
   return (doc.doctype ? '<!doctype html>' : '') + doc.documentElement.outerHTML;
 }
 function crPintarMarcos(){
   document.querySelectorAll('[data-crmarco]:empty').forEach(div => {
     const id = div.dataset.crmarco, x = CR_HTML.get(id);
     if (!x?.html) return;
-    x.doc ??= crDocTalCual(x.html);
+    const m = (CO.real?.hilos || []).flatMap(h => h.mensajes || []).find(y => y.id === id);
+    const imgs = !m || crImgsSi(m);
+    if (!x.doc || x.docImgs !== imgs){ x.doc = crDocTalCual(x.html, imgs); x.docImgs = imgs; }
     const f = document.createElement('iframe');
     f.title = 'Correo original';
     f.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');   // sin allow-scripts
@@ -6214,6 +6244,11 @@ if (!window.__crOyentes){
     if (que === 'bo-deshacer') return crEnvioDeshacer(el.dataset.id, el.dataset.v);
     if (que === 'bo-guardar') return crBorradorGuardar(el.dataset.id, el);
     if (que === 'bo-descartar') return crBorradorDescartar(el.dataset.id, el.dataset.v === '1', el);
+    if (que === 'ver-imgs'){   // 30/11: las imágenes de fuera de este correo, a la vista
+      CO.crImgsVer.add(el.dataset.id);
+      document.querySelectorAll(`[data-crmarco="${CSS.escape(el.dataset.id)}"]`).forEach(d => d.replaceChildren());
+      el.closest('.cr-imgbar')?.remove(); crPintarMarcos(); return;
+    }
     if (que === 'bo-quitarfoto') return crFotosQuitar(el.dataset.b, [el.dataset.n]);
     if (que === 'bo-mia'){ const bo = crHiloDeBorrador(el.dataset.b)?.borrador; if (bo){ CO.crEditV[bo.id] = bo.version; crEditGuardarLocal(bo.id); crRepintar(); coAviso('Sigues con la tuya. Al guardar o enviar, sustituye a la otra.'); } return; }
     if (que === 'bo-suya'){ crEditOlvidar(el.dataset.b); crRepintar(); return coAviso('Ahora ves la versión nueva.'); }
@@ -9146,13 +9181,13 @@ function cargarLeaflet(){
   leafletCargando = new Promise((ok, mal) => {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    css.href = '/lib/leaflet-1.9.4/leaflet.css';   // 30/11: copia propia, misma huella que la oficial
     css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
     css.crossOrigin = '';
     document.head.appendChild(css);
 
     const js = document.createElement('script');
-    js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.src = '/lib/leaflet-1.9.4/leaflet.js';
     js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
     js.crossOrigin = '';
     js.onload = () => ok();
