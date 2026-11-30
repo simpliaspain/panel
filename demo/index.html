@@ -2848,9 +2848,8 @@ const E = k => CFG.etiquetas[k] || '';
    app) se refresca ya, sin esperar al siguiente ciclo de 30 segundos.
    Y si la sesión se cae (el servidor no renueva el acceso), cada pantalla
    diría que «con esta cuenta no se puede»: se vuelve a la entrada. */
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && $('#app').style.display === 'block' && TENANT) tic30();
-});
+// 30/11 (auditoría, fase 3): el refresco al volver lo hace alVolver (más abajo), con su
+// pausa de 5 s; aquí había otro que lo disparaba a la vez y repetía todas las lecturas.
 supabase.auth.onAuthStateChange?.(ev => {
   if (ev === 'SIGNED_OUT' && $('#app').style.display === 'block') location.reload();
 });
@@ -8171,8 +8170,17 @@ let LATIDO_CACHE = new Map();
 let ACT_PERS = null;   // mt_actividad_personas (SQL 111); null = no ha llegado
 const DEPENDE_RANGO = new Set(['resumen', 'porHora', 'lat', 'lugares', 'patron', 'numeros', 'demanda']);
 
-async function datos(periodo = PERIODO){
+// 30/11 (auditoría, fase 3): en el refresco automático, las tres lecturas grandes
+// (todos los contactos, la lista de conversaciones y el patrón horario, que con
+// «Todo» recorre el histórico) se piden como mucho cada 2 minutos; mientras, se
+// usa lo último que llegó. Las cifras se siguen pidiendo cada 20 s.
+const LAT_PESADO_MS = 120000;
+const LAT_PESADO_T = new Map();   // periodo → cuándo llegaron las pesadas
+async function datos(periodo = PERIODO, ligero = false){
   const desde = periodoDesde(periodo).toISOString(), horas = periodoHoras(periodo);
+  const deCache = ligero && Date.now() - (LAT_PESADO_T.get(periodo) || 0) < LAT_PESADO_MS
+    && LATIDO_CACHE.has('convs') && LATIDO_CACHE.has('patron|' + periodo);
+  const guardado = k => Promise.resolve({ data: LATIDO_CACHE.get(k), error: null });
   // Ninguna lectura directa de tablas: en el proyecto nuevo todas
   // están cerradas y se entra solo por función. Eso cierra de raíz
   // la familia de fallos que nos costó más caro — una vista que
@@ -8189,8 +8197,8 @@ async function datos(periodo = PERIODO){
   // número de WhatsApp y con «Llamar» roto. Si fallan, se queda la
   // lista que había.
   const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers, demanda, espera] = await Promise.all([
-    supabase.rpc('mt_mis_contactos'),
-    supabase.rpc('mt_conversaciones_lista', { p_limite: 1000 }),
+    deCache ? Promise.resolve(null) : supabase.rpc('mt_mis_contactos'),
+    deCache ? guardado('convs') : supabase.rpc('mt_conversaciones_lista', { p_limite: 1000 }),
     supabase.rpc('mt_resumen',    { p_horas: horas, p_desde: desde }),
     supabase.rpc('mt_por_hora',   { p_horas: horas, p_desde: desde }),
     // mt_tiempo_respuesta y no mt_latencias: la cifra sale de quien
@@ -8200,7 +8208,7 @@ async function datos(periodo = PERIODO){
     supabase.rpc('mt_tiempo_respuesta', { p_horas: horas }),
     supabase.rpc('mt_actividad',  { p_limite: 60 }),
     supabase.rpc('mt_demanda',        { p_desde: desde }),
-    supabase.rpc('mt_patron_horario', { p_desde: desde }),
+    deCache ? guardado('patron|' + periodo) : supabase.rpc('mt_patron_horario', { p_desde: desde }),
     supabase.rpc('mt_mis_numeros',    { p_desde: desde }),
     // 20/11: Actividad reciente por persona (SQL 111). Si falla, se usa
     // la de antes (mt_actividad), agrupada aquí.
@@ -8210,6 +8218,7 @@ async function datos(periodo = PERIODO){
     supabase.rpc('mt_mi_lista_espera')
   ]);
   aplicaEspera(espera);
+  if (!deCache && convs && !convs.error && patron && !patron.error) LAT_PESADO_T.set(periodo, Date.now());
   if (cts && !cts.error && Array.isArray(cts.data)) CONTACTOS = cts.data;
   if (pers && !pers.error && Array.isArray(pers.data)) ACT_PERS = pers.data;
 
@@ -8431,7 +8440,17 @@ function pintarSinLatido(motivo){
 // automático, si no llega NADA, deja el que hay. Si llega algo, se
 // pinta siempre: lo que no ha llegado sale con lo último que llegó y
 // marcado como «sin actualizar», así que nada se queda congelado.
+// Lo último pintado: los datos (para repintar sin volver a pedirlos) y su huella.
+let LATIDO_D = null, LATIDO_FIRMA = '';
+function latidoFirma(d){
+  try {
+    const h = CO.real?.hilos || [];
+    return JSON.stringify([d, [...(d.fallos || [])], [...(d.viejos || [])], PERIODO, h.length,
+      h.reduce((m, x) => (x.ultimo_en > m ? x.ultimo_en : m), ''), CO.real?.slug || '']);
+  } catch { return String(Math.random()); }
+}
 async function pintarLatido(silencioso, forzar){
+  if (!silencioso) LATIDO_FIRMA = '';
   const turno = ++TURNO_LAT;
   if (!silencioso){
     $('#vista').innerHTML = esqueleto('latido');
@@ -8439,7 +8458,7 @@ async function pintarLatido(silencioso, forzar){
   }
   let d = null;
   LATIDO_EN_VUELO++;
-  try { d = await datos(PERIODO); }
+  try { d = await datos(PERIODO, !!silencioso && !forzar); }
   catch (e){ console.error('Latido · no se han podido leer los datos:', e); }
   finally { LATIDO_EN_VUELO--; }
   // Ya se ha pedido otra carga, o se ha cambiado de pestaña: esta
@@ -8456,6 +8475,12 @@ async function pintarLatido(silencioso, forzar){
   }
 
   try {
+    // 30/11 (fase 3): si en el refresco no ha cambiado nada, no se repinta (se perdían
+    // el tooltip del cardiograma, lo desplegado y el foco cada 20 s).
+    const firma = latidoFirma(d);
+    LATIDO_D = d;
+    if (silencioso && LATIDO_PINTADO && firma === LATIDO_FIRMA){ embCargarCorreo(); return; }
+    LATIDO_FIRMA = firma;
     pintarLatidoCon(d, silencioso);
     LATIDO_PINTADO = true;
     embCargarCorreo();   // la Actividad reciente junta también correo e idealista
@@ -9600,7 +9625,8 @@ async function pintarConvs(silencioso){
 
   CONVS_EN_VUELO++;
   let data, error;
-  try { ({ data, error } = await supabase.rpc('mt_mis_contactos')); }
+  // 30/11 (fase 3): contactos y marcas (contactados, visitas, fotos) a la vez, no uno detrás de otro.
+  try { [{ data, error }] = await Promise.all([supabase.rpc('mt_mis_contactos'), leerContactados()]); }
   finally { CONVS_EN_VUELO--; }
   // Si mientras llegaba la respuesta se ha pedido otra carga, o se ha
   // cambiado de pestaña, no se pinta: escribiría encima de lo que hay.
@@ -9614,8 +9640,6 @@ async function pintarConvs(silencioso){
     return;
   }
   CONTACTOS = data || [];
-  await leerContactados();
-  if (turno !== TURNO_CONVS || VISTA !== 'convs') return;
 
   pintaEn(`
     <h2 class="tit convs-tit">WhatsApp</h2>
@@ -9945,17 +9969,26 @@ function enlazarFilas(){
 /* ---------- vista: agenda ----------
    Las citas ya las guarda el agente en la tabla users mediante
    su herramienta "Save Data". Aquí solo se presentan.          */
+// 30/11 (fase 3): con turno, como el Latido y WhatsApp: con la red lenta, una
+// respuesta vieja ya no se pinta encima de una nueva, ni se solapan dos refrescos.
+let TURNO_AGENDA = 0, AGENDA_EN_VUELO = 0;
 async function pintarAgenda(silencioso){
+  if (silencioso && AGENDA_EN_VUELO) return;
+  const turno = ++TURNO_AGENDA;
   if (!silencioso) $('#vista').innerHTML = esqueleto('lista');
 
   // Con el correo activado, la Agenda junta WhatsApp y correo: visitas y cifras del embudo.
   const conCorreo = CO_MAQUETA && correoPermitido() && CO.cliente === 'ejemplo';
-  const [{ data, error }, resumenWa] = await Promise.all([
-    supabase.rpc('mt_mis_citas'),
-    conCorreo ? supabase.rpc('mt_embudo_resumen').then(r => r, () => ({ error: true })) : Promise.resolve(null)
-  ]);
-  // Si mientras tanto se ha cambiado de pestaña, no se pinta encima.
-  if (VISTA !== 'agenda') return;
+  AGENDA_EN_VUELO++;
+  let data, error, resumenWa;
+  try {
+    [{ data, error }, resumenWa] = await Promise.all([
+      supabase.rpc('mt_mis_citas'),
+      conCorreo ? supabase.rpc('mt_embudo_resumen').then(r => r, () => ({ error: true })) : Promise.resolve(null)
+    ]);
+  } finally { AGENDA_EN_VUELO--; }
+  // Si mientras tanto se ha cambiado de pestaña o se ha pedido otra carga, no se pinta encima.
+  if (VISTA !== 'agenda' || turno !== TURNO_AGENDA) return;
   ULTIMA = Date.now(); pintarCuando();
 
   if (error){
@@ -10596,9 +10629,13 @@ function vuelveCuando(d){
 // escribe, pero no le escribe por su cuenta para retomar la conversación
 // (el reenganche de antes de 24 h). Si la función aún no está en la base
 // (SQL 42 sin ejecutar), el botón no sale y todo lo demás sigue igual.
+let CONTACTADOS_T = 0;
 async function leerContactados(){
   await Promise.all([leerSoloContactados(), leerVisitas(), leerFotos()]);
+  CONTACTADOS_T = Date.now();
 }
+// Al abrir una conversación justo después de cargar la lista, las marcas ya están al día.
+const leerContactadosSiViejo = () => Date.now() - CONTACTADOS_T < 20000 ? Promise.resolve() : leerContactados();
 async function leerFotos(){
   try {
     const { data, error } = await supabase.rpc('mt_fotos_panel');
@@ -11006,7 +11043,7 @@ async function abrir(contact){
     if (!ec && Array.isArray(cs)) CONTACTOS = cs;
   }
 
-  const [msgs] = await Promise.all([leerMensajes(contact), leerContactados()]);
+  const [msgs] = await Promise.all([leerMensajes(contact), leerContactadosSiViejo()]);
   if (turno !== TURNO_DET) return;          // ya se ha pedido a otra persona
   pintarDetalle(caja, contact, msgs);
   // Se abre por el final, como cualquier chat: lo último que se ha
@@ -11340,7 +11377,8 @@ function embCargarCorreo(){
   CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
   coCargarReal().then(() => {
     if (VISTA === 'embudo' && $('#emb-tablero')) pintarTablero();
-    else if (VISTA === 'latido' && !LATIDO_EN_VUELO) pintarLatido(true);
+    // 30/11 (fase 3): el Latido se repinta con los datos que ya tiene (antes volvía a pedir las 12 lecturas).
+    else if (VISTA === 'latido' && !LATIDO_EN_VUELO && LATIDO_D && LATIDO_PINTADO){ LATIDO_FIRMA = latidoFirma(LATIDO_D); pintarLatidoCon(LATIDO_D, true); }
   });
 }
 function embPonerMarcas(r){
@@ -11551,6 +11589,12 @@ async function embMover(k, destino){
       const m = await supabase.rpc('mt_mover_lead', { p_id: l.id, p_etapa: EMB_A_ETAPA[destino], p_nota: 'Movido en el tablero' });
       if (!m?.error) l.etapa = EMB_A_ETAPA[destino];
       if (!m?.error && destino === 'ganado') setTimeout(() => embPedirAlquiler(l), 0);
+      // 30/11 (auditoría): si no se ha podido mover el contacto, la marca también vuelve
+      // atrás (antes decía «Movido» y la tarjeta y el contacto quedaban en etapas distintas).
+      if (m?.error){
+        error = m.error;
+        await supabase.rpc('mt_embudo_marcar', { p_clave: clave, p_etapa: antes?.etapa ?? null }).catch(() => {});
+      }
     }
   }
   if (error){
@@ -11806,11 +11850,10 @@ async function refrescarEmbudoVista(){
   REFRESCO_EMB = true;
   try {
     if (!$('#lista-leads') && !$('#emb-tablero')) return EMBUDO_EN_VUELO ? undefined : pintarEmbudo(true);
-    // Sincronizar primero, como al entrar: es lo que hace aparecer a
-    // quien acaba de escribir por primera vez.
-    await supabase.rpc('mt_sincronizar').catch(() => {});
-    if (VISTA !== 'embudo' || (!$('#lista-leads') && !$('#emb-tablero'))) return;
-    await refrescarEmbudo();
+    // 30/11 (fase 3): en el refresco, sincronizar y leer a la vez (antes, una espera
+    // más cada 20 s). Quien acaba de escribir por primera vez sale en la vuelta
+    // siguiente; al entrar en el Embudo se sigue sincronizando antes de leer.
+    await Promise.all([supabase.rpc('mt_sincronizar').catch(() => {}), refrescarEmbudo()]);
     ULTIMA = Date.now(); pintarCuando();
   } finally { REFRESCO_EMB = false; }
 }
