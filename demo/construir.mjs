@@ -10,7 +10,8 @@ const origen = path.join(aqui, '..', 'index.html');
 let h = fs.readFileSync(origen, 'utf8');
 const cambios = [
   // Supabase → los datos inventados.
-  [/import \{ createClient \} from 'https:\/\/esm\.sh\/@supabase\/supabase-js@[^']+';/,
+  // (desde el 30/11 el panel la carga de /lib con <script src>; antes, import de esm.sh: valen las dos)
+  [/import \{ createClient \} from 'https:\/\/esm\.sh\/@supabase\/supabase-js@[^']+';|const \{ createClient \} = window\.supabase;.*/,
    "const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)"],
   // demo-datos.js antes que el panel: los módulos se ejecutan después.
   [/<script type="module">/, '<script src="demo-datos.js"></script>\n<script type="module">'],
@@ -31,6 +32,8 @@ const cambios = [
   // Embudo: pocas tarjetas por columna, para que se vean huecos (demo-datos.js, embudo).
   [/function embPersonas\(\)\{/, "function embPersonas(){ return window.__DEMO.embudo(embPersonasTodas()); }   // demo\nfunction embPersonasTodas(){"]
 ];
+// La librería de Supabase de /lib no hace falta en la demo.
+h = h.replace(/<script src="\/lib\/supabase-js-[^"]+"[^>]*><\/script>\r?\n?/, '');
 for (const [re, por] of cambios) {
   if (!re.test(h)) { console.error('No encuentro en index.html:', re); process.exit(1); }
   h = h.replace(re, por);
@@ -65,6 +68,6 @@ for (const [de, a] of limpiar) h = typeof de === 'string' ? h.split(de).join(a) 
 }
 if (!/<meta name="robots" content="noindex/.test(h)) h = h.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">');
 // Ninguna dirección del servidor de verdad puede quedar en uso.
-if (/esm\.sh\/@supabase/.test(h)) { console.error('Sigue cargando Supabase'); process.exit(1); }
+if (/esm\.sh\/@supabase|\/lib\/supabase-js|window\.supabase;/.test(h)) { console.error('Sigue cargando Supabase'); process.exit(1); }
 fs.writeFileSync(path.join(aqui, 'index.html'), h);
 console.log('demo/index.html generado desde', path.relative(process.cwd(), origen), '·', Math.round(h.length / 1024), 'KB');
