@@ -2602,7 +2602,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-01a · El equipo de Simplia ve lo mismo con el candado cerrado que abierto';
+const VERSION = '2026-12-01b · El equipo de Simplia ve lo mismo con el candado cerrado que abierto';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5690,7 +5690,7 @@ function crFaltaPanel(){
   if (!pend.length) return '<p class="hint" style="margin:0">No falta nada por ahora.</p>';
   const fila = d => `<li class="cr-falta"><div><b>${esc(d.dato)}</b>
       <span class="co-para">${Number(d.veces) === 1 ? '1 vez' : Number(d.veces) + ' veces'} · la última, ${esc(crFecha(d.ultimo_en))}${d.estado === 'vuelve' ? ' · lo marcasteis como añadido y ha vuelto a faltar' : ''}</span></div>
-    <div class="cr-fbot">${crFaltaEnlaces([d.dato])}${m.puede_marcar ? `
+    <div class="cr-fbot">${crFaltaEnlaces([d.dato])}${m.puede_marcar || opVeTodo() ? `
       <button class="cbtn sec" type="button" data-falta="${esc(d.dato)}" data-v="anadido">Ya está añadido</button>
       <button class="cbtn sec" type="button" data-falta="${esc(d.dato)}" data-v="no_damos">No lo damos</button>` : ''}</div></li>`;
   return `<ul class="cr-faltas">${pend.slice(0, 8).map(fila).join('')}</ul>
@@ -5699,6 +5699,7 @@ function crFaltaPanel(){
 document.addEventListener('click', async e => {
   const b = e.target.closest?.('[data-falta]'); if (!b) return;
   const d = (CO.real?.mejorar?.datos || []).find(x => x.dato === b.dataset.falta); if (!d) return;
+  if (crSoloMirar()) return coAviso(SOLO_MIRAR_AVISO);   // 01/12: se ve igual, pero no cambia
   b.disabled = true;
   const { error } = await supabase.rpc('mt_correo_falta_marcar', { p_slug: CO.real.slug, p_dato: d.dato, p_estado: b.dataset.v });
   if (error){ b.disabled = false; return coAviso(error.message || 'No se ha podido guardar.'); }
