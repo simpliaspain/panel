@@ -2601,7 +2601,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = 'demo · 2026-11-30';
+const VERSION = 'demo · 2026-12-01';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -2655,14 +2655,20 @@ const supabase = createClient(URL, KEY, {
 
 // Equipo de Simplia con el candado cerrado: si Supabase niega un cambio,
 // se dice claro por qué (en vez del error técnico) y dónde se abre.
+// 01/12: el mensaje del error también se cambia, para que la pantalla que lo
+// enseñe («No se ha podido guardar: …») diga lo mismo y no «Sin acceso».
+// Es lo que frena los cambios con el candado cerrado: la vista no esconde
+// nada (ver veEscritura()), así que el freno está aquí y en Supabase.
+const SOLO_MIRAR_AVISO = 'Estás en «Solo mirar». Para hacer cambios, abre el candado de arriba.';
 {
   const rpcOriginal = supabase.rpc.bind(supabase);
   supabase.rpc = (...args) => Promise.resolve(rpcOriginal(...args)).then(r => {
     const m = String(r?.error?.message || '') + ' ' + String(r?.error?.code || '');
     let cerrado = false;
     try { cerrado = OP.activo && !OP.abierto; } catch (e) { /* OP aún no existe */ }
-    if (r?.error && cerrado && /modo lectura|permiso|42501/i.test(m)){
-      coAviso('Estás en «Solo mirar». Para hacer cambios, abre el candado de arriba.');
+    if (r?.error && cerrado && /modo lectura|permiso|acceso|42501/i.test(m)){
+      try { r.error.message = SOLO_MIRAR_AVISO; } catch (e) { /* error de solo lectura */ }
+      coAviso(SOLO_MIRAR_AVISO);
     }
     return r;
   });
@@ -4832,6 +4838,9 @@ const crMarcasDe = d => ({ desde: d.desde, leidos: d.leidos || {}, carpetas: d.c
 // candado cerrado manda el candado; si no, el permiso de la persona.
 const crSoloMirar = () => OP.activo && !OP.abierto;
 const crPuede = () => OP.activo ? OP.abierto : !!CO.real?.puede_editar;
+// 01/12: para DIBUJAR, crVe(): el equipo de Simplia ve lo mismo con el candado
+// cerrado que abierto. crPuede() solo frena al hacer.
+const crVe = () => opVeTodo() || !!CO.real?.puede_editar;
 const crMano = h => crMarcas()?.carpetas?.[h.id]?.carpeta || '';
 // Hora del último mensaje que llegó de fuera: lo que manda el equipo no lo vuelve «sin leer».
 function crUltimoRecibido(h){
@@ -5178,7 +5187,7 @@ function crDetalleIdealista(h, enVentana){
       ${bo ? `<section class="cr-idresp" aria-label="Respuesta propuesta">
         <div class="cr-idacc">
           <div class="co-msgt">Respuesta propuesta <span class="co-msgq">se pega en el chat de idealista</span></div>
-          ${crPuede() ? `<button class="cbtn" type="button" data-cr="copiaryabrir" data-id="${esc(h.id)}" data-m="${esc(crUltimoDe(h).id || m.id || '')}">Copiar y abrir en idealista</button>`
+          ${crVe() ? `<button class="cbtn" type="button" data-cr="copiaryabrir" data-id="${esc(h.id)}" data-m="${esc(crUltimoDe(h).id || m.id || '')}">Copiar y abrir en idealista</button>`
             : `<button class="cbtn sec" type="button" data-cr="copiar" data-id="${esc(h.id)}">Copiar respuesta</button>`}
         </div>
         ${crConfHTML(h)}
@@ -5293,7 +5302,7 @@ addEventListener('beforeunload', e => {
 
 function crRespuestaHTML(h){
   const bo = h.borrador, id = esc(h.id), faltan = bo.faltan || [];
-  const env = CO.crEnvios[h.id], resp = crRespondido(h), puede = crPuede();
+  const env = CO.crEnvios[h.id], resp = crRespondido(h), puede = crVe();
   const cab = t => `<div class="co-msgt">Respuesta propuesta <span class="co-msgq">${t}</span></div>`;
   const ver = `<div class="co-orig">${coParrafos(crTextoEdit(bo))}</div>${crFirmaHTML()}${crFotos(bo)}`;
   const caja = x => `<section class="co-msg co-msgresp cr-hoja" aria-label="Respuesta propuesta">${x}</section>`;
@@ -5480,7 +5489,7 @@ addEventListener('keydown', e => {
 }, true);
 async function crEnviarPedir(id){
   const h = crHiloDe(id), bo = h?.borrador; if (!bo || CO.crEnvios[id]) return;
-  if (!crPuede()) return coAviso('No puedes enviar en esta empresa.');
+  if (!crPuede()) return coAviso(crSoloMirar() ? SOLO_MIRAR_AVISO : 'No puedes enviar en esta empresa.');
   const texto = crTextoEdit(bo).trim();
   if (texto.length < 2) return coAviso('La respuesta está vacía.');
   const pend = crEquipo(h);   // 25/11: lo que falta en la hoja está en Configuración › General
@@ -5567,7 +5576,7 @@ const crConfBotones = id => `<button class="cbtn" type="button" data-cr="confres
 function crConfHTML(h){
   const c = crConf(h); if (!c) return '';
   return `<div class="co-alerta cr-conf"><b>${c.mio ? 'Lo abriste' : 'Lo abrió ' + esc((c.quien || 'alguien').split('@')[0])} el ${esc(crFecha(c.abierto_en))}.</b> ¿Se le ha respondido en idealista?
-    ${crPuede() ? `<div class="cr-acc2">${crConfBotones(h.id)}</div>` : ''}</div>`;
+    ${crVe() ? `<div class="cr-acc2">${crConfBotones(h.id)}</div>` : ''}</div>`;
 }
 function crConfTira(){
   const l = crHilos().filter(h => { const c = crConf(h); return c && (c.mio || crConfTarde(c)); });
@@ -5681,7 +5690,7 @@ function crFaltaPanel(){
   if (!pend.length) return '<p class="hint" style="margin:0">No falta nada por ahora.</p>';
   const fila = d => `<li class="cr-falta"><div><b>${esc(d.dato)}</b>
       <span class="co-para">${Number(d.veces) === 1 ? '1 vez' : Number(d.veces) + ' veces'} · la última, ${esc(crFecha(d.ultimo_en))}${d.estado === 'vuelve' ? ' · lo marcasteis como añadido y ha vuelto a faltar' : ''}</span></div>
-    <div class="cr-fbot">${crFaltaEnlaces([d.dato])}${m.puede_marcar ? `
+    <div class="cr-fbot">${crFaltaEnlaces([d.dato])}${m.puede_marcar || opVeTodo() ? `
       <button class="cbtn sec" type="button" data-falta="${esc(d.dato)}" data-v="anadido">Ya está añadido</button>
       <button class="cbtn sec" type="button" data-falta="${esc(d.dato)}" data-v="no_damos">No lo damos</button>` : ''}</div></li>`;
   return `<ul class="cr-faltas">${pend.slice(0, 8).map(fila).join('')}</ul>
@@ -5690,6 +5699,7 @@ function crFaltaPanel(){
 document.addEventListener('click', async e => {
   const b = e.target.closest?.('[data-falta]'); if (!b) return;
   const d = (CO.real?.mejorar?.datos || []).find(x => x.dato === b.dataset.falta); if (!d) return;
+  if (crSoloMirar()) return coAviso(SOLO_MIRAR_AVISO);   // 01/12: se ve igual, pero no cambia
   b.disabled = true;
   const { error } = await supabase.rpc('mt_correo_falta_marcar', { p_slug: CO.real.slug, p_dato: d.dato, p_estado: b.dataset.v });
   if (error){ b.disabled = false; return coAviso(error.message || 'No se ha podido guardar.'); }
@@ -5707,8 +5717,7 @@ function crTope(){
     <b>Tope diario del asistente de correo</b> <span class="pill ${color}">${usado} de ${tope} hoy</span>
     <div class="fila"><span>Cuenta las respuestas propuestas que escribe el asistente (clasificar no cuenta).
       Al llegar al tope deja de escribir borradores hasta mañana. Al 80 % llega un aviso al equipo de Simplia.</span></div>
-    ${r.puede_cambiar_tope && crSoloMirar() ? '<div class="cr-adj">Para cambiar el tope, abre el candado de arriba.</div>' : ''}
-    ${r.puede_cambiar_tope && !crSoloMirar() ? `<div class="cr-clave">
+    ${r.puede_cambiar_tope ? `<div class="cr-clave">
         <label for="crtope">Nuevo tope al día</label>
         <input id="crtope" type="number" min="1" max="1000" step="1" value="${tope}" style="max-width:120px">
         <button class="cbtn" data-cr="tope">Cambiar el tope</button>
@@ -5739,7 +5748,7 @@ function crConfiguracion(){
         ${b.ultimo_error ? `<span>Último error al leer: ${esc(b.ultimo_error)}</span>` : ''}
         ${b.ultimo_error_ia ? `<span>Último error del asistente (${esc(crFecha(b.ultimo_error_ia_en))}): ${esc(b.ultimo_error_ia)}</span>` : ''}
       </div>
-      ${r.puede_editar ? `<div class="cr-clave">
+      ${crVe() ? `<div class="cr-clave">
           <label class="sr" for="crclave-${esc(b.id)}">Contraseña de ${esc(b.email)}</label>
           <input id="crclave-${esc(b.id)}" type="password" autocomplete="new-password" placeholder="${b.tiene_clave ? 'Cambiar la contraseña' : 'Contraseña del buzón'}">
           <button class="cbtn" data-cr="clave" data-id="${esc(b.id)}">Guardar contraseña</button>
@@ -5813,7 +5822,7 @@ function coPintarReal(){
         <div class="co-ctrl">
           ${crEnBorrador() ? '<span class="co-ej cr-sombra" tabindex="0" title="El asistente prepara la respuesta y la deja aquí y en Borradores. Solo sale cuando alguien del equipo le da a Enviar.">Borradores · los envía el equipo</span>'
             : '<span class="co-ej cr-sombra" tabindex="0" title="El asistente lee vuestro correo y prepara la respuesta que daría, pero no envía nada ni toca vuestro buzón.">Modo sombra · no se envía nada</span>'}
-          ${crPuede() ? '<button type="button" class="cbtn sec" data-cr="pegar">Pegar un correo</button>' : ''}
+          ${crVe() ? '<button type="button" class="cbtn sec" data-cr="pegar">Pegar un correo</button>' : ''}
           <button type="button" class="cr-ayuda" data-cr="atajos" title="Atajos de teclado (?)" aria-label="Atajos de teclado">?</button>
           ${esSimplia() && !OP.activo ? `<label class="co-chip co-cliente" title="Equipo de Simplia: ves todos los clientes">Cliente
             <select data-cr="cliente" aria-label="Cliente">${CO_CLIENTES.map(k => `<option value="${k.slug}" ${k.slug === crSlug() ? 'selected' : ''}>${esc(k.nombre)}</option>`).join('')}</select></label>` : ''}
@@ -6321,12 +6330,18 @@ document.addEventListener('keydown', e => {
 });
 
 // Clics y cambios de la vista real (un solo oyente, se pone una vez).
+// Botones del correo que cambian algo: con el candado cerrado se ven, pero no hacen nada.
+const CR_CAMBIAN = new Set(['m-archivar','m-papelera','m-devolver','copiaryabrir','confresp',
+  'bo-enviar','bo-deshacer','bo-guardar','bo-descartar','bo-quitarfoto','bo-fotosvolver',
+  'pegar','pegar-ir','respondido','tope','clave']);
 if (!window.__crOyentes){
   window.__crOyentes = true;
   document.addEventListener('click', async e => {
     const el = e.target.closest?.('[data-cr]');
     if (!el || !(crVistaReal() || VISTA === 'ajustes') || !CO.real) return;
     const que = el.dataset.cr;
+    // 01/12: con el candado cerrado se ven los mismos botones; los que cambian algo se frenan aquí.
+    if (CR_CAMBIAN.has(que) && crSoloMirar()){ e.preventDefault(); return coAviso(SOLO_MIRAR_AVISO); }
     if (que === 'tab'){ CO.realTab = el.dataset.v; return coPintarReal(); }
     if (que === 'carp'){ CO.realCarpeta = el.dataset.id; CO.realBusca = ''; CO.realAbierto = null; CO.crSel.clear(); return coPintarReal(); }
     if (que === 'blimpiar'){ CO.realBusca = ''; return coPintarReal(); }
@@ -7809,8 +7824,21 @@ enlazarNav();
                              SQL 79), no solo la pantalla.
      abierto ('escritura') → puede actuar, solo en esta empresa. La franja
                              se pone ámbar: los cambios son reales.
-   Al recargar o al cambiar de empresa, el candado vuelve a cerrarse. */
+   Al recargar o al cambiar de empresa, el candado vuelve a cerrarse.
+
+   01/12 (usuario): con el candado CERRADO la pantalla es EXACTAMENTE la
+   misma que ABIERTO: mismos botones, campos y menús. Lo único que cambia
+   es la franja de arriba. Al pulsar algo que cambia datos, Supabase lo
+   niega y sale «Estás en Solo mirar: abre el candado» (supabase.rpc, arriba).
+   REGLA para lo que se añada: para decidir qué se DIBUJA no se usa nunca
+   TENANT.puede_escribir, crPuede() ni OP.abierto; se usa veEscritura()
+   (o crVe() en el Correo). El candado solo frena al HACER, nunca al pintar.
+   La prueba «Equipo de Simplia · candado» de pruebas/navegador.mjs lo vigila. */
 const OP = { activo:false, elegir:false, slug:null, abierto:false };
+// ¿Se dibujan los controles de cambiar? Equipo de Simplia: siempre (con el
+// candado abierto o cerrado, la misma vista). Personas del cliente: si pueden.
+function opVeTodo(){ try { return !!OP.activo; } catch (e) { return false; } }
+function veEscritura(){ return opVeTodo() || !!TENANT?.puede_escribir; }
 const OP_CANDADO = abierto => abierto
   ? '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V4.8a2.5 2.5 0 0 1 4.9-.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
   : '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -8984,7 +9012,7 @@ function bloqueNumeros(n){
         <span class="tn-eur">${falta_de ? '—' : eur(importe)}</span></div>
       <div class="tn-cuenta${falta_de ? ' tn-falta' : ''}">${
         falta_de ? (CFG.rol === 'operador'
-          || TENANT?.puede_escribir
+          || veEscritura()
           ? 'Falta un dato: ponlo en Configuración, en «Parámetros de cálculo».'
           : 'Falta un dato de cálculo. Pídeselo a quien administra vuestra cuenta.') : cuenta}</div>
     </div>`;
@@ -10287,7 +10315,7 @@ async function pintarAjustes(silencioso){
   // Si el servidor no dice si se puede escribir, vale lo que dijo al
   // entrar (mt_mi_config): así nadie se queda sin campos por un dato
   // que no llegó.
-  const puedeEsc = !!(r.puede_escribir ?? TENANT?.puede_escribir);
+  const puedeEsc = opVeTodo() || !!(r.puede_escribir ?? TENANT?.puede_escribir);
 
   // Los ajustes que llegan aquí son los de la base, así que el resto
   // del panel se pone al día con ellos: si alguien cambió el horario
@@ -10925,7 +10953,7 @@ function txtMensaje(t, ref){
 }
 
 function gestion(c){
-  const puedo  = !!(TENANT && TENANT.puede_escribir);
+  const puedo  = veEscritura();
   const pedida = c.pausa_pedida_hasta || null;
   // Pausa que no ha pedido el panel: la que pone el sistema cuando
   // alguien del equipo contesta a mano. Se enseña, pero no se toca.
@@ -11643,7 +11671,7 @@ function pintarTablero(){
 const embSumaMes = l => Math.round(l.filter(p => p.cerrado === 'ganado')
   .reduce((t, p) => t + (Number(p.lead?.valor_mes) > 0 ? Number(p.lead.valor_mes) : 0), 0));
 function embPedirAlquiler(l){
-  if (!l || !(CFG.rol === 'operador' || TENANT?.puede_escribir)) return;
+  if (!l || !(CFG.rol === 'operador' || veEscritura())) return;
   $('#dlg-alquiler')?.remove();
   const QUE = ['Despacho', 'Puesto en coworking', 'Oficina virtual', 'Sala', 'Otro'];
   const d = document.createElement('dialog');
@@ -12609,7 +12637,7 @@ function abrirLead(id){
   enlazarFicha(l, caja);
   // Quien no puede escribir (lector, u operador en modo lectura) ve la
   // ficha entera, pero no los controles: todos le fallaban al pulsarlos.
-  if (!(TENANT && TENANT.puede_escribir)){
+  if (!veEscritura()){
     const box = $(caja);
     box.querySelectorAll('input, select, textarea').forEach(e => { e.disabled = true; });
     $('#t_detalle')?.closest('.fsec')?.remove();
@@ -12635,7 +12663,7 @@ async function pintarHistorial(leadId){
   // veces, o lo de otra persona.
   if (LABIERTO !== leadId || !cont.isConnected) return;
   if (error){ cont.innerHTML = '<div class="ph">No se ha podido cargar.</div>'; return; }
-  const puedo = !!(TENANT && TENANT.puede_escribir);
+  const puedo = veEscritura();
   const ev = data || [];
 
   cont.innerHTML = ev.length ? ev.map(e => `
