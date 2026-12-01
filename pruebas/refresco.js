@@ -90,6 +90,10 @@ globalThis.document.querySelectorAll = sel =>
   : sel.startsWith('.lfila[data-lead]') ? filas('data-lead')
   : [];
 globalThis.document.getElementById = id => NODOS.get(id) || null;
+// El cajón de la ficha de Leads se añade al final de la página (crmCajon).
+globalThis.document.body.insertAdjacentHTML = (donde, html) => {
+  for (const m of String(html).matchAll(/id="([^"]+)"[^>]*>([^<]*)/g)) crearNodo(m[1]).textoInicial(m[2]);
+};
 const $$ = id => NODOS.get(id) || null;
 
 /* ---------- la base, simulada ---------- */
@@ -227,14 +231,14 @@ await Promise.resolve();
 comprobar('al volver, sigue la conversación que se estaba leyendo',
   detalle().includes('soy Ana'), true);
 
-console.log('\n=== Embudo: la ficha abierta ===');
-// Desde el 20/11 el Embudo abre en «Tablero» en pantalla ancha; la ficha
-// en la columna (#pficha) y las filas .lfila son de la vista «Lista».
-EMB_MODO = 'lista';
+console.log('\n=== Leads: la ficha abierta en el cajón ===');
+// Desde el 01/12 Leads es una sola lista (#crm-tabla) y la ficha va en el
+// cajón (#crm-cajon, con su #pficha dentro).
 VISTA = 'embudo';
 await pintarEmbudo();
-abrirLead(7);
+crmAbrir('w7');
 await espera(5);
+comprobar('la ficha se abre en el cajón', $$('crm-cajon')?.classList.contains('on') && ($$('pficha')?.innerHTML || '').includes('f_notas'), true);
 const fichaAntes = $$('pficha');
 $$('f_notas').value = 'Llamar el lunes por la mañana';
 await tic();
@@ -243,7 +247,8 @@ comprobar('tras el refresco, la ficha SIGUE abierta',
 comprobar('es el mismo elemento: lo escrito no se pierde',
   $$('pficha') === fichaAntes && $$('f_notas').value === 'Llamar el lunes por la mañana', true);
 comprobar('la fila del lead sigue marcada',
-  ($$('lista-leads')?.innerHTML || '').includes('class="lfila on"'), true);
+  /class="crm-fila abierta"[^>]*data-crmk="w7"/.test($$('crm-tabla')?.innerHTML || ''), true);
+comprobar('y el cajón sigue abierto', $$('crm-cajon')?.classList.contains('on'), true);
 comprobar('el refresco trae leads nuevos (sincroniza)',
   LLAMADAS.filter(f => f === 'mt_sincronizar').length >= 2, true);
 

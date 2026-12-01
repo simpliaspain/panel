@@ -1,0 +1,1195 @@
+/* ============================================================
+   LOS DOS PANELES, EN UN DOM DE VERDAD
+
+   Las otras baterías usan un navegador simulado a mano. Sirven para
+   pintar bloques, pero no para lo que se rompe al USAR el panel: un
+   oyente enganchado al elemento equivocado, un refresco que recrea un
+   iframe, un campo que pierde lo escrito. Eso solo se ve con un DOM
+   real. Esta batería carga index.html y maestro.html enteros en jsdom,
+   con Supabase simulado y los temporizadores del panel cien veces más
+   rápidos (30 s → 0,3 s), y hace lo que haría una persona:
+
+     abre algo, escribe, espera varios refrescos, y mira si sigue ahí.
+
+   Necesita jsdom, instalado UNA vez fuera del repositorio (que es
+   público), en la carpeta proyecto/Claude outputs, la de encima:
+
+       cd "proyecto/Claude outputs"
+       npm install --no-save jsdom@24
+
+   Uso, desde panel-repo:
+       node pruebas/navegador.mjs [staging/index.html] [maestro.html]
+   Sin argumentos prueba staging/index.html, lo que se va a subir.
+   Para producción: node pruebas/navegador.mjs index.html maestro.html
+   ============================================================ */
+import fs from 'fs';
+
+let JSDOM;
+try { ({ JSDOM } = await import('jsdom')); }
+catch {
+  console.log(`
+  Falta jsdom. Se instala una vez, fuera del repositorio (que es público),
+  en la carpeta proyecto/Claude outputs:
+
+      cd "proyecto/Claude outputs"
+      npm install --no-save jsdom@24
+
+  y vuelve a ejecutar esta prueba desde panel-repo.`);
+  process.exit(1);
+}
+
+// Sin argumentos, staging: es lo que se prueba antes de pasarlo a producción.
+const INDEX   = process.argv[2] || 'staging/index.html';
+const MAESTRO = process.argv[3] || 'maestro.html';
+
+let OK = 0, MAL = 0;
+function comprobar(nombre, obtenido, esperado){
+  if (obtenido === esperado){ OK++; console.log('  ok    ' + nombre); }
+  else { MAL++; console.log(`  FALLO ${nombre}\n        esperaba [${esperado}] obtuvo [${obtenido}]`); }
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+// Cada pantalla se prueba aparte: si una se rompe del todo (la ficha
+// desaparece y lo siguiente ya no existe), cuenta como fallo y se
+// sigue con las demás en vez de cortar la batería a medias.
+//
+// Y con tiempo máximo: una pantalla que se queda esperando para siempre
+// (lo que hacía el Latido con una lectura colgada) es un fallo, no un
+// motivo para que la batería no termine nunca.
+async function seccion(nombre, fn){
+  console.log(`\n=== ${nombre} ===`);
+  let reloj;
+  try {
+    await Promise.race([fn(), new Promise((_, mal) => { reloj = setTimeout(() =>
+      mal(new Error('no ha terminado de cargar en 45 s: se queda esperando')), 45000); })]);
+  }
+  catch (e){ MAL++; console.log(`  FALLO la pantalla se ha roto: ${e.message}`); }
+  finally { clearTimeout(reloj); }
+}
+// Un error que el panel deja escapar en segundo plano (un refresco que
+// revienta) es un fallo del panel. Sin esto, Node cerraba el proceso
+// entero a mitad de batería y no se veía el resumen.
+let ESCAPADOS = 0;
+const escapado = e => {
+  ESCAPADOS++; MAL++;
+  console.log(`  FALLO error sin capturar en segundo plano: ${String(e?.message || e).split('\n')[0]}`);
+};
+process.on('unhandledRejection', escapado);
+process.on('uncaughtException', escapado);
+
+const ahora = () => new Date().toISOString();
+const TIC = 300;                           // un refresco, acelerado
+
+/* ---------- montar un panel en jsdom ---------- */
+function montar(archivo, ancho, rpc, antes){
+  const html = fs.readFileSync(archivo, 'utf8');
+  const js = html.split('<script type="module">')[1].split('</script>')[0]
+    .replace(/^\s*import[^\n]*\n/gm, '')
+    .replace(/const supabase\s*=\s*createClient[^;]*;/, '');
+  const dom = new JSDOM(html.replace(/<script type="module">[\s\S]*?<\/script>/, ''),
+    { runScripts:'outside-only', pretendToBeVisual:true,
+      url:'https://panel.simpliaspain.com/staging/' });
+  const w = dom.window;
+  Object.defineProperty(w, 'innerWidth', { value: ancho, configurable:true });
+  w.scrollTo = () => {};
+  w.Element.prototype.scrollTo = function(){};
+  const si = w.setInterval.bind(w);
+  // Cien veces más rápido, y con un interruptor para pararlo: lo que se
+  // compruebe después de parar lo ha hecho el botón, no el reloj.
+  w.setInterval = (f, ms, ...a) => si((...x) => { if (!w.__relojParado) f(...x); },
+                                      Math.max(1, ms / 100), ...a);
+  w.supabase = {
+    // Lo que el panel usa hoy de supabase.auth. Sin sesión guardada:
+    // la prueba entra a mano (entrarCliente → arrancar()), y
+    // arrancarConSesionGuardada no arranca nada por su cuenta.
+    auth:{
+      signInWithPassword: async () => ({ data:{ session:{ user:{ email:'prueba@simpliaspain.com' } } }, error:null }),
+      signOut: async () => ({ error:null }),
+      getSession: async () => ({ data:{ session:null }, error:null }),
+      onAuthStateChange: () => ({ data:{ subscription:{ unsubscribe(){} } } }),
+      verifyOtp: async () => ({ data:{}, error:null }),
+      updateUser: async () => ({ data:{}, error:null })
+    },
+    rpc: async (fn, args = {}) => {
+      const r = await rpc(fn, args);
+      // Una lectura puede fallar de dos maneras: la base contesta con
+      // un error, o la red ni siquiera deja llegar (la llamada lanza).
+      if (r && r.__fallo === 'lanza') throw new TypeError('Failed to fetch');
+      // Sin red, la librería real NO lanza: devuelve status 0 y el
+      // mensaje del navegador. «Load failed» es el de Safari en iPhone.
+      if (r && r.__fallo === 'red') return { data:null, status:0,
+        error:{ message:'TypeError: Load failed', details:'', hint:'', code:'' } };
+      // Una función que el servidor aún no tiene (migración sin aplicar).
+      if (r && r.__fallo === 'sinfuncion') return { data:null, status:404, error:{ code:'PGRST202',
+        message:`Could not find the function public.${fn}(p_valores) in the schema cache` } };
+      if (r && r.__fallo) return { data:null, error:{ message:'permission denied for function ' + fn, code:'42501' } };
+      return r === undefined ? { data:[], error:null } : { data:r, error:null };
+    }
+  };
+  antes?.(w);                              // lo guardado en el navegador antes de cargar
+  w.eval(js);
+  return { w, $: s => w.document.querySelector(s), ev: s => w.eval(s) };
+}
+const escribir = (w, el, txt) => {
+  el.value = txt;
+  el.dispatchEvent(new w.Event('input', { bubbles:true }));
+  el.dispatchEvent(new w.Event('change', { bubbles:true }));
+  el.blur();                               // como quien escribe y hace clic fuera
+};
+
+/* ============================================================
+   PANEL DEL CLIENTE
+   ============================================================ */
+const PERSONAS = [7, 8, 9].map(id => ({
+  id, user_ref:`3460000000${id}@s.whatsapp.net`, nombre:'Persona ' + id,
+  telefono:`3460000000${id}`, etapa:'entrada', toques: id === 7 ? 1 : 0,
+  cualificado_de:1, email: id === 8 ? 'p8@empresa.es' : null }));
+let MENSAJES = { [PERSONAS[0].user_ref]: [
+  { papel:'human', contenido:'Busco despacho para cuatro', cuando:ahora() } ] };
+let DEMANDA = [
+  { categoria:'ubicacion', nombre:'Serrano (Madrid)', conversaciones:5, lat:40.43, lng:-3.687, ambito:'madrid' },
+  { categoria:'ubicacion', nombre:'Las Tablas (Madrid)', conversaciones:3, lat:40.505, lng:-3.665, ambito:'madrid' }
+];
+const LLAMADAS = [];
+
+function rpcCliente(fn, a){
+  LLAMADAS.push(fn);
+  switch (fn){
+    case 'mt_mi_config': return [{ slug:'oficinasya', nombre:'Oficinas YA!', rol:'admin',
+                                   puede_escribir:true, ajustes:{} }];
+    case 'mt_mis_contactos': return PERSONAS.map(p => ({ user_ref:p.user_ref, nombre:p.nombre,
+                                   telefono:p.telefono, email:p.email, mensajes:2, ultima:ahora() }));
+    // mt_mensajes_contacto2 (SQL 54) es la que pide hoy leerMensajes; la de
+    // siempre queda de respaldo. Las dos devuelven lo mismo aquí.
+    case 'mt_mensajes_contacto': case 'mt_mensajes_contacto2': return (MENSAJES[a.p_user_ref] || []).map(m => ({ ...m }));
+    case 'mt_mis_leads': return PERSONAS.map(p => ({ ...p, ultima:ahora() }));
+    case 'mt_embudo_resumen': return [{ etapa:'entrada', leads:3 }];
+    case 'mt_demanda': return DEMANDA.map(d => ({ ...d, generico:false }));
+    case 'mt_mis_numeros': return null;
+    case 'mt_apuntar_toque': case 'mt_mover_lead': return true;
+  }
+}
+
+// Leaflet, simulado: cuántos mapas se crean y cuántas veces se reencuadran.
+function leaflet(w){
+  const MAPAS = [];
+  w.L = {
+    map(cont){ const m = { cont, encuadres:0, eliminado:false,
+      on(){}, scrollWheelZoom:{ enable(){}, disable(){} },
+      remove(){ m.eliminado = true; }, fitBounds(){ m.encuadres++; },
+      invalidateSize(){}, getContainer:() => cont }; MAPAS.push(m); return m; },
+    tileLayer:() => ({ addTo(){ return this; }, on(){}, remove(){} }),
+    layerGroup(){ const g = { capas:[], addTo(){ return g; }, remove(){}, getLayers:() => g.capas }; return g; },
+    circleMarker(){ const c = { addTo(g){ g.capas.push(c); return c; }, bindTooltip(){}, on(){},
+                                setStyle(){}, getElement:() => null }; return c; },
+    featureGroup:() => ({ getBounds:() => ({}) })
+  };
+  return MAPAS;
+}
+
+// Desde el 20/11 el Embudo abre en «Tablero» en pantalla ancha; la vista
+// «Lista» (la de las filas .lfila, la ficha en la columna #pficha y los
+// filtros Abiertos / Cerrados / En espera) es la alternativa y se recuerda
+// en localStorage (emb_modo). Las pruebas del Embudo son de la Lista: se
+// entra con ella elegida, como quien la eligió la última vez.
+async function entrarCliente(ancho, rpc = rpcCliente, { embudo = 'lista' } = {}){
+  const p = montar(INDEX, ancho, rpc, w => { if (embudo) w.localStorage.setItem('emb_modo', embudo); });
+  const MAPAS = leaflet(p.w);
+  p.$('#login').style.display = 'none';
+  p.$('#app').style.display = 'block';
+  await p.ev('arrancar()');
+  await espera(50);
+  return { ...p, MAPAS };
+}
+const ir = async (p, v) => { p.$(`nav button[data-v="${v}"]`).click(); await espera(60); };
+
+await seccion('Cliente · Conversaciones (pantalla ancha)', async () => {
+  const p = await entrarCliente(1400);
+  await ir(p, 'convs');
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
+  await espera(40);
+  const col = p.$('#pdetalle');
+  comprobar('la conversación se abre al lado', col.textContent.includes('Busco despacho'), true);
+  await espera(TIC * 4);
+  comprobar('tras varios refrescos sigue abierta',
+    p.$('#pdetalle') === col && col.textContent.includes('Busco despacho'), true);
+  MENSAJES[PERSONAS[0].user_ref].push({ papel:'ai', contenido:'Tenemos sitio en Serrano', cuando:ahora() });
+  await espera(TIC * 2);
+  comprobar('un mensaje nuevo entra sin cerrarla', col.textContent.includes('Tenemos sitio en Serrano'), true);
+  p.w.close();
+});
+
+await seccion('Cliente · Embudo (pantalla ancha)', async () => {
+  const p = await entrarCliente(1400);
+  await ir(p, 'embudo');
+  p.$('.lfila[data-lead="8"]').click();
+  await espera(40);
+  const ficha = p.$('#pficha');
+  escribir(p.w, p.$('#f_notas'), 'Llamar el lunes por la mañana');
+  comprobar('al escribir en Datos aparece «Guardar»',
+    p.$('#fguardar').classList.contains('on'), true);
+  await espera(TIC * 4);
+  comprobar('tras varios refrescos la ficha sigue abierta',
+    p.$('#pficha') === ficha && !!p.$('#f_notas'), true);
+  comprobar('y lo escrito sigue ahí', p.$('#f_notas')?.value, 'Llamar el lunes por la mañana');
+  comprobar('y «Guardar» sigue visible', p.$('#fguardar').classList.contains('on'), true);
+  comprobar('la fila del lead sigue marcada',
+    p.$('.lfila[data-lead="8"]')?.classList.contains('on'), true);
+
+  escribir(p.w, p.$('#t_detalle'), 'Llamada, no contesta');
+  p.$('#t_ok').click();
+  await espera(60);
+  comprobar('«Apuntar» no borra los Datos sin guardar',
+    p.$('#f_notas')?.value, 'Llamar el lunes por la mañana');
+  comprobar('y deja el aviso «Apuntado» a la vista',
+    p.$('#faviso')?.textContent, 'Apuntado');
+
+  const sel = p.$('#fetapa');
+  sel.value = 'cualificado';
+  sel.dispatchEvent(new p.w.Event('change', { bubbles:true }));
+  await espera(60);
+  comprobar('cambiar de etapa no borra los Datos sin guardar',
+    p.$('#f_notas')?.value, 'Llamar el lunes por la mañana');
+  comprobar('y «Guardar» sigue avisando de que hay cambios',
+    p.$('#fguardar').classList.contains('on'), true);
+  p.w.close();
+});
+
+await seccion('Cliente · Embudo (móvil, ficha en ventana)', async () => {
+  const p = await entrarCliente(900);
+  await ir(p, 'embudo');
+  p.$('.lfila[data-lead="7"]').click();
+  await espera(40);
+  comprobar('la ficha se abre en la ventana', p.$('#modal').style.display, 'block');
+  escribir(p.w, p.$('#f_notas'), 'Visita el jueves');
+  comprobar('al escribir aparece «Guardar»', p.$('#fguardar').classList.contains('on'), true);
+  await espera(TIC * 4);
+  comprobar('tras varios refrescos sigue abierta y con lo escrito',
+    p.$('#modal').style.display === 'block' && p.$('#f_notas')?.value === 'Visita el jueves', true);
+  p.w.close();
+});
+
+// Las pruebas del Embudo entran con «Lista» elegida (ver entrarCliente).
+// Esta comprueba lo que se ve sin elección guardada, desde el 20/11 y el
+// 30/11 (fase 4): Tablero en el ordenador, Lista en el móvil; y que
+// cambiar a Lista se recuerda.
+await seccion('Cliente · Embudo sin elección guardada', async () => {
+  const p = await entrarCliente(1400, rpcCliente, { embudo:null });
+  await ir(p, 'embudo');
+  comprobar('en el ordenador abre en «Tablero»', !!p.$('#emb-tablero') && !p.$('#lista-leads'), true);
+  p.$('[data-embmodo="lista"]').click();
+  await espera(60);
+  comprobar('«Lista» pinta la lista y se recuerda',
+    !!p.$('#lista-leads') && p.w.localStorage.getItem('emb_modo') === 'lista', true);
+  p.w.close();
+  const m = await entrarCliente(390, rpcCliente, { embudo:null });
+  await ir(m, 'embudo');
+  comprobar('en el móvil abre en «Lista»', !!m.$('#lista-leads') && !m.$('#emb-tablero'), true);
+  m.w.close();
+});
+
+await seccion('Cliente · Latido, el mapa', async () => {
+  const p = await entrarCliente(1400);
+  await espera(60);
+  const n = p.MAPAS.length;
+  comprobar('el mapa se monta', n >= 1, true);
+  const m = p.MAPAS[n - 1];
+  const encuadres = m.encuadres;
+  await espera(TIC * 4);
+  comprobar('tras varios refrescos es el MISMO mapa', p.MAPAS.length === n && !m.eliminado, true);
+  comprobar('y no ha vuelto al encuadre inicial', m.encuadres, encuadres);
+  comprobar('su contenedor sigue en la página', m.cont.isConnected, true);
+  p.w.close();
+});
+
+/* ============================================================
+   EL LATIDO NO SE QUEDA NUNCA EN EL ESQUELETO
+
+   El 11 de octubre el Latido dejó de cargar en todos los dispositivos:
+   un mensaje recibido en domingo llega como día 7 (isodow) y la
+   rejilla de «Cuándo escriben» va de 0 a 6. Aquel error, y cualquier
+   otro de cualquier bloque o de la red, cortaba la pantalla entera y
+   la dejaba en gris sin decir nada. Aquí se prueba el domingo, y que
+   ningún fallo —de un bloque, de una lectura, de la red entera, o una
+   lectura que no contesta— deje la pantalla así.
+   ============================================================ */
+const FALLO = { tipo:null, fns:new Set() };
+// Todo lo que pide el Latido en cada carga (función `datos` de index.html).
+// Desde el 30/11 también mt_actividad_personas (SQL 111), mt_mi_demanda
+// (SQL 211, «No se les pudo dar») y mt_mi_lista_espera; y los contactos.
+const LATIDO_LECTURAS = ['mt_mis_contactos','mt_conversaciones_lista','mt_resumen','mt_por_hora',
+  'mt_tiempo_respuesta','mt_actividad','mt_demanda','mt_patron_horario','mt_mis_numeros',
+  'mt_actividad_personas','mt_mi_demanda','mt_mi_lista_espera'];
+let PATRON = [{ dia:1, hora:10, mensajes:3 }, { dia:7, hora:12, mensajes:2 }];
+let BLOQUE_ROTO = false;
+const INCID_PANEL = [];
+const CONVS_LATIDO = PERSONAS.map((p, i) => ({ user_ref:p.user_ref, mensajes:4,
+  del_cliente:2, del_asistente:2, primera_en:ahora(), ultima_en:ahora(),
+  interes:i === 0, contacto:false, friccion:false, sin_respuesta:false, historico:false, seq:i }));
+
+// Retraso por lectura, para provocar respuestas que llegan tarde.
+let RETRASO = () => 0;
+// El recuento de mensajes sale del periodo pedido y de EXTRA: así se ve
+// qué periodo se ha pintado y si un dato nuevo ha llegado a la pantalla.
+// Desde el 27/11 el Latido pide por días enteros contando hoy (p_desde =
+// medianoche de hace N-1 días): «Hoy» → 1 día → 48 mensajes; «Semana» →
+// 7 días → 336. Antes iba por horas (24 h / 168 h) y daba lo mismo.
+let EXTRA = 0;
+const diasDe = a => Math.max(1, Math.ceil((Date.now() - new Date(a.p_desde || Date.now()).getTime()) / 864e5));
+const LLAMADAS_LAT = [];
+async function rpcLatido(fn, a){
+  LLAMADAS_LAT.push(fn);
+  const ms = RETRASO(fn, a); if (ms) await espera(ms);
+  if (FALLO.fns.has(fn)){
+    if (FALLO.tipo === 'cuelga') return new Promise(() => {});
+    return { __fallo: FALLO.tipo };
+  }
+  switch (fn){
+    case 'mt_conversaciones_lista': return CONVS_LATIDO.map(c => ({ ...c }));
+    // Desde el 27/11 los tres indicadores salen de aquí (personas y
+    // conversaciones incluidas), ya filtrados por el periodo.
+    case 'mt_resumen': { const h = 24 * diasDe(a);
+      return [{ mensajes: 2 * h + EXTRA, del_cliente: h + EXTRA, del_asistente: h,
+                personas: CONVS_LATIDO.length, conversaciones: CONVS_LATIDO.length }]; }
+    case 'mt_por_hora': return [{ tramo:ahora(), mensajes:3 }];
+    case 'mt_tiempo_respuesta': return [{ fuente:'agente', muestras:30, mediana_s:3.2 }];
+    case 'mt_actividad': return [{ user_ref:PERSONAS[0].user_ref, papel:'human',
+                                   contenido:'Busco despacho', cuando:ahora() }];
+    // «Últimas conversaciones» (SQL 111): la última frase de cada persona.
+    case 'mt_actividad_personas': return [{ user_ref:PERSONAS[0].user_ref, nombre:PERSONAS[0].nombre,
+                                   telefono:PERSONAS[0].telefono, ultima:ahora(), texto:'Busco despacho', papel:'human' }];
+    case 'mt_patron_horario': return PATRON.map(x => ({ ...x }));
+    case 'mt_registrar_incidencia': INCID_PANEL.push(a); return 1;
+    case 'mt_demanda': {
+      const d = rpcCliente(fn, a);
+      // Un valor que ninguna cuenta puede usar: el bloque de servicios
+      // revienta al pintarlo. Así se prueba que no arrastra a los demás.
+      return BLOQUE_ROTO
+        ? [{ categoria:'servicio', nombre:'Roto', conversaciones:Symbol('x'), generico:false }, ...d]
+        : d;
+    }
+  }
+  return rpcCliente(fn, a);
+}
+const sinFallos = () => { FALLO.tipo = null; FALLO.fns.clear(); RETRASO = () => 0; EXTRA = 0; };
+// Para el refresco automático: lo que se compruebe después lo ha hecho
+// el botón o la acción que se prueba, no el reloj.
+const pararReloj = p => { p.w.__relojParado = true; };
+// Adelanta el reloj del panel (Date.now) sin esperar de verdad: para lo
+// que va por tiempo transcurrido y no por temporizador, como las lecturas
+// pesadas del Latido, que se piden como mucho cada 2 minutos (LAT_PESADO_MS).
+const adelantar = (p, ms) => { const antes = p.w.Date.now.bind(p.w.Date); p.w.Date.now = () => antes() + ms; };
+const pieConvs = p => textoDe(p, '.kpis .kpi:nth-child(2) .pie');
+const latidoPintado = p => !!p.$('#vista .kpis');
+const textoDe = (p, sel) => (p.$(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
+
+for (const ancho of [390, 1400]){
+  await seccion(`Latido · un mensaje en domingo (${ancho === 390 ? 'móvil' : 'ordenador'})`, async () => {
+    sinFallos();
+    const p = await entrarCliente(ancho, rpcLatido);
+    comprobar('el Latido se pinta, no se queda en el esqueleto', latidoPintado(p), true);
+    const filas = [...p.w.document.querySelectorAll('.mfila')];
+    const dom = filas.find(f => f.querySelector('.md')?.textContent === 'Dom');
+    comprobar('«Cuándo escriben» tiene la fila del domingo, la última',
+      filas[filas.length - 1] === dom && !!dom, true);
+    comprobar('y en ella el mensaje de las 12:00',
+      !!dom && [...dom.querySelectorAll('.mc')].some(c => c.title === 'Dom, 12:00, 2 mensajes'), true);
+    comprobar('el lunes sigue en su sitio',
+      [...p.w.document.querySelectorAll('.mc')].some(c => c.title === 'Lun, 10:00, 3 mensajes'), true);
+    p.w.close();
+  });
+}
+
+await seccion('Latido · una lectura falla y luego vuelve', async () => {
+  sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_por_hora');
+  const p = await entrarCliente(390, rpcLatido);
+  comprobar('el Latido se pinta igual', latidoPintado(p), true);
+  comprobar('arriba dice qué falta', /Falta un dato: el cardiograma/.test(textoDe(p, '.lfalta')), true);
+  comprobar('el cardiograma no dice «Sin mensajes» (sería falso)',
+    /Sin mensajes en este periodo/.test(textoDe(p, '#vista')), false);
+  comprobar('los indicadores que sí han llegado tienen su cifra',
+    textoDe(p, '.kpi .num'), '3');
+  sinFallos();
+  await espera(TIC * 3);
+  comprobar('cuando vuelve, el aviso desaparece solo', !!p.$('.lfalta'), false);
+  comprobar('y el cardiograma aparece', !!p.$('#graf'), true);
+  p.w.close();
+});
+
+// Desde el 27/11 los tres indicadores salen de mt_resumen (antes «Personas
+// atendidas» y «Respuestas de la IA» se contaban con la lista de
+// conversaciones). Falla también esa lectura para seguir probando lo mismo.
+await seccion('Latido · un dato que no llega no es un cero', async () => {
+  sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_conversaciones_lista'); FALLO.fns.add('mt_resumen');
+  const p = await entrarCliente(390, rpcLatido);
+  const pend = [...p.w.document.querySelectorAll('.kpi.pend .lab')].map(e => e.textContent);
+  comprobar('«Personas atendidas» enseña «—», no 0', pend.includes('Personas atendidas'), true);
+  comprobar('«Respuestas de la IA» también', pend.includes('Respuestas de la IA'), true);
+  comprobar('el bloque de señales dice que no ha llegado',
+    /No ha llegado este dato/.test(textoDe(p, '#vista')), true);
+  p.w.close();
+});
+
+await seccion('Latido · un refresco sin red no estropea lo que hay', async () => {
+  sinFallos(); INCID_PANEL.length = 0;
+  const p = await entrarCliente(390, rpcLatido);
+  const antes = textoDe(p, '.kpis');
+  FALLO.tipo = 'red'; LATIDO_LECTURAS.forEach(f => FALLO.fns.add(f));
+  await espera(TIC * 3);
+  comprobar('el Latido sigue con los últimos datos', latidoPintado(p) && textoDe(p, '.kpis') === antes, true);
+  comprobar('y avisa de que no están actualizados', /Sin actualizar/.test(textoDe(p, '.lfalta')), true);
+  comprobar('un corte de red no se registra como incidencia',
+    INCID_PANEL.some(i => /^rpc_/.test(i.p_codigo)), false);
+  sinFallos();
+  await espera(TIC * 3);
+  comprobar('cuando vuelve la red, el aviso se va solo', !!p.$('.lfalta'), false);
+  p.w.close();
+});
+
+// Desde el 27/11 no hay botones de 24 h y 7 días: un periodo arriba para
+// todo el Latido (Hoy / Semana / Mes / Año / Todo), que abre en «Semana».
+await seccion('Latido · abre en Semana (7 días)', async () => {
+  sinFallos();
+  const p = await entrarCliente(390, rpcLatido);
+  comprobar('el botón «Semana» sale marcado', p.$('.rg[data-per="semana"]')?.classList.contains('on'), true);
+  comprobar('y el de «Hoy» no', p.$('.rg[data-per="dia"]')?.classList.contains('on'), false);
+  comprobar('las cifras son las de 7 días (336 mensajes)', /^336 mensajes/.test(pieConvs(p)), true);
+  p.w.close();
+});
+
+await seccion('Latido · una lectura falla SIEMPRE y las demás cambian', async () => {
+  sinFallos();
+  const p = await entrarCliente(390, rpcLatido);
+  comprobar('empieza con 336 mensajes', /^336 mensajes/.test(pieConvs(p)), true);
+  FALLO.tipo = 'error'; FALLO.fns.add('mt_patron_horario');
+  EXTRA = 10;
+  LLAMADAS_LAT.length = 0;
+  await espera(TIC * 4);
+  comprobar('lo que cambia llega a la pantalla (no se congela)', /^346 mensajes/.test(pieConvs(p)), true);
+  comprobar('«Cuándo escriben» sigue con lo último que llegó', !!p.$('.mfila'), true);
+  // 30/11: el patrón horario, la lista de conversaciones y los contactos
+  // se piden como mucho cada 2 minutos en el refresco automático.
+  comprobar('antes de 2 minutos el refresco no vuelve a pedir el patrón horario',
+    LLAMADAS_LAT.includes('mt_patron_horario'), false);
+  adelantar(p, 121000);
+  await espera(TIC * 2);
+  comprobar('pasados 2 minutos lo pide, y el aviso dice que no está actualizado',
+    /Sin actualizar: cuándo escriben/.test(textoDe(p, '.lfalta')), true);
+  sinFallos();
+  p.w.close();
+});
+
+await seccion('Latido · cambiar el rango con una lectura caída', async () => {
+  sinFallos();
+  const p = await entrarCliente(390, rpcLatido);
+  pararReloj(p);
+  FALLO.tipo = 'error'; FALLO.fns.add('mt_resumen');
+  // Hoy el periodo es Hoy/Semana/…, y el indicador sin dato dice
+  // «No ha llegado el dato» (antes «Sin el recuento de mensajes»).
+  p.$('.rg[data-per="dia"]').click();
+  await espera(80);
+  comprobar('el botón «Hoy» queda marcado', p.$('.rg[data-per="dia"]')?.classList.contains('on'), true);
+  comprobar('el recuento de la semana NO se hace pasar por el de hoy',
+    pieConvs(p), 'No ha llegado el dato');
+  comprobar('y arriba dice qué falta', /Falta un dato: el recuento de mensajes/.test(textoDe(p, '.lfalta')), true);
+  sinFallos();
+  p.$('#lreint').click();
+  await espera(80);
+  comprobar('«Reintentar ahora» del aviso lo trae', /^48 mensajes/.test(pieConvs(p)) && !p.$('.lfalta'), true);
+  p.w.close();
+});
+
+await seccion('Latido · una respuesta que llega tarde no pisa a la nueva', async () => {
+  sinFallos();
+  const p = await entrarCliente(390, rpcLatido);
+  pararReloj(p);
+  // El refresco de la semana tarda; mientras, se pide «Hoy».
+  RETRASO = (fn, a) => fn === 'mt_resumen' && diasDe(a) === 7 ? 250 : 0;
+  p.ev('pintarLatido(true)');
+  await espera(20);
+  p.$('.rg[data-per="dia"]').click();
+  await espera(450);
+  comprobar('se queda lo de hoy, lo último que se pidió',
+    /^48 mensajes/.test(pieConvs(p)) && p.$('.rg[data-per="dia"]')?.classList.contains('on'), true);
+  sinFallos();
+  p.w.close();
+});
+
+await seccion('Latido · cambiar de pestaña a mitad de carga', async () => {
+  sinFallos();
+  const p = await entrarCliente(390, rpcLatido);
+  pararReloj(p);
+  RETRASO = fn => fn === 'mt_conversaciones_lista' ? 200 : 0;
+  p.$('nav button[data-v="latido"]').click();
+  await espera(20);
+  RETRASO = () => 0;
+  p.$('nav button[data-v="convs"]').click();
+  await espera(400);
+  comprobar('se ve Conversaciones, no el Latido encima',
+    !!p.$('#pconvs') && !latidoPintado(p), true);
+  p.w.close();
+});
+
+await seccion('Escrituras · no se cortan a los 20 s', async () => {
+  // Sobre el texto: esperar 20 s por cada escritura alargaría la batería
+  // sin probar nada más.
+  const m = fs.readFileSync(INDEX, 'utf8').match(/const ESCRITURAS = new Set\(\[([^\]]*)\]\)/);
+  const esc = new Set((m ? m[1] : '').match(/mt_[a-z_]+/g) || []);
+  for (const f of ['mt_apuntar_toque','mt_guardar_lead','mt_mover_lead','mt_guardar_ajustes','mt_guardar_parametros',
+                   'mt_pausar','mt_reanudar','mt_excluir','mt_incluir','mt_deshacer_evento','mt_editar_evento'])
+    comprobar(`${f} va sin tiempo máximo`, esc.has(f), true);
+  comprobar('las lecturas sí lo tienen', esc.has('mt_resumen') || esc.has('mt_patron_horario'), false);
+});
+
+await seccion('Latido · sin red al entrar, y la red vuelve', async () => {
+  sinFallos(); FALLO.tipo = 'lanza'; LATIDO_LECTURAS.forEach(f => FALLO.fns.add(f));
+  const p = await entrarCliente(390, rpcLatido);
+  comprobar('no se queda en el esqueleto: dice qué pasa',
+    /No se ha podido cargar el Latido/.test(textoDe(p, '#vista')), true);
+  comprobar('y ofrece reintentar', !!p.$('#lreint'), true);
+  sinFallos();
+  pararReloj(p);
+  p.$('#lreint').click();
+  await espera(80);
+  comprobar('«Reintentar ahora» trae el Latido', latidoPintado(p), true);
+  p.w.close();
+});
+
+await seccion('Latido · la red vuelve sola, sin tocar nada', async () => {
+  sinFallos(); FALLO.tipo = 'error'; LATIDO_LECTURAS.forEach(f => FALLO.fns.add(f));
+  const p = await entrarCliente(390, rpcLatido);
+  comprobar('empieza con el aviso', /No se ha podido cargar el Latido/.test(textoDe(p, '#vista')), true);
+  sinFallos();
+  await espera(TIC * 3);
+  comprobar('el refresco automático lo trae', latidoPintado(p), true);
+  p.w.close();
+});
+
+await seccion('Latido · un bloque que falla no se lleva los demás', async () => {
+  sinFallos(); BLOQUE_ROTO = true; INCID_PANEL.length = 0;
+  const p = await entrarCliente(390, rpcLatido);
+  BLOQUE_ROTO = false;
+  comprobar('el Latido se pinta', latidoPintado(p), true);
+  comprobar('el bloque roto lo dice en su sitio',
+    /No se ha podido mostrar este bloque/.test(textoDe(p, '#vista')), true);
+  comprobar('los demás bloques están', !!p.$('#graf') && !!p.$('.mfila') && !!p.$('.feed'), true);
+  comprobar('y el fallo llega al maestro como incidencia crítica',
+    INCID_PANEL.some(i => /^latido_/.test(i.p_codigo) && i.p_severidad === 'critico'), true);
+  p.w.close();
+});
+
+await seccion('Latido · una lectura que no contesta nunca (tarda 20 s)', async () => {
+  sinFallos(); FALLO.tipo = 'cuelga'; FALLO.fns.add('mt_resumen');
+  const p = await entrarCliente(390, rpcLatido);
+  comprobar('a los 20 s se pinta igual', latidoPintado(p), true);
+  comprobar('y dice qué no ha llegado',
+    /Falta un dato: el recuento de mensajes/.test(textoDe(p, '.lfalta')), true);
+  sinFallos();
+  p.w.close();
+});
+
+await seccion('Entrada · sin conexión no es «sin cliente»', async () => {
+  sinFallos(); FALLO.tipo = 'lanza'; FALLO.fns.add('mt_mi_config');
+  const p = await entrarCliente(390, rpcLatido);
+  const t = textoDe(p, '#vista');
+  comprobar('dice que no ha podido conectar', /No se ha podido conectar con el servicio/.test(t), true);
+  comprobar('y no que la cuenta no tiene cliente', /no tiene ningún cliente/.test(t), false);
+  sinFallos();
+  p.$('#arreint').click();
+  await espera(80);
+  comprobar('«Reintentar» entra al Latido', latidoPintado(p), true);
+  p.w.close();
+});
+
+/* ============================================================
+   REVISIÓN DEL 14/10: LO QUE SE VERÍA EN UNA DEMOSTRACIÓN
+   ============================================================ */
+// Un rpc del cliente con piezas que se pueden cambiar por prueba.
+let NUEVO = false, SOLO_LECTURA = false, CITAS = [], PAUSA_AUTO = false, MSG_LINEAS = false;
+// Parámetros de cálculo: lo que se mandó a guardar, y si la base ya
+// tiene la 119 (sin ella se salta los tres datos sin dar error).
+let GUARDADO = null, SERVIDOR_119 = true, NUMEROS_SIN_PARAMS = false;
+// La 120: los parámetros con su propia función. GUARDO_CON dice cuál se usó.
+let SERVIDOR_120 = true, GUARDO_CON = null;
+// La lista de espera (121): lo que devuelve, y si el servidor ya la tiene.
+const hace = d => new Date(Date.now() - d * 864e5).toISOString();
+const ESPERA_BASE = () => [
+  { id:'e-1', user_ref:'34611100001@s.whatsapp.net', nombre:'Marta Ruiz', email:'marta@empresa.es',
+    telefono:'34611100001', centros:['Velázquez','Serrano'], personas:4, tipo:'despacho', presupuesto:1500,
+    resumen:'Despacho para 4 en Velázquez, desde noviembre', estado:'activa', creado_en:hace(9),
+    avisado_en:null, caduca_en:hace(-81), avisos:0, lead_id:null },
+  { id:'e-2', user_ref:PERSONAS[1].user_ref, nombre:'Persona 8', email:'p8@empresa.es', telefono:PERSONAS[1].telefono,
+    centros:['Las Tablas'], personas:2, tipo:null, presupuesto:null, resumen:null, estado:'activa',
+    creado_en:hace(3), avisado_en:null, caduca_en:hace(-87), avisos:0, lead_id:PERSONAS[1].id },
+  { id:'e-3', user_ref:'34611100003@s.whatsapp.net', nombre:null, email:'x@y.es', telefono:'34611100003',
+    centros:['Serrano'], personas:1, tipo:'puesto', presupuesto:null, resumen:null, estado:'avisada',
+    creado_en:hace(30), avisado_en:hace(2), caduca_en:hace(-60), avisos:1, lead_id:null }];
+let ESPERA_DEMO = ESPERA_BASE(), SIN_ESPERA = false;
+let AJUSTES = { email_avisos:['comercial@oficinasya.es'] };
+const NUEVA = { user_ref:'34699999999@s.whatsapp.net', nombre:'Carmen Nueva', telefono:'34699999999' };
+async function rpcDemo(fn, a){
+  if (fn === 'mt_mi_config') return [{ slug:'oficinasya', nombre:'Oficinas YA!', rol: SOLO_LECTURA ? 'viewer' : 'admin',
+                                       puede_escribir: !SOLO_LECTURA, ajustes:{} }];
+  if (fn === 'mt_mis_citas') return CITAS.map(c => ({ ...c }));
+  if (fn === 'mt_resumen_servicio') return [{ cliente:'Oficinas YA!', slug:'oficinasya', canal:'whatsapp_evolution',
+    alta:'2026-06-02T00:00:00Z', conversaciones:3, mensajes:12, contactos:3, usuarios:2, ubicaciones:2, servicios:1,
+    zona_horaria:'Europe/Madrid', rol: SOLO_LECTURA ? 'viewer' : 'admin', puede_escribir: !SOLO_LECTURA,
+    ajustes:{ ...AJUSTES } }];
+  if (fn === 'mt_mi_lista_espera')
+    return SIN_ESPERA ? { __fallo:'sinfuncion' } : ESPERA_DEMO.map(e => ({ ...e }));
+  if (fn === 'mt_guardar_parametros'){
+    if (!SERVIDOR_120) return { __fallo:'sinfuncion' };
+    GUARDADO = a.p_valores; GUARDO_CON = fn;
+    AJUSTES = { ...AJUSTES, ...a.p_valores };
+    return { ...AJUSTES };
+  }
+  if (fn === 'mt_guardar_ajustes'){
+    GUARDADO = a.p_ajustes; GUARDO_CON = fn;
+    const nuevos = { ...a.p_ajustes };
+    if (!SERVIDOR_119 && !SOLO_LECTURA)
+      for (const k of ['ticket_medio_eur','minutos_por_conversacion','coste_hora_eur']) delete nuevos[k];
+    AJUSTES = { ...AJUSTES, ...nuevos };
+    return { ...AJUSTES };
+  }
+  if (fn === 'mt_mis_numeros' && NUMEROS_SIN_PARAMS)
+    return [{ conversaciones:12, tiempo_eur:0, ganados:0, ventas_eur:0, fuera_horario:3,
+              fuera_horario_eur:0, coste_hora:null, minutos_por_conv:null, ticket_medio:null,
+              faltan:['ticket','minutos','coste_hora'] }];
+  const r = await rpcLatido(fn, a);
+  if (r && r.__fallo) return r;
+  if (fn === 'mt_mis_contactos'){
+    const l = (r || []).map(c => ({ ...c }));
+    if (PAUSA_AUTO) l[0] = { ...l[0], pausado_hasta: new Date(Date.now() + 2*36e5).toISOString(), pausado_por:'humano' };
+    return NUEVO ? [...l, { ...NUEVA, mensajes:1, ultima:ahora() }] : l;
+  }
+  if (fn === 'mt_actividad' && NUEVO)
+    return [{ user_ref:NUEVA.user_ref, nombre:NUEVA.nombre, papel:'human', contenido:'Hola, busco oficina', cuando:ahora() }];
+  if (fn === 'mt_actividad_personas' && NUEVO)
+    return [{ user_ref:NUEVA.user_ref, nombre:NUEVA.nombre, telefono:NUEVA.telefono, ultima:ahora(),
+              texto:'Hola, busco oficina', papel:'human' }, ...r];
+  if (/^mt_mensajes_contacto2?$/.test(fn) && a.p_user_ref === NUEVA.user_ref)
+    return [{ papel:'human', contenido:'Hola, busco oficina', cuando:ahora() }];
+  if (/^mt_mensajes_contacto2?$/.test(fn) && MSG_LINEAS && a.p_user_ref === PERSONAS[0].user_ref)
+    return [{ papel:'ai', contenido:'Tenemos:\nSala A\nSala B', cuando:ahora() }];
+  return r;
+}
+// Cerrar una prueba sin dejar nada a medias: con la red lenta simulada,
+// lo que aún esté esperando seguiría ejecutándose sobre una ventana ya
+// cerrada (eso no pasa en un navegador, la página no desaparece a mitad).
+const cerrarLimpio = async p => { pararReloj(p); limpiarDemo(); await espera(1100); p.w.close(); };
+const limpiarDemo = () => { sinFallos(); NUEVO = false; SOLO_LECTURA = false; CITAS = []; PAUSA_AUTO = false; MSG_LINEAS = false;
+  GUARDADO = null; SERVIDOR_119 = true; NUMEROS_SIN_PARAMS = false; AJUSTES = { email_avisos:['comercial@oficinasya.es'] };
+  SERVIDOR_120 = true; GUARDO_CON = null; ESPERA_DEMO = ESPERA_BASE(); SIN_ESPERA = false; };
+
+await seccion('Demo · alguien escribe por primera vez con el panel abierto', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(390, rpcDemo);
+  NUEVO = true;
+  await espera(TIC * 3);
+  const fila = p.$(`.feed li[data-ir="${NUEVA.user_ref}"]`);
+  comprobar('sale en la actividad reciente', !!fila, true);
+  fila?.click();
+  await espera(80);
+  comprobar('su conversación se abre con su nombre, no con el número de WhatsApp',
+    textoDe(p, '#mbox .dcab h2').includes('Carmen'), true);
+  comprobar('y «Llamar» marca con el prefijo internacional',
+    [...p.w.document.querySelectorAll('#mbox a[href^="tel:"]')].every(a => a.getAttribute('href') === 'tel:+34699999999'), true);
+  await cerrarLimpio(p);
+});
+
+await seccion('Demo · «Ver conversación» desde el Embudo abre a ESA persona', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'convs');
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();      // se estaba leyendo a otra persona
+  await espera(60);
+  await ir(p, 'embudo');
+  p.$('.lfila[data-lead="8"]').click();
+  await espera(60);
+  RETRASO = fn => fn === 'mt_mis_contactos' ? 900 : 0;          // y la red va lenta
+  p.$('#fver').click();
+  await espera(1300);
+  comprobar('se ve Conversaciones', !!p.$('#pconvs'), true);
+  comprobar('con la conversación de Persona 8, no la de antes',
+    textoDe(p, '#pdetalle .dcab h2').includes('Persona 8'), true);
+  await cerrarLimpio(p);
+});
+
+await seccion('Demo · «Abrir en Embudo» abre la ficha aunque la red vaya lenta', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'convs');
+  p.$(`.pers[data-c="${PERSONAS[1].user_ref}"]`).click();
+  await espera(60);
+  RETRASO = fn => fn === 'mt_sincronizar' ? 900 : 0;
+  p.$('#verembudo').click();
+  await espera(1300);
+  comprobar('se abre la ficha de Persona 8 en la columna', textoDe(p, '#pficha .fcab h2').includes('Persona 8'), true);
+  comprobar('y no en la ventana del móvil encima del ordenador', p.$('#modal').style.display === 'block', false);
+  await cerrarLimpio(p);
+});
+
+await seccion('Demo · una búsqueda lenta no pisa a la siguiente', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'convs');
+  // Sin reloj: el refresco automático volvería a pintar la lista y
+  // taparía el fallo, que en la vida real se ve 30 segundos.
+  pararReloj(p);
+  RETRASO = fn => fn === 'mt_buscar' ? 500 : 0;
+  const b = p.$('#buscar');
+  b.value = 'despacho'; b.dispatchEvent(new p.w.Event('input', { bubbles:true }));
+  await espera(330);                        // la búsqueda en el servidor ya ha salido
+  b.value = ''; b.dispatchEvent(new p.w.Event('input', { bubbles:true }));
+  await espera(900);                        // y su respuesta llega tarde
+  comprobar('con la caja vacía se ve la lista entera, no «Ninguna conversación contiene»',
+    /Ninguna conversación contiene/.test(textoDe(p, '#plista')), false);
+  await cerrarLimpio(p);
+});
+
+await seccion('Demo · Agenda con un apóstrofo en el nombre', async () => {
+  limpiarDemo();
+  const maniana = new Date(Date.now() + 864e5).toISOString();
+  CITAS = [
+    { nombre:"Luis D'Angelo", telefono:'34600000002', descripcion:'Visita, sala; 4 personas', cuando: maniana, estado:'confirmada' },
+    { nombre:"x' autofocus tabindex=0 onfocus='window.__x=1", telefono:'34600000003', cuando: maniana, estado:'confirmada' }
+  ];
+  const p = await entrarCliente(1400, rpcDemo);
+  let ics = null;
+  p.w.Blob = class { constructor(partes){ ics = partes.join(''); } };
+  p.w.URL.createObjectURL = () => 'blob:prueba';
+  p.w.URL.revokeObjectURL = () => {};
+  p.w.HTMLAnchorElement.prototype.click = function(){};
+  await ir(p, 'agenda');
+  const botones = [...p.w.document.querySelectorAll('button.ics')];
+  comprobar('salen los dos botones «Calendario»', botones.length, 2);
+  comprobar('ningún nombre mete atributos en el HTML',
+    botones.some(b => b.hasAttribute('onfocus') || b.hasAttribute('autofocus')), false);
+  botones[0]?.click();
+  comprobar('«Calendario» descarga la cita de D\'Angelo', /D'Angelo/.test(ics || ''), true);
+  comprobar('«Llamar» marca con +34',
+    [...p.w.document.querySelectorAll('#vista a[href^="tel:"]')].map(a => a.getAttribute('href')).includes('tel:+34600000002'), true);
+  await cerrarLimpio(p);
+});
+
+await seccion('Demo · cuenta de solo lectura: nada que falle al pulsarlo', async () => {
+  limpiarDemo(); SOLO_LECTURA = true;
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'embudo');
+  p.$('.lfila[data-lead="7"]').click();
+  await espera(60);
+  comprobar('la ficha se ve', !!p.$('#pficha .fcab'), true);
+  comprobar('sin «Apuntar», sin barra de Guardar', !p.$('#t_ok') && !p.$('#fguardar'), true);
+  comprobar('con los datos sin poder editarse', p.$('#f_notas')?.disabled, true);
+  comprobar('y dice que es de solo lectura', /Solo lectura/.test(textoDe(p, '#faviso')), true);
+  await ir(p, 'ajustes');
+  comprobar('Configuración no ofrece «Guardar cambios» a quien no puede', !p.$('#guardar'), true);
+  comprobar('pero enseña los correos', /comercial@oficinasya\.es/.test(textoDe(p, '#vista')), true);
+  await cerrarLimpio(p);
+});
+
+await seccion('Configuración · el cliente pone sus parámetros de cálculo', async () => {
+  limpiarDemo(); NUMEROS_SIN_PARAMS = true;
+  const p = await entrarCliente(1400, rpcDemo);
+  comprobar('sin parámetros, «Tus números» no enseña un 0 €: enseña «—»',
+    textoDe(p, '#p-numeros .tn-total'), '—');
+  comprobar('y le dice al cliente dónde ponerlos',
+    /ponlo en Configuración, en «Parámetros de cálculo»/.test(textoDe(p, '#p-numeros')), true);
+  await ir(p, 'ajustes');
+  comprobar('el administrador del cliente ve los tres campos para rellenar',
+    !!p.$('#tk') && !!p.$('#mn') && !!p.$('#ch') && !!p.$('#guardarpar'), true);
+  const pon = (id, v) => { p.$(id).value = v; };
+  pon('#tk', '1.450'); pon('#mn', '7'); pon('#ch', '22,5');
+  p.$('#guardarpar').click();
+  await espera(80);
+  comprobar('se mandan como números, leídos a la española («1.450», «22,5»)',
+    JSON.stringify(GUARDADO), JSON.stringify({ ticket_medio_eur:1450, minutos_por_conversacion:7, coste_hora_eur:22.5 }));
+  comprobar('y dice que se ha guardado', /Guardado/.test(textoDe(p, '#msgpar')), true);
+  comprobar('con su propia función (la 120), no con mt_guardar_ajustes', GUARDO_CON, 'mt_guardar_parametros');
+  GUARDADO = null;
+  pon('#tk', 'mucho'); p.$('#guardarpar').click(); await espera(40);
+  comprobar('lo que no es un número se dice y no se manda',
+    JSON.stringify([GUARDADO, /tiene que ser un número/.test(textoDe(p, '#msgpar'))]), JSON.stringify([null, true]));
+  pon('#tk', '350'); pon('#mn', '900'); p.$('#guardarpar').click(); await espera(40);
+  comprobar('un valor imposible tampoco', JSON.stringify([GUARDADO, /entre 0 y 480/.test(textoDe(p, '#msgpar'))]), JSON.stringify([null, true]));
+  await cerrarLimpio(p);
+});
+
+await seccion('Configuración · sin la 120 pero con la 119, guarda por el camino de antes', async () => {
+  limpiarDemo(); SERVIDOR_120 = false; INCID_PANEL.length = 0;
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'ajustes');
+  p.$('#tk').value = '350'; p.$('#mn').value = '7'; p.$('#ch').value = '22';
+  p.$('#guardarpar').click();
+  await espera(80);
+  comprobar('dice «Guardado»', /^Guardado/.test(textoDe(p, '#msgpar')), true);
+  comprobar('lo ha guardado mt_guardar_ajustes', JSON.stringify([GUARDO_CON, AJUSTES.ticket_medio_eur]), JSON.stringify(['mt_guardar_ajustes', 350]));
+  comprobar('y que falte la 120 no se apunta como incidencia',
+    INCID_PANEL.some(i => /mt_guardar_parametros/.test(i.p_codigo || '')), false);
+  await cerrarLimpio(p);
+});
+
+await seccion('Configuración · si la base no tiene ni la 120 ni la 119, no dice «Guardado»', async () => {
+  limpiarDemo(); SERVIDOR_119 = false; SERVIDOR_120 = false;
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'ajustes');
+  p.$('#tk').value = '350'; p.$('#mn').value = '7'; p.$('#ch').value = '22';
+  p.$('#guardarpar').click();
+  await espera(80);
+  comprobar('avisa de que no se ha guardado', /No se ha guardado/.test(textoDe(p, '#msgpar')), true);
+  comprobar('y no dice «Guardado»', /^Guardado/.test(textoDe(p, '#msgpar')), false);
+  await cerrarLimpio(p);
+});
+
+await seccion('Configuración · un lector ve los parámetros pero no los cambia', async () => {
+  limpiarDemo(); SOLO_LECTURA = true; AJUSTES = { ticket_medio_eur:350, minutos_por_conversacion:7.5, coste_hora_eur:22 };
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'ajustes');
+  comprobar('sin campos ni botón', !p.$('#tk') && !p.$('#guardarpar'), true);
+  comprobar('con los valores escritos a la española', /7,5 min/.test(textoDe(p, '#parametros')), true);
+  await cerrarLimpio(p);
+});
+
+await seccion('Demo · textos de la conversación', async () => {
+  limpiarDemo(); PAUSA_AUTO = true; MSG_LINEAS = true;
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'convs');
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
+  await espera(80);
+  comprobar('la pausa automática dice cuándo vuelve, sin «vuelve hasta»',
+    /vuelve a responderle a las/.test(textoDe(p, '#pdetalle')) && !/vuelve hasta/.test(textoDe(p, '#pdetalle')), true);
+  comprobar('los saltos de línea del mensaje se conservan',
+    p.$('#pdetalle .btxt')?.textContent, 'Tenemos:\nSala A\nSala B');
+  comprobar('«Llamar» marca con +34',
+    p.$('#pdetalle .dacc a[href^="tel:"]')?.getAttribute('href'), 'tel:+34600000007');
+  await cerrarLimpio(p);
+});
+
+await seccion('Conversación · escribirle por WhatsApp o por correo', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'convs');
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
+  await espera(80);
+  const wa = p.$('#pdetalle #dwa');
+  comprobar('sale «WhatsApp» junto a «Abrir en Embudo»',
+    !!wa && wa.parentElement === p.$('#pdetalle #verembudo')?.parentElement, true);
+  comprobar('abre el chat con su número, con prefijo', wa?.getAttribute('href'), 'https://wa.me/34600000007');
+  comprobar('en otra pestaña', wa?.getAttribute('target'), '_blank');
+  comprobar('sin correo, no sale «Correo»', !p.$('#pdetalle #dmail'), true);
+  p.$(`.pers[data-c="${PERSONAS[1].user_ref}"]`).click();
+  await espera(80);
+  comprobar('con correo, «Correo» abre el correo con su dirección',
+    p.$('#pdetalle #dmail')?.getAttribute('href'), 'mailto:p8@empresa.es');
+  // Alguien del chat de la web: sin teléfono ni correo.
+  const h = p.ev(`htmlDetalle('h8imro4xgx68', [], false)`);
+  comprobar('sin teléfono ni correo, no sale ninguno de los dos', /id="dwa"|id="dmail"/.test(h), false);
+  comprobar('pero sí «Abrir en Embudo»', /id="verembudo"/.test(h), true);
+  // Un identificador de WhatsApp que no es un teléfono (@lid) no da enlace.
+  const h2 = p.ev(`htmlDetalle('123456789012345@lid', [], false)`);
+  comprobar('un @lid de WhatsApp no da un enlace roto', /wa\.me/.test(h2), false);
+  comprobar('un correo normal vale para «Correo»', p.ev(`correoValido('ana.lopez+info@empresa.es')`), true);
+  comprobar('uno con «?cc=» no (abriría el borrador con otros destinatarios)',
+    p.ev(`correoValido('a@b.com?cc=x%40otro.com')`), false);
+  comprobar('ni uno incompleto', p.ev(`correoValido('ana@empresa')`), false);
+  await cerrarLimpio(p);
+});
+
+await seccion('Entrada · sin la línea de versión', async () => {
+  // Sobre el texto del archivo: la entrada es HTML fijo.
+  const h = fs.readFileSync(INDEX, 'utf8');
+  const login = h.slice(h.indexOf('<section id="login">'), h.indexOf('</section>', h.indexOf('<section id="login">')));
+  comprobar('bajo «Entrar al panel» ya no sale la versión',
+    !/id="lver"/.test(h) && !/'Versión ' \+ VERSION/.test(h) && login.length > 0, true);
+});
+
+await seccion('Configuración · el título va en la misma columna que los bloques', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'ajustes');
+  // Hoy el título va en una cabecera (.vcab) con los apartados General /
+  // WhatsApp / Correo / Idealista, y ya no hay subtítulo: lo que se
+  // comprueba es que título y apartados están dentro de la columna.
+  comprobar('«Configuración» está dentro de la columna centrada', !!p.$('.ajustes > .vcab > h2.tit'), true);
+  comprobar('y los apartados (antes, el subtítulo) también', !!p.$('.ajustes > .vcab .rg[data-aj="general"]'), true);
+  await cerrarLimpio(p);
+});
+
+const enEspera = async p => {
+  await ir(p, 'embudo'); await espera(80);
+  p.$('#lfiltro button[data-lf="espera"]')?.click(); await espera(20);
+};
+
+await seccion('Embudo · la lista de espera (pantalla ancha)', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'embudo'); await espera(80);
+  const bot = p.$('#lfiltro button[data-lf="espera"]');
+  comprobar('sale «En espera» junto a Abiertos y Cerrados, con quien espera ahora', bot?.textContent.trim(), 'En espera 2');
+  bot.click(); await espera(20);
+  const grupos = [...p.w.document.querySelectorAll('#lista-leads .lgcab')].map(g => g.textContent.replace(/\s+/g, ' ').trim());
+  comprobar('dos grupos: quien espera y los ya avisados', JSON.stringify(grupos), JSON.stringify(['Esperando hueco 2', 'Ya avisados 1']));
+  const f1 = p.$('.lfila[data-espera="e-1"]');
+  comprobar('cada fila dice qué busca', textoDe(p, '.lfila[data-espera="e-1"] .lfila-pide'), 'Velázquez, Serrano · 4 personas · despacho');
+  comprobar('y desde cuándo espera', /^Esperando desde el /.test(textoDe(p, '.lfila[data-espera="e-1"] .lfila-esp')), true);
+  comprobar('el avisado, cuándo se le avisó', /^Avisado el /.test(textoDe(p, '.lfila[data-espera="e-3"] .lfila-esp')), true);
+  // 30/11: los teléfonos se enseñan legibles (telVer).
+  comprobar('sin nombre, sale su número', textoDe(p, '.lfila[data-espera="e-3"] .lfila-nom'), '+34 611 10 00 03');
+  f1.click(); await espera(20);
+  const fi = textoDe(p, '#pficha');
+  comprobar('su ficha se abre en la columna', /Marta Ruiz/.test(fi) && /En lista de espera/.test(fi), true);
+  comprobar('con sedes, personas, tipo y presupuesto', /Velázquez, Serrano/.test(fi) && /4 personas/.test(fi) && /despacho/.test(fi) && /1\.?500 €/.test(fi), true);
+  comprobar('lo que pidió', /Despacho para 4 en Velázquez, desde noviembre/.test(fi), true);
+  comprobar('y cómo se le avisará', /le avisará en cuanto quede libre/.test(fi), true);
+  comprobar('Llamar, WhatsApp y Correo', JSON.stringify([...p.w.document.querySelectorAll('#pficha .fllamar a')].map(a => a.getAttribute('href'))),
+    JSON.stringify(['tel:+34611100001', 'https://wa.me/34611100001', 'mailto:marta@empresa.es']));
+  comprobar('sin ficha en el Embudo, no ofrece «Abrir su ficha»', !p.$('#eficha'), true);
+  comprobar('su fila queda marcada', p.$('.lfila[data-espera="e-1"]')?.classList.contains('on'), true);
+  await espera(TIC * 3);
+  comprobar('tras varios refrescos la ficha sigue abierta', /Marta Ruiz/.test(textoDe(p, '#pficha')), true);
+  comprobar('y la lista sigue en «En espera»', !!p.$('.lfila[data-espera="e-1"].on'), true);
+  p.$('.lfila[data-espera="e-3"]').click(); await espera(20);
+  comprobar('el avisado dice de cuántos despachos', /Avisado el .*, de 1 despacho libre/.test(textoDe(p, '#pficha')), true);
+  p.$('#lbusca').value = 'tablas';
+  p.$('#lbusca').dispatchEvent(new p.w.Event('input')); await espera(300);
+  comprobar('el buscador busca también por sede', JSON.stringify([...p.w.document.querySelectorAll('.lfila[data-espera]')].map(x => x.dataset.espera)), JSON.stringify(['e-2']));
+  p.$('.lfila[data-espera="e-2"]').click(); await espera(20);
+  p.$('#eficha')?.click(); await espera(40);
+  comprobar('«Abrir su ficha» abre su ficha del Embudo', /Apuntar contacto/.test(textoDe(p, '#pficha')) && /Persona 8/.test(textoDe(p, '#pficha')), true);
+  comprobar('y vuelve a «Abiertos»', p.$('#lfiltro button[data-lf="activos"]')?.classList.contains('on'), true);
+  await cerrarLimpio(p);
+});
+
+await seccion('Embudo · abrir un lead estando en «En espera»', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(1400, rpcDemo);
+  await enEspera(p);
+  p.ev(`abrirLead(${PERSONAS[0].id})`); await espera(20);
+  comprobar('la lista pasa a «Abiertos»', p.$('#lfiltro button[data-lf="activos"]')?.classList.contains('on'), true);
+  comprobar('con su fila marcada', !!p.$(`.lfila[data-lead="${PERSONAS[0].id}"].on`), true);
+  await cerrarLimpio(p);
+});
+
+await seccion('Embudo · lista de espera: «Ver conversación»', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(1400, rpcDemo);
+  await enEspera(p);
+  p.$('.lfila[data-espera="e-2"]').click(); await espera(20);
+  p.$('#ever').click(); await espera(150);
+  comprobar('se ve Conversaciones', !!p.$('#pconvs'), true);
+  comprobar('con la conversación de esa persona', /Persona 8/.test(textoDe(p, '#pdetalle h2')), true);
+  await cerrarLimpio(p);
+});
+
+await seccion('Embudo · lista de espera en el móvil', async () => {
+  limpiarDemo();
+  const p = await entrarCliente(390, rpcDemo);
+  await enEspera(p);
+  p.$('.lfila[data-espera="e-1"]').click(); await espera(20);
+  comprobar('la ficha se abre en la ventana', p.$('#modal').style.display === 'block' && /Marta Ruiz/.test(textoDe(p, '#mbox')), true);
+  p.$('#fx')?.click(); await espera(10);
+  comprobar('y se cierra con la ×', p.$('#modal').style.display, 'none');
+  await cerrarLimpio(p);
+});
+
+await seccion('Embudo · nadie en espera', async () => {
+  limpiarDemo(); ESPERA_DEMO = [];
+  const p = await entrarCliente(1400, rpcDemo);
+  await enEspera(p);
+  comprobar('«En espera 0»', textoDe(p, '#lfiltro button[data-lf="espera"]'), 'En espera 0');
+  comprobar('y lo explica', /Nadie está esperando hueco ahora/.test(textoDe(p, '#lista-leads')), true);
+  await cerrarLimpio(p);
+});
+
+/* 01/12 (usuario): el equipo de Simplia ve EXACTAMENTE lo mismo con el
+   candado cerrado («Solo mirar») que abierto. Se dibuja cada pantalla con el
+   candado cerrado, se abre, y se compara qué controles hay (botones, campos,
+   menús, si están desactivados y su texto). Solo puede cambiar la franja.
+   Si esta prueba falla, algo se está escondiendo con el permiso de escribir:
+   para dibujar hay que usar veEscritura() o crVe(), nunca el candado. */
+let CANDADO_ABIERTO = false;
+async function rpcCandado(fn, a){
+  if (fn === 'mt_ver_como'){ CANDADO_ABIERTO = a.p_modo === 'escritura'; return true; }
+  if (fn === 'mt_mi_config') return [{ slug:'oficinasya', nombre:'Oficinas YA!', rol:'operador', es_operador:true,
+                                       puede_escribir: CANDADO_ABIERTO, zona_horaria:'Europe/Madrid', ajustes:{} }];
+  const r = await rpcDemo(fn, a);
+  if (fn === 'mt_resumen_servicio' && Array.isArray(r))
+    return r.map(x => ({ ...x, rol:'operador', puede_escribir: CANDADO_ABIERTO }));
+  return r;
+}
+// Los controles de la pantalla, sin números (horas y cifras cambian solas).
+const controles = p => [...p.w.document.querySelectorAll('#vista :is(button,input,select,textarea,summary,a,[data-cr],[data-edev],[data-delev])')]
+  .filter(e => !e.closest('#opfranja'))
+  .map(e => [e.tagName, e.id, e.getAttribute('data-cr') || '', e.disabled ? 'off' : '',
+             (e.textContent || e.value || '').replace(/\s+/g, ' ').replace(/\d+/g, '#').trim().slice(0, 40)].join('|'));
+async function fotoPantallas(p){
+  const f = {};
+  await ir(p, 'ajustes'); await espera(120); f.ajustes = controles(p);
+  await ir(p, 'convs'); await espera(80);
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`)?.click(); await espera(80); f.convs = controles(p);
+  await ir(p, 'embudo'); await espera(120);
+  p.$('.lfila[data-lead]')?.click(); await espera(120); f.embudo = controles(p);
+  return f;
+}
+await seccion('Equipo de Simplia · candado: la misma vista cerrado y abierto', async () => {
+  limpiarDemo(); CANDADO_ABIERTO = false;
+  const p = await entrarCliente(1400, rpcCandado);
+  comprobar('entra con el candado cerrado', /Solo mirar/.test(textoDe(p, '#opfranja')), true);
+  const cerrado = await fotoPantallas(p);
+  p.$('#opcandado').click(); await espera(150);
+  comprobar('el candado se abre', /Puedes hacer cambios/.test(textoDe(p, '#opfranja')), true);
+  const abierto = await fotoPantallas(p);
+  for (const v of Object.keys(abierto)){
+    comprobar(`${v}: hay controles que comparar`, abierto[v].length > 0, true);
+    const falta = abierto[v].filter((x, i) => cerrado[v][i] !== x);
+    comprobar(`${v}: lo mismo con el candado cerrado que abierto${falta.length ? ' (distinto: ' + falta.slice(0, 3).join(' / ') + ')' : ''}`,
+      JSON.stringify(cerrado[v]) === JSON.stringify(abierto[v]), true);
+  }
+  await cerrarLimpio(p);
+});
+
+await seccion('Embudo · sin la 121 en el servidor, todo como antes', async () => {
+  limpiarDemo(); SIN_ESPERA = true; INCID_PANEL.length = 0;
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'embudo'); await espera(80);
+  comprobar('no sale «En espera»', !p.$('#lfiltro button[data-lf="espera"]'), true);
+  comprobar('Abiertos y Cerrados siguen', p.w.document.querySelectorAll('#lfiltro button[data-lf]').length, 2);
+  comprobar('la lista de leads se pinta', !!p.$('.lfila[data-lead]'), true);
+  await espera(TIC * 2);
+  comprobar('y que falte no se apunta como incidencia', INCID_PANEL.some(i => /mt_mi_lista_espera/.test(i.p_codigo || '')), false);
+  SIN_ESPERA = false;
+  await espera(TIC * 3);
+  comprobar('al aplicar la 121, el botón aparece solo con el refresco', !!p.$('#lfiltro button[data-lf="espera"]'), true);
+  await cerrarLimpio(p);
+});
+
+/* ============================================================
+   PANEL MAESTRO
+   ============================================================ */
+let PANORAMA_NOMBRE = 'Oficinas YA!';
+let INCIDENCIAS = [];
+function rpcMaestro(fn){
+  switch (fn){
+    case 'mt_soy_operador': return true;
+    case 'mt_operador_panorama': return [{ slug:'oficinasya', nombre:PANORAMA_NOMBRE, activo:true,
+      personas:39, conversaciones:68, convs_24h:2, msgs_24h:9, resp_24h:9, convs_7d:12,
+      convs_7d_previos:10, horas_sin_mensaje:1, lat_p95_s:6, lat_p50_s:3, lat_muestras:40,
+      sin_respuesta_24h:0, friccion_7d:1, interes_7d:5, contacto_7d:3, incid_abiertas:0,
+      incid_criticas:0, pausas:0, pausas_sin_aplicar:0, excluidos:0 }];
+    case 'mt_mis_incidencias': return INCIDENCIAS;
+    case 'mt_mi_config_operador': return [{ clave:'alta',
+      valor:{ url:'https://n8n.example/webhook/mt/alta', nombre:'Alta de cliente' } }];
+    case 'mt_mis_contactos': return PERSONAS.map(p => ({ user_ref:p.user_ref, nombre:p.nombre,
+      telefono:p.telefono, mensajes:2 }));
+    case 'mt_puede_escribir': return true;
+    case 'mt_memoria_de': return [{ filas:4, primera:ahora(), ultima:ahora() }];
+    case 'mt_operador_frenos': return [];
+    case 'mt_memorias_borradas': return [];
+  }
+}
+async function entrarMaestro(){
+  const p = montar(MAESTRO, 1400, rpcMaestro);
+  p.$('#em').value = 'simpliaspain@gmail.com'; p.$('#pw').value = 'x';
+  await p.ev('entrar()');
+  await espera(40);
+  return p;
+}
+const irM = async (p, n) => { p.$(`nav button[data-n="${n}"]`).click(); await espera(60); };
+
+await seccion('Maestro · Alta: el formulario empotrado', async () => {
+  const p = await entrarMaestro();
+  await irM(p, 'alta');
+  const marco = p.$('#mfalta');
+  comprobar('el formulario de alta está empotrado', !!marco, true);
+  await espera(TIC * 4);
+  comprobar('tras varios refrescos NO se recarga', p.$('#mfalta') === marco && marco.isConnected, true);
+  INCIDENCIAS = [{ id:1, origen:'n8n', codigo:'x', severidad:'aviso', titulo:'Algo', detalle:{},
+                   estado:'abierta', veces:1, primera_vez:ahora(), ultima_vez:ahora(), huella:'h1' }];
+  await espera(TIC * 2);
+  comprobar('ni siquiera cuando llegan datos nuevos', p.$('#mfalta') === marco, true);
+  comprobar('y la insignia sí se pone al día', p.$('#bdg').textContent, '1');
+  INCIDENCIAS = [];
+  p.w.close();
+});
+
+await seccion('Maestro · Memoria: lo escrito en la confirmación', async () => {
+  const p = await entrarMaestro();
+  await irM(p, 'memoria');
+  await espera(60);
+  const q = p.$('#memq'); q.value = 'Persona 8';
+  q.dispatchEvent(new p.w.Event('input', { bubbles:true }));
+  await espera(300);
+  p.$(`[data-mem="${PERSONAS[1].user_ref}"]`).click();
+  await espera(60);
+  escribir(p.w, p.$('#memconf'), PERSONAS[1].user_ref);
+  await espera(TIC * 3);
+  comprobar('sin cambios, la confirmación sigue escrita', p.$('#memconf')?.value, PERSONAS[1].user_ref);
+  PANORAMA_NOMBRE = 'Oficinas YA! (renombrado)';          // cambia lo que se pinta
+  await espera(TIC * 2);
+  comprobar('el refresco ha repintado (dato nuevo)',
+    p.$('#memsl')?.textContent.includes('renombrado'), true);
+  comprobar('y la confirmación sigue escrita', p.$('#memconf')?.value, PERSONAS[1].user_ref);
+  PANORAMA_NOMBRE = 'Oficinas YA!';
+  p.w.close();
+});
+
+await seccion('Maestro · Pausas y exclusiones: el motivo', async () => {
+  const p = await entrarMaestro();
+  await irM(p, 'frenos');
+  await espera(60);
+  escribir(p.w, p.$('#exmot'), 'Pruebas internas del equipo');
+  escribir(p.w, p.$('#exnum'), '34600000000@s.whatsapp.net');
+  PANORAMA_NOMBRE = 'Oficinas YA! (otra vez)';
+  await espera(TIC * 2);
+  comprobar('tras un refresco con datos nuevos, el motivo sigue',
+    p.$('#exmot')?.value, 'Pruebas internas del equipo');
+  comprobar('y el contacto suelto también', p.$('#exnum')?.value, '34600000000@s.whatsapp.net');
+  PANORAMA_NOMBRE = 'Oficinas YA!';
+  p.w.close();
+});
+
+// El maestro con fallos que se pueden encender por prueba.
+const FALLO_M = new Set();
+const rpcMaestroF = fn => FALLO_M.has(fn) ? { __fallo:'red' } : rpcMaestro(fn);
+
+await seccion('Maestro · un fallo de red en el refresco no borra la lista de clientes', async () => {
+  FALLO_M.clear();
+  const p = montar(MAESTRO, 1400, rpcMaestroF);
+  p.$('#em').value = 'simpliaspain@gmail.com'; p.$('#pw').value = 'x';
+  await p.ev('entrar()'); await espera(60);
+  comprobar('empieza con el cliente en pantalla', /Oficinas YA!/.test(textoDe(p, '#vista')), true);
+  FALLO_M.add('mt_operador_panorama'); FALLO_M.add('mt_mis_incidencias');
+  await espera(TIC * 3);
+  comprobar('tras refrescos sin red, el cliente sigue ahí', /Oficinas YA!/.test(textoDe(p, '#vista')), true);
+  comprobar('sin el aviso de «No se ha podido leer el panorama»', /No se ha podido leer/.test(textoDe(p, '#vista')), false);
+  FALLO_M.clear(); p.w.close();
+});
+
+await seccion('Maestro · ⟳ no recarga el formulario de Alta', async () => {
+  FALLO_M.clear();
+  const p = await entrarMaestro();
+  await irM(p, 'alta');
+  const marco = p.$('#mfalta');
+  p.$('#refrescar').click();
+  await espera(120);
+  comprobar('el mismo formulario, sin recargar', p.$('#mfalta') === marco && !!marco, true);
+  p.$('nav button[data-n="alta"]').click();
+  await espera(80);
+  comprobar('ni al volver a pulsar la pestaña', p.$('#mfalta') === marco, true);
+  p.w.close();
+});
+
+await seccion('Maestro · sin red al entrar no es «no eres operador»', async () => {
+  FALLO_M.clear(); FALLO_M.add('mt_soy_operador');
+  const p = montar(MAESTRO, 1400, rpcMaestroF);
+  p.$('#em').value = 'simpliaspain@gmail.com'; p.$('#pw').value = 'x';
+  await p.ev('entrar()'); await espera(40);
+  comprobar('dice que no hay conexión', /conexión/.test(textoDe(p, '#err')), true);
+  comprobar('y no que la cuenta no tiene permiso', /permiso de operador/.test(textoDe(p, '#err')), false);
+  comprobar('el botón vuelve a estar disponible', p.$('#entrar').disabled, false);
+  FALLO_M.clear(); p.w.close();
+});
+
+console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
+if (MAL) console.log('  Algo se pierde al refrescar. NO despliegues.\n');
+process.exit(MAL ? 1 : 0);

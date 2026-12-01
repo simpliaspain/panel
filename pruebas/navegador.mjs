@@ -151,6 +151,7 @@ let DEMANDA = [
   { categoria:'ubicacion', nombre:'Las Tablas (Madrid)', conversaciones:3, lat:40.505, lng:-3.665, ambito:'madrid' }
 ];
 const LLAMADAS = [];
+const GUARDA_LEAD = [], TOQUES = [];
 
 function rpcCliente(fn, a){
   LLAMADAS.push(fn);
@@ -166,7 +167,9 @@ function rpcCliente(fn, a){
     case 'mt_embudo_resumen': return [{ etapa:'entrada', leads:3 }];
     case 'mt_demanda': return DEMANDA.map(d => ({ ...d, generico:false }));
     case 'mt_mis_numeros': return null;
-    case 'mt_apuntar_toque': case 'mt_mover_lead': return true;
+    case 'mt_guardar_lead': GUARDA_LEAD.push(a); return true;
+    case 'mt_apuntar_toque': TOQUES.push(a); return true;
+    case 'mt_mover_lead': return true;
   }
 }
 
@@ -187,13 +190,11 @@ function leaflet(w){
   return MAPAS;
 }
 
-// Desde el 20/11 el Embudo abre en «Tablero» en pantalla ancha; la vista
-// «Lista» (la de las filas .lfila, la ficha en la columna #pficha y los
-// filtros Abiertos / Cerrados / En espera) es la alternativa y se recuerda
-// en localStorage (emb_modo). Las pruebas del Embudo son de la Lista: se
-// entra con ella elegida, como quien la eligió la última vez.
-async function entrarCliente(ancho, rpc = rpcCliente, { embudo = 'lista' } = {}){
-  const p = montar(INDEX, ancho, rpc, w => { if (embudo) w.localStorage.setItem('emb_modo', embudo); });
+// Desde el 01/12 Leads es una sola lista (filas .crm-fila, ficha en el cajón
+// #crm-cajon). «guardado» pone una elección de modo de antes (emb_modo), que
+// ya no debe cambiar nada.
+async function entrarCliente(ancho, rpc = rpcCliente, { guardado = null } = {}){
+  const p = montar(INDEX, ancho, rpc, w => { if (guardado) w.localStorage.setItem('emb_modo', guardado); });
   const MAPAS = leaflet(p.w);
   p.$('#login').style.display = 'none';
   p.$('#app').style.display = 'block';
@@ -219,73 +220,153 @@ await seccion('Cliente · Conversaciones (pantalla ancha)', async () => {
   p.w.close();
 });
 
+// CRM 2026: la caja para escribir por WhatsApp (se abre en el WhatsApp de la empresa con wa.me).
+await seccion('Cliente · WhatsApp: lo escrito para enviar no se pierde', async () => {
+  const p = await entrarCliente(1400);
+  await ir(p, 'convs');
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
+  await espera(40);
+  comprobar('hay caja para escribir', !!p.$('#wa-txt'), true);
+  escribir(p.w, p.$('#wa-txt'), 'Te llamo en cinco minutos');
+  MENSAJES[PERSONAS[0].user_ref].push({ papel:'human', contenido:'¿Sigue libre el despacho?', cuando:ahora() });
+  await espera(TIC * 3);
+  comprobar('entra el mensaje nuevo', p.$('#pdetalle').textContent.includes('¿Sigue libre el despacho?'), true);
+  comprobar('y lo escrito sigue ahí', p.$('#wa-txt')?.value, 'Te llamo en cinco minutos');
+  let abierto = null; p.w.open = u => { abierto = u; return null; };
+  p.$('#wa-env').click();
+  comprobar('«Enviar» abre WhatsApp con el texto', /^https:\/\/wa\.me\/\d+\?text=Te%20llamo/.test(abierto || ''), true);
+  comprobar('y la caja se vacía', p.$('#wa-txt').value, '');
+  p.w.close();
+});
+
 await seccion('Cliente · Embudo (pantalla ancha)', async () => {
+  GUARDA_LEAD.length = 0; TOQUES.length = 0;
   const p = await entrarCliente(1400);
   await ir(p, 'embudo');
-  p.$('.lfila[data-lead="8"]').click();
+  p.$('.crm-fila[data-crmk="w8"]').click();
   await espera(40);
+  comprobar('la ficha se abre en el cajón', !!p.$('#crm-cajon.on #pficha #f_notas'), true);
+  // 01/12 (usuario): la ficha se rellena sola, sin formularios que rellenar.
+  comprobar('sin «Apuntar contacto», sin desplegable de etapa ni de canal, sin «Guardar»',
+    !p.$('#t_detalle') && !p.$('#fetapa') && !p.$('#f_canal') && !p.$('#fguardar'), true);
+  comprobar('lo que sabe el asistente sale hecho', /Lo que sabemos/.test(leerTexto(p, '#pficha')), true);
+  comprobar('y los campos para corregir, escondidos', p.$('#fdatos')?.hidden, true);
   const ficha = p.$('#pficha');
   escribir(p.w, p.$('#f_notas'), 'Llamar el lunes por la mañana');
-  comprobar('al escribir en Datos aparece «Guardar»',
-    p.$('#fguardar').classList.contains('on'), true);
   await espera(TIC * 4);
   comprobar('tras varios refrescos la ficha sigue abierta',
     p.$('#pficha') === ficha && !!p.$('#f_notas'), true);
   comprobar('y lo escrito sigue ahí', p.$('#f_notas')?.value, 'Llamar el lunes por la mañana');
-  comprobar('y «Guardar» sigue visible', p.$('#fguardar').classList.contains('on'), true);
   comprobar('la fila del lead sigue marcada',
-    p.$('.lfila[data-lead="8"]')?.classList.contains('on'), true);
+    p.$('.crm-fila[data-crmk="w8"]')?.classList.contains('abierta'), true);
+  await espera(1100);   // espera de verdad: las notas se guardan 1 s después de dejar de escribir
+  comprobar('las notas se guardan solas', GUARDA_LEAD.at(-1)?.p_campos?.notas, 'Llamar el lunes por la mañana');
+  comprobar('y lo dice', leerTexto(p, '#fnotas-est'), 'Guardado');
 
-  escribir(p.w, p.$('#t_detalle'), 'Llamada, no contesta');
-  p.$('#t_ok').click();
-  await espera(60);
-  comprobar('«Apuntar» no borra los Datos sin guardar',
-    p.$('#f_notas')?.value, 'Llamar el lunes por la mañana');
-  comprobar('y deja el aviso «Apuntado» a la vista',
-    p.$('#faviso')?.textContent, 'Apuntado');
+  p.$('#pficha [data-fprox="3"]').click(); await espera(60);
+  const en3 = new Date(); en3.setDate(en3.getDate() + 3);
+  comprobar('«En 3 días» pone el próximo contacto con un toque',
+    GUARDA_LEAD.at(-1)?.p_campos?.proxima_fecha, en3.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }));
+  comprobar('y no borra las notas', p.$('#f_notas')?.value, 'Llamar el lunes por la mañana');
 
-  const sel = p.$('#fetapa');
-  sel.value = 'cualificado';
-  sel.dispatchEvent(new p.w.Event('change', { bubbles:true }));
-  await espera(60);
-  comprobar('cambiar de etapa no borra los Datos sin guardar',
-    p.$('#f_notas')?.value, 'Llamar el lunes por la mañana');
-  comprobar('y «Guardar» sigue avisando de que hay cambios',
-    p.$('#fguardar').classList.contains('on'), true);
+  p.$('#pficha .fllamar [data-ftoque="Llamada"]')?.click(); await espera(40);
+  comprobar('«Llamar» se apunta solo en el historial', JSON.stringify(TOQUES.map(t => [t.p_id, t.p_detalle])), JSON.stringify([[8, 'Llamada']]));
+
+  p.$('#fcorregir').click(); await espera(10);
+  comprobar('«Corregir» enseña los datos para cambiarlos', p.$('#fdatos')?.hidden, false);
   p.w.close();
 });
 
-await seccion('Cliente · Embudo (móvil, ficha en ventana)', async () => {
-  const p = await entrarCliente(900);
+await seccion('Cliente · Embudo (móvil, ficha en el cajón)', async () => {
+  const p = await entrarCliente(390);
   await ir(p, 'embudo');
-  p.$('.lfila[data-lead="7"]').click();
+  p.$('.crm-fila[data-crmk="w7"]').click();
   await espera(40);
-  comprobar('la ficha se abre en la ventana', p.$('#modal').style.display, 'block');
+  comprobar('la ficha se abre en el cajón, no en la ventana',
+    !!p.$('#crm-cajon.on #f_notas') && p.$('#modal').style.display !== 'block', true);
   escribir(p.w, p.$('#f_notas'), 'Visita el jueves');
-  comprobar('al escribir aparece «Guardar»', p.$('#fguardar').classList.contains('on'), true);
   await espera(TIC * 4);
   comprobar('tras varios refrescos sigue abierta y con lo escrito',
-    p.$('#modal').style.display === 'block' && p.$('#f_notas')?.value === 'Visita el jueves', true);
+    !!p.$('#crm-cajon.on') && p.$('#f_notas')?.value === 'Visita el jueves', true);
+  p.$('#crm-cerrar').click(); await espera(20);
+  comprobar('y se cierra con la ×', !!p.$('#crm-cajon.on'), false);
   p.w.close();
 });
 
-// Las pruebas del Embudo entran con «Lista» elegida (ver entrarCliente).
-// Esta comprueba lo que se ve sin elección guardada, desde el 20/11 y el
-// 30/11 (fase 4): Tablero en el ordenador, Lista en el móvil; y que
-// cambiar a Lista se recuerda.
-await seccion('Cliente · Embudo sin elección guardada', async () => {
-  const p = await entrarCliente(1400, rpcCliente, { embudo:null });
+// (textoDe se define más abajo; aquí hace falta antes).
+function leerTexto(p, sel){ return (p.$(sel)?.textContent || '').replace(/\s+/g, ' ').trim(); }
+// 01/12 (usuario): Leads es una sola lista. Sin selector de modos, aunque
+// quede guardada una elección de antes, ni en el ordenador ni en el móvil.
+await seccion('Leads · una sola lista, sin Tablero ni «Cola y espera»', async () => {
+  for (const [ancho, guardado] of [[1400, 'tablero'], [390, 'lista']]){
+    const p = await entrarCliente(ancho, rpcCliente, { guardado });
+    await ir(p, 'embudo');
+    const donde = ancho > 500 ? 'en el ordenador' : 'en el móvil';
+    comprobar(`${donde} sale la lista`, !!p.$('#crm-tabla .crm-fila[data-crmk="w7"]'), true);
+    comprobar(`${donde}, sin selector de modos ni tablero`,
+      !p.$('[data-embmodo]') && !p.$('.crm-modos') && !p.$('.emb-cols') && !p.$('#lista-leads'), true);
+    comprobar(`${donde}, la cabecera solo dice «Leads»`, leerTexto(p, '#crm-cab'), 'Leads');
+    p.w.close();
+  }
+});
+
+// Lo que daba el Tablero, ahora en la lista: la etapa de cada fila, moverla
+// (mt_embudo_marcar y, en WhatsApp, mt_mover_lead) y el filtro por canal.
+const MARCAS_PRUEBA = [], MOVIDOS = [];
+function rpcMover(fn, a){
+  if (fn === 'mt_embudo_marcar'){ const i = MARCAS_PRUEBA.findIndex(m => m.clave === a.p_clave);
+    if (i >= 0) MARCAS_PRUEBA.splice(i, 1);
+    if (a.p_etapa) MARCAS_PRUEBA.push({ clave:a.p_clave, etapa:a.p_etapa, cuando:ahora() }); return true; }
+  if (fn === 'mt_embudo_marcas_leer') return MARCAS_PRUEBA.map(m => ({ ...m }));
+  if (fn === 'mt_mover_lead'){ MOVIDOS.push(a); return true; }
+  return rpcCliente(fn, a);
+}
+await seccion('Leads · la etapa de cada fila y moverla desde la lista', async () => {
+  const p = await entrarCliente(1400, rpcMover);
   await ir(p, 'embudo');
-  comprobar('en el ordenador abre en «Tablero»', !!p.$('#emb-tablero') && !p.$('#lista-leads'), true);
-  p.$('[data-embmodo="lista"]').click();
-  await espera(60);
-  comprobar('«Lista» pinta la lista y se recuerda',
-    !!p.$('#lista-leads') && p.w.localStorage.getItem('emb_modo') === 'lista', true);
+  const etq = k => leerTexto(p, `.crm-fila[data-crmk="${k}"] .crm-etq`);
+  comprobar('cada fila dice su etapa', etq('w7'), 'Preguntó');
+  comprobar('la barra de etapas cuenta a quien solo preguntó', leerTexto(p, '[data-crmetapa="pregunto"] b'), '2');
+  p.$('.crm-fila[data-crmk="w7"] button.crm-etq[data-embmover="w7"]').click(); await espera(20);
+  const ops = [...p.w.document.querySelectorAll('#embmenu [data-embdest]')].map(b => b.textContent.trim());
+  comprobar('la etapa abre «Mover a» sin la etapa en la que está', JSON.stringify(ops),
+    JSON.stringify(['Dio sus datos', 'Visitó', 'Cliente', 'Perdido']));
+  comprobar('y no abre la ficha', !!p.$('#crm-cajon.on'), false);
+  p.$('#embmenu [data-embdest="visito"]').click(); await espera(40);
+  comprobar('la fila pasa a «Visitó»', etq('w7'), 'Visitó');
+  comprobar('se guarda para el equipo', JSON.stringify(MARCAS_PRUEBA.map(m => [m.clave, m.etapa])), JSON.stringify([['w:7', 'visito']]));
+  comprobar('y en WhatsApp cambia la etapa del lead', JSON.stringify(MOVIDOS.map(m => [m.p_id, m.p_etapa])), JSON.stringify([[7, 'visita_hecha']]));
+  await espera(TIC * 3);
+  comprobar('tras varios refrescos sigue en su etapa nueva', etq('w7'), 'Visitó');
+  p.$('[data-crmetapa="visito"]').click(); await espera(20);
+  comprobar('la etapa de arriba filtra la lista', JSON.stringify([...p.w.document.querySelectorAll('.crm-fila[data-crmk]')].map(f => f.dataset.crmk)), JSON.stringify(['w7']));
+  p.$('[data-crmetapa="visito"]').click(); await espera(20);
+  // Desde la ficha, la línea de etapas mueve igual.
+  p.$('.crm-fila[data-crmk="w9"]').click(); await espera(40);
+  p.$('#crm-cajon [data-crmpaso="datos"]').click(); await espera(60);
+  comprobar('la línea de etapas de la ficha también mueve', etq('w9'), 'Dio sus datos');
+  comprobar('y la ficha sigue abierta', !!p.$('#crm-cajon.on #pficha .cf-pasos .ahora.datos'), true);
+  MARCAS_PRUEBA.length = 0; MOVIDOS.length = 0;
   p.w.close();
-  const m = await entrarCliente(390, rpcCliente, { embudo:null });
-  await ir(m, 'embudo');
-  comprobar('en el móvil abre en «Lista»', !!m.$('#lista-leads') && !m.$('#emb-tablero'), true);
-  m.w.close();
+});
+
+await seccion('Leads · filtro por canal', async () => {
+  const p = await entrarCliente(1400);
+  await ir(p, 'embudo');
+  const filas = () => p.w.document.querySelectorAll('.crm-fila[data-crmk]').length;
+  const canales = [...p.w.document.querySelectorAll('#crm-canal option')].map(o => o.value);
+  comprobar('el desplegable de canal está, con WhatsApp', canales.includes('whatsapp'), true);
+  comprobar('todas las filas dicen su canal', [...p.w.document.querySelectorAll('.crm-fila[data-crmk] .crm-can')].every(c => /WhatsApp/.test(c.textContent)), true);
+  const sel = p.$('#crm-canal');
+  sel.value = 'whatsapp'; sel.dispatchEvent(new p.w.Event('change', { bubbles:true })); await espera(20);
+  comprobar('WhatsApp: los tres', filas(), 3);
+  comprobar('y ofrece quitar el filtro', !!p.$('[data-crmlimpiar]'), true);
+  const meta = p.w.document.createElement('option'); meta.value = 'meta'; p.$('#crm-canal').append(meta);
+  p.$('#crm-canal').value = 'meta'; p.$('#crm-canal').dispatchEvent(new p.w.Event('change', { bubbles:true })); await espera(20);
+  comprobar('otro canal sin nadie: lista vacía', filas() === 0 && /Nadie con estos filtros/.test(leerTexto(p, '#crm-tabla')), true);
+  p.$('[data-crmlimpiar]').click(); await espera(20);
+  comprobar('«Quitar filtros» los vuelve a enseñar', filas(), 3);
+  p.w.close();
 });
 
 await seccion('Cliente · Latido, el mapa', async () => {
@@ -704,7 +785,7 @@ await seccion('Demo · «Ver conversación» desde el Embudo abre a ESA persona'
   p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();      // se estaba leyendo a otra persona
   await espera(60);
   await ir(p, 'embudo');
-  p.$('.lfila[data-lead="8"]').click();
+  p.$('.crm-fila[data-crmk="w8"]').click();
   await espera(60);
   RETRASO = fn => fn === 'mt_mis_contactos' ? 900 : 0;          // y la red va lenta
   p.$('#fver').click();
@@ -761,6 +842,11 @@ await seccion('Demo · Agenda con un apóstrofo en el nombre', async () => {
   p.w.URL.revokeObjectURL = () => {};
   p.w.HTMLAnchorElement.prototype.click = function(){};
   await ir(p, 'agenda');
+  // CRM 2026: la Agenda abre en calendario; los nombres tampoco meten atributos ahí.
+  comprobar('el calendario no mete atributos con el nombre',
+    [...p.w.document.querySelectorAll('.ag-ev')].some(b => b.hasAttribute('onfocus') || b.hasAttribute('autofocus')), false);
+  p.$('[data-agmodo="lista"]')?.click();
+  await espera(30);
   const botones = [...p.w.document.querySelectorAll('button.ics')];
   comprobar('salen los dos botones «Calendario»', botones.length, 2);
   comprobar('ningún nombre mete atributos en el HTML',
@@ -776,7 +862,7 @@ await seccion('Demo · cuenta de solo lectura: nada que falle al pulsarlo', asyn
   limpiarDemo(); SOLO_LECTURA = true;
   const p = await entrarCliente(1400, rpcDemo);
   await ir(p, 'embudo');
-  p.$('.lfila[data-lead="7"]').click();
+  p.$('.crm-fila[data-crmk="w7"]').click();
   await espera(60);
   comprobar('la ficha se ve', !!p.$('#pficha .fcab'), true);
   comprobar('sin «Apuntar», sin barra de Guardar', !p.$('#t_ok') && !p.$('#fguardar'), true);
@@ -785,6 +871,61 @@ await seccion('Demo · cuenta de solo lectura: nada que falle al pulsarlo', asyn
   await ir(p, 'ajustes');
   comprobar('Configuración no ofrece «Guardar cambios» a quien no puede', !p.$('#guardar'), true);
   comprobar('pero enseña los correos', /comercial@oficinasya\.es/.test(textoDe(p, '#vista')), true);
+  await cerrarLimpio(p);
+});
+
+// CRM 2026: el menú de la izquierda, fijo por defecto; la chincheta lo suelta y se recuerda.
+await seccion('Menú lateral · fijo por defecto, con chincheta', async () => {
+  const p = await entrarCliente(1400);
+  comprobar('entra fijo', p.w.document.body.classList.contains('fija'), true);
+  comprobar('la chincheta dice que está fijo', p.$('#fijar')?.getAttribute('aria-pressed'), 'true');
+  p.$('#fijar').click();
+  comprobar('al pulsarla se suelta', p.w.document.body.classList.contains('fija'), false);
+  comprobar('y se recuerda', p.w.localStorage.getItem('sx-menu'), 'suelto');
+  p.$('#fijar').click();
+  comprobar('al volver a pulsarla se fija', p.w.document.body.classList.contains('fija'), true);
+  comprobar('y se olvida lo de suelto', p.w.localStorage.getItem('sx-menu'), null);
+  p.w.close();
+});
+
+// 01/12 (usuario): Conversaciones › Formularios (web, Google Ads, Meta Ads, Facebook).
+await seccion('Conversaciones · Formularios', async () => {
+  TOQUES.length = 0;
+  const FORMS = [
+    { id: 91, user_ref: 'form:a1', nombre: 'Alicia Romero', email: 'alicia@correo-prueba.es', telefono: '34612345678', canal: 'meta', etapa: 'entrada',
+      servicio: 'Despacho privado', ubicacion: 'Chamberí', ultimo_texto: 'Quiero un despacho para 2', primera: ahora(), ultima: ahora() },
+    { id: 92, user_ref: 'form:a2', nombre: 'Pedro Lorenzo', canal: 'web', etapa: 'entrada', ultimo_texto: 'Sala para 10', primera: ahora(), ultima: ahora() }];
+  const rpc = (fn, a) => fn === 'mt_mis_leads' ? [...PERSONAS.map(x => ({ ...x, ultima: ahora() })), ...FORMS] : rpcCliente(fn, a);
+  const p = await entrarCliente(1400, rpc);
+  comprobar('sale «Formularios» en el menú', !!p.$('nav button[data-v="formularios"]'), true);
+  await ir(p, 'formularios'); await espera(60);
+  comprobar('lista los formularios, no las conversaciones de WhatsApp', p.w.document.querySelectorAll('.fm-it').length, 2);
+  comprobar('con filtro por origen', [...p.w.document.querySelectorAll('[data-fmorigen]')].map(b => b.dataset.fmorigen).join(), 'todos,web,meta');
+  comprobar('el primero se abre al lado con lo que escribió', /Quiero un despacho para 2|Sala para 10/.test(leerTexto(p, '#fm-det')), true);
+  p.$('[data-fmk="91"]').click(); await espera(60);
+  comprobar('cada uno dice de dónde viene', /Meta Ads/.test(leerTexto(p, '#fm-det')) && /Quiero un despacho para 2/.test(leerTexto(p, '#fm-det')), true);
+  p.$('#fm-det [data-fmtoque="Llamada"]').click(); await espera(40);
+  comprobar('«Llamar» se apunta solo en su historial', JSON.stringify(TOQUES.map(t => [t.p_id, t.p_detalle])), JSON.stringify([[91, 'Llamada']]));
+  p.$('[data-fmorigen="web"]').click(); await espera(60);
+  comprobar('el filtro deja solo los de la web', [...p.w.document.querySelectorAll('.fm-it')].map(b => b.dataset.fmk).join(), '92');
+  p.w.close();
+});
+
+// CRM 2026: Configuración se guarda sola, sin pulsar «Guardar».
+await seccion('Configuración · se guarda sola al dejar de escribir', async () => {
+  limpiarDemo(); NUMEROS_SIN_PARAMS = true; GUARDADO = null;
+  const p = await entrarCliente(1400, rpcDemo);
+  await ir(p, 'ajustes');
+  comprobar('hay «Puesta a punto» arriba de General', !!p.$('#aj-puesta .pp'), true);
+  escribir(p.w, p.$('#tk'), '350'); escribir(p.w, p.$('#mn'), '20'); escribir(p.w, p.$('#ch'), '22');
+  await espera(1300);   // espera de verdad: se guarda 1 s después de dejar de escribir
+  comprobar('sin pulsar nada, se manda', JSON.stringify(GUARDADO), JSON.stringify({ ticket_medio_eur:350, minutos_por_conversacion:20, coste_hora_eur:22 }));
+  comprobar('y dice «Guardado»', /^Guardado/.test(textoDe(p, '#msgpar')), true);
+  GUARDADO = null;
+  escribir(p.w, p.$('#tk'), '400');
+  await ir(p, 'latido');
+  await espera(40);
+  comprobar('al salir antes de tiempo se guarda igual, sin preguntar', JSON.stringify(GUARDADO?.ticket_medio_eur), '400');
   await cerrarLimpio(p);
 });
 
@@ -910,94 +1051,98 @@ await seccion('Configuración · el título va en la misma columna que los bloqu
   // Hoy el título va en una cabecera (.vcab) con los apartados General /
   // WhatsApp / Correo / Idealista, y ya no hay subtítulo: lo que se
   // comprueba es que título y apartados están dentro de la columna.
-  comprobar('«Configuración» está dentro de la columna centrada', !!p.$('.ajustes > .vcab > h2.tit'), true);
-  comprobar('y los apartados (antes, el subtítulo) también', !!p.$('.ajustes > .vcab .rg[data-aj="general"]'), true);
+  // CRM 2026: los apartados van en un menú propio a la izquierda y el título, en la columna del contenido.
+  comprobar('«Configuración» está dentro de la columna del contenido', !!p.$('.ajustes .aj2-cont > .vcab > h2.tit'), true);
+  comprobar('y los apartados, en su menú', !!p.$('.ajustes > .aj2-menu .rg[data-aj="general"]'), true);
   await cerrarLimpio(p);
 });
 
 const enEspera = async p => {
   await ir(p, 'embudo'); await espera(80);
-  p.$('#lfiltro button[data-lf="espera"]')?.click(); await espera(20);
+  p.$('[data-crmvista="espera"]')?.click(); await espera(20);
 };
+const filasDe = p => JSON.stringify([...p.w.document.querySelectorAll('.crm-fila[data-crmk]')].map(x => x.dataset.crmk));
 
-await seccion('Embudo · la lista de espera (pantalla ancha)', async () => {
+await seccion('Leads · la lista de espera (vista «En espera»)', async () => {
   limpiarDemo();
   const p = await entrarCliente(1400, rpcDemo);
   await ir(p, 'embudo'); await espera(80);
-  const bot = p.$('#lfiltro button[data-lf="espera"]');
-  comprobar('sale «En espera» junto a Abiertos y Cerrados, con quien espera ahora', bot?.textContent.trim(), 'En espera 2');
+  const bot = p.$('[data-crmvista="espera"]');
+  comprobar('sale «En espera» entre las vistas, con quien espera ahora', bot?.textContent.replace(/\s+/g, ' ').trim(), 'En espera2');
+  comprobar('quien espera lleva su marca en las demás vistas', textoDe(p, '.crm-fila[data-crmk="w8"] .crm-esp'), 'En espera');
   bot.click(); await espera(20);
-  const grupos = [...p.w.document.querySelectorAll('#lista-leads .lgcab')].map(g => g.textContent.replace(/\s+/g, ' ').trim());
-  comprobar('dos grupos: quien espera y los ya avisados', JSON.stringify(grupos), JSON.stringify(['Esperando hueco 2', 'Ya avisados 1']));
-  const f1 = p.$('.lfila[data-espera="e-1"]');
-  comprobar('cada fila dice qué busca', textoDe(p, '.lfila[data-espera="e-1"] .lfila-pide'), 'Velázquez, Serrano · 4 personas · despacho');
-  comprobar('y desde cuándo espera', /^Esperando desde el /.test(textoDe(p, '.lfila[data-espera="e-1"] .lfila-esp')), true);
-  comprobar('el avisado, cuándo se le avisó', /^Avisado el /.test(textoDe(p, '.lfila[data-espera="e-3"] .lfila-esp')), true);
-  // 30/11: los teléfonos se enseñan legibles (telVer).
-  comprobar('sin nombre, sale su número', textoDe(p, '.lfila[data-espera="e-3"] .lfila-nom'), '+34 611 10 00 03');
-  f1.click(); await espera(20);
+  comprobar('primero quien espera, luego los ya avisados', filasDe(p), JSON.stringify(['ee-2', 'ee-1', 'ee-3']));
+  comprobar('cada fila dice qué busca', textoDe(p, '.crm-fila[data-crmk="ee-1"] .crm-que'), 'Velázquez, Serrano · 4 personas · despacho');
+  comprobar('y desde cuándo espera', /^Espera desde el /.test(textoDe(p, '.crm-fila[data-crmk="ee-1"] .crm-sig')), true);
+  comprobar('el avisado, cuándo se le avisó', /^Avisado el /.test(textoDe(p, '.crm-fila[data-crmk="ee-3"] .crm-sig')), true);
+  comprobar('sin nombre, sale su número', textoDe(p, '.crm-fila[data-crmk="ee-3"] .crm-nom b'), '+34 611 10 00 03');
+  comprobar('con lead, su etapa se puede mover', !!p.$('.crm-fila[data-crmk="ee-2"] button.crm-etq[data-embmover="w8"]'), true);
+  comprobar('sin lead, sin etapa', !!p.$('.crm-fila[data-crmk="ee-1"] .crm-nada') && !p.$('.crm-fila[data-crmk="ee-1"] [data-embmover]'), true);
+  p.$('.crm-fila[data-crmk="ee-1"]').click(); await espera(20);
   const fi = textoDe(p, '#pficha');
-  comprobar('su ficha se abre en la columna', /Marta Ruiz/.test(fi) && /En lista de espera/.test(fi), true);
+  comprobar('su ficha se abre en el cajón', !!p.$('#crm-cajon.on') && /Marta Ruiz/.test(fi) && /En lista de espera/.test(fi), true);
   comprobar('con sedes, personas, tipo y presupuesto', /Velázquez, Serrano/.test(fi) && /4 personas/.test(fi) && /despacho/.test(fi) && /1\.?500 €/.test(fi), true);
   comprobar('lo que pidió', /Despacho para 4 en Velázquez, desde noviembre/.test(fi), true);
   comprobar('y cómo se le avisará', /le avisará en cuanto quede libre/.test(fi), true);
   comprobar('Llamar, WhatsApp y Correo', JSON.stringify([...p.w.document.querySelectorAll('#pficha .fllamar a')].map(a => a.getAttribute('href'))),
     JSON.stringify(['tel:+34611100001', 'https://wa.me/34611100001', 'mailto:marta@empresa.es']));
-  comprobar('sin ficha en el Embudo, no ofrece «Abrir su ficha»', !p.$('#eficha'), true);
-  comprobar('su fila queda marcada', p.$('.lfila[data-espera="e-1"]')?.classList.contains('on'), true);
+  comprobar('sin lead, no ofrece «Abrir su ficha»', !p.$('#eficha'), true);
+  comprobar('su fila queda marcada', p.$('.crm-fila[data-crmk="ee-1"]')?.classList.contains('abierta'), true);
   await espera(TIC * 3);
-  comprobar('tras varios refrescos la ficha sigue abierta', /Marta Ruiz/.test(textoDe(p, '#pficha')), true);
-  comprobar('y la lista sigue en «En espera»', !!p.$('.lfila[data-espera="e-1"].on'), true);
-  p.$('.lfila[data-espera="e-3"]').click(); await espera(20);
+  comprobar('tras varios refrescos la ficha sigue abierta', !!p.$('#crm-cajon.on') && /Marta Ruiz/.test(textoDe(p, '#pficha')), true);
+  comprobar('y la lista sigue en «En espera», con su fila marcada', !!p.$('.crm-fila[data-crmk="ee-1"].abierta'), true);
+  p.$('.crm-fila[data-crmk="ee-3"]').click(); await espera(20);
   comprobar('el avisado dice de cuántos despachos', /Avisado el .*, de 1 despacho libre/.test(textoDe(p, '#pficha')), true);
-  p.$('#lbusca').value = 'tablas';
-  p.$('#lbusca').dispatchEvent(new p.w.Event('input')); await espera(300);
-  comprobar('el buscador busca también por sede', JSON.stringify([...p.w.document.querySelectorAll('.lfila[data-espera]')].map(x => x.dataset.espera)), JSON.stringify(['e-2']));
-  p.$('.lfila[data-espera="e-2"]').click(); await espera(20);
+  const b = p.$('#crm-busca'); b.value = 'tablas';
+  b.dispatchEvent(new p.w.Event('input', { bubbles:true })); await espera(300);
+  comprobar('el buscador busca también por sede', filasDe(p), JSON.stringify(['ee-2']));
+  p.$('.crm-fila[data-crmk="ee-2"]').click(); await espera(20);
   p.$('#eficha')?.click(); await espera(40);
-  comprobar('«Abrir su ficha» abre su ficha del Embudo', /Apuntar contacto/.test(textoDe(p, '#pficha')) && /Persona 8/.test(textoDe(p, '#pficha')), true);
-  comprobar('y vuelve a «Abiertos»', p.$('#lfiltro button[data-lf="activos"]')?.classList.contains('on'), true);
+  comprobar('«Abrir su ficha» abre la ficha de su lead en el cajón',
+    !!p.$('#crm-cajon.on') && /Lo que sabemos/.test(textoDe(p, '#pficha')) && /Persona 8/.test(textoDe(p, '#pficha')), true);
   await cerrarLimpio(p);
 });
 
-await seccion('Embudo · abrir un lead estando en «En espera»', async () => {
+await seccion('Leads · abrir un lead estando en «En espera»', async () => {
   limpiarDemo();
   const p = await entrarCliente(1400, rpcDemo);
   await enEspera(p);
-  p.ev(`abrirLead(${PERSONAS[0].id})`); await espera(20);
-  comprobar('la lista pasa a «Abiertos»', p.$('#lfiltro button[data-lf="activos"]')?.classList.contains('on'), true);
-  comprobar('con su fila marcada', !!p.$(`.lfila[data-lead="${PERSONAS[0].id}"].on`), true);
+  p.ev(`crmAbrir('w${PERSONAS[0].id}')`); await espera(20);
+  comprobar('su ficha se abre en el cajón', /Persona 7/.test(textoDe(p, '#pficha .fcab h2')) && !!p.$('#crm-cajon.on'), true);
+  p.$('[data-crmvista="abiertos"]').click(); await espera(20);
+  comprobar('y en «Abiertos» su fila sale marcada', !!p.$(`.crm-fila[data-crmk="w${PERSONAS[0].id}"].abierta`), true);
   await cerrarLimpio(p);
 });
 
-await seccion('Embudo · lista de espera: «Ver conversación»', async () => {
+await seccion('Leads · lista de espera: «Ver conversación»', async () => {
   limpiarDemo();
   const p = await entrarCliente(1400, rpcDemo);
   await enEspera(p);
-  p.$('.lfila[data-espera="e-2"]').click(); await espera(20);
+  p.$('.crm-fila[data-crmk="ee-2"]').click(); await espera(20);
   p.$('#ever').click(); await espera(150);
   comprobar('se ve Conversaciones', !!p.$('#pconvs'), true);
   comprobar('con la conversación de esa persona', /Persona 8/.test(textoDe(p, '#pdetalle h2')), true);
+  comprobar('y el cajón de Leads se ha cerrado', !!p.$('#crm-cajon.on'), false);
   await cerrarLimpio(p);
 });
 
-await seccion('Embudo · lista de espera en el móvil', async () => {
+await seccion('Leads · lista de espera en el móvil', async () => {
   limpiarDemo();
   const p = await entrarCliente(390, rpcDemo);
   await enEspera(p);
-  p.$('.lfila[data-espera="e-1"]').click(); await espera(20);
-  comprobar('la ficha se abre en la ventana', p.$('#modal').style.display === 'block' && /Marta Ruiz/.test(textoDe(p, '#mbox')), true);
-  p.$('#fx')?.click(); await espera(10);
-  comprobar('y se cierra con la ×', p.$('#modal').style.display, 'none');
+  p.$('.crm-fila[data-crmk="ee-1"]').click(); await espera(20);
+  comprobar('la ficha se abre en el cajón', !!p.$('#crm-cajon.on') && /Marta Ruiz/.test(textoDe(p, '#pficha')) && p.$('#modal').style.display !== 'block', true);
+  p.$('#crm-cerrar').click(); await espera(10);
+  comprobar('y se cierra con la ×', !!p.$('#crm-cajon.on'), false);
   await cerrarLimpio(p);
 });
 
-await seccion('Embudo · nadie en espera', async () => {
+await seccion('Leads · nadie en espera', async () => {
   limpiarDemo(); ESPERA_DEMO = [];
   const p = await entrarCliente(1400, rpcDemo);
   await enEspera(p);
-  comprobar('«En espera 0»', textoDe(p, '#lfiltro button[data-lf="espera"]'), 'En espera 0');
-  comprobar('y lo explica', /Nadie está esperando hueco ahora/.test(textoDe(p, '#lista-leads')), true);
+  comprobar('«En espera», sin un 0', !!p.$('[data-crmvista="espera"]') && !p.$('[data-crmvista="espera"] em'), true);
+  comprobar('y lo dice', textoDe(p, '#crm-tabla'), 'Nadie espera hueco');
   await cerrarLimpio(p);
 });
 
@@ -1018,7 +1163,7 @@ async function rpcCandado(fn, a){
   return r;
 }
 // Los controles de la pantalla, sin números (horas y cifras cambian solas).
-const controles = p => [...p.w.document.querySelectorAll('#vista :is(button,input,select,textarea,summary,a,[data-cr],[data-edev],[data-delev])')]
+const controles = (p, raiz = '#vista') => [...p.w.document.querySelectorAll(`${raiz} :is(button,input,select,textarea,summary,a,[data-cr],[data-edev],[data-delev])`)]
   .filter(e => !e.closest('#opfranja'))
   .map(e => [e.tagName, e.id, e.getAttribute('data-cr') || '', e.disabled ? 'off' : '',
              (e.textContent || e.value || '').replace(/\s+/g, ' ').replace(/\d+/g, '#').trim().slice(0, 40)].join('|'));
@@ -1028,7 +1173,7 @@ async function fotoPantallas(p){
   await ir(p, 'convs'); await espera(80);
   p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`)?.click(); await espera(80); f.convs = controles(p);
   await ir(p, 'embudo'); await espera(120);
-  p.$('.lfila[data-lead]')?.click(); await espera(120); f.embudo = controles(p);
+  p.$('.crm-fila[data-crmk]')?.click(); await espera(120); f.embudo = [...controles(p), ...controles(p, '#crm-cajon')];
   return f;
 }
 await seccion('Equipo de Simplia · candado: la misma vista cerrado y abierto', async () => {
@@ -1052,14 +1197,14 @@ await seccion('Embudo · sin la 121 en el servidor, todo como antes', async () =
   limpiarDemo(); SIN_ESPERA = true; INCID_PANEL.length = 0;
   const p = await entrarCliente(1400, rpcDemo);
   await ir(p, 'embudo'); await espera(80);
-  comprobar('no sale «En espera»', !p.$('#lfiltro button[data-lf="espera"]'), true);
-  comprobar('Abiertos y Cerrados siguen', p.w.document.querySelectorAll('#lfiltro button[data-lf]').length, 2);
-  comprobar('la lista de leads se pinta', !!p.$('.lfila[data-lead]'), true);
+  comprobar('no sale «En espera»', !p.$('[data-crmvista="espera"]'), true);
+  comprobar('las demás vistas siguen', !!p.$('[data-crmvista="abiertos"]') && !!p.$('[data-crmvista="todos"]'), true);
+  comprobar('la lista de leads se pinta', !!p.$('.crm-fila[data-crmk]'), true);
   await espera(TIC * 2);
   comprobar('y que falte no se apunta como incidencia', INCID_PANEL.some(i => /mt_mi_lista_espera/.test(i.p_codigo || '')), false);
   SIN_ESPERA = false;
   await espera(TIC * 3);
-  comprobar('al aplicar la 121, el botón aparece solo con el refresco', !!p.$('#lfiltro button[data-lf="espera"]'), true);
+  comprobar('al aplicar la 121, la vista aparece sola con el refresco', !!p.$('[data-crmvista="espera"]'), true);
   await cerrarLimpio(p);
 });
 
