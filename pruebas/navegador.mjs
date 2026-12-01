@@ -998,7 +998,8 @@ await seccion('Demo · textos de la conversación', async () => {
   p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
   await espera(80);
   comprobar('la pausa automática dice cuándo vuelve, sin «vuelve hasta»',
-    /vuelve a responderle a las/.test(textoDe(p, '#pdetalle')) && !/vuelve hasta/.test(textoDe(p, '#pdetalle')), true);
+    // De noche la pausa acaba al día siguiente: «vuelve a responderle el 2 dic…».
+    /vuelve a responderle (a las|el )/.test(textoDe(p, '#pdetalle')) && !/vuelve hasta/.test(textoDe(p, '#pdetalle')), true);
   comprobar('los saltos de línea del mensaje se conservan',
     p.$('#pdetalle .btxt')?.textContent, 'Tenemos:\nSala A\nSala B');
   comprobar('«Llamar» marca con +34',

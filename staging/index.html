@@ -2562,6 +2562,28 @@ header{background:var(--vidrio);-webkit-backdrop-filter:blur(20px) saturate(180%
   body.lateral:not(.fija) header:not(:hover):not(:focus-within) .hend .salir{color:transparent}
   body.lateral main,body.lateral .opfranja{margin-left:calc(64px + 24px)}
 }
+/* Formularios con la marca de cada origen (01/12) */
+.fm-sello{display:inline-grid;place-items:center;flex:none;margin:0;width:28px;height:28px;border-radius:8px;background:var(--f,var(--c));box-shadow:0 1px 2px rgba(10,14,26,.18)}
+.fm-sello svg{width:62%;height:62%}
+.fm-sello.fm-sg{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.fm-sello.fm-sm{position:absolute;top:auto;left:auto;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:6px;box-shadow:0 0 0 2px var(--blanco)}
+.fm-avsello{position:relative;display:inline-flex;flex:none}
+.crm-vista .fm-sello{width:18px;height:18px;border-radius:5px;box-shadow:none}
+.fm-banda{margin:-22px -24px 18px;padding:18px 24px;border-radius:16px 16px 0 0;background:var(--f);color:#fff}
+.fm-bcab{display:flex;align-items:center;gap:12px}
+.fm-bcab b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.fm-bcab span{display:block;font-size:12.5px;opacity:.82;margin-top:1px}
+.fm-bdatos{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+.fm-bdatos dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.fm-bdatos dd{margin:2px 0 0;font-size:13.5px;font-weight:600}
+.fm-cab p .crm-etq{pointer-events:none}
+.fm-resp{list-style:none;margin:0 0 18px;padding:0;border:1px solid var(--vidrio-linea);border-radius:12px;background:var(--blanco);overflow:hidden}
+.fm-resp li{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:12px;padding:11px 14px;border-top:1px solid var(--vidrio-linea);font-size:14px}
+.fm-resp li:first-child{border-top:0}
+.fm-resp span{color:var(--gris)}
+.fm-resp b{font-weight:600;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+@media (max-width:640px){.fm-resp li{grid-template-columns:1fr;gap:2px}.fm-banda{margin:-22px -24px 16px}}
+@media (max-width:900px){.fm-banda{margin:0 0 16px;border-radius:12px}}
 /* --- La ficha que se rellena sola (01/12, usuario) --- */
 .fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .fchips button,.fotra{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;margin:0;border-radius:999px;font-size:13px;font-weight:600;
@@ -3248,7 +3270,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-01d · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-01e · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -13631,12 +13653,12 @@ async function pintarFormularios(silencioso){
   const abierto = lista.find(l => l.id === FORM.abierto);
   const html = `<div class="crm-cab"><h2>Formularios</h2></div>
     ${todos.length ? `<div class="crm-vistas" role="tablist" aria-label="Origen">${origenes.map(o =>
-      `<button type="button" class="crm-vista ${FORM.origen === o ? 'on' : ''}" data-fmorigen="${o}" role="tab" aria-selected="${FORM.origen === o}">${o === 'todos' ? 'Todos' : FORM_ORIGEN[o]}<em>${nf.format(cuenta(o))}</em></button>`).join('')}</div>
+      `<button type="button" class="crm-vista ${FORM.origen === o ? 'on' : ''}" data-fmorigen="${o}" role="tab" aria-selected="${FORM.origen === o}">${o === 'todos' ? 'Todos' : formSello(o) + FORM_ORIGEN[o]}<em>${nf.format(cuenta(o))}</em></button>`).join('')}</div>
     <div class="fm ${abierto ? 'abierto' : ''}">
       <div class="fm-lista">${lista.map(l => `<button type="button" class="fm-it ${l.id === FORM.abierto ? 'on' : ''}" data-fmk="${l.id}">
-        ${crmAv({ nombre: l.nombre, email: l.email, tel: l.telefono })}
+        ${formAv(l)}
         <span class="fm-t"><b>${esc(l.nombre || l.email || telVer(l.telefono) || 'Sin nombre')}</b>
-          <small>${CRM_ICO[formOrigen(l)] || ''}${esc(FORM_ORIGEN[formOrigen(l)])}${l.servicio ? ' · ' + esc(l.servicio) : ''}</small></span>
+          <small>${esc(FORM_ORIGEN[formOrigen(l)])}${l.campana ? ' · ' + esc(l.campana) : l.servicio ? ' · ' + esc(l.servicio) : ''}</small></span>
         <time>${esc(desdeEntonces(l.primera || l.ultima).txt)}</time></button>`).join('')}</div>
       <div class="fm-det" id="fm-det">${abierto ? formDetalle(abierto) : ''}</div>
     </div>`
@@ -13644,21 +13666,43 @@ async function pintarFormularios(silencioso){
         <button class="btn corto" type="button" data-fmconectar>Conectar formularios</button></div></div></div>`}`;
   pintaEn(html, silencioso);
 }
+// Cada origen con su marca (01/12, usuario: «algo más característico de Meta Ads o similares»):
+// color, distintivo y cómo lo llama cada plataforma. Los datos de campaña, anuncio y formulario
+// salen si el lead los trae (la demo sí; el real, cuando la entrada de formularios los guarde).
+const FORM_MARCA = {
+  meta: { c: '#0866FF', fondo: 'linear-gradient(135deg,#0064E0,#0866FF 55%,#5B8CFF)', tipo: 'Formulario instantáneo',
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 14.5C3 10 5 7 7.5 7c3.6 0 5.4 10 9 10 2 0 3.5-1.8 3.5-4.3S18.6 7 16.5 7c-3.6 0-5.4 10-9 10C5 17 3 16.3 3 14.5z"/></svg>' },
+  google: { c: '#1A73E8', fondo: 'linear-gradient(135deg,#1A73E8,#4285F4)', tipo: 'Formulario de cliente potencial',
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-width="4"><path d="M10 4.5 4.5 15" stroke="#FBBC04"/><path d="M14 4.5 19.5 15" stroke="#fff"/><circle cx="5.5" cy="18" r="2.4" fill="#34A853" stroke="none"/></svg>' },
+  facebook: { c: '#1877F2', fondo: 'linear-gradient(135deg,#1877F2,#3B8DFF)', tipo: 'Formulario de la página',
+    ico: '<svg viewBox="0 0 24 24"><path fill="#fff" d="M13.6 21v-7.4h2.5l.4-2.9h-2.9V8.9c0-.8.3-1.4 1.4-1.4h1.6V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.1H8v2.9h2.5V21z"/></svg>' },
+  web: { c: '#0A1F4A', fondo: 'linear-gradient(135deg,#0A1F4A,#1B3A7A)', tipo: 'Formulario de contacto',
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17"/></svg>' }
+};
+const FORM_PLATAFORMA = { instagram: 'Instagram', facebook: 'Facebook', messenger: 'Messenger', audience_network: 'Audience Network', youtube: 'YouTube', busqueda: 'Búsqueda de Google', display: 'Display', gmail: 'Gmail' };
+const formSello = (o, cl = '') => `<span class="fm-sello ${cl}" style="--c:${FORM_MARCA[o].c};--f:${FORM_MARCA[o].fondo}" aria-hidden="true">${FORM_MARCA[o].ico}</span>`;
+const formAv = l => `<span class="fm-avsello">${crmAv({ nombre: l.nombre, email: l.email, tel: l.telefono })}${formSello(formOrigen(l), 'fm-sm')}</span>`;
 function formDetalle(l){
   const p = crmPersonas().find(x => x.k === 'w' + l.id), et = p ? crmEtapa(p) : null;
   const marcar = telefonoE164(l.telefono), mail = correoValido(l.email) ? String(l.email).trim() : '';
-  const o = formOrigen(l), nombre = String(l.nombre || '').split(/\s+/)[0];
+  const o = formOrigen(l), m = FORM_MARCA[o], nombre = String(l.nombre || '').split(/\s+/)[0];
   const wa = marcar ? `https://wa.me/${marcar.slice(1)}?text=${encodeURIComponent(`Hola${nombre ? ' ' + nombre : ''}, te escribo de ${crEmpresa()} por el formulario que nos enviaste.`)}` : '';
+  const cuando = l.primera || l.ultima, plat = FORM_PLATAFORMA[l.plataforma] || '';
   const msg = l.ultimo_texto || l.notas || '';
-  const fila = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
+  // Las respuestas tal como las enseña la plataforma: pregunta y respuesta.
+  const resp = Array.isArray(l.respuestas) && l.respuestas.length ? l.respuestas.filter(r => r && r[1]) : [
+    ['Nombre completo', l.nombre], ['Correo electrónico', mail], ['Número de teléfono', marcar ? telVer(marcar) : ''],
+    ['¿Qué buscas?', l.servicio], ['¿Qué centro te interesa?', l.ubicacion], ['Mensaje', msg]].filter(([, x]) => x);
+  const datos = [['Campaña', l.campana], ['Anuncio', l.anuncio], ['Formulario', l.formulario]].filter(([, x]) => x);
   return `<button type="button" class="fm-volver" data-fmvolver>‹ Formularios</button>
-    <div class="fm-cab">${crmAv({ nombre: l.nombre, email: l.email, tel: l.telefono })}<div><h2>${esc(l.nombre || l.email || 'Sin nombre')}</h2>
-      <p><span class="crm-can">${CRM_ICO[o] || ''}${esc(FORM_ORIGEN[o])}</span> · ${esc(crmFecha(l.primera || l.ultima))} a las ${esc(crmHora(l.primera || l.ultima))}</p></div></div>
-    ${msg ? `<blockquote class="fm-msg">${esc(msg)}</blockquote>` : ''}
-    <dl class="fm-datos">
-      ${fila('Teléfono', marcar ? esc(telVer(marcar)) : '')}${fila('Correo', mail ? esc(mail) : '')}
-      ${fila('Busca', esc(l.servicio || ''))}${fila('Centro', esc(l.ubicacion || ''))}${fila('Etapa', et ? esc(CRM_NOMBRE[et] || et) : '')}
-    </dl>
+    <div class="fm-banda" style="--f:${m.fondo}">
+      <div class="fm-bcab">${formSello(o, 'fm-sg')}<div><b>${esc(FORM_ORIGEN[o])}${plat ? ` · ${esc(plat)}` : ''}</b>
+        <span>${esc(m.tipo)} · ${esc(crmFecha(cuando))} a las ${esc(crmHora(cuando))}</span></div></div>
+      ${datos.length ? `<dl class="fm-bdatos">${datos.map(([t, x]) => `<div><dt>${t}</dt><dd>${esc(String(x))}</dd></div>`).join('')}</dl>` : ''}
+    </div>
+    <div class="fm-cab">${formAv(l)}<div><h2>${esc(l.nombre || l.email || 'Sin nombre')}</h2>
+      <p>${et ? `<span class="crm-etq" style="--c:${CRM_COLOR[et] || '#64748B'}">${esc(CRM_NOMBRE[et] || et)}</span>` : ''}<span>${esc(desdeEntonces(cuando).txt)}</span></p></div></div>
+    <ol class="fm-resp" aria-label="Respuestas del formulario">${resp.map(([q, a]) => `<li><span>${esc(String(q))}</span><b>${esc(String(a))}</b></li>`).join('')}</ol>
     <div class="fm-acc">
       ${marcar ? `<a class="pri" href="tel:${esc(marcar)}" data-fmtoque="Llamada">Llamar</a>
       <a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" data-fmtoque="WhatsApp">WhatsApp</a>` : ''}
