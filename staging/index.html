@@ -2562,6 +2562,52 @@ header{background:var(--vidrio);-webkit-backdrop-filter:blur(20px) saturate(180%
   body.lateral:not(.fija) header:not(:hover):not(:focus-within) .hend .salir{color:transparent}
   body.lateral main,body.lateral .opfranja{margin-left:calc(64px + 24px)}
 }
+/* --- WhatsApp con más profundidad (01/12, usuario: «menos monótono») ---
+   Fondo de chat con textura suave, cabecera de cristal, burbujas con relieve
+   (las del asistente con degradado azul y sombra de su color), separadores de
+   fecha en pastilla y la caja de escribir flotando. Solo en la pestaña WhatsApp. */
+body[data-vista="convs"] #pdetalle{
+  background:radial-gradient(circle at 1px 1px, rgba(10,31,74,.07) 1px, transparent 1.4px) 0 0/20px 20px,
+             radial-gradient(120% 60% at 100% 0%, rgba(27,124,255,.08), transparent 60%),
+             radial-gradient(90% 50% at 0% 100%, rgba(18,183,106,.06), transparent 60%),
+             linear-gradient(180deg,#F7F9FD,#EEF3FA);
+  border-color:var(--vidrio-linea);box-shadow:var(--sombra-2,0 8px 24px rgba(10,14,26,.08))}
+body[data-vista="convs"] #pdetalle .dcab{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  border-bottom:1px solid var(--vidrio-linea);box-shadow:0 6px 18px -12px rgba(10,14,26,.25)}
+body[data-vista="convs"] #pdetalle .dcab .dav{width:42px;height:42px;font-size:15px;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(18,183,106,.35)}
+body[data-vista="convs"] #pdetalle .sep{justify-content:center}
+body[data-vista="convs"] #pdetalle .sep::before,body[data-vista="convs"] #pdetalle .sep::after{display:none}
+body[data-vista="convs"] #pdetalle .sep span{padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid var(--vidrio-linea);
+  box-shadow:0 1px 2px rgba(10,14,26,.06);font-size:11.5px;font-weight:700;color:var(--gris);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body[data-vista="convs"] #pdetalle .msg .burb{border-radius:18px;position:relative}
+body[data-vista="convs"] #pdetalle .msg.h .burb{background:#fff;color:var(--tinta);border:1px solid rgba(10,14,26,.05);border-bottom-left-radius:6px;
+  box-shadow:0 1px 1px rgba(10,14,26,.04),0 4px 14px -6px rgba(10,14,26,.12)}
+body[data-vista="convs"] #pdetalle .msg.a .burb{background:linear-gradient(160deg,#2B8BFF 0%,#1A74F0 55%,#0F62DB 100%);border-bottom-right-radius:6px;
+  box-shadow:0 1px 1px rgba(15,98,219,.25),0 8px 20px -8px rgba(15,98,219,.55)}
+body[data-vista="convs"] #pdetalle .msg .hora{opacity:.75}
+body[data-vista="convs"] #pdetalle .wa-comp{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 0 rgba(10,14,26,.04),0 14px 34px -12px rgba(10,14,26,.28)}
+body[data-vista="convs"] #plista .pers{transition:background-color .15s ease,box-shadow .2s ease}
+body[data-vista="convs"] #plista .pers.on{background:#fff;box-shadow:inset 3px 0 0 #12B76A,0 6px 18px -10px rgba(10,14,26,.25)}
+body[data-vista="convs"] #plista .pers .ini{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(10,14,26,.12)}
+/* Filtros de Leads con casillas (01/12) */
+.crm-multi{cursor:pointer;gap:6px}
+.crm-multi b{font-weight:700;color:var(--tinta)}
+.crm-multi.on b{color:var(--pulso-texto)}
+.crm-multi svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;opacity:.6;transition:transform 160ms var(--ease-out)}
+.crm-multi[aria-expanded="true"] svg{transform:rotate(180deg)}
+.crm-pop-multi{position:fixed;z-index:60;min-width:240px;max-width:320px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--vidrio-borde);border-radius:14px;box-shadow:var(--sombra-3);padding:6px}
+.crm-pop-l{max-height:min(320px,55vh);overflow:auto}
+.crm-op{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;font-size:14px;cursor:pointer}
+.crm-op input{width:16px;height:16px;margin:0;accent-color:var(--pulso);flex:none}
+.crm-op-i{display:inline-flex;width:16px;height:16px;flex:none}.crm-op-i svg{width:16px;height:16px}
+.crm-op-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-op em{font-style:normal;font-size:12px;color:var(--gris);font-variant-numeric:tabular-nums}
+@media (hover:hover) and (pointer:fine){.crm-op:hover{background:rgba(27,124,255,.06)}}
+.crm-pop-pie{display:flex;justify-content:space-between;gap:8px;padding:8px 6px 4px;margin-top:4px;border-top:1px solid var(--vidrio-linea)}
+.crm-pop-pie button{background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:var(--pulso-texto);padding:6px 10px;border-radius:8px;cursor:pointer}
+.crm-pop-pie .pri{background:var(--pulso);color:#fff}
 /* Formularios con la marca de cada origen (01/12) */
 .fm-sello{display:inline-grid;place-items:center;flex:none;margin:0;width:28px;height:28px;border-radius:8px;background:var(--f,var(--c));box-shadow:0 1px 2px rgba(10,14,26,.18)}
 .fm-sello svg{width:62%;height:62%}
@@ -2764,7 +2810,16 @@ details[open]::details-content{block-size:auto}
 .crm-nom{min-width:0}.crm-nom b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crm-nom span{display:block;font-size:12px;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crm-que{font-size:13px;color:var(--tinta-suave);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.crm-sig{font-size:12px;font-weight:600;color:var(--tinta-suave)}
+.crm-sig{font-size:12px;font-weight:600;color:var(--tinta-suave);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.crm-acc{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;margin:0;border-radius:999px;border:1px solid color-mix(in srgb,var(--pulso) 28%,transparent);
+  background:color-mix(in srgb,var(--pulso) 8%,#fff);color:var(--pulso-texto);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;
+  transition:transform 140ms var(--ease-out),background-color .15s ease,border-color .15s ease}
+.crm-acc svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.crm-acc:active{transform:scale(.97)}
+.crm-acc-reenganchar,.crm-acc-visita,.crm-acc-confirmar,.crm-acc-seguimiento{border-color:rgba(18,183,106,.35);background:#ECFDF3;color:#067647}
+.crm-acc-cerro{border-color:rgba(124,92,255,.35);background:#F4F1FF;color:#5B3FD6}
+.crm-acc.hecha{opacity:.55}
+@media (hover:hover) and (pointer:fine){.crm-acc:hover{filter:brightness(.97);border-color:currentColor}}
 .crm-sig.hoy{color:var(--pulso-texto)}.crm-sig.tarde{color:var(--rojo-texto)}
 .crm-val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .crm-hace{font-size:12px;color:var(--gris);text-align:right}
@@ -3270,7 +3325,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-01e · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-01f · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -10446,7 +10501,7 @@ function waPref(k, porDefecto){
   catch { return porDefecto; }
 }
 function waGuardar(k, v){ try { localStorage.setItem('wa_pref_' + k, JSON.stringify(v)); } catch {} }
-let ORDEN = waPref('orden', 'reciente');
+let ORDEN = 'reciente';   // 01/12 (usuario): siempre lo más reciente arriba; fuera «Más mensajes» y «Por nombre»
 const ORDENES = {
   reciente: { etq:'Más reciente', fn:(a,b) => new Date(b.ultima) - new Date(a.ultima) },
   mensajes: { etq:'Más mensajes', fn:(a,b) => Number(b.mensajes) - Number(a.mensajes) },
@@ -10591,10 +10646,6 @@ function render(busqueda){
       <input id="buscar" class="busca" type="search"
              placeholder="Buscar por nombre, teléfono o email…"
              autocomplete="off" value="${esc(busqueda || '')}">
-      <div class="orden">
-        ${Object.entries(ORDENES).map(([k,o]) =>
-          `<button class="${ORDEN===k?'on':''}" data-o="${k}">${o.etq}</button>`).join('')}
-      </div>
       <button class="fbtn${FILTRO.size ? ' activo' : ''}${FILTROS_ABIERTOS ? ' abierto' : ''}" id="vfiltros"
               aria-expanded="${FILTROS_ABIERTOS}" aria-controls="fchips">Filtros${
         FILTRO.size ? `<span class="fcn">${nf.format(FILTRO.size)}</span>` : ''}<span class="fflecha" aria-hidden="true">▾</span></button>
@@ -11172,11 +11223,10 @@ async function pintarAjustes(silencioso){
 
     ${ver('whatsapp') ? `<div class="panel">
       <h3>Cómo se ve la pestaña WhatsApp</h3>
-      <label id="waordenet">Orden de la lista al entrar</label>
-      <div class="rangos wa-orden" role="radiogroup" aria-labelledby="waordenet">
+      <div class="rangos wa-orden" role="radiogroup" hidden>
         ${Object.entries(ORDENES).map(([k, o]) => `<button type="button" class="rg ${waPref('orden', 'reciente') === k ? 'on' : ''}" role="radio" aria-checked="${waPref('orden', 'reciente') === k}" data-waorden="${k}">${esc(o.etq)}</button>`).join('')}
       </div>
-      <div class="cr-prefs" style="margin-top:16px">
+      <div class="cr-prefs" style="margin-top:4px">
         <label class="co-interr"><input type="checkbox" data-wapref="abrir" ${waPref('abrir', true) ? 'checked' : ''}><span>Abrir la conversación más reciente al entrar</span></label>
         <label class="co-interr"><input type="checkbox" data-wapref="filtros" ${FILTROS_ABIERTOS ? 'checked' : ''}><span>Enseñar los filtros abiertos</span></label>
         <label class="co-interr"><input type="checkbox" data-wapref="marcas" ${waPref('marcas', true) ? 'checked' : ''}><span>Enseñar las marcas en la lista</span></label>
@@ -13307,7 +13357,7 @@ document.addEventListener('pointerdown', tipOcultar, true);
    vistas guardadas (Para hoy, Nuevos…), filtros por canal, servicio,
    centro y periodo, orden por columna, y la ficha en un cajón lateral.
    ===================================================================== */
-const CRM = { vista: 'abiertos', etapa: null, canal: 'todos', servicio: '', centro: '', periodo: 0, orden: 'ultima', dir: -1, busca: '', lim: 50 };
+const CRM = { vista: 'abiertos', etapa: null, canal: [], servicio: [], centro: [], periodo: 0, orden: 'ultima', dir: -1, busca: '', lim: 50 };
 const CRM_ETAPAS = [
   ['pregunto', 'Preguntó', '#64748B'], ['datos', 'Dio sus datos', '#1B7CFF'],
   ['visito', 'Visitó', '#00A6A6'], ['ganado', 'Cliente', '#12B76A'], ['perdido', 'Perdido', '#F04438']
@@ -13373,12 +13423,15 @@ function crmSig(p){
 }
 const crmNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 // Las personas con los filtros de arriba (canal, servicio, centro, periodo y búsqueda), sin vista ni etapa.
+// 01/12 (usuario): canal, servicio y centro se marcan como opciones: uno, varios o ninguno (= todos).
+const crmLista = v => Array.isArray(v) ? v : (!v || v === 'todos') ? [] : [String(v)];
+const crmEn = (k, v) => { const l = crmLista(CRM[k]); return !l.length || l.includes(v); };
 function crmBase(todas){
   const q = crmNorm(CRM.busca.trim()), num = CRM.busca.replace(/[^0-9]/g, '');
   return todas.filter(p =>
-    (CRM.canal === 'todos' || p.canal === CRM.canal) &&
-    (!CRM.servicio || crmNorm(p.lead?.servicio) === CRM.servicio) &&
-    (!CRM.centro || crmNorm(p.lead?.ubicacion) === CRM.centro) &&
+    crmEn('canal', p.canal) &&
+    crmEn('servicio', crmNorm(p.lead?.servicio)) &&
+    crmEn('centro', crmNorm(p.lead?.ubicacion)) &&
     (!CRM.periodo || p.fut || p.espera || embDias(p.ultima) <= CRM.periodo) &&
     (!q || crmNorm(p.nombre).includes(q) || crmNorm(p.email).includes(q) || crmNorm(p.que).includes(q) || (num.length >= 3 && String(p.tel).includes(num))));
 }
@@ -13407,6 +13460,119 @@ function crmEspera(todas){
       nombre: e.nombre || en?.nombre || '', tel: e.telefono || e.user_ref || '', email: e.email || '', que: buscaEspera(e), ultima: e.creado_en };
   });
 }
+/* ---------- Siguiente paso con acción de un clic (01/12, usuario) ----------
+   Cada fila propone lo que toca hacer y lo hace con un clic:
+   · WhatsApp sin concretar → «Reenganchar»; dio sus datos → «Proponer visita»;
+     seguimiento de hoy o vencido → «Hacer seguimiento»; visita en 2 días → «Confirmar visita».
+     Se abre el WhatsApp de la empresa con el mensaje listo (gratis, wa.me), queda
+     apuntado en su historial y el próximo contacto se pone solo a 3 días.
+   · Formulario → «Llamar» (y pasa a «Dio sus datos» si estaba en «Preguntó»).
+   · Correo o portal → «Revisar respuesta»: abre el correo con el borrador del asistente
+     (al enviarlo, la etapa se pone sola).
+   · Ya vino a la visita → «¿Cerró?»: Cliente (pide la cuota) o Perdido. */
+const CRM_ACC_TXT = {
+  reenganchar: 'Hola {nombre}, soy del equipo de {empresa}. ¿Pudiste ver la información que te pasamos? Si quieres, te lo cuento por teléfono en cinco minutos.',
+  visita: 'Hola {nombre}, te escribo de {empresa}. ¿Te viene bien venir a ver el espacio esta semana? Dime qué día y hora te encaja y te lo reservo.',
+  confirmar: 'Hola {nombre}, te escribo de {empresa} para confirmar tu visita. ¿Te sigue viniendo bien?',
+  seguimiento: 'Hola {nombre}, te escribo de {empresa}. ¿Cómo lo llevas? Si te ayuda, te llamo en cinco minutos y lo vemos.'
+};
+const CRM_ACC_APUNTE = { reenganchar: 'WhatsApp · reenganche', visita: 'WhatsApp · propuesta de visita', confirmar: 'WhatsApp · confirmar visita',
+  seguimiento: 'WhatsApp · seguimiento', llamar: 'Llamada' };
+function crmAccion(p){
+  if (!p || p.espera || p.cerrado) return null;
+  const w = p.k[0] === 'w', form = w && String(p.lead?.user_ref || '').startsWith('form:');
+  const tel = telefonoE164(p.tel || p.lead?.telefono), e = crmEtapa(p);
+  if (p.fut) return tel && (p.fut - Date.now()) / 864e5 <= 2 ? { k: 'confirmar', t: 'Confirmar visita' } : null;
+  if (e === 'visito') return { k: 'cerro', t: '¿Cerró?' };
+  if (!w) return ['pregunto', 'datos'].includes(e) ? { k: 'abrir', t: 'Revisar respuesta' } : null;
+  if (!tel) return null;
+  const urg = crmSig(p).urg;
+  if (urg >= 1) return { k: form ? 'llamar' : 'seguimiento', t: form ? 'Llamar' : 'Hacer seguimiento' };
+  if (urg === 0) return null;   // ya tiene un contacto programado: se ve la fecha, y la acción vuelve ese día
+  if (form) return { k: 'llamar', t: 'Llamar' };
+  if (e === 'pregunto') return { k: 'reenganchar', t: 'Reenganchar' };
+  if (e === 'datos') return { k: 'visita', t: 'Proponer visita' };
+  return null;
+}
+const CRM_ACC_ICO = {
+  llamar: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  abrir: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
+  cerro: '<path d="M20 6 9 17l-5-5"/>'
+};
+const crmAccHtml = (p, a = crmAccion(p)) => a ? `<button type="button" class="crm-acc crm-acc-${a.k}" data-crmacc="${a.k}" data-crmk="${esc(p.k)}">
+  <svg viewBox="0 0 24 24" aria-hidden="true">${CRM_ACC_ICO[a.k] || '<path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/>'}</svg>${esc(a.t)}</button>` : '';
+function crmMasDias(n){ const d = new Date(hoyMadrid() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+async function crmAccionHacer(k, tipo, boton){
+  const p = crmPersonas().find(x => x.k === k); if (!p) return;
+  if (tipo === 'abrir') return embAbrir(k);
+  if (tipo === 'cerro') return embAbrirMenu(boton, k, ['ganado', 'perdido']);
+  const id = k[0] === 'w' ? Number(k.slice(1)) : null, tel = telefonoE164(p.tel || p.lead?.telefono);
+  if (!tel) return coAviso('No hay un teléfono válido para esta persona.');
+  if (tipo === 'llamar'){
+    if (window.__DEMO) coAviso('Demo: aquí el ordenador o el móvil llamaría a ' + telVer(tel) + '.');
+    else location.href = 'tel:' + tel;
+  } else {
+    const nombre = String(p.nombre || '').trim().split(/\s+/)[0] || '';
+    const txt = CRM_ACC_TXT[tipo].replace('{nombre}', nombre).replace(/Hola ,/, 'Hola,').replace('{empresa}', crEmpresa());
+    if (window.__DEMO) coAviso('Demo: aquí se abriría el WhatsApp de la empresa con el mensaje listo.');
+    else window.open('https://wa.me/' + tel.slice(1) + '?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
+  }
+  boton?.classList.add('hecha');
+  if (!id || !veEscritura()) return;
+  // Queda apuntado en su historial y el siguiente contacto se pone solo.
+  const prox = tipo === 'confirmar' ? null : crmMasDias(3);
+  const r = await supabase.rpc('mt_apuntar_toque', { p_id: id, p_detalle: CRM_ACC_APUNTE[tipo] || 'Contacto', p_proxima: prox });
+  if (r?.error) return coAviso('No se ha podido apuntar: ' + (mensajeError(r.error) || 'error'));
+  // Un formulario que se llama ya ha dado sus datos: pasa solo a «Dio sus datos».
+  if (tipo === 'llamar' && crmEtapa(p) === 'pregunto') await embMover(k, 'datos');
+  else coAviso(prox ? `Apuntado. Próximo contacto: ${crmFecha(prox + 'T12:00:00')}.` : 'Apuntado en su historial.');
+  await refrescarEmbudo();
+}
+// Se recoge antes que el clic de la fila: la acción no abre la ficha.
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-crmacc]'); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  crmAccionHacer(b.dataset.crmk, b.dataset.crmacc, b);
+}, true);
+
+const CRM_OPC = { canal: [], servicio: [], centro: [] };
+function crmMultiBtn(k, etq){
+  const l = crmLista(CRM[k]), n = l.length, uno = n === 1 ? (CRM_OPC[k].find(([v]) => v === l[0])?.[1] || l[0]) : '';
+  return `<button type="button" class="crm-chip crm-multi ${n ? 'on' : ''}" data-crmmulti="${k}" aria-haspopup="true" aria-expanded="${$('#crm-pop')?.dataset.k === k}">${etq}
+    <b>${n ? esc(n === 1 ? uno : nf.format(n) + ' elegidos') : 'Todos'}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
+}
+function crmMultiCerrar(){ $('#crm-pop')?.remove(); document.querySelectorAll('[data-crmmulti]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+function crmMultiPintar(pop){
+  const k = pop.dataset.k, l = crmLista(CRM[k]);
+  pop.innerHTML = `<div class="crm-pop-l">${CRM_OPC[k].map(([v, t, n]) => `<label class="crm-op"><input type="checkbox" data-crmop="${k}" value="${esc(v)}" ${l.includes(v) ? 'checked' : ''}>
+      ${k === 'canal' && CRM_ICO[v] ? `<span class="crm-op-i">${CRM_ICO[v]}</span>` : ''}<span class="crm-op-t">${esc(t)}</span><em>${nf.format(n)}</em></label>`).join('')}</div>
+    <div class="crm-pop-pie"><button type="button" data-crmoptodos>Todos</button><button type="button" class="pri" data-crmopcerrar>Listo</button></div>`;
+}
+function crmMultiAbrir(b){
+  const k = b.dataset.crmmulti, ya = $('#crm-pop');
+  crmMultiCerrar(); if (ya && ya.dataset.k === k) return;
+  const pop = document.createElement('div'); pop.id = 'crm-pop'; pop.className = 'crm-pop crm-pop-multi'; pop.dataset.k = k; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', b.textContent.trim().split(/\s/)[0]);
+  crmMultiPintar(pop); document.body.append(pop);
+  const r = b.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
+  pop.style.top = (r.bottom + 6 + pop.offsetHeight > innerHeight ? Math.max(8, r.top - pop.offsetHeight - 6) : r.bottom + 6) + 'px';
+  pop.style.setProperty('--origen', 'top left');
+  b.setAttribute('aria-expanded', 'true');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-crmmulti]'); if (b){ crmMultiAbrir(b); return; }
+  const pop = $('#crm-pop'); if (!pop) return;
+  if (e.target.closest?.('[data-crmopcerrar]')) return crmMultiCerrar();
+  if (e.target.closest?.('[data-crmoptodos]')){ CRM[pop.dataset.k] = []; CRM.lim = 50; pintarCrm(); crmMultiPintar(pop); return; }
+  if (!e.target.closest?.('#crm-pop')) crmMultiCerrar();
+});
+document.addEventListener('change', e => {
+  const c = e.target?.closest?.('[data-crmop]'); if (!c) return;
+  const k = c.dataset.crmop, l = new Set(crmLista(CRM[k]));
+  c.checked ? l.add(c.value) : l.delete(c.value);
+  CRM[k] = [...l]; CRM.lim = 50; pintarCrm();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#crm-pop')){ crmMultiCerrar(); e.stopPropagation(); } }, true);
 const crmEnEspera = () => ESPERA !== null && !CRM.etapa && CRM.vista === 'espera';
 function pintarCrm(){
   const caja = $('#emb-tablero'); if (!caja) return;
@@ -13438,11 +13604,16 @@ function pintarCrm(){
     <select id="${id}" aria-label="${etq}"><option value="">${todo}</option>${opciones.map(([v, t]) => `<option value="${esc(v)}"${String(actual) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
   const canales = Object.entries(EMB_CANALES).filter(([k]) => k === 'whatsapp' || (correoPermitido() && ['correo', 'idealista'].includes(k)) || todas.some(p => p.canal === k))
     .map(([k, t]) => [k, `${t} · ${nf.format(todas.filter(p => p.canal === k).length)}`]);
-  const hayFiltro = CRM.canal !== 'todos' || CRM.servicio || CRM.centro || CRM.periodo || CRM.busca || CRM.etapa;
+  const hayFiltro = ['canal', 'servicio', 'centro'].some(k => crmLista(CRM[k]).length) || CRM.periodo || CRM.busca || CRM.etapa;
+  // Las opciones de cada filtro, con cuántas personas hay en cada una (sin contar ese mismo filtro).
+  const cuenta = (k, campo) => v => todas.filter(p => (campo ? crmNorm(p.lead?.[campo]) : p.canal) === v).length;
+  CRM_OPC.canal = canales.map(([k]) => [k, EMB_CANALES[k], cuenta('canal')(k)]);
+  CRM_OPC.servicio = distintos('servicio').map(([v, t]) => [v, t, cuenta('servicio', 'servicio')(v)]);
+  CRM_OPC.centro = distintos('ubicacion').map(([v, t]) => [v, t, cuenta('centro', 'ubicacion')(v)]);
   $('#crm-filtros').innerHTML =
-    sel('crm-canal', CRM.canal === 'todos' ? '' : CRM.canal, canales, 'Todos', 'Canal') +
-    (distintos('servicio').length ? sel('crm-servicio', CRM.servicio, distintos('servicio'), 'Todos', 'Servicio') : '') +
-    (distintos('ubicacion').length ? sel('crm-centro', CRM.centro, distintos('ubicacion'), 'Todos', 'Centro') : '') +
+    crmMultiBtn('canal', 'Canal') +
+    (CRM_OPC.servicio.length ? crmMultiBtn('servicio', 'Servicio') : '') +
+    (CRM_OPC.centro.length ? crmMultiBtn('centro', 'Centro') : '') +
     sel('crm-periodo', CRM.periodo || '', [[7, '7 días'], [30, '30 días'], [90, '90 días']], 'Siempre', 'Actividad') +
     (hayFiltro ? '<button type="button" class="crm-limpiar" data-crmlimpiar>Quitar filtros</button>' : '');
   crmPintarTabla(base);
@@ -13479,7 +13650,7 @@ function crmPintarTabla(base){
         <span class="crm-can">${CRM_ICO[p.canal] || ''}${EMB_CANALES[p.canal] || ''}</span>
         <span>${etq}</span>
         <span class="crm-que">${esc(p.que || 'Sin concretar')}</span>
-        <span class="crm-sig ${s.cl}">${marca && s.urg < 0 ? '' : esc(s.txt)}${marca ? '<i class="crm-esp">En espera</i>' : ''}</span>
+        <span class="crm-sig ${s.cl}">${(() => { const a = crmAccion(p), txt = marca && s.urg < 0 ? '' : (s.txt === '—' && a ? '' : esc(s.txt)); return `${txt ? `<span class="crm-sigt">${txt}</span>` : ''}${marca ? '<i class="crm-esp">En espera</i>' : ''}${crmAccHtml(p, a)}`; })()}</span>
         <span class="crm-val">${v > 0 ? nf.format(v) + ' €' : '<span style="color:var(--gris-claro)">—</span>'}</span>
         <span class="crm-hace">${p.ultima ? esc(desdeEntonces(p.ultima).txt) : ''}</span>
       </div>`; }).join('')}
@@ -13735,7 +13906,7 @@ document.addEventListener('click', e => {
     if (o.dataset.crmvista){ CRM.vista = o.dataset.crmvista; CRM.etapa = null; CRM.lim = 50; return pintarCrm(); }
     if (o.dataset.crmorden){ const k = o.dataset.crmorden; CRM.dir = CRM.orden === k ? -CRM.dir : (k === 'nombre' || k === 'sig' ? 1 : -1); CRM.orden = k; return crmPintarTabla(); }
     if (o.hasAttribute('data-crmmas')){ CRM.lim += 50; return crmPintarTabla(); }
-    if (o.hasAttribute('data-crmlimpiar')){ Object.assign(CRM, { canal: 'todos', servicio: '', centro: '', periodo: 0, busca: '', etapa: null, lim: 50 }); const b = $('#crm-busca'); if (b) b.value = ''; return pintarCrm(); }
+    if (o.hasAttribute('data-crmlimpiar')){ Object.assign(CRM, { canal: [], servicio: [], centro: [], periodo: 0, busca: '', etapa: null, lim: 50 }); crmMultiCerrar(); const b = $('#crm-busca'); if (b) b.value = ''; return pintarCrm(); }
     if (o.hasAttribute('data-crmvalor')) return crmValorExplica();
     if (o.dataset.crmpaso){
       const k = o.dataset.crmpk, p = crmPersonas().find(x => x.k === k); if (!p || crmEtapa(p) === o.dataset.crmpaso) return;
@@ -13753,11 +13924,8 @@ document.addEventListener('keydown', e => {
   if (f && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); (e.key === 'ArrowDown' ? f.nextElementSibling : f.previousElementSibling)?.closest?.('.crm-fila[data-crmk]')?.focus(); }
 });
 document.addEventListener('change', e => {
-  const id = e.target?.id; if (VISTA !== 'embudo' || !/^crm-(canal|servicio|centro|periodo)$/.test(id)) return;
+  const id = e.target?.id; if (VISTA !== 'embudo' || !/^crm-periodo$/.test(id)) return;
   const v = e.target.value;
-  if (id === 'crm-canal') CRM.canal = v || 'todos';
-  if (id === 'crm-servicio') CRM.servicio = v;
-  if (id === 'crm-centro') CRM.centro = v;
   if (id === 'crm-periodo') CRM.periodo = Number(v) || 0;
   CRM.lim = 50; pintarCrm();
 });
@@ -13781,9 +13949,18 @@ function agMad(t){
 const agK = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const agLunes = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const agMas = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+// 01/12 (usuario: «faltan centros»): la leyenda enseña TODOS los centros del cliente
+// (los de su agenda de visitas, mt_visitas_panel), tengan visitas o no; primero los que tienen.
 function agColorCentro(){
-  const m = new Map();
-  for (const c of AG.citas){ const k = c.centro || c.ubicacion || 'Sin centro'; if (!m.has(k)) m.set(k, AG_COLORES[m.size % AG_COLORES.length]); }
+  const m = new Map(), vistos = new Set();
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const pon = k => { const n = norm(k); if (!n || vistos.has(n)) return; vistos.add(n); m.set(k, AG_COLORES[m.size % AG_COLORES.length]); };
+  for (const c of AG.citas) pon(c.centro || c.ubicacion || 'Sin centro');
+  for (const k of Object.values(VISITA_CENTROS || {})) pon(k);
+  if (!AG.centrosPedidos && !Object.keys(VISITA_CENTROS || {}).length){
+    AG.centrosPedidos = true;
+    leerVisitas().then(() => { if (VISTA === 'agenda' && Object.keys(VISITA_CENTROS || {}).length) pintarAgenda(true); });
+  }
   return m;
 }
 function agTitulo(){
@@ -14090,8 +14267,27 @@ function asisDecir(quien, txt, acciones, propuestas){
   $('#asis-msgs').append(m); $('#asis-msgs').scrollTop = 1e9;
   return m;
 }
+// 01/12 (usuario): al pulsar un botón que lleva a una página, el asistente se cierra
+// encogiéndose hacia su botón (y el botón da un pequeño latido al recibirlo).
+function asisCerrarAnimado(){
+  const a = $('#asis'), btn = $('#asis-btn'); if (!a || a.hidden) return;
+  if (MOV_REDUCIDO.matches || !a.animate){ asisAbrir(false); return; }
+  const r = a.getBoundingClientRect(), b = btn?.getBoundingClientRect();
+  const dx = b ? (b.left + b.width / 2) - r.right : 0, dy = b ? (b.top + b.height / 2) - r.bottom : 0;
+  const anim = a.animate([
+    { transform: 'none', opacity: 1, filter: 'blur(0px)', borderRadius: '20px' },
+    { transform: `translate(${dx * .55}px, ${dy * .55}px) scale(.55)`, opacity: .85, filter: 'blur(0px)', borderRadius: '28px', offset: .45 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.08)`, opacity: 0, filter: 'blur(6px)', borderRadius: '999px' }
+  ], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+  anim.onfinish = () => {
+    a.style.transition = 'none'; asisAbrir(false); anim.cancel();
+    requestAnimationFrame(() => { a.style.transition = ''; });
+    btn?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  };
+}
 async function asisHacer(h){
   if (h.ir){
+    asisCerrarAnimado();
     if (h.aj){ AJ_TAB = h.aj; }
     if (h.vista){
       // Las vistas que repetían una etapa ya no existen: van a su etapa (01/12).
@@ -14106,7 +14302,6 @@ async function asisHacer(h){
       p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
       p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
     }, 700);
-    if (innerWidth < 700) asisAbrir(false);
   }
   if (h.cuestionario){
     if (!CO.real || CO.real.slug !== crSlug()){ await irA('ajustes'); await coCargarReal?.(); }
@@ -14424,7 +14619,7 @@ function waNombre(contact){
   return { c, nombre: String(c.nombre || '').trim().split(/\s+/)[0] || '' };
 }
 function waComponer(el, contact, foco){
-  if (!el?.insertAdjacentHTML || opVeTodo()) return;   // el equipo de Simplia no escribe a los leads de un cliente
+  if (!el?.insertAdjacentHTML) return;   // 01/12 (usuario): también la ve el equipo de Simplia (misma vista que el cliente)
   const { c, nombre } = waNombre(contact);
   const tel = telefonoE164(c.telefono || contact);
   if (!tel) return;
@@ -14621,7 +14816,7 @@ const AJ_INDICE = [
   ['Puesta a punto', 'general', '#aj-puesta'], ['Preguntas sin responder', 'general', '#aj-puesta'],
   ['Correos para avisos', 'general', 'Avisos del servicio'], ['Horario de tu equipo', 'general', 'Horario de tu equipo'],
   ['Parámetros de cálculo', 'general', '#parametros'], ['Pago medio de un cliente', 'general', '#parametros'], ['Coste por hora', 'general', '#parametros'],
-  ['Orden de la lista de WhatsApp', 'whatsapp', 'Cómo se ve la pestaña WhatsApp'], ['Filtros y marcas de WhatsApp', 'whatsapp', 'Cómo se ve la pestaña WhatsApp'],
+  ['Filtros y marcas de WhatsApp', 'whatsapp', 'Cómo se ve la pestaña WhatsApp'],
   ['Firma de los correos', 'correo', 'Firma'], ['Carpetas del correo', 'correo', 'Vuestras carpetas'], ['Fotos de los espacios', 'correo', 'Fotos de los espacios'],
   ['Documentos que adjunta el asistente', 'correo', 'Documentos'], ['Buzones conectados', 'correo', 'Buzones'], ['Respuestas automáticas', 'correo', 'Respuestas automáticas'],
   ['Seguimiento de leads por correo', 'correo', 'Seguimiento de leads'], ['Avisos y sonidos del correo', 'correo', 'Avisos'],

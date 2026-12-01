@@ -354,16 +354,29 @@ await seccion('Leads · filtro por canal', async () => {
   const p = await entrarCliente(1400);
   await ir(p, 'embudo');
   const filas = () => p.w.document.querySelectorAll('.crm-fila[data-crmk]').length;
-  const canales = [...p.w.document.querySelectorAll('#crm-canal option')].map(o => o.value);
-  comprobar('el desplegable de canal está, con WhatsApp', canales.includes('whatsapp'), true);
+  // 01/12 (usuario): el canal se elige con casillas (uno, varios o todos).
+  p.$('[data-crmmulti="canal"]').click(); await espera(10);
+  const canales = [...p.w.document.querySelectorAll('#crm-pop [data-crmop="canal"]')].map(o => o.value);
+  comprobar('el desplegable de canal está, con casillas y WhatsApp', canales.includes('whatsapp'), true);
   comprobar('todas las filas dicen su canal', [...p.w.document.querySelectorAll('.crm-fila[data-crmk] .crm-can')].every(c => /WhatsApp/.test(c.textContent)), true);
-  const sel = p.$('#crm-canal');
-  sel.value = 'whatsapp'; sel.dispatchEvent(new p.w.Event('change', { bubbles:true })); await espera(20);
+  const casilla = v => p.w.document.querySelector(`#crm-pop [data-crmop="canal"][value="${v}"]`);
+  const marca = v => { const c = casilla(v); c.checked = !c.checked; c.dispatchEvent(new p.w.Event('change', { bubbles:true })); };
+  marca('whatsapp'); await espera(20);
   comprobar('WhatsApp: los tres', filas(), 3);
+  comprobar('el botón dice el canal elegido', /WhatsApp/.test(leerTexto(p, '[data-crmmulti="canal"]')), true);
   comprobar('y ofrece quitar el filtro', !!p.$('[data-crmlimpiar]'), true);
-  const meta = p.w.document.createElement('option'); meta.value = 'meta'; p.$('#crm-canal').append(meta);
-  p.$('#crm-canal').value = 'meta'; p.$('#crm-canal').dispatchEvent(new p.w.Event('change', { bubbles:true })); await espera(20);
-  comprobar('otro canal sin nadie: lista vacía', filas() === 0 && /Nadie con estos filtros/.test(leerTexto(p, '#crm-tabla')), true);
+  comprobar('el desplegable sigue abierto para marcar más', !!p.$('#crm-pop'), true);
+  p.$('#crm-pop [data-crmopcerrar]').click(); await espera(10);
+  comprobar('«Listo» lo cierra', !!p.$('#crm-pop'), false);
+  p.$('[data-crmmulti="canal"]').click(); await espera(10);
+  comprobar('al abrirlo otra vez, WhatsApp sigue marcado', casilla('whatsapp')?.checked, true);
+  marca('whatsapp'); await espera(20);
+  comprobar('al desmarcarlo vuelven todos y el botón dice «Todos»', filas() === 3 && /Todos/.test(leerTexto(p, '[data-crmmulti="canal"]')), true);
+  marca('whatsapp'); await espera(20);
+  p.$('#crm-pop [data-crmoptodos]').click(); await espera(20);
+  comprobar('«Todos» desmarca todo', casilla('whatsapp')?.checked === false && /Todos/.test(leerTexto(p, '[data-crmmulti="canal"]')), true);
+  marca('whatsapp'); await espera(20); p.$('#crm-tabla').click(); await espera(10);
+  comprobar('pulsar fuera lo cierra', !!p.$('#crm-pop'), false);
   p.$('[data-crmlimpiar]').click(); await espera(20);
   comprobar('«Quitar filtros» los vuelve a enseñar', filas(), 3);
   p.w.close();
@@ -888,6 +901,21 @@ await seccion('Menú lateral · fijo por defecto, con chincheta', async () => {
   p.w.close();
 });
 
+// 01/12 (usuario): el «Siguiente paso» de Leads se hace con un clic y se apunta solo.
+await seccion('Leads · siguiente paso con un clic', async () => {
+  TOQUES.length = 0;
+  const p = await entrarCliente(1400);
+  await ir(p, 'embudo'); await espera(40);
+  const b = p.$('.crm-acc[data-crmacc="reenganchar"]');
+  comprobar('quien solo preguntó tiene «Reenganchar»', !!b, true);
+  let abierto = null; p.w.open = u => { abierto = u; return null; };
+  const k = b.dataset.crmk; b.click(); await espera(80);
+  comprobar('abre el WhatsApp de la empresa con el mensaje listo', /^https:\/\/wa\.me\/\d+\?text=Hola/.test(abierto || ''), true);
+  comprobar('no abre la ficha', !!p.$('#crm-cajon.on'), false);
+  comprobar('queda apuntado en su historial, con el próximo contacto', TOQUES.length === 1 && TOQUES[0].p_id === Number(k.slice(1)) && /reenganche/.test(TOQUES[0].p_detalle) && /^\d{4}-\d\d-\d\d$/.test(TOQUES[0].p_proxima || ''), true);
+  p.w.close();
+});
+
 // 01/12 (usuario): Conversaciones › Formularios (web, Google Ads, Meta Ads, Facebook).
 await seccion('Conversaciones · Formularios', async () => {
   TOQUES.length = 0;
@@ -1187,8 +1215,7 @@ await seccion('Equipo de Simplia · candado: la misma vista cerrado y abierto', 
   const abierto = await fotoPantallas(p);
   for (const v of Object.keys(abierto)){
     comprobar(`${v}: hay controles que comparar`, abierto[v].length > 0, true);
-    const falta = abierto[v].filter((x, i) => cerrado[v][i] !== x);
-    comprobar(`${v}: lo mismo con el candado cerrado que abierto${falta.length ? ' (distinto: ' + falta.slice(0, 3).join(' / ') + ')' : ''}`,
+    const falta = abierto[v].filter((x, i) => cerrado[v][i] !== x);    comprobar(`${v}: lo mismo con el candado cerrado que abierto${falta.length ? ' (distinto: ' + falta.slice(0, 3).join(' / ') + ')' : ''}`,
       JSON.stringify(cerrado[v]) === JSON.stringify(abierto[v]), true);
   }
   await cerrarLimpio(p);
