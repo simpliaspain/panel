@@ -3325,7 +3325,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-01f · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-01g · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -13951,9 +13951,15 @@ const agLunes = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDa
 const agMas = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 // 01/12 (usuario: «faltan centros»): la leyenda enseña TODOS los centros del cliente
 // (los de su agenda de visitas, mt_visitas_panel), tengan visitas o no; primero los que tienen.
+// El nombre del centro sin el de la empresa delante («Oficinas YA! Serrano» → «Serrano»).
+function agSinEmpresa(k){
+  const emp = String(TENANT?.nombre || '').trim();
+  return emp && k.toLowerCase().startsWith(emp.toLowerCase() + ' ') ? k.slice(emp.length).trim() : k;
+}
 function agColorCentro(){
   const m = new Map(), vistos = new Set();
-  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  // «Oficinas YA! Serrano» (las visitas) y «Serrano» (la lista de centros) son el mismo: se compara sin el nombre de la empresa.
+  const norm = s => agSinEmpresa(String(s || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
   const pon = k => { const n = norm(k); if (!n || vistos.has(n)) return; vistos.add(n); m.set(k, AG_COLORES[m.size % AG_COLORES.length]); };
   for (const c of AG.citas) pon(c.centro || c.ubicacion || 'Sin centro');
   for (const k of Object.values(VISITA_CENTROS || {})) pon(k);
@@ -14031,7 +14037,7 @@ function agLadoHtml(){
     <div class="panel"><div class="ag-cifras">
       <div><b>${nf.format(semana)}</b><span>esta semana</span></div><div><b>${nf.format(prox.length)}</b><span>pendientes</span></div>
       <div><b>${nf.format(vivas.length - prox.length)}</b><span>ya celebradas</span></div><div><b>${nf.format(AG.citas.length - vivas.length)}</b><span>canceladas</span></div></div></div>
-    ${cols.size ? `<div class="panel"><h3>Centros</h3><div class="ag-ley" style="margin-top:10px">${[...cols].map(([k, c]) => `<span style="--c:${c}"><i></i>${esc(k)}</span>`).join('')}</div></div>` : ''}`;
+    ${cols.size ? `<div class="panel"><h3>Centros</h3><div class="ag-ley" style="margin-top:10px">${[...cols].map(([k, c]) => `<span style="--c:${c}"><i></i>${esc(agSinEmpresa(k))}</span>`).join('')}</div></div>` : ''}`;
 }
 function agPintar(){
   const caja = $('#ag'); if (!caja) return;
