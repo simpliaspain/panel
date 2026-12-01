@@ -1120,7 +1120,9 @@
   .staging{background:var(--ambar-oscuro);color:#fff;text-align:center;
            padding:6px 16px;font-size:12px;font-weight:800;
            letter-spacing:.06em;text-transform:uppercase;
-           position:relative;z-index:60}
+           position:relative;z-index:60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Con el menú a la izquierda (fijo), la franja de staging no lo tapa: el menú baja lo que mide. */
+  @media (min-width:1024px){body.lateral:has(> .staging) header{top:38px}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
   /* ---------- AJUSTES DE LA REVISIÓN DEL 14/10 ---------- */
@@ -3246,7 +3248,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-01c · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-01d · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -13130,7 +13132,7 @@ const cuandoCorto = d => {
   if (enProduccion || enLocal) return;
   const d = document.createElement('div');
   d.className = 'staging';
-  d.textContent = 'Staging, no es lo que ve el cliente · versión ' + VERSION;
+  d.textContent = 'Staging, no es lo que ve el cliente · versión ' + VERSION.split(' · ')[0];
   document.body.insertBefore(d, document.body.firstChild);
 })();
 
