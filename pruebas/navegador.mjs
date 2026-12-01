@@ -1001,6 +1001,53 @@ await seccion('Embudo · nadie en espera', async () => {
   await cerrarLimpio(p);
 });
 
+/* 01/12 (usuario): el equipo de Simplia ve EXACTAMENTE lo mismo con el
+   candado cerrado («Solo mirar») que abierto. Se dibuja cada pantalla con el
+   candado cerrado, se abre, y se compara qué controles hay (botones, campos,
+   menús, si están desactivados y su texto). Solo puede cambiar la franja.
+   Si esta prueba falla, algo se está escondiendo con el permiso de escribir:
+   para dibujar hay que usar veEscritura() o crVe(), nunca el candado. */
+let CANDADO_ABIERTO = false;
+async function rpcCandado(fn, a){
+  if (fn === 'mt_ver_como'){ CANDADO_ABIERTO = a.p_modo === 'escritura'; return true; }
+  if (fn === 'mt_mi_config') return [{ slug:'oficinasya', nombre:'Oficinas YA!', rol:'operador', es_operador:true,
+                                       puede_escribir: CANDADO_ABIERTO, zona_horaria:'Europe/Madrid', ajustes:{} }];
+  const r = await rpcDemo(fn, a);
+  if (fn === 'mt_resumen_servicio' && Array.isArray(r))
+    return r.map(x => ({ ...x, rol:'operador', puede_escribir: CANDADO_ABIERTO }));
+  return r;
+}
+// Los controles de la pantalla, sin números (horas y cifras cambian solas).
+const controles = p => [...p.w.document.querySelectorAll('#vista :is(button,input,select,textarea,summary,a,[data-cr],[data-edev],[data-delev])')]
+  .filter(e => !e.closest('#opfranja'))
+  .map(e => [e.tagName, e.id, e.getAttribute('data-cr') || '', e.disabled ? 'off' : '',
+             (e.textContent || e.value || '').replace(/\s+/g, ' ').replace(/\d+/g, '#').trim().slice(0, 40)].join('|'));
+async function fotoPantallas(p){
+  const f = {};
+  await ir(p, 'ajustes'); await espera(120); f.ajustes = controles(p);
+  await ir(p, 'convs'); await espera(80);
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`)?.click(); await espera(80); f.convs = controles(p);
+  await ir(p, 'embudo'); await espera(120);
+  p.$('.lfila[data-lead]')?.click(); await espera(120); f.embudo = controles(p);
+  return f;
+}
+await seccion('Equipo de Simplia · candado: la misma vista cerrado y abierto', async () => {
+  limpiarDemo(); CANDADO_ABIERTO = false;
+  const p = await entrarCliente(1400, rpcCandado);
+  comprobar('entra con el candado cerrado', /Solo mirar/.test(textoDe(p, '#opfranja')), true);
+  const cerrado = await fotoPantallas(p);
+  p.$('#opcandado').click(); await espera(150);
+  comprobar('el candado se abre', /Puedes hacer cambios/.test(textoDe(p, '#opfranja')), true);
+  const abierto = await fotoPantallas(p);
+  for (const v of Object.keys(abierto)){
+    comprobar(`${v}: hay controles que comparar`, abierto[v].length > 0, true);
+    const falta = abierto[v].filter((x, i) => cerrado[v][i] !== x);
+    comprobar(`${v}: lo mismo con el candado cerrado que abierto${falta.length ? ' (distinto: ' + falta.slice(0, 3).join(' / ') + ')' : ''}`,
+      JSON.stringify(cerrado[v]) === JSON.stringify(abierto[v]), true);
+  }
+  await cerrarLimpio(p);
+});
+
 await seccion('Embudo · sin la 121 en el servidor, todo como antes', async () => {
   limpiarDemo(); SIN_ESPERA = true; INCID_PANEL.length = 0;
   const p = await entrarCliente(1400, rpcDemo);
