@@ -3487,6 +3487,7 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
   .pl-horario{grid-template-columns:1fr;gap:4px}
   .pl-horario input{margin-bottom:8px}
   .pl-ventana{height:460px}
+  .pl-burbuja{display:none}   /* en el móvil chocaba con «Pregúntame» */
   .pl-barra{bottom:8px;justify-content:stretch}
   .pl-barra .btn{flex:1}
 }
@@ -5077,10 +5078,12 @@ async function plPlan(silencioso){
   PL.info = pl; PL.cobro = co.plan !== undefined || co.precios ? co : null;
   pintaEn('<div class="crm-cab"><h2>Plan y uso</h2></div>' + plPlanHtml(), silencioso);
 }
-function plMedidor(t, usado, max, extra = ''){
+// cupo: usuarios y centros. Tenerlos todos ocupados es lo normal (no es un aviso); solo pasarse.
+function plMedidor(t, usado, max, extra = '', cupo = false){
   const pct = max ? Math.min(100, Math.round(100 * usado / max)) : 0;
+  const tono = cupo ? (max != null && usado > max ? 'lleno' : '') : pct >= 100 ? 'lleno' : pct >= 80 ? 'casi' : '';
   return `<div class="pl-med"><div class="pl-medt"><span>${t}</span><b>${nf.format(usado)}${max != null ? ` de ${nf.format(max)}` : ''}</b></div>
-    ${max != null ? `<div class="pl-barra-uso ${pct >= 100 ? 'lleno' : pct >= 80 ? 'casi' : ''}"><i style="width:${pct}%"></i></div>` : '<p class="pl-meta">Sin límite</p>'}${extra}</div>`;
+    ${max != null ? `<div class="pl-barra-uso ${tono}"><i style="width:${pct}%"></i></div>` : '<p class="pl-meta">Sin límite</p>'}${extra}</div>`;
 }
 function plPrecio(plan){
   const co = PL.cobro;
@@ -5125,8 +5128,8 @@ function plPlanHtml(){
       <div class="cabpanel"><div><p class="pl-meta">Tu plan</p><h3 class="pl-pnombre">${esc(i.nombre || PL_PLAN[plan] || plan)}</h3></div>${sello}</div>
       <div class="pl-meds">
         ${plMedidor('Conversaciones este mes', Number(i.usadas || 0), lim, i.sin_ia ? `<p class="pl-meta">${nf.format(i.sin_ia)} atendidas sin IA al pasar el límite</p>` : '')}
-        ${plMedidor('Usuarios', Number(i.usuarios_usados || 0), i.usuarios ?? null)}
-        ${plMedidor('Centros', Number(i.centros_usados || 0), i.centros ?? null)}
+        ${plMedidor('Usuarios', Number(i.usuarios_usados || 0), i.usuarios ?? null, '', true)}
+        ${plMedidor('Centros', Number(i.centros_usados || 0), i.centros ?? null, '', true)}
       </div>
       ${co.tiene_portal ? '<div class="acc"><button class="cbtn" type="button" data-pl="portal">Gestionar pago y facturas</button></div>' : ''}
     </div>
