@@ -1,0 +1,339 @@
+/* ============================================================
+   FASE 6 DE LOS PLANES, EN UN DOM DE VERDAD (02/12/2026)
+
+   «Tu asistente» (4 pasos), «Chat web», «Conexiones» y «Plan y
+   uso», con Supabase, n8n y las funciones de Stripe simulados.
+   Comprueba lo que haría una persona: qué ve según su plan, qué
+   se llama al pulsar cada botón y con qué datos, y que «Mejorar»
+   va SOLO por planes-mejorar (nunca mt_alta_pedir_plan).
+
+   Uso, desde panel-repo (necesita jsdom, como navegador.mjs):
+       node pruebas/planes.mjs [staging/index.html]
+   ============================================================ */
+import fs from 'fs';
+import zlib from 'zlib';
+
+let JSDOM;
+try { ({ JSDOM } = await import('jsdom')); }
+catch { console.log('Falta jsdom: mira la cabecera de pruebas/navegador.mjs.'); process.exit(1); }
+
+const INDEX = process.argv[2] || 'staging/index.html';
+let OK = 0, MAL = 0;
+function comprobar(nombre, obtenido, esperado){
+  if (obtenido === esperado){ OK++; console.log('  ok    ' + nombre); }
+  else { MAL++; console.log(`  FALLO ${nombre}\n        esperaba [${esperado}] obtuvo [${obtenido}]`); }
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function seccion(nombre, fn){
+  console.log(`\n=== ${nombre} ===`);
+  let reloj;
+  try { await Promise.race([fn(), new Promise((_, mal) => { reloj = setTimeout(() => mal(new Error('no termina en 30 s')), 30000); })]); }
+  catch (e){ MAL++; console.log(`  FALLO la pantalla se ha roto: ${e.stack || e.message}`); }
+  finally { clearTimeout(reloj); }
+}
+process.on('unhandledRejection', e => { MAL++; console.log('  FALLO error sin capturar: ' + String(e?.message || e).split('\n')[0]); });
+
+const ahora = () => new Date().toISOString();
+let LLAMADAS = [], INVOCADAS = [], FETCH = [];
+
+/* ---------- datos de prueba ---------- */
+const PLANES = [
+  { codigo: 'gratis', nombre: 'Gratis', precio_mes_eur: 0, conversaciones: 50, centros: 1, usuarios: 1, modulos: ['chat_web', 'leads'] },
+  { codigo: 'centro', nombre: 'Centro', precio_mes_eur: 39, conversaciones: 400, centros: 2, usuarios: 2, modulos: ['chat_web', 'whatsapp', 'agenda', 'leads'] },
+  { codigo: 'red', nombre: 'Red', precio_mes_eur: 89, conversaciones: 1500, centros: 5, usuarios: 10, modulos: ['chat_web', 'whatsapp', 'agenda', 'correo_ia', 'leads'] },
+  { codigo: 'a_medida', nombre: 'A medida', precio_mes_eur: 290, conversaciones: null, centros: null, usuarios: null, modulos: null }
+];
+function cliente(o = {}){
+  const plan = o.plan || 'gratis', auto = o.auto ?? true;
+  const lim = PLANES.find(p => p.codigo === plan);
+  const st = {
+    estado: o.estado || 'revisar', excluir: [], textos: [], conCobro: !!o.conCobro, puede: o.puede ?? true,
+    centros: [], agenda: '', detectado: o.detectado || null
+  };
+  const rev = () => ({ ok: true, estado: st.estado, web: 'https://gratis.es', lectura: { ok: true, paginas: 3, motivo: '' },
+    datos: [{ clave: 'nombre', etiqueta: 'Nombre del centro', valor: 'Centro Gratis', origen: 'web', falta: false, largo: 150 },
+            { clave: 'telefono', etiqueta: 'Teléfono', valor: '', origen: '', falta: true, largo: 40 }],
+    servicios: [{ id: 11, servicio: 'Despacho', precio: '', ambito: '', incluye: '', condiciones: '', descripcion: '', falta_precio: true, origen: 'web' }],
+    centros: [{ id: 21, nombre: 'Sede', direccion: 'Calle Mayor 1', detalles: '', origen: 'web' }],
+    preguntas: [], faltan_web: ['Teléfono'], sin_precios: false, puede_confirmar: true, motivos_no: [], topes: { centros: 20, servicios: 60, preguntas: 30 } });
+  const fuentes = () => ({ ok: true, estado: st.estado, web: 'https://gratis.es', dominio: 'gratis.es',
+    lectura: { ok: true, paginas: 3, motivo: '', en: ahora() },
+    paginas: [{ u: 'https://gratis.es/', t: 'Inicio', usada: true }, { u: 'https://gratis.es/precios', t: 'Precios', usada: true }, { u: 'https://gratis.es/blog/x', t: 'Blog', usada: true }]
+      .filter(p => !st.excluir.includes(p.u)),
+    excluir: st.excluir, relecturas_quedan: 5, textos: st.textos, largo: 4000, max: 30000 });
+  function rpc(fn, a){
+    LLAMADAS.push([fn, a]);
+    switch (fn){
+      case 'mt_mi_config': return [{ slug: 'gratis-es', nombre: 'Centro Gratis', rol: 'admin', puede_escribir: st.puede, ajustes: {} }];
+      case 'mt_mi_plan': return { ok: true, slug: 'gratis-es', plan, nombre: lim.nombre, estado: o.estadoPlan || 'activo', conversaciones: lim.conversaciones,
+        centros: lim.centros, usuarios: lim.usuarios, modulos: lim.modulos, usadas: 41, sin_ia: 0, recargas: 0, quedan: 9,
+        usuarios_usados: 1, centros_usados: 1, autoservicio: auto, puede_cambiar: st.puede, planes: PLANES };
+      case 'mt_alta_estado': return auto ? { ok: true, autoservicio: true, slug: 'gratis-es', estado: st.estado, lectura: { ok: true } } : { ok: true, autoservicio: false };
+      case 'mt_alta_fuentes': return fuentes();
+      case 'mt_alta_releer': st.excluir = a.p_excluir; st.estado = 'leyendo'; return { ok: true, estado: 'leyendo' };
+      case 'mt_alta_revision': return rev();
+      case 'mt_alta_revision_guardar': return rev();
+      case 'mt_alta_confirmar': st.estado = 'confirmada'; return { ok: true, estado: 'confirmada' };
+      case 'mt_alta_texto_guardar': st.textos.push({ id: 99, titulo: a.p.titulo, tipo: a.p.tipo, texto: a.p.texto, largo: a.p.texto.length, activo: true }); return { ...fuentes(), id: 99 };
+      case 'mt_chat_web_aspecto': return { ok: true, clave: 'cw_x', titulo: 'Centro Gratis', titulo_propio: '', titulo_auto: 'Centro Gratis', color: '#0080FF', logo: '',
+        bienvenida: 'Hola, ¿en qué te puedo ayudar?', sugeridas: ['¿Tenéis despachos?'], marca: plan === 'gratis', puede_cambiar: st.puede };
+      case 'mt_chat_web_aspecto_guardar': return { ok: true, ...a.p };
+      case 'mt_chat_web_prueba_sesion': return { ok: true, sesion: 'p' + 'a'.repeat(64), clave: 'cw_x', quedan: 20, tope: 20 };
+      case 'mt_chat_web_instalacion': return { ok: true, clave: 'cw_x', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_x" async></script>',
+        origenes: ['https://gratis.es', 'https://www.gratis.es'], web: 'https://gratis.es', interruptor: 'todos', confirmada: st.estado === 'confirmada', detectado: st.detectado };
+      case 'mt_mis_chats_web': return { ok: true, conversaciones: [{ id: 'c1', primera_en: ahora(), ultima_en: ahora(), mensajes: 2, origen: 'https://gratis.es', pagina: 'https://gratis.es/precios', plan, prueba: false, ultimo: '¿Precio del despacho?', lead: { nombre: 'Ana Ruiz', email: 'ana@x.es', telefono: '+34600000000' } }] };
+      case 'mt_mi_chat_web': return { ok: true, conversacion: { id: 'c1', primera_en: ahora() }, mensajes: [{ rol: 'visitante', texto: '¿Precio del despacho?', creado_en: ahora() }, { rol: 'asistente', texto: 'Desde 350 € al mes.', creado_en: ahora(), sin_ia: false }] };
+      case 'mt_mis_conexiones': { const m = lim.modulos; const tiene = k => m === null || m.includes(k);
+        return { ok: true, slug: 'gratis-es', plan, puede_cambiar: st.puede, autoservicio: auto,
+          chat: { modulo: tiene('chat_web'), hay: true, interruptor: 'todos', confirmada: true, detectado: st.detectado },
+          whatsapp: { modulo: tiene('whatsapp'), conectado: false, ycloud: false, numero: null, pedido_en: st.waPedido || null },
+          correo: { modulo: tiene('correo_ia'), conectado: false, email: null, estado: null, leido_en: null, pedido_en: null },
+          agenda: { centros: st.centros.length, tope_centros: lim.centros, usa_calcom: false, modulo: tiene('agenda'), modo: st.agenda } }; }
+      case 'mt_conexion_pedir': st.waPedido = ahora(); return { ok: true, ya: false, pedido_en: st.waPedido };
+      case 'mt_agenda_config': return { ok: true, modo: st.agenda, usa_calcom: false, centros: st.centros };
+      case 'mt_agenda_centro_guardar': st.centros.push({ ...a.p_datos, activo: true }); return { ok: true, clave: a.p_datos.clave };
+      case 'mt_agenda_encender': st.agenda = a.p_encender ? 'todos' : ''; return { ok: true, modo: st.agenda };
+      case 'mt_cobro_info': return { plan, estado: o.estadoPlan || 'activo', con_cobro: st.conCobro, puede_cambiar: st.puede, tiene_portal: false, modo: 'prueba',
+        plazas_lanzamiento: { usadas: 3, max: 15 }, precios: [{ clave: 'centro_mensual', tipo: 'plan', plan: 'centro', periodo: 'mensual', importe_eur: 39 },
+          { clave: 'red_mensual', tipo: 'plan', plan: 'red', periodo: 'mensual', importe_eur: 89 }], facturas: [] };
+    }
+  }
+  return { rpc, st };
+}
+
+function montar(rpc, { ancho = 1400, url = 'https://panel.simpliaspain.com/staging/', respuestaChat } = {}){
+  const html = fs.readFileSync(INDEX, 'utf8');
+  const js = html.split('<script type="module">')[1].split('</script>')[0]
+    .replace(/^\s*import[^\n]*\n/gm, '').replace(/const supabase\s*=\s*createClient[^;]*;/, '');
+  const dom = new JSDOM(html.replace(/<script type="module">[\s\S]*?<\/script>/, ''), { runScripts: 'outside-only', pretendToBeVisual: true, url });
+  const w = dom.window;
+  Object.defineProperty(w, 'innerWidth', { value: ancho, configurable: true });
+  w.scrollTo = () => {}; w.Element.prototype.scrollTo = function(){};
+  w.DecompressionStream = globalThis.DecompressionStream;
+  w.fetch = async (u, o) => { FETCH.push([u, JSON.parse(o.body)]); return { json: async () => respuestaChat || { ok: true, texto: 'Sí, desde 350 € al mes.' } }; };
+  w.supabase = {
+    functions: { invoke: async (n, o) => { INVOCADAS.push([n, o?.body]); return w.__FN || { data: { accion: 'lanzamiento', mensaje: 'Listo: plan Centro sin cobro.' }, error: null }; } },
+    auth: { signInWithPassword: async () => ({ data: {}, error: null }), signOut: async () => ({ error: null }), getSession: async () => ({ data: { session: null }, error: null }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }), verifyOtp: async () => ({ data: {}, error: null }), updateUser: async () => ({ data: {}, error: null }) },
+    rpc: async (fn, a = {}) => { const r = await rpc(fn, a); return r === undefined ? { data: [], error: null } : { data: r, error: null }; }
+  };
+  w.L = { map: () => ({ on(){}, remove(){}, fitBounds(){}, invalidateSize(){}, scrollWheelZoom: { enable(){}, disable(){} } }), tileLayer: () => ({ addTo(){ return this; }, on(){}, remove(){} }),
+    layerGroup(){ const g = { addTo: () => g, remove(){}, getLayers: () => [] }; return g; }, circleMarker(){ const c = { addTo: () => c, bindTooltip(){}, on(){}, setStyle(){} }; return c; }, featureGroup: () => ({ getBounds: () => ({}) }) };
+  w.eval(js);
+  return { w, $: s => w.document.querySelector(s), $$: s => [...w.document.querySelectorAll(s)], ev: s => w.eval(s) };
+}
+async function entrar(c, op){
+  LLAMADAS = []; INVOCADAS = []; FETCH = [];
+  const p = montar(c.rpc, op);
+  p.$('#login').style.display = 'none'; p.$('#app').style.display = 'block';
+  await p.ev('arrancar()'); await espera(80);
+  return p;
+}
+const clic = async (p, el, ms = 60) => { el.click(); await espera(ms); };
+const escribir = (w, el, txt) => { el.value = txt; el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); };
+const visibles = p => p.$$('nav button.pl-nav').filter(b => !b.hidden).map(b => b.dataset.v).join(',');
+const llamo = fn => LLAMADAS.filter(x => x[0] === fn);
+
+await seccion('Oficinas YA (A medida, sin alta): nada nuevo', async () => {
+  const p = await entrar(cliente({ plan: 'a_medida', auto: false }));
+  comprobar('sin botones nuevos en el menú', visibles(p), '');
+  comprobar('el grupo «Asistente» oculto', p.$('nav .pl-navg').hidden, true);
+  comprobar('aterriza en el Latido', p.$('nav button.on')?.dataset.v, 'latido');
+  p.w.close();
+});
+
+await seccion('Gratis con alta sin confirmar: entra en «Tu asistente» · 1. Tu web', async () => {
+  const p = await entrar(cliente());
+  comprobar('menú con los cuatro', visibles(p), 'chatweb,asistente,conexiones,plan');
+  comprobar('aterriza en Tu asistente', p.$('nav button.on')?.dataset.v, 'asistente');
+  comprobar('paso 1 marcado', p.$('.pl-pasos button.on')?.dataset.paso, 'web');
+  const cajas = p.$$('input[data-pl="pagina"]');
+  comprobar('tres páginas con casilla', cajas.length, 3);
+  comprobar('la portada no se puede quitar', cajas[0].disabled, true);
+  cajas[2].click(); await espera(20);
+  comprobar('al quitar una cambia el botón', p.$('[data-pl="releer"]').textContent, 'Guardar y volver a leer');
+  await clic(p, p.$('[data-pl="releer"]'), 120);
+  const r = llamo('mt_alta_releer').pop();
+  comprobar('vuelve a leer quitando esa página', JSON.stringify(r?.[1].p_excluir), JSON.stringify(['https://gratis.es/blog/x']));
+  comprobar('y enseña que está leyendo', /Estamos leyendo tu web/.test(p.$('#vista').textContent), true);
+  p.w.close();
+});
+
+await seccion('2. Lo que sabe: guardar, texto, salir sin guardar y confirmar', async () => {
+  const c = cliente();
+  const p = await entrar(c);
+  await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 120);
+  comprobar('enseña los datos', !!p.$('#pl-d-nombre'), true);
+  comprobar('marca el precio que falta', /Sin precio/.test(p.$('#pl-l-servicios').textContent), true);
+  escribir(p.w, p.$('#pl-servicios-11-precio'), '350 € al mes');
+  await clic(p, p.$('nav button[data-v="plan"]'), 60);
+  comprobar('al salir sin guardar, pregunta', !!p.w.document.getElementById('crpreg'), true);
+  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
+  comprobar('y si no, se queda', p.$('nav button.on')?.dataset.v, 'asistente');
+  await clic(p, p.$('[data-pl="guardar"]'), 100);
+  const g = llamo('mt_alta_revision_guardar').pop();
+  comprobar('guarda el precio del servicio', g?.[1].p.servicios?.[0]?.precio, '350 € al mes');
+  await clic(p, p.$('[data-pl="anadir"][data-t="preguntas"]'), 30);
+  comprobar('añade una pregunta en blanco', !!p.$('[data-t="preguntas"][data-c="pregunta"]'), true);
+  await clic(p, p.$('[data-pl="texto"]'), 80);
+  escribir(p.w, p.$('#pl-tt'), 'Normas'); escribir(p.w, p.$('#pl-tx'), 'No se admiten mascotas en las salas.');
+  await clic(p, p.$('[data-pl="textoguarda"]'), 100);
+  const t = llamo('mt_alta_texto_guardar').pop();
+  comprobar('guarda el texto', t?.[1].p.titulo + '|' + t?.[1].p.tipo, 'Normas|texto');
+  comprobar('y sale en la lista', /Normas/.test(p.$('#pl-textos').textContent), true);
+  await clic(p, p.$('[data-pl="confirmar"]'), 150);
+  comprobar('confirma', llamo('mt_alta_confirmar').length, 1);
+  comprobar('y pasa a Pruébalo', p.$('.pl-pasos button.on')?.dataset.paso, 'prueba');
+  p.w.close();
+});
+
+await seccion('3. Pruébalo: aspecto en vivo y una pregunta de verdad', async () => {
+  const c = cliente({ estado: 'confirmada' });
+  const p = await entrar(c);
+  comprobar('confirmada: aterriza en el Latido', p.$('nav button.on')?.dataset.v, 'latido');
+  await clic(p, p.$('nav button[data-v="asistente"]'), 120);
+  comprobar('abre en Pruébalo', p.$('.pl-pasos button.on')?.dataset.paso, 'prueba');
+  comprobar('la vista previa lleva la marca (Gratis)', /Con SimpliaSpain/.test(p.$('#pl-vista').textContent), true);
+  escribir(p.w, p.$('#pl-at'), 'Laura');
+  comprobar('el nombre cambia en la vista previa', p.$('.pl-vcab b').textContent, 'Laura');
+  await clic(p, p.$('.pl-color[data-c="#12B76A"]'), 20);
+  comprobar('el color también', p.$('#pl-vista').style.getPropertyValue('--cc'), '#12B76A');
+  comprobar('sale la pregunta sugerida', p.$('.pl-vsug button')?.textContent, '¿Tenéis despachos?');
+  await clic(p, p.$('.pl-vsug button'), 120);
+  comprobar('pide una sesión de prueba', llamo('mt_chat_web_prueba_sesion').length, 1);
+  comprobar('pregunta a n8n con esa sesión', FETCH[0]?.[1].sesion === 'p' + 'a'.repeat(64) && FETCH[0]?.[1].clave === 'cw_x' && /chat-web$/.test(FETCH[0]?.[0]), true);
+  comprobar('y pinta la respuesta', /desde 350 €/.test(p.$('#pl-vlista').textContent), true);
+  comprobar('cuenta las pruebas que quedan', /Te quedan 19 pruebas/.test(p.$('#pl-quedan').textContent), true);
+  await clic(p, p.$('[data-pl="aspguarda"]'), 80);
+  const g = llamo('mt_chat_web_aspecto_guardar').pop();
+  comprobar('guarda nombre y color', g?.[1].p.titulo + '|' + g?.[1].p.color, 'Laura|#12B76A');
+  p.w.close();
+});
+
+await seccion('4. Ponlo en tu web', async () => {
+  const c = cliente({ estado: 'confirmada', detectado: { origen: 'https://www.gratis.es', visto_en: ahora() } });
+  const p = await entrar(c);
+  await clic(p, p.$('nav button[data-v="asistente"]'), 80);
+  await clic(p, p.$('[data-pl="paso"][data-paso="poner"]'), 120);
+  comprobar('la línea para pegar', /data-clave="cw_x"/.test(p.$('#pl-linea').textContent), true);
+  comprobar('detectado en su web', /Detectado en www\.gratis\.es/.test(p.$('#pl-detectado').textContent), true);
+  comprobar('mandárselo al informático (correo)', /^mailto:\?subject=/.test(p.$('a[href^="mailto:"]').getAttribute('href')), true);
+  await clic(p, p.$('[data-pl="guia"][data-g="wix"]'), 30);
+  comprobar('guía de Wix', /Código personalizado/.test(p.$('.pl-guia').textContent), true);
+  p.w.close();
+});
+
+await seccion('Chat web: la lista y una conversación', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }));
+  await clic(p, p.$('nav button[data-v="chatweb"]'), 100);
+  comprobar('sale la conversación', /Ana Ruiz/.test(p.$('.pl-clista').textContent), true);
+  await clic(p, p.$('.pl-cit'), 120);
+  comprobar('se abre con sus mensajes', /Desde 350 € al mes/.test(p.$('.pl-cdet').textContent), true);
+  p.w.close();
+});
+
+await seccion('Conexiones (Gratis): WhatsApp y agenda no van en su plan', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }));
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 120);
+  const t = p.$('#vista').textContent;
+  comprobar('WhatsApp: no va en su plan', /WhatsApp va en los planes Centro y Red/.test(t), true);
+  comprobar('agenda: no va en su plan', /agenda de visitas va en los planes/.test(t), true);
+  comprobar('sin botón de pedir WhatsApp', !!p.$('[data-pl="pedir"][data-q="whatsapp"]'), false);
+  p.w.close();
+});
+
+await seccion('Conexiones (Centro): pedir WhatsApp y montar la agenda', async () => {
+  const c = cliente({ plan: 'centro', estado: 'confirmada' });
+  const p = await entrar(c);
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 120);
+  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 120);
+  comprobar('pide WhatsApp', llamo('mt_conexion_pedir').pop()?.[1].p_que, 'whatsapp');
+  comprobar('y lo enseña pedido', /Lo pediste el/.test(p.$('#vista').textContent), true);
+  await clic(p, p.$('[data-pl="centro"]'), 60);
+  escribir(p.w, p.$('#pl-cn'), 'Sede Málaga');
+  escribir(p.w, p.$('#pl-h1'), '9-14, 16:30-19');
+  escribir(p.w, p.$('#pl-h5'), '');
+  await clic(p, p.$('[data-pl="centroguarda"]'), 150);
+  const g = llamo('mt_agenda_centro_guardar').pop()?.[1].p_datos;
+  comprobar('clave sacada del nombre', g?.clave, 'sede-malaga');
+  comprobar('horario del lunes leído', JSON.stringify(g?.horario?.['1']), JSON.stringify([['09:00', '14:00'], ['16:30', '19:00']]));
+  comprobar('viernes vacío = cerrado', JSON.stringify(g?.horario?.['5']), '[]');
+  await clic(p, p.$('[data-pl="agenda"]'), 150);
+  comprobar('enciende la agenda', llamo('mt_agenda_encender').pop()?.[1].p_encender, true);
+  p.w.close();
+});
+
+await seccion('Plan y uso (Gratis, cobros apagados): plaza de lanzamiento', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  const t = p.$('#vista').textContent;
+  comprobar('conversaciones usadas frente al límite', /41 de 50/.test(t), true);
+  comprobar('Centro y Red, «Lanzamiento, sin cobro»', (t.match(/Lanzamiento, sin cobro/g) || []).length, 2);
+  comprobar('quedan 12 de 15 plazas', /Quedan 12 de 15 plazas/.test(t), true);
+  comprobar('A medida sin precio', !/290/.test(t), true);
+  await clic(p, p.$('[data-pl="mejorar"][data-q="centro"]'), 600);
+  comprobar('va por planes-mejorar', INVOCADAS[0]?.[0] + '|' + INVOCADAS[0]?.[1].que + '|' + /^[A-Za-z0-9-]{8,64}$/.test(INVOCADAS[0]?.[1].peticion), 'planes-mejorar|centro|true');
+  comprobar('nunca mt_alta_pedir_plan', llamo('mt_alta_pedir_plan').length, 0);
+  p.w.close();
+});
+
+await seccion('Plan y uso (Centro, con cobro): cambiar a Red lleva a pagar', async () => {
+  const c = cliente({ plan: 'centro', estado: 'confirmada', conCobro: true });
+  const p = await entrar(c);
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  comprobar('precio de Red', /89 € al mes \+ IVA/.test(p.$('#vista').textContent), true);
+  p.w.__FN = { data: { accion: 'cambiado', mensaje: 'Cambiado a Red.' }, error: null };
+  await clic(p, p.$('[data-pl="mejorar"][data-q="red"]'), 60);
+  comprobar('avisa de que cobra el prorrateo', /días que quedan/.test(p.w.document.getElementById('crpreg')?.textContent || ''), true);
+  await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 200);
+  comprobar('y cambia por planes-mejorar', INVOCADAS.pop()?.[1].que, 'red');
+  p.w.close();
+});
+
+await seccion('Plan y uso: quien no administra no puede cambiar', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada', puede: false }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  comprobar('botón desactivado', p.$('[data-pl="mejorar"][data-q="centro"]').disabled, true);
+  comprobar('y lo dice', /Solo quien administra la cuenta/.test(p.$('#vista').textContent), true);
+  p.w.close();
+});
+
+await seccion('Vuelta de Stripe: ?pago=ok#plan', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }), { url: 'https://panel.simpliaspain.com/staging/?pago=ok#plan' });
+  comprobar('aterriza en Plan y uso', p.$('nav button.on')?.dataset.v, 'plan');
+  comprobar('quita el ?pago de la dirección', p.w.location.search + p.w.location.hash, '');
+  comprobar('y avisa', /Pago hecho/.test(p.$('#cotoast')?.textContent || ''), true);
+  p.w.close();
+});
+
+/* ---------- texto de un PDF ---------- */
+function pdf(objs){
+  let s = '%PDF-1.7\n%\xe2\xe3\xcf\xd3\n';
+  for (const [n, cuerpo] of objs) s += `${n} 0 obj\n${cuerpo}\nendobj\n`;
+  return Buffer.from(s + 'trailer\n<< /Root 1 0 R >>\n%%EOF\n', 'latin1');
+}
+const flujo = (dic, txt) => { const z = zlib.deflateSync(Buffer.from(txt, 'latin1')).toString('latin1'); return `<< ${dic} /Length ${z.length} /Filter /FlateDecode >>\nstream\n${z}\nendstream`; };
+await seccion('PDF: el texto sale en el navegador', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }));
+  const leer = async buf => { p.w.__buf = new Uint8Array(buf).buffer; return await p.ev('plPdfTexto(window.__buf)'); };
+  const a = pdf([[1, '<< /Type /Catalog /Pages 2 0 R >>'], [2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
+    [3, '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>'],
+    [4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'],
+    [5, flujo('', 'BT /F1 12 Tf 72 720 Td (Tarifas 2026: despacho 350 \\200 al mes) Tj 0 -14 Td (Sala de reuniones \\(4 personas\\)) Tj ET')]]);
+  const ta = await leer(a);
+  comprobar('PDF sencillo (Helvetica)', ta, 'Tarifas 2026: despacho 350 € al mes\nSala de reuniones (4 personas)');
+  // Fuente Type0 con /ToUnicode y los objetos dentro de un /ObjStm (como los de Word)
+  const dentro = [[1, '<< /Type /Catalog /Pages 2 0 R >>'], [2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
+    [3, '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>'],
+    [4, '<< /Type /Font /Subtype /Type0 /BaseFont /ABC+Calibri /Encoding /Identity-H /ToUnicode 6 0 R >>']];
+  let cab = '', cuerpo = '';
+  for (const [n, t] of dentro){ cab += `${n} ${cuerpo.length} `; cuerpo += t + '\n'; }
+  const cm = '/CIDInit /ProcSet findresource begin\nbegincmap\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n3 beginbfchar\n<0001> <0048>\n<0002> <006F>\n<0003> <00E1>\nendbfchar\n1 beginbfrange\n<0010> <0012> <0061>\nendbfrange\nendcmap';
+  const b = pdf([[5, flujo('', 'BT /F1 11 Tf 72 700 Td [<00010002> -300 <0003>] TJ 0 -14 Td <001000110012> Tj ET')], [6, flujo('', cm)],
+    [7, flujo(`/Type /ObjStm /N 4 /First ${cab.length}`, cab + cuerpo)]]);
+  comprobar('PDF de Word (Type0, ToUnicode, ObjStm)', await leer(b), 'Ho á\nabc');
+  p.w.close();
+});
+
+console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
+process.exit(MAL ? 1 : 0);
