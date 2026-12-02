@@ -93,6 +93,16 @@ function cliente(o = {}){
       case 'mt_agenda_config': return { ok: true, modo: st.agenda, usa_calcom: false, centros: st.centros };
       case 'mt_agenda_centro_guardar': st.centros.push({ ...a.p_datos, activo: true }); return { ok: true, clave: a.p_datos.clave };
       case 'mt_agenda_encender': st.agenda = a.p_encender ? 'todos' : ''; return { ok: true, modo: st.agenda };
+      case 'mt_panel_socios_estado': return { ok: true, autoservicio: false, plan: { codigo: plan, socios: plan !== 'gratis' },
+        socios: { total: st.socios || 0 }, cargas: st.socios ? [{ id: 1, en: ahora(), archivo: 'socios.xlsx' }] : [] };
+      case 'mt_panel_socios_importar': {
+        const filas = a.p_filas.filter(x => Object.keys(x).length), malas = filas.filter(x => !/@/.test(x.Correo || ''));
+        const errores = malas.map(x => ({ fila: a.p_filas.indexOf(x) + 2, campo: 'Correo', problema: 'El correo no es válido.', valor: x.Correo }));
+        if (a.p_cargar) st.socios = filas.length - malas.length;
+        return { ok: true, modo: a.p_cargar ? 'cargada' : 'validada', filas: a.p_filas.length, validas: filas.length - malas.length, errores_total: errores.length, errores,
+          repetidas: 0, nuevos: filas.length - malas.length, actualizados: 0, sin_cambios: 0, avisos: { sin_nacimiento: 0, sin_telefono: 1, centros_desconocidos: [] },
+          consentimiento: { aceptan: 2, no_aceptan: 0, sin_dato: 0 } };
+      }
       case 'mt_cobro_info': return { plan, estado: o.estadoPlan || 'activo', con_cobro: st.conCobro, puede_cambiar: st.puede, tiene_portal: false, modo: 'prueba',
         plazas_lanzamiento: { usadas: 3, max: 15 }, precios: [{ clave: 'centro_mensual', tipo: 'plan', plan: 'centro', periodo: 'mensual', importe_eur: 39 },
           { clave: 'red_mensual', tipo: 'plan', plan: 'red', periodo: 'mensual', importe_eur: 89 }], facturas: [] };
@@ -109,7 +119,7 @@ function montar(rpc, { ancho = 1400, url = 'https://panel.simpliaspain.com/stagi
   const w = dom.window;
   Object.defineProperty(w, 'innerWidth', { value: ancho, configurable: true });
   w.scrollTo = () => {}; w.Element.prototype.scrollTo = function(){};
-  w.DecompressionStream = globalThis.DecompressionStream;
+  w.DecompressionStream = globalThis.DecompressionStream; w.TextDecoder = globalThis.TextDecoder;
   w.fetch = async (u, o) => { FETCH.push([u, JSON.parse(o.body)]); return { json: async () => respuestaChat || { ok: true, texto: 'Sí, desde 350 € al mes.' } }; };
   w.supabase = {
     functions: { invoke: async (n, o) => { INVOCADAS.push([n, o?.body]); return w.__FN || { data: { accion: 'lanzamiento', mensaje: 'Listo: plan Centro sin cobro.' }, error: null }; } },
@@ -260,6 +270,38 @@ await seccion('Conexiones (Centro): pedir WhatsApp y montar la agenda', async ()
   comprobar('viernes vacío = cerrado', JSON.stringify(g?.horario?.['5']), '[]');
   await clic(p, p.$('[data-pl="agenda"]'), 150);
   comprobar('enciende la agenda', llamo('mt_agenda_encender').pop()?.[1].p_encender, true);
+  p.w.close();
+});
+
+await seccion('Conexiones: socios con Excel (fase 8)', async () => {
+  const g = await entrar(cliente({ estado: 'confirmada' }));
+  await clic(g, g.$('nav button[data-v="conexiones"]'), 120);
+  comprobar('Gratis: sin tarjeta de socios', !!g.$('[data-pl="socios"]'), false);
+  g.w.close();
+  const c = cliente({ plan: 'centro', estado: 'confirmada' });
+  const p = await entrar(c);
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 120);
+  comprobar('Centro: tarjeta de socios con «Subir Excel»', !!p.$('[data-pl="socios"]'), true);
+  comprobar('y la plantilla para descargar', p.$('a[download="plantilla-socios.xlsx"]')?.getAttribute('href'), '/plantillas/socios.xlsx');
+  const b = fs.readFileSync('pruebas/socios-prueba.xlsx');
+  const archivo = { name: 'mis socios.xlsx', size: b.length, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) };
+  await p.ev('plSociosElegido')({ files: [archivo], value: 'x' }); await espera(80);
+  const v = llamo('mt_panel_socios_importar').pop()?.[1];
+  comprobar('primero solo revisa', v?.p_cargar, false);
+  comprobar('sin reemplazar', v?.p_reemplazar, false);
+  comprobar('filas del Excel (la vacía se queda)', v?.p_filas.length, 4);
+  comprobar('fecha de Excel como número de serie', v?.p_filas[0]['Fecha de nacimiento'], '33010');
+  comprobar('casilla Verdadero = Sí', v?.p_filas[3]['Acepta mensajes'], 'Sí');
+  comprobar('tildes en las cabeceras', v?.p_filas[3]['Teléfono'], '+34 600 000 001');
+  comprobar('resumen: 2 entran', /2 socios se pueden cargar: 2 nuevos./.test(p.$('#mbox').textContent), true);
+  comprobar('la fila mala con su número de Excel', /Fila 3/.test(p.$('#mbox').textContent), true);
+  await clic(p, p.$('[data-pl="socioscarga"]'), 150);
+  const k = llamo('mt_panel_socios_importar').pop()?.[1];
+  comprobar('al confirmar, carga', k?.p_cargar, true);
+  comprobar('con el nombre del archivo', k?.p_archivo, 'mis socios.xlsx');
+  comprobar('y la tarjeta cuenta los socios', /2 socios/.test(p.$('#vista').textContent), true);
+  await p.ev('plSociosElegido')({ files: [{ name: 'lista.csv', size: 10, arrayBuffer: async () => new ArrayBuffer(10) }], value: 'x' });
+  comprobar('un .csv no se manda', llamo('mt_panel_socios_importar').length, 2);
   p.w.close();
 });
 

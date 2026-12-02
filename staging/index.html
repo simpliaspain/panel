@@ -3491,6 +3491,13 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
   .pl-barra{bottom:8px;justify-content:stretch}
   .pl-barra .btn{flex:1}
 }
+/* Socios (fase 8): resumen antes de cargar */
+.pl-socios .pl-socres{font-size:15px;margin:0 0 10px}
+.pl-socios h4{margin:16px 0 6px;font-size:14px}
+.pl-socav,.pl-socerr{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--tinta)}
+.pl-socerr{max-height:260px;overflow-y:auto;padding:8px 8px 8px 26px;border:1px solid var(--linea);border-radius:10px}
+.pl-socerr span{color:var(--gris);overflow-wrap:anywhere}
+.pl-socios .acc{margin-top:16px}
 .pl-barra .btn.pl-pri{background:var(--pulso);color:#fff}
 .pl-tuplan .cabpanel{margin-bottom:18px}
 </style>
@@ -3598,7 +3605,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-02g · Planes: Tu asistente, Chat web, Conexiones y Plan y uso';
+const VERSION = '2026-12-02h · Planes: Tu asistente, Chat web, Conexiones (con socios en Excel) y Plan y uso';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4919,12 +4926,13 @@ function plChatDetalle(c){
 async function plConexiones(silencioso){
   const turno = ++PL.turno;
   if (!silencioso) pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + esqueleto());
-  const c = await plRpc('mt_mis_conexiones', { p_slug: PL.slug });
+  // Socios (fase 8, SQL 340-341): solo si su plan los trae (Centro y Red).
+  const [c, so] = await Promise.all([plRpc('mt_mis_conexiones', { p_slug: PL.slug }), plRpc('mt_panel_socios_estado', { p_slug: PL.slug })]);
   let ag = null;
   if (c.ok && c.agenda?.modulo && !c.agenda?.usa_calcom) ag = await plRpc('mt_agenda_config', { p_slug: PL.slug });
   if (turno !== PL.turno || VISTA !== 'conexiones') return;
   if (!c.ok) return pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plFallo(c), silencioso);
-  PL.conex = c; PL.agenda = ag?.ok ? ag : null;
+  PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok && so.plan?.socios === true ? so : null;
   pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml(), silencioso);
 }
 const plPlanQue = m => `<p class="pl-meta">${m}</p><div class="acc"><button class="cbtn" type="button" data-pl="irplan">Ver planes</button></div>`;
@@ -4953,7 +4961,7 @@ function plConexHtml(){
       : co.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(co.pedido_en))}. Te escribimos para conectarlo.</p>`
       : `<p class="pl-meta">Tu asistente lee el buzón y deja preparada la respuesta a cada cliente.</p>
          ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="correo">Quiero conectar mi correo</button></div>' : ''}`);
-  return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}</div>`;
+  return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plSociosHtml(puede)}</div>`;
 }
 function plAgendaHtml(ag, puede){
   const ico = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
@@ -5064,6 +5072,152 @@ async function plPedir(b){
   const r = await plRpc('mt_conexion_pedir', { p_slug: PL.slug, p_que: b.dataset.q, p_nota: '' });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || 'No se ha podido pedir.'); }
   coAviso('Pedido. Te escribimos para conectarlo.'); plConexiones(true);
+}
+
+/* ---------- Socios (fase 8 de los planes): subir el Excel de socios ----------
+   mt_panel_socios_importar: primero con p_cargar=false (revisa, no guarda) y,
+   si la persona lo confirma, otra vez con p_cargar=true. El resultado llega por
+   correo. El Excel se lee aquí mismo (un .xlsx es un zip con XML), sin librerías. */
+const PL_SOCIOS_PLANTILLA = '/plantillas/socios.xlsx';
+const PL_SOCIOS_MAX = 5000;
+const PL_ERR_SOCIOS = { sin_acceso: 'No tienes acceso a este cliente.', sin_permiso: 'Con esta cuenta no se pueden subir socios.',
+  plan_sin_socios: 'Tu plan no incluye socios.', sin_filas: 'El archivo no tiene ninguna fila de socios.' };
+function plSociosHtml(puede){
+  const s = PL.socios; if (!s) return '';
+  const ico = '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>';
+  const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
+  return `<div class="panel pl-con pl-conancha"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Socios</h3>
+      <span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' socio' : ' socios') : 'Sin socios'}</span></div>
+    <p class="pl-meta">${ult ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube tu lista de socios con la plantilla de Excel.'}</p>
+    <div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-socios.xlsx">Descargar plantilla</a>
+      ${puede ? `<button class="btn corto" type="button" data-pl="socios">Subir Excel</button>
+      <input type="file" id="pl-socios" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>` : ''}</div></div>`;
+}
+async function plSociosElegido(input){
+  const f = input.files?.[0]; input.value = '';
+  if (!f) return;
+  if (!/\.xlsx$/i.test(f.name)) return coAviso('Sube el archivo en Excel (.xlsx), con la plantilla.');
+  if (f.size > 10 * 1024 * 1024) return coAviso('El archivo pesa demasiado: como mucho 10 MB.');
+  let filas;
+  try { filas = await plXlsxFilas(await f.arrayBuffer(), 'Socios'); }
+  catch (e) { return coAviso(e?.message || 'No se ha podido leer el Excel.'); }
+  if (!filas.some(x => Object.keys(x).length)) return coAviso('La hoja «Socios» no tiene ninguna fila.');
+  if (filas.length > PL_SOCIOS_MAX) return coAviso(`El archivo tiene ${nf.format(filas.length)} filas y el máximo por carga es ${nf.format(PL_SOCIOS_MAX)}. Súbelo en varias partes.`);
+  const archivo = f.name.slice(0, 200);
+  coAviso('Revisando el archivo…');
+  const r = await plRpc('mt_panel_socios_importar', { p_slug: PL.slug, p_filas: filas, p_cargar: false, p_reemplazar: false, p_archivo: archivo });
+  if (!r.ok && r.error !== 'ninguna_valida') return coAviso(r.mensaje || PL_ERR_SOCIOS[r.error] || 'No se ha podido revisar el archivo.');
+  PL.sociosCarga = { filas, archivo };
+  plSociosModal(r);
+}
+function plSociosModal(r){
+  const ok = r.ok && Number(r.validas) > 0, av = r.avisos || {}, co = r.consentimiento || {};
+  const linea = (n, t) => Number(n) > 0 ? `<li>${nf.format(n)} ${t}</li>` : '';
+  const desconocidos = Array.isArray(av.centros_desconocidos) ? av.centros_desconocidos : [];
+  const avisos = ok ? [
+    linea(av.sin_nacimiento, 'sin fecha de nacimiento'), linea(av.nacimiento_no_entendido, 'con una fecha de nacimiento que no se entiende'),
+    linea(av.sin_telefono, 'sin teléfono'), linea(av.telefono_no_valido_para_whatsapp, 'con un teléfono que no vale para WhatsApp'),
+    linea(av.alta_no_entendida, 'con una fecha de alta que no se entiende'), linea(av.sin_centro, 'sin centro'),
+    desconocidos.length ? `<li>Centros que no conocemos: ${esc(desconocidos.slice(0, 5).join(', '))}${desconocidos.length > 5 ? '…' : ''}</li>` : '',
+    linea(r.repetidas, r.repetidas === 1 ? 'fila repetida (cuenta una vez)' : 'filas repetidas (cuentan una vez)'),
+    linea(co.no_aceptan, 'no aceptan mensajes'), linea(co.sin_dato, 'sin decir si aceptan mensajes')].join('') : '';
+  const errs = (r.errores || []).slice(0, 50), nErr = Number(r.errores_total || 0);
+  const s = n => n === 1 ? 'socio' : 'socios';
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${esc(PL.sociosCarga.archivo)}</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
+    <div class="pl-modal pl-socios">
+      ${ok ? `<p class="pl-socres"><b>${nf.format(r.validas)} ${s(r.validas)}</b> se pueden cargar${plSociosPartes(r)}.</p>`
+           : `<p class="pl-socres">${esc(r.mensaje || 'Ninguna fila se puede cargar.')}</p>`}
+      ${avisos ? `<ul class="pl-socav">${avisos}</ul>` : ''}
+      ${nErr ? `<h4>${nf.format(nErr)} ${nErr === 1 ? 'fila no entra' : 'filas no entran'}</h4>
+        <ul class="pl-socerr">${errs.map(e => `<li><b>Fila ${esc(String(e.fila ?? '?'))}</b>${e.campo ? ' · ' + esc(e.campo) : ''}: ${esc(e.problema || '')}${e.valor ? ` <span>${esc(String(e.valor).slice(0, 60))}</span>` : ''}</li>`).join('')}</ul>
+        ${nErr > errs.length ? `<p class="pl-meta">Y ${nf.format(nErr - errs.length)} más.</p>` : ''}` : ''}
+      <div class="acc">${ok ? `<button class="btn corto" type="button" data-pl="socioscarga">Cargar ${nf.format(r.validas)} ${s(r.validas)}</button>` : ''}
+        <button class="cbtn" type="button" data-pl="cerrar">${ok ? 'Cancelar' : 'Cerrar'}</button></div></div>`;
+  $('#modal').style.display = 'block';
+}
+function plSociosPartes(r){
+  const p = [[r.nuevos, 'nuevo', 'nuevos'], [r.actualizados, 'con cambios', 'con cambios'], [r.sin_cambios, 'igual', 'iguales']]
+    .filter(([n]) => Number(n) > 0).map(([n, uno, varios]) => `${nf.format(n)} ${Number(n) === 1 ? uno : varios}`);
+  return p.length ? ': ' + (p.length > 1 ? p.slice(0, -1).join(', ') + ' y ' + p[p.length - 1] : p[0]) : '';
+}
+async function plSociosCargar(b){
+  const c = PL.sociosCarga; if (!c) return;
+  b.disabled = true;
+  const r = await plRpc('mt_panel_socios_importar', { p_slug: PL.slug, p_filas: c.filas, p_cargar: true, p_reemplazar: false, p_archivo: c.archivo });
+  if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || PL_ERR_SOCIOS[r.error] || 'No se ha podido cargar.'); }
+  PL.sociosCarga = null;
+  cerrar(); coAviso('Socios cargados. Te llega el resultado por correo.'); plConexiones(true);
+}
+// Las filas de una hoja de un .xlsx, como objetos con las cabeceras de la primera fila con datos.
+// Las filas vacías se quedan como {} para que el número de fila del servidor sea el de Excel.
+async function plXlsxFilas(buf, hojaNombre){
+  const NO = 'Ese archivo no es un Excel (.xlsx). Usa la plantilla.';
+  const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), td = new TextDecoder();
+  let fin = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ fin = i; break; }
+  if (fin < 0) throw new Error(NO);
+  const ent = {}; let p = dv.getUint32(fin + 16, true);
+  for (let i = 0, n = dv.getUint16(fin + 10, true); i < n && p + 46 <= u8.length; i++){
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const ln = dv.getUint16(p + 28, true);
+    ent[td.decode(u8.subarray(p + 46, p + 46 + ln))] = { met: dv.getUint16(p + 10, true), tam: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+    p += 46 + ln + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+  }
+  async function leer(nombre){
+    const e = ent[nombre]; if (!e) return null;
+    const ini = e.off + 30 + dv.getUint16(e.off + 26, true) + dv.getUint16(e.off + 28, true), datos = u8.subarray(ini, ini + e.tam);
+    if (e.met === 0) return td.decode(datos);
+    if (e.met !== 8 || typeof DecompressionStream === 'undefined') throw new Error('Este navegador no puede leer el Excel. Prueba con Chrome, Edge o Safari al día.');
+    const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter();
+    w.write(datos).catch(() => {}); w.close().catch(() => {});
+    const rd = ds.readable.getReader(), partes = []; let n = 0;
+    for (;;){ const { done, value } = await rd.read(); if (done) break; partes.push(value); n += value.length; }
+    const out = new Uint8Array(n); let o = 0; for (const x of partes){ out.set(x, o); o += x.length; }
+    return td.decode(out);
+  }
+  const xml = t => new DOMParser().parseFromString(t, 'application/xml');
+  const tags = (d, n) => [...d.getElementsByTagNameNS('*', n)];
+  const libro = await leer('xl/workbook.xml').catch(() => null);
+  if (!libro) throw new Error(NO);
+  const hojas = tags(xml(libro), 'sheet').map(h => ({ nombre: (h.getAttribute('name') || '').trim(),
+    rid: h.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || h.getAttribute('r:id') }));
+  const hoja = hojas.find(h => h.nombre.toLowerCase() === hojaNombre.toLowerCase())
+    || (hojas.length === 1 ? hojas[0] : null);
+  if (!hoja) throw new Error(`No encuentro la hoja «${hojaNombre}». Usa la plantilla.`);
+  const rels = await leer('xl/_rels/workbook.xml.rels');
+  let ruta = rels ? tags(xml(rels), 'Relationship').find(r => r.getAttribute('Id') === hoja.rid)?.getAttribute('Target') || '' : '';
+  ruta = ruta.startsWith('/') ? ruta.slice(1) : 'xl/' + ruta.replace(/^\.\//, '');
+  const hx = await leer(ruta);
+  if (!hx) throw new Error(`No encuentro la hoja «${hojaNombre}». Usa la plantilla.`);
+  const ssx = await leer('xl/sharedStrings.xml');
+  const ss = ssx ? tags(xml(ssx), 'si').map(si => tags(si, 't').filter(t => t.parentNode?.localName !== 'rPh').map(t => t.textContent).join('')) : [];
+  const col = ref => { let n = 0; for (const ch of String(ref).replace(/[0-9$]+$/, '').toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const filas = [];
+  for (const row of tags(xml(hx), 'row')){
+    const ri = Number(row.getAttribute('r')) - 1, vals = [];
+    for (const c of tags(row, 'c')){
+      const t = c.getAttribute('t'), v = tags(c, 'v')[0]?.textContent ?? '';
+      const x = t === 's' ? (ss[Number(v)] ?? '') : t === 'inlineStr' ? tags(c, 't').map(y => y.textContent).join('')
+              : t === 'b' ? (v === '1' ? 'Sí' : 'No') : t === 'e' ? '' : v;
+      const ref = c.getAttribute('r');
+      vals[ref ? col(ref) : vals.length] = String(x).trim();
+    }
+    if (Number.isInteger(ri) && ri >= 0 && ri < 100000) filas[ri] = vals; else filas.push(vals);
+  }
+  const lleno = f => Array.isArray(f) && f.some(x => x);
+  const cab = filas.findIndex(lleno);
+  if (cab < 0) return [];
+  const nombres = Array.from(filas[cab], x => String(x || '').trim());
+  let ult = filas.length - 1; while (ult > cab && !lleno(filas[ult])) ult--;
+  const out = [];
+  for (let i = 0; i < cab; i++) out.push({});   // el servidor cuenta la fila por su posición
+  for (let i = cab + 1; i <= ult; i++){
+    const f = filas[i] || [], o = {};
+    if (lleno(f)) nombres.forEach((nm, k) => { if (nm) o[nm] = f[k] ?? ''; });
+    out.push(o);
+  }
+  return out;
 }
 
 /* ============================================================
@@ -5239,6 +5393,8 @@ document.addEventListener('click', async e => {
   if (a === 'centroguarda') return plCentroGuardar(b);
   if (a === 'icalquitar') return plIcalQuitar();
   if (a === 'agenda') return plAgendaEncender(b);
+  if (a === 'socios') return $('#pl-socios')?.click();
+  if (a === 'socioscarga') return plSociosCargar(b);
   if (a === 'periodo'){ PL.periodo = b.dataset.p; return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2></div>' + plPlanHtml(), true); }
   if (a === 'mejorar') return plMejorar(b);
   if (a === 'portal') return plPortal(b);
@@ -5267,6 +5423,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const x = e.target;
   if (x.id === 'pl-pdf') return plPdfElegido(x);
+  if (x.id === 'pl-socios') return plSociosElegido(x);
   if (!x.closest?.('#vista')) return;
   const a = x.dataset?.pl;
   if (a === 'pagina'){
