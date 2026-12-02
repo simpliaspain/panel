@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Contrato de encargado del tratamiento que se acepta en el alta automática (empezar/).
+     El texto sale de Supabase (mt_alta_contrato: la versión en vigor de mt_alta_documentos), el mismo que se guarda
+     al aceptar y que llega por correo. Guía: entregas/2026-12-02-alta-automatica/GUIA.md del repositorio simpliaspain. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data:; connect-src https://gwibsjohvfxasslcrxuq.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<style id="sinmarco">html{display:none!important}</style>
+<script>if (window.self === window.top) document.getElementById('sinmarco').remove(); else window.top.location = window.self.location.href;</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>SimpliaSpain · Contrato de encargado del tratamiento</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--pulso-texto:#0A5FD6; --tinta:#0A0E1A; --tinta-suave:#475569; --linea:#E2E8F0; --blanco:#FFFFFF; --fondo:#F7FAFF; --rojo-texto:#B42318}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--fondo);color:var(--tinta);font-size:15px;line-height:1.5}
+  .cab{max-width:760px;margin:0 auto;padding:24px 20px 0}
+  .marca{font-weight:800;font-size:17px;color:var(--tinta);text-decoration:none}
+  .marca b{color:var(--pulso-texto)}
+  main{max-width:760px;margin:0 auto;padding:24px 20px 64px}
+  h1{font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+  .version{color:var(--tinta-suave);font-size:13px;margin:8px 0 0}
+  .tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:24px;margin:24px 0 0}
+  #texto{white-space:pre-wrap;font-size:15px;line-height:1.7;color:var(--tinta)}
+  #texto.mal{color:var(--rojo-texto)}
+  @media (max-width:560px){h1{font-size:23px} .tarjeta{padding:18px}}
+</style>
+</head>
+<body>
+<div class="cab"><a class="marca" href="https://www.simpliaspain.com">Simplia<b>Spain</b></a></div>
+<main>
+  <h1 id="titulo">Contrato de encargado del tratamiento</h1>
+  <p class="version" id="version"></p>
+  <div class="tarjeta"><div id="texto">Cargando…</div></div>
+</main>
+<script>
+(async () => {
+  const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
+  const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
+  const texto = document.getElementById('texto');
+  try {
+    const r = await fetch(URL_SB + '/rest/v1/rpc/mt_alta_contrato', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: '{}' });
+    const c = r.ok ? await r.json() : null;
+    if (!c || !c.texto) throw new Error('sin texto');
+    if (c.titulo) { document.getElementById('titulo').textContent = c.titulo; document.title = 'SimpliaSpain · ' + c.titulo; }
+    document.getElementById('version').textContent = 'Versión ' + c.version;
+    texto.textContent = c.texto;
+  } catch (e) {
+    texto.className = 'mal';
+    texto.textContent = 'No se ha podido cargar el contrato. Recarga la página o escríbenos a info@simpliaspain.com.';
+  }
+})();
+</script>
+</body>
+</html>
