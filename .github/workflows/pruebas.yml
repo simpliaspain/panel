@@ -30,10 +30,10 @@ jobs:
         run: node pruebas/navegador.mjs staging/index.html maestro.html
       - name: Staging · refresco
         run: node pruebas/refresco.mjs staging/index.html
-      # 02/12: producción = staging (rediseño CRM 2026-12-02b): las dos con las mismas pruebas.
-      # Si algún día vuelven a ser distintas por mucho tiempo, se copia aparte la batería de
-      # producción (como se hizo del 01/12 al 02/12 con pruebas/produccion/).
+      # 02/12: mientras staging (2026-12-02e) vaya por delante de producción (2026-12-02d),
+      # producción se prueba con su batería, en pruebas/produccion/.
+      # Al pasar staging a producción: borrar pruebas/produccion/ y volver a pruebas/.
       - name: Producción · navegador
-        run: node pruebas/navegador.mjs index.html maestro.html
+        run: node pruebas/produccion/navegador.mjs index.html maestro.html
       - name: Producción · refresco
-        run: node pruebas/refresco.mjs index.html
+        run: node pruebas/produccion/refresco.mjs index.html
