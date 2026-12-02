@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Alta automática (fase 5 de los planes, 02/12/2026). Un centro se da de alta solo:
+     web + correo (o Google), lee su web, revisa lo que sabe su asistente y lo confirma.
+     Guía: entregas/2026-12-02-alta-automatica/GUIA.md del repositorio simpliaspain.
+     Mismas reglas que el panel: solo carga de aquí, de Supabase y de n8n, más Cloudflare Turnstile (frena robots). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<style id="sinmarco">html{display:none!important}</style>
+<script>if (window.self === window.top) document.getElementById('sinmarco').remove(); else window.top.location = window.self.location.href;</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>SimpliaSpain · Da de alta tu asistente</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#1B7CFF">
+<meta name="description" content="Da de alta el asistente de tu centro en SimpliaSpain: leemos tu web, revisas lo que sabe y lo pones en marcha.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pulso:#1B7CFF; --pulso-texto:#0A5FD6; --tinta:#0A0E1A; --tinta-suave:#475569; --gris:#64748B; --gris-claro:#94A3B8;
+    --linea:#E2E8F0; --borde-fuerte:#CBD5E1; --blanco:#FFFFFF; --fondo:#F7FAFF; --aire:#E5EFFE; --fondo-hueco:#F1F5F9;
+    --azul-suave:#DBEAFE; --azul-texto:#0A4DA6;
+    --verde-texto:#027A48; --verde-fondo:#ECFDF3; --verde-borde:#A6F4C5;
+    --ambar-texto:#93370D; --ambar-fondo:#FEF0C7; --ambar-borde:#FEDF89; --ambar:#F79009;
+    --rojo-texto:#B42318; --rojo-fondo:#FEF3F2; --rojo-borde:#FDA29B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--fondo);color:var(--tinta);font-size:15px;line-height:1.5}
+  button,input,textarea{font-family:inherit;font-size:15px}
+  button{cursor:pointer;border:none}
+  .staging{background:var(--ambar-fondo);color:var(--ambar-texto);font-size:12px;font-weight:700;text-align:center;padding:4px 8px}
+  .cab{max-width:760px;margin:0 auto;padding:24px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .marca{font-weight:800;font-size:17px;color:var(--tinta);text-decoration:none}
+  .marca b{color:var(--pulso-texto)}
+  .salir{background:none;color:var(--tinta-suave);font-size:13px;text-decoration:underline}
+  main{max-width:760px;margin:0 auto;padding:24px 20px 64px}
+  h1{font-size:32px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+  h2{font-size:21px;line-height:1.2;font-weight:700;margin:32px 0 12px}
+  h2.t{font-size:17px;font-weight:700;margin:0 0 8px;line-height:1.5}
+  .sub{color:var(--tinta-suave);font-size:17px;margin:12px 0 24px}
+  .tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:24px;margin:16px 0}
+  label.campo{display:block;font-weight:600;font-size:13px;margin:16px 0 6px}
+  label.campo:first-child{margin-top:0}
+  input[type=text],input[type=email],input[type=url],textarea{width:100%;padding:12px;border:1px solid var(--borde-fuerte);border-radius:10px;background:var(--blanco);color:var(--tinta)}
+  textarea{min-height:88px;resize:vertical;line-height:1.5}
+  input:focus,textarea:focus{outline:2px solid var(--pulso);outline-offset:1px;border-color:var(--pulso)}
+  .ayuda{color:var(--tinta-suave);font-size:13px;margin-top:6px}
+  .check{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;font-size:15px}
+  .check input{margin-top:4px;width:18px;height:18px;flex:none}
+  details.contrato{margin-top:12px;border:1px solid var(--linea);border-radius:10px;background:var(--fondo-hueco)}
+  details.contrato summary{cursor:pointer;padding:12px;font-weight:600;font-size:13px;color:var(--pulso-texto)}
+  details.contrato pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.6;padding:0 16px 16px;max-height:360px;overflow:auto;color:var(--tinta-suave)}
+  .botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+  .btn{padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;background:var(--pulso-texto);color:var(--blanco);transition:background .15s ease}
+  .btn:hover{background:var(--azul-texto)}
+  .btn:disabled{background:var(--gris-claro);cursor:not-allowed}
+  .btn.claro{background:var(--blanco);color:var(--tinta);border:1px solid var(--borde-fuerte)}
+  .btn.claro:hover{background:var(--fondo-hueco)}
+  .btn.peque{padding:6px 12px;font-size:13px;font-weight:600}
+  .aviso{border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px;border:1px solid}
+  .aviso.ok{background:var(--verde-fondo);border-color:var(--verde-borde);color:var(--verde-texto)}
+  .aviso.mal{background:var(--rojo-fondo);border-color:var(--rojo-borde);color:var(--rojo-texto)}
+  .aviso.ojo{background:var(--ambar-fondo);border-color:var(--ambar-borde);color:var(--ambar-texto)}
+  .aviso.info{background:var(--azul-suave);border-color:var(--azul-suave);color:var(--azul-texto)}
+  .aviso ul{margin:8px 0 0 20px}
+  .oculto{display:none!important}
+  .trampa{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+  .o{display:flex;align-items:center;gap:12px;color:var(--tinta-suave);font-size:13px;margin:20px 0}
+  .o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
+  .rueda{width:32px;height:32px;border:3px solid var(--aire);border-top-color:var(--pulso);border-radius:50%;animation:gira 1s linear infinite;margin:0 auto 16px}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.rueda{animation-duration:3s}}
+  .centro{text-align:center}
+  .etq{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+  .etq.falta{background:var(--ambar-fondo);color:var(--ambar-texto)}
+  .etq.web{background:var(--fondo-hueco);color:var(--gris)}
+  .etq.tuyo{background:var(--verde-fondo);color:var(--verde-texto)}
+  .fila{border:1px solid var(--linea);border-radius:10px;padding:16px;margin:12px 0;background:var(--blanco)}
+  .fila.borrada{opacity:.45}
+  .fila.borrada input,.fila.borrada textarea{text-decoration:line-through}
+  .fila .pie{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:12px}
+  .rejilla{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media (max-width:560px){.rejilla{grid-template-columns:1fr} h1{font-size:26px}}
+  code.linea{display:block;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--fondo-hueco);border:1px solid var(--linea);border-radius:10px;padding:12px;word-break:break-all}
+  .fijo{position:sticky;bottom:0;background:var(--fondo);border-top:1px solid var(--linea);padding:16px 0;margin-top:24px}
+  .fijo .botones{margin-top:0}
+  .nota{color:var(--tinta-suave);font-size:13px}
+  a{color:var(--pulso-texto)}
+</style>
+</head>
+<body>
+<div class="staging oculto" id="franja">STAGING · pruebas del alta</div>
+<div class="cab">
+  <a class="marca" href="https://www.simpliaspain.com">Simplia<b>Spain</b></a>
+  <button class="salir oculto" id="salir" type="button">Salir</button>
+</div>
+<main>
+  <div id="aviso" class="aviso oculto" role="status" aria-live="polite"></div>
+
+  <!-- 1. Pedir el enlace -->
+  <section id="pPedir" class="oculto">
+    <h1>Pon un asistente en tu web, gratis</h1>
+    <p class="sub">Escribe tu web y tu correo. Leemos tu web y en unos minutos revisas lo que sabe tu asistente antes de ponerlo en marcha.</p>
+    <form id="fPedir" class="tarjeta" novalidate>
+      <label class="campo" for="web">Web de tu centro</label>
+      <input id="web" name="web" type="text" inputmode="url" autocomplete="url" placeholder="www.tucentro.es" maxlength="300" required>
+      <label class="campo" for="email">Tu correo</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="tu@tucentro.es" maxlength="200" required>
+      <p class="ayuda">Te mandamos un enlace para entrar. Sin contraseñas.</p>
+      <div class="trampa" aria-hidden="true"><label for="sitio">No rellenar</label><input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off"></div>
+      <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto el <b>contrato de encargado del tratamiento</b>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio.</span></label>
+      <details class="contrato"><summary>Leer el contrato</summary><pre id="contratoTexto">Cargando…</pre></details>
+      <div id="ts"></div>
+      <div class="botones">
+        <button class="btn" id="bPedir" type="submit">Mandarme el enlace</button>
+      </div>
+      <p class="ayuda">Para frenar robots usamos Cloudflare Turnstile. Más en nuestra <a href="https://www.simpliaspain.com/politica-privacidad#verificacion" target="_blank" rel="noopener">política de privacidad</a>.</p>
+      <div id="conGoogle" class="oculto">
+        <div class="o">o</div>
+        <button class="btn claro" id="bGoogle" type="button">Seguir con Google</button>
+        <p class="ayuda">Con Google, la web y el contrato te los pedimos al volver.</p>
+      </div>
+    </form>
+    <p class="nota">¿Ya tienes cuenta? Entra en <a href="https://panel.simpliaspain.com">panel.simpliaspain.com</a>.</p>
+  </section>
+
+  <!-- 1b. Enlace mandado -->
+  <section id="pMandado" class="oculto">
+    <h1>Mira tu correo</h1>
+    <p class="sub" id="mandadoTexto"></p>
+    <div class="tarjeta">
+      <p>El enlace sirve una sola vez y caduca en una hora. Si no lo ves, mira en spam o en promociones.</p>
+      <div class="botones"><button class="btn claro" id="bOtraVez" type="button">Cambiar la web o el correo</button></div>
+    </div>
+  </section>
+
+  <!-- 2. Con sesión pero sin web (vuelta de Google) -->
+  <section id="pWeb" class="oculto">
+    <h1 id="webTitulo">Un último dato</h1>
+    <p class="sub" id="webSub">¿Cuál es la web de tu centro?</p>
+    <form id="fWeb" class="tarjeta" novalidate>
+      <label class="campo" for="web2">Web de tu centro</label>
+      <input id="web2" type="text" inputmode="url" autocomplete="url" placeholder="www.tucentro.es" maxlength="300" required>
+      <label class="check"><input id="acepto2" type="checkbox"> <span>He leído y acepto el <b>contrato de encargado del tratamiento</b>.</span></label>
+      <details class="contrato"><summary>Leer el contrato</summary><pre id="contratoTexto2">Cargando…</pre></details>
+      <div class="botones"><button class="btn" id="bWeb" type="submit">Dar de alta mi asistente</button></div>
+    </form>
+  </section>
+
+  <!-- 3. Esperando -->
+  <section id="pCargando" class="oculto">
+    <div class="tarjeta centro">
+      <div class="rueda" aria-hidden="true"></div>
+      <h2 class="t" id="cargandoTitulo">Un momento…</h2>
+      <p class="nota" id="cargandoTexto"></p>
+    </div>
+  </section>
+
+  <!-- 4. Revisar -->
+  <section id="pRevisar" class="oculto">
+    <h1>Revisa tu asistente</h1>
+    <p class="sub" id="revisarSub">Esto es lo que hemos sacado de tu web. Corrige lo que no esté bien y completa lo que falte.</p>
+    <div id="lecturaAviso" class="aviso ojo oculto"></div>
+    <div id="faltanWeb" class="aviso info oculto"></div>
+
+    <h2>Tu centro</h2>
+    <div class="tarjeta" id="datos"></div>
+
+    <h2>Servicios y precios</h2>
+    <p class="nota">Con precio, tu asistente puede contestar «¿cuánto cuesta?» sin hacer esperar a nadie.</p>
+    <div id="servicios"></div>
+    <button class="btn claro peque" type="button" data-anadir="servicios">Añadir un servicio</button>
+    <label class="check"><input id="sinPrecios" type="checkbox"> <span>No damos precios por el chat (el asistente pedirá el contacto para pasarlos).</span></label>
+
+    <h2>Centros</h2>
+    <div id="centros"></div>
+    <button class="btn claro peque" type="button" data-anadir="centros">Añadir un centro</button>
+
+    <h2>Preguntas frecuentes</h2>
+    <div id="preguntas"></div>
+    <button class="btn claro peque" type="button" data-anadir="preguntas">Añadir una pregunta</button>
+
+    <div class="fijo">
+      <div id="motivos" class="aviso ojo oculto"></div>
+      <div class="botones">
+        <button class="btn claro" id="bGuardar" type="button">Guardar cambios</button>
+        <button class="btn" id="bConfirmar" type="button">Confirmar y poner en marcha</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Listo -->
+  <section id="pListo" class="oculto">
+    <h1>Tu asistente está listo</h1>
+    <p class="sub" id="listoSub"></p>
+    <div class="tarjeta">
+      <h2 class="t">Ponlo en tu web</h2>
+      <p class="nota">Pega esta línea en tu web, antes de <code>&lt;/body&gt;</code>. Si te la pone otra persona, mándasela tal cual.</p>
+      <code class="linea" id="lineaChat"></code>
+      <div class="botones"><button class="btn claro peque" id="bCopiar" type="button">Copiar la línea</button></div>
+      <div id="interruptor" class="aviso info"></div>
+    </div>
+    <div class="tarjeta" id="plazas"></div>
+    <div class="tarjeta">
+      <h2 class="t">WhatsApp</h2>
+      <p class="nota">El asistente también puede contestar en el WhatsApp de tu centro (planes Centro y Red). Lo conectamos contigo.</p>
+      <div class="botones"><button class="btn claro" id="bWhatsapp" type="button">Quiero WhatsApp</button></div>
+    </div>
+    <div class="botones">
+      <a class="btn" id="aPanel" href="../">Ir a mi panel</a>
+      <button class="btn claro" id="bRevisarOtra" type="button">Cambiar lo que sabe</button>
+    </div>
+  </section>
+
+  <!-- Sin salida (cuenta del panel, equipo…) -->
+  <section id="pFin" class="oculto">
+    <div class="tarjeta"><p id="finTexto"></p>
+      <div class="botones"><a class="btn" href="https://panel.simpliaspain.com">Ir al panel</a></div></div>
+  </section>
+</main>
+
+<!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
+<script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
+<script type="module">
+const VERSION = '2026-12-02c · alta automática (Turnstile)';
+console.info('Alta SimpliaSpain · versión', VERSION);
+
+const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
+const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
+const N8N_ENLACE = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/alta/enlace';
+// Google: se enciende cuando estén el cliente OAuth, el proveedor en Supabase y Turnstile (GUIA.md).
+const CON_GOOGLE = false;
+
+const STAGING = location.pathname.startsWith('/staging');
+// La misma sesión que el panel de este entorno: al pulsar «Ir a mi panel» ya está dentro.
+const CLAVE_SESION = 'simplia-panel-sesion-' + (STAGING ? 'staging' : 'produccion');
+const BASE = location.origin + location.pathname.replace(/index\.html$/, '');
+const almacen = {
+  getItem(k){ try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return null; } },
+  setItem(k, v){ try { localStorage.setItem(k, v); } catch {} },
+  removeItem(k){ try { localStorage.removeItem(k); } catch {} try { sessionStorage.removeItem(k); } catch {} }
+};
+const sb = window.supabase.createClient(URL_SB, KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce', storageKey: CLAVE_SESION, storage: almacen }
+});
+
+const $ = (id) => document.getElementById(id);
+const PANTALLAS = ['pPedir', 'pMandado', 'pWeb', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
+function ver(id){ for (const p of PANTALLAS) $(p).classList.toggle('oculto', p !== id); window.scrollTo(0, 0); }
+function aviso(texto, tipo = 'mal'){
+  const a = $('aviso');
+  if (!texto){ a.classList.add('oculto'); return; }
+  a.className = 'aviso ' + tipo; a.textContent = texto;
+}
+function cargando(titulo, texto = ''){ $('cargandoTitulo').textContent = titulo; $('cargandoTexto').textContent = texto; ver('pCargando'); }
+// Crear elementos sin innerHTML: lo que viene de la web del cliente nunca se interpreta como HTML.
+function el(tag, props = {}, ...hijos){
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)){
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const h of hijos) if (h != null) e.append(h);
+  return e;
+}
+const MENSAJE_GENERAL = 'No hemos podido completar el paso. Vuelve a probar en unos minutos o escríbenos a info@simpliaspain.com.';
+async function rpc(fn, args){
+  const { data, error } = await sb.rpc(fn, args);
+  if (error){ console.warn(fn, error); return { ok: false, error: 'red', mensaje: MENSAJE_GENERAL }; }
+  return data || { ok: false, error: 'vacio', mensaje: MENSAJE_GENERAL };
+}
+
+if (STAGING) $('franja').classList.remove('oculto');
+if (CON_GOOGLE) $('conGoogle').classList.remove('oculto');
+
+// ---------- Contrato ----------
+let CONTRATO = null;
+async function cargarContrato(){
+  if (CONTRATO) return CONTRATO;
+  const r = await rpc('mt_alta_contrato');
+  if (r && r.version){ CONTRATO = r; $('contratoTexto').textContent = r.texto; $('contratoTexto2').textContent = r.texto; }
+  else { $('contratoTexto').textContent = 'No se ha podido cargar el contrato. Recarga la página.'; $('contratoTexto2').textContent = $('contratoTexto').textContent; }
+  return CONTRATO;
+}
+
+// ---------- Cloudflare Turnstile (invisible) ----------
+// Clave pública del widget (la misma del chat de la web; no es secreta). n8n comprueba el token con la
+// clave secreta, que solo está en su credencial «Turnstile · chat web». Acción «alta».
+const TURNSTILE_SITEKEY = '0x4AAAAAAGc0Ea4A1Qf6dDaR';
+let tsId = null, tsEspera = null;
+function tsDar(token){ const f = tsEspera; tsEspera = null; if (f) f(token || ''); }
+window.simpliaTurnstile = () => {
+  try {
+    tsId = window.turnstile.render('#ts', { sitekey: TURNSTILE_SITEKEY, action: 'alta', execution: 'execute',
+      callback: (t) => tsDar(t), 'error-callback': () => { tsDar(''); return true; }, 'expired-callback': () => {}, 'timeout-callback': () => tsDar('') });
+  } catch (e) { console.warn('Turnstile', e); }
+};
+{
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=simpliaTurnstile';
+  s.async = true; s.defer = true;
+  document.head.append(s);
+}
+// Un token nuevo para cada petición (valen una vez y 5 minutos). Sin Turnstile cargado, va vacío y n8n lo rechaza.
+function tokenTurnstile(){
+  return new Promise((res) => {
+    if (!window.turnstile || tsId === null) return res('');
+    const t = setTimeout(() => tsDar(''), 20000);
+    tsEspera = (tok) => { clearTimeout(t); res(tok); };
+    try { window.turnstile.reset(tsId); window.turnstile.execute(tsId); } catch (e) { tsDar(''); }
+  });
+}
+
+// ---------- 1. Pedir el enlace ----------
+$('fPedir').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); aviso('');
+  const web = $('web').value.trim(), email = $('email').value.trim();
+  if (!web) return aviso('Escribe la dirección de la web de tu centro.');
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso('Revisa el correo: no parece una dirección válida.');
+  if (!$('acepto').checked) return aviso('Para seguir tienes que aceptar el contrato de encargado del tratamiento.');
+  const c = await cargarContrato();
+  if (!c) return aviso(MENSAJE_GENERAL);
+  const b = $('bPedir'); b.disabled = true; b.textContent = 'Mandando…';
+  try {
+    const turnstile = await tokenTurnstile();
+    const r = await fetch(N8N_ENLACE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, web, acepto: c.version, base: BASE, sitio: $('sitio').value, turnstile }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok){
+      $('mandadoTexto').textContent = 'Te hemos mandado un enlace a ' + email + '. Ábrelo para seguir.';
+      ver('pMandado');
+    } else aviso(j.mensaje || MENSAJE_GENERAL);
+  } catch (e) { aviso(MENSAJE_GENERAL); }
+  finally { b.disabled = false; b.textContent = 'Mandarme el enlace'; }
+});
+$('bOtraVez').addEventListener('click', () => ver('pPedir'));
+$('bGoogle').addEventListener('click', async () => {
+  if (!$('acepto').checked) return aviso('Para seguir tienes que aceptar el contrato de encargado del tratamiento.');
+  try { sessionStorage.setItem('simplia-alta-web', $('web').value.trim()); } catch {}
+  await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: BASE } });
+});
+
+// ---------- 2. Vuelta del enlace o de Google ----------
+async function entrarConEnlace(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  const th = h.get('th');
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code');
+  if (!th && !code) return false;
+  history.replaceState(null, '', location.pathname);
+  cargando('Entrando…');
+  if (th){
+    // Si ya había otra sesión en este navegador (por ejemplo, el panel), no se cambia sin preguntar:
+    // un enlace ajeno no puede meter a nadie en otra cuenta sin que se dé cuenta.
+    const { data: antes } = await sb.auth.getSession();
+    const correoAntes = antes.session && antes.session.user && String(antes.session.user.email || '').toLowerCase();
+    const correoEnlace = String(h.get('e') || '').toLowerCase();
+    if (correoAntes && correoAntes !== correoEnlace
+        && !window.confirm('Ahora estás dentro como ' + correoAntes + '. Este enlace es para ' + (correoEnlace || 'otro correo')
+                           + '. Si sigues, se cierra la sesión actual. ¿Seguir?')){
+      return true;   // se queda con la sesión que tenía
+    }
+    let r = await sb.auth.verifyOtp({ token_hash: th, type: 'magiclink' });
+    if (r.error) r = await sb.auth.verifyOtp({ token_hash: th, type: 'email' });
+    if (r.error){
+      const { data } = await sb.auth.getSession();
+      if (data.session) return true;   // el enlace ya se usó en esta misma pestaña
+      ver('pPedir'); aviso('El enlace ya se ha usado o ha caducado. Pide otro.'); return 'fallo';
+    }
+  } else {
+    const r = await sb.auth.exchangeCodeForSession(code);
+    if (r.error){ ver('pPedir'); aviso('No se ha podido entrar con Google. Vuelve a probar.'); return 'fallo'; }
+  }
+  return true;
+}
+
+// ---------- 3. El alta ----------
+let SLUG = null;
+async function darDeAlta(web, acepto){
+  cargando('Creando tu cuenta…');
+  const r = await rpc('mt_alta_autoservicio', web ? { p_web: web, p_acepto: acepto } : {});
+  if (!r.ok){
+    if (r.error === 'sin_solicitud' || r.error === 'confirmar'){
+      // 'confirmar': vuelve del enlace; la web es la que pidió y el contrato se acepta aquí, ya con sesión
+      await cargarContrato();
+      if (r.error === 'confirmar'){
+        $('webTitulo').textContent = 'Confirma tu alta';
+        $('webSub').textContent = 'Comprueba la web de tu centro y acepta el contrato para crear tu cuenta.';
+        $('web2').value = String(r.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+      } else {
+        try { $('web2').value = sessionStorage.getItem('simplia-alta-web') || ''; } catch {}
+      }
+      ver('pWeb'); return;
+    }
+    if (r.error === 'ya_tienes_cuenta' || r.error === 'eres_del_equipo'){ $('finTexto').textContent = r.mensaje; ver('pFin'); return; }
+    if (r.error === 'sin_sesion'){ await sb.auth.signOut(); arrancarSinSesion(); aviso(r.mensaje); return; }
+    if (web){ ver('pWeb'); aviso(r.mensaje || MENSAJE_GENERAL); return; }
+    $('finTexto').textContent = r.mensaje || MENSAJE_GENERAL; ver('pFin'); return;
+  }
+  SLUG = r.slug;
+  await seguir();
+}
+$('fWeb').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); aviso('');
+  const web = $('web2').value.trim();
+  if (!web) return aviso('Escribe la dirección de la web de tu centro.');
+  if (!$('acepto2').checked) return aviso('Para seguir tienes que aceptar el contrato de encargado del tratamiento.');
+  const c = await cargarContrato();
+  if (!c) return aviso(MENSAJE_GENERAL);
+  await darDeAlta(web, c.version);
+});
+
+// Según cómo va: leyendo → espera; revisar → revisión; confirmada → listo.
+let espera = null, vueltas = 0;
+async function seguir(){
+  clearTimeout(espera);
+  const e = await rpc('mt_alta_estado', { p_slug: SLUG });
+  if (!e.ok){ $('finTexto').textContent = MENSAJE_GENERAL; ver('pFin'); return; }
+  if (e.estado === 'leyendo'){
+    vueltas++;
+    cargando('Estamos leyendo tu web', 'Suele tardar uno o dos minutos. Puedes dejar esta página abierta: sigue sola cuando acabe.'
+      + (e.lectura && e.lectura.intento > 1 ? ' (intento ' + e.lectura.intento + ')' : ''));
+    espera = setTimeout(seguir, vueltas < 30 ? 5000 : 15000);
+    return;
+  }
+  if (e.estado === 'revisar') return abrirRevision();
+  return verListo(e);
+}
+
+// ---------- 4. Revisar ----------
+const CAMPOS_LISTA = {
+  servicios: [['servicio', 'Servicio', 150], ['precio', 'Precio', 150], ['ambito', 'Para quién o dónde', 150],
+              ['incluye', 'Qué incluye', 500], ['condiciones', 'Condiciones', 500], ['descripcion', 'Descripción', 500]],
+  centros:   [['nombre', 'Nombre', 150], ['direccion', 'Dirección', 300], ['detalles', 'Detalles', 300]],
+  preguntas: [['pregunta', 'Pregunta', 300], ['respuesta', 'Respuesta', 1000]],
+};
+let REV = null;
+const cambios = { datos: {}, centros: new Map(), servicios: new Map(), preguntas: new Map() };
+let nuevos = 0;
+const hayCambios = () => Object.keys(cambios.datos).length > 0 || ['centros', 'servicios', 'preguntas'].some((t) => cambios[t].size > 0)
+  || (REV && $('sinPrecios').checked !== !!REV.sin_precios);
+
+function origen(o){ return o === 'cliente' ? el('span', { class: 'etq tuyo', text: 'tuyo' }) : o === 'web' ? el('span', { class: 'etq web', text: 'de tu web' }) : null; }
+function campoTexto(id, valor, largo, alCambiar){
+  const props = { id, maxlength: largo, onInput: (ev) => alCambiar(ev.target.value) };
+  const c = largo > 300 ? el('textarea', props) : el('input', { ...props, type: 'text' });
+  c.value = valor || '';
+  return c;
+}
+
+function pintarRevision(){
+  const r = REV;
+  $('sinPrecios').checked = !!r.sin_precios;
+  const la = $('lecturaAviso');
+  if (r.lectura && !r.lectura.ok && r.lectura.motivo){ la.textContent = r.lectura.motivo + ' Rellena tú los datos de abajo.'; la.classList.remove('oculto'); }
+  else la.classList.add('oculto');
+  const fw = $('faltanWeb'); fw.replaceChildren();
+  if (Array.isArray(r.faltan_web) && r.faltan_web.length){
+    fw.append(el('b', { text: 'No lo hemos encontrado en tu web:' }), el('ul', {}, ...r.faltan_web.map((x) => el('li', { text: x }))));
+    fw.classList.remove('oculto');
+  } else fw.classList.add('oculto');
+
+  const d = $('datos'); d.replaceChildren();
+  for (const c of r.datos){
+    const id = 'dato_' + c.clave;
+    d.append(el('label', { class: 'campo', for: id }, c.etiqueta, c.falta ? el('span', { class: 'etq falta', text: 'Falta' }) : null, origen(c.valor ? c.origen : '')));
+    d.append(campoTexto(id, c.valor, c.largo, (v) => { cambios.datos[c.clave] = v; }));
+  }
+  for (const t of ['servicios', 'centros', 'preguntas']) pintarLista(t);
+  pintarMotivos();
+}
+
+function pintarLista(tabla){
+  const caja = $(tabla); caja.replaceChildren();
+  const filas = REV[tabla];
+  if (!filas.length) caja.append(el('p', { class: 'nota', text: 'Ninguno todavía.' }));
+  for (const f of filas){
+    const clave = f.id != null ? String(f.id) : f._nuevo;
+    const marcada = cambios[tabla].get(clave);
+    const fila = el('div', { class: 'fila' + (marcada && marcada.borrar ? ' borrada' : '') });
+    const rej = el('div', { class: 'rejilla' });
+    for (const [k, etq, largo] of CAMPOS_LISTA[tabla]){
+      const id = `${tabla}_${clave}_${k}`;
+      const caja2 = el('div', {}, el('label', { class: 'campo', for: id }, etq,
+        tabla === 'servicios' && k === 'precio' && f.falta_precio && !(marcada && marcada.precio) ? el('span', { class: 'etq falta', text: 'Sin precio' }) : null));
+      caja2.append(campoTexto(id, (marcada && marcada[k] != null) ? marcada[k] : f[k], largo, (v) => {
+        const m = cambios[tabla].get(clave) || { ...f };
+        m[k] = v; cambios[tabla].set(clave, m);
+      }));
+      if (largo > 300 || tabla === 'preguntas') caja2.style.gridColumn = '1 / -1';
+      rej.append(caja2);
+    }
+    fila.append(rej);
+    fila.append(el('div', { class: 'pie' }, origen(f.origen) || el('span'),
+      el('button', { class: 'btn claro peque', type: 'button', text: marcada && marcada.borrar ? 'No quitar' : 'Quitar', onClick: () => {
+        const m = cambios[tabla].get(clave) || { ...f };
+        if (f.id == null && !m.borrar){ REV[tabla] = REV[tabla].filter((x) => x !== f); cambios[tabla].delete(clave); }
+        else { m.borrar = !m.borrar; cambios[tabla].set(clave, m); }
+        pintarLista(tabla);
+      } })));
+    caja.append(fila);
+  }
+}
+document.querySelectorAll('[data-anadir]').forEach((b) => b.addEventListener('click', () => {
+  const t = b.dataset.anadir;
+  const tope = (REV.topes || {})[t] || 30;
+  if (REV[t].length >= tope) return aviso(`Como mucho ${tope}.`);
+  const f = { _nuevo: 'n' + (++nuevos), origen: '' };
+  for (const [k] of CAMPOS_LISTA[t]) f[k] = '';
+  REV[t].push(f); cambios[t].set(f._nuevo, { ...f });
+  pintarLista(t);
+  const primero = document.getElementById(`${t}_${f._nuevo}_${CAMPOS_LISTA[t][0][0]}`);
+  if (primero) primero.focus();
+}));
+
+function pintarMotivos(){
+  const m = $('motivos');
+  const motivos = REV.motivos_no || [];
+  if (!REV.puede_confirmar && motivos.length){
+    m.replaceChildren(el('b', { text: 'Para ponerlo en marcha falta:' }), el('ul', {}, ...motivos.map((x) => el('li', { text: x }))));
+    m.classList.remove('oculto');
+  } else m.classList.add('oculto');
+  $('bConfirmar').textContent = REV.estado === 'confirmada' ? 'Guardar y volver' : 'Confirmar y poner en marcha';
+}
+
+function paquete(){
+  const p = {};
+  if (Object.keys(cambios.datos).length) p.datos = { ...cambios.datos };
+  for (const t of ['centros', 'servicios', 'preguntas']){
+    const lista = [];
+    for (const [, m] of cambios[t]){
+      if (m.id == null && m.borrar) continue;
+      const x = m.id != null ? { id: m.id } : {};
+      if (m.borrar){ x.borrar = true; lista.push(x); continue; }
+      for (const [k] of CAMPOS_LISTA[t]) x[k] = (m[k] || '').trim();
+      if (m.id == null && CAMPOS_LISTA[t].every(([k]) => !x[k])) continue;   // fila nueva vacía
+      lista.push(x);
+    }
+    if (lista.length) p[t] = lista;
+  }
+  if ($('sinPrecios').checked !== !!REV.sin_precios) p.sin_precios = $('sinPrecios').checked;
+  return p;
+}
+function limpiarCambios(){ cambios.datos = {}; for (const t of ['centros', 'servicios', 'preguntas']) cambios[t].clear(); }
+
+async function abrirRevision(){
+  cargando('Cargando lo que sabe tu asistente…');
+  const r = await rpc('mt_alta_revision', { p_slug: SLUG });
+  if (!r.ok){ $('finTexto').textContent = MENSAJE_GENERAL; ver('pFin'); return; }
+  REV = r; limpiarCambios(); pintarRevision(); ver('pRevisar');
+}
+async function guardar(){
+  if (!hayCambios()) return true;
+  const r = await rpc('mt_alta_revision_guardar', { p_slug: SLUG, p: paquete() });
+  if (r.error === 'demasiado'){ aviso(r.mensaje); return false; }
+  if (!r.ok && r.error){ aviso(r.mensaje || MENSAJE_GENERAL); return false; }
+  REV = r; limpiarCambios(); pintarRevision();
+  if (Array.isArray(r.errores) && r.errores.length){ aviso('No se ha guardado todo: ' + r.errores.join(' · '), 'ojo'); return false; }
+  return true;
+}
+$('bGuardar').addEventListener('click', async () => {
+  aviso(''); const b = $('bGuardar'); b.disabled = true;
+  if (!hayCambios()) aviso('No has cambiado nada.', 'info');
+  else if (await guardar()) aviso('Guardado. Tu asistente ya lo sabe.', 'ok');
+  b.disabled = false;
+});
+$('bConfirmar').addEventListener('click', async () => {
+  aviso(''); const b = $('bConfirmar'); b.disabled = true;
+  try {
+    if (!(await guardar())) return;
+    if (REV.estado === 'confirmada') return seguir();
+    if (!REV.puede_confirmar){ pintarMotivos(); return aviso('Todavía falta algo: mira la lista de abajo.', 'ojo'); }
+    const r = await rpc('mt_alta_confirmar', { p_slug: SLUG });
+    if (!r.ok){
+      if (r.error === 'faltan_datos'){ REV.puede_confirmar = false; REV.motivos_no = r.motivos_no || []; pintarMotivos(); return aviso('Todavía falta algo: mira la lista de abajo.', 'ojo'); }
+      return aviso(r.mensaje || MENSAJE_GENERAL);
+    }
+    verListo(r);
+  } finally { b.disabled = false; }
+});
+window.addEventListener('beforeunload', (ev) => { if (!$('pRevisar').classList.contains('oculto') && hayCambios()){ ev.preventDefault(); ev.returnValue = ''; } });
+
+// ---------- 5. Listo ----------
+async function verListo(e){
+  aviso('');
+  $('listoSub').textContent = 'El asistente de ' + (e.nombre || e.dominio || '') + ' ya sabe lo que has revisado. Puedes cambiarlo cuando quieras.';
+  $('lineaChat').textContent = (e.chat && e.chat.linea) || '';
+  const sw = (e.chat && e.chat.interruptor) || 'apagado';
+  $('interruptor').textContent = sw === 'todos' ? 'El chat está encendido: en cuanto pegues la línea, aparece en tu web.'
+    : sw === 'pruebas' ? 'De momento el chat está en pruebas: todavía no sale en tu web. Te escribimos en cuanto lo activemos.'
+    : 'El chat está apagado. Escríbenos a info@simpliaspain.com si quieres encenderlo.';
+  const pl = await rpc('mt_alta_plazas');
+  const caja = $('plazas'); caja.replaceChildren();
+  const plan = (e.plan && e.plan.plan) || 'gratis';
+  if (e.plan && e.plan.estado === 'lanzamiento'){
+    caja.append(el('h2', { class: 't', text: 'Plaza de lanzamiento' }), el('p', { text: `Tienes el plan ${plan === 'red' ? 'Red' : 'Centro'} sin pagar mientras dure el lanzamiento.` }));
+  } else if (pl && pl.lanzamiento && pl.libres > 0){
+    caja.append(el('h2', { class: 't', text: 'Plazas de lanzamiento' }),
+      el('p', { class: 'nota', text: `Quedan ${pl.libres} de ${pl.max}. Pide el plan Centro o Red sin pagar mientras dure el lanzamiento.` }),
+      el('div', { class: 'botones' },
+        el('button', { class: 'btn claro', type: 'button', text: 'Quiero el plan Centro', onClick: () => pedirPlan('centro') }),
+        el('button', { class: 'btn claro', type: 'button', text: 'Quiero el plan Red', onClick: () => pedirPlan('red') })));
+  } else {
+    caja.append(el('h2', { class: 't', text: 'Tu plan: Gratis' }), el('p', { class: 'nota', text: 'Puedes cambiar de plan desde tu panel, en «Plan y uso».' }));
+  }
+  $('bWhatsapp').textContent = e.whatsapp_pedido_en ? 'WhatsApp pedido: te escribimos' : 'Quiero WhatsApp';
+  $('bWhatsapp').disabled = !!e.whatsapp_pedido_en;
+  ver('pListo');
+}
+async function pedirPlan(plan){
+  const r = await rpc('mt_alta_pedir_plan', { p_slug: SLUG, p_plan: plan });
+  if (!r.ok) return aviso(r.mensaje || MENSAJE_GENERAL);
+  await seguir(); aviso(`Listo: tienes el plan ${plan === 'red' ? 'Red' : 'Centro'} sin pagar mientras dure el lanzamiento.`, 'ok');
+}
+$('bWhatsapp').addEventListener('click', async () => {
+  const r = await rpc('mt_alta_quiero_whatsapp', { p_slug: SLUG, p_nota: '' });
+  if (!r.ok) return aviso(r.mensaje || MENSAJE_GENERAL, 'ojo');
+  $('bWhatsapp').textContent = 'WhatsApp pedido: te escribimos'; $('bWhatsapp').disabled = true;
+  aviso('Pedido. Te escribimos para conectar tu WhatsApp.', 'ok');
+});
+$('bCopiar').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('lineaChat').textContent); aviso('Línea copiada.', 'ok'); }
+  catch { aviso('No se ha podido copiar: selecciónala y cópiala a mano.', 'ojo'); }
+});
+$('bRevisarOtra').addEventListener('click', abrirRevision);
+$('aPanel').setAttribute('href', STAGING ? '/staging/' : '/');
+
+// ---------- Salir y arranque ----------
+$('salir').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(location.pathname); });
+function arrancarSinSesion(){ $('salir').classList.add('oculto'); ver('pPedir'); cargarContrato(); }
+
+(async function arrancar(){
+  const entro = await entrarConEnlace();
+  if (entro === 'fallo'){ cargarContrato(); return; }
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return arrancarSinSesion();
+  $('salir').classList.remove('oculto');
+  await darDeAlta();
+})();
+</script>
+</body>
+</html>
