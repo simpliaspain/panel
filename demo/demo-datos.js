@@ -515,6 +515,49 @@
   RESERVAS.filter(r => r.inicio < AHORA && r.p.lead && r.p.lead.etapa === 'perdido').slice(0, 4)
     .forEach(r => { r.evento = 'BOOKING_CANCELLED'; });
 
+  // Leads de formularios (01/12: la demo enseña todos los canales de entrada). Entran en el embudo con
+  // user_ref «form:…» y su origen en «canal», como los de verdad (SQL 205): web, Google Ads, Meta Ads, Facebook.
+  [
+    ['Alicia Romero', 'web', 'Despacho privado', 'Castellana 120', 'entrada', 0.2, 'Quiero información de un despacho para 2 personas.'],
+    ['Pedro Lorenzo', 'web', 'Sala de reuniones', 'Chamberí', 'cualificado', 1.5, 'Necesito una sala para 10 personas el jueves por la mañana.'],
+    ['Grupo Ébano', 'google', 'Oficina para equipo', 'Las Tablas', 'entrada', 0.6, 'Somos 8, buscamos oficina desde febrero.'],
+    ['Lucía Herrero', 'google', 'Puesto fijo', 'Castellana 120', 'visita_agendada', 2.2, 'Puesto fijo de lunes a viernes.'],
+    ['Martín Soto', 'google', 'Oficina virtual', 'Chamberí', 'ganado', 9, 'Domiciliación de la empresa.'],
+    ['Irene Campos', 'meta', 'Despacho privado', 'Méndez Álvaro', 'entrada', 0.1, 'Me ha salido vuestro anuncio en Instagram, ¿qué precio tiene el despacho?'],
+    ['Rubén Pascual', 'meta', 'Puesto flexible', 'Las Tablas', 'cualificado', 0.9, 'Bono de 10 días al mes.'],
+    ['Sara Muñoz', 'meta', 'Despacho privado', 'Castellana 120', 'visita_agendada', 3, 'Despacho para 3, lo antes posible.'],
+    ['Estudio Nébula', 'facebook', 'Oficina para equipo', 'Chamberí', 'entrada', 0.4, 'Buscamos oficina para 5 con sala propia.'],
+    ['Jorge Vega', 'facebook', 'Puesto fijo', 'Méndez Álvaro', 'perdido', 12, 'Puesto fijo, presupuesto ajustado.']
+  ].forEach(([nombre, canal, servicio, ubicacion, etapa, diasAtras, mensaje], i) => {
+    const cuando = AHORA - diasAtras * DIA;
+    const lead = { id: ++idLead, user_ref: 'form:demo' + (i + 1), nombre, email: nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '.') + '@correo-demo.es',
+      telefono: '346' + String(10000000 + i * 7919331).slice(0, 8), canal, etapa, personas: null, cuando_necesita: null, permanencia: null, situacion_actual: null, quien_decide: null,
+      servicio, ubicacion, valor_mes: etapa === 'ganado' ? 49 : null, meses: etapa === 'ganado' ? 12 : null, proxima_accion: etapa === 'entrada' ? 'Llamar' : null,
+      proxima_fecha: etapa === 'entrada' ? new Date(Date.UTC(hoy.y, hoy.m - 1, hoy.d)).toISOString().slice(0, 10) : null, toques: etapa === 'entrada' ? 0 : 1,
+      notas: mensaje, primera: iso(cuando), ultima: iso(cuando), conversaciones: 0, mensajes: 0, respuesta_s: null,
+      cita: etapa === 'visita_agendada' ? iso(AHORA + (2 + i % 3) * DIA) : null, cualificado_de: etapa === 'entrada' ? 1 : 3, auto: null,
+      ultimo_texto: mensaje, ultimo_cuando: iso(cuando), cerrado_en: etapa === 'ganado' ? cuando + DIA : null };
+    // Lo que manda cada plataforma: campaña, anuncio, formulario y las preguntas tal cual (01/12).
+    const x = [
+      { f: 'Contacto · Despachos' },
+      { f: 'Reserva de salas', q: [['¿Para cuántas personas?', '10'], ['¿Qué día?', 'Jueves por la mañana']] },
+      { c: 'Oficinas Madrid · Búsqueda', a: 'Oficinas equipadas desde 8 personas', f: 'Pide presupuesto', p: 'busqueda', q: [['¿Cuántas personas sois?', '8'], ['¿Desde cuándo?', 'Febrero']] },
+      { c: 'Coworking Madrid · Búsqueda', a: 'Puesto fijo con todo incluido', f: 'Pide visita', p: 'busqueda', q: [['¿Qué días vendrías?', 'De lunes a viernes']] },
+      { c: 'Domiciliación · Display', a: 'Domicilia tu empresa en Madrid', f: 'Oficina virtual', p: 'display' },
+      { c: 'Despachos privados · Captación', a: 'Tu despacho listo para entrar · Reel', f: 'Pide precio de despacho', p: 'instagram', q: [['¿Para cuántas personas?', '1-2'], ['¿Cuándo lo necesitas?', 'Lo antes posible']] },
+      { c: 'Coworking flexible · Bonos', a: 'Bono de 10 días · Carrusel', f: 'Bonos coworking', p: 'facebook', q: [['¿Cuántos días al mes?', '10']] },
+      { c: 'Despachos privados · Captación', a: 'Visita sin compromiso · Historia', f: 'Pide visita', p: 'instagram', q: [['¿Para cuántas personas?', '3'], ['¿Cuándo lo necesitas?', 'Este mes']] },
+      { f: 'Oficinas para equipos', p: 'facebook', q: [['¿Cuántas personas sois?', '5'], ['¿Necesitáis sala propia?', 'Sí']] },
+      { f: 'Puesto fijo', p: 'facebook' }
+    ][i] || {};
+    const telF = '+' + lead.telefono.slice(0, 2) + ' ' + lead.telefono.slice(2, 5) + ' ' + lead.telefono.slice(5, 7) + ' ' + lead.telefono.slice(7, 9) + ' ' + lead.telefono.slice(9);
+    Object.assign(lead, { campana: x.c || null, anuncio: x.a || null, formulario: x.f || null, plataforma: x.p || null,
+      respuestas: [['Nombre completo', nombre], ['Correo electrónico', lead.email], ['Número de teléfono', telF], ['¿Qué buscas?', servicio],
+        ['¿Qué centro te interesa?', ubicacion], ...(x.q || []), ['Comentarios', mensaje]] });
+    LEADS.push(lead);
+    evento(lead, 'alta', cuando, { detalle: 'Entra desde un formulario: ' + { web: 'web', google: 'Google Ads', meta: 'Meta Ads', facebook: 'Facebook' }[canal] });
+  });
+
   /* ---------- 8. Lo que el panel guarda y cambia (en memoria) ---------- */
   const PAUSAS = new Map();         // user_ref → { hasta }
   const EXCLUIDOS = new Set();
@@ -891,6 +934,30 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     pregunta: 'Hola, ¿tiene sala de reuniones propia o es compartida?',
     respuesta: 'Hola, Patricia:\n\nLa oficina de la ref. CH09 incluye 6 horas al mes de sala de reuniones, en las salas del centro (las reserváis desde la app). Si necesitáis más, la hora extra sale a 35 € + IVA.\n\nReserva aquí la visita:\n[[VISITA:chamberi]]\n\nUn saludo.' });
 
+  // ---- Fotocasa (01/12: la demo enseña todos los portales; salen en «Portales» junto a idealista) ----
+  function avisoFotocasa(nombre, tel, pregunta, ref) {
+    const a = ANUNCIOS[ref];
+    return `Hola,\n\n${nombre} está interesado en tu anuncio y te ha enviado un mensaje:\n\n${pregunta}\n\n`
+      + (tel ? `Teléfono de contacto: ${tel}\n\n` : '') + `${a.titulo}\nRef. ${ref}\n\nPuedes responderle desde Fotocasa Pro o contestando a este correo.\n\nFotocasa © ${hoy.y}`;
+  }
+  function fotocasa(o) {
+    const contacto = 'c' + hex(14) + '@mensajes.fotocasa.es';
+    return hilo({ tipo: 'comercial', subtipo: 'portal', de: 'Fotocasa <no-reply@fotocasa.es>', reply_to: `${o.nombre} <${contacto}>`,
+      asunto: `Nuevo mensaje de ${o.nombre} sobre tu anuncio, ref: ${o.ref}`,
+      motivo: o.motivo, nl: o.nl, respondido: o.respondido,
+      m: [['r', o.cuando, avisoFotocasa(o.nombre, o.tel, o.pregunta, o.ref)]],
+      bo: { texto: o.respuesta, equipo: [] } });
+  }
+  fotocasa({ nombre: 'Daniel Ortega', ref: 'LT05', tel: '612 448 903', cuando: haceMin(58), nl: true, motivo: 'Despacho para 3 en Las Tablas (Fotocasa)',
+    pregunta: 'Buenas tardes, ¿el despacho tiene ventana exterior? Somos 3 y necesitaríamos entrar en enero.',
+    respuesta: 'Hola, Daniel:\n\nSí, el despacho de la ref. LT05 es exterior y tiene muy buena luz. Es para 3 personas en Las Tablas (Isabel Colbrand, 10), por 1.040 €/mes + IVA, con limpieza, fibra de 1 Gb, recepción y 4 horas de sala de reuniones al mes. Está libre desde el 1 de enero.\n\nSi quieres verlo, reserva aquí la visita:\n[[VISITA:tablas]]\n\nUn saludo.' });
+  fotocasa({ nombre: 'Natalia Vidal', ref: 'CA07', cuando: haceMin(250), nl: true, motivo: 'Puesto fijo en Castellana (Fotocasa)',
+    pregunta: 'Hola, ¿el puesto incluye taquilla y acceso las 24 horas?',
+    respuesta: 'Hola, Natalia:\n\nSí: el puesto fijo de la ref. CA07 en Castellana 120 incluye taquilla con llave y acceso 24/7 con tarjeta, por 260 €/mes + IVA. También tienes café, fibra de 1 Gb y 2 horas de sala al mes.\n\nPuedes venir a verlo cuando quieras:\n[[VISITA:castellana]]\n\nUn saludo.' });
+  fotocasa({ nombre: 'Óscar Benítez', ref: 'CH09', tel: '689 210 774', cuando: diaH(1, 17, 40), respondido: resp(1, 18, 2, 'idealista'), motivo: 'Oficina para 6 en Chamberí (Fotocasa)',
+    pregunta: 'Buenas, ¿se puede alquilar por 6 meses? Somos 6 personas.',
+    respuesta: 'Hola, Óscar:\n\nSí, la oficina de la ref. CH09 se puede alquilar desde 6 meses. Es para 6 personas en Chamberí, por 1.680 €/mes + IVA.\n\nReserva aquí la visita:\n[[VISITA:chamberi]]\n\nUn saludo.' });
+
   // En vivo: durante la reunión entra un correo y, un rato después, un mensaje de idealista.
   const VIVO = [];
   {
@@ -999,6 +1066,13 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   }
   const fueraHorario = ts => { const p = partes(ts); return p.h < AJUSTES.horario.inicio || p.h >= AJUSTES.horario.fin || !AJUSTES.horario.dias.includes(p.isodow); };
 
+  // CRM 2026 (local): integraciones de la demo (SQL 252, sin instalar). Nada sale de la pestaña.
+  const INTEG = [
+    { id: 'i1', tipo: 'slack', nombre: 'Canal #ventas', url: 'https://hooks.slack.com/services/T0DEMO/B0DEMO/xxxxxxxx', eventos: ['lead_nuevo', 'visita_reservada'], activo: true, ultimo_ok: iso(Date.now() - 2 * HORA), pendientes: 0 },
+    { id: 'i2', tipo: 'webhook', nombre: 'Zapier · hoja de altas', url: 'https://hooks.zapier.com/hooks/catch/000000/demo', eventos: ['cliente_cerrado'], activo: true, secreto: 'a3f9c0de51b27e8846d0b1f2c7e9a5d3b6c8e1f0a2d4b6c8e0f1a3b5c7d9e1f2', pendientes: 0 }
+  ];
+  const intCorta = u => u ? u.slice(0, 32) + (u.length > 32 ? '…' : '') : null;
+  const intClave = () => Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
   const R = {
     mt_ping: () => true,
     mt_mi_config: () => [{ slug: SLUG, nombre: EMPRESA, zona_horaria: 'Europe/Madrid', rol: 'admin', puede_escribir: true, es_operador: false, ajustes: { ...AJUSTES } }],
@@ -1197,6 +1271,24 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       if (i >= 0) MARCAS[i] = m; else MARCAS.push(m); return true; },
     mt_guardar_ajustes: a => { Object.assign(AJUSTES, a?.p_ajustes || {}); return { ...AJUSTES }; },
     mt_guardar_parametros: a => { Object.assign(AJUSTES, a?.p_valores || {}); return { ...AJUSTES }; },
+    // Ventas estimadas (SQL 260): se rellenan solas la primera vez y luego se cambian en Configuración.
+    mt_parametros_rellenar: () => {
+      if (!AJUSTES.ticket_por_servicio) AJUSTES.ticket_por_servicio = { 'Despacho privado': 690, 'Puesto fijo': 260, 'Puesto flexible': 180, 'Oficina virtual': 49, 'Sala de reuniones': 35, 'Oficina para equipo': 2100 };
+      if (AJUSTES.tasa_cierre == null) AJUSTES.tasa_cierre = 30;
+      return { ...AJUSTES };
+    },
+    mt_ventas_estimadas: a => {
+      const desde = a?.p_desde ? new Date(a.p_desde).getTime() : AHORA - 30 * DIA;
+      const t = AJUSTES.ticket_por_servicio || {}, tasa = Number(AJUSTES.tasa_cierre) || 0;
+      const pasadas = RESERVAS.filter(r => !EXCLUIDOS.has(r.p.user_ref) && !/CANCEL|REJECT/i.test(r.evento || ''))
+        .map(r => { const l = LEADS.find(x => x.user_ref === r.p.user_ref); return { t: new Date(r.inicio).getTime(), etapa: l?.etapa, servicio: l?.servicio }; })
+        .filter(v => v.t >= desde && v.t < Date.now());
+      const tk = s => Number(Object.entries(t).find(([k]) => k.toLowerCase() === String(s || '').toLowerCase())?.[1]) || Number(AJUSTES.ticket_medio_eur) || 0;
+      const abiertas = pasadas.filter(v => !['ganado', 'perdido'].includes(v.etapa));
+      return { desde: iso(desde), tasa, visitas: pasadas.length, abiertas: abiertas.length, alquilaron: 0,
+        marcadas: pasadas.filter(v => v.etapa === 'ganado').length, perdidas: pasadas.filter(v => v.etapa === 'perdido').length,
+        estimado_eur: Math.round(abiertas.reduce((s, v) => s + tk(v.servicio) * tasa / 100, 0)) };
+    },
 
     // Correo e Idealista (8 bis). Lo que se hace aquí solo vive en esta pestaña.
     mt_correo_panel: a => {
@@ -1270,6 +1362,22 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       else if (h) h.respondido = { en, quien: YO, como: a.p_respuesta === 'si' ? 'idealista' : 'no_hace_falta' };
       return { ok: true };
     },
+    // CRM 2026 (local): el cuestionario de lo que le falta al asistente (SQL 251, sin instalar).
+    mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
+      // En la demo, todos los canales de entrada activos (01/12: que se vean todas las opciones).
+      entradas: ['whatsapp', 'correo', 'idealista', 'fotocasa', 'habitaclia', 'web', 'google', 'meta', 'facebook'] }),
+    mt_integracion_guardar: a => {
+      if (!/^https:\/\//.test(a?.p_url || '') || (a.p_tipo === 'slack' && !/^https:\/\/hooks\.slack\.com\//.test(a.p_url)) || (a.p_tipo === 'google_chat' && !/^https:\/\/chat\.googleapis\.com\//.test(a.p_url)))
+        return { __error: { message: 'La dirección no es válida. ' + (a?.p_tipo === 'slack' ? 'Para Slack tiene que empezar por https://hooks.slack.com/' : a?.p_tipo === 'google_chat' ? 'Para Google Chat tiene que empezar por https://chat.googleapis.com/' : 'Tiene que empezar por https:// y ser una dirección pública.') } };
+      if (a.p_id){ const i = INTEG.find(x => x.id === a.p_id); Object.assign(i, { url: a.p_url, eventos: a.p_eventos || [], nombre: a.p_nombre || i.nombre, ultimo_error: null }); return { ok: true, id: i.id }; }
+      const i = { id: 'i' + (INTEG.length + 1) + Date.now(), tipo: a.p_tipo, nombre: a.p_nombre || null, url: a.p_url, eventos: a.p_eventos || [], activo: true, pendientes: 0, secreto: a.p_tipo === 'webhook' ? intClave() : undefined };
+      INTEG.push(i); return { ok: true, id: i.id };
+    },
+    mt_integracion_borrar: a => { const n = INTEG.findIndex(x => x.id === a?.p_id); if (n >= 0) INTEG.splice(n, 1); return { ok: n >= 0 }; },
+    mt_integracion_probar: a => { const i = INTEG.find(x => x.id === a?.p_id); if (i) i.ultimo_ok = iso(Date.now()); return { ok: true }; },
+    mt_integracion_clave: a => { let i = INTEG.find(x => x.tipo === a?.p_tipo); if (!i){ i = { id: 'k' + a.p_tipo, tipo: a.p_tipo, eventos: [], activo: true }; INTEG.push(i); } if (!i.secreto || a.p_nueva) i.secreto = intClave(); return { ok: true, clave: i.secreto }; },
+    mt_integracion_pedir: a => { if (!INTEG.some(x => x.tipo === 'solicitud' && x.nombre.toLowerCase() === String(a?.p_sistema).toLowerCase())) INTEG.push({ id: 's' + Date.now(), tipo: 'solicitud', nombre: a.p_sistema, eventos: [], activo: true }); return { ok: true }; },
+    mt_asistente_responder: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = 'respondido'; d.marcado_en = iso(Date.now()); } return { ok: true }; },
     mt_correo_falta_marcar: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = a.p_estado; d.marcado_en = iso(Date.now()); } return { ok: true }; },
     mt_correo_tope_cambiar: a => { CR_TOPE = Math.round(Number(a?.p_tope)) || CR_TOPE; return { ok: true }; },
     mt_correo_guardar_clave: () => ({ ok: true }),
@@ -1285,6 +1393,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     }
     try {
       const data = f(args || {});
+      // Un error «del servidor» (p. ej. una dirección no válida): como lo devolvería Supabase.
+      if (data && data.__error) return { data: null, status: 400, error: { code: 'P0001', message: data.__error.message } };
       // Copia: el panel nunca toca el estado interno.
       return { data: data == null ? null : JSON.parse(JSON.stringify(data)), error: null, status: 200 };
     } catch (e) {
@@ -1378,7 +1488,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   };
   // «Copiar y abrir en idealista»: la conversación no existe, se avisa y sigue el resto (copiar y preguntar si se respondió).
   window.open = () => ({ opener: null, document: { write() {} }, close() {},
-    location: { replace() { aviso('Demo: aquí se abriría la conversación en idealista, con la respuesta ya copiada para pegarla.'); } } });
+    location: { replace() { aviso('Demo: aquí se abriría la conversación en el portal (idealista, Fotocasa…), con la respuesta ya copiada para pegarla.'); } } });
 
   function aviso(texto) {
     let t = document.getElementById('demo-aviso');
@@ -1425,30 +1535,5 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   // (empresas, avisos y boletines siguen con su inicial).
   const cara = p => fotoDe(p && p.nombre, 60);
 
-  // Embudo con aire: solo unas pocas tarjetas por columna, para que se vean
-  // huecos y se entienda que se pueden arrastrar. Se eligen una vez (las más
-  // recientes de cada columna y canal) y luego se respetan aunque se muevan.
-  const CUPO = { whatsapp: { pregunto: 2, datos: 2, reservada: 2, visito: 2, cerrado: 2 },
-                 correo:   { pregunto: 1, datos: 2, reservada: 1, visito: 1, cerrado: 1 },
-                 idealista:{ pregunto: 1, datos: 1, reservada: 0, visito: 1, cerrado: 1 } };
-  const ELEGIDOS = {};
-  function embudo(todas) {
-    for (const canal of Object.keys(CUPO)) {
-      if (ELEGIDOS[canal]) continue;
-      const suyas = todas.filter(p => p.canal === canal);
-      if (!suyas.length) continue;
-      const set = new Set();
-      for (const [col, n] of Object.entries(CUPO[canal])) {
-        suyas.filter(p => p.col === col)
-          .sort((a, b) => col === 'reservada' ? (a.fut || 0) - (b.fut || 0)
-            : col === 'cerrado' && (a.cerrado === 'ganado') !== (b.cerrado === 'ganado') ? (a.cerrado === 'ganado' ? -1 : 1)   // en Cerrado, antes los clientes
-            : new Date(b.ultima || 0) - new Date(a.ultima || 0))
-          .slice(0, n).forEach(p => set.add(p.k));
-      }
-      ELEGIDOS[canal] = set;
-    }
-    return todas.filter(p => ELEGIDOS[p.canal] && ELEGIDOS[p.canal].has(p.k));
-  }
-
-  window.__DEMO = { createClient, aviso, cara, embudo, datos: { PERSONAS, CONVS, LEADS, RESERVAS, HILOS } };
+  window.__DEMO = { createClient, aviso, cara, datos: { PERSONAS, CONVS, LEADS, RESERVAS, HILOS } };
 })();

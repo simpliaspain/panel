@@ -27,10 +27,6 @@ const cambios = [
   // Sin «Salir»: en la demo no hay cuenta ni inicio de sesión.
   [/\s*<button class="salir" id="salir">Salir<\/button>/, ''],
   [/\$\('#salir'\)\.addEventListener\(/, "$('#salir')?.addEventListener("],
-  // Correo: por defecto, el correo a la izquierda y la respuesta a la derecha.
-  [/CO\.vista = 'arriba';/, "CO.vista = 'lado';   // demo"],
-  // Embudo: pocas tarjetas por columna, para que se vean huecos (demo-datos.js, embudo).
-  [/function embPersonas\(\)\{/, "function embPersonas(){ return window.__DEMO.embudo(embPersonasTodas()); }   // demo\nfunction embPersonasTodas(){"]
 ];
 // La librería de Supabase de /lib no hace falta en la demo.
 h = h.replace(/<script src="\/lib\/supabase-js-[^"]+"[^>]*><\/script>\r?\n?/, '');
