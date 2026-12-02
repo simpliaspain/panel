@@ -5,8 +5,8 @@
 <!-- Alta automática (fase 5 de los planes, 02/12/2026). Un centro se da de alta solo:
      web + correo (o Google), lee su web, revisa lo que sabe su asistente y lo confirma.
      Guía: entregas/2026-12-02-alta-automatica/GUIA.md del repositorio simpliaspain.
-     Mismas reglas que el panel: solo carga de aquí, de Supabase y de n8n. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+     Mismas reglas que el panel: solo carga de aquí, de Supabase y de n8n, más Cloudflare Turnstile (frena robots). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="sinmarco">html{display:none!important}</style>
 <script>if (window.self === window.top) document.getElementById('sinmarco').remove(); else window.top.location = window.self.location.href;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -115,9 +115,11 @@
       <div class="trampa" aria-hidden="true"><label for="sitio">No rellenar</label><input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto el <b>contrato de encargado del tratamiento</b>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio.</span></label>
       <details class="contrato"><summary>Leer el contrato</summary><pre id="contratoTexto">Cargando…</pre></details>
+      <div id="ts"></div>
       <div class="botones">
         <button class="btn" id="bPedir" type="submit">Mandarme el enlace</button>
       </div>
+      <p class="ayuda">Para frenar robots usamos Cloudflare Turnstile. Más en nuestra <a href="https://www.simpliaspain.com/politica-privacidad#verificacion" target="_blank" rel="noopener">política de privacidad</a>.</p>
       <div id="conGoogle" class="oculto">
         <div class="o">o</div>
         <button class="btn claro" id="bGoogle" type="button">Seguir con Google</button>
@@ -225,7 +227,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-02b · alta automática (revisión de seguridad)';
+const VERSION = '2026-12-02c · alta automática (Turnstile)';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -288,6 +290,34 @@ async function cargarContrato(){
   return CONTRATO;
 }
 
+// ---------- Cloudflare Turnstile (invisible) ----------
+// Clave pública del widget (la misma del chat de la web; no es secreta). n8n comprueba el token con la
+// clave secreta, que solo está en su credencial «Turnstile · chat web». Acción «alta».
+const TURNSTILE_SITEKEY = '0x4AAAAAAGc0Ea4A1Qf6dDaR';
+let tsId = null, tsEspera = null;
+function tsDar(token){ const f = tsEspera; tsEspera = null; if (f) f(token || ''); }
+window.simpliaTurnstile = () => {
+  try {
+    tsId = window.turnstile.render('#ts', { sitekey: TURNSTILE_SITEKEY, action: 'alta', execution: 'execute',
+      callback: (t) => tsDar(t), 'error-callback': () => { tsDar(''); return true; }, 'expired-callback': () => {}, 'timeout-callback': () => tsDar('') });
+  } catch (e) { console.warn('Turnstile', e); }
+};
+{
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=simpliaTurnstile';
+  s.async = true; s.defer = true;
+  document.head.append(s);
+}
+// Un token nuevo para cada petición (valen una vez y 5 minutos). Sin Turnstile cargado, va vacío y n8n lo rechaza.
+function tokenTurnstile(){
+  return new Promise((res) => {
+    if (!window.turnstile || tsId === null) return res('');
+    const t = setTimeout(() => tsDar(''), 20000);
+    tsEspera = (tok) => { clearTimeout(t); res(tok); };
+    try { window.turnstile.reset(tsId); window.turnstile.execute(tsId); } catch (e) { tsDar(''); }
+  });
+}
+
 // ---------- 1. Pedir el enlace ----------
 $('fPedir').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso('');
@@ -299,8 +329,9 @@ $('fPedir').addEventListener('submit', async (ev) => {
   if (!c) return aviso(MENSAJE_GENERAL);
   const b = $('bPedir'); b.disabled = true; b.textContent = 'Mandando…';
   try {
+    const turnstile = await tokenTurnstile();
     const r = await fetch(N8N_ENLACE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, web, acepto: c.version, base: BASE, sitio: $('sitio').value }) });
+      body: JSON.stringify({ email, web, acepto: c.version, base: BASE, sitio: $('sitio').value, turnstile }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok){
       $('mandadoTexto').textContent = 'Te hemos mandado un enlace a ' + email + '. Ábrelo para seguir.';
