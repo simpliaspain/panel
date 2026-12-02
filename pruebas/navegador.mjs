@@ -939,6 +939,19 @@ await seccion('Conversaciones · Formularios', async () => {
   p.w.close();
 });
 
+// 02/12 (usuario): debajo de la caja de WhatsApp, qué hace el asistente al escribir el equipo (SQL 262).
+await seccion('WhatsApp · la caja dice cuánto se calla el asistente', async () => {
+  for (const [valor, patron] of [[240, /deja de contestar a \S+ durante 4 horas/], [90, /durante 1 h 30 min/], [0, /sigue contestando/], [undefined, /durante unas horas/]]){
+    const rpc = (fn, a) => fn === 'mt_mi_pausa_humano' ? (valor === undefined ? { __fallo: 'sinfuncion' } : valor) : rpcCliente(fn, a);
+    const p = await entrarCliente(1400, rpc);
+    await ir(p, 'convs');
+    p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
+    await espera(120);
+    comprobar(`con ${valor === undefined ? 'la función sin instalar' : valor + ' min'}: «${patron.source.replace(/\\S\+/, 'X')}»`, patron.test(leerTexto(p, '#wa-nota')), true);
+    p.w.close();
+  }
+});
+
 // 01/12 (decisión del usuario, SQL 260): ticket por servicio y tasa de cierre, rellenos solos y editables.
 await seccion('Configuración · ventas estimadas, rellenas solas y se guardan solas', async () => {
   limpiarDemo(); GUARDADO = null;

@@ -2597,6 +2597,13 @@ body[data-vista="convs"] #plista .pers .ini{box-shadow:0 0 0 2px #fff,0 2px 6px 
 #ventas-est .ve-h{font-size:13px;font-weight:700;margin:0 0 8px}
 #ventas-est .ve-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 16px;margin-bottom:8px}
 #ventas-est .ve-fila label{display:block;font-size:13px;color:var(--tinta-suave);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* WhatsApp: frase bajo la caja, lo que sube a la lista y el reenganche automático (02/12) */
+.wa-nota{margin:6px 2px 0;font-size:12px;line-height:1.45;color:var(--gris)}
+#plista .pers.llega{animation:persLlega 1.6s ease-out}
+@keyframes persLlega{0%{background:rgba(18,183,106,.16)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){#plista .pers.llega{animation:none}}
+.crm-acc-info{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--gris);white-space:nowrap}
+.crm-acc-info svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* WhatsApp: el chat a toda altura y la caja de escribir pegada abajo (02/12, opción A) */
 @media (min-width:1001px){
   body[data-vista="convs"] #pdetalle{display:flex;flex-direction:column;height:calc(100vh - 112px);max-height:none;padding-bottom:0}
@@ -3385,7 +3392,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-02d · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-02e · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -10794,8 +10801,27 @@ async function refrescarConvs(){
 
   // Si mientras tanto alguien se ha puesto a escribir en el buscador,
   // repintar la lista le quitaría el foco a mitad de palabra.
-  if (!escribiendo()) render($('#buscar')?.value.trim() || '');
+  if (!escribiendo()){ const antes = convsFoto(); render($('#buscar')?.value.trim() || ''); convsAnimar(antes); }
   await refrescarDetalle();
+}
+// 02/12 (usuario: «la animación no ha sido la mejor»): al ponerse al día, cada conversación
+// se desliza desde donde estaba hasta su sitio nuevo (FLIP, solo transform) y la que sube
+// arriba con un mensaje nuevo se ilumina un momento. Las nuevas entran desde arriba.
+function convsFoto(){
+  const m = new Map();
+  document.querySelectorAll('#plista .pers[data-c]').forEach(f => m.set(f.dataset.c, { top: f.getBoundingClientRect().top, txt: f.textContent }));
+  return m;
+}
+function convsAnimar(antes){
+  if (MOV_REDUCIDO.matches || !antes.size) return;
+  [...document.querySelectorAll('#plista .pers[data-c]')].slice(0, 40).forEach((f, i) => {
+    if (!f.animate) return;
+    const a = antes.get(f.dataset.c), top = f.getBoundingClientRect().top;
+    if (!a){ f.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' }); f.classList.add('llega'); setTimeout(() => f.classList.remove('llega'), 1600); return; }
+    const dy = a.top - top;
+    if (Math.abs(dy) > 1) f.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.32,.72,0,1)' });
+    if (dy > 1 && i < 3 && a.txt !== f.textContent){ f.classList.add('llega'); setTimeout(() => f.classList.remove('llega'), 1600); }
+  });
 }
 
 // Repinta solo el interior del panel: los filtros son instantáneos
@@ -11604,7 +11630,7 @@ async function pintarAjustes(silencioso){
 // arriba, las usa.)
 // 01/12: también las de las migraciones del rediseño que pueden no estar instaladas (252, 257, 258, 260).
 function esOpcional(n){
-  return ['mt_guardar_parametros', 'mt_mi_lista_espera', 'mt_ventas_estimadas', 'mt_parametros_rellenar', 'mt_integraciones_leer',
+  return ['mt_guardar_parametros', 'mt_mi_lista_espera', 'mt_ventas_estimadas', 'mt_parametros_rellenar', 'mt_integraciones_leer', 'mt_mi_pausa_humano',
     'mt_integracion_guardar', 'mt_integracion_clave', 'mt_integracion_probar', 'mt_integracion_borrar', 'mt_integracion_pedir'].includes(n);
 }
 function sinFuncion(e, nombre = 'mt_guardar_parametros'){
@@ -12704,6 +12730,7 @@ async function refrescarEmbudoVista(){
 // con la ficha abierta vacía el fondo un instante, la página se
 // encoge y el modal salta.
 async function refrescarEmbudo(){
+  const visitas = leerVisitas();   // 02/12: para saber si ya hay un reenganche automático
   const [a, b, e, ci, mk] = await Promise.all([
     supabase.rpc('mt_mis_leads'),
     supabase.rpc('mt_embudo_resumen'),
@@ -12712,6 +12739,7 @@ async function refrescarEmbudo(){
     supabase.rpc('mt_embudo_marcas_leer')
   ]);
   embPonerMarcas(mk);
+  await visitas;
   if (a.data) LEADS = a.data;
   if (b.data) EMBUDO = b.data;
   if (ci && !ci.error) EMB_CITAS = ci.data || [];
@@ -13716,7 +13744,12 @@ function crmAccion(p){
   if (urg >= 1) return { k: form ? 'llamar' : 'seguimiento', t: form ? 'Llamar' : 'Hacer seguimiento' };
   if (urg === 0) return null;   // ya tiene un contacto programado: se ve la fecha, y la acción vuelve ese día
   if (form) return { k: 'llamar', t: 'Llamar' };
-  if (e === 'pregunto') return { k: 'reenganchar', t: 'Reenganchar' };
+  if (e === 'pregunto'){
+    const re = VISITAS.get(p.lead?.user_ref)?.reenganche, cuando = re?.cuando ? new Date(re.cuando).getTime() : 0;
+    if (re?.estado === 'programado' && cuando > Date.now()) return { k: 'reauto', t: `Reenganche auto · ${diaYHora(re.cuando)}`, info: true };
+    if (re?.estado === 'enviado' && cuando && Date.now() - cuando < 3 * 864e5) return { k: 'reauto', t: `Reenganche auto enviado · ${diaYHora(re.cuando)}`, info: true };
+    return { k: 'reenganchar', t: 'Reenganchar' };
+  }
   if (e === 'datos') return { k: 'visita', t: 'Proponer visita' };
   return null;
 }
@@ -13725,7 +13758,7 @@ const CRM_ACC_ICO = {
   abrir: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
   cerro: '<path d="M20 6 9 17l-5-5"/>'
 };
-const crmAccHtml = (p, a = crmAccion(p)) => a ? `<button type="button" class="crm-acc crm-acc-${a.k}" data-crmacc="${a.k}" data-crmk="${esc(p.k)}">
+const crmAccHtml = (p, a = crmAccion(p)) => a?.info ? `<span class="crm-acc-info" data-tip="El asistente ya se encarga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>${esc(a.t)}</span>` : a ? `<button type="button" class="crm-acc crm-acc-${a.k}" data-crmacc="${a.k}" data-crmk="${esc(p.k)}">
   <svg viewBox="0 0 24 24" aria-hidden="true">${CRM_ACC_ICO[a.k] || '<path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/>'}</svg>${esc(a.t)}</button>` : '';
 function crmMasDias(n){ const d = new Date(hoyMadrid() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 async function crmAccionHacer(k, tipo, boton){
@@ -14886,6 +14919,29 @@ function waNombre(contact){
   const c = (typeof CONTACTOS !== 'undefined' ? CONTACTOS : []).find(x => x.user_ref === contact) || {};
   return { c, nombre: String(c.nombre || '').trim().split(/\s+/)[0] || '' };
 }
+// 02/12 (usuario): debajo de la caja, qué hace el asistente cuando escribe el equipo. Al enviar,
+// sale del WhatsApp de la empresa; la entrada de YCloud ve el eco y pausa al asistente con esa
+// persona el tiempo de la empresa (mt_tenants.pausa_humano_min, SQL 262).
+let PAUSA_H, PAUSA_H_SLUG = null;
+function waDuracion(min){
+  const m = Math.round(Number(min) || 0), h = Math.floor(m / 60), r = m % 60;
+  if (!h) return `${m} minutos`;
+  return h === 1 && !r ? '1 hora' : r ? `${h} h ${r} min` : `${h} horas`;
+}
+function waNota(nombre){
+  const quien = nombre ? esc(nombre.split(/\s+/)[0]) : 'esta persona';
+  if (PAUSA_H === 0) return `Se abre el WhatsApp de la empresa. El asistente sigue contestando a ${quien} aunque le escribas.`;
+  const t = Number(PAUSA_H) > 0 ? waDuracion(PAUSA_H) : 'unas horas';
+  return `Se abre el WhatsApp de la empresa. Al enviarlo, el asistente deja de contestar a ${quien} durante ${t} (o hasta que quites la pausa).`;
+}
+async function waPausaCargar(){
+  if (PAUSA_H_SLUG === TENANT?.slug && PAUSA_H !== undefined) return;
+  PAUSA_H_SLUG = TENANT?.slug || null;
+  const r = await supabase.rpc('mt_mi_pausa_humano', {}).then(x => x, () => ({ error: true }));
+  const v = r?.data;
+  PAUSA_H = !r?.error && (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v)))) ? Number(v) : null;
+  const n = $('#wa-nota'), c = $('#wa-comp'); if (n && c) n.innerHTML = waNota(waNombre(c.dataset.c).nombre);
+}
 function waComponer(el, contact, foco){
   if (!el?.insertAdjacentHTML) return;   // 01/12 (usuario): también la ve el equipo de Simplia (misma vista que el cliente)
   const { c, nombre } = waNombre(contact);
@@ -14897,7 +14953,9 @@ function waComponer(el, contact, foco){
       <textarea id="wa-txt" rows="1" maxlength="4000" placeholder="Escribe a ${esc(nombre || 'esta persona')}…">${esc(WA_BORR.get(contact) || '')}</textarea>
       <button type="button" class="wa-env" id="wa-env" data-tip="Se abre en el WhatsApp de la empresa con el texto listo (gratis, sin límite de 24 h). Ctrl+Enter">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Enviar</span></button></div>
+    <p class="wa-nota" id="wa-nota">${waNota(nombre)}</p>
   </div>`);
+  if (PAUSA_H === undefined) waPausaCargar();
   if (foco){ const t = $('#wa-txt'); t.focus({ preventScroll: true }); try { t.setSelectionRange(foco[0], foco[1]); } catch {} }
 }
 document.addEventListener('input', e => { if (e.target?.id === 'wa-txt') WA_BORR.set(e.target.closest('#wa-comp')?.dataset.c, e.target.value); });
