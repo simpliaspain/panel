@@ -2802,7 +2802,7 @@ details[open]::details-content{block-size:auto}
 .crm-limpiar{background:none;color:var(--pulso-texto);font-size:13px;font-weight:600;padding:8px}
 /* tabla */
 .crm-tabla{background:var(--vidrio-fuerte);border:1px solid var(--vidrio-linea);border-radius:16px;box-shadow:var(--sombra-1);overflow:hidden}
-.crm-fila{display:grid;grid-template-columns:minmax(200px,2.2fr) 110px 150px minmax(140px,1.6fr) 150px 100px 96px;
+.crm-fila{display:grid;grid-template-columns:minmax(190px,1.8fr) 110px 140px 130px minmax(170px,2fr) 160px 90px;
   align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--linea);cursor:pointer;min-height:58px}
 .crm-fila:first-child{border-top:0}
 .crm-fila.crm-th{cursor:default;min-height:0;padding-top:10px;padding-bottom:10px;background:rgba(247,250,255,.8);
@@ -2816,6 +2816,7 @@ details[open]::details-content{block-size:auto}
   background:var(--av,var(--pulso));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .crm-nom{min-width:0}.crm-nom b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crm-nom span{display:block;font-size:12px;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-busca-c{font-size:13px;font-weight:700;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crm-que{font-size:13px;color:var(--tinta-suave);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .crm-sig{font-size:12px;font-weight:600;color:var(--tinta-suave);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .crm-acc{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;margin:0;border-radius:999px;border:1px solid color-mix(in srgb,var(--pulso) 28%,transparent);
@@ -2848,7 +2849,7 @@ button.crm-etq:focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
 .crm-vacio b{display:block;color:var(--tinta);font-size:15px;margin-bottom:4px}
 @media (max-width:1180px){
   .crm-fila{grid-template-columns:minmax(180px,2fr) 150px minmax(120px,1.4fr) 140px}
-  .crm-fila>:nth-child(2),.crm-fila>:nth-child(6),.crm-fila>:nth-child(7){display:none}
+  .crm-fila>:nth-child(2),.crm-fila>:nth-child(5),.crm-fila>:nth-child(7){display:none}
 }
 @media (max-width:640px){
   .crm-fila{grid-template-columns:1fr auto;gap:6px 10px}
@@ -3332,7 +3333,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-01h · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-01i · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -13450,6 +13451,30 @@ function crmSig(p){
   }
   return { txt: '—', cl: '', urg: -1, t: Infinity };
 }
+// 02/12 (usuario): «Busca» en 1-3 palabras (estilo «Despacho privado», «Sala», «Smart Office») y
+// «Observaciones» con el detalle. Sin IA: sale de lo que ya se ha guardado de cada lead.
+const CRM_BUSCA = [
+  [/smart\s*office/, 'Smart Office'], [/iniciaci/, 'Iniciación'], [/virtual|domicili/, 'Oficina virtual'],
+  [/sala|reuni|formaci|evento|aula/, 'Sala'], [/puesto fijo|mesa fija/, 'Puesto fijo'],
+  [/flex|bono|coworking|puesto|mesa/, 'Coworking'], [/despacho/, 'Despacho privado'], [/oficina|equipo/, 'Oficina'],
+  [/parking|aparcamiento|plaza/, 'Parking'], [/taquilla|almac/, 'Taquilla']
+];
+function crmBusca(p){
+  const serv = String(p.lead?.servicio || '').trim().replace(/\s+/g, ' ');
+  if (serv && serv.split(' ').length <= 3) return serv[0].toUpperCase() + serv.slice(1);
+  const t = crmNorm([serv, p.que, p.lead?.notas].filter(Boolean).join(' '));
+  return (CRM_BUSCA.find(([re]) => re.test(t)) || [])[1] || '';
+}
+function crmObs(p){
+  const l = p.lead;
+  if (!l || p.espera) return p.que || '';
+  const n = Number(l.personas);
+  const min = t => { t = String(t || '').trim(); return t ? t[0].toLowerCase() + t.slice(1) : ''; };
+  const partes = [n > 0 ? `${nf.format(n)} ${n === 1 ? 'persona' : 'personas'}` : '', l.ubicacion, l.cuando_necesita ? 'para ' + min(l.cuando_necesita) : '',
+    min(l.permanencia), l.situacion_actual ? 'ahora: ' + min(l.situacion_actual) : ''].map(x => String(x || '').trim()).filter(Boolean);
+  if (partes.length) return partes.join(' · ');
+  return String(l.notas || l.ultimo_texto || '').trim();
+}
 const crmNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 // Las personas con los filtros de arriba (canal, servicio, centro, periodo y búsqueda), sin vista ni etapa.
 // 01/12 (usuario): canal, servicio y centro se marcan como opciones: uno, varios o ninguno (= todos).
@@ -13462,7 +13487,7 @@ function crmBase(todas){
     crmEn('servicio', crmNorm(p.lead?.servicio)) &&
     crmEn('centro', crmNorm(p.lead?.ubicacion)) &&
     (!CRM.periodo || p.fut || p.espera || embDias(p.ultima) <= CRM.periodo) &&
-    (!q || crmNorm(p.nombre).includes(q) || crmNorm(p.email).includes(q) || crmNorm(p.que).includes(q) || (num.length >= 3 && String(p.tel).includes(num))));
+    (!q || crmNorm(p.nombre).includes(q) || crmNorm(p.email).includes(q) || crmNorm(p.que).includes(q) || crmNorm(crmObs(p)).includes(q) || crmNorm(crmBusca(p)).includes(q) || (num.length >= 3 && String(p.tel).includes(num))));
 }
 function crmOrdenar(l){
   const s = CRM.dir, niv = p => CRM_ETAPAS.findIndex(([k]) => k === crmEtapa(p));
@@ -13668,8 +13693,8 @@ function crmPintarTabla(base){
   }
   // Quien está en la lista de espera lleva su marca también en las demás vistas.
   const esperan = new Set(esperando().map(e => e.user_ref));
-  t.innerHTML = `<div class="crm-fila crm-th" role="row">${th('nombre', 'Persona')}<span>Canal</span>${th('etapa', 'Etapa')}<span>Busca</span>${th('sig', 'Siguiente paso')}${th('valor', '€/mes', 1)}${th('ultima', 'Última', 1)}</div>
-    ${vistos.map(p => { const s = crmSig(p), e = crmEtapa(p), v = Number(p.lead?.valor_mes) || 0;
+  t.innerHTML = `<div class="crm-fila crm-th" role="row">${th('nombre', 'Persona')}<span>Canal</span>${th('etapa', 'Etapa')}<span>Busca</span><span>Observaciones</span>${th('sig', 'Siguiente paso')}${th('ultima', 'Última', 1)}</div>
+    ${vistos.map(p => { const s = crmSig(p), e = crmEtapa(p), busca = crmBusca(p), obs = crmObs(p);
       const mover = p.espera ? p.enlace?.k : p.k, marca = !p.espera && p.lead && esperan.has(p.lead.user_ref);
       const etq = !e ? '<span class="crm-nada">—</span>'
         : `<${mover ? 'button type="button"' : 'span'} class="crm-etq" style="--c:${CRM_COLOR[e] || '#64748B'}"${mover ? ` data-embmover="${esc(mover)}" aria-haspopup="menu" data-tip="Mover de etapa"` : ''}>${CRM_NOMBRE[e] || e}</${mover ? 'button' : 'span'}>`;
@@ -13678,9 +13703,9 @@ function crmPintarTabla(base){
           <span>${esc(p.nombre ? (p.tel ? telVer(p.tel) : p.email) : (p.email || ''))}</span></span></span>
         <span class="crm-can">${CRM_ICO[p.canal] || ''}${EMB_CANALES[p.canal] || ''}</span>
         <span>${etq}</span>
-        <span class="crm-que">${esc(p.que || 'Sin concretar')}</span>
+        <span class="crm-busca-c">${busca ? esc(busca) : '<span class="crm-nada">—</span>'}</span>
+        <span class="crm-que"${obs ? ` title="${esc(obs)}"` : ''}>${obs ? esc(obs) : '<span class="crm-nada">—</span>'}</span>
         <span class="crm-sig ${s.cl}">${(() => { const a = crmAccion(p), txt = marca && s.urg < 0 ? '' : (s.txt === '—' && a ? '' : esc(s.txt)); return `${txt ? `<span class="crm-sigt">${txt}</span>` : ''}${marca ? '<i class="crm-esp">En espera</i>' : ''}${crmAccHtml(p, a)}`; })()}</span>
-        <span class="crm-val">${v > 0 ? nf.format(v) + ' €' : '<span style="color:var(--gris-claro)">—</span>'}</span>
         <span class="crm-hace">${p.ultima ? esc(desdeEntonces(p.ultima).txt) : ''}</span>
       </div>`; }).join('')}
     <div class="crm-pie"><span>${nf.format(l.length)} ${l.length === 1 ? 'persona' : 'personas'}</span>
