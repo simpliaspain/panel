@@ -3385,7 +3385,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-02c · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-02d · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -9295,7 +9295,8 @@ async function datos(periodo = PERIODO, ligero = false){
     supabase.rpc('mt_mi_demanda', { p_desde: desde }),
     supabase.rpc('mt_mi_lista_espera'),
     // 01/12 (SQL 260): las ventas estimadas del periodo. Si la función no está, no sale la partida.
-    supabase.rpc('mt_ventas_estimadas', { p_desde: desde }).then(r => r, () => ({ error: true }))
+    (VE_RELLENO ? Promise.resolve() : supabase.rpc('mt_parametros_rellenar', {}).then(() => { VE_RELLENO = true; }, () => {}))
+      .then(() => supabase.rpc('mt_ventas_estimadas', { p_desde: desde })).then(r => r, () => ({ error: true }))
   ]);
   aplicaEspera(espera);
   VENTAS_EST = ventasEst && !ventasEst.error && ventasEst.data && typeof ventasEst.data === 'object' && !Array.isArray(ventasEst.data) ? ventasEst.data : null;
@@ -9924,7 +9925,7 @@ function horasTexto(min){
   if (!h) return `${nf.format(r)}&nbsp;min`;
   return `${nf.format(h)}&nbsp;h${r ? `&nbsp;${r}&nbsp;min` : ''}`;
 }
-let VENTAS_EST = null;   // mt_ventas_estimadas (SQL 260), del periodo del Latido
+let VENTAS_EST = null, VE_RELLENO = false;   // 02/12: el Latido rellena la tasa y los tickets si aún no estaban   // mt_ventas_estimadas (SQL 260), del periodo del Latido
 function bloqueNumeros(n){
   if (!n) return '';
   const falta = new Set(Array.isArray(n.faltan) ? n.faltan : []);
@@ -9938,14 +9939,14 @@ function bloqueNumeros(n){
 
   // Una partida sin su parámetro no enseña un cero, que parecería un
   // dato: dice qué falta y dónde se pone.
-  const fila = (titulo, importe, cuenta, falta_de) => `
+  const fila = (titulo, importe, cuenta, falta_de, donde = '«Parámetros de cálculo»') => `
     <div class="tn-fila">
       <div class="tn-cab"><b>${titulo}</b>
         <span class="tn-eur">${falta_de ? '—' : eur(importe)}</span></div>
       <div class="tn-cuenta${falta_de ? ' tn-falta' : ''}">${
         falta_de ? (CFG.rol === 'operador'
           || veEscritura()
-          ? 'Falta un dato: ponlo en Configuración, en «Parámetros de cálculo».'
+          ? `Falta un dato: ponlo en Configuración, en ${donde}.`
           : 'Falta un dato de cálculo. Pídeselo a quien administra vuestra cuenta.') : cuenta}</div>
     </div>`;
 
@@ -9992,7 +9993,7 @@ function bloqueNumeros(n){
       `<strong>${nf.format(Number(ve.abiertas) || 0)}</strong> ${Number(ve.abiertas) === 1 ? 'visita' : 'visitas'} sin respuesta
        × <strong>${nf.format(Number(ve.tasa) || 0)}&nbsp;%</strong> de cierre × el ticket de su servicio${Number(ve.alquilaron) ? `
        + <strong>${nf.format(Number(ve.alquilaron))}</strong> que ${Number(ve.alquilaron) === 1 ? 'alquiló' : 'alquilaron'} sin marcar como cliente` : ''}`,
-      !(Number(ve.tasa) > 0) ? 'la tasa de cierre' : null)]] : []),
+      !(Number(ve.tasa) > 0) ? 'la tasa de cierre' : null, '«Ventas estimadas»')]] : []),
   ].sort((a,b) => b[0] - a[0]).map(x => x[1]).join('');
 
   // El total lo suma el navegador y no la base, porque la base

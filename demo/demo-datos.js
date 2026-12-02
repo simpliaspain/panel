@@ -133,7 +133,10 @@
   const AJUSTES = {
     ticket_medio_eur: 480, minutos_por_conversacion: 20, coste_hora_eur: 24,
     horario: { inicio: 9, fin: 19, dias: [1, 2, 3, 4, 5] },
-    email_avisos: ['comercial@coworkingdemo.es', 'direccion@coworkingdemo.es']
+    email_avisos: ['comercial@coworkingdemo.es', 'direccion@coworkingdemo.es'],
+    // Ventas estimadas (SQL 260): en la demo, ya rellenas desde el principio.
+    tasa_cierre: 30,
+    ticket_por_servicio: { 'Despacho privado': 690, 'Puesto fijo': 260, 'Puesto flexible': 180, 'Oficina virtual': 49, 'Sala de reuniones': 35, 'Oficina para equipo': 2100 }
   };
 
   /* ---------- 4. Personas ---------- */
