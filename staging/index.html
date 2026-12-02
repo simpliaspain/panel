@@ -2590,6 +2590,13 @@ body[data-vista="convs"] #pdetalle .wa-comp{background:rgba(255,255,255,.9);-web
 body[data-vista="convs"] #plista .pers{transition:background-color .15s ease,box-shadow .2s ease}
 body[data-vista="convs"] #plista .pers.on{background:#fff;box-shadow:inset 3px 0 0 #12B76A,0 6px 18px -10px rgba(10,14,26,.25)}
 body[data-vista="convs"] #plista .pers .ini{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(10,14,26,.12)}
+/* Ventas estimadas en Configuración (01/12) */
+#ventas-est .ve-tasa{max-width:260px;margin:12px 0 18px}
+#ventas-est .ve-tasa label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+#ventas-est .ve-tasa small{display:block;font-size:12px;color:var(--gris);margin-top:6px}
+#ventas-est .ve-h{font-size:13px;font-weight:700;margin:0 0 8px}
+#ventas-est .ve-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 16px;margin-bottom:8px}
+#ventas-est .ve-fila label{display:block;font-size:13px;color:var(--tinta-suave);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Filtros de Leads con casillas (01/12) */
 .crm-multi{cursor:pointer;gap:6px}
 .crm-multi b{font-weight:700;color:var(--tinta)}
@@ -3325,7 +3332,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-01g · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-01h · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -9095,7 +9102,7 @@ async function datos(periodo = PERIODO, ligero = false){
   // el panel abierto (lo normal en una demostración) salía como un
   // número de WhatsApp y con «Llamar» roto. Si fallan, se queda la
   // lista que había.
-  const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers, demanda, espera] = await Promise.all([
+  const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers, demanda, espera, ventasEst] = await Promise.all([
     deCache ? Promise.resolve(null) : supabase.rpc('mt_mis_contactos'),
     deCache ? guardado('convs') : supabase.rpc('mt_conversaciones_lista', { p_limite: 1000 }),
     supabase.rpc('mt_resumen',    { p_horas: horas, p_desde: desde }),
@@ -9114,9 +9121,12 @@ async function datos(periodo = PERIODO, ligero = false){
     supabase.rpc('mt_actividad_personas', { p_limite: 40 }),
     // 30/11 (SQL 210-211): lo que no se pudo dar y quién espera hueco.
     supabase.rpc('mt_mi_demanda', { p_desde: desde }),
-    supabase.rpc('mt_mi_lista_espera')
+    supabase.rpc('mt_mi_lista_espera'),
+    // 01/12 (SQL 260): las ventas estimadas del periodo. Si la función no está, no sale la partida.
+    supabase.rpc('mt_ventas_estimadas', { p_desde: desde }).then(r => r, () => ({ error: true }))
   ]);
   aplicaEspera(espera);
+  VENTAS_EST = ventasEst && !ventasEst.error && ventasEst.data && typeof ventasEst.data === 'object' && !Array.isArray(ventasEst.data) ? ventasEst.data : null;
   if (!deCache && convs && !convs.error && patron && !patron.error) LAT_PESADO_T.set(periodo, Date.now());
   if (cts && !cts.error && Array.isArray(cts.data)) CONTACTOS = cts.data;
   if (pers && !pers.error && Array.isArray(pers.data)) ACT_PERS = pers.data;
@@ -9742,6 +9752,7 @@ function horasTexto(min){
   if (!h) return `${nf.format(r)}&nbsp;min`;
   return `${nf.format(h)}&nbsp;h${r ? `&nbsp;${r}&nbsp;min` : ''}`;
 }
+let VENTAS_EST = null;   // mt_ventas_estimadas (SQL 260), del periodo del Latido
 function bloqueNumeros(n){
   if (!n) return '';
   const falta = new Set(Array.isArray(n.faltan) ? n.faltan : []);
@@ -9751,6 +9762,7 @@ function bloqueNumeros(n){
   if (n.minutos_por_conv == null) falta.add('minutos');
   if (n.coste_hora == null)       falta.add('coste_hora');
   const eur = v => nf.format(Math.round(Number(v) || 0)) + ' €';
+  const ve = VENTAS_EST;
 
   // Una partida sin su parámetro no enseña un cero, que parecería un
   // dato: dice qué falta y dónde se pone.
@@ -9802,6 +9814,13 @@ function bloqueNumeros(n){
        ${n.ganados === 1 ? 'cliente ganado' : 'clientes ganados'}
        × <strong>${nf.format(n.ticket_medio)}&nbsp;€</strong> de cuota al mes`,
       falta.has('ticket') ? 'el pago medio de un cliente' : null)],
+    // 01/12 (decisión del usuario): lo que no se marca como «Cliente» se estima con su tasa de cierre
+    // y el ticket de cada servicio (Configuración › Ventas estimadas).
+    ...(ve ? [[Number(ve.estimado_eur) || 0, fila('Ventas estimadas', ve.estimado_eur,
+      `<strong>${nf.format(Number(ve.abiertas) || 0)}</strong> ${Number(ve.abiertas) === 1 ? 'visita' : 'visitas'} sin respuesta
+       × <strong>${nf.format(Number(ve.tasa) || 0)}&nbsp;%</strong> de cierre × el ticket de su servicio${Number(ve.alquilaron) ? `
+       + <strong>${nf.format(Number(ve.alquilaron))}</strong> que ${Number(ve.alquilaron) === 1 ? 'alquiló' : 'alquilaron'} sin marcar como cliente` : ''}`,
+      !(Number(ve.tasa) > 0) ? 'la tasa de cierre' : null)]] : []),
   ].sort((a,b) => b[0] - a[0]).map(x => x[1]).join('');
 
   // El total lo suma el navegador y no la base, porque la base
@@ -9810,6 +9829,7 @@ function bloqueNumeros(n){
   // tocar el total.
   const total = (Number(n.tiempo_eur) || 0)
               + (Number(n.ventas_eur) || 0)
+              + (ve && Number(ve.tasa) > 0 ? Number(ve.estimado_eur) || 0 : 0)
               + (falta.has('ticket') ? 0 : Number(n.fuera_horario_eur) || 0);
   // Sin ningún dato de cálculo, el total no es 0 €: no se sabe. Un
   // «0 €/mes» enorme parecía una cifra; si falta una parte, se dice.
@@ -11204,6 +11224,11 @@ async function pintarAjustes(silencioso){
         </dl>`}
     </div>
 
+    <div class="panel" id="ventas-est">
+      <h3>Ventas estimadas</h3>
+      <div id="ve-cuerpo"><div class="esq esq-panel"></div></div>
+    </div>
+
 
     ${CFG.documentos && CFG.documentos.length ? `<div class="panel">
       <h3>Información del servicio</h3>
@@ -11404,7 +11429,11 @@ async function pintarAjustes(silencioso){
 // que falte DENTRO de ella es un fallo de verdad y se cuenta.
 // (Declaraciones de función, no const: el envoltorio de rpc, que está más
 // arriba, las usa.)
-function esOpcional(n){ return n === 'mt_guardar_parametros' || n === 'mt_mi_lista_espera'; }
+// 01/12: también las de las migraciones del rediseño que pueden no estar instaladas (252, 257, 258, 260).
+function esOpcional(n){
+  return ['mt_guardar_parametros', 'mt_mi_lista_espera', 'mt_ventas_estimadas', 'mt_parametros_rellenar', 'mt_integraciones_leer',
+    'mt_integracion_guardar', 'mt_integracion_clave', 'mt_integracion_probar', 'mt_integracion_borrar', 'mt_integracion_pedir'].includes(n);
+}
 function sinFuncion(e, nombre = 'mt_guardar_parametros'){
   const m = String(e?.message || '');
   return (e?.code === 'PGRST202' && (!m || m.includes(nombre)))
@@ -14698,6 +14727,59 @@ function ajVaciar(){
   AJ_SUCIO = false;
   return true;
 }
+/* ---------- Ventas estimadas (SQL 260, 01/12, decisión del usuario) ----------
+   Configuración › General: la tasa de cierre y el ticket medio de cada servicio.
+   Se rellenan solos al abrir (mt_parametros_rellenar: con sus datos, sin pisar lo
+   que haya cambiado el cliente) y se guardan solos 1 s después de escribir. */
+const VE = { aj: null, t: 0 };
+async function veCargar(){
+  const c = $('#ve-cuerpo'); if (!c) return;
+  const r = await supabase.rpc('mt_parametros_rellenar', {}).then(x => x, () => ({ error: true }));
+  const c2 = $('#ve-cuerpo'); if (!c2) return;
+  if (r?.error || !r?.data || typeof r.data !== 'object' || Array.isArray(r.data)){
+    if (r?.error && sinFuncion(r.error, 'mt_parametros_rellenar')) { $('#ventas-est')?.setAttribute('hidden', ''); return; }
+    c2.innerHTML = '<p class="hint">No se ha podido cargar. Vuelve a entrar en Configuración en un momento.</p>'; return;
+  }
+  VE.aj = r.data; vePintar();
+}
+function vePintar(){
+  const c = $('#ve-cuerpo'); if (!c || !VE.aj) return;
+  const t = VE.aj.ticket_por_servicio && typeof VE.aj.ticket_por_servicio === 'object' && !Array.isArray(VE.aj.ticket_por_servicio) ? VE.aj.ticket_por_servicio : {};
+  const serv = Object.entries(t);
+  c.innerHTML = `<p class="ph">Para las visitas que no dicen si alquilaron. Se rellena solo con tus datos; cámbialo cuando quieras.</p>
+    ${veEscritura() ? `<div class="ve-tasa"><label for="ve-tasa">Tasa de cierre</label>
+        <div class="campo-u"><input id="ve-tasa" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 30" value="${esc(numCampo(VE.aj.tasa_cierre))}"><span>%</span></div>
+        <small>De cada 100 visitas, cuántas alquilan.</small></div>
+      <h4 class="ve-h">Ticket medio por servicio</h4>
+      <div class="ve-lista">${serv.map(([k, v], i) => `<div class="ve-fila"><label for="ve-t${i}">${esc(k)}</label>
+        <div class="campo-u"><input id="ve-t${i}" data-veserv="${esc(k)}" type="text" inputmode="decimal" autocomplete="off" placeholder="—" value="${esc(numCampo(v))}"><span>€/mes</span></div></div>`).join('')
+        || '<p class="hint">Aún no hay servicios: salen solos cuando los leads dicen lo que buscan.</p>'}</div>
+      <span id="msgve" class="msg-ok" role="status" aria-live="polite"></span>`
+    : `<dl class="ficha"><dt>Tasa de cierre</dt><dd>${VE.aj.tasa_cierre != null ? nf.format(Number(VE.aj.tasa_cierre)) + ' %' : '—'}</dd>
+        ${serv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v != null ? nf.format(Number(v)) + ' €/mes' : '—'}</dd>`).join('')}</dl>`}`;
+}
+async function veGuardar(){
+  clearTimeout(VE.t); VE.t = 0;
+  const c = $('#ve-cuerpo'), m = $('#msgve'); if (!c || !m) return;
+  const tasa = leerNumero($('#ve-tasa')?.value || '');
+  if (tasa === undefined || (tasa !== null && (tasa < 0 || tasa > 100))){ m.textContent = 'La tasa de cierre tiene que estar entre 0 y 100.'; m.className = 'msg-err'; return; }
+  const tickets = {};
+  for (const i of c.querySelectorAll('[data-veserv]')){
+    const v = leerNumero(i.value);
+    if (v === undefined || (v !== null && (v < 0 || v > 100000))){ m.textContent = `El ticket de «${i.dataset.veserv}» tiene que ser un número, por ejemplo 350.`; m.className = 'msg-err'; return; }
+    tickets[i.dataset.veserv] = v;
+  }
+  m.textContent = 'Guardando…'; m.className = 'msg-ok';
+  const r = await guardarParametros({ tasa_cierre: tasa, ticket_por_servicio: tickets });
+  const m2 = $('#msgve'); if (!m2) return;
+  if (r?.error){ m2.textContent = 'No se ha podido guardar. ' + (mensajeError(r.error) || ''); m2.className = 'msg-err'; return; }
+  if (r?.data && typeof r.data === 'object') VE.aj = { ...VE.aj, ...r.data };
+  m2.textContent = 'Guardado'; m2.className = 'msg-ok';
+  setTimeout(() => { if ($('#msgve')?.textContent === 'Guardado') $('#msgve').textContent = ''; }, 2500);
+}
+document.addEventListener('input', e => { if (!e.target?.closest?.('#ve-cuerpo')) return; clearTimeout(VE.t); VE.t = setTimeout(veGuardar, 1000); });
+document.addEventListener('focusout', e => { if (e.target?.closest?.('#ve-cuerpo') && VE.t) veGuardar(); });
+
 function ajAutoGuardar(a, puede){
   AJ_ULT = { a, puede };
   const correosOk = () => [...document.querySelectorAll('#emails input')].every(i => !i.value.trim() || correoValido(i.value));
@@ -14709,6 +14791,7 @@ function ajAutoGuardar(a, puede){
   ['#tk', '#mn', '#ch'].forEach(s => $(s)?.addEventListener('input', () => ajPulsar('#guardarpar', 1000)));
   ['#tk', '#mn', '#ch'].forEach(s => $(s)?.addEventListener('blur', () => { if (AJ_T['#guardarpar']) ajPulsar('#guardarpar', 0); }));
   document.querySelectorAll('.sugmin [data-min]').forEach(b => b.addEventListener('click', () => ajPulsar('#guardarpar', 0)));
+  veCargar();
   ajPuestaPintar();
   ajBuscarEnlazar();
 }

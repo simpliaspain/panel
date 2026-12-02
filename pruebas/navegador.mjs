@@ -939,6 +939,19 @@ await seccion('Conversaciones · Formularios', async () => {
   p.w.close();
 });
 
+// 01/12 (decisión del usuario, SQL 260): ticket por servicio y tasa de cierre, rellenos solos y editables.
+await seccion('Configuración · ventas estimadas, rellenas solas y se guardan solas', async () => {
+  limpiarDemo(); GUARDADO = null;
+  const rpc = (fn, a) => fn === 'mt_parametros_rellenar' ? { ticket_por_servicio: { 'Despacho privado': 900, 'Coworking': 300 }, tasa_cierre: 30 } : rpcDemo(fn, a);
+  const p = await entrarCliente(1400, rpc);
+  await ir(p, 'ajustes'); await espera(150);
+  comprobar('sale «Ventas estimadas» ya relleno', p.$('#ve-tasa')?.value === '30' && p.w.document.querySelectorAll('[data-veserv]').length === 2, true);
+  escribir(p.w, p.$('#ve-tasa'), '35');
+  await espera(1300);   // espera de verdad: se guarda 1 s después de dejar de escribir
+  comprobar('al cambiar la tasa se guarda solo, con los tickets', JSON.stringify(GUARDADO), JSON.stringify({ tasa_cierre: 35, ticket_por_servicio: { 'Despacho privado': 900, 'Coworking': 300 } }));
+  await cerrarLimpio(p);
+});
+
 // CRM 2026: Configuración se guarda sola, sin pulsar «Guardar».
 await seccion('Configuración · se guarda sola al dejar de escribir', async () => {
   limpiarDemo(); NUMEROS_SIN_PARAMS = true; GUARDADO = null;
