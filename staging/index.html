@@ -2599,6 +2599,10 @@ body[data-vista="convs"] #plista .pers .ini{box-shadow:0 0 0 2px #fff,0 2px 6px 
 #ventas-est .ve-fila label{display:block;font-size:13px;color:var(--tinta-suave);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* WhatsApp: frase bajo la caja, lo que sube a la lista y el reenganche automático (02/12) */
 .wa-nota{margin:6px 2px 0;font-size:12px;line-height:1.45;color:var(--gris)}
+.wa-nota.mal{color:var(--rojo-texto);font-weight:600}
+.wa-env:disabled{opacity:.7;cursor:wait}
+.msg.a.eq .burb{background:linear-gradient(160deg,#0E9F6E,#057A55)!important;box-shadow:0 1px 1px rgba(5,122,85,.25),0 8px 20px -8px rgba(5,122,85,.5)!important}
+.msg.a.eq .rtag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:4px}
 #plista .pers.llega{animation:persLlega 1.6s ease-out}
 @keyframes persLlega{0%{background:rgba(18,183,106,.16)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){#plista .pers.llega{animation:none}}
@@ -3392,7 +3396,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-02e · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-02f · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -11630,7 +11634,7 @@ async function pintarAjustes(silencioso){
 // arriba, las usa.)
 // 01/12: también las de las migraciones del rediseño que pueden no estar instaladas (252, 257, 258, 260).
 function esOpcional(n){
-  return ['mt_guardar_parametros', 'mt_mi_lista_espera', 'mt_ventas_estimadas', 'mt_parametros_rellenar', 'mt_integraciones_leer', 'mt_mi_pausa_humano',
+  return ['mt_guardar_parametros', 'mt_mi_lista_espera', 'mt_ventas_estimadas', 'mt_parametros_rellenar', 'mt_integraciones_leer', 'mt_mi_pausa_humano', 'mt_whatsapp_envios',
     'mt_integracion_guardar', 'mt_integracion_clave', 'mt_integracion_probar', 'mt_integracion_borrar', 'mt_integracion_pedir'].includes(n);
 }
 function sinFuncion(e, nombre = 'mt_guardar_parametros'){
@@ -12057,9 +12061,14 @@ const PINTADO = new WeakMap();
 // reenganche, también los que salieron sin llegar a la memoria del
 // asistente. Si no está, la de siempre.
 async function leerMensajes(contact){
+  const env = supabase.rpc('mt_whatsapp_envios', { p_user_ref: contact }).then(r => r, () => ({ error: true }));
   let { data, error } = await supabase.rpc('mt_mensajes_contacto2', { p_user_ref: contact });
   if (error) ({ data, error } = await supabase.rpc('mt_mensajes_contacto', { p_user_ref: contact }));
-  return error ? null : (data || []);
+  if (error) return null;
+  // 02/12 (SQL 263): lo que el equipo escribió desde el panel, como burbuja «Equipo».
+  const e = await env;
+  const equipo = !e?.error && Array.isArray(e?.data) ? e.data.filter(x => x && x.texto).map(x => ({ papel: 'equipo', contenido: x.texto, cuando: x.en, quien: x.quien_email })) : [];
+  return equipo.length ? [...(data || []), ...equipo].sort((a, b) => new Date(a.cuando || 0) - new Date(b.cuando || 0)) : (data || []);
 }
 const GANCHOS_REENGANCHE = { pendiente: 'lo que quedó pendiente', siguiente_paso: 'el siguiente paso',
   objecion: 'lo que no le encajó', dato_util: 'un dato útil' };
@@ -12219,9 +12228,11 @@ function htmlDetalle(contact, msgs, conCerrar){
       const re = m.papel !== 'human' && m.reenganche && typeof m.reenganche === 'object' ? m.reenganche : null;
       const reTip = re ? 'Reenganche automático: se le escribió porque dejó de contestar'
         + (GANCHOS_REENGANCHE[re.gancho] ? ` · gancho: ${GANCHOS_REENGANCHE[re.gancho]}` : '') : '';
-      return sep + `<div class="msg ${m.papel === 'human' ? 'h' : 'a'}${re ? ' reeng' : ''}">
+      const eq = m.papel === 'equipo';
+      return sep + `<div class="msg ${m.papel === 'human' ? 'h' : eq ? 'a eq' : 'a'}${re ? ' reeng' : ''}">
         <div class="burb"${re ? ` title="${esc(reTip)}"` : ''}>${re
-          ? '<div class="rtag mono" aria-label="Mensaje de reenganche automático">↻ reenganche · auto</div>' : ''}<span class="btxt">${txtMensaje(txt, contact)}</span>
+          ? '<div class="rtag mono" aria-label="Mensaje de reenganche automático">↻ reenganche · auto</div>' : ''}${eq
+          ? `<div class="rtag" aria-label="Escrito por el equipo">Equipo${m.quien ? ' · ' + esc(String(m.quien).split('@')[0]) : ''}</div>` : ''}<span class="btxt">${txtMensaje(txt, contact)}</span>
           <div class="hora">${m.cuando ? hora(m.cuando) : 'sin hora'}${
             m.latencia_ms ? `, ${(m.latencia_ms/1000).toFixed(1).replace('.', ',')} s` : ''}</div>
         </div></div>`;
@@ -13772,10 +13783,15 @@ async function crmAccionHacer(k, tipo, boton){
     if (window.__DEMO) coAviso('Demo: aquí el ordenador o el móvil llamaría a ' + telVer(tel) + '.');
     else location.href = 'tel:' + tel;
   } else {
+    // 02/12 (usuario): sin abrir WhatsApp. Lleva a su conversación con el mensaje escrito en la
+    // caja; se revisa y se pulsa «Enviar» (sale por YCloud). Al enviarlo se apunta y se pone el
+    // próximo contacto (WA_ACC); si no se envía, no se apunta nada.
     const nombre = String(p.nombre || '').trim().split(/\s+/)[0] || '';
     const txt = CRM_ACC_TXT[tipo].replace('{nombre}', nombre).replace(/Hola ,/, 'Hola,').replace('{empresa}', crEmpresa());
-    if (window.__DEMO) coAviso('Demo: aquí se abriría el WhatsApp de la empresa con el mensaje listo.');
-    else window.open('https://wa.me/' + tel.slice(1) + '?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
+    const ref = p.lead?.user_ref;
+    if (ref){ WA_BORR.set(ref, txt); if (id) WA_ACC.set(ref, { id, tipo }); }
+    boton?.classList.add('hecha');
+    return crmIrConversacion(k);
   }
   boton?.classList.add('hecha');
   if (!id || !veEscritura()) return;
@@ -14909,6 +14925,8 @@ document.addEventListener('click', async e => {
    enviar. La entrada de YCloud ve ese mensaje (echo) y calla al asistente.
    ===================================================================== */
 const WA_BORR = new Map();
+// 02/12: el «Siguiente paso» de Leads que dejó el texto en la caja: se apunta al enviarlo.
+const WA_ACC = new Map();
 const WA_RAPIDAS = [
   ['¿Te llamo?', 'Hola {nombre}, soy del equipo de {empresa}. ¿Te viene bien que te llame ahora un momento?'],
   ['Confirmar visita', 'Hola {nombre}, te escribo de {empresa} para confirmar tu visita. ¿Te sigue viniendo bien?'],
@@ -14930,9 +14948,9 @@ function waDuracion(min){
 }
 function waNota(nombre){
   const quien = nombre ? esc(nombre.split(/\s+/)[0]) : 'esta persona';
-  if (PAUSA_H === 0) return `Se abre el WhatsApp de la empresa. El asistente sigue contestando a ${quien} aunque le escribas.`;
+  if (PAUSA_H === 0) return `Sale del WhatsApp de la empresa. El asistente sigue contestando a ${quien} aunque le escribas.`;
   const t = Number(PAUSA_H) > 0 ? waDuracion(PAUSA_H) : 'unas horas';
-  return `Se abre el WhatsApp de la empresa. Al enviarlo, el asistente deja de contestar a ${quien} durante ${t} (o hasta que quites la pausa).`;
+  return `Sale del WhatsApp de la empresa. Al enviarlo, el asistente deja de contestar a ${quien} durante ${t} (o hasta que quites la pausa).`;
 }
 async function waPausaCargar(){
   if (PAUSA_H_SLUG === TENANT?.slug && PAUSA_H !== undefined) return;
@@ -14951,7 +14969,7 @@ function waComponer(el, contact, foco){
     <div class="wa-rap" role="group" aria-label="Respuestas rápidas">${WA_RAPIDAS.map(([t], i) => `<button type="button" class="wa-r" data-war="${i}">${esc(t)}</button>`).join('')}</div>
     <div class="wa-fila"><label class="sr" for="wa-txt">Mensaje</label>
       <textarea id="wa-txt" rows="1" maxlength="4000" placeholder="Escribe a ${esc(nombre || 'esta persona')}…">${esc(WA_BORR.get(contact) || '')}</textarea>
-      <button type="button" class="wa-env" id="wa-env" data-tip="Se abre en el WhatsApp de la empresa con el texto listo (gratis, sin límite de 24 h). Ctrl+Enter">
+      <button type="button" class="wa-env" id="wa-env" data-tip="Se envía desde el WhatsApp de la empresa (Ctrl+Enter)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Enviar</span></button></div>
     <p class="wa-nota" id="wa-nota">${waNota(nombre)}</p>
   </div>`);
@@ -14973,17 +14991,37 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.target?.id === 'wa-txt' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); waEnviar(); }
 });
-function waEnviar(){
-  const comp = $('#wa-comp'), area = $('#wa-txt'); if (!comp || !area) return;
+// 02/12 (usuario): se envía como desde la bandeja de YCloud, por la función «enviar-whatsapp»
+// (SQL 263): sale del número de la empresa, cuenta en los 1.000 mensajes de servicio de Meta,
+// solo dentro de las 24 h desde su último mensaje, y pausa al asistente con esa persona.
+async function waEnviar(){
+  const comp = $('#wa-comp'), area = $('#wa-txt'), btn = $('#wa-env'); if (!comp || !area || btn?.disabled) return;
   const txt = area.value.trim(), contact = comp.dataset.c;
   if (!txt){ area.classList.remove('sacude'); void area.offsetWidth; area.classList.add('sacude'); area.focus(); return; }
-  const { c } = waNombre(contact), tel = telefonoE164(c.telefono || contact);
-  if (!tel) return coAviso('No hay un teléfono válido para esta persona.');
-  if (window.__DEMO){ coAviso('Demo: aquí se abriría el WhatsApp de la empresa con el mensaje escrito.'); }
-  else window.open('https://wa.me/' + tel.slice(1) + '?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
+  const nota = $('#wa-nota'), mal = t => { if (nota){ nota.textContent = t; nota.classList.add('mal'); } area.classList.remove('sacude'); void area.offsetWidth; area.classList.add('sacude'); };
+  btn.disabled = true; const etq = btn.querySelector('span'); if (etq) etq.textContent = 'Enviando…';
+  let r;
+  try { r = await supabase.functions.invoke('enviar-whatsapp', { body: { user_ref: contact, texto: txt } }); }
+  catch (e) { r = { error: e }; }
+  btn.disabled = false; if (etq) etq.textContent = 'Enviar';
+  if (r?.error || !r?.data?.ok){
+    let m = r?.data?.error || '';
+    try { if (!m && r?.error?.context?.json) m = (await r.error.context.json())?.error || ''; } catch {}
+    if (!m) m = /404|not found|Failed to send/i.test(String(r?.error?.message || r?.error?.name || '')) ? 'Escribir desde el panel aún no está activo.' : 'No se ha podido enviar. Inténtalo en un momento.';
+    return mal(m);
+  }
+  if (nota){ nota.classList.remove('mal'); nota.innerHTML = waNota(waNombre(contact).nombre); }
   WA_BORR.delete(contact); area.value = '';
+  coAviso('Enviado por WhatsApp.');
+  const acc = WA_ACC.get(contact);
+  if (acc){
+    WA_ACC.delete(contact);
+    const prox = acc.tipo === 'confirmar' ? null : crmMasDias(3);
+    supabase.rpc('mt_apuntar_toque', { p_id: acc.id, p_detalle: CRM_ACC_APUNTE[acc.tipo] || 'WhatsApp', p_proxima: prox }).then(() => refrescarEmbudo?.(), () => {});
+  }
+  if (typeof refrescarDetalle === 'function') refrescarDetalle();
   ph('whatsapp_escribir');
-  anunciar('Mensaje abierto en WhatsApp');
+  anunciar('Mensaje enviado por WhatsApp');
 }
 
 /* =====================================================================

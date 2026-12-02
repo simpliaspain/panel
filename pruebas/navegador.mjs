@@ -99,6 +99,7 @@ function montar(archivo, ancho, rpc, antes){
   w.setInterval = (f, ms, ...a) => si((...x) => { if (!w.__relojParado) f(...x); },
                                       Math.max(1, ms / 100), ...a);
   w.supabase = {
+    functions: { invoke: async (nombre, o) => { INVOCADAS.push([nombre, o?.body]); return FUNCION_RESP; } },
     // Lo que el panel usa hoy de supabase.auth. Sin sesión guardada:
     // la prueba entra a mano (entrarCliente → arrancar()), y
     // arrancarConSesionGuardada no arranca nada por su cuenta.
@@ -151,6 +152,9 @@ let DEMANDA = [
   { categoria:'ubicacion', nombre:'Las Tablas (Madrid)', conversaciones:3, lat:40.505, lng:-3.665, ambito:'madrid' }
 ];
 const LLAMADAS = [];
+// Funciones de Supabase (supabase.functions.invoke): qué se ha llamado y qué devuelven.
+const INVOCADAS = [];
+let FUNCION_RESP = { data: null, error: { message: 'Failed to send a request to the Edge Function' } };
 const GUARDA_LEAD = [], TOQUES = [];
 
 function rpcCliente(fn, a){
@@ -232,10 +236,18 @@ await seccion('Cliente · WhatsApp: lo escrito para enviar no se pierde', async 
   await espera(TIC * 3);
   comprobar('entra el mensaje nuevo', p.$('#pdetalle').textContent.includes('¿Sigue libre el despacho?'), true);
   comprobar('y lo escrito sigue ahí', p.$('#wa-txt')?.value, 'Te llamo en cinco minutos');
+  // 02/12 (usuario): se envía por YCloud con la función «enviar-whatsapp», sin abrir WhatsApp.
   let abierto = null; p.w.open = u => { abierto = u; return null; };
-  p.$('#wa-env').click();
-  comprobar('«Enviar» abre WhatsApp con el texto', /^https:\/\/wa\.me\/\d+\?text=Te%20llamo/.test(abierto || ''), true);
+  INVOCADAS.length = 0; FUNCION_RESP = { data: { ok: true, pausa_hasta: ahora() }, error: null };
+  p.$('#wa-env').click(); await espera(60);
+  comprobar('«Enviar» llama a la función con la persona y el texto, sin abrir WhatsApp',
+    JSON.stringify(INVOCADAS) === JSON.stringify([['enviar-whatsapp', { user_ref: PERSONAS[0].user_ref, texto: 'Te llamo en cinco minutos' }]]) && abierto === null, true);
   comprobar('y la caja se vacía', p.$('#wa-txt').value, '');
+  escribir(p.w, p.$('#wa-txt'), 'Otro mensaje');
+  FUNCION_RESP = { data: { error: 'Han pasado más de 24 horas desde su último mensaje. WhatsApp solo deja escribirle con una plantilla aprobada.' }, error: { message: 'Edge Function returned a non-2xx status code' } };
+  p.$('#wa-env').click(); await espera(60);
+  comprobar('si WhatsApp no deja (más de 24 h), lo dice debajo y no borra lo escrito',
+    /más de 24 horas/.test(leerTexto(p, '#wa-nota')) && p.$('#wa-txt').value === 'Otro mensaje', true);
   p.w.close();
 });
 
@@ -908,11 +920,17 @@ await seccion('Leads · siguiente paso con un clic', async () => {
   await ir(p, 'embudo'); await espera(40);
   const b = p.$('.crm-acc[data-crmacc="reenganchar"]');
   comprobar('quien solo preguntó tiene «Reenganchar»', !!b, true);
+  // 02/12 (usuario): sin abrir WhatsApp. Lleva a la conversación con el mensaje en la caja.
   let abierto = null; p.w.open = u => { abierto = u; return null; };
-  const k = b.dataset.crmk; b.click(); await espera(80);
-  comprobar('abre el WhatsApp de la empresa con el mensaje listo', /^https:\/\/wa\.me\/\d+\?text=Hola/.test(abierto || ''), true);
+  const k = b.dataset.crmk; b.click(); await espera(250);
+  comprobar('lleva a su conversación con el mensaje escrito en la caja, sin abrir WhatsApp',
+    p.w.document.body.dataset.vista === 'convs' && /^Hola/.test(p.$('#wa-txt')?.value || '') && abierto === null, true);
   comprobar('no abre la ficha', !!p.$('#crm-cajon.on'), false);
-  comprobar('queda apuntado en su historial, con el próximo contacto', TOQUES.length === 1 && TOQUES[0].p_id === Number(k.slice(1)) && /reenganche/.test(TOQUES[0].p_detalle) && /^\d{4}-\d\d-\d\d$/.test(TOQUES[0].p_proxima || ''), true);
+  comprobar('hasta enviarlo, no apunta nada', TOQUES.length, 0);
+  INVOCADAS.length = 0; FUNCION_RESP = { data: { ok: true }, error: null };
+  p.$('#wa-env').click(); await espera(80);
+  comprobar('al enviarlo, sale por la función y queda apuntado con el próximo contacto',
+    INVOCADAS.length === 1 && TOQUES.length === 1 && TOQUES[0].p_id === Number(k.slice(1)) && /reenganche/.test(TOQUES[0].p_detalle) && /^\d{4}-\d\d-\d\d$/.test(TOQUES[0].p_proxima || ''), true);
   p.w.close();
 });
 
