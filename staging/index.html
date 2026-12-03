@@ -3563,6 +3563,14 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pco-fila{display:grid;grid-template-columns:1fr 96px;gap:10px}
 @media (max-width:520px){ .pco-fila{grid-template-columns:1fr 80px} }
 /* <<< CONECTA TU CORREO (estilos) */
+/* >>> FORMULARIOS DE META ADS (estilos) */
+/* Formularios de Meta Ads (03/12) · tarjeta en Conexiones (usa también las clases .pco-* de «Conecta tu correo») */
+.pme .acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pme-sub{margin:16px 0 6px;font-size:14px;font-weight:700}
+.pme .pco-nota{margin:10px 0 0}
+.pme-copia{display:flex;gap:8px;margin-bottom:12px}
+.pme-copia input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+/* <<< FORMULARIOS DE META ADS (estilos) */
 </style>
 </head>
 <body>
@@ -4383,6 +4391,7 @@ async function plVueltaPago(){
   const q = new URLSearchParams(location.search), pago = q.get('pago');
   // Enlaces directos (03/12, para las guías): …/#conexiones y …/#asistente, como #plan.
   const h = location.hash.slice(1);
+  if (!pago && h.startsWith('conexiones-meta-') && typeof pmeVuelta === 'function') return pmeVuelta(h);   // vuelta de Facebook (Meta Lead Ads)
   if (!pago && (h === 'conexiones' || h === 'asistente')){
     history.replaceState(null, '', location.pathname + location.search);
     if (h === 'asistente' ? !PL.auto : !PL.slug) return false;
@@ -5031,7 +5040,7 @@ async function plConexiones(silencioso){
   const turno = ++PL.turno;
   // Empresas sin plan público (A medida): solo las integraciones, como estaban en Configuración.
   if (!PL.ver){
-    pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div><div class="pl-cons">' + plCorreoTarjeta().replace('id="pco"', 'id="pco" data-am="1"') + '</div>' + PL_INT_CAJA, silencioso);   // + «Conecta tu correo»
+    pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div><div class="pl-cons">' + plCorreoTarjeta().replace('id="pco"', 'id="pco" data-am="1"') + plMetaTarjeta({ am: true }) + '</div>' + PL_INT_CAJA, silencioso);   // + «Conecta tu correo»
     return plIntCargar();
   }
   if (!silencioso) pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + esqueleto());
@@ -5067,7 +5076,7 @@ function plConexHtml(){
       : `<p class="pl-meta">Lo conectamos nosotros con la cuenta de WhatsApp Business de tu empresa.</p>
          ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`, 'whatsapp');
   const correo = plCorreoTarjeta({ co });   // «Conecta tu correo» (entregas/2026-12-03-correo-en-conexiones)
-  return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}</div>`;
+  return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plMetaTarjeta()}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}</div>`;
 }
 // «Conecta tu CRM» (03/12): solo Equipo y A medida. Tarjeta reservada: la monta la sesión del CRM.
 // Cuando mt_mis_conexiones traiga c.crm ({modulo, conectado, destino}), manda eso; hasta entonces, «Muy pronto».
@@ -6071,6 +6080,160 @@ document.addEventListener('change', e => {
   pcoPoner(e.target.value);
 });
 /* <<< CONECTA TU CORREO (módulo) */
+
+/* >>> FORMULARIOS DE META ADS (módulo) */
+/* ============================================================
+   FORMULARIOS DE META ADS (03/12/2026) · tarjeta en Conexiones
+   Los leads de los formularios instantáneos de Facebook e Instagram entran como los demás formularios.
+   Dos caminos: «Conectar con Facebook» (nuestra app de Meta; cerrado hasta que Meta la apruebe:
+   mt_meta_ajustes.abierto / lista) y, mientras, una clave para Make o Zapier.
+   SQL 370 (mt_panel_meta_*), flujo [MT] Meta Lead Ads. Guía: entregas/2026-12-03-meta-lead-ads/GUIA.md
+   (repositorio simpliaspain). La pone insertar.mjs, también para A medida (PL.ver = false) si su plan lo trae.
+   La clave de Make se enseña una vez; el token de la página nunca llega al navegador (va a Vault).
+   ============================================================ */
+const PME = { datos: null, slug: null, turno: 0, ocupado: false };
+const pmeIco = '<svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>';
+const PME_PLAN = 'Los formularios de Meta Ads van en el plan Equipo.';
+const PME_ERR = {
+  sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.', sin_acceso: 'No tienes acceso a esta empresa.',
+  sin_permiso: 'Solo quien administra la cuenta puede hacer esto.', plan: PME_PLAN,
+  cerrado: 'Conectar con Facebook aún no está disponible. Mientras, usa Make o Zapier.',
+  volver: 'Abre el panel desde panel.simpliaspain.com y vuelve a probar.',
+  red: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.'
+};
+const pmeFecha = t => t ? new Date(t).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+
+/* ---------- la tarjeta ---------- */
+function plMetaTarjeta({ am } = {}){
+  if (PME.slug !== PL.slug) PME.datos = null;
+  PME.slug = PL.slug;
+  setTimeout(() => pmeCargar(), 0);
+  const html = pmeCaja(PME.datos);
+  return am ? html.replace('id="pme"', 'id="pme" data-am="1"') : html;
+}
+async function pmeCargar(){
+  const turno = ++PME.turno, slug = PL.slug;
+  const r = await plRpc('mt_panel_meta_estado', { p_slug: slug });
+  if (turno !== PME.turno || slug !== PL.slug) return;
+  PME.datos = r;
+  pmeRepintar();
+}
+function pmeRepintar(){
+  const el = $('#pme');
+  if (!el) return;
+  const d = PME.datos;
+  if (d?.ok && !d.modulo && el.dataset.am) return el.remove();   // A medida sin el módulo: no se enseña
+  const tmp = document.createElement('div');
+  tmp.innerHTML = pmeCaja(d);
+  if (el.dataset.am) tmp.firstElementChild.dataset.am = '1';
+  el.replaceWith(tmp.firstElementChild);
+}
+function pmeCaja(d){
+  const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
+  const guia = typeof plGuia === 'function' ? plGuia('meta-ads') : '';
+  const caja = (estado, cuerpo) => `<div class="panel pl-con pme" id="pme"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${pmeIco}</span><h3>Formularios de Meta Ads</h3>${estado}${guia}</div>${cuerpo}</div>`;
+  if (!d) return caja('', '<p class="pl-meta">Cargando…</p>');
+  if (!d.ok) return caja(est('Sin datos'), `<p class="pl-meta">${esc(d.mensaje || PME_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
+  if (!d.modulo) return caja(est('No va en tu plan'), plPlanQue(PME_PLAN));
+  const ps = d.paginas || [], ks = d.claves || [], puede = d.puede;
+  const mal = ps.some(p => p.estado === 'token_malo' || p.estado === 'sin_suscribir');
+  const hay = ps.some(p => p.estado === 'ok') || ks.length;
+  const estado = mal ? est('Revisa la conexión', 'mal') : !hay ? est('Sin conectar') : d.modo === 'pruebas' ? est('En pruebas') : est('Conectado', 'ok');
+  const ultimo = (t, n) => n ? `${n === 1 ? '1 lead' : n + ' leads'}, el último ${esc(desdeEntonces(t).txt)}.` : 'Aún no ha llegado ningún lead.';
+
+  // Facebook: páginas conectadas y el botón (o «Muy pronto» mientras Meta no aprueba la app)
+  const paginas = ps.map(p => {
+    const pill = p.estado === 'ok' ? '<span class="pco-pill ok">Conectada</span>'
+      : p.estado === 'conectando' ? '<span class="pco-pill">Conectando…</span>'
+      : '<span class="pco-pill mal">Hay que volver a conectarla</span>';
+    const aviso = p.estado === 'token_malo' ? 'Facebook ya no nos deja leer los leads de esta página (cambio de contraseña o de permisos). Los leads nuevos esperan guardados: vuelve a conectarla y entran solos.'
+      : p.estado === 'sin_suscribir' ? 'La página está conectada, pero Facebook no nos avisa de sus leads. Vuelve a conectarla.' : '';
+    return `<div class="pco-buzon"><div class="pco-cab"><b>${esc(p.nombre || 'Página ' + p.page_id)}</b>${pill}</div>
+      ${aviso ? `<p class="pco-aviso">${aviso}</p>` : ''}
+      <p class="pl-meta">${ultimo(p.ultimo_lead_en, p.leads)}${p.conectada_por ? ' Conectada por ' + esc(p.conectada_por) + '.' : ''}</p>
+      ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarpag" data-id="${esc(p.id)}">Quitar</button></div>` : ''}</div>`;
+  }).join('');
+  const boton = !puede ? '' : d.facebook
+    ? `<div class="acc"><button class="btn corto" type="button" data-pme="facebook">${ps.length ? (mal ? 'Volver a conectar con Facebook' : 'Conectar otra página') : 'Conectar con Facebook'}</button></div>`
+    : '<p class="pl-meta">Conectar con Facebook en un clic llega muy pronto. Mientras, conéctalo con Make o Zapier.</p>';
+  const fb = `<h4 class="pme-sub">Con Facebook</h4>${paginas || '<p class="pl-meta">Entras con tu Facebook, eliges la página de tus anuncios y los leads llegan solos. Nunca vemos tu contraseña.</p>'}${boton}`;
+
+  // Make o Zapier: claves (se enseñan una vez)
+  const claves = ks.map(k => `<div class="pco-buzon"><div class="pco-cab"><b>Clave que acaba en ${esc(k.acaba_en || '…')}</b></div>
+      <p class="pl-meta">${k.creada_en ? `Creada el ${esc(pmeFecha(k.creada_en))}. ` : ''}${ultimo(k.ultimo_lead_en, k.leads)}</p>
+      ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
+  const mk = `<h4 class="pme-sub">Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
+    ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
+  const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento el aviso de cada lead nos llega a nosotros. Te escribimos en cuanto te lleguen a ti.</p>' : '';
+  return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran como los demás: en Conversaciones › Formularios y con aviso a tu equipo.</p>${pruebas}${fb}${mk}
+    ${!puede ? '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>' : ''}`);
+}
+
+/* ---------- la clave de Make o Zapier (se enseña una vez) ---------- */
+function pmeVentanaClave(r){
+  const fila = (id, et, v) => `<label for="${id}">${et}</label><div class="pme-copia"><input id="${id}" readonly value="${esc(v)}" spellcheck="false">
+    <button class="cbtn" type="button" data-pme="copiar" data-c="${id}">Copiar</button></div>`;
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Tu clave para Make o Zapier</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
+    <div class="pl-modal pco-modal">
+      <p class="pco-nota mal">Cópiala ahora: por seguridad no se vuelve a enseñar. Si la pierdes, crea otra y quita esta.</p>
+      ${fila('pme-url', 'Dirección (URL) a la que se envía', r.url)}
+      ${fila('pme-clave', 'Clave (campo «clave»)', r.clave)}
+      <p class="pl-meta">En Make o Zapier: una petición POST a esa dirección con los campos <b>clave</b>, <b>nombre</b>, <b>email</b>, <b>telefono</b> y, si quieres, <b>mensaje</b>. En la guía tienes los pasos.</p>
+      <div class="acc"><button class="btn corto" type="button" data-pl="cerrar">Ya la tengo</button></div>
+    </div>`;
+  $('#modal').style.display = 'block';
+}
+
+/* ---------- lo que se pulsa ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest?.('[data-pme]');
+  if (!b || !b.closest('#vista, #mbox')) return;
+  const a = b.dataset.pme, id = b.dataset.id || '';
+  if (a === 'copiar'){
+    const inp = document.getElementById(b.dataset.c);
+    try { await navigator.clipboard.writeText(inp.value); b.textContent = 'Copiada'; }
+    catch { inp.select(); b.textContent = 'Cópiala a mano'; }
+    return;
+  }
+  if (PME.ocupado) return;
+  PME.ocupado = true; b.disabled = true;
+  try {
+    if (a === 'facebook'){
+      const r = await plRpc('mt_panel_meta_inicio', { p_slug: PL.slug, p_volver: location.origin + location.pathname });
+      if (r.ok && /^https:\/\/www\.facebook\.com\//.test(r.url || '')){ location.href = r.url; return; }
+      coAviso(r.mensaje || PME_ERR[r.error] || 'No se ha podido abrir Facebook.');
+    }
+    else if (a === 'clave'){
+      const r = await plRpc('mt_panel_meta_clave', { p_slug: PL.slug });
+      if (r.ok) pmeVentanaClave(r);
+      else coAviso(r.mensaje || PME_ERR[r.error] || 'No se ha podido crear la clave.');
+    }
+    else if (a === 'quitarclave'){
+      if (!confirm('¿Quitar esta clave? Lo que Make o Zapier envíen con ella dejará de entrar. Los leads que ya llegaron se quedan.')) return;
+      const r = await plRpc('mt_panel_meta_clave_quitar', { p_slug: PL.slug, p_canal: id });
+      coAviso(r.ok ? 'Clave quitada.' : (r.mensaje || PME_ERR[r.error] || 'No se ha podido quitar.'));
+    }
+    else if (a === 'quitarpag'){
+      const p = (PME.datos?.paginas || []).find(x => x.id === id);
+      if (!confirm(`¿Quitar ${p?.nombre || 'esta página'}? Dejarán de entrar sus leads. Los que ya llegaron se quedan.`)) return;
+      const r = await plRpc('mt_panel_meta_pagina_quitar', { p_slug: PL.slug, p_pagina: id });
+      coAviso(r.ok ? 'Página quitada.' : (r.mensaje || PME_ERR[r.error] || 'No se ha podido quitar.'));
+    }
+  } finally { PME.ocupado = false; if (b.isConnected) b.disabled = false; if (a !== 'facebook') pmeCargar(); }
+});
+
+/* ---------- vuelta de Facebook: …#conexiones-meta-ok | -sin-paginas | -cancelado ---------- */
+async function pmeVuelta(h){
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!PL.slug) return false;
+  await irA('conexiones');
+  coAviso(h === 'conexiones-meta-ok' ? 'Página conectada. Los leads nuevos de tus formularios entran solos.'
+    : h === 'conexiones-meta-sin-paginas' ? 'Facebook no nos ha dado ninguna página. Vuelve a conectar y marca la página de tus anuncios.'
+    : 'Has cancelado la conexión con Facebook. No se ha cambiado nada.');
+  return true;
+}
+/* <<< FORMULARIOS DE META ADS (módulo) */
 
 /* ---------- lo que se pulsa y se escribe en estas pantallas ---------- */
 document.addEventListener('click', async e => {
