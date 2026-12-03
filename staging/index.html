@@ -3581,6 +3581,43 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pme-copia{display:flex;gap:8px;margin-bottom:12px}
 .pme-copia input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
 /* <<< FORMULARIOS DE META ADS (estilos) */
+/* >>> AVISAR DE UN FALLO (estilos) */
+/* Avisar de un fallo (03/12) · ventana propia, igual en el panel y en la Oficina (usa sus colores) */
+.af-capa [hidden]{display:none!important}
+.af-capa{position:fixed;inset:0;z-index:90;background:rgba(10,14,26,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 16px;overflow-y:auto}
+.af-caja{position:relative;width:min(520px,100%);background:var(--blanco,#fff);color:var(--tinta,#0A0E1A);border-radius:16px;padding:24px 24px 20px;box-shadow:0 24px 60px rgba(10,14,26,.25);font-size:14px;line-height:1.5}
+.af-caja h3{margin:0 0 14px;font-size:18px;font-weight:700}
+.af-x{position:absolute;top:10px;right:10px;min-width:40px;min-height:40px;background:none;border:0;font-size:24px;line-height:1;color:var(--gris,#5B6B82);cursor:pointer;border-radius:10px}
+.af-x:hover{background:var(--fondo-hueco,#F1F5F9)}
+.af-et{display:block;font-weight:600;margin:0 0 6px}
+.af-caja textarea{display:block;width:100%;box-sizing:border-box;min-height:120px;resize:vertical;font:inherit;color:inherit;background:var(--blanco,#fff);border:1px solid var(--borde-fuerte,#CBD5E1);border-radius:10px;padding:10px 12px}
+.af-caja textarea:focus{outline:2px solid var(--pulso,#1B7CFF);outline-offset:1px;border-color:transparent}
+.af-cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0}
+.af-adj{cursor:pointer;color:var(--pulso-texto,#0A5FD6);font-weight:600}
+.af-adj:hover span{text-decoration:underline}
+.af-adj:focus-within{outline:2px solid var(--pulso,#1B7CFF);outline-offset:2px;border-radius:6px}
+.af-pista{color:var(--gris,#5B6B82);font-size:13px}
+.af-vista{display:flex;align-items:center;gap:10px}
+.af-vista img{max-height:72px;max-width:160px;border-radius:8px;border:1px solid var(--linea,#E2E8F0)}
+.af-quitar{background:none;border:0;padding:4px 6px;color:var(--gris,#5B6B82);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.af-nota{margin:12px 0 0;color:var(--gris,#5B6B82);font-size:12.5px}
+.af-msg{margin:10px 0 0;min-height:0;font-size:13px;color:var(--tinta-suave,#475569)}
+.af-msg:empty{display:none}
+.af-msg.mal{color:var(--rojo-texto,#B42318)}
+.af-btns{display:flex;justify-content:flex-end;gap:8px;margin:16px 0 0}
+.af-btns button{font:inherit;font-weight:600;font-size:14px;padding:9px 16px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.af-cancelar{background:none;color:var(--tinta-suave,#475569);border-color:var(--linea,#E2E8F0)!important}
+.af-cancelar:hover{background:var(--fondo-hueco,#F1F5F9)}
+.af-enviar{background:var(--pulso-relleno,#0B6BE6);color:#fff}
+.af-enviar:disabled{opacity:.6;cursor:default}
+.af-gracias{margin:4px 0 0;font-size:15px}
+.af-form{margin:0}
+.af-ok{min-width:96px}
+@media (pointer:coarse){ .af-pista{display:none} }
+@media (max-width:520px){ .af-capa{padding:0;align-items:stretch} .af-caja{border-radius:0;min-height:100%} }
+/* En la cabecera, discreto como «Salir»; con el menú a la izquierda, con su icono */
+body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E")}
+/* <<< AVISAR DE UN FALLO (estilos) */
 </style>
 </head>
 <body>
@@ -3648,6 +3685,7 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
            día solo (ver autoRefresco) sin recargar la página. -->
       <div class="vivo"><span class="dot on"></span><span id="cliente">—</span></div>
       <button class="salir asisnav" id="asis-nav" type="button" aria-controls="asis" aria-expanded="false">Pregúntame</button>
+      <!-- AVISAR DE UN FALLO --> <button class="salir" id="fallo" type="button" aria-haspopup="dialog">Avisar de un fallo</button>
       <button class="salir ayudab" id="ayuda" type="button">Ayuda</button>
       <button class="salir" id="salir">Salir</button>
     </div>
@@ -17858,6 +17896,128 @@ async function googleVuelta(){
   await arrancar();
   actRestaurar();   // CRM 2026: si se recargó por una versión nueva, vuelve a donde estaba
 })();
+/* >>> AVISAR DE UN FALLO (módulo) */
+/* =====================================================================
+   Avisar de un fallo (03/12/2026) · el mismo código en el panel de clientes y en la Oficina.
+   Fuente única: entregas/2026-12-03-avisar-fallo/codigo/avisar-fallo.js. Se copia con insertar.mjs
+   (panel: dentro de staging/index.html entre sus marcas; Oficina: js/avisar-fallo.js con su «export»).
+   Abre una ventana para escribir qué ha pasado y, si se quiere, añadir una captura (archivo o Ctrl+V).
+   Se adjunta solo: la pantalla, el navegador, el tamaño de la ventana, la versión y, si PostHog está
+   grabando esta visita (con todo tapado), el enlace a la grabación. Lo manda a la función de Supabase
+   fallos-avisar, que lo apunta en Notion y avisa en Slack.
+   afAbrir({ origen: 'panel' | 'oficina', slug, version, invocar }) · invocar(body) = supabase.functions.invoke
+   ===================================================================== */
+const AF_MAX_LADO = 1600;            // la captura se reduce a 1600 px de lado como mucho
+const AF_MAX_BYTES = 3_500_000;      // y se manda en JPEG por debajo de ~3,5 MB (la función acepta 4 MB)
+
+function afGrabacion(){
+  try {
+    const ph = window.posthog;
+    if (!ph || typeof ph.get_session_replay_url !== 'function') return null;
+    if (typeof ph.sessionRecordingStarted === 'function' && !ph.sessionRecordingStarted()) return null;
+    const u = ph.get_session_replay_url({ withTimestamp: true, timestampLookBack: 60 });
+    return /^https:\/\/([a-z0-9-]+\.)*posthog\.com\//.test(u || '') ? u : null;
+  } catch { return null; }
+}
+
+// Imagen (archivo o pegada) → data:image/jpeg reducida. null si no se puede leer.
+function afReducir(archivo){
+  return new Promise((resolver) => {
+    if (!archivo || !/^image\/(png|jpeg|webp|gif|bmp)$/.test(archivo.type) || archivo.size > 25_000_000) return resolver(null);
+    const url = URL.createObjectURL(archivo);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const k = Math.min(1, AF_MAX_LADO / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        let q = 0.85, d = c.toDataURL('image/jpeg', q);
+        while (d.length * 0.75 > AF_MAX_BYTES && q > 0.4){ q -= 0.15; d = c.toDataURL('image/jpeg', q); }
+        resolver(d.length * 0.75 > AF_MAX_BYTES ? null : d);
+      } catch { resolver(null); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolver(null); };
+    img.src = url;
+  });
+}
+
+// El mensaje de error que devuelve la función (con supabase-js llega dentro de error.context).
+async function afError(error){
+  try { const j = await error?.context?.json?.(); if (j?.error) return String(j.error); } catch {}
+  return 'No hemos podido enviar el aviso. Inténtalo en un momento o escríbenos a info@simpliaspain.com.';
+}
+
+function afAbrir(op){
+  document.querySelector('.af-capa')?.remove();
+  const previo = document.activeElement;
+  const grabacion = afGrabacion();
+  let captura = null, enviando = false;
+  const capa = document.createElement('div');
+  capa.className = 'af-capa';
+  capa.innerHTML = `<div class="af-caja" role="dialog" aria-modal="true" aria-labelledby="af-tit">
+    <button type="button" class="af-x" aria-label="Cerrar">×</button>
+    <h3 id="af-tit">Avisar de un fallo</h3>
+    <form class="af-form" novalidate>
+      <label class="af-et" for="af-texto">¿Qué ha pasado?</label>
+      <textarea id="af-texto" rows="5" maxlength="4000" required placeholder="Qué estabas haciendo, qué ha pasado y qué esperabas que pasara."></textarea>
+      <div class="af-cap">
+        <label class="af-adj"><input type="file" accept="image/*" hidden><span>Añadir una captura</span></label>
+        <span class="af-pista">o pégala aquí con Ctrl+V</span>
+        <span class="af-vista" hidden><img alt="Captura adjunta"><button type="button" class="af-quitar">Quitar</button></span>
+      </div>
+      <p class="af-nota">Con el aviso nos llegan también la pantalla en la que estás, tu navegador y la versión${grabacion ? ', y la grabación de esta visita (con los textos tapados)' : ''}.</p>
+      <p class="af-msg" role="status" aria-live="polite"></p>
+      <div class="af-btns"><button type="button" class="af-cancelar">Cancelar</button><button type="submit" class="af-enviar">Enviar</button></div>
+    </form></div>`;
+  document.body.append(capa);
+  const $a = (s) => capa.querySelector(s);
+  const texto = $a('#af-texto'), msg = $a('.af-msg'), enviar = $a('.af-enviar');
+  const decir = (t, mal) => { msg.textContent = t; msg.classList.toggle('mal', !!mal); };
+  const cerrarAf = () => { capa.remove(); document.removeEventListener('keydown', tecla, true); try { previo?.focus?.(); } catch {} };
+  const tecla = (e) => { if (e.key === 'Escape'){ e.stopImmediatePropagation(); e.preventDefault(); if (!enviando) cerrarAf(); } };
+  document.addEventListener('keydown', tecla, true);
+  const ponerCaptura = async (archivo) => {
+    decir('Preparando la captura…');
+    const d = await afReducir(archivo);
+    if (!d){ decir('Esa imagen no se puede adjuntar. Prueba con otra (PNG o JPG).', true); return; }
+    captura = d; $a('.af-vista img').src = d; $a('.af-vista').hidden = false; $a('.af-adj').hidden = true; $a('.af-pista').hidden = true; decir('');
+  };
+  $a('input[type=file]').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) ponerCaptura(f); e.target.value = ''; });
+  capa.addEventListener('paste', (e) => {
+    const f = [...(e.clipboardData?.items || [])].find((i) => i.kind === 'file' && /^image\//.test(i.type))?.getAsFile();
+    if (f){ e.preventDefault(); ponerCaptura(f); }
+  });
+  $a('.af-quitar').addEventListener('click', () => { captura = null; $a('.af-vista').hidden = true; $a('.af-adj').hidden = false; $a('.af-pista').hidden = false; });
+  $a('.af-x').addEventListener('click', () => { if (!enviando) cerrarAf(); });
+  $a('.af-cancelar').addEventListener('click', () => { if (!enviando) cerrarAf(); });
+  capa.addEventListener('mousedown', (e) => { if (e.target === capa && !enviando) cerrarAf(); });
+  $a('.af-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (enviando) return;
+    const t = texto.value.trim();
+    if (t.length < 5){ decir('Cuéntanos un poco qué ha pasado.', true); texto.focus(); return; }
+    enviando = true; enviar.disabled = true; enviar.textContent = 'Enviando…'; decir('');
+    const body = { origen: op.origen, slug: op.slug || undefined, texto: t, pantalla: location.href,
+      navegador: navigator.userAgent, ventana: `${innerWidth}x${innerHeight}`, version: op.version || '',
+      grabacion: grabacion || undefined, captura: captura || undefined };
+    let error = null, data = null;
+    try { ({ data, error } = await op.invocar(body)); } catch (x) { error = x; }
+    enviando = false; enviar.disabled = false; enviar.textContent = 'Enviar';
+    if (error || !data?.ok){ decir(error ? await afError(error) : 'No hemos podido enviar el aviso. Inténtalo en un momento.', true); return; }
+    $a('.af-form').innerHTML = `<p class="af-gracias">Gracias. Lo hemos recibido y lo miramos.</p>
+      <div class="af-btns"><button type="button" class="af-enviar af-ok">Cerrar</button></div>`;
+    $a('.af-ok').addEventListener('click', cerrarAf);
+    $a('.af-ok').focus();
+  });
+  texto.focus();
+  return capa;
+}
+// Enganche del panel: la empresa que se está viendo, la versión y la sesión de Supabase. En la demo no hay botón.
+if (window.__DEMO) $('#fallo')?.remove();
+$('#fallo')?.addEventListener('click', () => afAbrir({ origen: 'panel', slug: TENANT?.slug, version: VERSION.split(' · ')[0],
+  invocar: (body) => supabase.functions.invoke('fallos-avisar', { body }) }));
+/* <<< AVISAR DE UN FALLO (módulo) */
 </script>
 </body>
 </html>
