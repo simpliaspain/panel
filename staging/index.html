@@ -3676,7 +3676,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03m · Créditos aprobados: Equipo sin puestos';
+const VERSION = '2026-12-03n · Escalón de créditos al contratar Individual';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5478,14 +5478,30 @@ function plCreditosPlan(i, p){
   const cp = i.creditos_planes?.[p.codigo];
   if (!cp) return p.conversaciones != null ? `${nf.format(p.conversaciones)} conversaciones al mes` : 'Conversaciones a medida';
   if (cp.creditos_mes == null) return 'Créditos de IA a medida';
-  return `${p.codigo === 'centro' && (i.escalones || []).length > 1 ? 'Desde ' : ''}${plMil(cp.creditos_mes)} créditos de IA al mes (${plEquiv(cp.creditos_mes, p.codigo === 'gratis')})`;
+  const cr = p.codigo === 'centro' && (i.escalones || []).length ? plEscalon() : cp.creditos_mes;
+  return `${plMil(cr)} créditos de IA al mes (${plEquiv(cr, p.codigo === 'gratis')})`;
+}
+/* Escalón de créditos de Individual (SQL 328, 03/12/2026): 5.000 / 10.000 / 15.000. Se elige en la tarjeta;
+   de serie, el que ya tiene el cliente o el más pequeño. Con él van el precio, el botón y planes-mejorar. */
+function plEscalon(){
+  const es = (PL.info?.escalones || []).map(e => Number(e.creditos));
+  if (es.includes(PL.escalon)) return PL.escalon;
+  const ya = Number(PL.cobro?.creditos_escalon ?? PL.info?.creditos_escalon);
+  return (PL.info?.plan === 'centro' && es.includes(ya)) ? ya : es[0];
+}
+function plEscalonYa(){
+  if ((PL.info?.plan || PL.cobro?.plan) !== 'centro') return null;
+  const es = (PL.info?.escalones || []).map(e => Number(e.creditos));
+  const ya = Number(PL.cobro?.creditos_escalon ?? PL.info?.creditos_escalon);
+  return es.includes(ya) ? ya : es[0];
 }
 function plPrecio(plan){
   const co = PL.cobro;
   if (plan === 'gratis') return '0 €';
   if (plan === 'a_medida') return 'Hablamos';
   if (!co?.con_cobro) return 'Lanzamiento, sin cobro';
-  const p = (co.precios || []).find(x => x.tipo === 'plan' && x.plan === plan && x.periodo === PL.periodo);
+  const p = (co.precios || []).find(x => x.tipo === 'plan' && x.plan === plan && x.periodo === PL.periodo
+    && (plan !== 'centro' || x.creditos == null || Number(x.creditos) === plEscalon()));
   return p ? `${plEur(p.importe_eur)} al ${PL.periodo === 'anual' ? 'año' : 'mes'} + IVA` : '';
 }
 function plPlanHtml(){
@@ -5510,14 +5526,19 @@ function plPlanHtml(){
       // Equipo, una sola cuota (03/12): los créditos son de todo el equipo, no de cada persona.
       p.usuarios != null ? `${p.codigo === 'red' ? 'Hasta ' : ''}${p.usuarios} ${p.usuarios === 1 ? 'usuario' : 'usuarios'}${p.codigo === 'red' && i.creditos_planes?.red ? ', con los créditos para todos' : ''}` : 'Usuarios sin límite', ...(PL_RASGOS[p.codigo] || [])];
     let boton = '';
-    if (actual) boton = '<span class="pl-estado ok">Tu plan</span>';
+    const escs = p.codigo === 'centro' && (i.escalones || []).length > 1 ? i.escalones.map(e => Number(e.creditos)) : null;
+    const otroEsc = escs && actual && plEscalon() !== plEscalonYa();
+    const selector = escs ? `<div class="rangos" role="tablist" aria-label="Créditos de IA al mes" style="margin:6px 0 2px">${escs.map(c =>
+      `<button type="button" class="rg ${plEscalon() === c ? 'on' : ''}" data-pl="escalon" data-c="${c}">${plMil(c)}</button>`).join('')}</div>` : '';
+    if (otroEsc) boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="centro" ${!puede || (!co.con_cobro && estado !== 'lanzamiento') ? 'disabled' : ''}>Cambiar a ${plMil(plEscalon())} créditos</button>`;
+    else if (actual) boton = '<span class="pl-estado ok">Tu plan</span>';
     else if (p.codigo === 'a_medida') boton = '<a class="cbtn" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>';
     else if (['centro', 'red'].includes(p.codigo) && plan !== 'a_medida' && !(plan === 'red' && p.codigo === 'centro' && !co.con_cobro)){
       const sinPlazas = !co.con_cobro && plazas === 0;
       boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="${p.codigo}" ${!puede || sinPlazas ? 'disabled' : ''}>${co.con_cobro ? 'Cambiar a ' + esc(plNombrePlan(p.codigo, p.nombre)) : 'Pedir plaza de lanzamiento'}</button>`;
     }
     return `<div class="pl-pcard ${actual ? 'on' : ''}"><h3>${esc(plNombrePlan(p.codigo, p.nombre))}</h3>
-      <p class="pl-pprecio">${esc(plPrecio(p.codigo))}</p>
+      <p class="pl-pprecio">${esc(plPrecio(p.codigo))}</p>${selector}
       <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="pl-pacc">${boton}</div></div>`;
   }).join('');
   // 03/12 (usuario): sin recargas ni usuarios o centros sueltos. Al agotar el límite, se propone el plan siguiente.
@@ -5565,13 +5586,13 @@ async function plMejorar(b){
   if (PL.ocupado) return;
   const que = b.dataset.q, co = PL.cobro || {};
   if (co.con_cobro && ['centro', 'red'].includes(que) && ['centro', 'red'].includes(co.plan) && co.estado !== 'lanzamiento'){
-    const si = await crPreguntar({ titulo: `¿Cambiar al plan ${PL_PLAN[que]}?`, texto: 'Se cobra ahora la parte de los días que quedan hasta tu próxima factura.', si: 'Cambiar de plan', no: 'No, dejarlo' });
+    const si = await crPreguntar({ titulo: que === 'centro' && co.plan === 'centro' ? `¿Cambiar a ${plMil(plEscalon())} créditos al mes?` : `¿Cambiar al plan ${PL_PLAN[que]}?`, texto: 'Se cobra ahora la parte de los días que quedan hasta tu próxima factura.', si: 'Cambiar de plan', no: 'No, dejarlo' });
     if (!si) return;
   }
   PL.ocupado = true; b.disabled = true;
   try {
     const conPuesta = ['centro', 'red'].includes(que) && !!$('#pl-puesta')?.checked;
-    const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...(conPuesta ? { puesta: true } : {}) } });
+    const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...(que === 'centro' && plEscalon() ? { creditos: plEscalon() } : {}), ...(conPuesta ? { puesta: true } : {}) } });
     const d = await plCuerpoError(r);
     if (!d?.accion) return coAviso(d?.error || 'No se ha podido hacer el cambio. Inténtalo de nuevo en un momento.');
     if ((d.accion === 'pago' || d.accion === 'portal') && d.url){ location.href = d.url; return; }
@@ -6302,6 +6323,7 @@ document.addEventListener('click', async e => {
   if (a === 'agenda') return plAgendaEncender(b);
   if (a === 'socios') return $('#pl-socios')?.click();
   if (a === 'socioscarga') return plSociosCargar(b);
+  if (a === 'escalon'){ PL.escalon = Number(b.dataset.c); return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plPlanHtml(), true); }
   if (a === 'periodo'){ PL.periodo = b.dataset.p; return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plPlanHtml(), true); }
   if (a === 'mejorar') return plMejorar(b);
   if (a === 'portal') return plPortal(b);

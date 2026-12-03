@@ -422,7 +422,12 @@ await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desgl
   comprobar('sin aviso por debajo del 80 %', !!p.$('.pl-cred .pl-aviso'), false);
   const tarjeta = n => p.$$('.pl-pcard').find(x => x.querySelector('h3').textContent === n)?.textContent || '';
   comprobar('Free en créditos, solo conversaciones', /3\.000 créditos de IA al mes \(≈ 30 personas atendidas\)/.test(tarjeta('Free')), true);
-  comprobar('Individual desde 5.000', /Desde 5\.000 créditos de IA al mes/.test(tarjeta('Individual')), true);
+  // 328 (03/12): el escalón se elige en la tarjeta; con él cambian los créditos y el botón.
+  comprobar('Individual: selector de 3 escalones', p.$$('.pl-pcard [data-pl="escalon"]').map(x => x.textContent).join(), '5.000,10.000,15.000');
+  comprobar('Individual: de serie, el suyo (o el más pequeño)', /5\.000 créditos de IA al mes/.test(tarjeta('Individual')) && !/Desde/.test(tarjeta('Individual')), true);
+  await clic(p, p.$('.pl-pcard [data-pl="escalon"][data-c="15000"]'), 60);
+  comprobar('al elegir 15.000 cambian los créditos de la tarjeta', /15\.000 créditos de IA al mes/.test(tarjeta('Individual')), true);
+  comprobar('y sale «Cambiar a 15.000 créditos»', p.$$('.pl-pcard [data-pl="mejorar"][data-q="centro"]').map(x => x.textContent).join(), 'Cambiar a 15.000 créditos');
   comprobar('Equipo: una cuota, créditos para todos', /30\.000 créditos de IA al mes/.test(tarjeta('Equipo')) && /Hasta \d+ usuarios, con los créditos para todos/.test(tarjeta('Equipo')) && !/puesto/.test(tarjeta('Equipo')), true);
   comprobar('A medida a medida', /Créditos de IA a medida/.test(tarjeta('A medida')), true);
   comprobar('ni una «conversaciones al mes» ni «conversaciones» en la equivalencia', /conversaciones al mes|≈ [\d.]+ conversaciones/.test(p.$('#vista').textContent), false);
