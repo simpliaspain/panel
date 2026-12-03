@@ -358,7 +358,8 @@ await seccion('Plan y uso (Gratis, cobros apagados): plaza de lanzamiento', asyn
   comprobar('tu plan: Free', p.$('.pl-pnombre').textContent, 'Free');
   const tarjeta = n => p.$$('.pl-pcard').find(x => x.querySelector('h3').textContent === n)?.textContent || '';
   comprobar('Free: solo un chat para tu web', /Solo un chat para tu web/.test(tarjeta('Free')), true);
-  comprobar('correo con IA desde Individual', /Correo con IA/.test(tarjeta('Individual')), true);
+  comprobar('agente de correo desde Individual (antes «Correo con IA»)', /Agente de correo/.test(tarjeta('Individual')) && !/correo con IA/i.test(p.$('#vista').textContent), true);
+  comprobar('Individual sin seguimiento automático', /seguimiento/i.test(tarjeta('Individual')), false);
   comprobar('agenda avanzada en Equipo', /Agenda avanzada/.test(tarjeta('Equipo')), true);
   comprobar('integraciones solo en A medida', [/Integraciones/.test(tarjeta('Equipo')), /Integraciones/.test(tarjeta('A medida'))].join(), 'false,true');
   comprobar('devolución solo en A medida', [/Devolución/.test(tarjeta('Equipo')), /Devolución del primer mes/.test(tarjeta('A medida'))].join(), 'false,true');

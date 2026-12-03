@@ -3630,7 +3630,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03i · «Ver guía» e Individual con una sede';
+const VERSION = '2026-12-03j · «Agente de correo»';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4270,9 +4270,9 @@ const PL_PLAN = { gratis: 'Free', centro: 'Individual', red: 'Equipo', a_medida:
 // conversaciones, usuarios) salen de la base; esto es el resto.
 const PL_RASGOS = {
   gratis: ['Da el teléfono o el correo del centro a quien quiere visitar', 'Modelos de IA actualizados'],
-  centro: ['Todo lo de Free', 'WhatsApp oficial', 'Apunta cada lead y avisa al equipo', 'Agenda de visitas', 'Correo con IA',
+  centro: ['Todo lo de Free', 'WhatsApp oficial', 'Apunta cada lead y avisa al equipo', 'Agenda de visitas', 'Agente de correo',
            'Tus clientes: cumpleaños y reseñas', 'Modelos de IA actualizados'],
-  red: ['Todo lo de Individual', 'Agenda avanzada: varios comerciales, «¿vino?» e informe', 'Conecta tu CRM: HubSpot, Pipedrive, webhook, Zapier o Make','Leads de portales en el correo con IA',
+  red: ['Todo lo de Individual', 'Agenda avanzada: varios comerciales, «¿vino?» e informe', 'Conecta tu CRM: HubSpot, Pipedrive, webhook, Zapier o Make','Leads de portales en el agente de correo',
         'Formularios de Google Ads y Meta Lead Ads', 'Encuestas a tus clientes', 'Modelos de IA actualizados'],
   a_medida: ['Asistente ajustado punto por punto', 'Integraciones: tu CRM, Slack, Teams, webhook o Zapier', 'Agente telefónico',
              'Devolución del primer mes si no trae ningún lead', 'Modelos de IA actualizados']
@@ -5030,7 +5030,7 @@ function plConexHtml(){
          ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`, 'whatsapp');
   const correo = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>', 'Correo',
     !co.modulo ? est('No va en tu plan') : co.conectado ? est('Conectado', 'ok') : co.pedido_en ? est('Pedido') : est('Sin conectar'),
-    !co.modulo ? plPlanQue('El correo con IA va en los planes Individual y Equipo.')
+    !co.modulo ? plPlanQue('El agente de correo va en los planes Individual y Equipo.')
       : co.conectado ? `<p class="pl-meta">${esc(co.email || '')}${co.leido_en ? ' · leído ' + esc(desdeEntonces(co.leido_en).txt) : ''}</p>`
       : co.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(co.pedido_en))}. Te escribimos para conectarlo.</p>`
       : `<p class="pl-meta">Tu asistente lee el buzón y deja preparada la respuesta a cada cliente.</p>
