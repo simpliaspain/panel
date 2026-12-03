@@ -3507,6 +3507,20 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-puesta input{width:auto;height:auto;flex:0 0 auto;margin:3px 0 0}
 .pl-puesta span{flex:1;min-width:0;text-align:left;font-weight:500}
 .pl-puesta small{display:block;color:var(--gris);font-size:12.5px;margin-top:2px}
+/* >>> CONECTA TU CRM (estilos) */
+/* Conecta tu CRM (03/12) · tarjeta en Conexiones */
+.ccr .ccr-elige{display:flex;flex-wrap:wrap;gap:8px}
+.ccr .acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ccr-aviso{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--rojo-fondo);color:var(--rojo-texto);font-size:13px;line-height:1.5}
+.ccr-aviso small{opacity:.85}
+.ccr-envios{list-style:none;margin:14px 0 0;padding:0}
+.ccr-envios li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--linea)}
+.ccr-envios li span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+.ccr-envios li small{font-size:12px;color:var(--gris);overflow-wrap:anywhere}
+.ccr-modal input[type=password],.ccr-modal input[type=url]{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.ccr-secreto{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ccr-secreto code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--fondo, #F8FAFC)}
+/* <<< CONECTA TU CRM (estilos) */
 </style>
 </head>
 <body>
@@ -5454,6 +5468,230 @@ async function plPortal(b){
   } catch { coAviso('No se ha podido conectar. Inténtalo de nuevo en un momento.'); }
   finally { if (b?.isConnected) b.disabled = false; }
 }
+
+/* >>> CONECTA TU CRM (módulo) */
+/* ============================================================
+   CONECTA TU CRM (03/12/2026) · tarjeta en Conexiones
+   Plan Equipo y A medida. SQL 350-351 (mt_crm_*), flujo [MT] CRM · Enviar.
+   Guía: entregas/2026-12-03-conecta-crm/GUIA.md (repositorio simpliaspain).
+
+   Enganches que deja la fase 6 en Conexiones:
+     plCrmCargar(slug)   → PL.crm (lo que devuelve mt_crm_estado)
+     plCrmTarjeta({...}) → la tarjeta
+     plCrmClic(b)        → botones con data-pl="crm…" (en #vista y en #mbox)
+   El token nunca vuelve al navegador: se escribe, se manda y se olvida.
+   ============================================================ */
+const CCR_NOMBRE = { hubspot: 'HubSpot', pipedrive: 'Pipedrive', webhook: 'Webhook' };
+const CCR_ERR = {
+  sin_acceso: 'No tienes acceso a este cliente.', sin_permiso: 'Con esta cuenta no se puede cambiar la conexión.',
+  plan_sin_crm: 'Tu plan no incluye «Conecta tu CRM».', cerrado: 'Aún no está disponible para tu cuenta.',
+  tipo_no_valido: 'Elige HubSpot, Pipedrive o webhook.', falta_token: 'Pega el token.',
+  token_no_valido: 'Ese token no parece bueno. Cópialo otra vez, sin espacios.',
+  url_no_valida: 'La dirección tiene que empezar por https:// y ser la que te da Zapier, Make o tu CRM.',
+  opciones_no_validas: 'Revisa las opciones.', prueba_primero: 'Antes, prueba la conexión: tiene que salir bien.',
+  sin_conexion: 'Primero conecta tu CRM.', demasiadas_pruebas: 'Has hecho muchas pruebas seguidas. Espera un rato.',
+  no_encontrado: 'Ese envío ya no se puede reintentar.'
+};
+const CCR = { esperando: 0 };
+const ccrIco = '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.9 15.7 7.1M8.3 13.1l7.4 3.8"/></svg>';
+const ccrHora = t => t ? new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+const ccrDia = t => t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }) + ', ' + ccrHora(t) : '';
+const ccrHost = u => { try { return new URL(u).host; } catch { return u || ''; } };
+
+async function plCrmCargar(slug){
+  const r = await plRpc('mt_crm_estado', { p_slug: slug });
+  return r.ok ? r : null;
+}
+
+function plCrmTarjeta({ puede, datos, est }){
+  const d = datos, c = d?.conexion;
+  const caja = (estado, cuerpo) => `<div class="panel pl-con pl-conancha ccr" id="ccr"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ccrIco}</span><h3>Conecta tu CRM</h3>${estado}</div>${cuerpo}</div>`;
+  if (!d) return caja(est('Sin datos'), '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
+  if (!d.modulo) return caja(est('No va en tu plan'), plPlanQue('Conectar tu CRM va en el plan Equipo.'));
+  if (!d.disponible) return caja(est('Muy pronto'), '<p class="pl-meta">Cada lead nuevo irá solo a tu CRM: HubSpot, Pipedrive, Zapier o Make.</p>');
+  if (!c) return caja(est('Sin conectar'), `<p class="pl-meta">Cada lead que apunta tu asistente entra solo en tu CRM, con el resumen de la conversación, lo que busca y el centro.</p>
+    ${puede ? `<div class="acc ccr-elige">
+      <button class="cbtn" type="button" data-pl="crmelegir" data-t="hubspot">HubSpot</button>
+      <button class="cbtn" type="button" data-pl="crmelegir" data-t="pipedrive">Pipedrive</button>
+      <button class="cbtn" type="button" data-pl="crmelegir" data-t="webhook">Zapier, Make u otro</button></div>` : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>'}`);
+
+  const k = d.cuentas || {};
+  const verificando = Number(k.verificando || 0) > 0;
+  const estado = verificando ? est('Comprobando…')
+    : c.estado === 'token_rechazado' ? est('Hay que volver a conectar', 'mal')
+    : c.estado === 'fallando' ? est('Con fallos', 'mal')
+    : c.estado === 'sin_probar' ? est('Sin probar')
+    : c.activo ? est('Enviando leads', 'ok') : est('Probado, sin enviar');
+  const destino = c.tipo === 'webhook' ? `Webhook a ${esc(ccrHost(c.url))}` : `${esc(c.cuenta || CCR_NOMBRE[c.tipo])}${c.token_pista ? ` · token ····${esc(c.token_pista)}` : ''}`;
+  const op = c.opciones || {};
+  const que = c.tipo === 'hubspot' ? (op.negocio ? `Contacto, negocio en «${esc(ccrEtapa(c, op.pipeline, op.etapa))}» y nota` : 'Contacto y nota')
+    : c.tipo === 'pipedrive' ? (op.crear === 'trato' ? `Persona, trato en «${esc(ccrEtapa(c, op.pipeline, op.etapa))}» y nota` : op.crear === 'lead' ? 'Persona, lead y nota' : 'Persona y nota')
+    : 'Un POST con el lead en JSON, firmado';
+  const aviso = c.estado === 'token_rechazado'
+    ? `<p class="ccr-aviso">${esc(CCR_NOMBRE[c.tipo])} no acepta la conexión. ${k.esperando_token ? `Hay ${k.esperando_token} ${k.esperando_token === 1 ? 'lead guardado' : 'leads guardados'}: ${k.esperando_token === 1 ? 'sale solo' : 'salen solos'} al conectar de nuevo.` : ''}<br><small>${esc(c.detalle || '')}</small></p>`
+    : c.estado === 'fallando' ? `<p class="ccr-aviso">El último envío falló.<br><small>${esc(c.detalle || '')}</small></p>` : '';
+  const resumen = [k.enviados_30d ? `${k.enviados_30d} ${k.enviados_30d === 1 ? 'lead enviado' : 'leads enviados'} en 30 días` : null,
+    k.en_cola ? `${k.en_cola} en cola` : null, k.fallidos ? `${k.fallidos} con fallo` : null].filter(Boolean).join(' · ');
+  const envios = (d.envios || []).slice(0, 10);
+  return caja(estado, `<p class="pl-meta"><b>${destino}</b><br>${que}.${resumen ? '<br>' + resumen + '.' : ''}</p>${aviso}
+    ${puede ? `<div class="acc">
+      <button class="btn corto" type="button" data-pl="crmprobar" ${verificando ? 'disabled' : ''}>Probar conexión</button>
+      ${c.estado === 'ok' || c.activo ? `<button class="cbtn" type="button" data-pl="crmactivo" data-on="${c.activo ? '0' : '1'}">${c.activo ? 'Dejar de enviar' : 'Enviar mis leads'}</button>` : ''}
+      <button class="cbtn" type="button" data-pl="crmelegir" data-t="${esc(c.tipo)}">${c.estado === 'token_rechazado' ? 'Volver a conectar' : 'Cambiar'}</button>
+      ${k.fallidos > 1 ? '<button class="cbtn" type="button" data-pl="crmreintentar">Reintentar los fallidos</button>' : ''}
+      <button class="pl-enlace" type="button" data-pl="crmquitar">Desconectar</button></div>` : ''}
+    ${!c.activo && c.estado === 'ok' ? '<p class="pl-meta">La prueba salió bien. Pulsa «Enviar mis leads» para que cada lead nuevo vaya a tu CRM.</p>' : ''}
+    ${envios.length ? `<ul class="ccr-envios">${envios.map(e => `<li><span><b>${esc(e.nombre)}</b><small>${esc(ccrDia(e.creado_en))}${e.estado === 'fallido' && e.error ? ' · ' + esc(e.error) : ''}${e.estado === 'pendiente' && e.intentos ? ` · reintento a las ${esc(ccrHora(e.proximo_en))}${e.error ? ' (' + esc(e.error) + ')' : ''}` : ''}</small></span>
+        ${ccrPildora(e)}${puede && e.estado === 'fallido' && e.tipo === 'lead' ? `<button class="cbtn" type="button" data-pl="crmreintentar" data-id="${esc(e.id)}">Reintentar</button>` : ''}</li>`).join('')}</ul>` : ''}`);
+}
+function ccrPildora(e){
+  const m = { enviado: ['Enviado', 'ok'], fallido: ['Falló', 'mal'], pendiente: [e.intentos ? 'Reintentando' : 'En cola', ''], enviando: ['Enviando', ''],
+              esperando_token: ['Esperando conexión', ''], descartado: ['No enviado', ''] }[e.estado] || [e.estado, ''];
+  return `<span class="pl-estado ${m[1]}">${m[0]}</span>`;
+}
+function ccrEtapa(c, pipeline, etapa){
+  for (const p of c.catalogo?.pipelines || []) {
+    if (pipeline && String(p.id) !== String(pipeline)) continue;
+    const e = (p.etapas || []).find(x => String(x.id) === String(etapa));
+    if (e) return (c.catalogo.pipelines.length > 1 ? p.nombre + ' › ' : '') + e.nombre;
+  }
+  return etapa || 'la etapa elegida';
+}
+
+/* ---------- Ventana para conectar o cambiar ---------- */
+function ccrVentana(tipo){
+  const c = PL.crm?.conexion?.tipo === tipo ? PL.crm.conexion : null, op = c?.opciones || {};
+  const pipes = c?.catalogo?.pipelines || [];
+  const selPipe = (sel) => pipes.length ? `<label for="ccr-pipe">Embudo</label><select id="ccr-pipe" class="co-sel">${pipes.map(p => `<option value="${esc(p.id)}" ${String(p.id) === String(sel ?? pipes[0].id) ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select>
+      <label for="ccr-etapa">Etapa</label><select id="ccr-etapa" class="co-sel">${ccrOpcionesEtapa(sel ?? pipes[0].id, op.etapa)}</select>` : '';
+  const token = (ayuda) => `<label for="ccr-token">${c?.token_pista ? `Token (ahora acaba en ${esc(c.token_pista)}; déjalo vacío para no cambiarlo)` : 'Token'}</label>
+      <input id="ccr-token" type="password" autocomplete="off" spellcheck="false" maxlength="500" placeholder="${c?.token_pista ? '····' + esc(c.token_pista) : 'Pega aquí el token'}">
+      <p class="pl-meta">${ayuda}</p>`;
+  let cuerpo = '';
+  if (tipo === 'hubspot') cuerpo = token(`En HubSpot: <b>Configuración › Integraciones › Claves de servicio</b> (o «Aplicaciones privadas» si tu cuenta aún las tiene). Crea una clave con permisos para leer y escribir <b>contactos</b> y <b>negocios</b>, y cópiala.`)
+    + `<label class="pl-casilla"><input type="checkbox" id="ccr-negocio" ${op.negocio ? 'checked' : ''}> Crear también un negocio por cada lead</label>
+       <div id="ccr-op" ${op.negocio ? '' : 'hidden'}>${pipes.length ? selPipe(op.pipeline) : '<p class="pl-meta">Guarda el token y, cuando se haya comprobado, vuelve aquí para elegir la etapa del negocio.</p>'}</div>`;
+  else if (tipo === 'pipedrive') cuerpo = token('En Pipedrive: tu nombre (arriba a la derecha) › <b>Preferencias personales › API</b>. Copia tu token personal.')
+    + `<label for="ccr-crear">Además de la persona, crear</label>
+       <select id="ccr-crear" class="co-sel"><option value="persona" ${!op.crear || op.crear === 'persona' ? 'selected' : ''}>Nada más (persona y nota)</option>
+         <option value="lead" ${op.crear === 'lead' ? 'selected' : ''}>Un lead en la bandeja de leads</option>
+         <option value="trato" ${op.crear === 'trato' ? 'selected' : ''}>Un trato en un embudo</option></select>
+       <div id="ccr-op" ${op.crear === 'trato' ? '' : 'hidden'}>${pipes.length ? selPipe(op.pipeline) : '<p class="pl-meta">Guarda el token y, cuando se haya comprobado, vuelve aquí para elegir la etapa del trato.</p>'}</div>`;
+  else cuerpo = `<label for="ccr-url">Dirección del webhook</label>
+       <input id="ccr-url" type="url" maxlength="2000" spellcheck="false" placeholder="https://hooks.zapier.com/…" value="${esc(c?.url || '')}">
+       <p class="pl-meta">Con <b>Zapier</b>: crea un Zap con «Webhooks by Zapier › Catch Hook» y copia su dirección. Con <b>Make</b>: un escenario que empiece por «Webhooks › Custom webhook». También vale la dirección de cualquier sistema que acepte un POST con JSON.</p>
+       ${c?.secreto ? `<label>Secreto de la firma</label><div class="ccr-secreto"><code>${esc(c.secreto)}</code><button class="cbtn" type="button" data-pl="crmcopiar">Copiar</button></div>
+         <p class="pl-meta">Cada envío lleva la cabecera <code>X-Simplia-Firma</code>. Sirve para comprobar que viene de nosotros; con Zapier o Make no hace falta. <button type="button" class="pl-enlace" data-pl="crmsecreto">Cambiar el secreto</button></p>` : ''}`;
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Conectar ${tipo === 'webhook' ? 'Zapier, Make u otro' : CCR_NOMBRE[tipo]}</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
+    <div class="pl-modal ccr-modal" data-t="${tipo}">${cuerpo}
+      <div class="acc"><button class="btn corto" type="button" data-pl="crmguardar" data-t="${tipo}">Guardar y probar</button>
+        <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div></div>`;
+  $('#modal').style.display = 'block';
+  setTimeout(() => $(tipo === 'webhook' ? '#ccr-url' : '#ccr-token')?.focus(), 50);
+}
+function ccrOpcionesEtapa(pipeId, sel){
+  const p = (PL.crm?.conexion?.catalogo?.pipelines || []).find(x => String(x.id) === String(pipeId));
+  return (p?.etapas || []).map(e => `<option value="${esc(e.id)}" ${String(e.id) === String(sel) ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('');
+}
+document.addEventListener('change', e => {
+  if (e.target.id === 'ccr-pipe' && $('#ccr-etapa')) $('#ccr-etapa').innerHTML = ccrOpcionesEtapa(e.target.value);
+  if (e.target.id === 'ccr-negocio') $('#ccr-op').hidden = !e.target.checked;
+  if (e.target.id === 'ccr-crear') $('#ccr-op').hidden = e.target.value !== 'trato';
+});
+
+async function ccrGuardar(b){
+  const tipo = b.dataset.t, datos = { tipo };
+  if (tipo === 'webhook') datos.url = $('#ccr-url').value.trim();
+  else {
+    const t = $('#ccr-token').value.trim();
+    if (t) datos.token = t;
+    const pipe = $('#ccr-pipe')?.value || null, etapa = $('#ccr-etapa')?.value || null;
+    datos.opciones = tipo === 'hubspot' ? { negocio: $('#ccr-negocio').checked, pipeline: pipe, etapa }
+      : { crear: $('#ccr-crear').value, pipeline: pipe, etapa };
+    // Sin embudos aún (primera vez): se guarda sin negocio ni trato y se elige después
+    if (!$('#ccr-pipe')) { if (tipo === 'hubspot') datos.opciones.negocio = false; else if (datos.opciones.crear === 'trato') datos.opciones.crear = 'persona'; }
+  }
+  b.disabled = true;
+  const r = await plRpc('mt_crm_guardar', { p_slug: PL.slug, p_datos: datos });
+  if ($('#ccr-token')) $('#ccr-token').value = '';
+  if (!r.ok){ b.disabled = false; return coAviso(r.mensaje && r.error === 'opciones_no_validas' ? r.mensaje : CCR_ERR[r.error] || r.mensaje || 'No se ha podido guardar.'); }
+  PL.crm = r; cerrar();
+  if (tipo === 'webhook' && r.conexion?.estado === 'sin_probar') return ccrProbar();
+  if (datos.token) { coAviso('Guardado. Comprobando el token…'); ccrRepintar(); return ccrEsperar(x => !Number(x.cuentas?.verificando), x =>
+    x.conexion?.estado === 'ok' ? '' : (x.conexion?.detalle || 'No se ha podido comprobar.'), 'Token comprobado: ahora pulsa «Probar conexión».'); }
+  coAviso('Guardado.'); ccrRepintar();
+}
+async function ccrProbar(b){
+  if (b) b.disabled = true;
+  const r = await plRpc('mt_crm_probar', { p_slug: PL.slug });
+  if (!r.ok){ if (b) b.disabled = false; return coAviso(CCR_ERR[r.error] || r.mensaje || 'No se ha podido probar.'); }
+  coAviso('Enviando un lead de prueba…');
+  const id = String(r.id);
+  return ccrEsperar(x => { const e = (x.envios || []).find(v => String(v.id) === id); return e && !['pendiente', 'enviando'].includes(e.estado); },
+    x => { const e = (x.envios || []).find(v => String(v.id) === id); return e?.estado === 'enviado' ? '' : (e?.error || 'La prueba no ha salido.'); },
+    'Prueba enviada. Mira en tu CRM el lead «Prueba SimpliaSpain».');
+}
+// Pregunta cada 2 s (hasta 45 s) hasta que «listo» se cumple; luego avisa y repinta.
+async function ccrEsperar(listo, fallo, bienTxt){
+  const turno = ++CCR.esperando;
+  for (let i = 0; i < 23; i++){
+    await new Promise(r => setTimeout(r, 2000));
+    if (turno !== CCR.esperando) return;
+    const x = await plCrmCargar(PL.slug);
+    if (!x) continue;
+    PL.crm = x;
+    if (listo(x)){ const f = fallo(x); coAviso(f ? 'No ha salido bien: ' + f : bienTxt); return ccrRepintar(); }
+  }
+  coAviso('Sigue en marcha. Mira el resultado aquí en un minuto.'); ccrRepintar();
+}
+function ccrRepintar(){
+  if (VISTA !== 'conexiones') return;
+  const el = $('#ccr');
+  if (!el) return plConexiones(true);
+  const tmp = document.createElement('div');
+  tmp.innerHTML = plCrmTarjeta({ puede: PL.conex?.puede_cambiar, datos: PL.crm, est: (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>` });
+  el.replaceWith(tmp.firstElementChild);
+}
+
+async function plCrmClic(b){
+  const a = b.dataset.pl;
+  if (a === 'crmelegir') return ccrVentana(b.dataset.t);
+  if (a === 'crmguardar') return ccrGuardar(b);
+  if (a === 'crmprobar') return ccrProbar(b);
+  if (a === 'crmcopiar'){
+    try { await navigator.clipboard.writeText(PL.crm?.conexion?.secreto || ''); coAviso('Secreto copiado.'); } catch { coAviso('No se ha podido copiar.'); }
+    return;
+  }
+  if (a === 'crmsecreto'){
+    if (!confirm('¿Cambiar el secreto? Si tu sistema comprueba la firma, tendrás que poner el nuevo.')) return;
+    const r = await plRpc('mt_crm_secreto_nuevo', { p_slug: PL.slug });
+    if (!r.ok) return coAviso(CCR_ERR[r.error] || 'No se ha podido cambiar.');
+    PL.crm = r; coAviso('Secreto nuevo.'); return ccrVentana('webhook');
+  }
+  if (a === 'crmactivo'){
+    b.disabled = true;
+    const on = b.dataset.on === '1';
+    const r = await plRpc('mt_crm_guardar', { p_slug: PL.slug, p_datos: { activo: on } });
+    if (!r.ok){ b.disabled = false; return coAviso(CCR_ERR[r.error] || 'No se ha podido cambiar.'); }
+    PL.crm = r; coAviso(on ? 'Hecho: cada lead nuevo irá a tu CRM.' : 'Ya no se envían leads a tu CRM.'); return ccrRepintar();
+  }
+  if (a === 'crmreintentar'){
+    b.disabled = true;
+    const r = await plRpc('mt_crm_reintentar', { p_slug: PL.slug, p_id: b.dataset.id ? Number(b.dataset.id) : null });
+    if (!r.ok){ b.disabled = false; return coAviso(CCR_ERR[r.error] || 'No se ha podido reintentar.'); }
+    coAviso(r.reintentados === 1 ? 'Se vuelve a enviar.' : `Se vuelven a enviar ${r.reintentados}.`);
+    PL.crm = await plCrmCargar(PL.slug) || PL.crm; ccrRepintar();
+    return ccrEsperar(x => !Number(x.cuentas?.en_cola), () => '', 'Reintento hecho.');
+  }
+  if (a === 'crmquitar'){
+    if (!confirm('¿Desconectar tu CRM? Los leads nuevos dejarán de enviarse y borramos el token.')) return;
+    const r = await plRpc('mt_crm_quitar', { p_slug: PL.slug });
+    if (!r.ok) return coAviso(CCR_ERR[r.error] || 'No se ha podido desconectar.');
+    PL.crm = await plCrmCargar(PL.slug); coAviso('Desconectado.'); return ccrRepintar();
+  }
+}
+/* <<< CONECTA TU CRM (módulo) */
 
 /* ---------- lo que se pulsa y se escribe en estas pantallas ---------- */
 document.addEventListener('click', async e => {
