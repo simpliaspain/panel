@@ -6,7 +6,7 @@
      web + correo (o Google), lee su web, revisa lo que sabe su asistente y lo confirma.
      Guía: entregas/2026-12-02-alta-automatica/GUIA.md del repositorio simpliaspain.
      Mismas reglas que el panel: solo carga de aquí, de Supabase y de n8n, más Cloudflare Turnstile (frena robots). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://challenges.cloudflare.com https://eu.i.posthog.com https://eu-assets.i.posthog.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="sinmarco">html{display:none!important}</style>
 <script>if (window.self === window.top) document.getElementById('sinmarco').remove(); else window.top.location = window.self.location.href;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -89,6 +89,11 @@
   .fijo .botones{margin-top:0}
   .nota{color:var(--tinta-suave);font-size:13px}
   a{color:var(--pulso-texto)}
+  /* Aviso de cookies de análisis (PostHog, 03/12) */
+  .ph-aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;width:min(560px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+    padding:14px 16px;border-radius:14px;background:var(--blanco);border:1px solid var(--linea);box-shadow:0 12px 32px -12px rgba(10,14,26,.35);font-size:13px;line-height:1.5}
+  .ph-aviso p{flex:1 1 300px;margin:0;color:var(--tinta-suave)} .ph-aviso b{color:var(--tinta)} .ph-aviso a{color:var(--azul-texto);white-space:nowrap}
+  .ph-btns{display:flex;gap:8px} .ph-btns .btn{min-width:96px}
 </style>
 </head>
 <body>
@@ -224,7 +229,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-03b · alta automática (planes Free, Individual y Equipo)';
+const VERSION = '2026-12-03c · alta automática (planes Free, Individual y Equipo) · PostHog';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -342,6 +347,129 @@ function tokenTurnstile(){
   });
 }
 
+// ---------- PostHog: el embudo del alta (03/12/2026, usuario) ----------
+// El mismo proyecto que la web y el panel, en la UE. Solo con permiso: la respuesta es la misma que en el panel
+// ('sx-analitica' en este navegador) y que en la web (cookie propia sx_analitica de .simpliaspain.com).
+// Se carga DESPUÉS de leer el enlace del correo y quitarlo de la dirección (lleva el token y el correo).
+// La grabación lo tapa todo (textos, campos, atributos e imágenes): aquí se escriben la web y el correo.
+// Embudo: alta_vista → alta_enlace_pedido → alta_enlace_abierto → alta_web_leyendo → alta_revisar → alta_confirmada.
+// Guía: entregas/2026-12-03-posthog/GUIA.md (repositorio simpliaspain).
+const POSTHOG_KEY = 'PON_AQUI_POSTHOG_KEY';   // phc_… (pública); la pone poner-clave-posthog.mjs al publicar
+const PH = { listo: false, cargando: false, puede: false, cola: [], vistos: new Set() };
+const phActiva = () => /^phc_/.test(POSTHOG_KEY);
+function phCookie(){
+  const m = document.cookie.match(/(?:^|;\s*)sx_analitica=(si|no)\.(\d+)/);
+  return m && Date.now() - Number(m[2]) < 730 * 864e5 ? m[1] : null;
+}
+function phDecision(){ const c = phCookie(); if (c) return c; try { return localStorage.getItem('sx-analitica'); } catch { return null; } }
+function phGuardar(r){
+  try { localStorage.setItem('sx-analitica', r); } catch {}
+  if (/(^|\.)simpliaspain\.com$/.test(location.hostname))
+    document.cookie = `sx_analitica=${r}.${Date.now()}; domain=.simpliaspain.com; path=/; max-age=${730 * 86400}; SameSite=Lax; Secure`;
+}
+function ph(evento, props){
+  if (!phActiva() || phDecision() !== 'si') return;
+  props = { ...(ELEGIDO ? { plan_elegido: ELEGIDO.plan, ...(ELEGIDO.creditos ? { creditos_elegidos: ELEGIDO.creditos } : {}) } : {}), ...(props || {}) };
+  if (PH.listo && window.posthog?.capture) window.posthog.capture(evento, props); else PH.cola.push([evento, props]);
+}
+// Una vez por carga, y solo cuenta como hecha si había permiso (al aceptar se mira la pantalla en la que está).
+function phUnaVez(evento, props){ if (PH.vistos.has(evento) || phDecision() !== 'si') return; PH.vistos.add(evento); ph(evento, props); }
+const PH_PARAMS = ['plan', 'creditos', 'o', 'utm_source', 'utm_medium', 'utm_campaign'];
+function phUrl(v){
+  try { const u = new URL(v), q = new URLSearchParams();
+    PH_PARAMS.forEach(k => { const x = u.searchParams.get(k); if (x) q.set(k, x.slice(0, 60)); });
+    return u.origin + u.pathname + (q.toString() ? '?' + q : ''); } catch { return v; }
+}
+const phTapar = t => t.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[correo]').replace(/\+?\d[\d\s]{7,}\d/g, '[número]');
+// Direcciones limpias y sin correos ni teléfonos en las propiedades propias (no se tocan la clave ni el id).
+function phLimpiar(p){
+  if (!p) return;
+  for (const [k, v] of Object.entries(p)){
+    if (typeof v !== 'string') continue;
+    if (/url$|referrer$/i.test(k) && /^https?:/.test(v)) p[k] = phUrl(v);
+    else if (!k.startsWith('$') && k !== 'token' && k !== 'distinct_id') p[k] = phTapar(v);
+  }
+}
+function phAntes(e){
+  if (!e?.properties) return e;
+  [e.properties, e.$set, e.$set_once, e.properties.$set, e.properties.$set_once].forEach(phLimpiar);
+  (e.properties.$exception_list || []).forEach(x => { if (typeof x?.value === 'string') x.value = phTapar(x.value); });
+  return e;
+}
+const PH_ATR_OK = /^(class|style|id|type|role|rel|for|name|hidden|disabled|checked|selected|open|tabindex|width|height|viewbox|d|fill|stroke|stroke-[a-z-]+|cx|cy|r|x|y|points|transform|xmlns(:[a-z]+)?|aria-(hidden|expanded|pressed|selected|current|checked|disabled)|media|lang|dir|rr_[a-z_]+|_csstext)$/i;
+function phAtributo(n, v, el){
+  if (v == null || v === '') return v;
+  if (n === 'href' && el?.tagName === 'LINK') return v;
+  if (!PH_ATR_OK.test(n)) return '*';
+  return /^(style|d|points|transform|viewbox|_csstext)$/i.test(n) || !/@|\d{6,}/.test(v) ? v : '*';
+}
+async function phQuien(){
+  if (!PH.listo || !window.posthog) return;
+  try { const { data } = await sb.auth.getSession(); const u = data?.session?.user;
+    if (u?.id && window.posthog.get_distinct_id?.() !== u.id) window.posthog.identify(u.id); } catch {}
+  if (SLUG) window.posthog.group('empresa', SLUG);
+}
+function phCargar(){
+  if (!PH.puede || PH.cargando || PH.listo || !phActiva() || phDecision() !== 'si') return;
+  PH.cargando = true;
+  const s = document.createElement('script');
+  s.src = 'https://eu-assets.i.posthog.com/static/array.js'; s.async = true; s.crossOrigin = 'anonymous';
+  s.onload = async () => {
+    if (!window.posthog?.init) return;
+    window.posthog.init(POSTHOG_KEY, { api_host: 'https://eu.i.posthog.com', ui_host: 'https://eu.posthog.com', defaults: '2026-08-29',
+      person_profiles: 'identified_only', capture_pageview: true, capture_pageleave: true,
+      autocapture: true, mask_all_text: true, mask_all_element_attributes: true, mask_personal_data_properties: true,
+      disable_capture_url_hashes: true, respect_dnt: true,
+      cross_subdomain_cookie: true, cookieWinsOnConflict: true, cookie_expiration: 365, secure_cookie: true,
+      capture_exceptions: true, capture_performance: { network_timing: false, web_vitals: true },
+      enable_recording_console_log: false, disable_session_recording: false,
+      session_recording: { maskAllInputs: true, maskTextSelector: '*', maskAttributeFn: phAtributo,
+        blockSelector: 'img, picture, video, audio, canvas, iframe, object, embed',
+        recordHeaders: false, recordBody: false, maskCapturedNetworkRequestFn: () => null },
+      disable_surveys: true, disable_product_tours: true, disable_conversations: true,
+      before_send: phAntes });
+    if (window.posthog.has_opted_out_capturing?.()) window.posthog.opt_in_capturing({ captureEventName: false });
+    window.posthog.register({ sitio: 'alta', entorno: STAGING ? 'staging' : 'produccion', version: VERSION.split(' · ')[0] });
+    PH.listo = true;
+    await phQuien();
+    PH.cola.splice(0).forEach(([e, p]) => window.posthog.capture(e, p));
+  };
+  s.onerror = () => { PH.cargando = false; };
+  document.head.append(s);
+}
+function phOlvidar(){
+  try { if (window.posthog?.opt_out_capturing && !window.posthog.has_opted_out_capturing?.()){ window.posthog.stopSessionRecording?.(); window.posthog.opt_out_capturing(); } } catch {}
+  for (const c of document.cookie.split(';')){
+    const n = c.split('=')[0].trim(); if (!/^ph_/.test(n)) continue;
+    for (const d of ['', '; domain=.simpliaspain.com', '; domain=' + location.hostname])
+      document.cookie = `${n}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT${d}`;
+  }
+  for (const a of [localStorage, sessionStorage]) try { Object.keys(a).filter(k => k.startsWith('ph_')).forEach(k => a.removeItem(k)); } catch {}
+}
+// Se llama cuando la dirección ya está limpia.
+function phArrancar(){
+  PH.puede = true;
+  if (!phActiva()) return;
+  const d = phDecision();
+  if (d === 'si') return phCargar();
+  if (d === 'no') return phOlvidar();
+  if ($('ph-aviso')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div class="ph-aviso" id="ph-aviso" role="dialog" aria-label="Cookies de análisis">
+    <p><b>¿Nos ayudas a mejorar el alta?</b> Con tu permiso usamos cookies de análisis (PostHog, servidores en la UE) para ver en qué paso se atasca la gente y qué falla. No vemos lo que escribes. Tu respuesta vale también para la web y el panel. <a href="${WEB_LEGAL}/politica-cookies#posthog" target="_blank" rel="noopener">Más info</a></p>
+    <div class="ph-btns"><button type="button" class="btn claro peque" data-ph="no">Rechazar</button><button type="button" class="btn claro peque" data-ph="si">Aceptar</button></div></div>`);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-ph]'); if (!b) return;
+  phGuardar(b.dataset.ph);
+  $('ph-aviso')?.remove();
+  if (b.dataset.ph === 'si'){
+    if (window.posthog?.has_opted_out_capturing?.()){ window.posthog.opt_in_capturing({ captureEventName: false }); window.posthog.startSessionRecording?.(); }
+    phCargar();
+    if (!$('pPedir').classList.contains('oculto')) phUnaVez('alta_vista');
+    else if (!$('pRevisar').classList.contains('oculto')) phUnaVez('alta_revisar');
+  } else phOlvidar();
+});
+
 // ---------- 1. Pedir el enlace ----------
 $('fPedir').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso('');
@@ -358,10 +486,11 @@ $('fPedir').addEventListener('submit', async (ev) => {
       body: JSON.stringify({ email, web, acepto: c.version, base: BASE, sitio: $('sitio').value, turnstile }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok){
+      ph('alta_enlace_pedido');
       $('mandadoTexto').textContent = 'Te hemos mandado un enlace a ' + email + '. Ábrelo para seguir.';
       ver('pMandado');
-    } else aviso(j.mensaje || MENSAJE_GENERAL);
-  } catch (e) { aviso(MENSAJE_GENERAL); }
+    } else { ph('alta_error', { paso: 'pedir', codigo: r.status }); aviso(j.mensaje || MENSAJE_GENERAL); }
+  } catch (e) { ph('alta_error', { paso: 'pedir', codigo: 'red' }); aviso(MENSAJE_GENERAL); }
   finally { b.disabled = false; b.textContent = 'Mandarme el enlace'; }
 });
 $('bOtraVez').addEventListener('click', () => ver('pPedir'));
@@ -396,12 +525,13 @@ async function entrarConEnlace(){
     if (r.error){
       const { data } = await sb.auth.getSession();
       if (data.session) return true;   // el enlace ya se usó en esta misma pestaña
-      ver('pPedir'); aviso('El enlace ya se ha usado o ha caducado. Pide otro.'); return 'fallo';
+      ver('pPedir'); aviso('El enlace ya se ha usado o ha caducado. Pide otro.'); PH.tras = ['alta_error', { paso: 'enlace', codigo: 'caducado' }]; return 'fallo';
     }
   } else {
     const r = await sb.auth.exchangeCodeForSession(code);
-    if (r.error){ ver('pPedir'); aviso('No se ha podido entrar con Google. Vuelve a probar.'); return 'fallo'; }
+    if (r.error){ ver('pPedir'); aviso('No se ha podido entrar con Google. Vuelve a probar.'); PH.tras = ['alta_error', { paso: 'google' }]; return 'fallo'; }
   }
+  PH.tras = ['alta_enlace_abierto', { via: th ? 'correo' : 'google' }];
   return true;
 }
 
@@ -469,6 +599,7 @@ async function seguir(){
   if (!e.ok){ $('finTexto').textContent = MENSAJE_GENERAL; ver('pFin'); return; }
   if (e.estado === 'leyendo'){
     vueltas++;
+    phUnaVez('alta_web_leyendo');
     cargando('Estamos leyendo tu web', 'Suele tardar uno o dos minutos. Puedes dejar esta página abierta: sigue sola cuando acabe.'
       + (e.lectura && e.lectura.intento > 1 ? ' (intento ' + e.lectura.intento + ')' : ''));
     espera = setTimeout(seguir, vueltas < 30 ? 5000 : 15000);
@@ -599,6 +730,7 @@ async function abrirRevision(){
   const r = await rpc('mt_alta_revision', { p_slug: SLUG });
   if (!r.ok){ $('finTexto').textContent = MENSAJE_GENERAL; ver('pFin'); return; }
   REV = r; limpiarCambios(); pintarRevision(); ver('pRevisar');
+  phUnaVez('alta_revisar', { sin_precios: !!r.sin_precios, faltan: (r.faltan_web || []).length });
 }
 async function guardar(){
   if (!hayCambios()) return true;
@@ -623,9 +755,11 @@ $('bConfirmar').addEventListener('click', async () => {
     if (!REV.puede_confirmar){ pintarMotivos(); return aviso('Todavía falta algo: mira la lista de abajo.', 'ojo'); }
     const r = await rpc('mt_alta_confirmar', { p_slug: SLUG });
     if (!r.ok){
+      ph('alta_error', { paso: 'confirmar', codigo: r.error || '' });
       if (r.error === 'faltan_datos'){ REV.puede_confirmar = false; REV.motivos_no = r.motivos_no || []; pintarMotivos(); return aviso('Todavía falta algo: mira la lista de abajo.', 'ojo'); }
       return aviso(r.mensaje || MENSAJE_GENERAL);
     }
+    phUnaVez('alta_confirmada', { plan: (r.plan && r.plan.plan) || '' });
     verListo(r);
   } finally { b.disabled = false; }
 });
@@ -699,16 +833,18 @@ async function verListo(e){
 async function pedirPlan(plan){
   const r = await rpc('mt_alta_pedir_plan', { p_slug: SLUG, p_plan: plan });
   if (!r.ok) return aviso(r.mensaje || MENSAJE_GENERAL);
+  ph('alta_plan_pedido', { que: plan });
   await seguir(); aviso(`Listo: tienes el plan ${plan === 'red' ? 'Equipo' : 'Individual'} sin pagar mientras dure el lanzamiento.`, 'ok');
 }
 $('bWhatsapp').addEventListener('click', async () => {
   const r = await rpc('mt_alta_quiero_whatsapp', { p_slug: SLUG, p_nota: '' });
   if (!r.ok) return aviso(r.mensaje || MENSAJE_GENERAL, 'ojo');
   $('bWhatsapp').textContent = 'WhatsApp pedido: te escribimos'; $('bWhatsapp').disabled = true;
+  ph('alta_whatsapp_pedido');
   aviso('Pedido. Te escribimos para conectar tu WhatsApp.', 'ok');
 });
 $('bCopiar').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('lineaChat').textContent); aviso('Línea copiada.', 'ok'); }
+  try { await navigator.clipboard.writeText($('lineaChat').textContent); aviso('Línea copiada.', 'ok'); ph('alta_linea_copiada'); }
   catch { aviso('No se ha podido copiar: selecciónala y cópiala a mano.', 'ojo'); }
 });
 $('bRevisarOtra').addEventListener('click', abrirRevision);
@@ -716,10 +852,12 @@ $('aPanel').setAttribute('href', STAGING ? '/staging/' : '/');
 
 // ---------- Salir y arranque ----------
 $('salir').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(location.pathname); });
-function arrancarSinSesion(){ $('salir').classList.add('oculto'); ver('pPedir'); cargarContrato(); }
+function arrancarSinSesion(){ $('salir').classList.add('oculto'); ver('pPedir'); cargarContrato(); phUnaVez('alta_vista'); }
 
 (async function arrancar(){
   const entro = await entrarConEnlace();
+  phArrancar();   // PostHog, ya con la dirección limpia (sin el token del enlace)
+  if (PH.tras){ ph(...PH.tras); PH.tras = null; }
   if (entro === 'fallo'){ cargarContrato(); return; }
   const { data } = await sb.auth.getSession();
   if (!data.session) return arrancarSinSesion();

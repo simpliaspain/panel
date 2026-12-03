@@ -2632,7 +2632,7 @@ body[data-vista="convs"] #plista .pers .ini{box-shadow:0 0 0 2px #fff,0 2px 6px 
 .ph-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;width:min(560px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;
   padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   border:1px solid var(--vidrio-borde);box-shadow:var(--sombra-3);font-size:14px;line-height:1.5;animation:entra97 220ms var(--ease-out)}
-.ph-aviso p{flex:1 1 300px;margin:0;color:var(--tinta-suave)} .ph-aviso b{color:var(--tinta)}
+.ph-aviso p{flex:1 1 300px;margin:0;color:var(--tinta-suave)} .ph-aviso b{color:var(--tinta)} .ph-aviso a{color:var(--azul-texto);white-space:nowrap}
 .ph-btns{display:flex;gap:8px} .ph-btns .cbtn{min-width:96px}
 /* Ayuda (02/12) */
 .ay2 .ay-sub{color:var(--gris);font-size:14px;margin:0 0 14px}
@@ -3754,7 +3754,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03r · Correo: se envía solo y seguimientos';
+const VERSION = '2026-12-03s · PostHog: grabación tapada, errores y eventos de planes';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4137,20 +4137,82 @@ function escribiendo(){
 }
 
 // El tic del temporizador, con nombre para poder probarlo.
-/* ---------- Analítica del producto con PostHog (02/12, usuario) ----------
-   Para ver cómo se usa el panel. Solo con permiso (aviso de cookies, «Aceptar» y
-   «Rechazar» iguales) y sin datos de los leads: no se envían textos de la pantalla
-   ni de los campos (mask_all_text, mask_all_element_attributes), no se graban
-   sesiones y se identifica con el id interno del usuario, nunca con su correo.
-   Se agrupa por empresa (slug). Apagado mientras la clave sea el marcador. */
-const POSTHOG_KEY = 'PON_AQUI_LA_CLAVE_PUBLICA_DE_POSTHOG';   // phc_… del proyecto (es pública, como la de Supabase)
+/* ---------- Analítica del producto con PostHog (02/12; ampliada el 03/12, usuario) ----------
+   Para ver cómo se usa el panel y encontrar fallos. Guía: entregas/2026-12-03-posthog/GUIA.md (repositorio simpliaspain).
+   - Solo con permiso (aviso con «Aceptar» y «Rechazar» iguales). La respuesta vale para la web y el panel:
+     se guarda aquí ('sx-analitica') y en la cookie propia 'sx_analitica' de .simpliaspain.com, que la web lee igual.
+   - Mismo proyecto de PostHog que la web (región UE): la cookie de PostHog va a .simpliaspain.com, así que quien
+     llega de /precios es la misma persona aquí. Al entrar se identifica con el id interno (nunca el correo).
+   - Sin datos de terceros (conversaciones, leads y correos son de los clientes de nuestros clientes):
+       · lo que se captura solo, sin textos ni atributos (mask_all_text, mask_all_element_attributes);
+       · grabación de sesiones con TODO tapado: textos (maskTextSelector '*'), campos (maskAllInputs), atributos
+         fuera de la lista de PH_ATR_OK, e imágenes, vídeos, lienzos y marcos bloqueados (blockSelector);
+         sin peticiones de red ni consola (las direcciones de Supabase llevan filtros con teléfonos);
+       · direcciones sin #… y solo con los parámetros de la lista; correos y teléfonos tapados en cualquier texto.
+   - Errores de JavaScript (capture_exceptions) y Web Vitals.
+   - El equipo de Simplia va marcado (equipo_simplia) para poder quitarlo de los números.
+   Apagado mientras la clave sea el marcador: la pone poner-clave-posthog.mjs al publicar. */
+const POSTHOG_KEY = 'PON_AQUI_POSTHOG_KEY';   // phc_… del proyecto (pública, como la de Supabase)
 const POSTHOG_HOST = 'https://eu.i.posthog.com';               // servidores de la UE
-const PH = { listo: false, cargando: false, cola: [] };
+const PH = { listo: false, cargando: false, cola: [], vistos: new Set() };
 const phActiva = () => /^phc_/.test(POSTHOG_KEY) && !window.__DEMO;
-function phDecision(){ try { return localStorage.getItem('sx-analitica'); } catch { return null; } }
+function phCookie(){
+  const m = document.cookie.match(/(?:^|;\s*)sx_analitica=(si|no)\.(\d+)/);
+  return m && Date.now() - Number(m[2]) < 730 * 864e5 ? m[1] : null;
+}
+// La cookie compartida manda (es la última respuesta, dada aquí o en la web); si no, la de este navegador.
+function phDecision(){ const c = phCookie(); if (c) return c; try { return localStorage.getItem('sx-analitica'); } catch { return null; } }
+function phGuardar(r){
+  try { if (r) localStorage.setItem('sx-analitica', r); else localStorage.removeItem('sx-analitica'); } catch {}
+  if (/(^|\.)simpliaspain\.com$/.test(location.hostname))
+    document.cookie = r ? `sx_analitica=${r}.${Date.now()}; domain=.simpliaspain.com; path=/; max-age=${730 * 86400}; SameSite=Lax; Secure`
+                        : 'sx_analitica=; domain=.simpliaspain.com; path=/; max-age=0; SameSite=Lax; Secure';
+}
 function ph(evento, props){
   if (!phActiva() || phDecision() !== 'si') return;
   if (PH.listo && window.posthog?.capture) window.posthog.capture(evento, props); else PH.cola.push([evento, props]);
+}
+// Una sola vez por carga (avisos que se vuelven a pintar en cada refresco).
+function phUnaVez(clave, evento, props){ if (PH.vistos.has(clave) || phDecision() !== 'si') return; PH.vistos.add(clave); ph(evento, props); }
+const PH_PARAMS = ['pago', 'o', 'plan', 'creditos', 'utm_source', 'utm_medium', 'utm_campaign'];
+function phUrl(v){
+  try { const u = new URL(v), q = new URLSearchParams();
+    PH_PARAMS.forEach(k => { const x = u.searchParams.get(k); if (x) q.set(k, x.slice(0, 60)); });
+    return u.origin + u.pathname + (q.toString() ? '?' + q : ''); } catch { return v; }
+}
+const phTapar = t => t.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[correo]').replace(/\+?\d[\d\s]{7,}\d/g, '[número]');
+// Direcciones limpias y sin correos ni teléfonos en las propiedades propias (no se tocan la clave ni el id).
+function phLimpiar(p){
+  if (!p) return;
+  for (const [k, v] of Object.entries(p)){
+    if (typeof v !== 'string') continue;
+    if (/url$|referrer$/i.test(k) && /^https?:/.test(v)) p[k] = phUrl(v);
+    else if (!k.startsWith('$') && k !== 'token' && k !== 'distinct_id') p[k] = phTapar(v);
+  }
+}
+function phAntes(e){
+  if (!e?.properties) return e;
+  [e.properties, e.$set, e.$set_once, e.properties.$set, e.properties.$set_once].forEach(phLimpiar);
+  (e.properties.$exception_list || []).forEach(x => { if (typeof x?.value === 'string') x.value = phTapar(x.value); });
+  return e;
+}
+// Atributos que se graban tal cual (forma y estilo de la pantalla). Cualquier otro (title, data-tip, href,
+// placeholder, alt, aria-label…) sale como '*': ahí van nombres, teléfonos y correos.
+const PH_ATR_OK = /^(class|style|id|type|role|rel|for|name|hidden|disabled|checked|selected|open|tabindex|colspan|rowspan|width|height|viewbox|d|fill|stroke|stroke-[a-z-]+|cx|cy|r|rx|ry|x|y|x1|x2|y1|y2|points|transform|xmlns(:[a-z]+)?|preserveaspectratio|aria-(hidden|expanded|pressed|selected|current|checked|disabled)|data-v|data-vista|media|lang|dir|rr_[a-z_]+|_csstext)$/i;
+function phAtributo(n, v, el){
+  if (v == null || v === '') return v;
+  if (n === 'href' && el?.tagName === 'LINK') return v;
+  if (!PH_ATR_OK.test(n)) return '*';
+  return /^(style|d|points|transform|viewbox|_csstext)$/i.test(n) || !/@|\d{6,}/.test(v) ? v : '*';
+}
+// Quién es y de qué empresa. Se llama al cargar y cada vez que cambia la empresa (operadores).
+async function phQuien(){
+  if (!PH.listo || !window.posthog) return;
+  try { const { data } = await supabase.auth.getSession(); const u = data?.session?.user;
+    if (u?.id && window.posthog.get_distinct_id?.() !== u.id) window.posthog.identify(u.id); } catch {}
+  window.posthog.register({ sitio: 'panel', entorno: ENTORNO_SESION, version: VERSION.split(' · ')[0],
+    equipo_simplia: !!OP?.activo, rol: TENANT?.rol || '' });
+  if (TENANT?.slug) window.posthog.group('empresa', TENANT.slug, { nombre: TENANT.nombre || TENANT.slug });
 }
 function phCargar(){
   if (PH.cargando || PH.listo || !phActiva() || phDecision() !== 'si') return;
@@ -4159,33 +4221,57 @@ function phCargar(){
   s.src = 'https://eu-assets.i.posthog.com/static/array.js'; s.async = true; s.crossOrigin = 'anonymous';
   s.onload = async () => {
     if (!window.posthog?.init) return;
-    window.posthog.init(POSTHOG_KEY, { api_host: POSTHOG_HOST, person_profiles: 'identified_only', capture_pageview: false, capture_pageleave: true,
-      autocapture: true, mask_all_text: true, mask_all_element_attributes: true, disable_session_recording: true, respect_dnt: true });
-    try { const { data } = await supabase.auth.getSession(); const u = data?.session?.user; if (u?.id) window.posthog.identify(u.id, { rol: TENANT?.rol || '' }); } catch {}
-    if (TENANT?.slug) window.posthog.group('empresa', TENANT.slug, { nombre: TENANT.nombre || TENANT.slug });
-    window.posthog.register({ entorno: ENTORNO_SESION, version: VERSION.split(' · ')[0] });
+    window.posthog.init(POSTHOG_KEY, { api_host: POSTHOG_HOST, ui_host: 'https://eu.posthog.com', defaults: '2026-08-29',
+      person_profiles: 'identified_only', capture_pageview: false, capture_pageleave: true,
+      autocapture: true, mask_all_text: true, mask_all_element_attributes: true, mask_personal_data_properties: true,
+      disable_capture_url_hashes: true, respect_dnt: true,
+      cross_subdomain_cookie: true, cookieWinsOnConflict: true, cookie_expiration: 365, secure_cookie: true,
+      capture_exceptions: true, capture_performance: { network_timing: false, web_vitals: true },
+      enable_recording_console_log: false,
+      disable_session_recording: false,
+      session_recording: { maskAllInputs: true, maskTextSelector: '*', maskAttributeFn: phAtributo,
+        blockSelector: 'img, picture, video, audio, canvas, iframe, object, embed, [data-ph-bloquear]',
+        recordHeaders: false, recordBody: false, maskCapturedNetworkRequestFn: () => null },
+      disable_surveys: true, disable_product_tours: true, disable_conversations: true,
+      before_send: phAntes });
+    if (window.posthog.has_opted_out_capturing?.()) window.posthog.opt_in_capturing({ captureEventName: false });
     PH.listo = true;
+    await phQuien();
     PH.cola.splice(0).forEach(([e, p]) => window.posthog.capture(e, p));
   };
   s.onerror = () => { PH.cargando = false; };
   document.head.append(s);
 }
+// Al rechazar: deja de capturar y de grabar, y se borra lo suyo (cookie y almacenamiento «ph_…»).
+function phOlvidar(){
+  try { if (window.posthog?.opt_out_capturing && !window.posthog.has_opted_out_capturing?.()){ window.posthog.stopSessionRecording?.(); window.posthog.opt_out_capturing(); } } catch {}
+  for (const c of document.cookie.split(';')){
+    const n = c.split('=')[0].trim(); if (!/^ph_/.test(n)) continue;
+    for (const d of ['', '; domain=.simpliaspain.com', '; domain=' + location.hostname])
+      document.cookie = `${n}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT${d}`;
+  }
+  for (const a of [localStorage, sessionStorage]) try { Object.keys(a).filter(k => k.startsWith('ph_')).forEach(k => a.removeItem(k)); } catch {}
+}
 function phAviso(){
   if (!phActiva()) return;
-  if (phDecision()) return phCargar();
+  const d = phDecision();
+  if (d === 'si') return phCargar();
+  if (d === 'no') return phOlvidar();
   if ($('#ph-aviso')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="ph-aviso" id="ph-aviso" role="dialog" aria-label="Cookies de análisis">
-    <p><b>¿Nos ayudas a mejorar el panel?</b> Con tu permiso usamos cookies de análisis (PostHog) para saber qué pantallas y botones se usan. No vemos lo que escribes ni el contenido de tus conversaciones.</p>
+    <p><b>¿Nos ayudas a mejorar el panel?</b> Con tu permiso usamos cookies de análisis (PostHog, servidores en la UE) para ver qué pantallas se usan y qué falla. Las grabaciones tapan todos los textos, campos e imágenes: no vemos lo que escribes ni tus conversaciones. Tu respuesta vale también para la web. <a href="${ENTORNO_SESION === 'staging' ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com'}/politica-cookies#posthog" target="_blank" rel="noopener">Más info</a></p>
     <div class="ph-btns"><button type="button" class="cbtn sec" data-ph="no">Rechazar</button><button type="button" class="cbtn sec" data-ph="si">Aceptar</button></div></div>`);
 }
 document.addEventListener('click', e => {
   const c = e.target.closest?.('[data-phcambiar]');
-  if (c){ try { localStorage.removeItem('sx-analitica'); } catch {} cerrar?.(); phAviso(); return; }
+  if (c){ phGuardar(null); cerrar?.(); phAviso(); return; }
   const b = e.target.closest?.('[data-ph]'); if (!b) return;
-  try { localStorage.setItem('sx-analitica', b.dataset.ph); } catch {}
+  phGuardar(b.dataset.ph);
   $('#ph-aviso')?.remove();
-  if (b.dataset.ph === 'si'){ phCargar(); ph('$pageview', { vista: VISTA }); }
-  else if (window.posthog?.opt_out_capturing) window.posthog.opt_out_capturing();
+  if (b.dataset.ph === 'si'){
+    if (window.posthog?.has_opted_out_capturing?.()){ window.posthog.opt_in_capturing({ captureEventName: false }); window.posthog.startSessionRecording?.(); }
+    phCargar(); ph('$pageview', { vista: VISTA });
+  } else phOlvidar();
 });
 
 // 02/12 (usuario, SQL 261): los mensajes nuevos llegan al momento por websocket (Supabase Realtime,
@@ -4545,6 +4631,7 @@ async function plVueltaPago(){
   if (!pago && location.hash !== '#plan') return false;
   q.delete('pago');
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  if (pago) ph('plan_pago_vuelta', { pago });   // PostHog (03/12): vuelve de Stripe, ok o cancelado
   if (!PL.ver) return false;
   await irA('plan');
   if (pago === 'ok'){
@@ -5609,6 +5696,7 @@ function plCreditos(i, plan){
     `<i class="${c}" style="width:${Math.min(100, 100 * Number(x.creditos) / base).toFixed(2)}%"></i>`).join('')}</div>`;
   const pct = lim ? Math.round(100 * us / lim) : 0, quedan = lim == null ? null : Math.max(0, lim - us);
   const equiv = lim == null ? '' : `<p class="pl-equiv">Te quedan ${plMil(quedan)} créditos, ${plEquiv(quedan, soloChat)}.</p>`;
+  if (lim != null && pct >= 80) phUnaVez('creditos' + (pct >= 100 ? 100 : 80), 'creditos_aviso', { nivel: pct >= 100 ? 100 : 80, pct, plan });   // PostHog (03/12)
   const aviso = lim == null ? '' : pct >= 100
     ? `<p class="pl-meta pl-aviso lleno">Se han acabado los créditos de este mes. El asistente contesta sin IA y avisa a tu equipo${soloChat ? '' : ', y el agente de correo para'} hasta el día 1.</p>`
     : pct >= 80 ? `<p class="pl-meta pl-aviso">Llevas el ${pct} % de los créditos de este mes.</p>` : '';
@@ -5748,11 +5836,13 @@ async function plMejorar(b){
     if (!si) return;
   }
   PL.ocupado = true; b.disabled = true;
+  ph('plan_mejorar', { que, de: co.plan || PL.info?.plan || '', periodo: PL.periodo, ...(que === 'centro' && plEscalon() ? { creditos: plEscalon() } : {}), puesta: ['centro', 'red'].includes(que) && !!$('#pl-puesta')?.checked });
   if (que === 'centro') { try { localStorage.removeItem('simplia-plan-elegido'); } catch {} }
   try {
     const conPuesta = ['centro', 'red'].includes(que) && !!$('#pl-puesta')?.checked;
     const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...(que === 'centro' && plEscalon() ? { creditos: plEscalon() } : {}), ...(conPuesta ? { puesta: true } : {}) } });
     const d = await plCuerpoError(r);
+    ph('plan_mejorar_resultado', { que, accion: d?.accion || 'error' });
     if (!d?.accion) return coAviso(d?.error || 'No se ha podido hacer el cambio. Inténtalo de nuevo en un momento.');
     if ((d.accion === 'pago' || d.accion === 'portal') && d.url){ location.href = d.url; return; }
     if (d.accion === 'portal') return plPortal();
@@ -5763,6 +5853,7 @@ async function plMejorar(b){
 }
 async function plPortal(b){
   if (b) b.disabled = true;
+  ph('plan_portal');
   try {
     const r = await supabase.functions.invoke('planes-portal', { body: { slug: PL.slug } });
     const d = await plCuerpoError(r);
@@ -11793,6 +11884,7 @@ async function arrancar(){
     return;
   }
   TENANT = t;
+  phQuien();   // PostHog (03/12): empresa y rol de quien mira, también al cambiar de empresa
   opFranja();
   // El rol y los ajustes se guardan para que los bloques del Latido
   // sepan qué puede hacer quien mira sin volver a preguntarlo.
