@@ -3508,6 +3508,9 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-puesta span{flex:1;min-width:0;text-align:left;font-weight:500}
 .pl-puesta small{display:block;color:var(--gris);font-size:12.5px;margin-top:2px}
 .pl-int{margin-top:6px}
+.pl-verguia{font-size:13px;font-weight:600;color:var(--pulso-texto);text-decoration:none;white-space:nowrap}
+.pl-verguia:hover{text-decoration:underline}
+.crm-cab .pl-verguia{margin-left:auto}
 /* >>> CONECTA TU CRM (estilos) */
 /* Conecta tu CRM (03/12) · tarjeta en Conexiones */
 .ccr .ccr-elige{display:flex;flex-wrap:wrap;gap:8px}
@@ -3627,7 +3630,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03h · Enlaces #conexiones y #asistente';
+const VERSION = '2026-12-03i · «Ver guía» e Individual con una sede';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4267,13 +4270,17 @@ const PL_PLAN = { gratis: 'Free', centro: 'Individual', red: 'Equipo', a_medida:
 // conversaciones, usuarios) salen de la base; esto es el resto.
 const PL_RASGOS = {
   gratis: ['Da el teléfono o el correo del centro a quien quiere visitar', 'Modelos de IA actualizados'],
-  centro: ['Todo lo de Free, sin la marca', 'WhatsApp oficial', 'Apunta cada lead y avisa al equipo', 'Agenda de visitas', 'Correo con IA',
+  centro: ['Todo lo de Free', 'WhatsApp oficial', 'Apunta cada lead y avisa al equipo', 'Agenda de visitas', 'Correo con IA',
            'Tus clientes: cumpleaños y reseñas', 'Modelos de IA actualizados'],
   red: ['Todo lo de Individual', 'Agenda avanzada: varios comerciales, «¿vino?» e informe', 'Conecta tu CRM: HubSpot, Pipedrive, webhook, Zapier o Make','Leads de portales en el correo con IA',
         'Formularios de Google Ads y Meta Lead Ads', 'Encuestas a tus clientes', 'Modelos de IA actualizados'],
   a_medida: ['Asistente ajustado punto por punto', 'Integraciones: tu CRM, Slack, Teams, webhook o Zapier', 'Agente telefónico',
              'Devolución del primer mes si no trae ningún lead', 'Modelos de IA actualizados']
 };
+// Guías de ayuda (03/12, decisión del usuario): una página por guía en la web y un «Ver guía» en cada pantalla.
+// Mientras la ayuda no esté en www, apunta a la web de staging. El día que esté: 'https://www.simpliaspain.com/ayuda/'.
+const PL_AYUDA_BASE = 'https://main.simpliaspain-web.pages.dev/ayuda/';
+const plGuia = g => `<a class="pl-verguia" href="${PL_AYUDA_BASE}${g}" target="_blank" rel="noopener">Ver guía</a>`;
 const plNombrePlan = (codigo, nombre) => PL_PLAN[codigo] || nombre || codigo;
 const PL_CAMPOS = {
   servicios: [['servicio', 'Servicio', 150], ['precio', 'Precio', 150], ['ambito', 'Para quién o dónde', 150],
@@ -4406,7 +4413,7 @@ function plIrPaso(p){
 }
 function plCabAsistente(paso){
   const conf = PL.alta?.estado === 'confirmada';
-  return `<div class="crm-cab"><h2>Tu asistente</h2>${PL.alta ? `<span class="pl-estado ${conf ? 'ok' : ''}">${conf ? 'En marcha' : 'Sin poner en marcha'}</span>` : ''}</div>
+  return `<div class="crm-cab"><h2>Tu asistente</h2>${PL.alta ? `<span class="pl-estado ${conf ? 'ok' : ''}">${conf ? 'En marcha' : 'Sin poner en marcha'}</span>` : ''}${plGuia('alta')}</div>
     <ol class="pl-pasos" role="tablist" aria-label="Pasos">${PL_PASOS.map(([k, t], i) =>
       `<li><button type="button" role="tab" aria-selected="${k === paso}" class="${k === paso ? 'on' : ''}" data-pl="paso" data-paso="${k}"><b>${i + 1}</b><span>${t}</span></button></li>`).join('')}</ol>`;
 }
@@ -4933,17 +4940,17 @@ async function plDetectadoAlDia(){
    ============================================================ */
 async function plChats(silencioso){
   const turno = ++PL.turno;
-  if (!silencioso && !PL.chats) pintaEn('<div class="crm-cab"><h2>Chat de la web</h2></div>' + esqueleto('lista'));
+  if (!silencioso && !PL.chats) pintaEn('<div class="crm-cab"><h2>Chat de la web</h2>' + plGuia('chat-web') + '</div>' + esqueleto('lista'));
   const r = await plRpc('mt_mis_chats_web', { p_slug: PL.slug, p_desde: null, p_limite: 100 });
   let det = null;
   if (PL.chatAbierto) det = await plRpc('mt_mi_chat_web', { p_id: PL.chatAbierto });
   if (turno !== PL.turno || VISTA !== 'chatweb') return;
   if (silencioso && ($('#modal').style.display === 'block' || escribiendo())) return;
-  if (!r.ok) return silencioso ? undefined : pintaEn('<div class="crm-cab"><h2>Chat de la web</h2></div>' + plFallo(r));
+  if (!r.ok) return silencioso ? undefined : pintaEn('<div class="crm-cab"><h2>Chat de la web</h2>' + plGuia('chat-web') + '</div>' + plFallo(r));
   PL.chats = r.conversaciones || [];
   if (det?.ok) PL.chatMsgs = det;
   const lista = PL.chats, abierto = lista.find(c => c.id === PL.chatAbierto);
-  pintaEn(`<div class="crm-cab"><h2>Chat de la web</h2></div>
+  pintaEn(`<div class="crm-cab"><h2>Chat de la web</h2>${plGuia('chat-web')}</div>
     ${lista.length ? `<div class="pl-chats ${abierto ? 'abierto' : ''}">
       <div class="pl-clista">${lista.map(c => { const n = c.lead?.nombre || c.lead?.email || 'Visitante';
         return `<button type="button" class="pl-cit ${c.id === PL.chatAbierto ? 'on' : ''}" data-pl="chat" data-id="${esc(c.id)}">
@@ -5005,7 +5012,7 @@ async function plConexiones(silencioso){
 const plPlanQue = m => `<p class="pl-meta">${m}</p><div class="acc"><button class="cbtn" type="button" data-pl="irplan">Ver planes</button></div>`;
 function plConexHtml(){
   const c = PL.conex, puede = c.puede_cambiar;
-  const tarjeta = (ico, titulo, estado, cuerpo) => `<div class="panel pl-con"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>${titulo}</h3>${estado}</div>${cuerpo}</div>`;
+  const tarjeta = (ico, titulo, estado, cuerpo, guia) => `<div class="panel pl-con"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>${titulo}</h3>${estado}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
   const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
   const ch = c.chat, wa = c.whatsapp, co = c.correo, ag = c.agenda;
   const chat = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M8 13h8M8 16.5h5"/></svg>', 'Chat de la web',
@@ -5013,21 +5020,21 @@ function plConexHtml(){
     !ch.modulo ? plPlanQue('El chat para tu web va en otro plan.')
       : !ch.hay ? '<p class="pl-meta">Escríbenos a info@simpliaspain.com y lo preparamos.</p>'
       : `<p class="pl-meta">${ch.detectado ? `Detectado en ${esc(String(ch.detectado.origen).replace(/^https?:\/\//, ''))} ${esc(desdeEntonces(ch.detectado.visto_en).txt)}.` : 'Aún no lo hemos visto en tu web.'}</p>
-         <div class="acc"><button class="cbtn" type="button" data-pl="irponer">${ch.detectado ? 'Ver la línea' : 'Ponlo en tu web'}</button></div>`);
+         <div class="acc"><button class="cbtn" type="button" data-pl="irponer">${ch.detectado ? 'Ver la línea' : 'Ponlo en tu web'}</button></div>`, 'chat-web');
   const whatsapp = tarjeta('<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg>', 'WhatsApp',
     !wa.modulo ? est('No va en tu plan') : wa.conectado ? est('Conectado', 'ok') : wa.pedido_en ? est('Pedido') : est('Sin conectar'),
     !wa.modulo ? plPlanQue('WhatsApp va en los planes Individual y Equipo.')
       : wa.conectado ? `<p class="pl-meta">${wa.numero ? 'Número ' + esc(telVer(wa.numero)) + '.' : 'Tu asistente contesta por WhatsApp.'}</p>`
       : wa.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(wa.pedido_en))}. Te escribimos para conectarlo con la cuenta de WhatsApp Business de tu empresa.</p>`
       : `<p class="pl-meta">Lo conectamos nosotros con la cuenta de WhatsApp Business de tu empresa.</p>
-         ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`);
+         ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`, 'whatsapp');
   const correo = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>', 'Correo',
     !co.modulo ? est('No va en tu plan') : co.conectado ? est('Conectado', 'ok') : co.pedido_en ? est('Pedido') : est('Sin conectar'),
     !co.modulo ? plPlanQue('El correo con IA va en los planes Individual y Equipo.')
       : co.conectado ? `<p class="pl-meta">${esc(co.email || '')}${co.leido_en ? ' · leído ' + esc(desdeEntonces(co.leido_en).txt) : ''}</p>`
       : co.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(co.pedido_en))}. Te escribimos para conectarlo.</p>`
       : `<p class="pl-meta">Tu asistente lee el buzón y deja preparada la respuesta a cada cliente.</p>
-         ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="correo">Quiero conectar mi correo</button></div>' : ''}`);
+         ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="correo">Quiero conectar mi correo</button></div>' : ''}`, 'correo');
   return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}</div>`;
 }
 // «Conecta tu CRM» (03/12): solo Equipo y A medida. Tarjeta reservada: la monta la sesión del CRM.
@@ -5045,7 +5052,7 @@ function plCrmHtml(c, puede, tarjeta, est){
 }
 function plAgendaHtml(ag, puede){
   const ico = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-  const cab = e => `<div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Agenda de visitas</h3>${e}</div>`;
+  const cab = e => `<div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Agenda de visitas</h3>${e}${plGuia('agenda')}</div>`;
   if (!ag?.modulo) return `<div class="panel pl-con">${cab('<span class="pl-estado">No va en tu plan</span>')}${plPlanQue('La agenda de visitas va en los planes Individual y Equipo.')}</div>`;
   if (ag.usa_calcom) return `<div class="panel pl-con">${cab('<span class="pl-estado ok">Con Cal.com</span>')}<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p></div>`;
   const cfg = PL.agenda, centros = cfg?.centros || [], activos = centros.filter(x => x.activo).length;
@@ -5244,7 +5251,7 @@ function plSociosHtml(puede){
   const ico = '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>';
   const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
   return `<div class="panel pl-con pl-conancha"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Tus clientes</h3>
-      <span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' cliente' : ' clientes') : 'Sin clientes'}</span></div>
+      <span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' cliente' : ' clientes') : 'Sin clientes'}</span>${plGuia('excel-clientes')}</div>
     <p class="pl-meta">${ult ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel: felicitamos sus cumpleaños y les pedimos una reseña.'}</p>
     <div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a>
       ${puede ? `<button class="btn corto" type="button" data-pl="socios">Subir Excel</button>
@@ -5383,12 +5390,12 @@ async function plXlsxFilas(buf, hojaNombres){
    ============================================================ */
 async function plPlan(silencioso){
   const turno = ++PL.turno;
-  if (!silencioso) pintaEn('<div class="crm-cab"><h2>Plan y uso</h2></div>' + esqueleto());
+  if (!silencioso) pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + esqueleto());
   const [pl, co] = await Promise.all([plRpc('mt_mi_plan', { p_slug: PL.slug }), plRpc('mt_cobro_info', { p_slug: PL.slug })]);
   if (turno !== PL.turno || VISTA !== 'plan') return;
-  if (!pl.ok) return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2></div>' + plFallo(pl), silencioso);
+  if (!pl.ok) return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plFallo(pl), silencioso);
   PL.info = pl; PL.cobro = co.plan !== undefined || co.precios ? co : null;
-  pintaEn('<div class="crm-cab"><h2>Plan y uso</h2></div>' + plPlanHtml(), silencioso);
+  pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plPlanHtml(), silencioso);
 }
 // cupo: usuarios y centros. Tenerlos todos ocupados es lo normal (no es un aviso); solo pasarse.
 function plMedidor(t, usado, max, extra = '', cupo = false){
@@ -5413,9 +5420,13 @@ function plPlanHtml(){
     : estado === 'impago' ? '<span class="pl-estado mal">Pago pendiente</span>'
     : co.cancela_al_final && co.periodo_fin ? `<span class="pl-estado">Se da de baja el ${esc(plFecha(co.periodo_fin))}</span>` : '';
   const plazas = co.plazas_lanzamiento ? Math.max(0, (co.plazas_lanzamiento.max || 15) - (co.plazas_lanzamiento.usadas || 0)) : null;
+  // Límites y marca, de mt_planes (03/12: Individual pasa a una sede y con la marca «Funciona con Simplia»).
+  const maxCentros = Math.max(0, ...(i.planes || []).map(p => Number(p.centros) || 0));
+  const conMarca = p => Array.isArray(p.modulos) && p.modulos.includes('marca_simplia');
   const cards = (i.planes || []).map(p => {
     const actual = p.codigo === plan;
-    const rasgos = [...(p.codigo === 'gratis' ? ['Solo un chat para tu web'] : []), p.centros != null ? (p.centros === 1 ? '1 centro' : `Hasta ${p.centros} centros`) : '6 centros o más',
+    const rasgos = [...(p.codigo === 'gratis' ? ['Solo un chat para tu web'] : []), p.centros != null ? (p.centros === 1 ? 'Una sede' : `Hasta ${p.centros} sedes`) : `${maxCentros + 1} sedes o más`,
+      ...(p.codigo === 'gratis' ? [] : [conMarca(p) ? 'Con la marca «Funciona con Simplia»' : 'Sin la marca «Funciona con Simplia»']),
       p.conversaciones != null ? `${nf.format(p.conversaciones)} conversaciones al mes` : 'Conversaciones a medida',
       p.usuarios != null ? `${p.usuarios} ${p.usuarios === 1 ? 'usuario' : 'usuarios'}` : 'Usuarios sin límite', ...(PL_RASGOS[p.codigo] || [])];
     let boton = '';
@@ -5792,7 +5803,7 @@ document.addEventListener('click', async e => {
   if (a === 'agenda') return plAgendaEncender(b);
   if (a === 'socios') return $('#pl-socios')?.click();
   if (a === 'socioscarga') return plSociosCargar(b);
-  if (a === 'periodo'){ PL.periodo = b.dataset.p; return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2></div>' + plPlanHtml(), true); }
+  if (a === 'periodo'){ PL.periodo = b.dataset.p; return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plPlanHtml(), true); }
   if (a === 'mejorar') return plMejorar(b);
   if (a === 'portal') return plPortal(b);
 });

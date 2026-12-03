@@ -38,8 +38,8 @@ let LLAMADAS = [], INVOCADAS = [], FETCH = [];
 
 /* ---------- datos de prueba ---------- */
 const PLANES = [
-  { codigo: 'gratis', nombre: 'Gratis', precio_mes_eur: 0, conversaciones: 50, centros: 1, usuarios: 1, modulos: ['chat_web', 'leads'] },
-  { codigo: 'centro', nombre: 'Centro', precio_mes_eur: 39, conversaciones: 400, centros: 2, usuarios: 2, modulos: ['chat_web', 'whatsapp', 'agenda', 'leads'] },
+  { codigo: 'gratis', nombre: 'Gratis', precio_mes_eur: 0, conversaciones: 50, centros: 1, usuarios: 1, modulos: ['chat_web', 'leads', 'marca_simplia'] },
+  { codigo: 'centro', nombre: 'Centro', precio_mes_eur: 39, conversaciones: 400, centros: 1, usuarios: 2, modulos: ['chat_web', 'whatsapp', 'agenda', 'leads', 'marca_simplia'] },
   { codigo: 'red', nombre: 'Red', precio_mes_eur: 89, conversaciones: 1500, centros: 5, usuarios: 10, modulos: ['chat_web', 'whatsapp', 'agenda', 'correo_ia', 'leads'] },
   { codigo: 'a_medida', nombre: 'A medida', precio_mes_eur: 290, conversaciones: null, centros: null, usuarios: null, modulos: null }
 ];
@@ -510,6 +510,28 @@ await seccion('Enlaces directos: #conexiones y #asistente', async () => {
   const n = await entrar(cliente({ plan: 'a_medida', auto: false }), { url: base + '#asistente' });
   comprobar('#asistente sin alta de la web: al Latido', n.$('nav button.on')?.dataset.v, 'latido');
   n.w.close();
+});
+
+await seccion('«Ver guía» en cada pantalla (03/12)', async () => {
+  const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
+  const guias = () => p.$$('#vista a.pl-verguia').map(a => a.getAttribute('href').replace(/^.*\/ayuda\//, '') + (a.target === '_blank' && /noopener/.test(a.rel) ? '' : '!')).join(',');
+  await clic(p, p.$('nav button[data-v="asistente"]'), 150); comprobar('Tu asistente', guias(), 'alta');
+  await clic(p, p.$('nav button[data-v="chatweb"]'), 150); comprobar('Chat web', guias(), 'chat-web');
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 200); comprobar('Conexiones: una por tarjeta, en pestaña nueva', guias(), 'chat-web,whatsapp,correo,agenda,excel-clientes');
+  await clic(p, p.$('nav button[data-v="plan"]'), 150); comprobar('Plan y uso', guias(), 'plan');
+  comprobar('todas desde la misma base (la web de staging)', p.$$('#vista a.pl-verguia').every(a => a.href.startsWith('https://main.simpliaspain-web.pages.dev/ayuda/')), true);
+  p.w.close();
+});
+
+await seccion('Individual: una sede y con la marca (03/12, de mt_planes)', async () => {
+  const p = await entrar(cliente({ plan: 'gratis', estado: 'confirmada' }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 150);
+  const tarjeta = n => p.$$('.pl-pcard').find(x => x.querySelector('h3').textContent === n)?.textContent || '';
+  comprobar('Individual: una sede', /Una sede/.test(tarjeta('Individual')), true);
+  comprobar('Individual: con la marca y sin «sin la marca»', /Con la marca «Funciona con Simplia»/.test(tarjeta('Individual')) && !/Sin la marca/.test(tarjeta('Individual')), true);
+  comprobar('Equipo: hasta 5 sedes y sin la marca', /Hasta 5 sedes/.test(tarjeta('Equipo')) && /Sin la marca «Funciona con Simplia»/.test(tarjeta('Equipo')), true);
+  comprobar('A medida: sedes desde el máximo de mt_planes', /6 sedes o más/.test(tarjeta('A medida')), true);
+  p.w.close();
 });
 
 await seccion('Plan y uso: sin complementos (solo la puesta en marcha)', async () => {
