@@ -4942,7 +4942,9 @@ async function plConexiones(silencioso){
   const turno = ++PL.turno;
   if (!silencioso) pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + esqueleto());
   // Socios (fase 8, SQL 340-341): solo si su plan los trae (Centro y Red).
-  const [c, so] = await Promise.all([plRpc('mt_mis_conexiones', { p_slug: PL.slug }), plRpc('mt_panel_socios_estado', { p_slug: PL.slug })]);
+  const [c, so, crm] = await Promise.all([plRpc('mt_mis_conexiones', { p_slug: PL.slug }), plRpc('mt_panel_socios_estado', { p_slug: PL.slug }),
+    typeof plCrmCargar === 'function' ? plCrmCargar(PL.slug).catch(() => null) : null]);
+  PL.crm = crm;
   let ag = null;
   if (c.ok && c.agenda?.modulo && !c.agenda?.usa_calcom) ag = await plRpc('mt_agenda_config', { p_slug: PL.slug });
   if (turno !== PL.turno || VISTA !== 'conexiones') return;
@@ -4983,6 +4985,8 @@ function plConexHtml(){
 function plCrmHtml(c, puede, tarjeta, est){
   const crm = c.crm, plan = PL.info?.plan;
   if (crm ? !crm.modulo : !['red', 'a_medida'].includes(plan)) return '';
+  // Si está el módulo «Conecta tu CRM» (panel-crm.js, otra sesión), la tarjeta la pinta él.
+  if (typeof plCrmTarjeta === 'function') return plCrmTarjeta({ plan, puede, datos: PL.crm, tarjeta, est });
   const ico = '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.9 15.7 7.1M8.3 13.1l7.4 3.8"/></svg>';
   return tarjeta(ico, 'Conecta tu CRM',
     crm?.conectado ? est('Conectado', 'ok') : est('Muy pronto'),
@@ -5369,6 +5373,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest?.('[data-pl]');
   if (!b || !b.closest('#vista, #mbox') || b.tagName === 'FORM' || b.tagName === 'INPUT' && b.type !== 'button') return;
   const a = b.dataset.pl;
+  if (a.startsWith('crm') && typeof plCrmClic === 'function') return plCrmClic(b);   // módulo «Conecta tu CRM» (otra sesión)
   if (a === 'reintentar') return plPintar(VISTA);
   if (a === 'cerrar') return cerrar();
   if (a === 'paso') return plIrPaso(b.dataset.paso);
