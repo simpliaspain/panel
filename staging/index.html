@@ -3606,7 +3606,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03a · Planes Free, Individual, Equipo y A medida; Tus clientes con Excel';
+const VERSION = '2026-12-03b · Plantilla de clientes con la hoja «Clientes»';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5091,7 +5091,7 @@ async function plPedir(b){
    mt_panel_socios_importar: primero con p_cargar=false (revisa, no guarda) y,
    si la persona lo confirma, otra vez con p_cargar=true. El resultado llega por
    correo. El Excel se lee aquí mismo (un .xlsx es un zip con XML), sin librerías. */
-const PL_SOCIOS_PLANTILLA = '/plantillas/socios.xlsx';   // el archivo; lo que lee el cliente dice «clientes» (03/12)
+const PL_SOCIOS_PLANTILLA = '/plantillas/clientes.xlsx';   // copia de entregas/2026-12-02-socios-planes/plantilla-clientes.xlsx (hoja «Clientes», 03/12)
 const PL_SOCIOS_MAX = 5000;
 const PL_ERR_SOCIOS = { sin_acceso: 'No tienes acceso a este cliente.', sin_permiso: 'Con esta cuenta no se pueden subir clientes.',
   plan_sin_socios: 'Tu plan no incluye «Tus clientes».', sin_filas: 'El archivo no tiene ningún cliente.' };
@@ -5197,7 +5197,7 @@ async function plXlsxFilas(buf, hojaNombres){
   const hojas = tags(xml(libro), 'sheet').map(h => ({ nombre: (h.getAttribute('name') || '').trim(),
     rid: h.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || h.getAttribute('r:id') }));
   const hoja = nombresHoja.map(n => hojas.find(h => h.nombre.toLowerCase() === n)).find(Boolean)
-    || (hojas.length === 1 ? hojas[0] : null);
+    || hojas.find(h => !/^instrucciones$/i.test(h.nombre)) || null;   // si no: la primera que no sea «Instrucciones» (fase 8, 03/12)
   if (!hoja) throw new Error(`No encuentro la hoja «${hojaNombre}». Usa la plantilla.`);
   const rels = await leer('xl/_rels/workbook.xml.rels');
   let ruta = rels ? tags(xml(rels), 'Relationship').find(r => r.getAttribute('Id') === hoja.rid)?.getAttribute('Target') || '' : '';
