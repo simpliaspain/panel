@@ -70,6 +70,12 @@
   .trampa{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
   .o{display:flex;align-items:center;gap:12px;color:var(--tinta-suave);font-size:13px;margin:20px 0}
   .o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
+  /* Botón de Google: el mismo que la entrada del panel (.g-btn de staging/index.html) */
+  .g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:12px;background:var(--blanco);
+    border:1px solid var(--linea);font:inherit;font-size:15px;font-weight:700;color:var(--tinta);cursor:pointer;transition:background .15s ease}
+  .g-btn:hover{background:var(--fondo-hueco)}
+  .g-btn:active{transform:scale(.97)}
+  .g-btn svg{width:18px;height:18px}
   .rueda{width:32px;height:32px;border:3px solid var(--aire);border-top-color:var(--pulso);border-radius:50%;animation:gira 1s linear infinite;margin:0 auto 16px}
   @keyframes gira{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.rueda{animation-duration:3s}}
@@ -124,7 +130,9 @@
       </div>
       <div id="conGoogle" class="oculto">
         <div class="o">o</div>
-        <button class="btn claro" id="bGoogle" type="button">Seguir con Google</button>
+        <button class="g-btn" id="bGoogle" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          Continuar con Google</button>
         <p class="ayuda">Con Google, la web y el contrato te los pedimos al volver.</p>
       </div>
     </form>
@@ -229,7 +237,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-03c · alta automática (planes Free, Individual y Equipo) · PostHog';
+const VERSION = '2026-12-03d · alta automática (planes Free, Individual y Equipo) · PostHog · botón de Google como el del panel';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
