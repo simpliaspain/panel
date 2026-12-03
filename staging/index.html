@@ -3503,6 +3503,10 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-tuplan .cabpanel{margin-bottom:18px}
 .pl-subir{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--linea)}
 .pl-subir p{flex:1;min-width:200px;margin:0;font-size:14px}
+.pl-puesta{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border:1px solid var(--linea);border-radius:10px;font-size:14px;cursor:pointer}
+.pl-puesta input{width:auto;height:auto;flex:0 0 auto;margin:3px 0 0}
+.pl-puesta span{flex:1;min-width:0;text-align:left;font-weight:500}
+.pl-puesta small{display:block;color:var(--gris);font-size:12.5px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -3608,7 +3612,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03c · Sin recargas: al agotar, el plan siguiente; Equipo con «Conecta tu CRM»';
+const VERSION = '2026-12-03d · Puesta en marcha con nosotros; Descargar mis datos';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5104,6 +5108,83 @@ async function plPedir(b){
   coAviso('Pedido. Te escribimos para conectarlo.'); plConexiones(true);
 }
 
+/* ---------- Configuración › Tus datos: «Descargar mis datos» (SQL 335, 03/12) ----------
+   Las condiciones dan 90 días tras la baja para descargarlos. mt_panel_exportar da cada
+   tabla por páginas de 1000; aquí se juntan en un ZIP con un CSV por tabla (sin librerías:
+   ZIP sin comprimir, con su CRC32). Solo quien administra la cuenta. */
+const PL_EXPORTAR = [['leads', 'leads'], ['contactos', 'contactos'], ['conversaciones', 'conversaciones'], ['mensajes', 'mensajes'],
+  ['chat_web', 'chat-web'], ['reservas', 'visitas'], ['clientes', 'clientes']];
+function plDatosHtml(){
+  const puede = veEscritura();
+  return `<div class="panel"><h3>Descargar mis datos</h3>
+    <p class="pl-meta">Un archivo ZIP con tus leads, contactos, conversaciones, mensajes, chat web, visitas y clientes, en CSV para abrir con Excel.
+      Si te das de baja, puedes descargarlos durante 90 días.</p>
+    ${puede ? `<div class="acc"><button class="btn corto" type="button" data-pl="datos">Descargar mis datos</button><span class="pl-meta" id="pl-datos-est"></span></div>`
+      : '<p class="pl-meta">Solo quien administra la cuenta puede descargarlos.</p>'}</div>`;
+}
+const plCsvCelda = v => {
+  if (v == null) return '';
+  const s = typeof v === 'object' ? JSON.stringify(v) : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v);
+  return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+function plCsv(filas){
+  const cols = []; for (const f of filas) for (const k of Object.keys(f)) if (!cols.includes(k)) cols.push(k);
+  return '﻿' + [cols.join(';'), ...filas.map(f => cols.map(k => plCsvCelda(f[k])).join(';'))].join('\r\n') + '\r\n';
+}
+let PL_CRC = null;
+function plCrc32(u8){
+  if (!PL_CRC){ PL_CRC = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; PL_CRC[n] = c >>> 0; } }
+  let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = PL_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+// ZIP «stored» (sin comprimir): [{ nombre, datos: Uint8Array }] → Blob
+function plZip(archivos){
+  const te = new TextEncoder(), partes = [], central = []; let off = 0;
+  const d = new Date(), hora = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dia = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const a of archivos){
+    const nom = te.encode(a.nombre), crc = plCrc32(a.datos), n = a.datos.length;
+    const loc = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, hora, 2], [12, dia, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, nom.length, 2], [28, 0, 2]]
+      .forEach(([o, v, t]) => t === 4 ? loc.setUint32(o, v, true) : loc.setUint16(o, v, true));
+    const cen = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, hora, 2], [14, dia, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, nom.length, 2],
+     [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, t]) => t === 4 ? cen.setUint32(o, v, true) : cen.setUint16(o, v, true));
+    partes.push(new Uint8Array(loc.buffer), nom, a.datos); central.push(new Uint8Array(cen.buffer), nom);
+    off += 30 + nom.length + n;
+  }
+  const tamC = central.reduce((s, x) => s + x.length, 0), fin = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, archivos.length, 2], [10, archivos.length, 2], [12, tamC, 4], [16, off, 4], [20, 0, 2]]
+    .forEach(([o, v, t]) => t === 4 ? fin.setUint32(o, v, true) : fin.setUint16(o, v, true));
+  return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: 'application/zip' });
+}
+async function plDatosDescargar(b){
+  if (PL.ocupado) return;
+  const slug = TENANT?.slug; if (!slug) return;
+  const est = t => { const e = $('#pl-datos-est'); if (e) e.textContent = t; };
+  PL.ocupado = true; b.disabled = true;
+  try {
+    const te = new TextEncoder(), archivos = [];
+    for (const [que, nombre] of PL_EXPORTAR){
+      const filas = [];
+      for (let pag = 0; pag < 500; pag++){
+        est(`Preparando ${nombre}…`);
+        const d = await plRpc('mt_panel_exportar', { p_slug: slug, p_que: que, p_pagina: pag });
+        if (!d.ok) throw new Error(d.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede descargar los datos.' : 'No se han podido preparar los datos. Inténtalo de nuevo en un momento.');
+        filas.push(...(d.filas || []));
+        if (!d.mas) break;
+      }
+      archivos.push({ nombre: nombre + '.csv', datos: te.encode(plCsv(filas)) });
+    }
+    const U = globalThis.URL;   // en este módulo «URL» es otra (la de Supabase)
+    const url = U.createObjectURL(plZip(archivos)), a = document.createElement('a');
+    a.href = url; a.download = `datos-${slug}-${new Date().toISOString().slice(0, 10)}.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => U.revokeObjectURL(url), 60000);
+    est('');
+    coAviso('Datos descargados.');
+  } catch (e) { est(''); coAviso(e?.message || 'No se han podido preparar los datos.'); }
+  finally { PL.ocupado = false; if (b.isConnected) b.disabled = false; }
+}
+
 /* ---------- Socios (fase 8 de los planes): subir el Excel de socios ----------
    mt_panel_socios_importar: primero con p_cargar=false (revisa, no guarda) y,
    si la persona lo confirma, otra vez con p_cargar=true. El resultado llega por
@@ -5310,11 +5391,15 @@ function plPlanHtml(){
       ? 'Has usado todas las conversaciones de este mes.' : 'Tienes más de lo que entra en tu plan.'} Con ${esc(PL_PLAN[siguiente])} tienes más.</p>
       ${siguiente === 'a_medida' ? '<a class="btn corto" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>'
         : `<button class="btn corto" type="button" data-pl="mejorar" data-q="${siguiente}" ${!puede || (!co.con_cobro && plazas === 0) ? 'disabled' : ''}>Pasar a ${esc(PL_PLAN[siguiente])}</button>`}</div>` : '';
-  // Lo único que se añade suelto: «Te lo montamos» (pago único, SQL 326).
-  const montaje = co.con_cobro && ['centro', 'red'].includes(plan) ? (() => {
-    const p = (co.precios || []).find(x => x.tipo === 'montaje');
-    return `<div class="panel"><ul class="pl-extras"><li><span>Te lo montamos nosotros</span><b>${p ? plEur(p.importe_eur) + ' + IVA' : ''}</b>
-      <button class="cbtn" type="button" data-pl="mejorar" data-q="montaje" ${puede ? '' : 'disabled'}>Pedir</button></li></ul></div>`; })() : '';
+  // «Puesta en marcha con nosotros» (SQL 327): pago único, sin devolución. Casilla al contratar Individual o Equipo
+  // (manda puesta: true) y, si ya paga uno de los dos, botón para comprarla después (que: 'montaje').
+  const pm = (co.precios || []).find(x => x.tipo === 'montaje'), pmEur = pm ? plEur(pm.importe_eur) : '149 €';
+  const contrata = co.con_cobro && (plan === 'gratis' || estado === 'lanzamiento');
+  const puesta = contrata ? `<label class="pl-puesta"><input type="checkbox" id="pl-puesta" ${puede ? '' : 'disabled'}>
+      <span>Puesta en marcha con nosotros (${esc(pmEur)}, pago único)<small>Lo dejamos todo listo contigo. Se suma al primer pago del plan y no se devuelve.</small></span></label>` : '';
+  const montaje = co.con_cobro && !contrata && ['centro', 'red'].includes(plan) ? `<div class="panel"><ul class="pl-extras"><li>
+      <span>Puesta en marcha con nosotros</span><b>${esc(pmEur)} + IVA, pago único</b>
+      <button class="cbtn" type="button" data-pl="mejorar" data-q="montaje" ${puede ? '' : 'disabled'}>Contratar</button></li></ul></div>` : '';
   return `<div class="panel pl-tuplan">
       <div class="cabpanel"><div><p class="pl-meta">Tu plan</p><h3 class="pl-pnombre">${esc(plNombrePlan(plan, i.nombre))}</h3></div>${sello}</div>
       <div class="pl-meds">
@@ -5328,6 +5413,7 @@ function plPlanHtml(){
     <div class="cabpanel"><h3>Planes</h3>
       ${co.con_cobro ? `<div class="rangos" role="tablist">${[['mensual', 'Al mes'], ['anual', 'Al año']].map(([k, t]) => `<button type="button" class="rg ${PL.periodo === k ? 'on' : ''}" data-pl="periodo" data-p="${k}">${t}</button>`).join('')}</div>`
         : plazas != null ? `<span class="pl-meta">${plazas ? `Quedan ${plazas} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento` : 'No quedan plazas de lanzamiento'}</span>` : ''}</div>
+    ${puesta}
     <div class="pl-planes">${cards}</div>
     ${!puede ? '<p class="pl-meta">Solo quien administra la cuenta puede cambiar el plan.</p>' : ''}
     ${montaje}
@@ -5347,7 +5433,8 @@ async function plMejorar(b){
   }
   PL.ocupado = true; b.disabled = true;
   try {
-    const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId() } });
+    const conPuesta = ['centro', 'red'].includes(que) && !!$('#pl-puesta')?.checked;
+    const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...(conPuesta ? { puesta: true } : {}) } });
     const d = await plCuerpoError(r);
     if (!d?.accion) return coAviso(d?.error || 'No se ha podido hacer el cambio. Inténtalo de nuevo en un momento.');
     if ((d.accion === 'pago' || d.accion === 'portal') && d.url){ location.href = d.url; return; }
@@ -5374,6 +5461,7 @@ document.addEventListener('click', async e => {
   if (!b || !b.closest('#vista, #mbox') || b.tagName === 'FORM' || b.tagName === 'INPUT' && b.type !== 'button') return;
   const a = b.dataset.pl;
   if (a.startsWith('crm') && typeof plCrmClic === 'function') return plCrmClic(b);   // módulo «Conecta tu CRM» (otra sesión)
+  if (a === 'datos') return plDatosDescargar(b);
   if (a === 'reintentar') return plPintar(VISTA);
   if (a === 'cerrar') return cerrar();
   if (a === 'paso') return plIrPaso(b.dataset.paso);
@@ -12766,7 +12854,7 @@ async function pintarAjustes(silencioso){
   // aquí; Idealista tiene su aviso propio.
   const conCorreo = correoPermitido();
   const pestanas = [['general', 'General'], ['whatsapp', 'WhatsApp'],
-    ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ['integraciones', 'Integraciones']];   // CRM 2026
+    ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ['integraciones', 'Integraciones'], ['datos', 'Tus datos']];   // CRM 2026 · «Tus datos»: fase 6, 03/12
   if (!pestanas.some(([k]) => k === AJ_TAB)) AJ_TAB = 'general';
   const ver = k => AJ_TAB === k;
   const correoListo = conCorreo && CO.real && CO.real.slug === crSlug();
@@ -12801,6 +12889,8 @@ async function pintarAjustes(silencioso){
           : CO.realEstado === 'cargando' ? 'Cargando…' : 'Esta empresa aún no tiene un buzón de correo conectado.'}</div>`}</div>` : ''}
 
     ${ver('integraciones') ? '<div id="aj-int" class="int"><div class="esq esq-panel"></div></div>' : ''}
+
+    ${ver('datos') ? plDatosHtml() : ''}
 
     ${ver('idealista') ? `<div class="panel">
       <h3>Avisos de portales</h3>
@@ -16520,7 +16610,8 @@ const AJ_ICO = {
   whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg>',
   correo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   idealista: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>',
-  integraciones: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>'
+  integraciones: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>',
+  datos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>'
 };
 let AJ_ULT = { a: {}, puede: false }, AJ_INT = null, AJ_INT_SLUG = null;
 const AJ_T = {};
