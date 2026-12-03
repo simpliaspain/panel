@@ -3501,6 +3501,8 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-script{margin:0 0 12px}
 .pl-barra .btn.pl-pri{background:var(--pulso);color:#fff}
 .pl-tuplan .cabpanel{margin-bottom:18px}
+.pl-subir{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--linea)}
+.pl-subir p{flex:1;min-width:200px;margin:0;font-size:14px}
 </style>
 </head>
 <body>
@@ -3606,7 +3608,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03b · Plantilla de clientes con la hoja «Clientes»';
+const VERSION = '2026-12-03c · Sin recargas: al agotar, el plan siguiente; Equipo con «Conecta tu CRM»';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4248,7 +4250,7 @@ const PL_RASGOS = {
   gratis: ['Da el teléfono o el correo del centro a quien quiere visitar', 'Modelos de IA actualizados'],
   centro: ['Todo lo de Free, sin la marca', 'WhatsApp oficial', 'Apunta cada lead y avisa al equipo', 'Agenda de visitas', 'Correo con IA',
            'Tus clientes: cumpleaños y reseñas', 'Modelos de IA actualizados'],
-  red: ['Todo lo de Individual', 'Agenda avanzada: varios comerciales, «¿vino?» e informe', 'Leads de portales en el correo con IA',
+  red: ['Todo lo de Individual', 'Agenda avanzada: varios comerciales, «¿vino?» e informe', 'Conecta tu CRM: HubSpot, Pipedrive, webhook, Zapier o Make','Leads de portales en el correo con IA',
         'Formularios de Google Ads y Meta Lead Ads', 'Encuestas a tus clientes', 'Modelos de IA actualizados'],
   a_medida: ['Asistente ajustado punto por punto', 'Integraciones: tu CRM, Slack, Teams, webhook o Zapier', 'Agente telefónico',
              'Devolución del primer mes si no trae ningún lead', 'Modelos de IA actualizados']
@@ -4974,7 +4976,18 @@ function plConexHtml(){
       : co.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(co.pedido_en))}. Te escribimos para conectarlo.</p>`
       : `<p class="pl-meta">Tu asistente lee el buzón y deja preparada la respuesta a cada cliente.</p>
          ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="correo">Quiero conectar mi correo</button></div>' : ''}`);
-  return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plSociosHtml(puede)}</div>`;
+  return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}</div>`;
+}
+// «Conecta tu CRM» (03/12): solo Equipo y A medida. Tarjeta reservada: la monta la sesión del CRM.
+// Cuando mt_mis_conexiones traiga c.crm ({modulo, conectado, destino}), manda eso; hasta entonces, «Muy pronto».
+function plCrmHtml(c, puede, tarjeta, est){
+  const crm = c.crm, plan = PL.info?.plan;
+  if (crm ? !crm.modulo : !['red', 'a_medida'].includes(plan)) return '';
+  const ico = '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.9 15.7 7.1M8.3 13.1l7.4 3.8"/></svg>';
+  return tarjeta(ico, 'Conecta tu CRM',
+    crm?.conectado ? est('Conectado', 'ok') : est('Muy pronto'),
+    crm?.conectado ? `<p class="pl-meta">Cada lead nuevo va a ${esc(crm.destino || 'tu CRM')}.</p>`
+      : '<p class="pl-meta">Cada lead nuevo irá a tu CRM: HubSpot, Pipedrive, un webhook, Zapier o Make.</p>');
 }
 function plAgendaHtml(ag, puede){
   const ico = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
@@ -5285,12 +5298,14 @@ function plPlanHtml(){
       <p class="pl-pprecio">${esc(plPrecio(p.codigo))}</p>
       <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="pl-pacc">${boton}</div></div>`;
   }).join('');
-  const extras = co.con_cobro && ['centro', 'red'].includes(plan) ? [
-    ['usuario_extra', 'Un usuario más', 'usuario_extra'], plan === 'red' ? ['centro_extra', 'Un centro más', 'centro_extra'] : null,
-    ['recarga', '250 conversaciones más este mes', 'recarga'], ['montaje', 'Te lo montamos nosotros', 'montaje']].filter(Boolean).map(([q, t, tipo]) => {
-      const p = (co.precios || []).find(x => x.tipo === tipo && (x.periodo == null || x.periodo === PL.periodo));
-      return `<li><span>${t}</span><b>${p ? plEur(p.importe_eur) + (p.periodo ? (p.periodo === 'anual' ? ' al año' : ' al mes') : '') + ' + IVA' : ''}</b>
-        <button class="cbtn" type="button" data-pl="mejorar" data-q="${q}" ${puede ? '' : 'disabled'}>Añadir</button></li>`; }).join('') : '';
+  // 03/12 (usuario): sin recargas ni usuarios o centros sueltos. Al agotar el límite, se propone el plan siguiente.
+  const siguiente = { gratis: 'centro', centro: 'red', red: 'a_medida' }[plan];
+  const agotado = lim != null && Number(i.usadas || 0) >= lim
+    || i.usuarios != null && Number(i.usuarios_usados || 0) > i.usuarios || i.centros != null && Number(i.centros_usados || 0) > i.centros;
+  const subir = agotado && siguiente ? `<div class="pl-subir"><p>${lim != null && Number(i.usadas || 0) >= lim
+      ? 'Has usado todas las conversaciones de este mes.' : 'Tienes más de lo que entra en tu plan.'} Con ${esc(PL_PLAN[siguiente])} tienes más.</p>
+      ${siguiente === 'a_medida' ? '<a class="btn corto" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>'
+        : `<button class="btn corto" type="button" data-pl="mejorar" data-q="${siguiente}" ${!puede || (!co.con_cobro && plazas === 0) ? 'disabled' : ''}>Pasar a ${esc(PL_PLAN[siguiente])}</button>`}</div>` : '';
   return `<div class="panel pl-tuplan">
       <div class="cabpanel"><div><p class="pl-meta">Tu plan</p><h3 class="pl-pnombre">${esc(plNombrePlan(plan, i.nombre))}</h3></div>${sello}</div>
       <div class="pl-meds">
@@ -5298,6 +5313,7 @@ function plPlanHtml(){
         ${plMedidor('Usuarios', Number(i.usuarios_usados || 0), i.usuarios ?? null, '', true)}
         ${plMedidor('Centros', Number(i.centros_usados || 0), i.centros ?? null, '', true)}
       </div>
+      ${subir}
       ${co.tiene_portal ? '<div class="acc"><button class="cbtn" type="button" data-pl="portal">Gestionar pago y facturas</button></div>' : ''}
     </div>
     <div class="cabpanel"><h3>Planes</h3>
@@ -5305,7 +5321,6 @@ function plPlanHtml(){
         : plazas != null ? `<span class="pl-meta">${plazas ? `Quedan ${plazas} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento` : 'No quedan plazas de lanzamiento'}</span>` : ''}</div>
     <div class="pl-planes">${cards}</div>
     ${!puede ? '<p class="pl-meta">Solo quien administra la cuenta puede cambiar el plan.</p>' : ''}
-    ${extras ? `<div class="panel"><div class="cabpanel"><h3>Añadir a tu plan</h3></div><ul class="pl-extras">${extras}</ul></div>` : ''}
     ${(co.facturas || []).length ? `<div class="panel"><div class="cabpanel"><h3>Facturas</h3></div><ul class="pl-extras">${co.facturas.map(f =>
       `<li><span>${esc(f.numero || '')} · ${esc(plFecha(f.pagada_en))}</span><b>${plEur(f.total_eur)}</b>${f.url_pdf || f.url_factura ? `<a class="cbtn" href="${esc(f.url_pdf || f.url_factura)}" target="_blank" rel="noopener noreferrer">Ver</a>` : ''}</li>`).join('')}</ul></div>` : ''}`;
 }
