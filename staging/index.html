@@ -3498,6 +3498,7 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-socerr{max-height:260px;overflow-y:auto;padding:8px 8px 8px 26px;border:1px solid var(--linea);border-radius:10px}
 .pl-socerr span{color:var(--gris);overflow-wrap:anywhere}
 .pl-socios .acc{margin-top:16px}
+.pl-script{margin:0 0 12px}
 .pl-barra .btn.pl-pri{background:var(--pulso);color:#fff}
 .pl-tuplan .cabpanel{margin-bottom:18px}
 </style>
@@ -3605,7 +3606,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-02h · Planes: Tu asistente, Chat web, Conexiones (con socios en Excel) y Plan y uso';
+const VERSION = '2026-12-03a · Planes Free, Individual, Equipo y A medida; Tus clientes con Excel';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4229,7 +4230,7 @@ $('#ayuda')?.addEventListener('click', ayudaPanel);
    entregas/2026-12-02-panel-planes/GUIA.md · SQL 330-333.
 
    Se ven solo en empresas dadas de alta solas desde la web
-   (mt_altas) o con un plan público (Gratis, Centro o Red). Las de
+   (mt_altas) o con un plan público (Free, Individual o Equipo; en la base, gratis, centro y red). Las de
    siempre (Oficinas YA, A medida) siguen igual: los botones del
    menú están ocultos y nada de esto se llama.
 
@@ -4239,9 +4240,20 @@ $('#ayuda')?.addEventListener('click', ayudaPanel);
 const PL_VISTAS = ['asistente', 'chatweb', 'conexiones', 'plan'];
 const PL_PASOS = [['web', 'Tu web'], ['sabe', 'Lo que sabe'], ['prueba', 'Pruébalo'], ['poner', 'Ponlo en tu web']];
 const PL_CHAT_API = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/chat-web';
-const PL_PLAN = { gratis: 'Gratis', centro: 'Centro', red: 'Red', a_medida: 'A medida' };
-const PL_MODULO = { whatsapp: 'WhatsApp', chat_web: 'Chat en tu web', agenda: 'Agenda de visitas', correo_ia: 'Correo con IA',
-  leads: 'Leads', formularios: 'Formularios', portales: 'Portales' };
+// 03/12 (usuario): lo que ve el cliente es Free, Individual, Equipo y A medida; los códigos de la base no cambian.
+const PL_PLAN = { gratis: 'Free', centro: 'Individual', red: 'Equipo', a_medida: 'A medida' };
+// Qué incluye cada plan, como en /precios (PROPUESTA, sección 3, 03/12). Las cifras (centros,
+// conversaciones, usuarios) salen de la base; esto es el resto.
+const PL_RASGOS = {
+  gratis: ['Da el teléfono o el correo del centro a quien quiere visitar', 'Modelos de IA actualizados'],
+  centro: ['Todo lo de Free, sin la marca', 'WhatsApp oficial', 'Apunta cada lead y avisa al equipo', 'Agenda de visitas', 'Correo con IA',
+           'Tus clientes: cumpleaños y reseñas', 'Modelos de IA actualizados'],
+  red: ['Todo lo de Individual', 'Agenda avanzada: varios comerciales, «¿vino?» e informe', 'Leads de portales en el correo con IA',
+        'Formularios de Google Ads y Meta Lead Ads', 'Encuestas a tus clientes', 'Modelos de IA actualizados'],
+  a_medida: ['Asistente ajustado punto por punto', 'Integraciones: tu CRM, Slack, Teams, webhook o Zapier', 'Agente telefónico',
+             'Devolución del primer mes si no trae ningún lead', 'Modelos de IA actualizados']
+};
+const plNombrePlan = (codigo, nombre) => PL_PLAN[codigo] || nombre || codigo;
 const PL_CAMPOS = {
   servicios: [['servicio', 'Servicio', 150], ['precio', 'Precio', 150], ['ambito', 'Para quién o dónde', 150],
               ['incluye', 'Qué incluye', 500], ['condiciones', 'Condiciones', 500], ['descripcion', 'Descripción', 500]],
@@ -4865,6 +4877,7 @@ function plPasoPoner(){
     : `<p class="pl-aviso">${x.confirmada ? 'El chat está apagado. Escríbenos a info@simpliaspain.com si quieres encenderlo.' : 'Primero pon en marcha tu asistente en «Lo que sabe». Puedes pegar ya la línea: el chat saldrá cuando esté en marcha.'}</p>`;
   return `${sw}<div class="panel">
       <div class="cabpanel"><h3>La línea para tu web</h3><div id="pl-detectado">${plDetectadoHtml(x)}</div></div>
+      <p class="pl-meta pl-script">Es un pequeño código (un script). Cópialo y pégalo en tu web, como se pone Google Analytics, y el chat sale en todas tus páginas.</p>
       <pre class="pl-codigo" id="pl-linea">${esc(x.linea)}</pre>
       <div class="acc"><button class="btn corto" type="button" data-pl="copiar">Copiar la línea</button>
         <a class="cbtn" href="mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}">Mandárselo a mi informático</a></div>
@@ -4949,14 +4962,14 @@ function plConexHtml(){
          <div class="acc"><button class="cbtn" type="button" data-pl="irponer">${ch.detectado ? 'Ver la línea' : 'Ponlo en tu web'}</button></div>`);
   const whatsapp = tarjeta('<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg>', 'WhatsApp',
     !wa.modulo ? est('No va en tu plan') : wa.conectado ? est('Conectado', 'ok') : wa.pedido_en ? est('Pedido') : est('Sin conectar'),
-    !wa.modulo ? plPlanQue('WhatsApp va en los planes Centro y Red.')
+    !wa.modulo ? plPlanQue('WhatsApp va en los planes Individual y Equipo.')
       : wa.conectado ? `<p class="pl-meta">${wa.numero ? 'Número ' + esc(telVer(wa.numero)) + '.' : 'Tu asistente contesta por WhatsApp.'}</p>`
       : wa.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(wa.pedido_en))}. Te escribimos para conectarlo con la cuenta de WhatsApp Business de tu empresa.</p>`
       : `<p class="pl-meta">Lo conectamos nosotros con la cuenta de WhatsApp Business de tu empresa.</p>
          ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`);
   const correo = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>', 'Correo',
     !co.modulo ? est('No va en tu plan') : co.conectado ? est('Conectado', 'ok') : co.pedido_en ? est('Pedido') : est('Sin conectar'),
-    !co.modulo ? plPlanQue('El correo con IA va en el plan Red.')
+    !co.modulo ? plPlanQue('El correo con IA va en los planes Individual y Equipo.')
       : co.conectado ? `<p class="pl-meta">${esc(co.email || '')}${co.leido_en ? ' · leído ' + esc(desdeEntonces(co.leido_en).txt) : ''}</p>`
       : co.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(co.pedido_en))}. Te escribimos para conectarlo.</p>`
       : `<p class="pl-meta">Tu asistente lee el buzón y deja preparada la respuesta a cada cliente.</p>
@@ -4966,7 +4979,7 @@ function plConexHtml(){
 function plAgendaHtml(ag, puede){
   const ico = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   const cab = e => `<div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Agenda de visitas</h3>${e}</div>`;
-  if (!ag?.modulo) return `<div class="panel pl-con">${cab('<span class="pl-estado">No va en tu plan</span>')}${plPlanQue('La agenda de visitas va en los planes Centro y Red.')}</div>`;
+  if (!ag?.modulo) return `<div class="panel pl-con">${cab('<span class="pl-estado">No va en tu plan</span>')}${plPlanQue('La agenda de visitas va en los planes Individual y Equipo.')}</div>`;
   if (ag.usa_calcom) return `<div class="panel pl-con">${cab('<span class="pl-estado ok">Con Cal.com</span>')}<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p></div>`;
   const cfg = PL.agenda, centros = cfg?.centros || [], activos = centros.filter(x => x.activo).length;
   const tope = ag.tope_centros, lleno = tope != null && activos >= tope, encendida = ag.modo === 'todos';
@@ -5078,18 +5091,18 @@ async function plPedir(b){
    mt_panel_socios_importar: primero con p_cargar=false (revisa, no guarda) y,
    si la persona lo confirma, otra vez con p_cargar=true. El resultado llega por
    correo. El Excel se lee aquí mismo (un .xlsx es un zip con XML), sin librerías. */
-const PL_SOCIOS_PLANTILLA = '/plantillas/socios.xlsx';
+const PL_SOCIOS_PLANTILLA = '/plantillas/socios.xlsx';   // el archivo; lo que lee el cliente dice «clientes» (03/12)
 const PL_SOCIOS_MAX = 5000;
-const PL_ERR_SOCIOS = { sin_acceso: 'No tienes acceso a este cliente.', sin_permiso: 'Con esta cuenta no se pueden subir socios.',
-  plan_sin_socios: 'Tu plan no incluye socios.', sin_filas: 'El archivo no tiene ninguna fila de socios.' };
+const PL_ERR_SOCIOS = { sin_acceso: 'No tienes acceso a este cliente.', sin_permiso: 'Con esta cuenta no se pueden subir clientes.',
+  plan_sin_socios: 'Tu plan no incluye «Tus clientes».', sin_filas: 'El archivo no tiene ningún cliente.' };
 function plSociosHtml(puede){
   const s = PL.socios; if (!s) return '';
   const ico = '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>';
   const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
-  return `<div class="panel pl-con pl-conancha"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Socios</h3>
-      <span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' socio' : ' socios') : 'Sin socios'}</span></div>
-    <p class="pl-meta">${ult ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube tu lista de socios con la plantilla de Excel.'}</p>
-    <div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-socios.xlsx">Descargar plantilla</a>
+  return `<div class="panel pl-con pl-conancha"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Tus clientes</h3>
+      <span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' cliente' : ' clientes') : 'Sin clientes'}</span></div>
+    <p class="pl-meta">${ult ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel: felicitamos sus cumpleaños y les pedimos una reseña.'}</p>
+    <div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a>
       ${puede ? `<button class="btn corto" type="button" data-pl="socios">Subir Excel</button>
       <input type="file" id="pl-socios" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>` : ''}</div></div>`;
 }
@@ -5099,9 +5112,9 @@ async function plSociosElegido(input){
   if (!/\.xlsx$/i.test(f.name)) return coAviso('Sube el archivo en Excel (.xlsx), con la plantilla.');
   if (f.size > 10 * 1024 * 1024) return coAviso('El archivo pesa demasiado: como mucho 10 MB.');
   let filas;
-  try { filas = await plXlsxFilas(await f.arrayBuffer(), 'Socios'); }
+  try { filas = await plXlsxFilas(await f.arrayBuffer(), ['Clientes', 'Socios']); }
   catch (e) { return coAviso(e?.message || 'No se ha podido leer el Excel.'); }
-  if (!filas.some(x => Object.keys(x).length)) return coAviso('La hoja «Socios» no tiene ninguna fila.');
+  if (!filas.some(x => Object.keys(x).length)) return coAviso('La hoja de clientes no tiene ninguna fila.');
   if (filas.length > PL_SOCIOS_MAX) return coAviso(`El archivo tiene ${nf.format(filas.length)} filas y el máximo por carga es ${nf.format(PL_SOCIOS_MAX)}. Súbelo en varias partes.`);
   const archivo = f.name.slice(0, 200);
   coAviso('Revisando el archivo…');
@@ -5122,7 +5135,7 @@ function plSociosModal(r){
     linea(r.repetidas, r.repetidas === 1 ? 'fila repetida (cuenta una vez)' : 'filas repetidas (cuentan una vez)'),
     linea(co.no_aceptan, 'no aceptan mensajes'), linea(co.sin_dato, 'sin decir si aceptan mensajes')].join('') : '';
   const errs = (r.errores || []).slice(0, 50), nErr = Number(r.errores_total || 0);
-  const s = n => n === 1 ? 'socio' : 'socios';
+  const s = n => n === 1 ? 'cliente' : 'clientes';
   $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${esc(PL.sociosCarga.archivo)}</h3>
       <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
     <div class="pl-modal pl-socios">
@@ -5147,11 +5160,12 @@ async function plSociosCargar(b){
   const r = await plRpc('mt_panel_socios_importar', { p_slug: PL.slug, p_filas: c.filas, p_cargar: true, p_reemplazar: false, p_archivo: c.archivo });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || PL_ERR_SOCIOS[r.error] || 'No se ha podido cargar.'); }
   PL.sociosCarga = null;
-  cerrar(); coAviso('Socios cargados. Te llega el resultado por correo.'); plConexiones(true);
+  cerrar(); coAviso('Clientes cargados. Te llega el resultado por correo.'); plConexiones(true);
 }
 // Las filas de una hoja de un .xlsx, como objetos con las cabeceras de la primera fila con datos.
 // Las filas vacías se quedan como {} para que el número de fila del servidor sea el de Excel.
-async function plXlsxFilas(buf, hojaNombre){
+async function plXlsxFilas(buf, hojaNombres){
+  const nombresHoja = (Array.isArray(hojaNombres) ? hojaNombres : [hojaNombres]).map(x => x.toLowerCase()), hojaNombre = Array.isArray(hojaNombres) ? hojaNombres[0] : hojaNombres;
   const NO = 'Ese archivo no es un Excel (.xlsx). Usa la plantilla.';
   const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), td = new TextDecoder();
   let fin = -1;
@@ -5182,7 +5196,7 @@ async function plXlsxFilas(buf, hojaNombre){
   if (!libro) throw new Error(NO);
   const hojas = tags(xml(libro), 'sheet').map(h => ({ nombre: (h.getAttribute('name') || '').trim(),
     rid: h.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || h.getAttribute('r:id') }));
-  const hoja = hojas.find(h => h.nombre.toLowerCase() === hojaNombre.toLowerCase())
+  const hoja = nombresHoja.map(n => hojas.find(h => h.nombre.toLowerCase() === n)).find(Boolean)
     || (hojas.length === 1 ? hojas[0] : null);
   if (!hoja) throw new Error(`No encuentro la hoja «${hojaNombre}». Usa la plantilla.`);
   const rels = await leer('xl/_rels/workbook.xml.rels');
@@ -5257,18 +5271,17 @@ function plPlanHtml(){
   const plazas = co.plazas_lanzamiento ? Math.max(0, (co.plazas_lanzamiento.max || 15) - (co.plazas_lanzamiento.usadas || 0)) : null;
   const cards = (i.planes || []).map(p => {
     const actual = p.codigo === plan;
-    const mods = (p.modulos || []).map(m => PL_MODULO[m]).filter(Boolean);
-    const rasgos = [p.conversaciones != null ? `${nf.format(p.conversaciones)} conversaciones al mes` : 'Conversaciones a medida',
-      p.centros != null ? `${p.centros} ${p.centros === 1 ? 'centro' : 'centros'}` : 'Centros a medida',
-      p.usuarios != null ? `${p.usuarios} ${p.usuarios === 1 ? 'usuario' : 'usuarios'}` : 'Usuarios a medida', ...mods];
+    const rasgos = [...(p.codigo === 'gratis' ? ['Solo un chat para tu web'] : []), p.centros != null ? (p.centros === 1 ? '1 centro' : `Hasta ${p.centros} centros`) : '6 centros o más',
+      p.conversaciones != null ? `${nf.format(p.conversaciones)} conversaciones al mes` : 'Conversaciones a medida',
+      p.usuarios != null ? `${p.usuarios} ${p.usuarios === 1 ? 'usuario' : 'usuarios'}` : 'Usuarios sin límite', ...(PL_RASGOS[p.codigo] || [])];
     let boton = '';
     if (actual) boton = '<span class="pl-estado ok">Tu plan</span>';
     else if (p.codigo === 'a_medida') boton = '<a class="cbtn" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>';
     else if (['centro', 'red'].includes(p.codigo) && plan !== 'a_medida' && !(plan === 'red' && p.codigo === 'centro' && !co.con_cobro)){
       const sinPlazas = !co.con_cobro && plazas === 0;
-      boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="${p.codigo}" ${!puede || sinPlazas ? 'disabled' : ''}>${co.con_cobro ? 'Cambiar a ' + esc(p.nombre) : 'Pedir plaza de lanzamiento'}</button>`;
+      boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="${p.codigo}" ${!puede || sinPlazas ? 'disabled' : ''}>${co.con_cobro ? 'Cambiar a ' + esc(plNombrePlan(p.codigo, p.nombre)) : 'Pedir plaza de lanzamiento'}</button>`;
     }
-    return `<div class="pl-pcard ${actual ? 'on' : ''}"><h3>${esc(p.nombre || PL_PLAN[p.codigo] || p.codigo)}</h3>
+    return `<div class="pl-pcard ${actual ? 'on' : ''}"><h3>${esc(plNombrePlan(p.codigo, p.nombre))}</h3>
       <p class="pl-pprecio">${esc(plPrecio(p.codigo))}</p>
       <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="pl-pacc">${boton}</div></div>`;
   }).join('');
@@ -5279,7 +5292,7 @@ function plPlanHtml(){
       return `<li><span>${t}</span><b>${p ? plEur(p.importe_eur) + (p.periodo ? (p.periodo === 'anual' ? ' al año' : ' al mes') : '') + ' + IVA' : ''}</b>
         <button class="cbtn" type="button" data-pl="mejorar" data-q="${q}" ${puede ? '' : 'disabled'}>Añadir</button></li>`; }).join('') : '';
   return `<div class="panel pl-tuplan">
-      <div class="cabpanel"><div><p class="pl-meta">Tu plan</p><h3 class="pl-pnombre">${esc(i.nombre || PL_PLAN[plan] || plan)}</h3></div>${sello}</div>
+      <div class="cabpanel"><div><p class="pl-meta">Tu plan</p><h3 class="pl-pnombre">${esc(plNombrePlan(plan, i.nombre))}</h3></div>${sello}</div>
       <div class="pl-meds">
         ${plMedidor('Conversaciones este mes', Number(i.usadas || 0), lim, i.sin_ia ? `<p class="pl-meta">${nf.format(i.sin_ia)} atendidas sin IA al pasar el límite</p>` : '')}
         ${plMedidor('Usuarios', Number(i.usuarios_usados || 0), i.usuarios ?? null, '', true)}
@@ -5314,7 +5327,7 @@ async function plMejorar(b){
     if (!d?.accion) return coAviso(d?.error || 'No se ha podido hacer el cambio. Inténtalo de nuevo en un momento.');
     if ((d.accion === 'pago' || d.accion === 'portal') && d.url){ location.href = d.url; return; }
     if (d.accion === 'portal') return plPortal();
-    coAviso(d.mensaje || (d.accion === 'lanzamiento' ? `Listo: tienes el plan ${PL_PLAN[que] || ''} sin cobro mientras dure el lanzamiento.` : 'Hecho.'));
+    coAviso(d.accion === 'lanzamiento' ? `Listo: tienes el plan ${PL_PLAN[que] || ''} sin cobro mientras dure el lanzamiento.` : d.mensaje || 'Hecho.');
     if (['cambiado', 'extra_anadido', 'lanzamiento'].includes(d.accion)) setTimeout(() => { if (VISTA === 'plan') plPlan(true); }, d.accion === 'lanzamiento' ? 300 : 3000);
   } catch { coAviso('No se ha podido conectar. Inténtalo de nuevo en un momento.'); }
   finally { PL.ocupado = false; if (b.isConnected) b.disabled = false; }
