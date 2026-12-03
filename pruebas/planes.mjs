@@ -403,9 +403,8 @@ await seccion('Plan y uso: al agotar las conversaciones, el plan siguiente', asy
 });
 
 // Créditos de IA (SQL 360, 03/12/2026): lo que devuelve mt_plan_uso con el 360 instalado.
-const CREDITOS_PLANES = { gratis: { creditos_mes: 3000, creditos_puesto: null }, centro: { creditos_mes: 10000, creditos_puesto: null },
-  red: { creditos_mes: 30000, creditos_puesto: 15000 }, a_medida: { creditos_mes: null, creditos_puesto: null } };
-const ESCALONES = [10000, 20000, 30000, 50000].map((c, n) => ({ creditos: c, precio_mes_eur: [45, 55, 65, 85][n] }));
+const CREDITOS_PLANES = { gratis: { creditos_mes: 3000 }, centro: { creditos_mes: 5000 }, red: { creditos_mes: 30000 }, a_medida: { creditos_mes: null } };
+const ESCALONES = [5000, 10000, 15000].map((c, n) => ({ creditos: c, precio_mes_eur: [45, 55, 65][n] }));
 const cr = (usados, limite, d) => ({ creditos: limite, creditos_usados: usados, creditos_quedan: limite == null ? null : Math.max(0, limite - usados),
   desglose: d, creditos_planes: CREDITOS_PLANES, escalones: ESCALONES, tarifa: { conversacion: 100, correo_borrador: 10, correo_clasificar: 1 } });
 await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desglose', async () => {
@@ -415,18 +414,18 @@ await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desgl
   const c = p.$('.pl-cred'), t = c?.textContent || '';
   comprobar('la barra de créditos sustituye a la de conversaciones', !!c && !/Conversaciones este mes/.test(p.$('#vista').textContent), true);
   comprobar('lo gastado frente a los del mes, con punto de millar', /3\.480 de 10\.000/.test(t), true);
-  comprobar('la equivalencia de lo que queda', /Te quedan 6\.520 créditos, ≈ 65 conversaciones o 500 correos respondidos/.test(t), true);
+  comprobar('la equivalencia de lo que queda', /Te quedan 6\.520 créditos, ≈ 65 personas atendidas o 500 correos respondidos/.test(t), true);
   comprobar('tres trozos en la barra', p.$$('.pl-cred .pl-barra-uso i').map(i => i.className).join(), 'c1,c2,c3');
   comprobar('el primero mide lo que las conversaciones', p.$('.pl-cred .pl-barra-uso i.c1').style.width, '30%');
   comprobar('desglose: conversaciones, agente de correo y el resto', p.$$('.pl-desglose li').map(li => li.textContent.replace(/\s+/g, ' ').trim()).join(' | '),
-    'Conversaciones 3.000 · 30 conversaciones | Agente de correo 460 · 40 respuestas, 60 ordenados | El resto 20 · seguimientos y otros');
+    'Personas atendidas 3.000 · 30 personas | Agente de correo 460 · 40 respuestas, 60 ordenados | El resto 20 · seguimientos y otros');
   comprobar('sin aviso por debajo del 80 %', !!p.$('.pl-cred .pl-aviso'), false);
   const tarjeta = n => p.$$('.pl-pcard').find(x => x.querySelector('h3').textContent === n)?.textContent || '';
-  comprobar('Free en créditos, solo conversaciones', /3\.000 créditos de IA al mes \(≈ 30 conversaciones\)/.test(tarjeta('Free')), true);
-  comprobar('Individual desde 10.000', /Desde 10\.000 créditos de IA al mes/.test(tarjeta('Individual')), true);
-  comprobar('Equipo por puesto', /15\.000 créditos de IA al mes por puesto/.test(tarjeta('Equipo')) && /Un puesto por persona del equipo/.test(tarjeta('Equipo')), true);
+  comprobar('Free en créditos, solo conversaciones', /3\.000 créditos de IA al mes \(≈ 30 personas atendidas\)/.test(tarjeta('Free')), true);
+  comprobar('Individual desde 5.000', /Desde 5\.000 créditos de IA al mes/.test(tarjeta('Individual')), true);
+  comprobar('Equipo: una cuota, créditos para todos', /30\.000 créditos de IA al mes/.test(tarjeta('Equipo')) && /Hasta \d+ usuarios, con los créditos para todos/.test(tarjeta('Equipo')) && !/puesto/.test(tarjeta('Equipo')), true);
   comprobar('A medida a medida', /Créditos de IA a medida/.test(tarjeta('A medida')), true);
-  comprobar('ni una «conversaciones al mes»', /conversaciones al mes/.test(p.$('#vista').textContent), false);
+  comprobar('ni una «conversaciones al mes» ni «conversaciones» en la equivalencia', /conversaciones al mes|≈ [\d.]+ conversaciones/.test(p.$('#vista').textContent), false);
   p.w.close();
   const a = await entrar(cliente({ plan: 'centro', estado: 'confirmada', creditos: cr(8600, 10000, { conversaciones: { veces: 86, creditos: 8600 } }) }));
   await clic(a, a.$('nav button[data-v="plan"]'), 120);
@@ -436,7 +435,7 @@ await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desgl
   const g = await entrar(cliente({ estado: 'confirmada', creditos: cr(3050, 3000, { conversaciones: { veces: 31, creditos: 3100 } }) }));
   await clic(g, g.$('nav button[data-v="plan"]'), 120);
   comprobar('Free agotado: sin IA hasta el día 1, sin hablar del correo', /Se han acabado los créditos de este mes\. El asistente contesta sin IA y avisa a tu equipo hasta el día 1\./.test(g.$('.pl-cred .pl-aviso.lleno')?.textContent || ''), true);
-  comprobar('Free: equivalencia solo en conversaciones', /≈ 0 conversaciones\./.test(g.$('.pl-cred').textContent), true);
+  comprobar('Free: equivalencia solo en conversaciones', /≈ 0 personas atendidas\./.test(g.$('.pl-cred').textContent), true);
   comprobar('y propone Individual en créditos', /Has usado todos los créditos de este mes\. Con Individual tienes más/.test(g.$('.pl-subir')?.textContent || ''), true);
   comprobar('la barra no se sale', g.$('.pl-cred .pl-barra-uso i.c1').style.width, '100%');
   g.w.close();

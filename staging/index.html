@@ -3668,7 +3668,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03l · Conecta tu correo en Conexiones';
+const VERSION = '2026-12-03m · Créditos aprobados: Equipo sin puestos';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5443,12 +5443,12 @@ const plMil = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\
 const plConCreditos = i => i && i.creditos_usados !== undefined;
 function plEquiv(c, soloChat){
   const conv = Math.floor(c / 100), cor = Math.floor(c / 11 / 100) * 100;
-  return soloChat ? `≈ ${plMil(conv)} conversaciones` : `≈ ${plMil(conv)} conversaciones o ${plMil(cor)} correos respondidos`;
+  return soloChat ? `≈ ${plMil(conv)} personas atendidas` : `≈ ${plMil(conv)} personas atendidas o ${plMil(cor)} correos respondidos`;
 }
 function plCreditos(i, plan){
   const lim = i.creditos == null ? null : Number(i.creditos), us = Number(i.creditos_usados || 0), d = i.desglose || {};
   const soloChat = plan === 'gratis';
-  const grupos = [['Conversaciones', d.conversaciones, 'c1', x => `${plMil(x.veces)} ${x.veces === 1 ? 'conversación' : 'conversaciones'}`],
+  const grupos = [['Personas atendidas', d.conversaciones, 'c1', x => `${plMil(x.veces)} ${x.veces === 1 ? 'persona' : 'personas'}`],
     ['Agente de correo', d.correo, 'c2', x => `${plMil(x.veces)} ${x.veces === 1 ? 'respuesta' : 'respuestas'}, ${plMil(x.clasificados || 0)} ordenados`],
     ['El resto', d.resto, 'c3', x => `seguimientos y otros`]].filter(([, x]) => x && Number(x.creditos) > 0);
   const base = lim || Math.max(us, 1);
@@ -5468,7 +5468,6 @@ function plCreditos(i, plan){
 function plCreditosPlan(i, p){
   const cp = i.creditos_planes?.[p.codigo];
   if (!cp) return p.conversaciones != null ? `${nf.format(p.conversaciones)} conversaciones al mes` : 'Conversaciones a medida';
-  if (cp.creditos_puesto) return `${plMil(cp.creditos_puesto)} créditos de IA al mes por puesto`;
   if (cp.creditos_mes == null) return 'Créditos de IA a medida';
   return `${p.codigo === 'centro' && (i.escalones || []).length > 1 ? 'Desde ' : ''}${plMil(cp.creditos_mes)} créditos de IA al mes (${plEquiv(cp.creditos_mes, p.codigo === 'gratis')})`;
 }
@@ -5499,8 +5498,8 @@ function plPlanHtml(){
     const rasgos = [...(p.codigo === 'gratis' ? ['Solo un chat para tu web'] : []), p.centros != null ? (p.centros === 1 ? 'Una sede' : `Hasta ${p.centros} sedes`) : `${maxCentros + 1} sedes o más`,
       ...(p.codigo === 'gratis' ? [] : [conMarca(p) ? 'Con la marca «Funciona con Simplia»' : 'Sin la marca «Funciona con Simplia»']),
       plCreditosPlan(i, p),
-      i.creditos_planes?.[p.codigo]?.creditos_puesto ? 'Un puesto por persona del equipo, desde 2'
-        : p.usuarios != null ? `${p.usuarios} ${p.usuarios === 1 ? 'usuario' : 'usuarios'}` : 'Usuarios sin límite', ...(PL_RASGOS[p.codigo] || [])];
+      // Equipo, una sola cuota (03/12): los créditos son de todo el equipo, no de cada persona.
+      p.usuarios != null ? `${p.codigo === 'red' ? 'Hasta ' : ''}${p.usuarios} ${p.usuarios === 1 ? 'usuario' : 'usuarios'}${p.codigo === 'red' && i.creditos_planes?.red ? ', con los créditos para todos' : ''}` : 'Usuarios sin límite', ...(PL_RASGOS[p.codigo] || [])];
     let boton = '';
     if (actual) boton = '<span class="pl-estado ok">Tu plan</span>';
     else if (p.codigo === 'a_medida') boton = '<a class="cbtn" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>';
