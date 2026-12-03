@@ -67,7 +67,7 @@ function cliente(o = {}){
       case 'mt_mi_config': return [{ slug: 'gratis-es', nombre: 'Centro Gratis', rol: 'admin', puede_escribir: st.puede, ajustes: {} }];
       case 'mt_mi_plan': return { ok: true, slug: 'gratis-es', plan, nombre: lim.nombre, estado: o.estadoPlan || 'activo', conversaciones: lim.conversaciones,
         centros: lim.centros, usuarios: lim.usuarios, modulos: lim.modulos, usadas: o.usadas ?? 41, sin_ia: 0, recargas: 0, quedan: 9,
-        usuarios_usados: 1, centros_usados: 1, autoservicio: auto, puede_cambiar: st.puede, planes: PLANES };
+        usuarios_usados: 1, centros_usados: 1, autoservicio: auto, puede_cambiar: st.puede, planes: PLANES, ...(o.creditos || {}) };
       case 'mt_alta_estado': return auto ? { ok: true, autoservicio: true, slug: 'gratis-es', estado: st.estado, lectura: { ok: true } } : { ok: true, autoservicio: false };
       case 'mt_alta_fuentes': return fuentes();
       case 'mt_alta_releer': st.excluir = a.p_excluir; st.estado = 'leyendo'; return { ok: true, estado: 'leyendo' };
@@ -398,6 +398,51 @@ await seccion('Plan y uso: al agotar las conversaciones, el plan siguiente', asy
   await clic(e, e.$('nav button[data-v="plan"]'), 120);
   comprobar('Equipo agotado: hablar del A medida', /Con A medida tienes más/.test(e.$('.pl-subir')?.textContent || '') && !!e.$('.pl-subir a[href^="mailto:"]'), true);
   e.w.close();
+});
+
+// Créditos de IA (SQL 360, 03/12/2026): lo que devuelve mt_plan_uso con el 360 instalado.
+const CREDITOS_PLANES = { gratis: { creditos_mes: 3000, creditos_puesto: null }, centro: { creditos_mes: 10000, creditos_puesto: null },
+  red: { creditos_mes: 30000, creditos_puesto: 15000 }, a_medida: { creditos_mes: null, creditos_puesto: null } };
+const ESCALONES = [10000, 20000, 30000, 50000].map((c, n) => ({ creditos: c, precio_mes_eur: [45, 55, 65, 85][n] }));
+const cr = (usados, limite, d) => ({ creditos: limite, creditos_usados: usados, creditos_quedan: limite == null ? null : Math.max(0, limite - usados),
+  desglose: d, creditos_planes: CREDITOS_PLANES, escalones: ESCALONES, tarifa: { conversacion: 100, correo_borrador: 10, correo_clasificar: 1 } });
+await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desglose', async () => {
+  const d = { conversaciones: { veces: 30, creditos: 3000 }, correo: { veces: 40, clasificados: 60, creditos: 460 }, resto: { veces: 2, creditos: 20 } };
+  const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', creditos: cr(3480, 10000, d) }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  const c = p.$('.pl-cred'), t = c?.textContent || '';
+  comprobar('la barra de créditos sustituye a la de conversaciones', !!c && !/Conversaciones este mes/.test(p.$('#vista').textContent), true);
+  comprobar('lo gastado frente a los del mes, con punto de millar', /3\.480 de 10\.000/.test(t), true);
+  comprobar('la equivalencia de lo que queda', /Te quedan 6\.520 créditos, ≈ 65 conversaciones o 500 correos respondidos/.test(t), true);
+  comprobar('tres trozos en la barra', p.$$('.pl-cred .pl-barra-uso i').map(i => i.className).join(), 'c1,c2,c3');
+  comprobar('el primero mide lo que las conversaciones', p.$('.pl-cred .pl-barra-uso i.c1').style.width, '30%');
+  comprobar('desglose: conversaciones, agente de correo y el resto', p.$$('.pl-desglose li').map(li => li.textContent.replace(/\s+/g, ' ').trim()).join(' | '),
+    'Conversaciones 3.000 · 30 conversaciones | Agente de correo 460 · 40 respuestas, 60 ordenados | El resto 20 · seguimientos y otros');
+  comprobar('sin aviso por debajo del 80 %', !!p.$('.pl-cred .pl-aviso'), false);
+  const tarjeta = n => p.$$('.pl-pcard').find(x => x.querySelector('h3').textContent === n)?.textContent || '';
+  comprobar('Free en créditos, solo conversaciones', /3\.000 créditos de IA al mes \(≈ 30 conversaciones\)/.test(tarjeta('Free')), true);
+  comprobar('Individual desde 10.000', /Desde 10\.000 créditos de IA al mes/.test(tarjeta('Individual')), true);
+  comprobar('Equipo por puesto', /15\.000 créditos de IA al mes por puesto/.test(tarjeta('Equipo')) && /Un puesto por persona del equipo/.test(tarjeta('Equipo')), true);
+  comprobar('A medida a medida', /Créditos de IA a medida/.test(tarjeta('A medida')), true);
+  comprobar('ni una «conversaciones al mes»', /conversaciones al mes/.test(p.$('#vista').textContent), false);
+  p.w.close();
+  const a = await entrar(cliente({ plan: 'centro', estado: 'confirmada', creditos: cr(8600, 10000, { conversaciones: { veces: 86, creditos: 8600 } }) }));
+  await clic(a, a.$('nav button[data-v="plan"]'), 120);
+  comprobar('al 86 %: lo dice', /Llevas el 86 % de los créditos de este mes/.test(a.$('.pl-cred .pl-aviso')?.textContent || ''), true);
+  comprobar('y no propone subir todavía', !!a.$('.pl-subir'), false);
+  a.w.close();
+  const g = await entrar(cliente({ estado: 'confirmada', creditos: cr(3050, 3000, { conversaciones: { veces: 31, creditos: 3100 } }) }));
+  await clic(g, g.$('nav button[data-v="plan"]'), 120);
+  comprobar('Free agotado: sin IA hasta el día 1, sin hablar del correo', /Se han acabado los créditos de este mes\. El asistente contesta sin IA y avisa a tu equipo hasta el día 1\./.test(g.$('.pl-cred .pl-aviso.lleno')?.textContent || ''), true);
+  comprobar('Free: equivalencia solo en conversaciones', /≈ 0 conversaciones\./.test(g.$('.pl-cred').textContent), true);
+  comprobar('y propone Individual en créditos', /Has usado todos los créditos de este mes\. Con Individual tienes más/.test(g.$('.pl-subir')?.textContent || ''), true);
+  comprobar('la barra no se sale', g.$('.pl-cred .pl-barra-uso i.c1').style.width, '100%');
+  g.w.close();
+  const o = await entrar(cliente({ plan: 'a_medida', estado: 'confirmada', creditos: cr(11257, null, { conversaciones: { veces: 89, creditos: 8900 }, correo: { veces: 218, clasificados: 177, creditos: 2357 } }) }));
+  await clic(o, o.$('nav button[data-v="plan"]'), 120);
+  const to = o.$('.pl-cred')?.textContent || '';
+  comprobar('A medida sin límite: lo gastado y el desglose, sin equivalencia', /11\.257/.test(to) && /Sin límite/.test(to) && !/Te quedan/.test(to) && o.$$('.pl-desglose li').length === 2, true);
+  o.w.close();
 });
 
 await seccion('Conexiones: «Conecta tu CRM» solo en Equipo', async () => {

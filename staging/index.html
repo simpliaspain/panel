@@ -3457,6 +3457,22 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-barra-uso.casi i{background:var(--ambar)}
 .pl-barra-uso.lleno i{background:var(--rojo)}
 .pl-med .pl-meta{margin-top:6px;font-size:12px}
+/* Créditos de IA (360, 03/12): una barra con lo gastado por grupo y el desglose debajo */
+.pl-cred{grid-column:1/-1}
+.pl-barra-uso.pila{display:flex;gap:2px}
+.pl-barra-uso.pila i{border-radius:0;flex:none}
+.pl-barra-uso.pila i:first-child{border-radius:999px 0 0 999px}
+.pl-barra-uso.pila i:last-child{border-radius:0 999px 999px 0}
+.pl-barra-uso.pila i:only-child{border-radius:999px}
+.pl-barra-uso.pila i.c2,.pl-desglose i.c2{background:#7DB6FF}
+.pl-barra-uso.pila i.c3,.pl-desglose i.c3{background:#B8C2D1}
+.pl-cred .pl-equiv{margin-top:8px;font-size:13px;color:var(--tinta-suave)}
+.pl-desglose{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--tinta-suave)}
+.pl-desglose li{display:flex;align-items:center;gap:7px}
+.pl-desglose i{width:9px;height:9px;border-radius:3px;background:var(--pulso);flex:none}
+.pl-desglose b{color:var(--tinta);font-weight:600;font-variant-numeric:tabular-nums}
+.pl-cred .pl-aviso{color:var(--ambar-texto, #8A5A00)}
+.pl-cred .pl-aviso.lleno{color:var(--rojo-texto)}
 .pl-planes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
 .pl-pcard{display:flex;flex-direction:column;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:20px}
 .pl-pcard.on{border-color:var(--pulso);box-shadow:0 0 0 3px rgba(27,124,255,.12)}
@@ -3630,7 +3646,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03j · «Agente de correo»';
+const VERSION = '2026-12-03k · Créditos de IA en «Plan y uso»';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4196,7 +4212,7 @@ const AYUDA_PESTANAS = {
   asistente: ['Tu asistente', 'Lo que sabe tu asistente y su chat, en cuatro pasos: las páginas de tu web que lee, sus datos y documentos, una prueba con tu nombre y tu color, y la línea para ponerlo en tu web.'],
   chatweb: ['Chat web', 'Las conversaciones del chat de tu web: qué preguntó cada visitante, qué le contestó el asistente y sus datos si los dejó.'],
   conexiones: ['Conexiones', 'Cómo está cada canal y qué falta para conectarlo: chat de la web, WhatsApp, correo, agenda de visitas, avisos a Slack, Teams o un webhook, calendario, canales de entrada y tu software.'],
-  plan: ['Plan y uso', 'Tu plan, las conversaciones que llevas este mes frente a tu límite, los usuarios y centros, y cómo cambiar de plan.'],
+  plan: ['Plan y uso', 'Tu plan, los créditos de IA que llevas este mes y en qué se han ido, los usuarios y centros, y cómo cambiar de plan.'],
   cuentas: ['Cuentas', 'Quién puede entrar en el panel de cada empresa (solo el equipo de SimpliaSpain).']
 };
 const AYUDA_COMO = [
@@ -5404,6 +5420,42 @@ function plMedidor(t, usado, max, extra = '', cupo = false){
   return `<div class="pl-med"><div class="pl-medt"><span>${t}</span><b>${nf.format(usado)}${max != null ? ` de ${nf.format(max)}` : ''}</b></div>
     ${max != null ? `<div class="pl-barra-uso ${tono}"><i style="width:${pct}%"></i></div>` : '<p class="pl-meta">Sin límite</p>'}${extra}</div>`;
 }
+/* Créditos de IA (SQL 360, 03/12/2026). Si la base aún no los da (360 sin instalar), se queda el medidor
+   de conversaciones de antes. Un crédito: contestar a una persona en un día gasta 100, preparar la respuesta a
+   un correo 10 y ordenarlo 1; la equivalencia se redondea hacia abajo, como en /precios. */
+const plMil = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const plConCreditos = i => i && i.creditos_usados !== undefined;
+function plEquiv(c, soloChat){
+  const conv = Math.floor(c / 100), cor = Math.floor(c / 11 / 100) * 100;
+  return soloChat ? `≈ ${plMil(conv)} conversaciones` : `≈ ${plMil(conv)} conversaciones o ${plMil(cor)} correos respondidos`;
+}
+function plCreditos(i, plan){
+  const lim = i.creditos == null ? null : Number(i.creditos), us = Number(i.creditos_usados || 0), d = i.desglose || {};
+  const soloChat = plan === 'gratis';
+  const grupos = [['Conversaciones', d.conversaciones, 'c1', x => `${plMil(x.veces)} ${x.veces === 1 ? 'conversación' : 'conversaciones'}`],
+    ['Agente de correo', d.correo, 'c2', x => `${plMil(x.veces)} ${x.veces === 1 ? 'respuesta' : 'respuestas'}, ${plMil(x.clasificados || 0)} ordenados`],
+    ['El resto', d.resto, 'c3', x => `seguimientos y otros`]].filter(([, x]) => x && Number(x.creditos) > 0);
+  const base = lim || Math.max(us, 1);
+  const barra = `<div class="pl-barra-uso pila" role="img" aria-label="${esc(`${plMil(us)} créditos gastados${lim != null ? ` de ${plMil(lim)}` : ''}`)}">${grupos.map(([, x, c]) =>
+    `<i class="${c}" style="width:${Math.min(100, 100 * Number(x.creditos) / base).toFixed(2)}%"></i>`).join('')}</div>`;
+  const pct = lim ? Math.round(100 * us / lim) : 0, quedan = lim == null ? null : Math.max(0, lim - us);
+  const equiv = lim == null ? '' : `<p class="pl-equiv">Te quedan ${plMil(quedan)} créditos, ${plEquiv(quedan, soloChat)}.</p>`;
+  const aviso = lim == null ? '' : pct >= 100
+    ? `<p class="pl-meta pl-aviso lleno">Se han acabado los créditos de este mes. El asistente contesta sin IA y avisa a tu equipo${soloChat ? '' : ', y el agente de correo para'} hasta el día 1.</p>`
+    : pct >= 80 ? `<p class="pl-meta pl-aviso">Llevas el ${pct} % de los créditos de este mes.</p>` : '';
+  const lista = grupos.length ? `<ul class="pl-desglose">${grupos.map(([t, x, c, det]) =>
+    `<li><i class="${c}"></i><span>${t} <b>${plMil(x.creditos)}</b> · ${esc(det(x))}</span></li>`).join('')}</ul>` : '';
+  return `<div class="pl-med pl-cred"><div class="pl-medt"><span>Créditos de IA este mes</span><b>${plMil(us)}${lim != null ? ` de ${plMil(lim)}` : ''}</b></div>
+    ${barra}${lim == null ? '<p class="pl-meta">Sin límite</p>' : ''}${equiv}${lista}${aviso}${i.sin_ia ? `<p class="pl-meta">${nf.format(i.sin_ia)} atendidas sin IA al acabarse los créditos</p>` : ''}</div>`;
+}
+// Lo que trae cada plan en créditos, para sus tarjetas.
+function plCreditosPlan(i, p){
+  const cp = i.creditos_planes?.[p.codigo];
+  if (!cp) return p.conversaciones != null ? `${nf.format(p.conversaciones)} conversaciones al mes` : 'Conversaciones a medida';
+  if (cp.creditos_puesto) return `${plMil(cp.creditos_puesto)} créditos de IA al mes por puesto`;
+  if (cp.creditos_mes == null) return 'Créditos de IA a medida';
+  return `${p.codigo === 'centro' && (i.escalones || []).length > 1 ? 'Desde ' : ''}${plMil(cp.creditos_mes)} créditos de IA al mes (${plEquiv(cp.creditos_mes, p.codigo === 'gratis')})`;
+}
 function plPrecio(plan){
   const co = PL.cobro;
   if (plan === 'gratis') return '0 €';
@@ -5414,7 +5466,10 @@ function plPrecio(plan){
 }
 function plPlanHtml(){
   const i = PL.info, co = PL.cobro || {}, puede = !!(co.puede_cambiar ?? i.puede_cambiar), plan = i.plan || co.plan || 'gratis';
-  const lim = (i.conversaciones ?? null) != null ? Number(i.conversaciones) + Number(i.recargas || 0) : null;
+  const conCr = plConCreditos(i);
+  const lim = conCr ? (i.creditos == null ? null : Number(i.creditos))
+    : (i.conversaciones ?? null) != null ? Number(i.conversaciones) + Number(i.recargas || 0) : null;
+  const gastado = Number((conCr ? i.creditos_usados : i.usadas) || 0);
   const estado = co.estado || i.estado;
   const sello = estado === 'lanzamiento' ? '<span class="pl-estado ok">Lanzamiento, sin cobro</span>'
     : estado === 'impago' ? '<span class="pl-estado mal">Pago pendiente</span>'
@@ -5427,8 +5482,9 @@ function plPlanHtml(){
     const actual = p.codigo === plan;
     const rasgos = [...(p.codigo === 'gratis' ? ['Solo un chat para tu web'] : []), p.centros != null ? (p.centros === 1 ? 'Una sede' : `Hasta ${p.centros} sedes`) : `${maxCentros + 1} sedes o más`,
       ...(p.codigo === 'gratis' ? [] : [conMarca(p) ? 'Con la marca «Funciona con Simplia»' : 'Sin la marca «Funciona con Simplia»']),
-      p.conversaciones != null ? `${nf.format(p.conversaciones)} conversaciones al mes` : 'Conversaciones a medida',
-      p.usuarios != null ? `${p.usuarios} ${p.usuarios === 1 ? 'usuario' : 'usuarios'}` : 'Usuarios sin límite', ...(PL_RASGOS[p.codigo] || [])];
+      plCreditosPlan(i, p),
+      i.creditos_planes?.[p.codigo]?.creditos_puesto ? 'Un puesto por persona del equipo, desde 2'
+        : p.usuarios != null ? `${p.usuarios} ${p.usuarios === 1 ? 'usuario' : 'usuarios'}` : 'Usuarios sin límite', ...(PL_RASGOS[p.codigo] || [])];
     let boton = '';
     if (actual) boton = '<span class="pl-estado ok">Tu plan</span>';
     else if (p.codigo === 'a_medida') boton = '<a class="cbtn" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>';
@@ -5442,10 +5498,10 @@ function plPlanHtml(){
   }).join('');
   // 03/12 (usuario): sin recargas ni usuarios o centros sueltos. Al agotar el límite, se propone el plan siguiente.
   const siguiente = { gratis: 'centro', centro: 'red', red: 'a_medida' }[plan];
-  const agotado = lim != null && Number(i.usadas || 0) >= lim
+  const agotado = lim != null && gastado >= lim
     || i.usuarios != null && Number(i.usuarios_usados || 0) > i.usuarios || i.centros != null && Number(i.centros_usados || 0) > i.centros;
-  const subir = agotado && siguiente ? `<div class="pl-subir"><p>${lim != null && Number(i.usadas || 0) >= lim
-      ? 'Has usado todas las conversaciones de este mes.' : 'Tienes más de lo que entra en tu plan.'} Con ${esc(PL_PLAN[siguiente])} tienes más.</p>
+  const subir = agotado && siguiente ? `<div class="pl-subir"><p>${lim != null && gastado >= lim
+      ? (conCr ? 'Has usado todos los créditos de este mes.' : 'Has usado todas las conversaciones de este mes.') : 'Tienes más de lo que entra en tu plan.'} Con ${esc(PL_PLAN[siguiente])} tienes más.</p>
       ${siguiente === 'a_medida' ? '<a class="btn corto" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>'
         : `<button class="btn corto" type="button" data-pl="mejorar" data-q="${siguiente}" ${!puede || (!co.con_cobro && plazas === 0) ? 'disabled' : ''}>Pasar a ${esc(PL_PLAN[siguiente])}</button>`}</div>` : '';
   // «Puesta en marcha con nosotros» (SQL 327): pago único, sin devolución. Casilla al contratar Individual o Equipo
@@ -5460,7 +5516,7 @@ function plPlanHtml(){
   return `<div class="panel pl-tuplan">
       <div class="cabpanel"><div><p class="pl-meta">Tu plan</p><h3 class="pl-pnombre">${esc(plNombrePlan(plan, i.nombre))}</h3></div>${sello}</div>
       <div class="pl-meds">
-        ${plMedidor('Conversaciones este mes', Number(i.usadas || 0), lim, i.sin_ia ? `<p class="pl-meta">${nf.format(i.sin_ia)} atendidas sin IA al pasar el límite</p>` : '')}
+        ${conCr ? plCreditos(i, plan) : plMedidor('Conversaciones este mes', Number(i.usadas || 0), lim, i.sin_ia ? `<p class="pl-meta">${nf.format(i.sin_ia)} atendidas sin IA al pasar el límite</p>` : '')}
         ${plMedidor('Usuarios', Number(i.usuarios_usados || 0), i.usuarios ?? null, '', true)}
         ${plMedidor('Centros', Number(i.centros_usados || 0), i.centros ?? null, '', true)}
       </div>
