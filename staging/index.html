@@ -3507,6 +3507,7 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-puesta input{width:auto;height:auto;flex:0 0 auto;margin:3px 0 0}
 .pl-puesta span{flex:1;min-width:0;text-align:left;font-weight:500}
 .pl-puesta small{display:block;color:var(--gris);font-size:12.5px;margin-top:2px}
+.pl-int{margin-top:6px}
 /* >>> CONECTA TU CRM (estilos) */
 /* Conecta tu CRM (03/12) · tarjeta en Conexiones */
 .ccr .ccr-elige{display:flex;flex-wrap:wrap;gap:8px}
@@ -3626,7 +3627,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03f · Conecta tu CRM: avisos con el diálogo del panel';
+const VERSION = '2026-12-03g · Integraciones en Conexiones';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4172,8 +4173,8 @@ async function volverAlSitio(){
    guardado al pulsar uno de sus botones de guardar. */
 let AJ_SUCIO = false;
 const ajGuardarIds = ['guardar', 'guardarhor', 'guardarpar'];
-document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo]')) AJ_SUCIO = true; });
-document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista')) AJ_SUCIO = true; });
+document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo]') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
+document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
 document.addEventListener('click', e => { const b = e.target.closest?.('#vista button'); if (VISTA === 'ajustes' && b && (ajGuardarIds.includes(b.id) || /^\s*Guardar/.test(b.textContent))) AJ_SUCIO = false; }, true);
 addEventListener('beforeunload', e => { if (VISTA === 'ajustes' && AJ_SUCIO){ e.preventDefault(); e.returnValue = ''; } });
 // 30/11 (auditoría, fase 4, decisión del usuario): un botón «Ayuda» en vez de un
@@ -4191,7 +4192,7 @@ const AYUDA_PESTANAS = {
   ajustes: ['Configuración', 'Los datos que usa el asistente y cómo funciona el panel. Todo se guarda solo. En «Puesta a punto» ves lo que le falta al asistente.'],
   asistente: ['Tu asistente', 'Lo que sabe tu asistente y su chat, en cuatro pasos: las páginas de tu web que lee, sus datos y documentos, una prueba con tu nombre y tu color, y la línea para ponerlo en tu web.'],
   chatweb: ['Chat web', 'Las conversaciones del chat de tu web: qué preguntó cada visitante, qué le contestó el asistente y sus datos si los dejó.'],
-  conexiones: ['Conexiones', 'Cómo está cada canal (chat de la web, WhatsApp, correo y agenda de visitas) y qué falta para conectarlo.'],
+  conexiones: ['Conexiones', 'Cómo está cada canal y qué falta para conectarlo: chat de la web, WhatsApp, correo, agenda de visitas, avisos a Slack, Teams o un webhook, calendario, canales de entrada y tu software.'],
   plan: ['Plan y uso', 'Tu plan, las conversaciones que llevas este mes frente a tu límite, los usuarios y centros, y cómo cambiar de plan.'],
   cuentas: ['Cuentas', 'Quién puede entrar en el panel de cada empresa (solo el equipo de SimpliaSpain).']
 };
@@ -4326,7 +4327,8 @@ async function plPreparar(){
   await Promise.race([pide, new Promise(r => setTimeout(r, 3000))]);
 }
 function plMenu(){
-  const ver = { asistente: PL.auto, chatweb: PL.ver, conexiones: PL.ver, plan: PL.ver && !!PL.info };
+  // 03/12: «Conexiones» para todas las empresas (lleva lo que era Configuración › Integraciones).
+  const ver = { asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug, plan: PL.ver && !!PL.info };
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
   const g = document.querySelector('nav .pl-navg');
   if (g) g.hidden = !(ver.asistente || ver.conexiones || ver.plan);
@@ -4361,7 +4363,7 @@ function plFrenar(v){
 addEventListener('beforeunload', e => { if (VISTA === 'asistente' && plHayCambios()){ e.preventDefault(); e.returnValue = ''; } });
 
 function plPintar(v, silencioso){
-  if (!PL.slug || (v === 'asistente' ? !PL.auto : !PL.ver)){
+  if (!PL.slug || (v === 'asistente' ? !PL.auto : v === 'conexiones' ? false : !PL.ver)){
     const t = { asistente: 'Tu asistente', chatweb: 'Chat de la web', conexiones: 'Conexiones', plan: 'Plan y uso' }[v];
     return pintaEn(`<div class="crm-cab"><h2>${t}</h2></div><div class="panel"><div class="vacio">Esta pantalla no está en tu cuenta.</div></div>`);
   }
@@ -4956,8 +4958,29 @@ function plChatDetalle(c){
 /* ============================================================
    CONEXIONES
    ============================================================ */
+// 03/12: debajo, lo que era Configuración › Integraciones (avisos, canales de entrada, calendario,
+// «Cuando alguien paga o firma» y «Tu software»). Lo pinta intPintar() del panel en #aj-int.
+const PL_INT_CAJA = '<div id="aj-int" class="int pl-int"><div class="esq esq-panel"></div></div>';
+async function plIntCargar(){
+  if (INT.datos && AJ_INT_SLUG === crSlug() && INT.estado === 'ok') intPintar();   // lo de antes, mientras llega lo nuevo
+  await intCargar();
+}
+// Llevar a un apartado de Conexiones (buscador de ajustes, Puesta a punto, Formularios).
+async function plIrConexiones(sel){
+  await irA('conexiones');
+  if (!sel) return;
+  const el = [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === sel);
+  const p = el?.closest('.panel'); if (!p) return;
+  p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
+  p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
+}
 async function plConexiones(silencioso){
   const turno = ++PL.turno;
+  // Empresas sin plan público (A medida): solo las integraciones, como estaban en Configuración.
+  if (!PL.ver){
+    pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + PL_INT_CAJA, silencioso);
+    return plIntCargar();
+  }
   if (!silencioso) pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + esqueleto());
   // Socios (fase 8, SQL 340-341): solo si su plan los trae (Centro y Red).
   const [c, so, crm] = await Promise.all([plRpc('mt_mis_conexiones', { p_slug: PL.slug }), plRpc('mt_panel_socios_estado', { p_slug: PL.slug }),
@@ -4968,7 +4991,8 @@ async function plConexiones(silencioso){
   if (turno !== PL.turno || VISTA !== 'conexiones') return;
   if (!c.ok) return pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plFallo(c), silencioso);
   PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok && so.plan?.socios === true ? so : null;
-  pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml(), silencioso);
+  pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml() + PL_INT_CAJA, silencioso);
+  await plIntCargar();
 }
 const plPlanQue = m => `<p class="pl-meta">${m}</p><div class="acc"><button class="cbtn" type="button" data-pl="irplan">Ver planes</button></div>`;
 function plConexHtml(){
@@ -5468,7 +5492,6 @@ async function plPortal(b){
   } catch { coAviso('No se ha podido conectar. Inténtalo de nuevo en un momento.'); }
   finally { if (b?.isConnected) b.disabled = false; }
 }
-
 
 /* >>> CONECTA TU CRM (módulo) */
 /* ============================================================
@@ -13093,7 +13116,7 @@ async function pintarAjustes(silencioso){
   // aquí; Idealista tiene su aviso propio.
   const conCorreo = correoPermitido();
   const pestanas = [['general', 'General'], ['whatsapp', 'WhatsApp'],
-    ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ['integraciones', 'Integraciones'], ['datos', 'Tus datos']];   // CRM 2026 · «Tus datos»: fase 6, 03/12
+    ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ['datos', 'Tus datos']];   // CRM 2026 · 03/12: «Integraciones» pasa a Conexiones; «Tus datos»: fase 6
   if (!pestanas.some(([k]) => k === AJ_TAB)) AJ_TAB = 'general';
   const ver = k => AJ_TAB === k;
   const correoListo = conCorreo && CO.real && CO.real.slug === crSlug();
@@ -13126,8 +13149,6 @@ async function pintarAjustes(silencioso){
     ${ver('correo') ? `<div class="co-real aj-correo">${correoListo ? crConfiguracion()
         : `<div class="vacio">${CO.realEstado === 'error' ? 'No se ha podido cargar. Vuelve a entrar en este apartado en un momento.'
           : CO.realEstado === 'cargando' ? 'Cargando…' : 'Esta empresa aún no tiene un buzón de correo conectado.'}</div>`}</div>` : ''}
-
-    ${ver('integraciones') ? '<div id="aj-int" class="int"><div class="esq esq-panel"></div></div>' : ''}
 
     ${ver('datos') ? plDatosHtml() : ''}
 
@@ -13290,7 +13311,6 @@ async function pintarAjustes(silencioso){
   // más que lo de siempre, y sin esqueleto.
   document.querySelectorAll('[data-aj]').forEach(b =>
     b.addEventListener('click', () => { AJ_TAB = b.dataset.aj; pintarAjustes(true); }));
-  if (ver('integraciones')) intCargar();   // CRM 2026
 
   // Dos guardados separados: el email es del cliente y los
   // parámetros de cálculo son de SimpliaSpain. Un solo botón
@@ -16000,7 +16020,7 @@ document.addEventListener('click', async e => {
   if (o.hasAttribute('data-fmvolver')){ FORM.abierto = null; $('.fm')?.classList.remove('abierto'); return; }
   if (o.dataset.fmtoque){ if (FORM.abierto) leadToque(FORM.abierto, o.dataset.fmtoque); return; }
   if (o.dataset.fmficha){ const id = Number(o.dataset.fmficha); await irA('embudo'); setTimeout(() => crmAbrir('w' + id), 80); return; }
-  if (o.hasAttribute('data-fmconectar')){ AJ_TAB = 'integraciones'; return irA('ajustes'); }
+  if (o.hasAttribute('data-fmconectar')) return plIrConexiones('Canales de entrada');
 });
 
 // Un solo oyente para Leads.
@@ -16303,7 +16323,7 @@ const ASIS_SITIOS = [
   { re: /documento|pdf|adjunt/, v: 'ajustes', aj: 'correo', sel: 'Documentos', txt: 'Los documentos que adjunta el asistente están en Configuración › Correo › «Documentos».' },
   { re: /foto/, v: 'ajustes', aj: 'correo', sel: 'Fotos de los espacios', txt: 'Las fotos de los espacios están en Configuración › Correo › «Fotos de los espacios».' },
   { re: /buz[oó]n|conectar.*correo/, v: 'ajustes', aj: 'correo', sel: 'Buzones', txt: 'Los buzones conectados están en Configuración › Correo › «Buzones».' },
-  { re: /canal(es)? de entrada|conectar|activar/, v: 'ajustes', aj: 'integraciones', sel: 'Canales de entrada', txt: 'Los canales (formularios, Meta Ads, Facebook, portales) se activan en Configuración › Integraciones › «Canales de entrada».' },
+  { re: /canal(es)? de entrada|conectar|activar/, v: 'conexiones', sel: 'Canales de entrada', txt: 'Los canales (formularios, Meta Ads, Facebook, portales) se activan en Conexiones › «Canales de entrada».' },
   { re: /formulario|meta ads|facebook|instagram|google ads|anuncio/, v: 'formularios', txt: 'Lo que llega por los formularios (web, Google Ads, Meta Ads y Facebook) está en Conversaciones › Formularios.' },
   { re: /pausa|parar|apagar.*asistente|intervenir/, v: 'convs', txt: 'Para parar al asistente con una persona, abre su conversación en WhatsApp y pulsa «Parar al asistente». Vuelve a responder cuando la reactives.' },
   { re: /agenda|cita|visita|calendario/, v: 'agenda', txt: 'Las visitas están en Agenda: por día, semana, mes o en lista. Pulsa una para llamar, escribir o añadirla a tu calendario.' },
@@ -16518,7 +16538,7 @@ async function asisLocal(q, original){
 }
 
 /* =====================================================================
-   INTEGRACIONES (Configuración › Integraciones, SQL 252)
+   INTEGRACIONES (en Conexiones desde el 03/12; antes Configuración › Integraciones. SQL 252)
    1. Avisos al equipo y a otros sistemas: Slack, Teams, Google Chat y
       webhook firmado (Zapier, Make o su propio sistema).
    2. La agenda como calendario para suscribirse (Google, Outlook, Apple).
@@ -16573,7 +16593,7 @@ async function intCargar(){
   const caja = $('#aj-int'); if (!caja) return;
   INT.estado = 'cargando';
   const { data, error } = await supabase.rpc('mt_integraciones_leer', { p_slug: crSlug() });
-  if (VISTA !== 'ajustes' || AJ_TAB !== 'integraciones') return;
+  if (VISTA !== 'conexiones' || !$('#aj-int')) return;
   if (error){
     INT.estado = /PGRST202|Could not find|does not exist/i.test(String(error.message || '') + (error.code || '')) ? 'sin' : 'error';
     INT.datos = null;
@@ -16618,7 +16638,7 @@ function intPintar(){
     <div class="panel">
       <h3>Canales de entrada</h3>
       ${(() => { const act = new Set(Array.isArray(d.entradas) ? d.entradas : ['whatsapp', ...(correoPermitido() ? ['correo', 'idealista', 'fotocasa', 'habitaclia'] : [])]);
-        return INT_ENTRADAS.map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><ul class="int-lista" style="margin:0">${items.map(([k, n, c, l, q]) => `<li class="int-fila" data-tip="${esc(q)}">${intLogo(c, l)}
+        return INT_ENTRADAS.filter(([g]) => !(PL.ver && g === 'Mensajes')).map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><ul class="int-lista" style="margin:0">${items.map(([k, n, c, l, q]) => `<li class="int-fila" data-tip="${esc(q)}">${intLogo(c, l)}
           <div class="int-q"><b>${esc(n)}</b></div>
           ${act.has(k) ? '<span class="int-est bien">Activo</span>' : pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedido ✓</span>' : ed ? `<button class="cbtn sec" type="button" data-int="pedir" data-sis="${esc(n)}">Activar</button>` : '<span class="int-est espera">No activo</span>'}</li>`).join('')}</ul></div>`).join(''); })()}
     </div>
@@ -16649,7 +16669,7 @@ Content-Type: application/json
 
     <div class="panel">
       <h3>Tu software</h3>
-      ${INT_SOFTWARE.map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><div class="int-rejilla">${items.map(([n, c, q]) =>
+      ${INT_SOFTWARE.filter(([g]) => !(PL.ver && g === 'CRM')).map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><div class="int-rejilla">${items.map(([n, c, q]) =>
         `<div class="int-sw" data-tip="${esc(q)}"><div class="t">${intLogo(c, n[0])}<b>${esc(n)}</b></div>
           ${pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedida ✓ · os escribimos</span>' : ed ? `<button class="cbtn sec" type="button" data-int="pedir" data-sis="${esc(n)}">Pedir conexión</button>` : ''}</div>`).join('')}</div></div>`).join('')}
       ${ed ? `<div class="int-copia" style="margin-top:14px"><input type="text" id="int-otro" maxlength="60" placeholder="Otro software"><button class="cbtn sec" type="button" data-int="pedir-otro">Pedir</button></div>` : ''}
@@ -16674,7 +16694,7 @@ function intFormHtml(){
 document.addEventListener('click', async e => {
   const cp = e.target.closest?.('[data-intcopia]');
   if (cp){ const i = cp.parentElement.querySelector('input'); try { await navigator.clipboard.writeText(i.value); coAviso('Copiado.'); } catch { i.select(); } return; }
-  const b = e.target.closest?.('[data-int]'); if (!b || VISTA !== 'ajustes') return;
+  const b = e.target.closest?.('[data-int]'); if (!b || VISTA !== 'conexiones') return;
   const a = b.dataset.int, lista = INT.datos?.integraciones || [];
   const mal = t => { const m = $('#int-mal'); if (m){ m.textContent = t; m.hidden = false; m.classList.remove('sacude'); void m.offsetWidth; m.classList.add('sacude'); } else coAviso(t); };
   const rpc = async (fn, args, okTxt) => {
@@ -17028,7 +17048,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest?.('[data-pp]'); if (!b || VISTA !== 'ajustes') return;
   const a = b.dataset.pp;
   if (a === 'horario') return ppGuardarAjustes({ horario: { inicio: 9, fin: 19, dias: [1, 2, 3, 4, 5] } }, 'Horario guardado ✓');
-  if (a === 'calendario'){ AJ_TAB = 'integraciones'; return pintarAjustes(true); }
+  if (a === 'calendario') return plIrConexiones('Calendario de visitas');
   if (a === 'ir') return ajIrA('general', b.dataset.ppIr);
   if (a === 'nodamos'){
     const q = b.closest('.pp-q');
@@ -17049,12 +17069,13 @@ const AJ_INDICE = [
   ['Firma de los correos', 'correo', 'Firma'], ['Carpetas del correo', 'correo', 'Vuestras carpetas'], ['Fotos de los espacios', 'correo', 'Fotos de los espacios'],
   ['Documentos que adjunta el asistente', 'correo', 'Documentos'], ['Buzones conectados', 'correo', 'Buzones'], ['Respuestas automáticas', 'correo', 'Respuestas automáticas'],
   ['Seguimiento de leads por correo', 'correo', 'Seguimiento de leads'], ['Avisos y sonidos del correo', 'correo', 'Avisos'],
-  ['Avisos de portales (idealista, Fotocasa)', 'idealista', 'Avisos de portales'], ['Canales de entrada: formularios, Meta Ads, Facebook, portales', 'integraciones', 'Canales de entrada'],
-  ['Slack', 'integraciones', 'Avisos'], ['Microsoft Teams', 'integraciones', 'Avisos'], ['Google Chat', 'integraciones', 'Avisos'], ['Zapier, Make y webhooks', 'integraciones', 'Avisos'],
-  ['Calendario de visitas (Google, Outlook)', 'integraciones', 'Calendario de visitas'], ['Clientes cerrados desde la facturación o el CRM', 'integraciones', 'Cuando alguien paga o firma'],
-  ['Conectar Nexudus, OfficeRnD, Holded…', 'integraciones', 'Tu software']
+  ['Avisos de portales (idealista, Fotocasa)', 'idealista', 'Avisos de portales'], ['Canales de entrada: formularios, Meta Ads, Facebook, portales', 'conexiones', 'Canales de entrada'],
+  ['Slack', 'conexiones', 'Avisos'], ['Microsoft Teams', 'conexiones', 'Avisos'], ['Google Chat', 'conexiones', 'Avisos'], ['Zapier, Make y webhooks', 'conexiones', 'Avisos'],
+  ['Calendario de visitas (Google, Outlook)', 'conexiones', 'Calendario de visitas'], ['Clientes cerrados desde la facturación o el CRM', 'conexiones', 'Cuando alguien paga o firma'],
+  ['Conectar Nexudus, OfficeRnD, Holded…', 'conexiones', 'Tu software']
 ];
 function ajIrA(tab, sel){
+  if (tab === 'conexiones') return plIrConexiones(sel);   // 03/12: las integraciones están en Conexiones
   if (AJ_TAB !== tab){ AJ_TAB = tab; pintarAjustes(true); }
   setTimeout(() => {
     const el = sel.startsWith('#') ? $(sel) : [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === sel);
@@ -17062,17 +17083,17 @@ function ajIrA(tab, sel){
     p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
     p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
     p.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled])')?.focus({ preventScroll: true });
-  }, tab === 'integraciones' ? 900 : 350);
+  }, 350);
 }
 function ajBuscarEnlazar(){
   const inp = $('#aj-buscar'), res = $('#aj-res'); if (!inp || !res) return;
-  const hay = new Set([...document.querySelectorAll('.aj2-menu [data-aj]')].map(b => b.dataset.aj));
+  const hay = new Set([...document.querySelectorAll('.aj2-menu [data-aj]')].map(b => b.dataset.aj).concat('conexiones'));
   const pintar = () => {
     const q = crmNorm(inp.value.trim());
     const l = q ? AJ_INDICE.filter(([t, tab]) => hay.has(tab) && crmNorm(t).includes(q)).slice(0, 7) : [];
     res.hidden = !q;
     res.innerHTML = l.length ? l.map(([t, tab, sel], i) => `<button type="button" role="option" data-ajir="${i}" data-tab="${tab}" data-sel="${esc(sel)}">
-      <span>${esc(t)}</span><small>${esc(({ general: 'General', whatsapp: 'WhatsApp', correo: 'Correo', idealista: 'Idealista', integraciones: 'Integraciones' })[tab])}</small></button>`).join('')
+      <span>${esc(t)}</span><small>${esc(({ general: 'General', whatsapp: 'WhatsApp', correo: 'Correo', idealista: 'Idealista', conexiones: 'Conexiones' })[tab])}</small></button>`).join('')
       : '<p class="aj2-nada">Sin resultados</p>';
   };
   inp.addEventListener('input', pintar);

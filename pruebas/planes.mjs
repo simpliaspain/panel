@@ -104,6 +104,10 @@ function cliente(o = {}){
           consentimiento: { aceptan: 2, no_aceptan: 0, sin_dato: 0 } };
       }
       case 'mt_crm_estado': return { ok: true, modulo: ['red', 'a_medida'].includes(plan), disponible: false };
+      case 'mt_integraciones_leer': return { puede_editar: st.puede, entradas: ['whatsapp', 'web'], integraciones: [
+        { id: 'i1', tipo: 'slack', nombre: 'Canal de ventas', url: 'https://hooks.slack.com/x', activo: true, eventos: [], ultimo_ok: ahora() },
+        ...(st.pedidas || []).map(n => ({ id: 'p' + n, tipo: 'solicitud', nombre: n }))] };
+      case 'mt_integracion_pedir': (st.pedidas ||= []).push(a.p_sistema); return { ok: true };
       case 'mt_resumen_servicio': return [{ ajustes: {}, puede_escribir: st.puede }];
       case 'mt_panel_exportar': {
         if (!st.puede) return { ok: false, error: 'sin_permiso' };
@@ -127,7 +131,7 @@ function montar(rpc, { ancho = 1400, url = 'https://panel.simpliaspain.com/stagi
   const dom = new JSDOM(html.replace(/<script type="module">[\s\S]*?<\/script>/, ''), { runScripts: 'outside-only', pretendToBeVisual: true, url });
   const w = dom.window;
   Object.defineProperty(w, 'innerWidth', { value: ancho, configurable: true });
-  w.scrollTo = () => {}; w.Element.prototype.scrollTo = function(){};
+  w.scrollTo = () => {}; w.Element.prototype.scrollTo = function(){}; w.Element.prototype.scrollIntoView = function(){};
   w.DecompressionStream = globalThis.DecompressionStream; w.TextDecoder = globalThis.TextDecoder; w.TextEncoder = globalThis.TextEncoder;
   w.fetch = async (u, o) => { FETCH.push([u, JSON.parse(o.body)]); return { json: async () => respuestaChat || { ok: true, texto: 'Sí, desde 350 € al mes.' } }; };
   w.supabase = {
@@ -155,9 +159,34 @@ const llamo = fn => LLAMADAS.filter(x => x[0] === fn);
 
 await seccion('Oficinas YA (A medida, sin alta): nada nuevo', async () => {
   const p = await entrar(cliente({ plan: 'a_medida', auto: false }));
-  comprobar('sin botones nuevos en el menú', visibles(p), '');
-  comprobar('el grupo «Asistente» oculto', p.$('nav .pl-navg').hidden, true);
+  comprobar('del menú nuevo, solo Conexiones', visibles(p), 'conexiones');
   comprobar('aterriza en el Latido', p.$('nav button.on')?.dataset.v, 'latido');
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
+  const t = p.$('#vista').textContent;
+  comprobar('Conexiones: solo las integraciones, como estaban', [/Avisos/.test(t), /Canales de entrada/.test(t), /Calendario de visitas/.test(t), /Cuando alguien paga o firma/.test(t), /Tu software/.test(t), !!p.$('.pl-cons')].join(), 'true,true,true,true,true,false');
+  comprobar('con WhatsApp en los canales y HubSpot en su software', /WhatsApp/.test(t) && /HubSpot/.test(t), true);
+  comprobar('no pide nada del plan público', llamo('mt_mis_conexiones').length, 0);
+  p.w.close();
+});
+
+await seccion('Integraciones: de Configuración a Conexiones (03/12)', async () => {
+  const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
+  await clic(p, p.$('nav button[data-v="ajustes"]'), 120);
+  comprobar('Configuración ya no tiene «Integraciones»', p.$$('[data-aj]').map(b => b.dataset.aj).includes('integraciones'), false);
+  comprobar('el buscador de ajustes lleva a Conexiones', (() => { const i = p.$('#aj-buscar'); escribir(p.w, i, 'slack'); return p.$('#aj-res [data-ajir]')?.dataset.tab; })(), 'conexiones');
+  await clic(p, p.$('#aj-res [data-ajir]'), 200);
+  comprobar('y abre Conexiones', p.$('nav button.on')?.dataset.v, 'conexiones');
+  const t = p.$('#vista').textContent;
+  comprobar('tarjetas del plan y debajo las integraciones', !!p.$('.pl-cons') && /Avisos/.test(t) && /Canal de ventas/.test(t) && /Cuando alguien paga o firma/.test(t), true);
+  comprobar('sin repetir WhatsApp y correo en los canales', p.$$('#aj-int .int-grupo h4').map(h => h.textContent).includes('Mensajes'), false);
+  comprobar('sin CRM en «Tu software» (va en «Conecta tu CRM», Equipo)', /HubSpot|Pipedrive/.test(p.$('#aj-int').textContent), false);
+  await clic(p, p.$('[data-int="pedir"][data-sis="Nexudus"]'), 150);
+  comprobar('los botones siguen funcionando', llamo('mt_integracion_pedir').map(x => x[1].p_sistema).join(), 'Nexudus');
+  comprobar('y se repinta con lo pedido', /Pedida ✓/.test(p.$('#aj-int').textContent), true);
+  await clic(p, p.$('nav button[data-v="latido"]'), 80);
+  p.ev("AJ_TAB = 'integraciones'");
+  await clic(p, p.$('nav button[data-v="ajustes"]'), 120);
+  comprobar('un enlace viejo a Integraciones cae en General', p.$('[data-aj].on')?.dataset.aj, 'general');
   p.w.close();
 });
 
