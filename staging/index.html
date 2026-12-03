@@ -3626,7 +3626,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03d · Puesta en marcha con nosotros; Descargar mis datos';
+const VERSION = '2026-12-03f · Conecta tu CRM: avisos con el diálogo del panel';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5469,6 +5469,7 @@ async function plPortal(b){
   finally { if (b?.isConnected) b.disabled = false; }
 }
 
+
 /* >>> CONECTA TU CRM (módulo) */
 /* ============================================================
    CONECTA TU CRM (03/12/2026) · tarjeta en Conexiones
@@ -5496,7 +5497,7 @@ const CCR = { esperando: 0 };
 const ccrIco = '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.9 15.7 7.1M8.3 13.1l7.4 3.8"/></svg>';
 const ccrHora = t => t ? new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
 const ccrDia = t => t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }) + ', ' + ccrHora(t) : '';
-const ccrHost = u => { try { return new URL(u).host; } catch { return u || ''; } };
+const ccrHost = u => { try { return new globalThis.URL(u).host; } catch { return u || ''; } };
 
 async function plCrmCargar(slug){
   const r = await plRpc('mt_crm_estado', { p_slug: slug });
@@ -5664,7 +5665,7 @@ async function plCrmClic(b){
     return;
   }
   if (a === 'crmsecreto'){
-    if (!confirm('¿Cambiar el secreto? Si tu sistema comprueba la firma, tendrás que poner el nuevo.')) return;
+    if (!(await crPreguntar({ titulo: '¿Cambiar el secreto?', texto: 'Si tu sistema comprueba la firma, tendrás que poner el nuevo.', si: 'Cambiar el secreto', no: 'No, dejarlo' }))) return;
     const r = await plRpc('mt_crm_secreto_nuevo', { p_slug: PL.slug });
     if (!r.ok) return coAviso(CCR_ERR[r.error] || 'No se ha podido cambiar.');
     PL.crm = r; coAviso('Secreto nuevo.'); return ccrVentana('webhook');
@@ -5685,7 +5686,7 @@ async function plCrmClic(b){
     return ccrEsperar(x => !Number(x.cuentas?.en_cola), () => '', 'Reintento hecho.');
   }
   if (a === 'crmquitar'){
-    if (!confirm('¿Desconectar tu CRM? Los leads nuevos dejarán de enviarse y borramos el token.')) return;
+    if (!(await crPreguntar({ titulo: '¿Desconectar tu CRM?', texto: 'Los leads nuevos dejarán de enviarse y borramos el token.', si: 'Desconectar', no: 'No, dejarlo' }))) return;
     const r = await plRpc('mt_crm_quitar', { p_slug: PL.slug });
     if (!r.ok) return coAviso(CCR_ERR[r.error] || 'No se ha podido desconectar.');
     PL.crm = await plCrmCargar(PL.slug); coAviso('Desconectado.'); return ccrRepintar();
