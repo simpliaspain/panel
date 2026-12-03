@@ -11,7 +11,7 @@
 <script>if (window.self === window.top) document.getElementById('sinmarco').remove(); else window.top.location = window.self.location.href;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>SimpliaSpain · Da de alta tu asistente</title>
+<title>SimpliaSpain · Pon un chat en tu web</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#1B7CFF">
 <meta name="description" content="Da de alta el asistente de tu centro en SimpliaSpain: leemos tu web, revisas lo que sabe y lo pones en marcha.">
@@ -102,8 +102,8 @@
 
   <!-- 1. Pedir el enlace -->
   <section id="pPedir" class="oculto">
-    <h1>Pon un asistente en tu web, gratis</h1>
-    <p class="sub">Escribe tu web y tu correo. Leemos tu web y en unos minutos revisas lo que sabe tu asistente antes de ponerlo en marcha.</p>
+    <h1>Pon un chat en tu web, gratis</h1>
+    <p class="sub">El plan Free es solo un chat para tu web. Escribe tu web y tu correo: la leemos y en unos minutos revisas lo que sabe tu asistente antes de ponerlo en marcha.</p>
     <form id="fPedir" class="tarjeta" novalidate>
       <label class="campo" for="web">Web de tu centro</label>
       <input id="web" name="web" type="text" inputmode="url" autocomplete="url" placeholder="www.tucentro.es" maxlength="300" required>
@@ -203,7 +203,7 @@
     <div class="tarjeta" id="plazas"></div>
     <div class="tarjeta">
       <h2 class="t">WhatsApp</h2>
-      <p class="nota">El asistente también puede contestar en el WhatsApp de tu centro (planes Centro y Red). Lo conectamos contigo.</p>
+      <p class="nota">El asistente también puede contestar en el WhatsApp de tu centro (planes Individual y Equipo). Lo conectamos contigo.</p>
       <div class="botones"><button class="btn claro" id="bWhatsapp" type="button">Quiero WhatsApp</button></div>
     </div>
     <div class="botones">
@@ -222,7 +222,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-02d · alta automática (contrato en enlace)';
+const VERSION = '2026-12-03a · alta automática (planes Free, Individual y Equipo)';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -595,15 +595,15 @@ async function verListo(e){
   const caja = $('plazas'); caja.replaceChildren();
   const plan = (e.plan && e.plan.plan) || 'gratis';
   if (e.plan && e.plan.estado === 'lanzamiento'){
-    caja.append(el('h2', { class: 't', text: 'Plaza de lanzamiento' }), el('p', { text: `Tienes el plan ${plan === 'red' ? 'Red' : 'Centro'} sin pagar mientras dure el lanzamiento.` }));
+    caja.append(el('h2', { class: 't', text: 'Plaza de lanzamiento' }), el('p', { text: `Tienes el plan ${plan === 'red' ? 'Equipo' : 'Individual'} sin pagar mientras dure el lanzamiento.` }));
   } else if (pl && pl.lanzamiento && pl.libres > 0){
     caja.append(el('h2', { class: 't', text: 'Plazas de lanzamiento' }),
-      el('p', { class: 'nota', text: `Quedan ${pl.libres} de ${pl.max}. Pide el plan Centro o Red sin pagar mientras dure el lanzamiento.` }),
+      el('p', { class: 'nota', text: `Quedan ${pl.libres} de ${pl.max}. Pide el plan Individual o Equipo sin pagar mientras dure el lanzamiento.` }),
       el('div', { class: 'botones' },
-        el('button', { class: 'btn claro', type: 'button', text: 'Quiero el plan Centro', onClick: () => pedirPlan('centro') }),
-        el('button', { class: 'btn claro', type: 'button', text: 'Quiero el plan Red', onClick: () => pedirPlan('red') })));
+        el('button', { class: 'btn claro', type: 'button', text: 'Quiero el plan Individual', onClick: () => pedirPlan('centro') }),
+        el('button', { class: 'btn claro', type: 'button', text: 'Quiero el plan Equipo', onClick: () => pedirPlan('red') })));
   } else {
-    caja.append(el('h2', { class: 't', text: 'Tu plan: Gratis' }), el('p', { class: 'nota', text: 'Puedes cambiar de plan desde tu panel, en «Plan y uso».' }));
+    caja.append(el('h2', { class: 't', text: 'Tu plan: Free' }), el('p', { class: 'nota', text: 'Puedes cambiar de plan desde tu panel, en «Plan y uso».' }));
   }
   $('bWhatsapp').textContent = e.whatsapp_pedido_en ? 'WhatsApp pedido: te escribimos' : 'Quiero WhatsApp';
   $('bWhatsapp').disabled = !!e.whatsapp_pedido_en;
@@ -612,7 +612,7 @@ async function verListo(e){
 async function pedirPlan(plan){
   const r = await rpc('mt_alta_pedir_plan', { p_slug: SLUG, p_plan: plan });
   if (!r.ok) return aviso(r.mensaje || MENSAJE_GENERAL);
-  await seguir(); aviso(`Listo: tienes el plan ${plan === 'red' ? 'Red' : 'Centro'} sin pagar mientras dure el lanzamiento.`, 'ok');
+  await seguir(); aviso(`Listo: tienes el plan ${plan === 'red' ? 'Equipo' : 'Individual'} sin pagar mientras dure el lanzamiento.`, 'ok');
 }
 $('bWhatsapp').addEventListener('click', async () => {
   const r = await rpc('mt_alta_quiero_whatsapp', { p_slug: SLUG, p_nota: '' });
