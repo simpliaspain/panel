@@ -5306,6 +5306,11 @@ function plPlanHtml(){
       ? 'Has usado todas las conversaciones de este mes.' : 'Tienes más de lo que entra en tu plan.'} Con ${esc(PL_PLAN[siguiente])} tienes más.</p>
       ${siguiente === 'a_medida' ? '<a class="btn corto" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>'
         : `<button class="btn corto" type="button" data-pl="mejorar" data-q="${siguiente}" ${!puede || (!co.con_cobro && plazas === 0) ? 'disabled' : ''}>Pasar a ${esc(PL_PLAN[siguiente])}</button>`}</div>` : '';
+  // Lo único que se añade suelto: «Te lo montamos» (pago único, SQL 326).
+  const montaje = co.con_cobro && ['centro', 'red'].includes(plan) ? (() => {
+    const p = (co.precios || []).find(x => x.tipo === 'montaje');
+    return `<div class="panel"><ul class="pl-extras"><li><span>Te lo montamos nosotros</span><b>${p ? plEur(p.importe_eur) + ' + IVA' : ''}</b>
+      <button class="cbtn" type="button" data-pl="mejorar" data-q="montaje" ${puede ? '' : 'disabled'}>Pedir</button></li></ul></div>`; })() : '';
   return `<div class="panel pl-tuplan">
       <div class="cabpanel"><div><p class="pl-meta">Tu plan</p><h3 class="pl-pnombre">${esc(plNombrePlan(plan, i.nombre))}</h3></div>${sello}</div>
       <div class="pl-meds">
@@ -5321,6 +5326,7 @@ function plPlanHtml(){
         : plazas != null ? `<span class="pl-meta">${plazas ? `Quedan ${plazas} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento` : 'No quedan plazas de lanzamiento'}</span>` : ''}</div>
     <div class="pl-planes">${cards}</div>
     ${!puede ? '<p class="pl-meta">Solo quien administra la cuenta puede cambiar el plan.</p>' : ''}
+    ${montaje}
     ${(co.facturas || []).length ? `<div class="panel"><div class="cabpanel"><h3>Facturas</h3></div><ul class="pl-extras">${co.facturas.map(f =>
       `<li><span>${esc(f.numero || '')} · ${esc(plFecha(f.pagada_en))}</span><b>${plEur(f.total_eur)}</b>${f.url_pdf || f.url_factura ? `<a class="cbtn" href="${esc(f.url_pdf || f.url_factura)}" target="_blank" rel="noopener noreferrer">Ver</a>` : ''}</li>`).join('')}</ul></div>` : ''}`;
 }
