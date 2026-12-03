@@ -103,6 +103,7 @@ function cliente(o = {}){
           repetidas: 0, nuevos: filas.length - malas.length, actualizados: 0, sin_cambios: 0, avisos: { sin_nacimiento: 0, sin_telefono: 1, centros_desconocidos: [] },
           consentimiento: { aceptan: 2, no_aceptan: 0, sin_dato: 0 } };
       }
+      case 'mt_panel_correo_estado': return { ok: true, modulo: lim.modulos === null || lim.modulos.includes('correo_ia'), puede: st.puede, buzones: [] };
       case 'mt_crm_estado': return { ok: true, modulo: ['red', 'a_medida'].includes(plan), disponible: false };
       case 'mt_integraciones_leer': return { puede_editar: st.puede, entradas: ['whatsapp', 'web'], integraciones: [
         { id: 'i1', tipo: 'slack', nombre: 'Canal de ventas', url: 'https://hooks.slack.com/x', activo: true, eventos: [], ultimo_ok: ahora() },
@@ -163,7 +164,8 @@ await seccion('Oficinas YA (A medida, sin alta): nada nuevo', async () => {
   comprobar('aterriza en el Latido', p.$('nav button.on')?.dataset.v, 'latido');
   await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
   const t = p.$('#vista').textContent;
-  comprobar('Conexiones: solo las integraciones, como estaban', [/Avisos/.test(t), /Canales de entrada/.test(t), /Calendario de visitas/.test(t), /Cuando alguien paga o firma/.test(t), /Tu software/.test(t), !!p.$('.pl-cons')].join(), 'true,true,true,true,true,false');
+  comprobar('Conexiones: las integraciones de siempre', [/Avisos/.test(t), /Canales de entrada/.test(t), /Calendario de visitas/.test(t), /Cuando alguien paga o firma/.test(t), /Tu software/.test(t)].join(), 'true,true,true,true,true');
+  comprobar('y encima, la tarjeta del correo (su plan lo trae)', !!p.$('.pl-cons #pco[data-am]') && p.$$('.pl-cons .pl-con').length === 1, true);
   comprobar('con WhatsApp en los canales y HubSpot en su software', /WhatsApp/.test(t) && /HubSpot/.test(t), true);
   comprobar('no pide nada del plan público', llamo('mt_mis_conexiones').length, 0);
   p.w.close();

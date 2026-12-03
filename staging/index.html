@@ -3541,6 +3541,28 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .ccr-secreto{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .ccr-secreto code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--fondo, #F8FAFC)}
 /* <<< CONECTA TU CRM (estilos) */
+/* >>> CONECTA TU CORREO (estilos) */
+/* Conecta tu correo (03/12) · tarjeta «Correo» en Conexiones */
+.pco .acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pco-buzon{padding:12px 0 0;margin-top:12px;border-top:1px solid var(--linea)}
+.pco-buzon:first-of-type{border-top:0;margin-top:4px;padding-top:0}
+.pco-cab{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.pco-cab b{overflow-wrap:anywhere}
+.pco-pill{display:inline-flex;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--fondo-hueco);color:var(--tinta-suave);white-space:nowrap}
+.pco-pill.ok{background:var(--verde-fondo);color:var(--verde-texto)}
+.pco-pill.mal{background:var(--rojo-fondo);color:var(--rojo-texto)}
+.pco-aviso,.pco-res.mal,.pco-nota.mal{padding:10px 12px;border-radius:10px;background:var(--rojo-fondo);color:var(--rojo-texto);font-size:13px;line-height:1.5}
+.pco-aviso{margin:8px 0 0}
+.pco-nota{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--azul-suave);color:var(--azul-texto);font-size:13px;line-height:1.5}
+.pco-res{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--azul-suave);color:var(--azul-texto);font-size:13px;line-height:1.5}
+.pco-modal input,.pco-modal select{width:100%}
+.pco-modal input[readonly]{background:var(--fondo-hueco);color:var(--tinta-suave)}
+.pco-serv{margin:6px 0 4px;border:1px solid var(--linea);border-radius:10px;padding:10px 14px}
+.pco-serv summary{cursor:pointer;font-weight:600;font-size:14px}
+.pco-serv[open] summary{margin-bottom:10px}
+.pco-fila{display:grid;grid-template-columns:1fr 96px;gap:10px}
+@media (max-width:520px){ .pco-fila{grid-template-columns:1fr 80px} }
+/* <<< CONECTA TU CORREO (estilos) */
 </style>
 </head>
 <body>
@@ -3646,7 +3668,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03k · Créditos de IA en «Plan y uso»';
+const VERSION = '2026-12-03l · Conecta tu correo en Conexiones';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5009,7 +5031,7 @@ async function plConexiones(silencioso){
   const turno = ++PL.turno;
   // Empresas sin plan público (A medida): solo las integraciones, como estaban en Configuración.
   if (!PL.ver){
-    pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + PL_INT_CAJA, silencioso);
+    pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div><div class="pl-cons">' + plCorreoTarjeta().replace('id="pco"', 'id="pco" data-am="1"') + '</div>' + PL_INT_CAJA, silencioso);   // + «Conecta tu correo»
     return plIntCargar();
   }
   if (!silencioso) pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + esqueleto());
@@ -5044,13 +5066,7 @@ function plConexHtml(){
       : wa.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(wa.pedido_en))}. Te escribimos para conectarlo con la cuenta de WhatsApp Business de tu empresa.</p>`
       : `<p class="pl-meta">Lo conectamos nosotros con la cuenta de WhatsApp Business de tu empresa.</p>
          ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`, 'whatsapp');
-  const correo = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>', 'Correo',
-    !co.modulo ? est('No va en tu plan') : co.conectado ? est('Conectado', 'ok') : co.pedido_en ? est('Pedido') : est('Sin conectar'),
-    !co.modulo ? plPlanQue('El agente de correo va en los planes Individual y Equipo.')
-      : co.conectado ? `<p class="pl-meta">${esc(co.email || '')}${co.leido_en ? ' · leído ' + esc(desdeEntonces(co.leido_en).txt) : ''}</p>`
-      : co.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(co.pedido_en))}. Te escribimos para conectarlo.</p>`
-      : `<p class="pl-meta">Tu asistente lee el buzón y deja preparada la respuesta a cada cliente.</p>
-         ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="correo">Quiero conectar mi correo</button></div>' : ''}`, 'correo');
+  const correo = plCorreoTarjeta({ co });   // «Conecta tu correo» (entregas/2026-12-03-correo-en-conexiones)
   return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}</div>`;
 }
 // «Conecta tu CRM» (03/12): solo Equipo y A medida. Tarjeta reservada: la monta la sesión del CRM.
@@ -5791,6 +5807,271 @@ async function plCrmClic(b){
   }
 }
 /* <<< CONECTA TU CRM (módulo) */
+
+/* >>> CONECTA TU CORREO (módulo) */
+/* ============================================================
+   CONECTA TU CORREO (03/12/2026) · tarjeta «Correo» en Conexiones
+   El cliente conecta su buzón él mismo: correo, contraseña y, si hace falta, los datos del servidor.
+   SQL 337 (mt_panel_correo_*), flujo [MT] Correo · Probar (POST /webhook/mt/correo/probar).
+   Guía: entregas/2026-12-03-correo-en-conexiones/GUIA.md (repositorio simpliaspain).
+
+   La pone insertar.mjs, que también cambia la tarjeta de antes por plCorreoTarjeta() y la enseña a las
+   empresas A medida (PL.ver = false) encima de las integraciones.
+   La contraseña nunca vuelve al navegador: se escribe, se manda a Vault y se borra del campo.
+   Un buzón nuevo empieza observando (modo sombra): lee y prepara respuestas; no toca el buzón ni envía nada.
+   ============================================================ */
+const PCO_N8N = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/correo/probar';
+const PCO = { datos: null, slug: null, turno: 0, ocupado: false };
+const pcoIco = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+const PCO_ERR = {
+  sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.', sin_acceso: 'No tienes acceso a esta empresa.',
+  sin_permiso: 'Solo quien administra la cuenta puede conectar el correo.', plan: 'El agente de correo va en los planes Individual y Equipo.',
+  buzon: 'Ese buzón ya no está. Recarga la página.', demasiados: 'Has hecho muchas comprobaciones seguidas. Espera unos minutos.',
+  red: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.'
+};
+// Proveedores: lo que se rellena en «Datos del servidor». «d» es el dominio del correo.
+const PCO_PROV = {
+  propio:      { t: 'Mi dominio (mail.tudominio)', f: d => ['mail.' + d, 993, 'mail.' + d, 465] },
+  google:      { t: 'Gmail o Google Workspace', f: () => ['imap.gmail.com', 993, 'smtp.gmail.com', 465] },
+  hostinger:   { t: 'Hostinger', f: () => ['imap.hostinger.com', 993, 'smtp.hostinger.com', 465] },
+  ionos:       { t: 'IONOS', f: () => ['imap.ionos.es', 993, 'smtp.ionos.es', 465] },
+  zoho:        { t: 'Zoho Mail', f: () => ['imap.zoho.eu', 993, 'smtp.zoho.eu', 465] },
+  microsoft:   { t: 'Microsoft 365 u Outlook', f: null },
+  otro:        { t: 'Otro (lo escribo yo)', f: null }
+};
+const pcoDominio = e => String(e || '').toLowerCase().split('@')[1] || '';
+const pcoEsGmail = d => /^(gmail|googlemail)\.com$/.test(d);
+const pcoEsMicrosoft = (d, ...hosts) => /^(outlook|hotmail|live|msn)\.[a-z.]+$/.test(d) || hosts.some(h => /(^|\.)(office365\.com|outlook\.com)$/i.test(String(h || '').trim()));
+const pcoFechaHora = t => t ? new Date(t).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+
+/* ---------- la tarjeta ---------- */
+// La pinta plConexHtml (planes públicos) o plConexiones (A medida). Sale con «Cargando…» y se rellena sola.
+function plCorreoTarjeta({ co } = {}){
+  if (PCO.slug !== PL.slug) PCO.datos = null;
+  PCO.slug = PL.slug;
+  setTimeout(() => pcoCargar(), 0);
+  return pcoCaja(PCO.datos, co);
+}
+async function pcoCargar(vuelta = 0){
+  const turno = ++PCO.turno, slug = PL.slug;
+  const r = await plRpc('mt_panel_correo_estado', { p_slug: slug });
+  if (turno !== PCO.turno || slug !== PL.slug) return;
+  PCO.datos = r;
+  pcoRepintar();
+  // Mientras haya uno comprobándose (alguien pulsó y cerró), se mira otra vez en un rato; como mucho 2 minutos
+  // (a los 5 la base lo da por fallido).
+  if (r.ok && vuelta < 15 && (r.buzones || []).some(b => b.estado === 'comprobando'))
+    setTimeout(() => { if (turno === PCO.turno && $('#pco')) pcoCargar(vuelta + 1); }, 8000);
+}
+function pcoRepintar(){
+  const el = $('#pco');
+  if (!el) return;
+  const d = PCO.datos;
+  if (d?.ok && !d.modulo && el.dataset.am) return el.remove();   // A medida sin el agente de correo: no se enseña
+  const tmp = document.createElement('div');
+  tmp.innerHTML = pcoCaja(d);
+  if (el.dataset.am) tmp.firstElementChild.dataset.am = '1';
+  el.replaceWith(tmp.firstElementChild);
+}
+function pcoCaja(d, co){
+  const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
+  const guia = typeof plGuia === 'function' ? plGuia('correo') : '';
+  const caja = (estado, cuerpo) => `<div class="panel pl-con pco" id="pco"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${pcoIco}</span><h3>Correo</h3>${estado}${guia}</div>${cuerpo}</div>`;
+  if (!d){
+    if (co && !co.modulo) return caja(est('No va en tu plan'), plPlanQue('El agente de correo va en los planes Individual y Equipo.'));
+    return caja('', '<p class="pl-meta">Cargando…</p>');
+  }
+  if (!d.ok) return caja(est('Sin datos'), `<p class="pl-meta">${esc(d.mensaje || PCO_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
+  if (!d.modulo) return caja(est('No va en tu plan'), plPlanQue('El agente de correo va en los planes Individual y Equipo.'));
+  const bs = d.buzones || [], puede = d.puede;
+  const conClave = bs.filter(b => b.tiene_clave);
+  const estado = !conClave.length ? est('Sin conectar')
+    : conClave.some(b => b.estado === 'error' || b.estado === 'bloqueado') ? est('Revisa la conexión', 'mal')
+    : conClave.some(b => b.estado === 'comprobando') ? est('Comprobando…')
+    : est('Conectado', 'ok');
+  if (!bs.length) return caja(estado, `<p class="pl-meta">Tu asistente lee el buzón y deja preparada la respuesta a cada cliente. Al principio solo observa: no mueve nada del buzón ni envía correos.</p>
+    ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pco="abrir">Conectar mi correo</button></div>' : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>'}`);
+  const filas = bs.map(b => {
+    const e = b.estado;
+    const pill = e === 'conectado' ? '<span class="pco-pill ok">Conectado</span>'
+      : e === 'comprobando' ? '<span class="pco-pill">Comprobando…</span>'
+      : e === 'sin_clave' ? '<span class="pco-pill">Desconectado</span>'
+      : e === 'apagado' ? '<span class="pco-pill">Apagado</span>'
+      : '<span class="pco-pill mal">No conecta</span>';
+    const modo = e === 'sin_clave' ? '' : b.modo === 'sombra' ? 'Solo observa: lee y prepara respuestas, sin tocar el buzón ni enviar nada.'
+      : b.modo === 'borrador' ? 'Deja la respuesta preparada en el panel; la envía tu equipo.' : '';
+    const k = b.clave;
+    const clave = k ? `${k.accion === 'borrada' ? 'Desconectado' : k.accion === 'cambiada' ? 'Contraseña cambiada' : 'Contraseña guardada'} el ${esc(pcoFechaHora(k.en))}${k.por ? ' por ' + esc(k.por) : ''}.` : '';
+    const leido = b.leido_en && e === 'conectado' ? ` Leído ${esc(desdeEntonces(b.leido_en).txt)}.` : '';
+    return `<div class="pco-buzon" data-id="${esc(b.id)}">
+      <div class="pco-cab"><b>${esc(b.email)}</b>${pill}</div>
+      ${b.mensaje && (e === 'error' || e === 'bloqueado') ? `<p class="pco-aviso">${esc(b.mensaje)}</p>` : ''}
+      ${modo ? `<p class="pl-meta">${modo}${leido}</p>` : ''}
+      ${clave ? `<p class="pl-meta">${clave}</p>` : ''}
+      ${puede ? `<div class="acc">${e === 'sin_clave'
+        ? `<button class="btn corto" type="button" data-pco="abrir" data-id="${esc(b.id)}">Volver a conectar</button>`
+        : `<button class="cbtn" type="button" data-pco="abrir" data-id="${esc(b.id)}">Cambiar la contraseña</button>
+           <button class="cbtn" type="button" data-pco="probar" data-id="${esc(b.id)}">Comprobar</button>
+           <button class="cbtn" type="button" data-pco="quitar" data-id="${esc(b.id)}">Desconectar</button>`}</div>` : ''}
+    </div>`;
+  }).join('');
+  const otro = puede && bs.length < 5 ? '<div class="acc"><button type="button" class="pl-enlace" data-pco="abrir">Conectar otro buzón</button></div>' : '';
+  return caja(estado, filas + otro);
+}
+
+/* ---------- la ventana para conectar ---------- */
+function pcoVentana(id){
+  const b = id ? (PCO.datos?.buzones || []).find(x => x.id === id) : null;
+  const prov = Object.entries(PCO_PROV).map(([k, p]) => `<option value="${k}">${esc(p.t)}</option>`).join('');
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${b ? (b.tiene_clave ? 'Cambiar la contraseña' : 'Volver a conectar') : 'Conectar tu correo'}</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
+    <form class="pl-modal pco-modal" id="pco-form" novalidate data-id="${esc(b?.id || '')}">
+      <label for="pco-email">Correo</label>
+      <input id="pco-email" type="email" maxlength="254" autocomplete="off" spellcheck="false" placeholder="hola@tuempresa.es" value="${esc(b?.email || '')}" ${b ? 'readonly' : ''}>
+      <p class="pco-nota" id="pco-nota" hidden></p>
+      <label for="pco-clave">Contraseña del buzón</label>
+      <input id="pco-clave" type="password" maxlength="256" autocomplete="new-password" spellcheck="false">
+      <p class="pl-meta">Se guarda cifrada y no se vuelve a enseñar, ni a ti ni a nadie del equipo de SimpliaSpain.</p>
+      <details class="pco-serv" id="pco-serv" ${b ? 'open' : ''}><summary>Datos del servidor</summary>
+        <label for="pco-prov">Dónde tienes el correo</label>
+        <select id="pco-prov">${prov}</select>
+        <div class="pco-fila"><div><label for="pco-ih">Servidor de entrada (IMAP)</label><input id="pco-ih" maxlength="253" spellcheck="false" autocomplete="off" value="${esc(b?.imap_host || '')}"></div>
+          <div><label for="pco-ip">Puerto</label><input id="pco-ip" type="number" inputmode="numeric" min="1" max="65535" value="${esc(b?.imap_puerto || 993)}"></div></div>
+        <div class="pco-fila"><div><label for="pco-sh">Servidor de salida (SMTP)</label><input id="pco-sh" maxlength="253" spellcheck="false" autocomplete="off" value="${esc(b?.smtp_host || '')}"></div>
+          <div><label for="pco-sp">Puerto</label><input id="pco-sp" type="number" inputmode="numeric" min="1" max="65535" value="${esc(b?.smtp_puerto || 465)}"></div></div>
+        <label for="pco-us">Usuario, si no es el correo</label>
+        <input id="pco-us" maxlength="254" spellcheck="false" autocomplete="off" value="${esc(b && b.usuario !== b.email ? b.usuario : '')}">
+        <p class="pl-meta">Están en el panel de tu proveedor de correo o en la configuración de tu programa de correo (Outlook, Thunderbird…).</p>
+      </details>
+      <p class="pco-res" id="pco-res" role="status" aria-live="polite" hidden></p>
+      <div class="acc"><button class="btn corto" type="submit" id="pco-ok">Guardar y comprobar</button>
+        <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div>
+    </form>`;
+  $('#modal').style.display = 'block';
+  if (b){
+    $('#pco-prov').value = 'otro'; pcoNota();
+    if (b.tiene_clave) $('#pco-clave').placeholder = 'Déjala vacía si no la cambias';
+    setTimeout(() => $('#pco-clave')?.focus(), 30);
+  }
+  else setTimeout(() => $('#pco-email')?.focus(), 30);
+}
+// Al escribir el correo: proveedor y servidores por defecto (si no los ha tocado a mano).
+function pcoAutorrellenar(){
+  const f = $('#pco-form');
+  if (!f || f.dataset.id || f.dataset.mano) return;
+  const d = pcoDominio($('#pco-email').value);
+  if (!d || !d.includes('.')) return;
+  const k = pcoEsGmail(d) ? 'google' : pcoEsMicrosoft(d) ? 'microsoft' : 'propio';
+  $('#pco-prov').value = k;
+  pcoPoner(k, d);
+}
+function pcoPoner(k, d){
+  const p = PCO_PROV[k];
+  if (p?.f){
+    const [ih, ip, sh, sp] = p.f(d || pcoDominio($('#pco-email').value) || 'tudominio.es');
+    $('#pco-ih').value = ih; $('#pco-ip').value = ip; $('#pco-sh').value = sh; $('#pco-sp').value = sp;
+  }
+  pcoNota();
+}
+function pcoNota(){
+  const n = $('#pco-nota'), ok = $('#pco-ok');
+  if (!n) return;
+  const d = pcoDominio($('#pco-email').value), k = $('#pco-prov').value;
+  const ms = k === 'microsoft' || pcoEsMicrosoft(d, $('#pco-ih').value, $('#pco-sh').value);
+  const gm = !ms && (k === 'google' || pcoEsGmail(d) || /(^|\.)gmail\.com$/i.test($('#pco-ih').value.trim()));
+  n.hidden = !(ms || gm);
+  n.className = 'pco-nota' + (ms ? ' mal' : '');
+  n.innerHTML = ms ? 'Microsoft 365 y Outlook no dejan conectar con contraseña. De momento no se puede conectar este correo.'
+    : gm ? 'Con Gmail o Google Workspace hace falta una <b>contraseña de aplicación</b>, no la normal. Se crea en tu cuenta de Google con la verificación en dos pasos activada. En la guía tienes los pasos.' : '';
+  ok.disabled = ms;
+}
+async function pcoGuardar(){
+  if (PCO.ocupado) return;
+  const f = $('#pco-form'), res = $('#pco-res'), ok = $('#pco-ok'), inp = $('#pco-clave');
+  const decir = (t, cl = '') => { res.hidden = false; res.className = 'pco-res ' + cl; res.textContent = t; };
+  const email = $('#pco-email').value.trim(), clave = inp.value;
+  if (!email){ $('#pco-email').focus(); return decir('Escribe tu correo.', 'mal'); }
+  const yaTiene = !!(PCO.datos?.buzones || []).find(x => x.id === f.dataset.id && x.tiene_clave);
+  if (!clave && !yaTiene){ inp.focus(); return decir('Escribe la contraseña del buzón.', 'mal'); }
+  if (!$('#pco-ih').value.trim()) pcoAutorrellenar();
+  PCO.ocupado = true; ok.disabled = true;
+  try {
+    decir('Guardando…');
+    const r = await plRpc('mt_panel_correo_conectar', {
+      p_slug: PL.slug, p_email: email, p_clave: clave,
+      p_imap_host: $('#pco-ih').value.trim(), p_imap_puerto: Number($('#pco-ip').value) || 0,
+      p_smtp_host: $('#pco-sh').value.trim(), p_smtp_puerto: Number($('#pco-sp').value) || 0,
+      p_usuario: $('#pco-us').value.trim() || null });
+    if (!r.ok){
+      if (['servidor', 'puerto', 'usuario'].includes(r.error)) $('#pco-serv').open = true;
+      return decir(r.mensaje || PCO_ERR[r.error] || 'No se ha podido guardar.', 'mal');
+    }
+    inp.value = ''; inp.placeholder = 'Guardada. Déjala vacía si no la cambias.';
+    f.dataset.id = r.buzon; $('#pco-email').readOnly = true;
+    decir('Comprobando la conexión con tu servidor de correo. Tarda unos segundos…');
+    const p = await pcoProbar(r.buzon);
+    await pcoCargar();
+    if (p.ok){
+      cerrar();
+      return coAviso('Correo conectado. Tu asistente empieza observando: lee y prepara respuestas, sin tocar el buzón ni enviar nada.');
+    }
+    if (p.codigo === 'servidor' || p.codigo === 'smtp_servidor') $('#pco-serv').open = true;
+    decir(p.mensaje || 'No se ha podido comprobar.', 'mal');
+  } finally { PCO.ocupado = false; if (ok.isConnected) pcoNota(); }
+}
+// Pide la prueba a n8n con la sesión de quien está en el panel. Siempre devuelve { ok, codigo, mensaje }.
+async function pcoProbar(id){
+  try {
+    const { data } = await supabase.auth.getSession();
+    const r = await fetchN8n(PCO_N8N, { method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + (data?.session?.access_token || ''), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: PL.slug, buzon: id }) }, 90000);
+    const j = await r.json().catch(() => null);
+    if (j && typeof j === 'object') return { ok: j.ok === true, codigo: j.codigo || j.error, mensaje: j.mensaje || PCO_ERR[j.error] || null };
+  } catch { /* abajo */ }
+  return { ok: false, codigo: 'red', mensaje: 'No se ha podido comprobar ahora. La contraseña está guardada: pulsa «Comprobar» en un momento.' };
+}
+
+/* ---------- lo que se pulsa ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest?.('[data-pco]');
+  if (!b || !b.closest('#vista, #mbox')) return;
+  const a = b.dataset.pco, id = b.dataset.id || '';
+  if (a === 'abrir') return pcoVentana(id);
+  if (a === 'probar'){
+    if (PCO.ocupado) return;
+    PCO.ocupado = true; b.disabled = true; b.textContent = 'Comprobando…';
+    try {
+      const p = await pcoProbar(id);
+      coAviso(p.ok ? 'Conectado.' : (p.mensaje || 'No se ha podido comprobar.'));
+    } finally { PCO.ocupado = false; pcoCargar(); }
+    return;
+  }
+  if (a === 'quitar'){
+    const bz = (PCO.datos?.buzones || []).find(x => x.id === id);
+    if (!confirm(`¿Desconectar ${bz?.email || 'este buzón'}? Se borra la contraseña y tu asistente deja de leerlo. Lo que ya ha preparado se queda en el panel.`)) return;
+    b.disabled = true;
+    const r = await plRpc('mt_panel_correo_desconectar', { p_slug: PL.slug, p_buzon: id });
+    coAviso(r.ok ? 'Desconectado. La contraseña se ha borrado.' : (r.mensaje || PCO_ERR[r.error] || 'No se ha podido desconectar.'));
+    return pcoCargar();
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target?.id !== 'pco-form') return;
+  e.preventDefault();
+  pcoGuardar();
+});
+document.addEventListener('input', e => {
+  const id = e.target?.id;
+  if (id === 'pco-email') return pcoAutorrellenar();
+  if (id === 'pco-ih' || id === 'pco-sh' || id === 'pco-ip' || id === 'pco-sp'){ const f = $('#pco-form'); if (f) f.dataset.mano = '1'; return pcoNota(); }
+});
+document.addEventListener('change', e => {
+  if (e.target?.id !== 'pco-prov') return;
+  const f = $('#pco-form'); if (f) f.dataset.mano = '1';
+  pcoPoner(e.target.value);
+});
+/* <<< CONECTA TU CORREO (módulo) */
 
 /* ---------- lo que se pulsa y se escribe en estas pantallas ---------- */
 document.addEventListener('click', async e => {
@@ -7079,8 +7360,7 @@ function pintarCorreo(){
    cada conversación con la respuesta que dio el equipo y la que habría dado
    el asistente (que no envía nada) y lo que falta en la hoja. Desde el 16/11
    noche ya no se compara con el equipo (SQL 90). En Configuración, el estado
-   del buzón y el campo para guardar su contraseña (va directa a Vault con
-   mt_correo_guardar_clave, SQL 77; nunca se enseña).
+   del buzón; la contraseña se pone en Conexiones › Correo (SQL 337, Vault).
    16/11 noche: la bandeja tiene la forma de la maqueta (carpetas, lista
    con buscador y el correo a la derecha). 18/11 noche: sin «Mejoras»; lo
    que falta en la hoja sale en Configuración › General (mt_correo_faltan, SQL 87).
@@ -8561,7 +8841,7 @@ function crTope(){
 
 function crConfiguracion(){
   const r = CO.real;
-  const EST = { ok:['Leyendo','vd'], bloqueado:['Parado: contraseña rechazada','rj'], error:['Error al leer','am'] };
+  const EST = { ok:['Leyendo','vd'], bloqueado:['Parado: contraseña rechazada','rj'], error:['Error al leer','am'], comprobando:['Comprobando la conexión','nt'] };
   // 18/11: sonidos y avisos (de cada persona, en este navegador).
   const pref = (k, t, d) => `<label class="co-interr"><input type="checkbox" data-crpref="${k}" ${crPref(k) ? 'checked' : ''}><span>${t}<small>${d}</small></span></label>`;
   const prefs = `<div class="cr-buzon"><b>Avisos y sonidos</b>
@@ -8582,12 +8862,7 @@ function crConfiguracion(){
         ${b.ultimo_error ? `<span>Último error al leer: ${esc(b.ultimo_error)}</span>` : ''}
         ${b.ultimo_error_ia ? `<span>Último error del asistente (${esc(crFecha(b.ultimo_error_ia_en))}): ${esc(b.ultimo_error_ia)}</span>` : ''}
       </div>
-      ${crVe() ? `<div class="cr-clave">
-          <label class="sr" for="crclave-${esc(b.id)}">Contraseña de ${esc(b.email)}</label>
-          <input id="crclave-${esc(b.id)}" type="password" autocomplete="new-password" placeholder="${b.tiene_clave ? 'Cambiar la contraseña' : 'Contraseña del buzón'}">
-          <button class="cbtn" data-cr="clave" data-id="${esc(b.id)}">Guardar contraseña</button>
-        </div>
-        <div class="cr-adj" style="margin-top:6px">Se guarda cifrada y no se vuelve a enseñar. Se usa para leer el buzón, dejar borradores, ordenar las carpetas y enviar lo que el equipo mande desde aquí. El asistente no envía nada por su cuenta.</div>` : ''}
+      <div class="cr-adj" style="margin-top:6px">La contraseña y la conexión del buzón están en <a href="#conexiones">Conexiones › Correo</a>.</div>
     </div>`;
   }).join('');
 }
@@ -9265,19 +9540,6 @@ if (!window.__crOyentes){
       el.disabled = false;
       if (error) return coAviso('No se ha podido cambiar: ' + (error.message || 'error'));
       coAviso(`Tope cambiado a ${tope} al día. Si ya se había avisado hoy, volverá a avisar al llegar al 80 % del nuevo tope.`);
-      await coCargarReal();
-      return VISTA === 'ajustes' ? pintarAjustes(true) : VISTA === 'correo' && CO.real ? coPintarReal() : pintarCorreo();
-    }
-    if (que === 'clave'){
-      const inp = document.getElementById('crclave-' + el.dataset.id);
-      const clave = inp?.value || '';
-      if (!clave){ inp?.focus(); return coAviso('Escribe la contraseña del buzón.'); }
-      el.disabled = true;
-      const { error } = await supabase.rpc('mt_correo_guardar_clave', { p_buzon: el.dataset.id, p_clave: clave });
-      if (inp) inp.value = '';
-      el.disabled = false;
-      if (error) return coAviso('No se ha podido guardar: ' + (error.message || 'error'));
-      coAviso('Contraseña guardada. El asistente vuelve a leer el buzón en unos minutos.');
       await coCargarReal();
       return VISTA === 'ajustes' ? pintarAjustes(true) : VISTA === 'correo' && CO.real ? coPintarReal() : pintarCorreo();
     }
