@@ -3306,6 +3306,16 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-aviso{font-size:13px;line-height:1.55;padding:12px 16px;border-radius:12px;margin:0 0 16px;background:var(--azul-suave);color:var(--azul-texto)}
 .pl-aviso.ojo{background:var(--ambar-tenue);color:var(--ambar-texto)}
 .pl-aviso ul{margin:6px 0 0 18px}
+/* 381 (03/12): franja y lista de contactos que se van a borrar */
+.pl-conserva{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:12px 16px 0}
+.pl-conserva .btn{flex:none}
+.pl-conserva-d{max-width:560px;width:calc(100vw - 32px);border:0;border-radius:14px;padding:22px;box-shadow:0 20px 60px rgba(10,14,26,.25)}
+.pl-conserva-d::backdrop{background:rgba(10,14,26,.35)}
+.pl-conserva-d h3{margin:0 0 6px;font-size:17px}
+.pl-clista{max-height:50vh;overflow:auto;margin:12px 0;border-top:1px solid var(--borde, #E4E7EE)}
+.pl-cfila{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--borde, #E4E7EE);cursor:pointer}
+.pl-cfila small{display:block;color:var(--gris-texto, #6B7080);font-size:12px;margin-top:2px}
+.pl-conserva-d .pl-pacc{display:flex;gap:8px;flex-wrap:wrap}
 .pl-etq{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;background:var(--fondo-hueco);color:var(--tinta-suave);vertical-align:1px}
 .pl-etq.falta{background:var(--ambar-fondo);color:var(--ambar-texto)}
 .pl-etq.tuyo{background:var(--verde-fondo);color:var(--verde-texto)}
@@ -4368,6 +4378,7 @@ async function plPreparar(){
   const slug = PL.slug = TENANT?.slug || null;
   plMenu();
   if (!slug) return;
+  plEntrar(slug);   // 380-381: reactivar Free en pausa y avisar de lo que se va a borrar
   const pide = Promise.all([plRpc('mt_mi_plan', { p_slug: slug }), plRpc('mt_alta_estado', { p_slug: slug })]).then(([pl, al]) => {
     if (PL.slug !== slug || TENANT?.slug !== slug) return;
     PL.info = pl.ok ? pl : null;
@@ -4379,6 +4390,71 @@ async function plPreparar(){
   // El panel no se queda esperando: si tarda, el menú se completa al llegar.
   await Promise.race([pide, new Promise(r => setTimeout(r, 3000))]);
 }
+/* ---------- 380 y 381 (03/12/2026): al entrar en una empresa ----------
+   · Free en pausa (30 días sin conversaciones): entrar en el panel la reactiva (mt_panel_entrar) y se le dice.
+   · Conservación: leads y visitas que se van a borrar por llevar 12 meses sin contacto (mt_mi_conservacion).
+     Franja arriba con «Ver y guardar»: el cliente guarda los que quiera (mt_mi_conservacion_guardar).
+     Con el borrado apagado (como hoy) la lista está vacía y no sale nada. */
+async function plEntrar(slug){
+  const [en, co] = await Promise.all([plRpc('mt_panel_entrar', { p_slug: slug }), plRpc('mt_mi_conservacion', { p_slug: slug })]);
+  if (PL.slug !== slug) return;
+  if (en.ok && en.reactivado) coAviso('Tu asistente estaba en pausa por llevar 30 días sin conversaciones. Ya vuelve a contestar.', false, 8000);
+  PL.conserva = co.ok ? co : null;
+  plConservaFranja();
+}
+function plConservaFranja(){
+  document.getElementById('plConserva')?.remove();
+  const c = PL.conserva;
+  if (!c || !(c.pendientes > 0)) return;
+  const main = document.querySelector('#app main');
+  if (!main) return;
+  const d = document.createElement('div');
+  d.id = 'plConserva'; d.className = 'pl-aviso ojo pl-conserva'; d.setAttribute('role', 'status');
+  const n = Number(c.pendientes);
+  d.innerHTML = `<span><b>${n === 1 ? '1 contacto se borrará' : n + ' contactos se borrarán'} a partir del ${esc(plFecha(c.borrar_en))}</b>
+    por llevar 12 meses sin hablar con vosotros (leads y visitas). Si quieres conservar alguno, guárdalo.</span>
+    <button class="btn corto" type="button" data-plc="ver">Ver y guardar</button>`;
+  main.prepend(d);
+}
+function plConservaDialogo(){
+  const c = PL.conserva; if (!c) return;
+  document.getElementById('plConservaD')?.remove();
+  const d = document.createElement('dialog');
+  d.id = 'plConservaD'; d.className = 'pl-conserva-d';
+  const filas = (c.lista || []).map(x => `<label class="pl-cfila"><input type="checkbox" value="${esc(x.ref)}">
+      <span><b>${esc(x.nombre || x.contacto || 'Sin nombre')}</b>${x.nombre && x.contacto ? ' · ' + esc(x.contacto) : ''}
+      <small>Último contacto: ${esc(plFecha(x.ultima_en))} · se borra el ${esc(plFecha(x.borrar_en))}</small></span></label>`).join('');
+  d.innerHTML = `<h3>Contactos que se van a borrar</h3>
+    <p class="nota">Llevan 12 meses sin hablar con vosotros. Se borran sus datos, su lead y sus visitas. Los que marquéis como cliente no se borran nunca. Guardar uno es decidir que lo necesitáis: queda fuera del borrado.</p>
+    <div class="pl-clista">${filas || '<p class="nota">No queda ninguno.</p>'}</div>
+    <div class="pl-pacc"><button class="btn corto" type="button" data-plc="guardar">Guardar los marcados</button>
+      <button class="cbtn" type="button" data-plc="todos">Guardar todos</button>
+      <button class="cbtn" type="button" data-plc="cerrar">Cerrar</button></div>`;
+  document.body.append(d);
+  d.showModal();
+}
+async function plConservaGuardar(refs){
+  const r = await plRpc('mt_mi_conservacion_guardar', { p_slug: PL.slug, p_refs: refs, p_guardar: true });
+  if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede guardarlos.' : 'No se ha podido guardar. Inténtalo de nuevo.'));
+  PL.conserva = r;
+  coAviso(r.cambiados === 1 ? 'Guardado: no se borrará.' : `Guardados ${r.cambiados}: no se borrarán.`);
+  document.getElementById('plConservaD')?.close();
+  document.getElementById('plConservaD')?.remove();
+  plConservaFranja();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-plc]'); if (!b) return;
+  const a = b.dataset.plc;
+  if (a === 'ver') return plConservaDialogo();
+  if (a === 'cerrar'){ const d = document.getElementById('plConservaD'); d?.close(); d?.remove(); return; }
+  if (a === 'todos') return plConservaGuardar(null);
+  if (a === 'guardar'){
+    const refs = [...document.querySelectorAll('#plConservaD input[type=checkbox]:checked')].map(i => i.value);
+    if (!refs.length) return coAviso('Marca los que quieres guardar.');
+    return plConservaGuardar(refs);
+  }
+});
+
 function plMenu(){
   // 03/12: «Conexiones» para todas las empresas (lleva lo que era Configuración › Integraciones).
   const ver = { asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug, plan: PL.ver && !!PL.info };

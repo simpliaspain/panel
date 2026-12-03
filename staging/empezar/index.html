@@ -111,7 +111,7 @@
       <input id="email" name="email" type="email" autocomplete="email" placeholder="tu@tucentro.es" maxlength="200" required>
       <p class="ayuda">Te mandamos un enlace para entrar. Sin contraseñas.</p>
       <div class="trampa" aria-hidden="true"><label for="sitio">No rellenar</label><input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off"></div>
-      <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio.</span></label>
+      <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" target="_blank" rel="noopener">condiciones del servicio</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
       <div id="ts"></div>
       <div class="botones">
         <button class="btn" id="bPedir" type="submit">Mandarme el enlace</button>
@@ -142,7 +142,7 @@
     <form id="fWeb" class="tarjeta" novalidate>
       <label class="campo" for="web2">Web de tu centro</label>
       <input id="web2" type="text" inputmode="url" autocomplete="url" placeholder="www.tucentro.es" maxlength="300" required>
-      <label class="check"><input id="acepto2" type="checkbox"> <span>He leído y acepto el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>.</span></label>
+      <label class="check"><input id="acepto2" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" target="_blank" rel="noopener">condiciones del servicio</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
       <div class="botones"><button class="btn" id="bWeb" type="submit">Dar de alta mi asistente</button></div>
     </form>
   </section>
@@ -319,7 +319,7 @@ $('fPedir').addEventListener('submit', async (ev) => {
   const web = $('web').value.trim(), email = $('email').value.trim();
   if (!web) return aviso('Escribe la dirección de la web de tu centro.');
   if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso('Revisa el correo: no parece una dirección válida.');
-  if (!$('acepto').checked) return aviso('Para seguir tienes que aceptar el contrato de encargado del tratamiento.');
+  if (!$('acepto').checked) return aviso('Para seguir tienes que aceptar las condiciones del servicio y el contrato de encargado del tratamiento.');
   const c = await cargarContrato();
   if (!c) return aviso(MENSAJE_GENERAL);
   const b = $('bPedir'); b.disabled = true; b.textContent = 'Mandando…';
@@ -337,7 +337,7 @@ $('fPedir').addEventListener('submit', async (ev) => {
 });
 $('bOtraVez').addEventListener('click', () => ver('pPedir'));
 $('bGoogle').addEventListener('click', async () => {
-  if (!$('acepto').checked) return aviso('Para seguir tienes que aceptar el contrato de encargado del tratamiento.');
+  if (!$('acepto').checked) return aviso('Para seguir tienes que aceptar las condiciones del servicio y el contrato de encargado del tratamiento.');
   try { sessionStorage.setItem('simplia-alta-web', $('web').value.trim()); } catch {}
   await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: BASE } });
 });
@@ -406,7 +406,7 @@ $('fWeb').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso('');
   const web = $('web2').value.trim();
   if (!web) return aviso('Escribe la dirección de la web de tu centro.');
-  if (!$('acepto2').checked) return aviso('Para seguir tienes que aceptar el contrato de encargado del tratamiento.');
+  if (!$('acepto2').checked) return aviso('Para seguir tienes que aceptar las condiciones del servicio y el contrato de encargado del tratamiento.');
   const c = await cargarContrato();
   if (!c) return aviso(MENSAJE_GENERAL);
   await darDeAlta(web, c.version);
