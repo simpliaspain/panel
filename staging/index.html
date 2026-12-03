@@ -11509,10 +11509,13 @@ async function arrancar(){
     CO.cliente = t.slug;
   }
   if (!t){
+    // 03/12: con Google encendido, cualquiera puede entrar con su cuenta de Google y llegar aquí sin centro.
     $('#vista').innerHTML = `<div class="panel"><div class="vacio">
-      <strong>Tu cuenta no tiene ningún cliente asignado.</strong><br>
-      Falta la fila correspondiente en <code>mt_miembros</code>
-      o en <code>mt_operadores</code>.</div></div>`;
+      <strong>${esc(USUARIO_EMAIL || 'Tu cuenta')} todavía no tiene ningún centro.</strong><br>
+      Si te ha invitado tu equipo, sal y entra con el correo de la invitación.
+      Si quieres poner un asistente en tu centro, <a href="empezar/">empieza aquí</a>.
+      <div style="margin-top:16px"><button class="btn corto" id="sincli-salir" type="button">Salir</button></div></div></div>`;
+    $('#sincli-salir')?.addEventListener('click', () => $('#salir').click());
     return;
   }
   TENANT = t;
@@ -17808,11 +17811,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) actIn
 
 /* =====================================================================
    ENTRAR CON GOOGLE (como en Pokédex API, pero con Supabase Auth)
-   Solo entra quien ya tiene cuenta: el registro abierto está apagado, así
-   que una cuenta de Google con otro correo no crea nada. Se enciende con
-   GOOGLE_ACTIVO = true cuando Google esté activado en Supabase.
+   03/12: encendido en staging (el alta con Google necesita «Allow new users
+   to sign up» en Supabase). Por eso una cuenta de Google sin centro sí crea
+   un usuario, pero no ve nada: mt_mi_config no le da cliente y el panel le
+   ofrece dar de alta su centro (arrancar, «sin cliente»). Producción: false
+   hasta que el usuario lo suba.
    ===================================================================== */
-const GOOGLE_ACTIVO = false;   // true cuando Google esté activado en Supabase (LEEME-CRM.md)
+const GOOGLE_ACTIVO = true;   // staging (03/12); en la raíz sigue en false (LEEME-CRM.md)
 if (GOOGLE_ACTIVO || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ $('#g-entrar').hidden = false; $('#g-o').hidden = false; }
 $('#g-entrar')?.addEventListener('click', async () => {
   if (!GOOGLE_ACTIVO){ const e = $('#err'); e.textContent = 'Entrar con Google aún no está activo. Entra con tu correo y tu contraseña.'; e.style.display = 'none'; void e.offsetWidth; e.style.display = 'block'; return; }
