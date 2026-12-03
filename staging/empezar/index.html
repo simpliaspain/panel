@@ -99,6 +99,8 @@
 </div>
 <main>
   <div id="aviso" class="aviso oculto" role="status" aria-live="polite"></div>
+  <!-- Turnstile (invisible): fuera de las pantallas, para que también funcione de vuelta de Google -->
+  <div id="ts"></div>
 
   <!-- 1. Pedir el enlace -->
   <section id="pPedir" class="oculto">
@@ -112,7 +114,6 @@
       <p class="ayuda">Te mandamos un enlace para entrar. Sin contraseñas.</p>
       <div class="trampa" aria-hidden="true"><label for="sitio">No rellenar</label><input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
-      <div id="ts"></div>
       <div class="botones">
         <button class="btn" id="bPedir" type="submit">Mandarme el enlace</button>
       </div>
@@ -199,6 +200,7 @@
       <code class="linea" id="lineaChat"></code>
       <div class="botones"><button class="btn claro peque" id="bCopiar" type="button">Copiar la línea</button></div>
       <div id="interruptor" class="aviso info"></div>
+      <div id="comprobar" class="oculto"></div>
     </div>
     <div class="tarjeta" id="plazas"></div>
     <div class="tarjeta">
@@ -228,6 +230,8 @@ console.info('Alta SimpliaSpain · versión', VERSION);
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
 const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 const N8N_ENLACE = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/alta/enlace';
+// SQL 410: de vuelta de Google, Turnstile también. n8n comprueba el token y da un ticket de un solo uso.
+const N8N_GOOGLE = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/alta/google';
 // Google: se enciende cuando estén el cliente OAuth, el proveedor en Supabase y Turnstile (GUIA.md).
 const CON_GOOGLE = false;
 
@@ -403,12 +407,26 @@ async function entrarConEnlace(){
 
 // ---------- 3. El alta ----------
 let SLUG = null;
+// 'confirmar' = vuelve del enlace del correo (Turnstile ya pasó al pedirlo); 'sin_solicitud' = vuelve de Google.
+let MODO_WEB = null;
+// SQL 410: sin enlace del correo, Supabase no crea el alta sin un ticket de Turnstile atado a esta sesión.
+async function ticketTurnstile(){
+  try {
+    const turnstile = await tokenTurnstile();
+    const r = await fetch(N8N_GOOGLE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turnstile }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok || !j.ticket) return j.mensaje || MENSAJE_GENERAL;
+    const u = await rpc('mt_alta_ticket_usar', { p_ticket: j.ticket });
+    return u.ok ? '' : (u.mensaje || MENSAJE_GENERAL);
+  } catch (e) { return MENSAJE_GENERAL; }
+}
 async function darDeAlta(web, acepto){
   cargando('Creando tu cuenta…');
   const r = await rpc('mt_alta_autoservicio', web ? { p_web: web, p_acepto: acepto } : {});
   if (!r.ok){
     if (r.error === 'sin_solicitud' || r.error === 'confirmar'){
       // 'confirmar': vuelve del enlace; la web es la que pidió y el contrato se acepta aquí, ya con sesión
+      MODO_WEB = r.error;
       await cargarContrato();
       if (r.error === 'confirmar'){
         $('webTitulo').textContent = 'Confirma tu alta';
@@ -434,6 +452,12 @@ $('fWeb').addEventListener('submit', async (ev) => {
   if (!$('acepto2').checked) return aviso('Para seguir tienes que aceptar las condiciones del servicio, la política de uso aceptable y el contrato de encargado del tratamiento.');
   const c = await cargarContrato();
   if (!c) return aviso(MENSAJE_GENERAL);
+  if (MODO_WEB === 'sin_solicitud'){
+    const b = $('bWeb'); b.disabled = true;
+    const fallo = await ticketTurnstile();
+    b.disabled = false;
+    if (fallo) return aviso(fallo);
+  }
   await darDeAlta(web, c.version);
 });
 
@@ -608,6 +632,38 @@ $('bConfirmar').addEventListener('click', async () => {
 window.addEventListener('beforeunload', (ev) => { if (!$('pRevisar').classList.contains('oculto') && hayCambios()){ ev.preventDefault(); ev.returnValue = ''; } });
 
 // ---------- 5. Listo ----------
+// SQL 410: el chat solo sale en la web del centro cuando se comprueba que es suya: correo del mismo dominio,
+// la línea pegada en su web (lo mira n8n al pulsar «Ya la he pegado») o el equipo de Simplia a mano.
+let esperaWeb = null;
+async function pintarComprobacion(sw, vueltas = 0){
+  clearTimeout(esperaWeb);
+  const caja = $('comprobar');
+  const w = await rpc('mt_alta_web_estado', { p_slug: SLUG });
+  if (!w.ok || !w.autoservicio){ caja.classList.add('oculto'); return; }
+  caja.replaceChildren(); caja.classList.remove('oculto');
+  if (w.comprobada){
+    caja.append(el('div', { class: 'aviso ok', text: 'Web comprobada: tu chat puede salir en ' + (w.dominios || [w.dominio]).join(', ') + '.' }));
+    return;
+  }
+  if (sw === 'todos') $('interruptor').textContent = 'El chat está encendido, pero solo saldrá en tu web cuando comprobemos que es tuya.';
+  const pagina = el('input', { id: 'paginaLinea', type: 'text', inputmode: 'url', placeholder: 'www.' + w.dominio + '/contacto', maxlength: '300' });
+  const boton = el('button', { class: 'btn claro peque', type: 'button', text: w.mirando ? 'Mirando tu web…' : 'Ya la he pegado' });
+  boton.disabled = !!w.mirando;
+  boton.addEventListener('click', async () => {
+    boton.disabled = true; boton.textContent = 'Mirando tu web…';
+    const r = await rpc('mt_alta_web_comprobar', { p_slug: SLUG, p_url: pagina.value.trim() || null });
+    if (r.ok === false && r.mensaje && r.error !== 'espera'){ aviso(r.mensaje, 'ojo'); boton.disabled = false; boton.textContent = 'Ya la he pegado'; return; }
+    esperaWeb = setTimeout(() => pintarComprobacion(sw, 1), 4000);
+  });
+  caja.append(el('div', { class: 'aviso ojo' },
+    el('p', { text: 'Antes de que el chat salga en ' + w.dominio + ' comprobamos que la web es tuya. Pega la línea en tu web y pulsa «Ya la he pegado»: la buscamos y en unos segundos lo sabes.' }),
+    el('label', { class: 'campo', for: 'paginaLinea', text: 'Página donde la has pegado (si no es la portada)' }), pagina,
+    el('div', { class: 'botones' }, boton),
+    w.motivo && !w.mirando ? el('p', { class: 'nota', text: w.motivo }) : null,
+    el('p', { class: 'nota', text: 'Si la pones con un gestor de etiquetas o prefieres que lo miremos nosotros, escríbenos a info@simpliaspain.com.' })));
+  // Mientras n8n mira, se pregunta otra vez (hasta un minuto)
+  if (w.mirando && vueltas < 15) esperaWeb = setTimeout(() => pintarComprobacion(sw, vueltas + 1), 4000);
+}
 async function verListo(e){
   aviso('');
   $('listoSub').textContent = 'El asistente de ' + (e.nombre || e.dominio || '') + ' ya sabe lo que has revisado. Puedes cambiarlo cuando quieras.';
@@ -616,6 +672,7 @@ async function verListo(e){
   $('interruptor').textContent = sw === 'todos' ? 'El chat está encendido: en cuanto pegues la línea, aparece en tu web.'
     : sw === 'pruebas' ? 'De momento el chat está en pruebas: todavía no sale en tu web. Te escribimos en cuanto lo activemos.'
     : 'El chat está apagado. Escríbenos a info@simpliaspain.com si quieres encenderlo.';
+  pintarComprobacion(sw);
   const pl = await rpc('mt_alta_plazas');
   const caja = $('plazas'); caja.replaceChildren();
   const plan = (e.plan && e.plan.plan) || 'gratis';
