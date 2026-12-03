@@ -66,7 +66,7 @@ function cliente(o = {}){
     switch (fn){
       case 'mt_mi_config': return [{ slug: 'gratis-es', nombre: 'Centro Gratis', rol: 'admin', puede_escribir: st.puede, ajustes: {} }];
       case 'mt_mi_plan': return { ok: true, slug: 'gratis-es', plan, nombre: lim.nombre, estado: o.estadoPlan || 'activo', conversaciones: lim.conversaciones,
-        centros: lim.centros, usuarios: lim.usuarios, modulos: lim.modulos, usadas: 41, sin_ia: 0, recargas: 0, quedan: 9,
+        centros: lim.centros, usuarios: lim.usuarios, modulos: lim.modulos, usadas: o.usadas ?? 41, sin_ia: 0, recargas: 0, quedan: 9,
         usuarios_usados: 1, centros_usados: 1, autoservicio: auto, puede_cambiar: st.puede, planes: PLANES };
       case 'mt_alta_estado': return auto ? { ok: true, autoservicio: true, slug: 'gratis-es', estado: st.estado, lectura: { ok: true } } : { ok: true, autoservicio: false };
       case 'mt_alta_fuentes': return fuentes();
@@ -103,6 +103,15 @@ function cliente(o = {}){
           repetidas: 0, nuevos: filas.length - malas.length, actualizados: 0, sin_cambios: 0, avisos: { sin_nacimiento: 0, sin_telefono: 1, centros_desconocidos: [] },
           consentimiento: { aceptan: 2, no_aceptan: 0, sin_dato: 0 } };
       }
+      case 'mt_crm_estado': return { ok: true, modulo: ['red', 'a_medida'].includes(plan), disponible: false };
+      case 'mt_resumen_servicio': return [{ ajustes: {}, puede_escribir: st.puede }];
+      case 'mt_panel_exportar': {
+        if (!st.puede) return { ok: false, error: 'sin_permiso' };
+        const p = a.p_pagina || 0;
+        if (a.p_que === 'mensajes') return { ok: true, pagina: p, mas: p === 0, filas: p === 0 ? [{ quien: 'user', texto: 'Hola; "qué tal"\nbien' }] : [{ quien: 'assistant', texto: 'Ñandú' }] };
+        if (a.p_que === 'clientes') return { ok: true, pagina: p, mas: false, filas: [{ nombre: 'Eva', acepta_mensajes: true, extra: null }] };
+        return { ok: true, pagina: p, mas: false, filas: [] };
+      }
       case 'mt_cobro_info': return { plan, estado: o.estadoPlan || 'activo', con_cobro: st.conCobro, puede_cambiar: st.puede, tiene_portal: false, modo: 'prueba',
         plazas_lanzamiento: { usadas: 3, max: 15 }, precios: [{ clave: 'centro_mensual', tipo: 'plan', plan: 'centro', periodo: 'mensual', importe_eur: 39 },
           { clave: 'red_mensual', tipo: 'plan', plan: 'red', periodo: 'mensual', importe_eur: 89 }], facturas: [] };
@@ -111,15 +120,15 @@ function cliente(o = {}){
   return { rpc, st };
 }
 
-function montar(rpc, { ancho = 1400, url = 'https://panel.simpliaspain.com/staging/', respuestaChat } = {}){
+function montar(rpc, { ancho = 1400, url = 'https://panel.simpliaspain.com/staging/', respuestaChat, extraJs = '' } = {}){
   const html = fs.readFileSync(INDEX, 'utf8');
   const js = html.split('<script type="module">')[1].split('</script>')[0]
-    .replace(/^\s*import[^\n]*\n/gm, '').replace(/const supabase\s*=\s*createClient[^;]*;/, '');
+    .replace(/^\s*import[^\n]*\n/gm, '').replace(/const supabase\s*=\s*createClient[^;]*;/, '') + '\n' + extraJs;
   const dom = new JSDOM(html.replace(/<script type="module">[\s\S]*?<\/script>/, ''), { runScripts: 'outside-only', pretendToBeVisual: true, url });
   const w = dom.window;
   Object.defineProperty(w, 'innerWidth', { value: ancho, configurable: true });
   w.scrollTo = () => {}; w.Element.prototype.scrollTo = function(){};
-  w.DecompressionStream = globalThis.DecompressionStream; w.TextDecoder = globalThis.TextDecoder;
+  w.DecompressionStream = globalThis.DecompressionStream; w.TextDecoder = globalThis.TextDecoder; w.TextEncoder = globalThis.TextEncoder;
   w.fetch = async (u, o) => { FETCH.push([u, JSON.parse(o.body)]); return { json: async () => respuestaChat || { ok: true, texto: 'Sí, desde 350 € al mes.' } }; };
   w.supabase = {
     functions: { invoke: async (n, o) => { INVOCADAS.push([n, o?.body]); return w.__FN || { data: { accion: 'lanzamiento', mensaje: 'Listo: plan Centro sin cobro.' }, error: null }; } },
@@ -284,7 +293,7 @@ await seccion('Conexiones: socios con Excel (fase 8)', async () => {
   await clic(p, p.$('nav button[data-v="conexiones"]'), 120);
   comprobar('Centro: tarjeta de socios con «Subir Excel»', !!p.$('[data-pl="socios"]'), true);
   comprobar('se llama «Tus clientes», nunca socios', /Tus clientes/.test(p.$('#vista').textContent) && !/socio/i.test(p.$('#vista').textContent), true);
-  comprobar('y la plantilla para descargar', p.$('a[download="plantilla-clientes.xlsx"]')?.getAttribute('href'), '/plantillas/socios.xlsx');
+  comprobar('y la plantilla para descargar', p.$('a[download="plantilla-clientes.xlsx"]')?.getAttribute('href'), '/plantillas/clientes.xlsx');
   const b = fs.readFileSync('pruebas/socios-prueba.xlsx');
   const archivo = { name: 'mis socios.xlsx', size: b.length, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) };
   await p.ev('plSociosElegido')({ files: [archivo], value: 'x' }); await espera(80);
@@ -324,6 +333,8 @@ await seccion('Plan y uso (Gratis, cobros apagados): plaza de lanzamiento', asyn
   comprobar('agenda avanzada en Equipo', /Agenda avanzada/.test(tarjeta('Equipo')), true);
   comprobar('integraciones solo en A medida', [/Integraciones/.test(tarjeta('Equipo')), /Integraciones/.test(tarjeta('A medida'))].join(), 'false,true');
   comprobar('devolución solo en A medida', [/Devolución/.test(tarjeta('Equipo')), /Devolución del primer mes/.test(tarjeta('A medida'))].join(), 'false,true');
+  comprobar('Equipo: Conecta tu CRM, sin Slack ni Teams', /Conecta tu CRM/.test(tarjeta('Equipo')) && !/Slack|Teams/.test(tarjeta('Equipo')), true);
+  comprobar('sin «Pasar a» si no se ha agotado', !!p.$('.pl-subir'), false);
   comprobar('todos: modelos de IA actualizados', p.$$('.pl-pcard').every(x => /Modelos de IA actualizados/.test(x.textContent)), true);
   comprobar('ninguna palabra de antes', /Gratis|\bRed\b|Centro y Red/.test(t), false);
   await clic(p, p.$('[data-pl="mejorar"][data-q="centro"]'), 600);
@@ -338,11 +349,51 @@ await seccion('Plan y uso (Centro, con cobro): cambiar a Red lleva a pagar', asy
   await clic(p, p.$('nav button[data-v="plan"]'), 120);
   comprobar('precio de Red', /89 € al mes \+ IVA/.test(p.$('#vista').textContent), true);
   p.w.__FN = { data: { accion: 'cambiado', mensaje: 'Cambiado a Red.' }, error: null };
+  comprobar('queda «Te lo montamos»', !!p.$('[data-pl="mejorar"][data-q="montaje"]'), true);
+  comprobar('sin recargas ni usuarios o centros sueltos', /Añadir a tu plan|conversaciones más|Un usuario más|Un centro más|[Rr]ecarga/.test(p.$('#vista').textContent), false);
   await clic(p, p.$('[data-pl="mejorar"][data-q="red"]'), 60);
   comprobar('avisa de que cobra el prorrateo', /días que quedan/.test(p.w.document.getElementById('crpreg')?.textContent || ''), true);
   await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 200);
   comprobar('y cambia por planes-mejorar', INVOCADAS.pop()?.[1].que, 'red');
   p.w.close();
+});
+
+await seccion('Plan y uso: al agotar las conversaciones, el plan siguiente', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada', usadas: 50 }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  comprobar('lo dice', /Has usado todas las conversaciones de este mes/.test(p.$('.pl-subir')?.textContent || ''), true);
+  comprobar('y propone Individual', p.$('.pl-subir [data-pl="mejorar"]')?.dataset.q + '|' + p.$('.pl-subir [data-pl="mejorar"]')?.textContent, 'centro|Pasar a Individual');
+  p.w.close();
+  const e = await entrar(cliente({ plan: 'red', estado: 'confirmada', usadas: 1500 }));
+  await clic(e, e.$('nav button[data-v="plan"]'), 120);
+  comprobar('Equipo agotado: hablar del A medida', /Con A medida tienes más/.test(e.$('.pl-subir')?.textContent || '') && !!e.$('.pl-subir a[href^="mailto:"]'), true);
+  e.w.close();
+});
+
+await seccion('Conexiones: «Conecta tu CRM» solo en Equipo', async () => {
+  const c = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
+  await clic(c, c.$('nav button[data-v="conexiones"]'), 120);
+  comprobar('Individual: sin tarjeta de CRM', /Conecta tu CRM/.test(c.$('#vista').textContent), false);
+  c.w.close();
+  const e = await entrar(cliente({ plan: 'red', estado: 'confirmada' }));
+  await clic(e, e.$('nav button[data-v="conexiones"]'), 120);
+  const t = e.$('#vista').textContent;
+  comprobar('Equipo: tarjeta reservada, «Muy pronto»', /Conecta tu CRM/.test(t) && /Muy pronto/.test(t) && /HubSpot, Pipedrive/.test(t), true);
+  e.w.close();
+  // Con el módulo de la sesión del CRM (panel-crm.js): carga, pinta la tarjeta y recibe los clics data-pl="crm…".
+  const extraJs = `async function plCrmCargar(slug){ return { conectado: true, destino: 'HubSpot', slug }; }
+    function plCrmTarjeta({ plan, datos, tarjeta, est }){ return tarjeta('', 'Conecta tu CRM', est('Conectado', 'ok'), '<p>Va a ' + datos.destino + ' · ' + plan + '</p><button type="button" data-pl="crmprobar">Probar</button>'); }
+    function plCrmClic(b){ window.__CRM = b.dataset.pl; }`;
+  const m = await entrar(cliente({ plan: 'red', estado: 'confirmada' }), { extraJs });
+  await clic(m, m.$('nav button[data-v="conexiones"]'), 120);
+  comprobar('módulo del CRM: pinta su tarjeta con sus datos', /Va a HubSpot · red/.test(m.$('#vista').textContent) && !/Muy pronto/.test(m.$('#vista').textContent), true);
+  await clic(m, m.$('[data-pl="crmprobar"]'), 30);
+  comprobar('y recibe sus clics', m.w.__CRM, 'crmprobar');
+  m.w.close();
+  const mi = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }), { extraJs });
+  await clic(mi, mi.$('nav button[data-v="conexiones"]'), 120);
+  comprobar('módulo del CRM: en Individual no sale', /Va a HubSpot/.test(mi.$('#vista').textContent), false);
+  mi.w.close();
 });
 
 await seccion('Plan y uso: quien no administra no puede cambiar', async () => {
@@ -351,6 +402,60 @@ await seccion('Plan y uso: quien no administra no puede cambiar', async () => {
   comprobar('botón desactivado', p.$('[data-pl="mejorar"][data-q="centro"]').disabled, true);
   comprobar('y lo dice', /Solo quien administra la cuenta/.test(p.$('#vista').textContent), true);
   p.w.close();
+});
+
+await seccion('Puesta en marcha con nosotros', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada', conCobro: true }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  comprobar('Free con cobro: la casilla', /Puesta en marcha con nosotros \(149 €, pago único\)/.test(p.$('.pl-puesta')?.textContent || ''), true);
+  comprobar('sin botones de complementos', !!p.$('[data-q="montaje"], [data-q="recarga"], [data-q="usuario_extra"], [data-q="centro_extra"]'), false);
+  p.w.__FN = { data: { accion: 'nada', mensaje: '.' }, error: null };
+  await clic(p, p.$('[data-pl="mejorar"][data-q="centro"]'), 80);
+  comprobar('sin marcar: sin puesta', INVOCADAS.pop()?.[1].puesta, undefined);
+  p.$('#pl-puesta').checked = true;
+  await clic(p, p.$('[data-pl="mejorar"][data-q="red"]'), 80);
+  const b = INVOCADAS.pop()?.[1];
+  comprobar('marcada: Equipo con puesta: true', b?.que + '|' + b?.puesta, 'red|true');
+  p.w.close();
+  const c = await entrar(cliente({ plan: 'centro', estado: 'confirmada', conCobro: true }));
+  await clic(c, c.$('nav button[data-v="plan"]'), 120);
+  comprobar('Individual que ya paga: sin casilla y con «Contratar»', !c.$('#pl-puesta') && c.$('[data-pl="mejorar"][data-q="montaje"]')?.textContent, 'Contratar');
+  c.w.close();
+});
+
+await seccion('Configuración › Tus datos: Descargar mis datos', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }));
+  p.ev("Blob = class { constructor(partes, o){ this.partes = partes; this.type = o && o.type; } }; URL.createObjectURL = b => { window.__ZIPB = b; return 'blob:x'; }; URL.revokeObjectURL = () => {};");
+  p.ev("HTMLAnchorElement.prototype.click = function(){ window.__DESCARGA = this.download; }");
+
+  await clic(p, p.$('nav button[data-v="ajustes"]'), 120);
+  await clic(p, p.$('[data-aj="datos"]'), 80);
+  comprobar('pestaña «Tus datos» con el botón', !!p.$('[data-pl="datos"]'), true);
+  await clic(p, p.$('[data-pl="datos"]'), 300);
+
+  const pide = llamo('mt_panel_exportar').map(x => x[1].p_que + x[1].p_pagina).join(',');
+  comprobar('pide cada tabla y sigue las páginas', pide, 'leads0,contactos0,conversaciones0,mensajes0,mensajes1,chat_web0,reservas0,clientes0');
+  comprobar('descarga un .zip', /^datos-gratis-es-\d{4}-\d{2}-\d{2}\.zip$/.test(p.w.__DESCARGA || ''), true);
+  const zip = p.w.__ZIPB; const buf = Buffer.concat((zip?.partes || []).map(x => Buffer.from(x.buffer ? new Uint8Array(x.buffer, x.byteOffset, x.byteLength) : x)));
+  const fin = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const nombres = []; let pos = buf.readUInt32LE(fin + 16), crcBien = true;
+  for (let i = 0; i < buf.readUInt16LE(fin + 10); i++){
+    const ln = buf.readUInt16LE(pos + 28), nom = buf.subarray(pos + 46, pos + 46 + ln).toString(), off = buf.readUInt32LE(pos + 42), tam = buf.readUInt32LE(pos + 20);
+    const datos = buf.subarray(off + 30 + ln, off + 30 + ln + tam);
+    if (zlib.crc32(datos) !== buf.readUInt32LE(pos + 16)) crcBien = false;
+    nombres.push(nom); if (nom === 'mensajes.csv') p.__msg = datos.toString(); if (nom === 'clientes.csv') p.__cli = datos.toString();
+    pos += 46 + ln + buf.readUInt16LE(pos + 30) + buf.readUInt16LE(pos + 32);
+  }
+  comprobar('un CSV por tabla', nombres.join(','), 'leads.csv,contactos.csv,conversaciones.csv,mensajes.csv,chat-web.csv,visitas.csv,clientes.csv');
+  comprobar('CRC de cada archivo', crcBien, true);
+  comprobar('CSV con ; comillas, saltos y tildes (y BOM para Excel)', p.__msg, '﻿quien;texto\r\nuser;"Hola; ""qué tal""\nbien"\r\nassistant;Ñandú\r\n');
+  comprobar('casillas en Sí/No', p.__cli, '﻿nombre;acepta_mensajes;extra\r\nEva;Sí;\r\n');
+  p.w.close();
+  const v = await entrar(cliente({ estado: 'confirmada', puede: false }));
+  await clic(v, v.$('nav button[data-v="ajustes"]'), 120);
+  await clic(v, v.$('[data-aj="datos"]'), 80);
+  comprobar('quien no administra: sin botón y lo dice', !v.$('[data-pl="datos"]') && /Solo quien administra la cuenta/.test(v.$('#vista').textContent), true);
+  v.w.close();
 });
 
 await seccion('Vuelta de Stripe: ?pago=ok#plan', async () => {
