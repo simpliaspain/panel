@@ -3573,6 +3573,36 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pco-fila{display:grid;grid-template-columns:1fr 96px;gap:10px}
 @media (max-width:520px){ .pco-fila{grid-template-columns:1fr 80px} }
 /* <<< CONECTA TU CORREO (estilos) */
+/* >>> SE ENVÍA SOLO (estilos) */
+/* Se envía solo y seguimientos (03/12) · Conexiones › Correo y bandeja */
+.pca{margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)}
+.pca h4{margin:0 0 8px;font-size:15px}
+.pca .acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pca-buzon{margin:10px 0 0}
+.pca-modos{display:inline-flex;margin:8px 0 2px;border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.pca-op{font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border:0;background:transparent;color:var(--tinta-suave);cursor:pointer}
+.pca-op + .pca-op{border-left:1px solid var(--linea)}
+.pca-op.on{background:var(--azul-suave);color:var(--azul-texto)}
+.pca-op:disabled{cursor:default}
+.pca-op:not(:disabled):hover{background:var(--fondo-hueco)}
+.pca-op:focus-visible{outline:2px solid var(--pulso);outline-offset:-2px}
+.pca-marcha{margin-top:14px;padding:12px 14px;border:1px solid var(--linea);border-radius:10px}
+.pca-marcha .pco-cab .pl-meta{margin:0}
+.pca-datos{margin:10px 0;padding-left:18px;font-size:13.5px;line-height:1.55;color:var(--tinta-suave)}
+.pca-datos b{color:var(--tinta)}
+.pca-segs{margin-top:16px}
+.pca-fila{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 10px}
+.pca-fila label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.pca-dias{display:flex;align-items:center;gap:6px;font-weight:400}
+.pca-dias input{width:72px}
+.pca-reg{margin-top:14px;font-size:13px}
+.pca-reg summary{cursor:pointer;font-weight:600}
+.pca-reg ul{margin:8px 0 0;padding-left:18px;line-height:1.55;color:var(--tinta-suave)}
+.pca-nota{margin-bottom:10px}
+.pca-seg{margin-top:12px;padding-top:10px;border-top:1px dashed var(--linea);font-size:13.5px}
+.pca-seg ul{margin:0 0 6px;padding-left:18px;line-height:1.55}
+.pca-seg details summary{cursor:pointer;color:var(--tinta-suave)}
+/* <<< SE ENVÍA SOLO (estilos) */
 /* >>> FORMULARIOS DE META ADS (estilos) */
 /* Formularios de Meta Ads (03/12) · tarjeta en Conexiones (usa también las clases .pco-* de «Conecta tu correo») */
 .pme .acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -3724,7 +3754,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03n · Escalón de créditos al contratar Individual';
+const VERSION = '2026-12-03r · Correo: se envía solo y seguimientos';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6057,7 +6087,8 @@ function pcoCaja(d, co){
       : e === 'apagado' ? '<span class="pco-pill">Apagado</span>'
       : '<span class="pco-pill mal">No conecta</span>';
     const modo = e === 'sin_clave' ? '' : b.modo === 'sombra' ? 'Solo observa: lee y prepara respuestas, sin tocar el buzón ni enviar nada.'
-      : b.modo === 'borrador' ? 'Deja la respuesta preparada en el panel; la envía tu equipo.' : '';
+      : b.modo === 'borrador' ? 'Deja la respuesta preparada en el panel; la envía tu equipo.'
+      : b.modo === 'auto' ? 'Prepara las respuestas y las claras salen solas; lo demás lo revisa tu equipo.' : '';
     const k = b.clave;
     const clave = k ? `${k.accion === 'borrada' ? 'Desconectado' : k.accion === 'cambiada' ? 'Contraseña cambiada' : 'Contraseña guardada'} el ${esc(pcoFechaHora(k.en))}${k.por ? ' por ' + esc(k.por) : ''}.` : '';
     const leido = b.leido_en && e === 'conectado' ? ` Leído ${esc(desdeEntonces(b.leido_en).txt)}.` : '';
@@ -6074,7 +6105,7 @@ function pcoCaja(d, co){
     </div>`;
   }).join('');
   const otro = puede && bs.length < 5 ? '<div class="acc"><button type="button" class="pl-enlace" data-pco="abrir">Conectar otro buzón</button></div>' : '';
-  return caja(estado, filas + otro);
+  return caja(estado, filas + otro + pcaCaja());   // + «Cómo salen las respuestas» (entregas/2026-12-03-correo-auto)
 }
 
 /* ---------- la ventana para conectar ---------- */
@@ -6230,6 +6261,209 @@ document.addEventListener('change', e => {
   pcoPoner(e.target.value);
 });
 /* <<< CONECTA TU CORREO (módulo) */
+/* >>> SE ENVÍA SOLO (módulo) */
+/* ============================================================
+   SE ENVÍA SOLO Y SEGUIMIENTOS (03/12/2026) · agente de correo
+   SQL 390 (mt_panel_correo_auto, _modo, _parar, _auto_guardar, mt_correo_seguimiento_parar).
+   Guía: entregas/2026-12-03-correo-auto/GUIA.md (repositorio simpliaspain).
+
+   · Conexiones › Correo: debajo de los buzones, «Cómo salen las respuestas» con el modo de cada buzón
+     («Lo envía mi equipo» o «Se envía solo», con confirmación y quién y cuándo), «Parar todo», los topes,
+     lo que ha salido, los seguimientos (0, 1 o 2 y a cuántos días) y los últimos cambios.
+     Solo se ve si la empresa tiene abierto el envío automático (mt_correo_auto_ajustes): hoy, solo simplia.
+   · Bandeja: «Sale sola a las HH:MM · No enviar», «Por revisar» con sus motivos y, en lo respondido,
+     cómo va el seguimiento con «No hacer seguimiento».
+   Lo pone insertar.mjs (los cambios en pcoCaja, crRespuestaHTML, crFila, crEnBorrador y Configuración).
+   ============================================================ */
+const PCA = { datos: null, slug: null, en: 0, cargando: false };
+const PCA_ERR = {
+  sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.', sin_acceso: 'No tienes acceso a esta empresa.',
+  sin_permiso: 'Solo quien administra la cuenta puede cambiar esto.', plan: 'El envío automático va en los planes Individual y Equipo.',
+  cerrado: 'El envío automático todavía no está disponible para tu cuenta.', conexion: 'Antes, el buzón tiene que estar conectado y leyendo sin errores.',
+  sombra: 'Este buzón está observando. Cuando empiece a preparar respuestas podrás elegir cómo salen.', buzon: 'Ese buzón ya no está. Recarga la página.',
+  seguimientos: 'Elige 0, 1 o 2 seguimientos.', dias: 'Los días tienen que ir de 1 a 30.', modo: 'Ese modo no existe.', red: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.'
+};
+// Por qué una respuesta no ha salido sola (mt_correo_auto_decidir). Lo que no está aquí no se enseña.
+const PCA_MOTIVO = {
+  parado: 'el envío automático está parado', cancelado: 'alguien pulsó «No enviar»', modo: 'el buzón ha vuelto a «Lo envía mi equipo»',
+  sin_comprobar: 'no se ha podido comprobar el texto', dato_nuevo: 'trae datos que no están en lo que sabe el asistente',
+  no_comercial: 'no es de un cliente que pide información', intermediario: 'viene de un portal o de un intermediario',
+  a_persona: 'va dirigido a una persona del equipo', confianza: 'el asistente no está seguro de qué piden',
+  falta_dato: 'al asistente le falta un dato', equipo: 'pide algo que tiene que decidir el equipo',
+  nuevo_correo: 'la persona ha vuelto a escribir', contestado: 'ya estaba contestado',
+  queja_o_legal: 'parece una queja o un tema legal', dinero: 'habla de facturas, cobros o devoluciones', baja: 'pide la baja o dice que no le interesa',
+  tono: 'el tono es de enfado', automatico: 'parece una respuesta automática', adjuntos: 'trae archivos adjuntos',
+  remitente: 'el remitente es de vuestro propio dominio', muchas: 'ya salieron solas 3 respuestas en esta conversación',
+  pruebas: 'en pruebas solo salen solas a direcciones de SimpliaSpain', tope_hora: 'se ha llegado al tope de la hora', tope_dia: 'se ha llegado al tope del día',
+  plan: 'el plan no incluye el agente de correo', buzon: 'el buzón no está leyendo bien', inactivo: 'la conversación no está activa', cerrado: 'el envío automático no está disponible'
+};
+// Cómo va el seguimiento de una conversación (mt_correo_seguimiento_estado). null = no se enseña nada.
+const PCA_SEG = {
+  contesto: 'Ha contestado: no hace falta seguimiento.', hechos: 'Ya se le han hecho los seguimientos.', baja: 'Ha pedido no recibir más correos.',
+  reservo: 'Ha reservado una visita: sin seguimiento.', cliente: 'Ya es cliente: sin seguimiento.', parado: 'El envío automático está parado: no sale ningún seguimiento.',
+  varias_personas: 'Escribe más de una persona: sin seguimiento.', antiguo: 'Es una conversación antigua: sin seguimiento.',
+  en_curso: 'Se está escribiendo el seguimiento…', detenido: 'Un seguimiento no salió y no se harán más.',
+  pruebas: 'En pruebas los seguimientos solo salen a direcciones de SimpliaSpain.', reanudado: 'Se le volverá a hacer seguimiento si no contesta.'
+};
+const PCA_SEG_ESTADO = { enviado: 'enviado', revisar: 'no salió: el texto no pasó la revisión', error: 'no salió: hubo un error', dudoso: 'no sabemos si salió', cancelado: 'cancelado', tomado: 'escribiéndose…' };
+const pcaHM = t => t ? new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+const pcaDia = t => t ? new Date(t).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+const pcaModoTxt = m => m === 'auto' ? 'Se envía solo' : m === 'borrador' ? 'Lo envía mi equipo' : m === 'sombra' ? 'Solo observa' : m || '';
+
+/* ---------- Conexiones › Correo ---------- */
+// La llama pcoCaja debajo de los buzones. Sin abrir (casi todas las empresas), no pinta nada.
+function pcaCaja(){
+  if (PCA.slug !== PL.slug){ PCA.datos = null; PCA.slug = PL.slug; }
+  if (!PCA.cargando && Date.now() - PCA.en > 20000) setTimeout(() => pcaCargar(), 0);
+  return `<div id="pca">${pcaHtml(PCA.datos)}</div>`;
+}
+async function pcaCargar(){
+  if (PCA.cargando) return;
+  PCA.cargando = true;
+  const slug = PL.slug;
+  const r = await plRpc('mt_panel_correo_auto', { p_slug: slug });
+  PCA.cargando = false;
+  if (slug !== PL.slug) return;
+  PCA.datos = r; PCA.en = Date.now();
+  pcaRepintar();
+}
+function pcaRepintar(){ const el = $('#pca'); if (el) el.innerHTML = pcaHtml(PCA.datos); }
+function pcaHtml(d){
+  if (!d?.ok || !d.abierto || !d.modulo) return '';
+  const bs = (d.buzones || []).filter(b => ['sombra', 'borrador', 'auto'].includes(b.modo));
+  if (!bs.length) return '';
+  const puede = d.puede, hayAuto = bs.some(b => b.modo === 'auto');
+  const filas = bs.map(b => {
+    const c = b.cambio;
+    const cambio = c ? `<p class="pl-meta">${c.despues === 'auto' ? 'Pasó a «Se envía solo»' : 'Pasó a «Lo envía mi equipo»'} el ${esc(pcoFechaHora(c.en))}${c.por ? ' por ' + esc(c.por) : ''}.</p>` : '';
+    if (b.modo === 'sombra') return `<div class="pca-buzon"><div class="pco-cab"><b>${esc(b.email)}</b><span class="pco-pill">Solo observa</span></div>
+      <p class="pl-meta">Cuando empiece a preparar respuestas podrás elegir si las envía tu equipo o salen solas.</p></div>`;
+    const boton = (m, t) => `<button type="button" class="pca-op${b.modo === m ? ' on' : ''}" aria-pressed="${b.modo === m}" ${puede && b.modo !== m ? `data-pca="modo" data-id="${esc(b.id)}" data-m="${m}"` : 'disabled'}>${t}</button>`;
+    return `<div class="pca-buzon"><div class="pco-cab"><b>${esc(b.email)}</b></div>
+      <div class="pca-modos" role="group" aria-label="Cómo salen las respuestas de ${esc(b.email)}">${boton('borrador', 'Lo envía mi equipo')}${boton('auto', 'Se envía solo')}</div>
+      <p class="pl-meta">${b.modo === 'auto'
+        ? 'Las respuestas claras a quien pide información salen solas a los pocos minutos. Lo demás se queda en la bandeja para que lo revise tu equipo.'
+        : 'El asistente deja cada respuesta preparada en la bandeja y la envía una persona.'}</p>${cambio}</div>`;
+  }).join('');
+  const pruebas = d.pruebas ? '<p class="pco-nota">En pruebas: solo salen solos los correos a direcciones de SimpliaSpain. Los demás se quedan para revisar.</p>' : '';
+  let marcha = '';
+  if (hayAuto || d.parado) {
+    const estado = d.parado
+      ? `<span class="pco-pill mal">Parado</span><span class="pl-meta">por ${esc(d.parado_por || 'alguien del equipo')} el ${esc(pcoFechaHora(d.parado_en))}</span>`
+      : '<span class="pco-pill ok">En marcha</span>';
+    const boton = d.parado
+      ? (puede ? '<button class="btn corto" type="button" data-pca="reanudar">Volver a encender</button>' : '')
+      : '<button class="cbtn peligro" type="button" data-pca="parar">Parar todo</button>';
+    marcha = `<div class="pca-marcha"><div class="pco-cab">${estado}</div>
+      <ul class="pca-datos">
+        <li>Han salido solas <b>${d.enviados_dia}</b> en las últimas 24 horas (tope: ${d.tope_dia} al día y ${d.tope_hora} por hora).</li>
+        <li>Esperando a salir: <b>${d.pendientes}</b>. Salen entre ${d.retraso_min} y ${d.retraso_max} minutos después y hasta entonces se pueden parar desde la bandeja.</li>
+        <li>Por revisar esta semana: <b>${d.por_revisar}</b>.${d.seguimientos_mes ? ` Seguimientos enviados este mes: <b>${d.seguimientos_mes}</b>.` : ''}</li>
+      </ul>
+      <div class="acc">${boton}</div></div>`;
+  }
+  const dias = d.seguimiento_dias || [3, 7];
+  const segs = `<div class="pca-segs"><h4>Seguimientos</h4>
+      <p class="pl-meta">Si quien pidió información no contesta a vuestra respuesta, el asistente le vuelve a escribir en la misma conversación, solo a esa persona y con un enlace para darse de baja. De lunes a viernes, de 9 a 19 h. Se para en cuanto contesta, reserva una visita o pide la baja. Solo en buzones con «Se envía solo». Cada seguimiento gasta créditos de IA.</p>
+      <div class="pca-fila">
+        <label>Cuántos<select id="pca-n" ${puede ? '' : 'disabled'}>${[0, 1, 2].map(n => `<option value="${n}" ${d.seguimientos === n ? 'selected' : ''}>${n === 0 ? 'Ninguno' : n === 1 ? 'Uno' : 'Dos'}</option>`).join('')}</select></label>
+        <label>El primero, a los<span class="pca-dias"><input id="pca-d1" type="number" min="1" max="30" inputmode="numeric" value="${esc(dias[0])}" ${puede ? '' : 'disabled'}> días</span></label>
+        <label>El segundo, a los<span class="pca-dias"><input id="pca-d2" type="number" min="1" max="30" inputmode="numeric" value="${esc(dias[1])}" ${puede ? '' : 'disabled'}> días del primero</span></label>
+      </div>
+      ${puede ? '<div class="acc"><button class="cbtn" type="button" data-pca="guardar">Guardar</button></div>' : ''}</div>`;
+  const reg = (d.registro || []).length ? `<details class="pca-reg"><summary>Últimos cambios</summary><ul>${d.registro.map(r => {
+      const que = r.accion === 'modo' ? `${esc(r.buzon || 'buzón')}: de «${esc(pcaModoTxt(r.antes))}» a «${esc(pcaModoTxt(r.despues))}»`
+        : r.accion === 'parar' ? 'Paró el envío automático' : r.accion === 'reanudar' ? 'Volvió a encender el envío automático'
+        : `Seguimientos: ${esc(r.despues || '')} días`;
+      return `<li>${esc(pcoFechaHora(r.en))} · ${esc(r.por || 'SimpliaSpain')} · ${que}</li>`;
+    }).join('')}</ul></details>` : '';
+  return `<div class="pca"><h4>Cómo salen las respuestas</h4>${pruebas}${filas}${marcha}${segs}${reg}</div>`;
+}
+async function pcaHacer(fn, args, el){
+  if (el) el.disabled = true;
+  const r = await plRpc(fn, { p_slug: PL.slug, ...args });
+  if (el?.isConnected) el.disabled = false;
+  if (!r.ok){ coAviso(r.mensaje || PCA_ERR[r.error] || 'No se ha podido. Inténtalo de nuevo.'); return null; }
+  await pcaCargar();
+  return r;
+}
+async function pcaModo(el){
+  const b = (PCA.datos?.buzones || []).find(x => x.id === el.dataset.id), m = el.dataset.m;
+  if (!b) return;
+  let confirmo = false;
+  if (m === 'auto'){
+    if (!await crPreguntar({ titulo: `¿Que las respuestas de ${b.email} salgan solas?`,
+        texto: `Solo saldrán solas las respuestas claras a quien pide información. Las quejas, las facturas, los adjuntos, los precios que el asistente no conoce y todo lo dudoso se quedarán en la bandeja para que lo revise tu equipo. Salen a los pocos minutos y hasta entonces se pueden parar. Quedará apuntado que lo has activado tú (${USUARIO_EMAIL || 'tu usuario'}).`,
+        si: 'Sí, que salgan solas', no: 'No, las envía mi equipo' })) return;
+    confirmo = true;
+  }
+  const r = await pcaHacer('mt_panel_correo_modo', { p_buzon: b.id, p_modo: m, p_confirmo: confirmo }, el);
+  if (r) coAviso(m === 'auto' ? 'Hecho: las respuestas claras saldrán solas.' : `Hecho: las envía tu equipo.${r.devueltos ? ` ${r.devueltos} que iban a salir se quedan en la bandeja.` : ''}`);
+}
+async function pcaParar(parar, el){
+  if (parar && !await crPreguntar({ titulo: '¿Parar todo el envío automático?', texto: 'No saldrá sola ninguna respuesta ni ningún seguimiento hasta que alguien lo vuelva a encender. Lo que iba a salir se queda en la bandeja.',
+      si: 'Sí, parar todo', no: 'No, dejarlo' })) return;
+  const r = await pcaHacer('mt_panel_correo_parar', { p_parar: parar }, el);
+  if (r) coAviso(parar ? `Parado.${r.devueltos ? ` ${r.devueltos} respuestas se quedan en la bandeja.` : ''}` : 'Encendido otra vez.');
+}
+async function pcaGuardar(el){
+  const n = Number($('#pca-n')?.value), d1 = Number($('#pca-d1')?.value), d2 = Number($('#pca-d2')?.value);
+  if (![d1, d2].every(x => Number.isInteger(x) && x >= 1 && x <= 30)) return coAviso(PCA_ERR.dias);
+  const r = await pcaHacer('mt_panel_correo_auto_guardar', { p_seguimientos: n, p_dias: [d1, d2] }, el);
+  if (r) coAviso(r.igual ? 'No había cambios.' : 'Guardado.');
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest?.('[data-pca]');
+  if (!el || el.disabled) return;
+  e.preventDefault();
+  const q = el.dataset.pca;
+  if (q === 'modo') await pcaModo(el);
+  else if (q === 'parar') await pcaParar(true, el);
+  else if (q === 'reanudar') await pcaParar(false, el);
+  else if (q === 'guardar') await pcaGuardar(el);
+});
+
+/* ---------- Bandeja ---------- */
+// Por qué no ha salido sola (encima del cuadro de la respuesta).
+function crAutoNota(bo){
+  if (bo.auto !== 'revisar') return '';
+  const al = (bo.auto_alertas || []).map(esc).join(', ');
+  const ms = (bo.auto_motivos || []).filter(m => PCA_MOTIVO[m]).map(m => esc(PCA_MOTIVO[m]) + (m === 'dato_nuevo' && al ? ` (${al})` : ''));
+  if (!ms.length) return '';
+  return `<div class="co-alerta pca-nota"><b>No ha salido sola</b> porque ${ms.join('; ')}. Revísala y envíala tú.</div>`;
+}
+// Cómo va el seguimiento (debajo de lo respondido). Solo en buzones «Se envía solo».
+function crSegHTML(h){
+  const hechos = h.seguimientos || [], s = h.seguimiento;
+  if (!hechos.length && !s) return '';
+  const puede = crVe() && !crSoloMirar();
+  const lista = hechos.map(x => `<li><b>Seguimiento ${x.numero}</b>, ${esc(crFecha(x.en))}: ${esc(PCA_SEG_ESTADO[x.estado] || x.estado)}${x.texto && x.estado === 'enviado'
+      ? `<details><summary>Ver el texto</summary><div class="co-orig">${coParrafos(x.texto)}</div></details>` : ''}</li>`).join('');
+  let sig = '';
+  if (s && !s.motivo) sig = `<p class="co-para">Si no contesta, el seguimiento ${esc(s.numero)} saldrá el ${esc(pcaDia(s.cuando))}.</p>`
+    + (puede ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-crs="1" data-id="${esc(h.id)}">No hacer seguimiento</button></div>` : '');
+  else if (s?.motivo === 'parado_hilo') sig = `<p class="co-para">No se le hará seguimiento${s.parado_por ? ` (lo decidió ${esc(String(s.parado_por).split('@')[0])})` : ''}.</p>`
+    + (puede ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-crs="0" data-id="${esc(h.id)}">Volver a hacer seguimiento</button></div>` : '');
+  else if (s?.motivo && PCA_SEG[s.motivo]) sig = `<p class="co-para">${esc(PCA_SEG[s.motivo])}</p>`;
+  if (!lista && !sig) return '';
+  return `<div class="pca-seg">${lista ? `<ul>${lista}</ul>` : ''}${sig}</div>`;
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest?.('[data-crs]');
+  if (!el || el.disabled) return;
+  e.preventDefault();
+  const h = crHiloDe(el.dataset.id); if (!h) return;
+  const parar = el.dataset.crs === '1';
+  el.disabled = true;
+  const { data, error } = await supabase.rpc('mt_correo_seguimiento_parar', { p_hilo: h.id, p_parar: parar });
+  el.disabled = false;
+  if (error || !data?.ok){ crSonar('error'); return coAviso(error ? error.message : 'Solo quien puede editar puede cambiarlo.'); }
+  if (parar) h.seguimiento = { ...(h.seguimiento || {}), motivo: 'parado_hilo', parado_por: USUARIO_EMAIL };
+  else h.seguimiento = { ...(h.seguimiento || {}), motivo: 'reanudado', parado_por: null };   // el servidor dirá cuándo en la próxima lectura
+  crSonar('hecho'); crRepintar();
+  coAviso(parar ? 'No se le hará seguimiento.' : 'Se le volverá a hacer seguimiento si no contesta.');
+});
+/* <<< SE ENVÍA SOLO (módulo) */
 
 /* >>> FORMULARIOS DE META ADS (módulo) */
 /* ============================================================
@@ -8481,7 +8715,7 @@ function crFila(h){
   // 18/11 noche: una sola etiqueta de estado, «Para el equipo» (fuera
   // «Respuesta propuesta»: casi todos los nuevos clientes la llevaban).
   // Respondido manda: si ya se contestó, no hace falta avisar de nada más.
-  if (CO.crEnvios[h.id] || h.borrador?.estado === 'enviando') eti.push(`<span class="pill nt">${h.borrador?.reintento ? 'Reintentando el envío…' : 'Enviando…'}</span>`);
+  if (CO.crEnvios[h.id] || h.borrador?.estado === 'enviando') eti.push(`<span class="pill nt">${h.borrador?.reintento ? 'Reintentando el envío…' : h.borrador?.auto === 'enviar' && h.borrador?.enviar_a && !CO.crEnvios[h.id] ? 'Sale sola a las ' + pcaHM(h.borrador.enviar_a) : 'Enviando…'}</span>`);
   else if (!h.tipo) eti.push('<span class="pill nt">Clasificando…</span>');
   else if (crRedactando(h)) eti.push('<span class="pill nt">Redactando la respuesta…</span>');
   const resp = crRespondido(h);
@@ -8489,6 +8723,7 @@ function crFila(h){
   else if (crConf(h)) eti.push(`<span class="pill ${crConfTarde(crConf(h)) ? 'rj' : 'am'}">${crConfTarde(crConf(h)) ? 'Sin confirmar' : 'Por confirmar'}</span>`);
   else if (h.activo && ['propuesto', 'editado'].includes(h.borrador?.estado) && /^No se ha enviado/.test(h.borrador.error || '')) eti.push('<span class="pill rj">No enviado</span>');
   else if (h.activo && h.borrador?.estado === 'dudoso') eti.push('<span class="pill rj">Revisar envío</span>');
+  else if (h.activo && h.borrador?.auto === 'revisar' && ['propuesto', 'editado'].includes(h.borrador.estado) && (h.borrador.auto_motivos || []).some(m => PCA_MOTIVO[m])) eti.push('<span class="pill am">Por revisar</span>');   // 390
   // 30/11 (auditoría): que se vea en la lista que la respuesta se descartó o la cambiaron en su programa de correo.
   else if (h.activo && h.borrador?.estado === 'descartado') eti.push('<span class="pill nt">Respuesta descartada</span>');
   else if (h.activo && h.borrador?.estado === 'editado') eti.push('<span class="pill am">Cambiada en el correo</span>');
@@ -8694,7 +8929,7 @@ function crDetalle(h, enVentana){
    · Solo en las conversaciones con h.activo (lo decide el servidor).
    ===================================================================== */
 const N8N_ENVIAR = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/correo/envio';
-const crEnBorrador = () => (CO.real?.buzones || []).some(b => b.modo === 'borrador');
+const crEnBorrador = () => (CO.real?.buzones || []).some(b => b.modo === 'borrador' || b.modo === 'auto');   // 390: «auto» se trabaja igual
 const crUltimoDe = h => (h.mensajes || []).filter(m => m.sentido === 'recibido').pop() || {};
 CO.crEdit = {};      // borrador → texto que se está editando aquí
 CO.crEditV = {};     // borrador → versión sobre la que se empezó a escribir (30/11)
@@ -8732,14 +8967,15 @@ function crRespuestaHTML(h){
   const ver = `<div class="co-orig">${coParrafos(crTextoEdit(bo))}</div>${crFirmaHTML()}${crFotos(bo)}`;
   const caja = x => `<section class="co-msg co-msgresp cr-hoja" aria-label="Respuesta propuesta">${x}</section>`;
   const nuevoCorreo = bo.mensaje_id && crUltimoDe(h).id && bo.mensaje_id !== crUltimoDe(h).id;
-  if (resp) return caja(cab('ya está respondido') + (bo.estado === 'enviado' && bo.error ? `<div class="co-alerta">${esc(bo.error)}</div>` : '') + ver);
+  if (resp) return caja(cab(bo.auto === 'enviar' && bo.estado === 'enviado' ? 'salió sola' : 'ya está respondido') + (bo.estado === 'enviado' && bo.error ? `<div class="co-alerta">${esc(bo.error)}</div>` : '') + ver + crSegHTML(h));
   const deshacer = bo.envio && puede ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="bo-deshacer" data-id="${id}" data-v="${esc(bo.envio)}">No enviar</button></div>` : '';
   if (bo.estado === 'enviando' && bo.reintento) return caja(cab('se vuelve a intentar sola') + `<div class="co-alerta">El servidor de correo no la ha aceptado todavía. ${esc(bo.error || '')}</div>` + ver + deshacer);
+  if (!env && bo.estado === 'enviando' && bo.auto === 'enviar' && !bo.quien) return caja(cab(bo.enviar_a ? 'sale sola a las ' + pcaHM(bo.enviar_a) : 'saliendo sola…') + ver + deshacer);   // 390
   if (env || bo.estado === 'enviando') return caja(cab(env || bo.quien === USUARIO_EMAIL ? 'enviando…' : 'la está enviando ' + esc((bo.quien || 'otra persona').split('@')[0])) + ver + deshacer);
   if (bo.estado === 'dudoso') return caja(cab('comprobar el envío') + `<div class="co-alerta">${esc(bo.error || 'No sabemos si este correo ha salido. Mirad en Enviados.')} Si salió, pulsa «Marcar como respondido».</div>` + ver);
   if (nuevoCorreo || bo.estado === 'sustituido') return caja(cab('la persona ha vuelto a escribir') + '<p class="co-para">El asistente está preparando otra respuesta.</p>');
   if (bo.estado === 'descartado') return caja(cab('descartada') + ver + (puede ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="bo-descartar" data-id="${id}" data-v="">Recuperar</button></div>` : ''));
-  return caja(cab(bo.en_buzon ? 'también en Borradores del buzón' : 'la envía una persona')
+  return caja(cab(bo.auto === 'revisar' ? 'por revisar' : bo.en_buzon ? 'también en Borradores del buzón' : 'la envía una persona') + crAutoNota(bo)
     + (puede && crPisada(bo) ? `<div class="co-alerta"><b>${esc(bo.quien && bo.quien !== USUARIO_EMAIL ? bo.quien.split('@')[0] : 'Otra persona')} ha cambiado esta respuesta mientras escribías.</b> Lo tuyo sigue en el cuadro. Elige con cuál te quedas:
         <div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="bo-mia" data-b="${esc(bo.id)}">Seguir con la mía</button>
         <button class="cbtn sec" type="button" data-cr="bo-suya" data-b="${esc(bo.id)}">Ver la suya (se pierde lo mío)</button></div></div>` : '')
@@ -9167,7 +9403,7 @@ function crConfiguracion(){
   return prefs + crTope() + (r.buzones || []).map(b => {
     const e = EST[b.estado] || [b.estado, 'nt'];
     return `<div class="cr-buzon">
-      <b>${esc(b.email)}</b> <span class="pill ${e[1]}">${esc(e[0])}</span> <span class="pill nt">${b.modo === 'sombra' ? 'Modo sombra: solo observa' : b.modo === 'borrador' ? 'Borradores: los envía el equipo' : esc(b.modo)}</span>
+      <b>${esc(b.email)}</b> <span class="pill ${e[1]}">${esc(e[0])}</span> <span class="pill nt">${b.modo === 'sombra' ? 'Modo sombra: solo observa' : b.modo === 'borrador' ? 'Borradores: los envía el equipo' : b.modo === 'auto' ? 'Se envía solo: lo claro sale solo' : esc(b.modo)}</span>
       <div class="fila">
         <span>Contraseña: ${b.tiene_clave ? 'guardada' : 'falta'}</span>
         <span>Última lectura: ${b.leido_en ? esc(crFecha(b.leido_en)) : 'todavía no'}</span>
