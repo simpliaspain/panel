@@ -5559,8 +5559,22 @@ function plCreditosPlan(i, p){
 }
 /* Escalón de créditos de Individual (SQL 328, 03/12/2026): 5.000 / 10.000 / 15.000. Se elige en la tarjeta;
    de serie, el que ya tiene el cliente o el más pequeño. Con él van el precio, el botón y planes-mejorar. */
+/* El escalón que eligió en /precios (?plan=individual&creditos=10000) y que el alta guardó en este navegador
+   (localStorage «simplia-plan-elegido», 7 días). Se lee una vez por carga y deja el selector de Individual ahí. */
+function plEscalonElegido(){
+  try {
+    const v = JSON.parse(localStorage.getItem('simplia-plan-elegido') || 'null');
+    if (v && v.plan === 'individual' && Date.now() - (v.t || 0) < 7 * 864e5) return Number(v.creditos) || null;
+  } catch {}
+  return null;
+}
 function plEscalon(){
   const es = (PL.info?.escalones || []).map(e => Number(e.creditos));
+  if (es.length && !PL.escalonLeido){
+    PL.escalonLeido = true;
+    const el = plEscalonElegido();
+    if (es.includes(el)) PL.escalon = el;
+  }
   if (es.includes(PL.escalon)) return PL.escalon;
   const ya = Number(PL.cobro?.creditos_escalon ?? PL.info?.creditos_escalon);
   return (PL.info?.plan === 'centro' && es.includes(ya)) ? ya : es[0];
@@ -5666,6 +5680,7 @@ async function plMejorar(b){
     if (!si) return;
   }
   PL.ocupado = true; b.disabled = true;
+  if (que === 'centro') { try { localStorage.removeItem('simplia-plan-elegido'); } catch {} }
   try {
     const conPuesta = ['centro', 'red'].includes(que) && !!$('#pl-puesta')?.checked;
     const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...(que === 'centro' && plEscalon() ? { creditos: plEscalon() } : {}), ...(conPuesta ? { puesta: true } : {}) } });
