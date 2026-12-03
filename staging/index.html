@@ -3627,7 +3627,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-03g · Integraciones en Conexiones';
+const VERSION = '2026-12-03h · Enlaces #conexiones y #asistente';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4336,6 +4336,14 @@ function plMenu(){
 // Vuelta de la página de pago de Stripe: …/?pago=ok#plan o ?pago=cancelado#plan.
 async function plVueltaPago(){
   const q = new URLSearchParams(location.search), pago = q.get('pago');
+  // Enlaces directos (03/12, para las guías): …/#conexiones y …/#asistente, como #plan.
+  const h = location.hash.slice(1);
+  if (!pago && (h === 'conexiones' || h === 'asistente')){
+    history.replaceState(null, '', location.pathname + location.search);
+    if (h === 'asistente' ? !PL.auto : !PL.slug) return false;
+    await irA(h);
+    return true;
+  }
   if (!pago && location.hash !== '#plan') return false;
   q.delete('pago');
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));

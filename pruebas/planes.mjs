@@ -495,6 +495,31 @@ await seccion('Vuelta de Stripe: ?pago=ok#plan', async () => {
   p.w.close();
 });
 
+await seccion('Enlaces directos: #conexiones y #asistente', async () => {
+  const base = 'https://panel.simpliaspain.com/staging/';
+  const c = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }), { url: base + '#conexiones' });
+  comprobar('#conexiones abre Conexiones', c.$('nav button.on')?.dataset.v, 'conexiones');
+  comprobar('y quita el # de la dirección', c.w.location.hash, '');
+  c.w.close();
+  const m = await entrar(cliente({ plan: 'a_medida', auto: false }), { url: base + '#conexiones' });
+  comprobar('#conexiones también en A medida', m.$('nav button.on')?.dataset.v, 'conexiones');
+  m.w.close();
+  const a = await entrar(cliente({ estado: 'confirmada' }), { url: base + '#asistente' });
+  comprobar('#asistente abre Tu asistente', a.$('nav button.on')?.dataset.v, 'asistente');
+  a.w.close();
+  const n = await entrar(cliente({ plan: 'a_medida', auto: false }), { url: base + '#asistente' });
+  comprobar('#asistente sin alta de la web: al Latido', n.$('nav button.on')?.dataset.v, 'latido');
+  n.w.close();
+});
+
+await seccion('Plan y uso: sin complementos (solo la puesta en marcha)', async () => {
+  const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', conCobro: true }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 150);
+  const t = p.$('#vista').textContent;
+  comprobar('ni «Añadir a tu plan» ni usuarios, centros o recargas sueltos', /Añadir a tu plan|usuario más|centro más|Recarga/i.test(t), false);
+  p.w.close();
+});
+
 /* ---------- texto de un PDF ---------- */
 function pdf(objs){
   let s = '%PDF-1.7\n%\xe2\xe3\xcf\xd3\n';
