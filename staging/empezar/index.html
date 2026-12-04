@@ -2346,7 +2346,9 @@ function leyendoAcabado(e){
   const n = Number(l.paginas) || 0;
   // archivo (lector-webs): la web no se dejaba leer y se ha leído la copia guardada en web.archive.org (AAAA-MM-DD)
   const copia = /^\d{4}-\d{2}-\d{2}$/.test(l.archivo || '') ? l.archivo.split('-').reverse().join('/') : '';
-  $('leyendoSub').textContent = (n ? `Hemos leído ${n} página${n === 1 ? '' : 's'} de ${copia ? 'la copia de tu web guardada el ' + copia + ' en web.archive.org' : 'tu web'}. ` : '')
+  // Con copia, el motivo del lector (SQL 460) ya lo explica con la fecha; si no llega, el texto de aquí.
+  $('leyendoSub').textContent = copia && l.motivo ? l.motivo
+    : (n ? `Hemos leído ${n} página${n === 1 ? '' : 's'} de ${copia ? 'la copia de tu web guardada el ' + copia + ' en web.archive.org' : 'tu web'}. ` : '')
     + (copia ? 'Puede que algo haya cambiado desde entonces: revisa lo que sabe tu asistente.' : 'Ahora revisa lo que sabe tu asistente.');
   const lista = Array.isArray(l.lista) ? l.lista.filter((x) => x && (x.t || x.u)).slice(0, 8) : [];
   const ul = $('leidas'); ul.replaceChildren(...lista.map((x) => el('li', { text: x.t || String(x.u).replace(/^https?:\/\/[^/]+/, '') || '/' , title: x.u || '' })));
@@ -2479,7 +2481,13 @@ function pintarRevision(){
   $('tRevisar').textContent = leida ? 'Revisa tu asistente' : 'Cuéntanos cómo es tu centro';
   $('revisarSub').textContent = leida ? 'Esto es lo que hemos sacado de tu web. Corrige lo que no esté bien y completa lo que falte.'
     : 'No hemos podido leer tu web, así que lo que escribas aquí es lo que sabrá tu asistente. Con lo básico ya puede atender.';
-  $('lecturaAviso').classList.add('oculto');
+  // Leída de la copia de web.archive.org (lector, SQL 460): ok = true y el motivo dice de qué fecha es; se enseña siempre.
+  const la = $('lecturaAviso');
+  if (r.lectura && r.lectura.archivo){
+    la.replaceChildren(); la.innerHTML = ICONO.info;
+    la.append(el('span', { text: r.lectura.motivo || `Hemos leído la copia de tu web guardada el ${r.lectura.archivo.split('-').reverse().join('/')} en web.archive.org: revisa sobre todo precios y horarios.` }));
+    la.classList.remove('oculto');
+  } else la.classList.add('oculto');
   const fw = $('faltanWeb'); fw.replaceChildren();
   if (leida && Array.isArray(r.faltan_web) && r.faltan_web.length){
     fw.innerHTML = ICONO.info;
@@ -2721,7 +2729,7 @@ $('aPanel').setAttribute('href', STAGING ? '/staging/' : '/');
 // Para enseñar y probar las pantallas sin crear cuentas: Supabase y n8n se cambian por respuestas inventadas.
 // cuenta: desde el principio (el código bueno es 123456; la tercera petición de código sale con el tope del servidor)
 // codigo · web · leyendo · fallo · revisar · listo: entra directamente en esa pantalla. En «web», si la dirección
-// lleva «wecowork» o «falla», la lectura falla con la pantalla antirobots.
+// lleva «wecowork» o «falla», la lectura falla con la pantalla antirobots; si lleva «archivo», se lee la copia de web.archive.org.
 if (DEMO){
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const D = { sesion: ['web', 'leyendo', 'fallo', 'revisar', 'listo'].includes(DEMO), cuenta: DEMO !== 'cuenta' && DEMO !== 'codigo',
@@ -2729,7 +2737,7 @@ if (DEMO){
     ok: DEMO !== 'fallo', desde: Date.now(), dura: DEMO === 'fallo' ? 9000 : 32000, pedidos: 0, web: 'www.tucentro.es', id: 100 };
   if (DEMO === 'fallo') D.web = 'www.wecowork.es';
   const lectura = () => D.ok
-    ? { ok: true, paginas: 9, util: 7, motivo: '', intento: 1, lista: [{ u: 'https://' + D.web + '/', t: 'Inicio' }, { u: 'https://' + D.web + '/tarifas', t: 'Tarifas' },
+    ? { ok: true, paginas: 9, util: 7, intento: 1, ...(D.archivo ? { archivo: '2026-10-14', motivo: 'Hemos leído la copia de tu web guardada en web.archive.org el 14/10/2026: revisa sobre todo precios y horarios.' } : { motivo: '' }), lista: [{ u: 'https://' + D.web + '/', t: 'Inicio' }, { u: 'https://' + D.web + '/tarifas', t: 'Tarifas' },
         { u: 'https://' + D.web + '/espacios', t: 'Nuestros espacios' }, { u: 'https://' + D.web + '/salas', t: 'Salas de reuniones' },
         { u: 'https://' + D.web + '/contacto', t: 'Contacto' }, { u: 'https://' + D.web + '/faq', t: 'Preguntas frecuentes' }] }
     : { ok: false, paginas: 0, util: 0, intento: 1, causa: 'bloquea', motivo: 'No he podido abrir https://' + D.web + '/ (no responde, bloquea la lectura automática o no existe).', lista: [] };
@@ -2778,7 +2786,7 @@ if (DEMO){
     mt_alta_autoservicio: (a) => {
       if (!D.cuenta) return { ok: false, error: 'sin_cuenta' };
       if (!D.alta && !(a && a.p_web)) return { ok: false, error: 'sin_web', mensaje: 'Escribe la web de tu centro para crear tu asistente.' };
-      if (a && a.p_web){ D.web = String(a.p_web).replace(/^https?:\/\//, '').replace(/\/.*$/, ''); D.ok = !/wecowork|falla/i.test(D.web); D.dura = D.ok ? 32000 : 9000; D.alta = true; D.estado = 'leyendo'; D.desde = Date.now(); }
+      if (a && a.p_web){ D.web = String(a.p_web).replace(/^https?:\/\//, '').replace(/\/.*$/, ''); D.ok = !/wecowork|falla/i.test(D.web); D.archivo = /archivo/i.test(D.web); D.dura = D.ok ? 32000 : 9000; D.alta = true; D.estado = 'leyendo'; D.desde = Date.now(); }
       return { ok: true, slug: 'demo' };
     },
     mt_alta_estado: estado,
