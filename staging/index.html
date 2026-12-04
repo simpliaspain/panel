@@ -3398,6 +3398,8 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-barra{position:sticky;bottom:12px;z-index:5;display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;padding:12px;border-radius:16px;
   background:var(--vidrio-fuerte);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--vidrio-borde);box-shadow:var(--sombra-2)}
 .pl-barra .btn{margin:0}
+.pl-barra-conf{align-items:center}
+.pl-barra-conf .pl-meta{flex:1 1 260px;margin:0;color:var(--tinta-suave)}
 .pl-barra .btn:not(.pl-pri){background:var(--aire);color:var(--profundo)}
 .pl-modal label{margin-top:4px}
 .pl-modal .co-sel{width:100%;margin-bottom:16px}
@@ -4676,7 +4678,7 @@ function plReset(){
   Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, paso: null, turno: 0,
     fuentes: null, excluir: null, rev: null, cambios: null, nuevos: 0,
     asp: null, aspEdit: null, inst: null, prueba: null,
-    cono: null, por: null, ordenando: null, dar: null, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, ladoAbierto: null, dicta: null,
+    releyendo: false, cono: null, por: null, ordenando: null, dar: null, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, ladoAbierto: null, dicta: null,
     conex: null, agenda: null, cobro: null, periodo: 'mensual',
     chats: null, chatAbierto: null, chatMsgs: null, guia: 'wordpress', ocupado: false });
 }
@@ -4884,6 +4886,8 @@ async function plAsistente(silencioso){
   if (!silencioso) pintaEn(plCabAsistente(paso) + esqueleto());
   const e = await plRpc('mt_alta_estado', { p_slug: slug });
   if (turno !== PL.turno || VISTA !== 'asistente') return;
+  // Al acabar una lectura (la primera o «Volver a leer»), se dice: si no, parece que no ha pasado nada (04/12).
+  const acaba = PL.alta?.estado === 'leyendo' && e.ok && e.autoservicio && e.estado !== 'leyendo';
   if (e.ok && e.autoservicio) PL.alta = e;
   if (PL.alta?.estado === 'leyendo') return pintaEn(plCabAsistente(paso) + plLeyendo(), silencioso);
   // 470: el aspecto del chat se lee en todos los pasos (Pruébalo va siempre al lado).
@@ -4909,6 +4913,12 @@ async function plAsistente(silencioso){
   pintaEn(plCabAsistente(paso) + plRejilla(plCuerpoPaso(paso)), silencioso);
   plVistaChat();
   if (paso === 'sabe') plSondearPendiente();
+  if (acaba){
+    const n = paso === 'web' && PL.fuentes?.ok ? plPaginas().filter(x => !PL.excluir.has(x.u)).length : Number(e.lectura?.paginas) || 0;
+    coAviso(e.lectura?.ok === false ? 'No hemos podido leer tu web. En «Lo que sabe» puedes darle la información de otra forma.'
+      : (PL.releyendo ? 'Hemos vuelto a leer tu web' : 'Hemos leído tu web') + (n ? `: ${n} ${n === 1 ? 'página' : 'páginas'}.` : '.'), false, 8000);
+    PL.releyendo = false;
+  }
 }
 function plCuerpoPaso(paso){
   return paso === 'web' ? plPasoWeb() : paso === 'sabe' ? plPasoSabe() : paso === 'habla' ? plPasoHabla() : plPasoPoner();
@@ -4953,7 +4963,7 @@ function plPasoWeb(){
   const usadas = lista.filter(p => !PL.excluir.has(p.u)).length;
   return `<div class="panel">
     <div class="cabpanel"><div><h3>${esc(f.dominio || f.web || 'Tu web')}</h3>
-      <p class="pl-meta">${lec.en ? 'Leída el ' + esc(plFecha(lec.en)) + ' · ' : ''}<span id="pl-usadas">${nf.format(usadas)}</span> de ${nf.format(lista.length)} páginas</p></div>
+      <p class="pl-meta">${lec.en ? esc(plLeida(lec.en)) + ' · ' : ''}<span id="pl-usadas">${nf.format(usadas)}</span> de ${nf.format(lista.length)} páginas</p></div>
       ${f.web ? `<a class="cbtn" href="${esc(f.web)}" target="_blank" rel="noopener noreferrer">Abrir la web</a>` : ''}</div>
     ${lec.ok === false && lec.motivo ? `<p class="pl-aviso ojo">${esc(lec.motivo)}</p>` : ''}
     ${lista.length ? `<ul class="pl-paginas">${lista.map(p => `<li><label>
@@ -4961,10 +4971,21 @@ function plPasoWeb(){
         <span><b>${esc(p.t || plRuta(p.u))}</b><small>${esc(plRuta(p.u))}</small></span></label></li>`).join('')}</ul>`
       : '<div class="vacio">Vuelve a leer tu web para ver aquí sus páginas.</div>'}
     <div class="acc">
-      <button class="btn corto" type="button" data-pl="releer" ${!puede || !f.relecturas_quedan ? 'disabled' : ''}>${plExcluirCambiado() ? 'Guardar y volver a leer' : 'Volver a leer mi web'}</button>
+      <button class="cbtn" type="button" data-pl="releer" ${!puede || !f.relecturas_quedan ? 'disabled' : ''}>${plExcluirCambiado() ? 'Guardar y volver a leer' : 'Volver a leer mi web'}</button>
       <span class="pl-meta" id="pl-relee">${plReleeTxt()}</span>
     </div>
-  </div>`;
+  </div>
+  ${plSiguiente('sabe')}`;
+}
+// 04/12 (el usuario no sabía qué venía después de «Tu web»): «Siguiente» abajo a la derecha de cada paso.
+function plSiguiente(paso, html = ''){
+  const t = (PL_PASOS.find(x => x[0] === paso) || [])[1];
+  return `<div class="pl-barra">${html}<button class="btn corto pl-pri" type="button" data-pl="paso" data-paso="${paso}">Siguiente: ${esc(t || '')} →</button></div>`;
+}
+// «Leída hoy a las 21:40» o «Leída el 4 de diciembre de 2026».
+function plLeida(t){
+  const d = new Date(t), dia = x => x.toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' });
+  return dia(d) === dia(new Date()) ? 'Leída hoy a las ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : 'Leída el ' + plFecha(t);
 }
 function plReleeTxt(){
   const f = PL.fuentes, n = f?.relecturas_quedan || 0;
@@ -4975,7 +4996,7 @@ async function plReleer(b){
   b.disabled = true;
   const r = await plRpc('mt_alta_releer', { p_slug: PL.slug, p_excluir: [...PL.excluir] });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || 'No se ha podido volver a leer tu web.'); }
-  PL.alta = { ...(PL.alta || {}), estado: 'leyendo' };
+  PL.alta = { ...(PL.alta || {}), estado: 'leyendo' }; PL.releyendo = true;
   plAsistente();
 }
 
@@ -5027,8 +5048,13 @@ function plPasoSabe(){
     ${lista('preguntas', 'Preguntas frecuentes', 'Añadir pregunta y respuesta')}
     ${plDeDondeHtml()}
     ${motivos}
-    ${puede ? `<div class="pl-barra"><button class="btn corto" type="button" data-pl="guardar">Guardar</button>
-      ${PL.alta?.estado !== 'confirmada' ? '<button class="btn corto pl-pri" type="button" data-pl="confirmar">Confirmar y poner en marcha</button>' : ''}</div>` : ''}`;
+    ${!puede ? plSiguiente('habla') : PL.alta?.estado !== 'confirmada'
+      ? `<div class="pl-barra pl-barra-conf"><p class="pl-meta">Tu asistente aún no contesta a nadie. Cuando esto esté bien, pulsa «Confirmar y poner en marcha».</p>
+          <button class="btn corto" type="button" data-pl="guardar">Guardar</button>
+          <button class="btn corto" type="button" data-pl="paso" data-paso="habla">Siguiente: Cómo habla →</button>
+          <button class="btn corto pl-pri" type="button" data-pl="confirmar">Confirmar y poner en marcha</button></div>`
+      : `<div class="pl-barra"><button class="btn corto" type="button" data-pl="guardar">Guardar</button>
+          <button class="btn corto pl-pri" type="button" data-pl="paso" data-paso="habla">Siguiente: Cómo habla →</button></div>`}`;
 }
 function plFilas(t){
   const r = PL.rev, c = PL.cambios, filas = r[t] || [], dis = veEscritura() ? '' : 'disabled';
@@ -5652,7 +5678,7 @@ function plPasoHabla(){
       <label>Preguntas sugeridas</label>
       ${ae.sugeridas.map((s, i) => `<input type="text" maxlength="80" value="${esc(s)}" placeholder="${['¿Tenéis despachos libres?', '¿Cuánto cuesta un puesto fijo?', '¿Puedo ir a verlo?', '¿Qué horario tenéis?'][i]}" data-pl="asp" data-c="sug" data-i="${i}" aria-label="Pregunta sugerida ${i + 1}" ${asDis}>`).join('')}
     </div>` : ''}
-    ${puede ? '<div class="pl-barra"><button class="btn corto pl-pri" type="button" data-pl="hablaguarda">Guardar</button></div>' : ''}`;
+    ${plSiguiente('poner', puede ? '<button class="btn corto" type="button" data-pl="hablaguarda">Guardar</button>' : '')}`;
 }
 async function plHablaGuardar(b){
   const e = PL.hablaEdit; if (!e) return;

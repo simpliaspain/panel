@@ -918,6 +918,34 @@ await seccion('470 · Cómo habla', async () => {
   p.w.close();
 });
 
+await seccion('«Siguiente» en cada paso y aviso al acabar de leer (04/12, el usuario se perdía en «Tu web»)', async () => {
+  const c = cliente();
+  const p = await entrar(c);
+  const sig = () => p.$('#vista .pl-barra .pl-pri[data-pl="paso"]');
+  comprobar('Tu web: el botón principal lleva a Lo que sabe', sig()?.dataset.paso + '|' + sig()?.textContent, 'sabe|Siguiente: Lo que sabe →');
+  comprobar('«Volver a leer mi web» pasa a secundario', p.$('[data-pl="releer"]').className, 'cbtn');
+  comprobar('si es de hoy, con la hora', /Leída hoy a las \d{2}:\d{2}/.test(p.$('#vista .pl-meta').textContent), true);
+  await clic(p, p.$('[data-pl="releer"]'), 120);
+  comprobar('mientras lee, la pantalla de espera', /Estamos leyendo tu web/.test(p.$('#vista').textContent), true);
+  c.st.estado = 'revisar';
+  await p.ev('plTic()'); await espera(80);
+  comprobar('al acabar, lo dice', p.$('#cotoast')?.textContent, 'Hemos vuelto a leer tu web: 3 páginas.');
+  comprobar('y vuelve a Tu web con «Siguiente»', !!sig(), true);
+  await clic(p, sig(), 150);
+  comprobar('«Siguiente» abre Lo que sabe', p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
+  comprobar('sin poner en marcha, dice qué pulsar', /Tu asistente aún no contesta a nadie\. Cuando esto esté bien, pulsa «Confirmar y poner en marcha»\./.test(p.$('.pl-barra').textContent)
+    && p.$('.pl-barra .pl-pri')?.dataset.pl, 'confirmar');
+  await clic(p, p.$('.pl-barra [data-paso="habla"]'), 150);
+  comprobar('y también se puede seguir a Cómo habla', p.$('.pl-pasos button.on')?.dataset.paso, 'habla');
+  comprobar('Cómo habla: Siguiente a Ponlo en tu web', sig()?.textContent, 'Siguiente: Ponlo en tu web →');
+  p.w.close();
+  const v = await entrar(cliente({ estado: 'confirmada' }));
+  await clic(v, v.$('nav button[data-v="asistente"]'), 100);
+  await clic(v, v.$('[data-pl="paso"][data-paso="sabe"]'), 150);
+  comprobar('en marcha: Lo que sabe sigue a Cómo habla', v.$('#vista .pl-barra .pl-pri')?.dataset.paso, 'habla');
+  v.w.close();
+});
+
 await seccion('470 · Enlaces #asistente/sabe y #asistente/habla', async () => {
   const base = 'https://panel.simpliaspain.com/staging/';
   const a = await entrar(cliente({ estado: 'confirmada' }), { url: base + '#asistente/sabe' });
