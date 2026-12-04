@@ -1274,7 +1274,9 @@ await seccion('Equipo de Simplia · candado: la misma vista cerrado y abierto', 
   const abierto = await fotoPantallas(p);
   for (const v of Object.keys(abierto)){
     comprobar(`${v}: hay controles que comparar`, abierto[v].length > 0, true);
-    const falta = abierto[v].filter((x, i) => cerrado[v][i] !== x);    comprobar(`${v}: lo mismo con el candado cerrado que abierto${falta.length ? ' (distinto: ' + falta.slice(0, 3).join(' / ') + ')' : ''}`,
+    const falta = abierto[v].filter((x, i) => cerrado[v][i] !== x);    if (falta.length) console.log(`  [diagnóstico ${v}] CERRADO=${JSON.stringify(cerrado[v])}
+  [diagnóstico ${v}] ABIERTO=${JSON.stringify(abierto[v])}`);
+    comprobar(`${v}: lo mismo con el candado cerrado que abierto${falta.length ? ' (distinto: ' + falta.slice(0, 3).join(' / ') + ')' : ''}`,
       JSON.stringify(cerrado[v]) === JSON.stringify(abierto[v]), true);
   }
   await cerrarLimpio(p);
