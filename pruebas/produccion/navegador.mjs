@@ -163,7 +163,10 @@ function rpcCliente(fn, a){
     // mt_mensajes_contacto2 (SQL 54) es la que pide hoy leerMensajes; la de
     // siempre queda de respaldo. Las dos devuelven lo mismo aquí.
     case 'mt_mensajes_contacto': case 'mt_mensajes_contacto2': return (MENSAJES[a.p_user_ref] || []).map(m => ({ ...m }));
-    case 'mt_mis_leads': return PERSONAS.map(p => ({ ...p, ultima:ahora() }));
+    // Misma hora para todas las filas de la respuesta: con ahora() por fila, un cambio de
+    // milisegundo entre una y otra cambiaba el orden de la lista (Leads ordena por «Última»)
+    // y a veces la primera fila era otra persona (04/12, falló en GitHub, no en local).
+    case 'mt_mis_leads': { const t = ahora(); return PERSONAS.map(p => ({ ...p, ultima:t })); }
     case 'mt_embudo_resumen': return [{ etapa:'entrada', leads:3 }];
     case 'mt_demanda': return DEMANDA.map(d => ({ ...d, generico:false }));
     case 'mt_mis_numeros': return null;
@@ -1209,11 +1212,9 @@ const controles = (p, raiz = '#vista') => [...p.w.document.querySelectorAll(`${r
   .filter(e => !e.closest('#opfranja'))
   .map(e => [e.tagName, e.id, e.getAttribute('data-cr') || '', e.disabled ? 'off' : '',
              (e.textContent || e.value || '').replace(/\s+/g, ' ').replace(/\d+/g, '#').trim().slice(0, 40)].join('|'));
-// 04/12: antes se esperaba un tiempo fijo (120 ms) y se fotografiaba. En el
-// servidor de GitHub, más lento, a veces la lista o la ficha aún no habían
-// llegado de la «base de datos» simulada y la foto salía incompleta (solo en
-// la primera pasada, la del candado cerrado), con un falso «distinto». Ahora
-// se espera a que aparezca lo que se va a mirar, no a que pase un rato.
+// 04/12: antes se esperaba un tiempo fijo (120 ms) y se fotografiaba. Si la lista
+// o la ficha tardaban más (servidor lento), la foto salía incompleta. Ahora se
+// espera a que aparezca lo que se va a mirar, no a que pase un rato.
 async function hasta(cond, max = 8000){
   const fin = Date.now() + max;
   while (Date.now() < fin){ if (cond()) return true; await espera(25); }
