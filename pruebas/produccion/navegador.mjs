@@ -1209,13 +1209,28 @@ const controles = (p, raiz = '#vista') => [...p.w.document.querySelectorAll(`${r
   .filter(e => !e.closest('#opfranja'))
   .map(e => [e.tagName, e.id, e.getAttribute('data-cr') || '', e.disabled ? 'off' : '',
              (e.textContent || e.value || '').replace(/\s+/g, ' ').replace(/\d+/g, '#').trim().slice(0, 40)].join('|'));
+// 04/12: antes se esperaba un tiempo fijo (120 ms) y se fotografiaba. En el
+// servidor de GitHub, más lento, a veces la lista o la ficha aún no habían
+// llegado de la «base de datos» simulada y la foto salía incompleta (solo en
+// la primera pasada, la del candado cerrado), con un falso «distinto». Ahora
+// se espera a que aparezca lo que se va a mirar, no a que pase un rato.
+async function hasta(cond, max = 8000){
+  const fin = Date.now() + max;
+  while (Date.now() < fin){ if (cond()) return true; await espera(25); }
+  return false;
+}
 async function fotoPantallas(p){
   const f = {};
-  await ir(p, 'ajustes'); await espera(120); f.ajustes = controles(p);
-  await ir(p, 'convs'); await espera(80);
-  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`)?.click(); await espera(80); f.convs = controles(p);
-  await ir(p, 'embudo'); await espera(120);
-  p.$('.crm-fila[data-crmk]')?.click(); await espera(120); f.embudo = [...controles(p), ...controles(p, '#crm-cajon')];
+  await ir(p, 'ajustes'); await hasta(() => !!p.$('#guardar')); await espera(120); f.ajustes = controles(p);
+  await ir(p, 'convs');
+  await hasta(() => !!p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`));
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`)?.click();
+  await hasta(() => !!p.$('#wa-txt')); await espera(80); f.convs = controles(p);
+  await ir(p, 'embudo');
+  await hasta(() => !!p.$('.crm-fila[data-crmk]'));
+  p.$('.crm-fila[data-crmk]')?.click();
+  await hasta(() => !!p.$('#crm-cajon.on #pficha #f_notas')); await espera(120);
+  f.embudo = [...controles(p), ...controles(p, '#crm-cajon')];
   return f;
 }
 await seccion('Equipo de Simplia · candado: la misma vista cerrado y abierto', async () => {
