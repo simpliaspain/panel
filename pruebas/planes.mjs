@@ -93,8 +93,10 @@ function cliente(o = {}){
       case 'mt_agenda_config': return { ok: true, modo: st.agenda, usa_calcom: false, centros: st.centros };
       case 'mt_agenda_centro_guardar': st.centros.push({ ...a.p_datos, activo: true }); return { ok: true, clave: a.p_datos.clave };
       case 'mt_agenda_encender': st.agenda = a.p_encender ? 'todos' : ''; return { ok: true, modo: st.agenda };
-      case 'mt_panel_socios_estado': return { ok: true, autoservicio: false, plan: { codigo: plan, socios: plan !== 'gratis' },
+      case 'mt_panel_socios_estado': if (o.socEstado) return { ok: true, ...o.socEstado };
+        return { ok: true, autoservicio: false, plan: { codigo: plan, socios: plan !== 'gratis' },
         socios: { total: st.socios || 0 }, cargas: st.socios ? [{ id: 1, en: ahora(), archivo: 'socios.xlsx' }] : [] };
+      case 'mt_panel_socios_ajustes': return o.socRespuesta || { ok: true, cambios: [], estado: { ok: true, ...o.socEstado } };
       case 'mt_panel_socios_importar': {
         const filas = a.p_filas.filter(x => Object.keys(x).length), malas = filas.filter(x => !/@/.test(x.Correo || ''));
         const errores = malas.map(x => ({ fila: a.p_filas.indexOf(x) + 2, campo: 'Correo', problema: 'El correo no es válido.', valor: x.Correo }));
@@ -344,6 +346,54 @@ await seccion('Conexiones: socios con Excel (fase 8)', async () => {
   comprobar('y la tarjeta cuenta los clientes', /2 clientes/.test(p.$('#vista').textContent), true);
   await p.ev('plSociosElegido')({ files: [{ name: 'lista.csv', size: 10, arrayBuffer: async () => new ArrayBuffer(10) }], value: 'x' });
   comprobar('un .csv no se manda', llamo('mt_panel_socios_importar').length, 2);
+  p.w.close();
+});
+
+await seccion('Conexiones: «Tus clientes», cumpleaños y reseñas los enciende el centro (SQL 430)', async () => {
+  const disp = { socios: ['centro', 'red', 'a_medida'] };
+  const base = (cambios = {}) => ({ autoservicio: true, empresa: 'Centro Gratis', plan: { codigo: 'centro', socios: true, disponible_en: disp },
+    pack: { contratado: false, contrato_encargo: '2026-12-01', socios_informados: null },
+    felicitaciones: { activo: false, whatsapp: { activo: false, plantilla: null, aprobada: null, canal: false } }, resenas: { activo: false },
+    resultados_a: ['dueno@gratis.es'], centros: [], socios: { total: 3, con_nacimiento: 2, whatsapp_posibles: 1 }, cargas: [], ...cambios });
+  const ir = async (c) => { const p = await entrar(c); await clic(p, p.$('nav button[data-v="conexiones"]'), 120); return p; };
+  // Free: las dos opciones, con «Disponible en …», sin poder tocarlas
+  let p = await ir(cliente({ estado: 'confirmada', socEstado: { autoservicio: false, plan: { codigo: 'gratis', socios: false, disponible_en: disp }, socios: { total: 0 }, cargas: [] } }));
+  let t = p.$('#pl-socaj')?.textContent || '';
+  comprobar('Free: cumpleaños y reseñas con «Disponible en Individual, Equipo y A medida»',
+    /Felicitar su cumpleaños/.test(t) && /reseña en Google/.test(t) && (t.match(/Disponible en Individual, Equipo y A medida/g) || []).length === 2, true);
+  comprobar('Free: casillas apagadas, sin Guardar y con «Ver planes»', p.$$('#pl-socaj input:not([disabled])').length === 0 && !p.$('[data-pl="sociosaj"]') && !!p.$('#pl-socaj [data-pl="irplan"]'), true);
+  p.w.close();
+  // Individual con el autoservicio cerrado: lo ve, no lo toca
+  p = await ir(cliente({ plan: 'centro', estado: 'confirmada', socEstado: base({ autoservicio: false }) }));
+  t = p.$('#pl-socaj')?.textContent || '';
+  comprobar('autoservicio cerrado: «lo encendemos nosotros» y nada se puede tocar', /lo encendemos nosotros/.test(t) && p.$$('#pl-socaj input:not([disabled])').length === 0 && !p.$('[data-pl="sociosaj"]'), true);
+  p.w.close();
+  // Individual con el autoservicio abierto: WhatsApp dice qué falta; reseñas piden enlace e «informados»
+  p = await ir(cliente({ plan: 'centro', estado: 'confirmada', socEstado: base() }));
+  t = p.$('#pl-socaj')?.textContent || '';
+  comprobar('WhatsApp sin canal ni plantilla: dice las dos cosas y que va por correo', !p.$('[data-soc="whatsapp"]') && /conectar tu WhatsApp/.test(t) && /Meta apruebe/.test(t) && /les llega por correo/.test(t), true);
+  comprobar('cuántos tienen fecha de nacimiento', t.includes('(2 de 3)'), true);
+  comprobar('nunca «socios» en la tarjeta', /socio/i.test(t), false);
+  p.$('[data-soc="felicitaciones"]').checked = true; p.$('[data-soc="resenas"]').checked = true;
+  await clic(p, p.$('[data-pl="sociosaj"]'), 120);
+  comprobar('reseñas sin «He informado…»: lo pide y no llama', llamo('mt_panel_socios_ajustes').length === 0 && /He informado a mis clientes/.test(p.$('#cotoast')?.textContent || ''), true);
+  p.$('[data-soc="informados"]').checked = true; p.$('#pl-socr-0').value = 'https://g.page/r/ABC/review';
+  await clic(p, p.$('[data-pl="sociosaj"]'), 150);
+  const aj = llamo('mt_panel_socios_ajustes').pop()?.[1]?.p_ajustes;
+  comprobar('guarda todo junto: cumpleaños, reseñas, informados y el centro con su enlace', JSON.stringify(aj),
+    JSON.stringify({ felicitaciones: 'Sí', resenas: 'Sí', confirma_informados: 'Sí', centros: [{ nombre: 'Centro Gratis', google_resena_url: 'https://g.page/r/ABC/review' }] }));
+  comprobar('y dice «Guardado.»', /Guardado/.test(p.$('#cotoast')?.textContent || ''), true);
+  p.w.close();
+  // Con canal y plantilla aprobada: casilla de WhatsApp y aviso del coste
+  p = await ir(cliente({ plan: 'centro', estado: 'confirmada', socEstado: base({ felicitaciones: { activo: true, whatsapp: { activo: false, plantilla: 'felicitacion_cumple_socio', aprobada: '2026-12-01', canal: true } },
+    centros: [{ slug: 'norte', nombre: 'Norte', google_resena_url: 'https://g.page/r/N/review', activo: true }] }),
+    socRespuesta: { ok: false, error: 'ajustes_no_validos', errores: [{ campo: 'whatsapp', problema: 'Falta que Meta apruebe el mensaje de cumpleaños.' }] } }));
+  t = p.$('#pl-socaj')?.textContent || '';
+  comprobar('con canal y plantilla: «También por WhatsApp» y que lo cobra Meta', !!p.$('[data-soc="whatsapp"]') && /Meta cobra cada mensaje/.test(t) && t.includes('1 cliente)'), true);
+  p.$('[data-soc="whatsapp"]').checked = true; p.$('#pl-socpara').value = 'a@x.es, B@x.es';
+  await clic(p, p.$('[data-pl="sociosaj"]'), 150);
+  comprobar('solo manda lo que cambia', JSON.stringify(llamo('mt_panel_socios_ajustes').pop()?.[1]?.p_ajustes), JSON.stringify({ whatsapp: 'Sí', resultados_a: ['a@x.es', 'b@x.es'] }));
+  comprobar('si el servidor dice que falta algo, lo enseña', /Meta apruebe/.test(p.$('#cotoast')?.textContent || ''), true);
   p.w.close();
 });
 
