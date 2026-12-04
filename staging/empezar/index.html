@@ -2,8 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<!-- Alta automática (fase 5 de los planes, 02/12/2026). Un centro se da de alta solo:
-     web + correo (o Google), lee su web, revisa lo que sabe su asistente y lo confirma.
+<!-- Alta automática (fase 5 de los planes, 02/12/2026). Un centro se da de alta solo.
+     Desde el 04/12 (SQL 451) en dos pasos: 1) la cuenta: correo + contraseña + teléfono + ciudad, con un código
+     por correo (o Google y luego teléfono y ciudad); 2) la web: la lee, revisa lo que sabe su asistente y lo confirma.
      Guía: entregas/2026-12-02-alta-automatica/GUIA.md del repositorio simpliaspain.
      Mismas reglas que el panel: solo carga de aquí, de Supabase y de n8n, más Cloudflare Turnstile (frena robots). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://challenges.cloudflare.com https://eu.i.posthog.com https://eu-assets.i.posthog.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -46,7 +47,7 @@
   .tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:24px;margin:16px 0}
   label.campo{display:block;font-weight:600;font-size:13px;margin:16px 0 6px}
   label.campo:first-child{margin-top:0}
-  input[type=text],input[type=email],input[type=url],textarea{width:100%;padding:12px;border:1px solid var(--borde-fuerte);border-radius:10px;background:var(--blanco);color:var(--tinta)}
+  input[type=text],input[type=email],input[type=url],input[type=password],input[type=tel],textarea{width:100%;padding:12px;border:1px solid var(--borde-fuerte);border-radius:10px;background:var(--blanco);color:var(--tinta)}
   textarea{min-height:88px;resize:vertical;line-height:1.5}
   input:focus,textarea:focus{outline:2px solid var(--pulso);outline-offset:1px;border-color:var(--pulso)}
   .ayuda{color:var(--tinta-suave);font-size:13px;margin-top:6px}
@@ -93,6 +94,12 @@
   code.linea{display:block;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--fondo-hueco);border:1px solid var(--linea);border-radius:10px;padding:12px;word-break:break-all}
   .fijo{position:sticky;bottom:0;background:var(--fondo);border-top:1px solid var(--linea);padding:16px 0;margin-top:24px}
   .fijo .botones{margin-top:0}
+  /* Alta en dos pasos (04/12): primero la cuenta, después el asistente */
+  .paso{display:inline-block;font-size:13px;font-weight:700;color:var(--pulso-texto);margin-bottom:8px}
+  .pwcaja{position:relative}
+  .pwcaja input{padding-right:64px}
+  .pwcaja button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;color:var(--pulso-texto);font-size:13px;font-weight:700;padding:8px}
+  input.codigo{font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:8px;text-align:center;max-width:260px}
   .nota{color:var(--tinta-suave);font-size:13px}
   a{color:var(--pulso-texto)}
   /* Aviso de cookies de análisis (PostHog, 03/12) */
@@ -113,30 +120,86 @@
   <!-- Turnstile (invisible): fuera de las pantallas, para que también funcione de vuelta de Google -->
   <div id="ts"></div>
 
-  <!-- 1. Pedir el enlace -->
+  <!-- 1. Paso 1: crear la cuenta (04/12: primero la cuenta, también para el Free) -->
   <section id="pPedir" class="oculto">
-    <h1>Pon un chat en tu web, gratis</h1>
-    <p class="sub">El plan Free es solo un chat para tu web. Escribe tu web y tu correo: la leemos y en unos minutos revisas lo que sabe tu asistente antes de ponerlo en marcha.</p>
+    <span class="paso">Paso 1 de 2</span>
+    <h1>Crea tu cuenta</h1>
+    <p class="sub">Primero tu cuenta. Después creas tu asistente con la web de tu centro.</p>
     <form id="fPedir" class="tarjeta" novalidate>
-      <label class="campo" for="web">Web de tu centro</label>
-      <input id="web" name="web" type="text" inputmode="url" autocomplete="url" placeholder="www.tucentro.es" maxlength="300" required>
-      <label class="campo" for="email">Tu correo</label>
+      <label class="campo" for="email">Correo</label>
       <input id="email" name="email" type="email" autocomplete="email" placeholder="tu@tucentro.es" maxlength="200" required>
-      <p class="ayuda">Te mandamos un enlace para entrar. Sin contraseñas.</p>
+      <label class="campo" for="clave">Contraseña</label>
+      <div class="pwcaja"><input id="clave" name="clave" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        <button type="button" data-ver="clave" aria-label="Ver la contraseña">Ver</button></div>
+      <p class="ayuda">Mínimo 8 caracteres.</p>
+      <div class="rejilla">
+        <div><label class="campo" for="telefono">Teléfono</label>
+          <input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" maxlength="20" required></div>
+        <div><label class="campo" for="ciudad">Ciudad</label>
+          <input id="ciudad" name="ciudad" type="text" autocomplete="address-level2" list="ciudades" placeholder="Madrid" maxlength="80" required></div>
+      </div>
       <div class="trampa" aria-hidden="true"><label for="sitio">No rellenar</label><input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
       <div class="botones">
-        <button class="btn" id="bPedir" type="submit">Mandarme el enlace</button>
+        <button class="btn" id="bPedir" type="submit">Crear mi cuenta</button>
       </div>
       <div id="conGoogle" class="oculto">
         <div class="o">o</div>
         <button class="g-btn" id="bGoogle" type="button">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
           Continuar con Google</button>
-        <p class="ayuda">Con Google, la web y el contrato te los pedimos al volver.</p>
+        <p class="ayuda">Con Google, el teléfono y la ciudad te los pedimos al volver.</p>
       </div>
     </form>
-    <p class="nota">¿Ya tienes cuenta? Entra en <a href="https://panel.simpliaspain.com">panel.simpliaspain.com</a>.</p>
+    <p class="nota">¿Ya tienes cuenta? <a id="aEntrar" href="https://panel.simpliaspain.com">Entra en el panel</a>.</p>
+  </section>
+  <datalist id="ciudades">
+    <option value="Madrid"><option value="Barcelona"><option value="Valencia"><option value="Sevilla"><option value="Zaragoza">
+    <option value="Málaga"><option value="Murcia"><option value="Palma"><option value="Las Palmas de Gran Canaria"><option value="Bilbao">
+    <option value="Alicante"><option value="Córdoba"><option value="Valladolid"><option value="Vigo"><option value="Gijón">
+    <option value="A Coruña"><option value="Granada"><option value="Vitoria-Gasteiz"><option value="Santa Cruz de Tenerife"><option value="Pamplona">
+    <option value="San Sebastián"><option value="Santander"><option value="Oviedo"><option value="Salamanca"><option value="Marbella">
+  </datalist>
+
+  <!-- 1a. El código del correo (paso 1 con correo) -->
+  <section id="pCodigo" class="oculto">
+    <span class="paso">Paso 1 de 2</span>
+    <h1>Mira tu correo</h1>
+    <p class="sub" id="codigoTexto"></p>
+    <form id="fCodigo" class="tarjeta" novalidate>
+      <label class="campo" for="codigo">Código</label>
+      <input id="codigo" class="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
+      <p class="ayuda">Caduca en una hora. Si no lo ves, mira en spam o en promociones.</p>
+      <div class="botones">
+        <button class="btn" id="bCodigo" type="submit">Crear mi cuenta</button>
+        <button class="btn claro" id="bOtroCodigo" type="button">Mandarme otro código</button>
+        <button class="btn claro" id="bCambiarCorreo" type="button">Cambiar el correo</button>
+      </div>
+    </form>
+    <p class="nota">Si ese correo ya tiene cuenta, no te llegará nada: <a class="aPanel" href="https://panel.simpliaspain.com">entra en el panel</a>.</p>
+  </section>
+
+  <!-- 1c. Completar la cuenta (vuelta de Google, o si faltó algo al crearla) -->
+  <section id="pDatos" class="oculto">
+    <span class="paso">Paso 1 de 2</span>
+    <h1>Completa tu cuenta</h1>
+    <p class="sub" id="datosSub">Solo nos falta tu teléfono y la ciudad de tu centro.</p>
+    <form id="fDatos" class="tarjeta" novalidate>
+      <div id="datosClave" class="oculto">
+        <label class="campo" for="clave2">Contraseña</label>
+        <div class="pwcaja"><input id="clave2" type="password" autocomplete="new-password" minlength="8" maxlength="72">
+          <button type="button" data-ver="clave2" aria-label="Ver la contraseña">Ver</button></div>
+        <p class="ayuda">Mínimo 8 caracteres.</p>
+      </div>
+      <div class="rejilla">
+        <div><label class="campo" for="telefono2">Teléfono</label>
+          <input id="telefono2" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" maxlength="20" required></div>
+        <div><label class="campo" for="ciudad2">Ciudad</label>
+          <input id="ciudad2" type="text" autocomplete="address-level2" list="ciudades" placeholder="Madrid" maxlength="80" required></div>
+      </div>
+      <label class="check"><input id="acepto3" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+      <div class="botones"><button class="btn" id="bDatos" type="submit">Seguir</button></div>
+    </form>
   </section>
 
   <!-- 1b. Enlace mandado -->
@@ -149,15 +212,16 @@
     </div>
   </section>
 
-  <!-- 2. Con sesión pero sin web (vuelta de Google) -->
+  <!-- 2. Paso 2: la web y el asistente (ya con la cuenta) -->
   <section id="pWeb" class="oculto">
-    <h1 id="webTitulo">Un último dato</h1>
-    <p class="sub" id="webSub">¿Cuál es la web de tu centro?</p>
+    <span class="paso">Paso 2 de 2</span>
+    <h1 id="webTitulo">Crea tu asistente</h1>
+    <p class="sub" id="webSub">Escribe la web de tu centro. La leemos y en unos minutos revisas lo que sabe tu asistente antes de ponerlo en marcha. El plan Free es un chat para tu web.</p>
     <form id="fWeb" class="tarjeta" novalidate>
       <label class="campo" for="web2">Web de tu centro</label>
       <input id="web2" type="text" inputmode="url" autocomplete="url" placeholder="www.tucentro.es" maxlength="300" required>
-      <label class="check"><input id="acepto2" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
-      <div class="botones"><button class="btn" id="bWeb" type="submit">Dar de alta mi asistente</button></div>
+      <label class="check oculto" id="acepto2Caja"><input id="acepto2" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+      <div class="botones"><button class="btn" id="bWeb" type="submit">Crear mi asistente</button></div>
     </form>
   </section>
 
@@ -237,7 +301,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-04b · alta automática (planes Free, Individual y Equipo) · PostHog · botón de Google como el del panel · aviso de cookies pequeño';
+const VERSION = '2026-12-04c · alta en dos pasos: primero la cuenta (correo, contraseña, teléfono y ciudad, o Google), después el asistente';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -262,7 +326,7 @@ const sb = window.supabase.createClient(URL_SB, KEY, {
 });
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ['pPedir', 'pMandado', 'pWeb', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
+const PANTALLAS = ['pPedir', 'pCodigo', 'pDatos', 'pMandado', 'pWeb', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
 function ver(id){ for (const p of PANTALLAS) $(p).classList.toggle('oculto', p !== id); window.scrollTo(0, 0); }
 function aviso(texto, tipo = 'mal'){
   const a = $('aviso');
@@ -478,35 +542,151 @@ document.addEventListener('click', (e) => {
   } else phOlvidar();
 });
 
-// ---------- 1. Pedir el enlace ----------
-$('fPedir').addEventListener('submit', async (ev) => {
-  ev.preventDefault(); aviso('');
-  const web = $('web').value.trim(), email = $('email').value.trim();
-  if (!web) return aviso('Escribe la dirección de la web de tu centro.');
-  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso('Revisa el correo: no parece una dirección válida.');
-  if (!$('acepto').checked) return aviso('Para seguir tienes que aceptar las condiciones del servicio, la política de uso aceptable y el contrato de encargado del tratamiento.');
+// ---------- 1. Paso 1: la cuenta (SQL 451, 04/12) ----------
+// Con correo: la página pide a n8n un código (Turnstile y topes; nunca se le manda la contraseña). La persona lo
+// escribe aquí mismo: con él se abre la sesión y la contraseña se pone directamente en Supabase (updateUser).
+// Después, ya con sesión, mt_alta_cuenta_guardar apunta el teléfono, la ciudad y el contrato aceptado.
+// Con Google: vuelve con sesión y se le piden el teléfono, la ciudad y el contrato (pDatos).
+const ACEPTAR = 'Para seguir tienes que aceptar las condiciones del servicio, la política de uso aceptable y el contrato de encargado del tratamiento.';
+// Lo del formulario del paso 1, solo en memoria y solo hasta crear la cuenta (la contraseña nunca se guarda en el navegador).
+let CUENTA = null;
+// Igual que mt_alta_telefono (SQL 451): 9 cifras de España o con el prefijo del país.
+function telefonoLimpio(v){
+  let t = String(v || '').replace(/[\s.()-]/g, '');
+  if (t.startsWith('00')) t = '+' + t.slice(2);
+  if (/^[6789]\d{8}$/.test(t)) return '+34' + t;
+  if (t.startsWith('+34')) return /^\+34[6789]\d{8}$/.test(t) ? t : null;
+  return /^\+[1-9]\d{7,14}$/.test(t) ? t : null;
+}
+function revisarDatos(tel, ciudad){
+  if (!telefonoLimpio(tel)) return 'Revisa el teléfono: escríbelo con 9 cifras (600 000 000) o con el prefijo de tu país.';
+  const c = ciudad.trim();
+  if (c.length < 2 || !/[A-Za-zÀ-ÿ]/.test(c) || /[0-9<>{}\[\]@#$%^*=+|\\~`"_]/.test(c)) return 'Escribe la ciudad de tu centro.';
+  return '';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-ver]'); if (!b) return;
+  const i = $(b.dataset.ver), ver = i.type === 'password';
+  i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Ver';
+  b.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Ver la contraseña');
+});
+async function pedirCodigo(){
   const c = await cargarContrato();
   if (!c) return aviso(MENSAJE_GENERAL);
-  const b = $('bPedir'); b.disabled = true; b.textContent = 'Mandando…';
+  const turnstile = await tokenTurnstile();
+  const r = await fetch(N8N_ENLACE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paso: 'cuenta', email: CUENTA.email, acepto: c.version, base: BASE, sitio: $('sitio').value, turnstile }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok && j.ok){
+    ph('alta_enlace_pedido', { via: 'codigo' });
+    $('codigoTexto').textContent = 'Te hemos mandado un código a ' + CUENTA.email + '. Escríbelo aquí para crear tu cuenta.';
+    $('codigo').value = ''; ver('pCodigo'); $('codigo').focus();
+    return '';
+  }
+  ph('alta_error', { paso: 'pedir', codigo: r.status });
+  return j.mensaje || MENSAJE_GENERAL;
+}
+$('fPedir').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); aviso('');
+  const email = $('email').value.trim().toLowerCase(), clave = $('clave').value;
+  const telefono = $('telefono').value, ciudad = $('ciudad').value;
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso('Revisa el correo: no parece una dirección válida.');
+  if (clave.length < 8) return aviso('La contraseña tiene que tener al menos 8 caracteres.');
+  const malo = revisarDatos(telefono, ciudad);
+  if (malo) return aviso(malo);
+  if (!$('acepto').checked) return aviso(ACEPTAR);
+  const b = $('bPedir'); b.disabled = true; b.textContent = 'Creando…';
   try {
-    const turnstile = await tokenTurnstile();
-    const r = await fetch(N8N_ENLACE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, web, acepto: c.version, base: BASE, sitio: $('sitio').value, turnstile }) });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok){
-      ph('alta_enlace_pedido');
-      $('mandadoTexto').textContent = 'Te hemos mandado un enlace a ' + email + '. Ábrelo para seguir.';
-      ver('pMandado');
-    } else { ph('alta_error', { paso: 'pedir', codigo: r.status }); aviso(j.mensaje || MENSAJE_GENERAL); }
+    CUENTA = { email, clave, telefono, ciudad: ciudad.trim() };
+    const fallo = await pedirCodigo();
+    if (fallo) aviso(fallo);
   } catch (e) { ph('alta_error', { paso: 'pedir', codigo: 'red' }); aviso(MENSAJE_GENERAL); }
-  finally { b.disabled = false; b.textContent = 'Mandarme el enlace'; }
+  finally { b.disabled = false; b.textContent = 'Crear mi cuenta'; }
+});
+$('bOtroCodigo').addEventListener('click', async () => {
+  if (!CUENTA) return ver('pPedir');
+  aviso(''); const b = $('bOtroCodigo'); b.disabled = true;
+  try { const fallo = await pedirCodigo(); aviso(fallo || 'Te hemos mandado otro código. Vale el último.', fallo ? 'mal' : 'ok'); }
+  catch (e) { aviso(MENSAJE_GENERAL); }
+  finally { b.disabled = false; }
+});
+$('bCambiarCorreo').addEventListener('click', () => { aviso(''); ver('pPedir'); $('email').focus(); });
+$('fCodigo').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); aviso('');
+  if (!CUENTA) return ver('pPedir');
+  const codigo = $('codigo').value.replace(/\D/g, '');
+  if (codigo.length < 6) return aviso('Escribe el código que te hemos mandado por correo.');
+  const b = $('bCodigo'); b.disabled = true; b.textContent = 'Creando…';
+  try {
+    let r = await sb.auth.verifyOtp({ email: CUENTA.email, token: codigo, type: 'email' });
+    if (r.error) r = await sb.auth.verifyOtp({ email: CUENTA.email, token: codigo, type: 'magiclink' });
+    if (r.error){ ph('alta_error', { paso: 'codigo' }); return aviso('El código no es correcto o ha caducado. Revísalo o pide otro.'); }
+    ph('alta_enlace_abierto', { via: 'codigo' });
+    $('salir').classList.remove('oculto');
+    await completarCuenta();
+  } catch (e) { aviso(MENSAJE_GENERAL); }
+  finally { b.disabled = false; b.textContent = 'Crear mi cuenta'; }
+});
+// Ya con sesión: la contraseña (directa a Supabase) y los datos. Si algo falla, se pide en «Completa tu cuenta».
+async function completarCuenta(){
+  const u = await sb.auth.updateUser({ password: CUENTA.clave });
+  const faltaClave = !!u.error;
+  if (faltaClave) console.warn('contraseña', u.error);
+  const c = await cargarContrato();
+  const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: CUENTA.telefono, p_ciudad: CUENTA.ciudad, p_acepto: c && c.version });
+  const datos = { telefono: CUENTA.telefono, ciudad: CUENTA.ciudad };
+  CUENTA = null;   // fuera la contraseña de la memoria
+  if (faltaClave || !g.ok){
+    mostrarDatos({ ...datos, clave: faltaClave, acepto: g.ok || g.error !== 'acepto' });
+    aviso(faltaClave ? 'Tu cuenta está creada, pero no hemos podido guardar la contraseña: '
+      + (/weak|short|characters/i.test(u.error.message || '') ? 'elige otra más larga o con más variedad.' : 'vuelve a escribirla.')
+      : (g.mensaje || MENSAJE_GENERAL), 'ojo');
+    return;
+  }
+  ph('alta_cuenta_completa', { via: 'correo' });
+  await darDeAlta();
+}
+// «Completa tu cuenta»: vuelta de Google o lo que faltó al crearla.
+let DATOS_CLAVE = false;
+function mostrarDatos(o = {}){
+  DATOS_CLAVE = !!o.clave;
+  $('datosClave').classList.toggle('oculto', !DATOS_CLAVE);
+  $('datosSub').textContent = DATOS_CLAVE ? 'Pon tu contraseña y revisa tus datos.' : 'Solo nos falta tu teléfono y la ciudad de tu centro.';
+  if (o.telefono) $('telefono2').value = o.telefono;
+  if (o.ciudad) $('ciudad2').value = o.ciudad;
+  if (o.acepto) $('acepto3').checked = true;
+  cargarContrato();
+  ver('pDatos');
+}
+$('fDatos').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); aviso('');
+  const telefono = $('telefono2').value, ciudad = $('ciudad2').value, clave = $('clave2').value;
+  if (DATOS_CLAVE && clave.length < 8) return aviso('La contraseña tiene que tener al menos 8 caracteres.');
+  const malo = revisarDatos(telefono, ciudad);
+  if (malo) return aviso(malo);
+  if (!$('acepto3').checked) return aviso(ACEPTAR);
+  const c = await cargarContrato();
+  if (!c) return aviso(MENSAJE_GENERAL);
+  const b = $('bDatos'); b.disabled = true;
+  try {
+    if (DATOS_CLAVE){
+      const u = await sb.auth.updateUser({ password: clave });
+      if (u.error) return aviso('No hemos podido guardar la contraseña: '
+        + (/weak|short|characters/i.test(u.error.message || '') ? 'elige otra más larga o con más variedad.' : 'vuelve a probar.'));
+      DATOS_CLAVE = false; $('clave2').value = ''; $('datosClave').classList.add('oculto');
+    }
+    const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: telefono, p_ciudad: ciudad, p_acepto: c.version });
+    if (!g.ok) return aviso(g.mensaje || MENSAJE_GENERAL);
+    ph('alta_cuenta_completa', { via: 'datos' });
+    await darDeAlta();
+  } catch (e) { aviso(MENSAJE_GENERAL); }
+  finally { b.disabled = false; }
 });
 $('bOtraVez').addEventListener('click', () => ver('pPedir'));
 $('bGoogle').addEventListener('click', async () => {
-  if (!$('acepto').checked) return aviso('Para seguir tienes que aceptar las condiciones del servicio, la política de uso aceptable y el contrato de encargado del tratamiento.');
-  try { sessionStorage.setItem('simplia-alta-web', $('web').value.trim()); } catch {}
   await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: BASE } });
 });
+document.querySelectorAll('#aEntrar, .aPanel').forEach((a) => { a.href = STAGING ? '/staging/' : '/'; });
 
 // ---------- 2. Vuelta del enlace o de Google ----------
 async function entrarConEnlace(){
@@ -562,18 +742,20 @@ async function darDeAlta(web, acepto){
   cargando('Creando tu cuenta…');
   const r = await rpc('mt_alta_autoservicio', web ? { p_web: web, p_acepto: acepto } : {});
   if (!r.ok){
-    if (r.error === 'sin_solicitud' || r.error === 'confirmar'){
-      // 'confirmar': vuelve del enlace; la web es la que pidió y el contrato se acepta aquí, ya con sesión
+    // SQL 451: sin teléfono ni ciudad (vuelta de Google, o la cuenta se quedó a medias) → primero la cuenta
+    if (r.error === 'sin_cuenta'){ mostrarDatos(); return; }
+    if (r.error === 'sin_solicitud' || r.error === 'confirmar' || r.error === 'sin_web'){
+      // 'sin_web': cuenta hecha con el código. 'sin_solicitud': cuenta de Google (hará falta el ticket de Turnstile).
+      // 'confirmar': enlace de antes del 451; la web es la que pidió y el contrato se acepta aquí, ya con sesión.
       MODO_WEB = r.error;
       await cargarContrato();
+      $('acepto2Caja').classList.toggle('oculto', r.error !== 'confirmar');
       if (r.error === 'confirmar'){
         $('webTitulo').textContent = 'Confirma tu alta';
         $('webSub').textContent = 'Comprueba la web de tu centro y acepta el contrato para crear tu cuenta.';
         $('web2').value = String(r.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-      } else {
-        try { $('web2').value = sessionStorage.getItem('simplia-alta-web') || ''; } catch {}
       }
-      ver('pWeb'); return;
+      ver('pWeb'); phUnaVez('alta_paso2'); return;
     }
     if (r.error === 'ya_tienes_cuenta' || r.error === 'eres_del_equipo'){ $('finTexto').textContent = r.mensaje; ver('pFin'); return; }
     if (r.error === 'sin_sesion'){ await sb.auth.signOut(); arrancarSinSesion(); aviso(r.mensaje); return; }
@@ -587,16 +769,18 @@ $('fWeb').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso('');
   const web = $('web2').value.trim();
   if (!web) return aviso('Escribe la dirección de la web de tu centro.');
-  if (!$('acepto2').checked) return aviso('Para seguir tienes que aceptar las condiciones del servicio, la política de uso aceptable y el contrato de encargado del tratamiento.');
-  const c = await cargarContrato();
-  if (!c) return aviso(MENSAJE_GENERAL);
+  // El contrato ya se aceptó en el paso 1 (con sesión); solo los enlaces de antes del 451 lo piden aquí
+  const confirmar = MODO_WEB === 'confirmar';
+  if (confirmar && !$('acepto2').checked) return aviso(ACEPTAR);
+  const c = confirmar ? await cargarContrato() : null;
+  if (confirmar && !c) return aviso(MENSAJE_GENERAL);
   if (MODO_WEB === 'sin_solicitud'){
     const b = $('bWeb'); b.disabled = true;
     const fallo = await ticketTurnstile();
     b.disabled = false;
     if (fallo) return aviso(fallo);
   }
-  await darDeAlta(web, c.version);
+  await darDeAlta(web, confirmar ? c.version : undefined);
 });
 
 // Según cómo va: leyendo → espera; revisar → revisión; confirmada → listo.
