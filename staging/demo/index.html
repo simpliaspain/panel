@@ -111,18 +111,34 @@
   button:focus-visible,input:focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
 
   /* ---------- LOGIN ---------- */
+  /* 04/12 (04d): entrada en dos pasos, como la de PostHog que mandó el usuario:
+     logo arriba, tarjeta centrada, país y correo primero; la contraseña después. */
   #login{min-height:100vh;display:flex;align-items:center;justify-content:center;
-         padding:40px 24px}
-  .lwrap{display:grid;grid-template-columns:1fr 420px;gap:clamp(48px,7vw,110px);
-         align-items:center;max-width:1060px;width:100%}
-  @media(max-width:900px){
-    .lwrap{grid-template-columns:1fr;max-width:420px;gap:0}
-    #login .izq{display:none}
-  }
-  #login h1{font-size:clamp(36px,4.2vw,54px);line-height:1.2;
-            letter-spacing:-.03em;font-weight:800}
-  #login .izq p{margin-top:15px;max-width:34ch;color:var(--tinta-suave);
-                line-height:1.6;font-size:15px}
+         padding:40px 20px;background:linear-gradient(180deg,var(--fondo) 0%,var(--aire) 55%,var(--azul-suave) 100%)}
+  .lwrap{width:100%;max-width:420px}
+  #login .lmarca{text-align:center;font-size:28px;letter-spacing:-.02em;margin:0 0 22px}
+  #login [hidden]{display:none!important}
+  #login .card{padding:32px 28px}
+  @media(max-width:420px){ #login .card{padding:26px 20px} #login .lmarca{font-size:24px} }
+  .paiscaja{position:relative}
+  .paiscaja .bandera{position:absolute;left:14px;top:13px;width:22px;height:16px;border-radius:3px;overflow:hidden;pointer-events:none;box-shadow:0 0 0 1px rgba(10,14,26,.12)}
+  .paiscaja .bandera svg{display:block;width:22px;height:16px}
+  #pais{width:100%;padding:12px 40px 12px 46px;border:1.5px solid var(--linea);border-radius:10px;font:inherit;font-size:15px;
+    margin-bottom:16px;background:var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px;
+    color:var(--tinta);-webkit-appearance:none;appearance:none;cursor:pointer}
+  #pais:focus{border-color:var(--pulso)}
+  #pais:focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
+  .quien{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--fondo);border:1px solid var(--linea);
+    border-radius:10px;padding:6px 6px 6px 14px;margin:0 0 18px;font-size:14px;min-width:0}
+  .quien span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .quien button{background:none;color:var(--pulso-texto);font-size:14px;font-weight:600;text-decoration:underline;padding:8px 10px;min-height:40px;flex:none}
+  .lpie{text-align:center;font-size:14px;color:var(--tinta-suave);margin:18px 0 0}
+  .lpie a{color:var(--pulso-texto);font-weight:600}
+  #login .g-o{margin:18px 0}
+  #login .g-btn{margin:0}
+  #login .estado{margin:-10px 0 18px}
+  #login .g-btn + .g-btn{margin-top:10px}
+  .a-btn svg{width:18px;height:18px}
 
   .card{
     background:var(--blanco);border-radius:var(--r);padding:40px 32px;
@@ -162,8 +178,8 @@
   }
   .btn:hover{filter:brightness(1.08)}
   .btn:disabled{opacity:.55;cursor:not-allowed}
-  .card h2{text-align:center;font-size:32px;line-height:1.2;
-    margin:12px 0 16px;letter-spacing:-.02em}
+  .card h2{text-align:center;font-size:24px;line-height:1.25;
+    margin:0 0 22px;letter-spacing:-.02em}
   .estado{
     display:flex;align-items:center;justify-content:center;gap:8px;
     font-size:13px;color:var(--gris);margin-bottom:24px;
@@ -3664,35 +3680,45 @@ body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 <!-- ================= LOGIN ================= -->
 <section id="login">
   <div class="lwrap">
-    <div class="izq">
-      <h1>Panel de cliente</h1>
-      <p>Lo que hace tu asistente, y con quién.</p>
-    </div>
-    <div>
-      <div class="card">
-        <div class="marca cardmarca">Simplia<span>Spain</span></div>
-        <h2>Tu operación<br><em>nunca duerme.</em></h2>
-        <div class="estado"><span class="dot"></span><span id="ping">Comprobando el servicio</span></div>
-        <div class="err" id="err"></div>
-        <!-- CRM 2026: entrar con Google (Supabase Auth). Oculto hasta encender
-             GOOGLE_ACTIVO: antes hay que activar Google en Supabase (ver LEEME-CRM). -->
+    <div class="marca lmarca">Simplia<span>Spain</span></div>
+    <div class="card">
+      <h2>Entra en tu panel</h2>
+      <!-- 04/12 (04d): «Comprobando el servicio» solo sale si no hay servicio. -->
+      <div class="estado" id="estado" hidden><span class="dot"></span><span id="ping">Comprobando el servicio</span></div>
+      <div class="err" id="err" role="alert"></div>
+      <!-- Paso 1: país y correo; Google (y Apple cuando esté) debajo -->
+      <div id="paso1">
+        <label for="pais">País</label>
+        <div class="paiscaja"><span class="bandera" id="bandera" aria-hidden="true"></span>
+          <select id="pais" autocomplete="country"></select></div>
+        <label for="em">Correo electrónico</label>
+        <input id="em" type="email" autocomplete="username" inputmode="email" placeholder="tu@empresa.com">
+        <button class="btn" id="seguir" type="button">Continuar</button>
+        <div class="g-o" id="g-o" hidden>o</div>
+        <!-- CRM 2026: entrar con Google (Supabase Auth), GOOGLE_ACTIVO. Apple: APPLE_ACTIVO
+             (apagado hasta tener Apple en Supabase, entregas/2026-12-04-entrada-dos-pasos/GUIA-APPLE.md). -->
         <button type="button" class="g-btn" id="g-entrar" hidden>
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-          Entrar con Google</button>
-        <div class="g-o" id="g-o" hidden>o con tu correo</div>
-        <label for="em">Correo electrónico</label>
-        <input id="em" type="email" autocomplete="email" placeholder="tu@empresa.com">
+          Continuar con Google</button>
+        <button type="button" class="g-btn a-btn" id="a-entrar" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-2.99-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.39-.92-2.4-3.66zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.76-.96 2.8 1.02.08 2.05-.52 2.68-1.28z"/></svg>
+          Continuar con Apple</button>
+      </div>
+      <!-- Paso 2: sale siempre, tenga cuenta el correo o no (no se descubre quién tiene cuenta) -->
+      <div id="paso2" hidden>
+        <div class="quien"><span id="quien"></span><button type="button" id="cambiar" aria-label="Cambiar el correo">Cambiar</button></div>
         <label for="pw">Contraseña</label>
         <div class="pwcaja"><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
           <button type="button" class="vercontra" id="vercontra" aria-pressed="false" aria-controls="pw">Mostrar</button></div>
         <label class="recordar" for="recordar" title="Desmárcala en un ordenador compartido: la sesión se cerrará al cerrar la pestaña.">
           <input id="recordar" type="checkbox" checked> Mantener la sesión iniciada
         </label>
-        <button class="btn" id="entrar">Entrar al panel</button>
+        <button class="btn" id="entrar">Entrar</button>
         <button class="olvido" id="olvido" type="button">¿Has olvidado la contraseña?</button>
         <div class="olvmsg" id="olvmsg" role="status" aria-live="polite"></div>
       </div>
     </div>
+    <p class="lpie" id="lpie">¿Aún no tienes cuenta? <a href="empezar/">Empieza aquí</a></p>
   </div>
 </section>
 
@@ -4027,6 +4053,8 @@ const E = k => CFG.etiquetas[k] || '';
     // La página «Pon tu contraseña» sustituye la tarjeta de entrada: ya no hay #ping.
     if (!$('#ping')) return;
     $('#ping').textContent = txt;
+    // 04/12 (04d): con servicio no se enseña nada; solo el aviso si no lo hay.
+    if ($('#estado')) $('#estado').hidden = !!ok;
     // El punto deja de latir y se pone gris si no hay servicio: en
     // verde junto a «sin conexión» se contradecía a sí mismo.
     if (punto) punto.className = 'dot' + (ok ? ' on' : ' mal');
@@ -4063,9 +4091,10 @@ $('#vercontra').addEventListener('click', () => {
 const N8N_RECUPERAR = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/recuperar';
 $('#olvido').addEventListener('click', async () => {
   const b = $('#olvido'), msg = $('#olvmsg'), email = $('#em').value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
-    msg.textContent = 'Escribe arriba tu correo electrónico y vuelve a pulsar «¿Has olvidado la contraseña?».';
-    return $('#em').focus();
+  if (!CORREO_OK.test(email)){
+    // En el paso 2 el correo ya está comprobado; esto queda por si se llama sin él.
+    pasoEntrada(1);
+    return;
   }
   b.disabled = true; msg.textContent = 'Un momento…';
   const base = /\/staging\//.test(location.pathname) ? location.origin + '/staging/' : location.origin + '/';
@@ -4078,7 +4107,82 @@ $('#olvido').addEventListener('click', async () => {
   }
   setTimeout(() => { b.disabled = false; }, 30000);
 });
-$('#em').addEventListener('keydown', e => e.key === 'Enter' && $('#pw').focus());
+/* 04/12 (04d): entrada en dos pasos. El paso 2 sale siempre, tenga cuenta el correo
+   o no: así la entrada no dice qué correos tienen cuenta. */
+const CORREO_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function pasoEntrada(n){
+  $('#paso1').hidden = n !== 1;
+  $('#paso2').hidden = n !== 2;
+  $('#err').style.display = 'none';
+  $('#olvmsg').textContent = '';
+  if (n === 2){ $('#quien').textContent = $('#em').value.trim(); $('#pw').focus(); }
+  else { $('#pw').value = ''; $('#em').focus(); }
+}
+function seguirEntrada(){
+  const em = $('#em'), e = $('#err');
+  em.value = em.value.trim();
+  if (!CORREO_OK.test(em.value)){
+    e.textContent = 'Escribe tu correo completo, por ejemplo tu@empresa.com.';
+    e.style.display = 'block';
+    return em.focus();
+  }
+  pasoEntrada(2);
+}
+$('#seguir').addEventListener('click', seguirEntrada);
+$('#em').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); seguirEntrada(); } });
+$('#cambiar').addEventListener('click', () => pasoEntrada(1));
+
+/* País (04/12, decisión del usuario): de momento solo se recuerda en este navegador.
+   Banderas sencillas dibujadas aquí (franjas), sin imágenes de fuera. */
+const PAISES = [
+  ['ES','España','h',[['#AA151B',1],['#F1BF00',2],['#AA151B',1]]],
+  ['PT','Portugal','v',[['#046A38',2],['#DA291C',3]]],
+  ['AD','Andorra','v',[['#10069F',1],['#FEDF00',1],['#D50032',1]]],
+  ['FR','Francia','v',[['#002654',1],['#FFFFFF',1],['#ED2939',1]]],
+  ['IT','Italia','v',[['#009246',1],['#FFFFFF',1],['#CE2B37',1]]],
+  ['DE','Alemania','h',[['#000000',1],['#DD0000',1],['#FFCE00',1]]],
+  ['NL','Países Bajos','h',[['#AE1C28',1],['#FFFFFF',1],['#21468B',1]]],
+  ['BE','Bélgica','v',[['#000000',1],['#FAE042',1],['#ED2939',1]]],
+  ['IE','Irlanda','v',[['#169B62',1],['#FFFFFF',1],['#FF883E',1]]],
+  ['AT','Austria','h',[['#ED2939',1],['#FFFFFF',1],['#ED2939',1]]],
+  ['MX','México','v',[['#006847',1],['#FFFFFF',1],['#CE1126',1]]],
+  ['AR','Argentina','h',[['#74ACDF',1],['#FFFFFF',1],['#74ACDF',1]]],
+  ['CO','Colombia','h',[['#FCD116',2],['#003893',1],['#CE1126',1]]],
+  ['PE','Perú','v',[['#D91023',1],['#FFFFFF',1],['#D91023',1]]],
+  ['CL','Chile','cl'],
+  ['OT','Otro país','otro']
+];
+const CLAVE_PAIS = 'simplia-pais';
+function banderaSvg(p){
+  const [, , forma, franjas] = p;
+  let dentro = '';
+  if (forma === 'cl') dentro = '<rect width="22" height="16" fill="#FFFFFF"/><rect y="8" width="22" height="8" fill="#D52B1E"/><rect width="8" height="8" fill="#0039A6"/>';
+  else if (forma === 'otro') dentro = '<rect width="22" height="16" fill="#E2E8F0"/><circle cx="11" cy="8" r="5" fill="none" stroke="#64748B" stroke-width="1.2"/><path d="M6 8h10M11 3c-2 3-2 7 0 10M11 3c2 3 2 7 0 10" fill="none" stroke="#64748B" stroke-width="1"/>';
+  else {
+    const total = franjas.reduce((s, f) => s + f[1], 0), largo = forma === 'h' ? 16 : 22;
+    let pos = 0;
+    for (const [color, peso] of franjas){
+      const t = largo * peso / total;
+      dentro += forma === 'h' ? `<rect y="${pos}" width="22" height="${t + .2}" fill="${color}"/>` : `<rect x="${pos}" width="${t + .2}" height="16" fill="${color}"/>`;
+      pos += t;
+    }
+  }
+  return `<svg viewBox="0 0 22 16" preserveAspectRatio="none">${dentro}</svg>`;
+}
+(function ponerPaises(){
+  const sel = $('#pais'); if (!sel) return;
+  sel.innerHTML = PAISES.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
+  let elegido = null;
+  try { elegido = localStorage.getItem(CLAVE_PAIS); } catch {}
+  if (!PAISES.some(p => p[0] === elegido)){
+    const region = (String(navigator.language || '').split('-')[1] || '').toUpperCase();
+    elegido = PAISES.some(p => p[0] === region) ? region : 'ES';
+  }
+  sel.value = elegido;
+  const pintar = () => { $('#bandera').innerHTML = banderaSvg(PAISES.find(p => p[0] === sel.value) || PAISES[0]); };
+  pintar();
+  sel.addEventListener('change', () => { pintar(); try { localStorage.setItem(CLAVE_PAIS, sel.value); } catch {} });
+})();
 
 async function entrar(){
   const b = $('#entrar'), e = $('#err');
@@ -4101,7 +4205,7 @@ async function entrar(){
     // que no tiene nada que ver.
     const m = String(error.message || '');
     e.textContent =
-      /Invalid login/i.test(m)      ? 'Email o contraseña incorrectos. Revísalos e inténtalo otra vez.' :
+      /Invalid login/i.test(m)      ? 'Correo o contraseña incorrectos. Revísalos e inténtalo otra vez.' :
       /Email not confirmed/i.test(m)? 'Tu cuenta existe pero no está confirmada todavía.' :
       /Failed to fetch|Load failed|NetworkError|fetch/i.test(m)
                                     ? 'No se ha podido contactar con el servidor. Revisa la conexión.' :
@@ -4110,7 +4214,7 @@ async function entrar(){
       m || 'No se ha podido entrar.';
     e.style.display = 'block';
     console.error('Entrada rechazada:', error);
-    b.disabled = false; b.textContent = 'Entrar al panel';
+    b.disabled = false; b.textContent = 'Entrar';
     return;
   }
   $('#login').style.display = 'none';
@@ -16395,8 +16499,8 @@ async function mostrarAlta(alta){
   document.body.classList.remove('comprobando');
   $('#login').style.display = '';
   const card = $('#login .card');
-  const pintar = (cuerpo) => { card.innerHTML = `<div class="marca cardmarca">Simplia<span>Spain</span></div>
-    <h2>Pon tu <em>contraseña.</em></h2>${cuerpo}`; };
+  if ($('#lpie')) $('#lpie').hidden = true;
+  const pintar = (cuerpo) => { card.innerHTML = `<h2>Pon tu <em>contraseña.</em></h2>${cuerpo}`; };
   pintar(`<div class="estado"><span class="dot on"></span><span>Comprobando el enlace…</span></div>`);
   const { error } = await supabase.auth.verifyOtp({ token_hash: alta.token, type: 'recovery' });
   if (error){
@@ -18296,7 +18400,18 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) actIn
    hasta que el usuario lo suba.
    ===================================================================== */
 const GOOGLE_ACTIVO = true;   // staging (03/12); en la raíz sigue en false (LEEME-CRM.md)
+// 04/12 (04d): Apple, como Google. Apagado hasta configurarlo en Supabase → Authentication →
+// Providers → Apple y poner el SQL 452 (el gancho del 450 solo dejaba Google). Guía:
+// entregas/2026-12-04-entrada-dos-pasos/GUIA-APPLE.md del repositorio simpliaspain.
+const APPLE_ACTIVO = false;
 if (GOOGLE_ACTIVO || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ $('#g-entrar').hidden = false; $('#g-o').hidden = false; }
+if (APPLE_ACTIVO){ $('#a-entrar').hidden = false; $('#g-o').hidden = false; }
+$('#a-entrar')?.addEventListener('click', async () => {
+  if (!APPLE_ACTIVO) return;
+  try { localStorage.setItem(CLAVE_RECORDAR, $('#recordar')?.checked === false ? '0' : '1'); } catch {}
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo: location.origin + location.pathname } });
+  if (error){ const e = $('#err'); e.textContent = 'No se ha podido abrir Apple. Entra con tu correo y contraseña.'; e.style.display = 'block'; }
+});
 $('#g-entrar')?.addEventListener('click', async () => {
   if (!GOOGLE_ACTIVO){ const e = $('#err'); e.textContent = 'Entrar con Google aún no está activo. Entra con tu correo y tu contraseña.'; e.style.display = 'none'; void e.offsetWidth; e.style.display = 'block'; return; }
   try { localStorage.setItem(CLAVE_RECORDAR, $('#recordar')?.checked === false ? '0' : '1'); } catch {}
@@ -18310,7 +18425,7 @@ async function googleVuelta(){
   history.replaceState(null, '', location.pathname + location.search);
   if (h.get('error_description')){
     const e = $('#err'); e.textContent = /signups? not allowed|not allowed/i.test(h.get('error_description'))
-      ? 'Ese correo de Google no tiene acceso al panel. Entra con el correo que te dio SimpliaSpain.' : 'No se ha podido entrar con Google.';
+      ? 'Esa cuenta no tiene acceso al panel. Entra con el correo que te dio SimpliaSpain.' : 'No se ha podido entrar con esa cuenta. Prueba otra vez o entra con tu correo.';
     e.style.display = 'block'; return;
   }
   await supabase.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') }).catch(() => {});
