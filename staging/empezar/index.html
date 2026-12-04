@@ -599,7 +599,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-04f · el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-04g · «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -616,8 +616,8 @@ const LARGO_CODIGO = 6;
 const REENVIO_ESPERAS = [60, 120, 300];
 // Salidas cuando no se puede leer la web. Las apagadas las montan otras sesiones (asistente sin web).
 // «Dárselo de otra forma» (sesión «asistente sin web», diseño aprobado por el usuario 04/12): lleva al panel, Tu asistente ›
-// Lo que sabe (pegar un texto, subir archivos o 5 preguntas). Apagado hasta que esa pantalla esté en el panel de staging.
-const SALIDAS = { otraForma: false };
+// Lo que sabe (pegar un texto, subir archivos o 5 preguntas). Encendido el 04/12: la pantalla ya está en el panel de staging (SQL 470, panel a909df6).
+const SALIDAS = { otraForma: true };
 
 const STAGING = location.pathname.startsWith('/staging');
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
