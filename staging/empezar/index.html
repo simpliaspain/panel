@@ -323,7 +323,7 @@
   .ph-aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;align-items:center;
     padding:8px 8px 8px 16px;border-radius:14px;background:var(--blanco);border:1px solid var(--linea);box-shadow:0 12px 32px -12px rgba(10,14,26,.35);font-size:13px;line-height:1.4}
   .ph-aviso a{color:var(--azul-texto);font-weight:600;white-space:nowrap}
-  .ph-btns{display:flex;gap:6px} .ph-btns .btn{min-width:0}
+  .ph-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px} .ph-btns .btn{min-width:0}  /* 04/12: «Aceptar» azul, «Rechazar» con borde, mismo tamaño */
 
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -911,7 +911,7 @@ function phArrancar(){
   if ($('ph-aviso')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="ph-aviso" id="ph-aviso" role="dialog" aria-label="Cookies de análisis">
     <a href="${WEB_LEGAL}/politica-cookies#posthog" target="_blank" rel="noopener">Usamos cookies de análisis</a>
-    <div class="ph-btns"><button type="button" class="btn claro peque" data-ph="no">Rechazar</button><button type="button" class="btn claro peque" data-ph="si">Aceptar</button></div></div>`);
+    <div class="ph-btns"><button type="button" class="btn claro peque" data-ph="no">Rechazar</button><button type="button" class="btn peque" data-ph="si">Aceptar</button></div></div>`);
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-ph]'); if (!b) return;
