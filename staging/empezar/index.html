@@ -96,10 +96,10 @@
   .nota{color:var(--tinta-suave);font-size:13px}
   a{color:var(--pulso-texto)}
   /* Aviso de cookies de análisis (PostHog, 03/12) */
-  .ph-aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;width:min(560px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
-    padding:14px 16px;border-radius:14px;background:var(--blanco);border:1px solid var(--linea);box-shadow:0 12px 32px -12px rgba(10,14,26,.35);font-size:13px;line-height:1.5}
-  .ph-aviso p{flex:1 1 300px;margin:0;color:var(--tinta-suave)} .ph-aviso b{color:var(--tinta)} .ph-aviso a{color:var(--azul-texto);white-space:nowrap}
-  .ph-btns{display:flex;gap:8px} .ph-btns .btn{min-width:96px}
+  .ph-aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;align-items:center;
+    padding:8px 8px 8px 16px;border-radius:14px;background:var(--blanco);border:1px solid var(--linea);box-shadow:0 12px 32px -12px rgba(10,14,26,.35);font-size:13px;line-height:1.4}
+  .ph-aviso a{color:var(--azul-texto);font-weight:600;white-space:nowrap}
+  .ph-btns{display:flex;gap:6px} .ph-btns .btn{min-width:0}
 </style>
 </head>
 <body>
@@ -237,7 +237,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-03d · alta automática (planes Free, Individual y Equipo) · PostHog · botón de Google como el del panel';
+const VERSION = '2026-12-04b · alta automática (planes Free, Individual y Equipo) · PostHog · botón de Google como el del panel · aviso de cookies pequeño';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -463,7 +463,7 @@ function phArrancar(){
   if (d === 'no') return phOlvidar();
   if ($('ph-aviso')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="ph-aviso" id="ph-aviso" role="dialog" aria-label="Cookies de análisis">
-    <p><b>¿Nos ayudas a mejorar el alta?</b> Con tu permiso usamos cookies de análisis (PostHog, servidores en la UE) para ver en qué paso se atasca la gente y qué falla. No vemos lo que escribes. Tu respuesta vale también para la web y el panel. <a href="${WEB_LEGAL}/politica-cookies#posthog" target="_blank" rel="noopener">Más info</a></p>
+    <a href="${WEB_LEGAL}/politica-cookies#posthog" target="_blank" rel="noopener">Usamos cookies de análisis</a>
     <div class="ph-btns"><button type="button" class="btn claro peque" data-ph="no">Rechazar</button><button type="button" class="btn claro peque" data-ph="si">Aceptar</button></div></div>`);
 }
 document.addEventListener('click', (e) => {

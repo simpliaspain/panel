@@ -2629,11 +2629,11 @@ body[data-vista="convs"] #plista .pers .ini{box-shadow:0 0 0 2px #fff,0 2px 6px 
   body.lateral:has(> .staging) .asis{top:38px}
 }
 /* Aviso de cookies de análisis (02/12) */
-.ph-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;width:min(560px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;
-  padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
-  border:1px solid var(--vidrio-borde);box-shadow:var(--sombra-3);font-size:14px;line-height:1.5;animation:entra97 220ms var(--ease-out)}
-.ph-aviso p{flex:1 1 300px;margin:0;color:var(--tinta-suave)} .ph-aviso b{color:var(--tinta)} .ph-aviso a{color:var(--azul-texto);white-space:nowrap}
-.ph-btns{display:flex;gap:8px} .ph-btns .cbtn{min-width:96px}
+.ph-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;align-items:center;
+  padding:8px 8px 8px 16px;border-radius:14px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--vidrio-borde);box-shadow:var(--sombra-3);font-size:13px;line-height:1.4;animation:entra97 220ms var(--ease-out)}
+.ph-aviso a{color:var(--azul-texto);font-weight:600;white-space:nowrap}
+.ph-btns{display:flex;gap:6px} .ph-btns .cbtn{min-width:0}
 /* Ayuda (02/12) */
 .ay2 .ay-sub{color:var(--gris);font-size:14px;margin:0 0 14px}
 .ay-busca{position:relative;display:block;margin:0 0 6px}
@@ -3524,6 +3524,15 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-socerr{max-height:260px;overflow-y:auto;padding:8px 8px 8px 26px;border:1px solid var(--linea);border-radius:10px}
 .pl-socerr span{color:var(--gris);overflow-wrap:anywhere}
 .pl-socios .acc{margin-top:16px}
+/* Tus clientes (430): qué hacemos con ellos */
+.pl-socaj{margin-top:18px;padding-top:14px;border-top:1px solid var(--linea)}
+.pl-socaj h4{margin:0;font-size:14px}
+.pl-socaj .pl-casilla{margin-top:12px}
+.pl-socaj .pl-aviso{margin:10px 0 0}
+.pl-socexp{margin:4px 0 0 24px}
+.pl-socsub{margin-left:24px}
+.pl-socaj label[for]{margin:14px 0 6px}
+.pl-socaj input[type=url],.pl-socaj input[type=text]{margin-bottom:4px}
 .pl-script{margin:0 0 12px}
 .pl-barra .btn.pl-pri{background:var(--pulso);color:#fff}
 .pl-tuplan .cabpanel{margin-bottom:18px}
@@ -4258,7 +4267,7 @@ function phAviso(){
   if (d === 'no') return phOlvidar();
   if ($('#ph-aviso')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="ph-aviso" id="ph-aviso" role="dialog" aria-label="Cookies de análisis">
-    <p><b>¿Nos ayudas a mejorar el panel?</b> Con tu permiso usamos cookies de análisis (PostHog, servidores en la UE) para ver qué pantallas se usan y qué falla. Las grabaciones tapan todos los textos, campos e imágenes: no vemos lo que escribes ni tus conversaciones. Tu respuesta vale también para la web. <a href="${ENTORNO_SESION === 'staging' ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com'}/politica-cookies#posthog" target="_blank" rel="noopener">Más info</a></p>
+    <a href="${ENTORNO_SESION === 'staging' ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com'}/politica-cookies#posthog" target="_blank" rel="noopener">Usamos cookies de análisis</a>
     <div class="ph-btns"><button type="button" class="cbtn sec" data-ph="no">Rechazar</button><button type="button" class="cbtn sec" data-ph="si">Aceptar</button></div></div>`);
 }
 document.addEventListener('click', e => {
@@ -5271,6 +5280,7 @@ async function plConexiones(silencioso){
   // Empresas sin plan público (A medida): solo las integraciones, como estaban en Configuración.
   if (!PL.ver){
     pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div><div class="pl-cons">' + plCorreoTarjeta().replace('id="pco"', 'id="pco" data-am="1"') + plMetaTarjeta({ am: true }) + '</div>' + PL_INT_CAJA, silencioso);   // + «Conecta tu correo»
+    plSociosAm();   // 430: «Tus clientes» si su plan trae el pack y la lista no va por hoja (Coworking Demo)
     return plIntCargar();
   }
   if (!silencioso) pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + esqueleto());
@@ -5282,7 +5292,7 @@ async function plConexiones(silencioso){
   if (c.ok && c.agenda?.modulo && !c.agenda?.usa_calcom) ag = await plRpc('mt_agenda_config', { p_slug: PL.slug });
   if (turno !== PL.turno || VISTA !== 'conexiones') return;
   if (!c.ok) return pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plFallo(c), silencioso);
-  PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok && so.plan?.socios === true ? so : null;
+  PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok ? so : null;   // 430: sin el plan, «Disponible en …»
   pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml() + PL_INT_CAJA, silencioso);
   await plIntCargar();
 }
@@ -5520,13 +5530,114 @@ const PL_ERR_SOCIOS = { sin_acceso: 'No tienes acceso a este cliente.', sin_perm
 function plSociosHtml(puede){
   const s = PL.socios; if (!s) return '';
   const ico = '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>';
+  const conPlan = s.plan?.socios === true;
   const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
+  const estado = !conPlan ? '<span class="pl-estado">No va en tu plan</span>'
+    : `<span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' cliente' : ' clientes') : 'Sin clientes'}</span>`;
   return `<div class="panel pl-con pl-conancha"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Tus clientes</h3>
-      <span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' cliente' : ' clientes') : 'Sin clientes'}</span>${plGuia('excel-clientes')}</div>
-    <p class="pl-meta">${ult ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel: felicitamos sus cumpleaños y les pedimos una reseña.'}</p>
-    <div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a>
+      ${estado}${plGuia('excel-clientes')}</div>
+    <p class="pl-meta">${ult && conPlan ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel: felicitamos sus cumpleaños y les pedimos una reseña.'}</p>
+    ${conPlan ? `<div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a>
       ${puede ? `<button class="btn corto" type="button" data-pl="socios">Subir Excel</button>
-      <input type="file" id="pl-socios" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>` : ''}</div></div>`;
+      <input type="file" id="pl-socios" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>` : ''}</div>` : ''}
+    ${plSociosAjHtml(s, puede)}</div>`;
+}
+/* ---------- Tus clientes (SQL 430, 04/12/2026): el centro enciende él solo cumpleaños y reseñas ----------
+   mt_panel_socios_estado dice qué está encendido, qué falta y en qué planes va (plan.disponible_en);
+   mt_panel_socios_ajustes lo cambia todo junto o nada. Solo se puede tocar con el autoservicio abierto
+   para esta empresa (s.autoservicio: el interruptor general o la lista de mt_socios_ajustes).
+   WhatsApp de cumpleaños: con el WhatsApp conectado por YCloud y el mensaje aprobado por Meta; si falta
+   algo, lo dice y les llega por correo. De cara al cliente nunca «socios»: «tus clientes». */
+const plListaY = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : (l[0] || '');
+function plSociosAjHtml(s, puede){
+  const conPlan = s.plan?.socios === true, abierto = conPlan && s.autoservicio === true, edita = abierto && puede;
+  const dis = edita ? '' : 'disabled';
+  const fel = s.felicitaciones || {}, wa = fel.whatsapp || {}, re = s.resenas || {}, so = s.socios || {};
+  const planes = (s.plan?.disponible_en?.socios || []).map(c => plNombrePlan(c));
+  const disp = conPlan ? '' : ` <span class="pl-etq">${planes.length ? 'Disponible en ' + esc(plListaY(planes)) : 'No va en tu plan'}</span>`;
+  const casilla = (k, on, txt, extra = '') => `<label class="pl-casilla ${extra}"><input type="checkbox" data-soc="${k}" ${on ? 'checked' : ''} ${dis}> ${txt}</label>`;
+  const nota = !conPlan ? `<p class="pl-meta">Para encenderlo, cambia de plan.</p><div class="acc"><button class="cbtn" type="button" data-pl="irplan">Ver planes</button></div>`
+    : !abierto ? '<p class="pl-aviso">De momento lo encendemos nosotros contigo: escríbenos a info@simpliaspain.com.</p>'
+    : !puede ? '<p class="pl-meta">Solo quien administra la cuenta puede cambiar esto.</p>' : '';
+  if (!conPlan) return `<div class="pl-socaj" id="pl-socaj"><h4>Qué hacemos con ellos</h4>
+      ${casilla('felicitaciones', false, 'Felicitar su cumpleaños' + disp)}
+      ${casilla('resenas', false, 'Pedirles una reseña en Google' + disp)}${nota}</div>`;
+  // WhatsApp: qué falta (si falta algo, solo correo)
+  const waFalta = [!wa.canal && 'conectar tu WhatsApp (en esta misma página)',
+    !(wa.plantilla && wa.aprobada) && 'que Meta apruebe el mensaje de cumpleaños (escríbenos y lo pedimos)'].filter(Boolean);
+  const posibles = Number(so.whatsapp_posibles || 0);
+  const whatsapp = waFalta.length
+    ? `<p class="pl-meta pl-socexp">Por WhatsApp aún no: falta ${esc(plListaY(waFalta))}. Mientras, les llega por correo.</p>`
+    : `${casilla('whatsapp', wa.activo, 'También por WhatsApp', 'pl-socsub')}
+       <p class="pl-meta pl-socexp">Solo a quien puso «Sí» en «Acepta mensajes» y tiene móvil (${nf.format(posibles)} ${posibles === 1 ? 'cliente' : 'clientes'}); a los demás, por correo. Meta cobra cada mensaje a tu cuenta de WhatsApp Business.</p>`;
+  // Reseñas: un enlace por centro (si no hay ninguno, se crea con el nombre de la empresa)
+  const centros = (s.centros || []).filter(c => c.activo !== false);
+  const filas = centros.length ? centros : [{ slug: '', nombre: s.empresa || TENANT?.nombre || 'Mi centro', google_resena_url: '' }];
+  const enlaces = filas.map((c, i) => `<label for="pl-socr-${i}">Enlace de reseñas de Google${filas.length > 1 ? ' · ' + esc(c.nombre) : ''}</label>
+      <input id="pl-socr-${i}" type="url" maxlength="500" data-soc="url" data-slug="${esc(c.slug || '')}" data-nombre="${esc(c.nombre || '')}"
+        data-antes="${esc(c.google_resena_url || '')}" value="${esc(c.google_resena_url || '')}" placeholder="https://g.page/r/…/review" ${dis}>`).join('');
+  const conNac = Number(so.con_nacimiento || 0), total = Number(so.total || 0);
+  return `<div class="pl-socaj" id="pl-socaj"><h4>Qué hacemos con ellos</h4>${nota}
+    ${casilla('felicitaciones', fel.activo, 'Felicitar su cumpleaños')}
+    <p class="pl-meta pl-socexp">Por correo, el día de su cumpleaños, a quien tiene fecha de nacimiento${total ? ` (${nf.format(conNac)} de ${nf.format(total)})` : ''}.</p>
+    ${whatsapp}
+    ${casilla('resenas', re.activo, 'Pedirles una reseña en Google')}
+    <p class="pl-meta pl-socexp">A los 60 días de su alta, de lunes a viernes, con un recordatorio a los 7 días si no abren el enlace.</p>
+    <div class="pl-socsub">${enlaces}
+      <p class="pl-meta">Lo copias de tu ficha de Google: «Pedir reseñas».</p>
+      ${s.pack?.socios_informados ? '' : casilla('informados', false, 'He informado a mis clientes de que les escribiremos')}
+      ${s.pack?.contrato_encargo ? '' : '<p class="pl-aviso ojo">Para pedir reseñas falta el contrato de encargo. Escríbenos a info@simpliaspain.com.</p>'}</div>
+    <label for="pl-socpara">Los resultados te llegan a</label>
+    <input id="pl-socpara" type="text" maxlength="400" data-soc="para" value="${esc((s.resultados_a || []).join(', '))}" placeholder="tu@correo.es" ${dis}>
+    <p class="pl-meta">Varios correos, separados por comas.</p>
+    ${edita ? '<div class="acc"><button class="btn corto" type="button" data-pl="sociosaj">Guardar</button></div>' : ''}</div>`;
+}
+async function plSociosGuardar(b){
+  const s = PL.socios, box = $('#pl-socaj');
+  if (!s || !box || PL.ocupado) return;
+  const v = k => box.querySelector(`[data-soc="${k}"]`), sn = x => x ? 'Sí' : 'No';
+  const fel = v('felicitaciones'), wa = v('whatsapp'), re = v('resenas'), inf = v('informados'), para = v('para');
+  const aj = {};
+  if (fel && fel.checked !== !!s.felicitaciones?.activo) aj.felicitaciones = sn(fel.checked);
+  if (wa && wa.checked !== !!s.felicitaciones?.whatsapp?.activo) aj.whatsapp = sn(wa.checked);
+  if (re && re.checked !== !!s.resenas?.activo) aj.resenas = sn(re.checked);
+  if (inf?.checked) aj.confirma_informados = 'Sí';
+  const centros = [...box.querySelectorAll('[data-soc="url"]')].filter(x => x.value.trim() !== (x.dataset.antes || ''))
+    .map(x => x.dataset.slug ? { slug: x.dataset.slug, google_resena_url: x.value.trim() } : { nombre: x.dataset.nombre, google_resena_url: x.value.trim() })
+    .filter(c => c.slug || c.google_resena_url);
+  if (centros.length) aj.centros = centros;
+  if (para){
+    const lista = para.value.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (lista.join(',') !== (s.resultados_a || []).join(',')) aj.resultados_a = lista;
+  }
+  if (wa?.checked && fel && !fel.checked) return coAviso('Para felicitar por WhatsApp, deja marcado «Felicitar su cumpleaños».');
+  if (aj.resenas === 'Sí' && !s.pack?.socios_informados && !inf?.checked) return coAviso('Para pedir reseñas, marca «He informado a mis clientes de que les escribiremos».');
+  if (!Object.keys(aj).length) return coAviso('No hay cambios que guardar.');
+  PL.ocupado = true; b.disabled = true;
+  try {
+    const r = await plRpc('mt_panel_socios_ajustes', { p_slug: PL.slug, p_ajustes: aj });
+    if (!r.ok){
+      const txt = r.error === 'ajustes_no_validos' ? (r.errores || []).map(e => e.problema).join(' ')
+        : r.error === 'autoservicio_apagado' ? 'De momento lo activamos nosotros: escríbenos a info@simpliaspain.com.'
+        : r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiar esto.'
+        : r.mensaje || PL_ERR_SOCIOS[r.error] || 'No se ha podido guardar. Inténtalo de nuevo en un momento.';
+      return coAviso(txt, false, 9000);
+    }
+    PL.socios = r.estado?.ok ? r.estado : PL.socios;
+    coAviso('Guardado.');
+    plConexiones(true);
+  } finally { PL.ocupado = false; if (b.isConnected) b.disabled = false; }
+}
+// Empresas A medida (sin plan público): la tarjeta, si su plan trae el pack y su lista no la lleva Simplia con una hoja.
+async function plSociosAm(){
+  const slug = PL.slug;
+  const so = await plRpc('mt_panel_socios_estado', { p_slug: slug });
+  if (PL.slug !== slug || VISTA !== 'conexiones' || PL.ver) return;
+  PL.socios = so.ok && so.plan?.socios === true && so.fuente !== 'hoja' ? so : null;
+  if (!PL.socios || $('#pl-socaj')) return;
+  let cons = $('#vista .pl-cons');
+  if (!cons){ cons = document.createElement('div'); cons.className = 'pl-cons'; $('#vista .crm-cab')?.after(cons); }
+  cons?.insertAdjacentHTML('beforeend', plSociosHtml(veEscritura()));
 }
 async function plSociosElegido(input){
   const f = input.files?.[0]; input.value = '';
@@ -6776,6 +6887,7 @@ document.addEventListener('click', async e => {
   if (a === 'agenda') return plAgendaEncender(b);
   if (a === 'socios') return $('#pl-socios')?.click();
   if (a === 'socioscarga') return plSociosCargar(b);
+  if (a === 'sociosaj') return plSociosGuardar(b);
   if (a === 'escalon'){ PL.escalon = Number(b.dataset.c); return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plPlanHtml(), true); }
   if (a === 'periodo'){ PL.periodo = b.dataset.p; return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plPlanHtml(), true); }
   if (a === 'mejorar') return plMejorar(b);
