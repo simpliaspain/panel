@@ -5,16 +5,19 @@
 <!-- Alta automática (fase 5 de los planes, 02/12/2026). Un centro se da de alta solo.
      Desde el 04/12 (SQL 451) en dos pasos: 1) la cuenta: correo + contraseña + teléfono + ciudad, con un código
      por correo (o Google y luego teléfono y ciudad); 2) la web: la lee, revisa lo que sabe su asistente y lo confirma.
-     Guía: entregas/2026-12-02-alta-automatica/GUIA.md del repositorio simpliaspain.
+     04e (04/12): acabado profesional: prefijo de país con banderas y buscador, ciudad con buscador, código en 6 casillas
+     que se envía solo y con cuenta atrás para pedir otro, espera viva mientras se lee la web y pantalla para cuando no se puede.
+     Vista de prueba sin guardar nada: ?demo=cuenta|codigo|web|leyendo|fallo|revisar|listo (solo en staging o en local).
+     Guía: entregas/2026-12-02-alta-automatica/GUIA.md y entregas/2026-12-04-alta-profesional/ del repositorio simpliaspain.
      Mismas reglas que el panel: solo carga de aquí, de Supabase y de n8n, más Cloudflare Turnstile (frena robots). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://challenges.cloudflare.com https://eu.i.posthog.com https://eu-assets.i.posthog.com; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="sinmarco">html{display:none!important}</style>
 <script>if (window.self === window.top) document.getElementById('sinmarco').remove(); else window.top.location = window.self.location.href;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>SimpliaSpain · Pon un chat en tu web</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3C%2Fsvg%3E">
-<meta name="theme-color" content="#1B7CFF">
+<title>SimpliaSpain · Crea tu cuenta</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230080FF%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#F6F8FB">
 <meta name="description" content="Da de alta el asistente de tu centro en SimpliaSpain: leemos tu web, revisas lo que sabe y lo pones en marcha.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,244 +25,501 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --pulso:#1B7CFF; --pulso-texto:#0A5FD6; --tinta:#0A0E1A; --tinta-suave:#475569; --gris:#64748B; --gris-claro:#94A3B8;
-    --linea:#E2E8F0; --borde-fuerte:#CBD5E1; --blanco:#FFFFFF; --fondo:#F7FAFF; --aire:#E5EFFE; --fondo-hueco:#F1F5F9;
-    --azul-suave:#DBEAFE; --azul-texto:#0A4DA6;
-    --verde-texto:#027A48; --verde-fondo:#ECFDF3; --verde-borde:#A6F4C5;
-    --ambar-texto:#93370D; --ambar-fondo:#FEF0C7; --ambar-borde:#FEDF89; --ambar:#F79009;
-    --rojo-texto:#B42318; --rojo-fondo:#FEF3F2; --rojo-borde:#FDA29B;
+    --azul:#0080FF; --boton:#0066CC; --boton-hover:#0055AD; --azul-texto:#0058B3; --azul-suave:#EEF5FF; --azul-borde:#B9D7FF;
+    --tinta:#0A0E1A; --texto:#2F3A4C; --suave:#566175; --marcador:#6B7588; --linea:#E3E8EF; --campo:#CDD5E0; --campo-hover:#AEB9C8;
+    --fondo:#F6F8FB; --blanco:#FFFFFF; --hueco:#F2F5F9;
+    --verde:#067647; --verde-fondo:#ECFDF3; --verde-borde:#ABEFC6; --verde-icono:#17B26A;
+    --ambar-texto:#93370D; --ambar-fondo:#FFFAEB; --ambar-borde:#FEDF89;
+    --rojo:#B42318; --rojo-fondo:#FEF3F2; --rojo-borde:#FDA29B;
+    --sombra:0 1px 2px rgba(10,14,26,.04), 0 16px 40px -20px rgba(10,14,26,.22);
+    --sombra-pop:0 2px 6px rgba(10,14,26,.06), 0 24px 48px -16px rgba(10,14,26,.28);
+    --anillo:0 0 0 4px rgba(0,128,255,.16);
+    --ease:cubic-bezier(.16,1,.3,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--fondo);color:var(--tinta);font-size:15px;line-height:1.5}
-  button,input,textarea{font-family:inherit;font-size:15px}
-  button{cursor:pointer;border:none}
-  .staging{background:var(--ambar-fondo);color:var(--ambar-texto);font-size:12px;font-weight:700;text-align:center;padding:4px 8px}
-  .cab{max-width:760px;margin:0 auto;padding:24px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .marca{font-weight:800;font-size:17px;color:var(--tinta);text-decoration:none}
-  .marca b{color:var(--pulso-texto)}
-  .salir{background:none;color:var(--tinta-suave);font-size:13px;text-decoration:underline}
-  main{max-width:760px;margin:0 auto;padding:24px 20px 64px}
-  h1{font-size:32px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
-  h2{font-size:21px;line-height:1.2;font-weight:700;margin:32px 0 12px}
-  h2.t{font-size:17px;font-weight:700;margin:0 0 8px;line-height:1.5}
-  .sub{color:var(--tinta-suave);font-size:17px;margin:12px 0 24px}
-  .tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:24px;margin:16px 0}
-  label.campo{display:block;font-weight:600;font-size:13px;margin:16px 0 6px}
-  label.campo:first-child{margin-top:0}
-  input[type=text],input[type=email],input[type=url],input[type=password],input[type=tel],textarea{width:100%;padding:12px;border:1px solid var(--borde-fuerte);border-radius:10px;background:var(--blanco);color:var(--tinta)}
-  textarea{min-height:88px;resize:vertical;line-height:1.5}
-  input:focus,textarea:focus{outline:2px solid var(--pulso);outline-offset:1px;border-color:var(--pulso)}
-  .ayuda{color:var(--tinta-suave);font-size:13px;margin-top:6px}
-  .check{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;font-size:15px}
-  .check input{margin-top:4px;width:18px;height:18px;flex:none}
-  .check a{font-weight:700}
-  .botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-  .btn{padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;background:var(--pulso-texto);color:var(--blanco);transition:background .15s ease}
-  .btn:hover{background:var(--azul-texto)}
-  .btn:disabled{background:var(--gris-claro);cursor:not-allowed}
-  .btn.claro{background:var(--blanco);color:var(--tinta);border:1px solid var(--borde-fuerte)}
-  .btn.claro:hover{background:var(--fondo-hueco)}
-  .btn.peque{padding:6px 12px;font-size:13px;font-weight:600}
-  .aviso{border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px;border:1px solid}
-  .aviso.ok{background:var(--verde-fondo);border-color:var(--verde-borde);color:var(--verde-texto)}
-  .aviso.mal{background:var(--rojo-fondo);border-color:var(--rojo-borde);color:var(--rojo-texto)}
-  .aviso.ojo{background:var(--ambar-fondo);border-color:var(--ambar-borde);color:var(--ambar-texto)}
-  .aviso.info{background:var(--azul-suave);border-color:var(--azul-suave);color:var(--azul-texto)}
-  .aviso ul{margin:8px 0 0 20px}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--fondo);color:var(--tinta);font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;caret-color:var(--azul)}
+  ::selection{background:#CCE4FF;color:var(--tinta)}
+  button,input,textarea{font-family:inherit;font-size:15px;color:inherit}
+  button{cursor:pointer;border:none;background:none}
+  a{color:var(--azul-texto);text-underline-offset:3px;text-decoration-thickness:1px}
+  a:hover{color:var(--boton-hover)}
+  :focus-visible{outline:2px solid var(--azul);outline-offset:2px}
   .oculto{display:none!important}
+  .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .trampa{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
-  .o{display:flex;align-items:center;gap:12px;color:var(--tinta-suave);font-size:13px;margin:20px 0}
+  .staging{background:var(--ambar-fondo);color:var(--ambar-texto);font-size:12px;font-weight:700;text-align:center;padding:4px 8px;border-bottom:1px solid var(--ambar-borde)}
+  svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* Cabecera y pasos */
+  .cab{max-width:1080px;margin:0 auto;padding:22px 24px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .marca{font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--tinta);text-decoration:none}
+  .marca b{color:var(--azul)}
+  .marca:hover{color:var(--tinta)}
+  .salir{color:var(--suave);font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px}
+  .salir:hover{background:var(--hueco);color:var(--tinta)}
+  main{max-width:480px;margin:0 auto;padding:28px 20px 96px}
+  main.ancho{max-width:780px}
+  .pasos{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 28px}
+  .pasos li{font-size:13px;font-weight:600;color:var(--suave)}
+  .pasos li::before{content:'';display:block;height:4px;border-radius:4px;background:var(--linea);margin-bottom:8px;transition:background .3s var(--ease)}
+  .pasos li.hecho::before,.pasos li[aria-current]::before{background:var(--azul)}
+  .pasos li[aria-current]{color:var(--tinta)}
+  .pasos li.hecho{color:var(--suave)}
+
+  /* Títulos y textos */
+  h1{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+  .sub{color:var(--texto);font-size:16px;margin:10px 0 24px;text-wrap:pretty}
+  .sub b{color:var(--tinta);font-weight:600;overflow-wrap:anywhere}
+  .nota{color:var(--suave);font-size:14px}
+  .nota.centro{text-align:center;margin-top:20px}
+  .tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:16px;padding:28px;box-shadow:var(--sombra)}
+  @media (max-width:520px){ main{padding:20px 16px 96px} .tarjeta{padding:22px 18px;border-radius:14px} h1{font-size:25px} .cab{padding:16px 16px 0} }
+
+  /* Campos */
+  .campo{margin-top:18px}
+  .campo:first-child{margin-top:0}
+  .campo > label,.etiqueta{display:block;font-weight:600;font-size:14px;color:var(--tinta);margin-bottom:7px}
+  .campo .opcional{font-weight:500;color:var(--suave)}
+  .entrada,input[type=text].entrada,textarea.entrada{width:100%;height:46px;padding:0 14px;border:1px solid var(--campo);border-radius:10px;background:var(--blanco);
+    color:var(--tinta);transition:border-color .15s ease, box-shadow .15s ease}
+  textarea.entrada{height:auto;min-height:92px;padding:11px 14px;resize:vertical;line-height:1.5}
+  .entrada::placeholder{color:var(--marcador);opacity:1}
+  .entrada:hover{border-color:var(--campo-hover)}
+  .entrada:focus{outline:none;border-color:var(--azul);box-shadow:var(--anillo)}
+  .entrada[aria-invalid=true]{border-color:var(--rojo)}
+  .entrada[aria-invalid=true]:focus{box-shadow:0 0 0 4px rgba(180,35,24,.14)}
+  .ayuda{color:var(--suave);font-size:13px;margin-top:6px}
+  .error-campo{display:flex;gap:6px;align-items:flex-start;color:var(--rojo);font-size:13px;font-weight:500;margin-top:6px}
+  .error-campo svg{width:15px;height:15px;margin-top:2px}
+  .check + .error-campo{margin-left:32px}
+  .rejilla{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .rejilla > .campo{margin-top:18px}
+  #datos > .rejilla,.fila > .rejilla{margin-top:-18px}
+  .rejilla.tres{grid-template-columns:1.4fr 1fr 1fr}
+  .fila textarea.entrada{min-height:68px}
+  @media (max-width:520px){ .rejilla,.rejilla.tres{grid-template-columns:1fr} }
+  .pwcaja{position:relative}
+  .pwcaja .entrada{padding-right:52px}
+  .pwcaja button{position:absolute;right:4px;top:4px;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;color:var(--suave)}
+  .pwcaja button:hover{background:var(--hueco);color:var(--tinta)}
+
+  /* Teléfono con prefijo */
+  .tel{position:relative;display:flex;height:46px;border:1px solid var(--campo);border-radius:10px;background:var(--blanco);transition:border-color .15s ease, box-shadow .15s ease}
+  .tel:hover{border-color:var(--campo-hover)}
+  .tel:focus-within{border-color:var(--azul);box-shadow:var(--anillo)}
+  .tel.mal{border-color:var(--rojo)}
+  .tel-pais{display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;border-right:1px solid var(--linea);border-radius:10px 0 0 10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tel-pais:hover{background:var(--hueco)}
+  .tel-pais:focus-visible{outline:none;background:var(--azul-suave)}
+  .tel-pais svg.i{width:14px;height:14px;color:var(--suave)}
+  .tel input{flex:1;min-width:0;border:none;background:none;padding:0 14px;height:100%;outline:none;font-variant-numeric:tabular-nums;border-radius:0 10px 10px 0}
+  .tel input::placeholder{color:var(--marcador);opacity:1}
+  .bandera{display:inline-grid;place-items:center;width:22px;height:16px;border-radius:3px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(10,14,26,.10)}
+  .bandera svg{display:block;width:22px;height:16px}
+  .bandera.emoji{box-shadow:none;font-size:18px;line-height:1;width:22px;overflow:visible;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+  .bandera.iso{background:var(--hueco);color:var(--suave);font-size:9px;font-weight:700;letter-spacing:.02em}
+
+  /* Desplegables con buscador (país y ciudad) */
+  .pop{position:absolute;left:-1px;right:-1px;top:calc(100% + 6px);z-index:40;background:var(--blanco);border:1px solid var(--linea);border-radius:12px;box-shadow:var(--sombra-pop);
+    overflow:hidden;transform-origin:top center;animation:aparece .16s var(--ease)}
+  @keyframes aparece{from{opacity:0;transform:translateY(-4px) scale(.99)}to{opacity:1;transform:none}}
+  .pop-busca{display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--linea);color:var(--suave)}
+  .pop-busca input{flex:1;height:44px;border:none;outline:none;background:none;color:var(--tinta)}
+  .pop-busca input::placeholder{color:var(--marcador)}
+  .lista{list-style:none;max-height:288px;overflow-y:auto;padding:6px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--campo) transparent}
+  .op{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14.5px}
+  .op .op-nombre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .op .op-extra{color:var(--suave);font-size:13.5px;font-variant-numeric:tabular-nums}
+  .op.activa{background:var(--azul-suave)}
+  .op[aria-selected=true] .op-nombre{font-weight:600}
+  .op .op-check{width:16px;height:16px;color:var(--azul)}
+  .lista-sep{height:1px;background:var(--linea);margin:6px 4px}
+  .lista-vacia{padding:14px 12px;color:var(--suave);font-size:14px}
+  .combo{position:relative}
+  .combo .pop{top:calc(100% + 6px);left:0;right:0}
+  .op mark{background:none;color:inherit;font-weight:700}
+  .op-usar{color:var(--azul-texto);font-weight:600}
+
+  /* Casillas */
+  .check{display:flex;gap:12px;align-items:flex-start;margin:22px 0 0;font-size:13.5px;color:var(--texto);line-height:1.55}
+  .check input{appearance:none;-webkit-appearance:none;margin-top:1px;width:20px;height:20px;flex:none;border:1.5px solid var(--campo-hover);border-radius:6px;background:var(--blanco);display:grid;place-items:center;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+  .check input::after{content:'';width:11px;height:6px;border:2px solid var(--blanco);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform .15s var(--ease)}
+  .check input:checked{background:var(--boton);border-color:var(--boton)}
+  .check input:checked::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+  .check input:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+  .check input[aria-invalid=true]{border-color:var(--rojo)}
+  .check a{font-weight:600}
+
+  /* Botones */
+  .botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;
+    background:var(--boton);color:var(--blanco);transition:background .15s ease, transform .1s ease, box-shadow .15s ease;box-shadow:0 1px 2px rgba(10,14,26,.12), inset 0 1px 0 rgba(255,255,255,.12)}
+  .btn:hover{background:var(--boton-hover);color:var(--blanco)}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled,.btn[aria-disabled=true]{background:#9DB3CC;cursor:not-allowed;box-shadow:none;transform:none}
+  .btn.ancho{width:100%}
+  .btn.claro{background:var(--blanco);color:var(--tinta);border:1px solid var(--campo);box-shadow:0 1px 2px rgba(10,14,26,.05)}
+  .btn.claro:hover{background:var(--hueco);border-color:var(--campo-hover)}
+  .btn.claro:disabled{background:var(--hueco);color:var(--suave);border-color:var(--linea)}
+  .btn.peque{height:34px;padding:0 12px;font-size:13.5px;border-radius:8px}
+  .btn .rueda-btn{width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:gira .7s linear infinite}
+  .btn.claro .rueda-btn{border-color:var(--linea);border-top-color:var(--azul)}
+  .enlace{color:var(--azul-texto);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;padding:2px 0;border-radius:4px}
+  .enlace:hover{color:var(--boton-hover)}
+  .enlace:disabled{color:var(--suave);text-decoration:none;cursor:default}
+  .o{display:flex;align-items:center;gap:12px;color:var(--suave);font-size:13px;margin:20px 0}
   .o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
   /* Botón de Google: el mismo que la entrada del panel (.g-btn de staging/index.html) */
   .g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:12px;background:var(--blanco);
     border:1px solid var(--linea);font:inherit;font-size:15px;font-weight:700;color:var(--tinta);cursor:pointer;transition:background .15s ease}
-  .g-btn:hover{background:var(--fondo-hueco)}
+  .g-btn:hover{background:var(--hueco)}
   .g-btn:active{transform:scale(.97)}
   .g-btn svg{width:18px;height:18px}
-  .rueda{width:32px;height:32px;border:3px solid var(--aire);border-top-color:var(--pulso);border-radius:50%;animation:gira 1s linear infinite;margin:0 auto 16px}
+
+  /* Avisos */
+  .aviso{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:14.5px;border:1px solid;line-height:1.5}
+  .aviso > svg{width:18px;height:18px;margin-top:2px;flex:none}
+  .aviso.ok{background:var(--verde-fondo);border-color:var(--verde-borde);color:var(--verde)}
+  .aviso.mal{background:var(--rojo-fondo);border-color:var(--rojo-borde);color:var(--rojo)}
+  .aviso.ojo{background:var(--ambar-fondo);border-color:var(--ambar-borde);color:var(--ambar-texto)}
+  .aviso.info{background:var(--azul-suave);border-color:var(--azul-borde);color:var(--azul-texto)}
+  .aviso ul{margin:6px 0 0 18px}
+  .aviso-sitio:empty{display:none}
+  .aviso-sitio .aviso{margin:18px 0 0}
+  .aviso-sitio.arriba .aviso{margin:0 0 18px}
+
+  /* Código de 6 cifras */
+  .otp{border:none;display:flex;gap:10px;max-width:380px}
+  .otp input{flex:1 1 0;min-width:0;width:100%;aspect-ratio:5/6;max-height:64px;min-height:52px;text-align:center;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;
+    border:1px solid var(--campo);border-radius:12px;background:var(--blanco);color:var(--tinta);caret-color:var(--azul);transition:border-color .15s ease, box-shadow .15s ease, background .2s ease}
+  .otp input:nth-of-type(4){margin-left:8px}
+  .otp input:hover{border-color:var(--campo-hover)}
+  .otp input:focus{outline:none;border-color:var(--azul);box-shadow:var(--anillo)}
+  .otp.mal input{border-color:var(--rojo);background:var(--rojo-fondo)}
+  .otp.bien input{border-color:var(--verde-icono);background:var(--verde-fondo)}
+  .otp.sacude{animation:sacude .38s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes sacude{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .otp input:disabled{opacity:.7}
+  @media (max-width:380px){ .otp{gap:7px} .otp input:nth-of-type(4){margin-left:4px} .otp input{font-size:22px} }
+  .otp-estado{min-height:22px;margin-top:12px;font-size:14px;display:flex;align-items:center;gap:8px;color:var(--suave)}
+  .otp-estado.mal{color:var(--rojo);font-weight:500}
+  .rueda-mini{width:14px;height:14px;border:2px solid var(--linea);border-top-color:var(--azul);border-radius:50%;animation:gira .7s linear infinite}
+  .reenvio{margin-top:14px;padding-top:18px;border-top:1px solid var(--linea);font-size:14px;color:var(--suave);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline}
+  .reenvio .cuenta{font-variant-numeric:tabular-nums}
+
+  /* Web */
+  .url{display:flex;height:52px;border:1px solid var(--campo);border-radius:12px;background:var(--blanco);transition:border-color .15s ease, box-shadow .15s ease}
+  .url:hover{border-color:var(--campo-hover)}
+  .url:focus-within{border-color:var(--azul);box-shadow:var(--anillo)}
+  .url.mal{border-color:var(--rojo)}
+  .url span{display:flex;align-items:center;gap:8px;padding:0 4px 0 14px;color:var(--suave);font-size:15px;user-select:none}
+  .url input{flex:1;min-width:0;border:none;outline:none;background:none;font-size:16px;padding:0 14px 0 2px}
+  .url input::placeholder{color:var(--marcador)}
+  .sabra{list-style:none;margin:22px 0 0;display:grid;gap:10px;font-size:14px;color:var(--texto)}
+  .sabra li{display:flex;gap:10px;align-items:flex-start}
+  .sabra svg{width:18px;height:18px;color:var(--azul);margin-top:1px}
+
+  /* Espera viva mientras se lee la web */
+  .dominio{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--linea);border-radius:12px;background:var(--hueco);margin-bottom:22px}
+  .dominio .globo{width:32px;height:32px;border-radius:8px;background:var(--blanco);border:1px solid var(--linea);display:grid;place-items:center;color:var(--azul);flex:none}
+  .dominio b{font-weight:600;overflow-wrap:anywhere;flex:1;min-width:0}
+  .pastilla{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--azul-suave);color:var(--azul-texto)}
+  .pastilla.ok{background:var(--verde-fondo);color:var(--verde)}
+  .pastilla.mal{background:var(--rojo-fondo);color:var(--rojo)}
+  .barra{height:6px;border-radius:6px;background:var(--hueco);overflow:hidden;margin:20px 0 24px}
+  .barra i{display:block;height:100%;width:0;border-radius:6px;background:var(--azul);transition:width 1s var(--ease)}
+  .barra.lista i{background:var(--verde-icono)}
+  .fases{list-style:none;display:grid;gap:2px}
+  .fase{display:grid;grid-template-columns:28px 1fr;gap:0 12px;align-items:start;padding:9px 0}
+  .fase .marca-fase{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--campo);background:var(--blanco);margin-top:1px;transition:all .3s var(--ease)}
+  .fase .t{font-weight:600;color:var(--suave);transition:color .3s ease}
+  .fase .d{grid-column:2;font-size:13.5px;color:var(--suave);min-height:0}
+  .fase.activa .marca-fase{border-color:var(--azul);border-top-color:transparent;animation:gira .9s linear infinite}
+  .fase.activa .t{color:var(--tinta)}
+  .fase.hecha .marca-fase{border-color:var(--verde-icono);background:var(--verde-icono);color:#fff;animation:none}
+  .fase.hecha .marca-fase svg{width:13px;height:13px;stroke-width:3}
+  .fase.hecha .t{color:var(--tinta)}
+  .fase:not(.hecha) .marca-fase svg{display:none}
+  .reloj{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--linea);font-size:13.5px;color:var(--suave)}
+  .reloj b{font-variant-numeric:tabular-nums;color:var(--texto);font-weight:600}
+  .leidas{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .leidas li{font-size:12.5px;background:var(--blanco);border:1px solid var(--linea);border-radius:999px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--texto)}
   @keyframes gira{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){.rueda{animation-duration:3s}}
-  .centro{text-align:center}
-  .etq{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+
+  /* Cuando no se puede leer la web */
+  .icono-grande{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;background:var(--ambar-fondo);color:var(--ambar-texto);border:1px solid var(--ambar-borde)}
+  .icono-grande svg{width:24px;height:24px}
+  .intento{margin:0 0 24px;border:1px solid var(--linea);border-radius:12px;background:var(--hueco);padding:12px 14px;font-size:13.5px;color:var(--texto)}
+  .intento dt{font-weight:600;color:var(--tinta);margin-bottom:4px}
+  .intento dd{display:flex;gap:8px;align-items:baseline;word-break:break-word}
+  .intento dd + dd{margin-top:4px}
+  .intento code{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--suave);overflow-wrap:anywhere}
+  @media (max-width:520px){ .intento dd{flex-direction:column;gap:0} }
+  .salidas{list-style:none;display:grid;gap:10px}
+  .salida{width:100%;display:grid;grid-template-columns:40px 1fr 18px;gap:14px;align-items:center;text-align:left;padding:16px;border:1px solid var(--linea);border-radius:14px;background:var(--blanco);
+    color:var(--tinta);text-decoration:none;transition:border-color .15s ease, box-shadow .15s ease, background .15s ease}
+  .salida:hover{border-color:var(--azul-borde);box-shadow:0 8px 20px -14px rgba(0,88,179,.45);color:var(--tinta)}
+  .salida:active{transform:scale(.995)}
+  .salida .ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--azul-suave);color:var(--azul-texto)}
+  .salida b{display:block;font-weight:600;font-size:15px}
+  .salida span.d{display:block;color:var(--suave);font-size:13.5px;margin-top:2px}
+  .salida .flecha{color:var(--suave)}
+  .salida.principal{border-color:var(--azul-borde);background:linear-gradient(0deg,var(--azul-suave),var(--azul-suave)) padding-box}
+  .salida.principal .ico{background:var(--boton);color:#fff}
+  .salida:disabled{opacity:.6;cursor:wait}
+  .pronto{font-size:11.5px;font-weight:600;color:var(--suave);background:var(--hueco);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px}
+
+  /* Revisar */
+  .cab-rev{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap}
+  .bloque{margin-top:36px}
+  .bloque-cab{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .bloque-cab h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
+  .cuenta-bloque{font-size:12.5px;font-weight:600;color:var(--suave);background:var(--hueco);border-radius:999px;padding:1px 9px}
+  .bloque > .nota{margin-bottom:14px}
+  .etq{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:1px}
   .etq.falta{background:var(--ambar-fondo);color:var(--ambar-texto)}
-  .etq.web{background:var(--fondo-hueco);color:var(--gris)}
-  .etq.tuyo{background:var(--verde-fondo);color:var(--verde-texto)}
-  .fila{border:1px solid var(--linea);border-radius:10px;padding:16px;margin:12px 0;background:var(--blanco)}
-  .fila.borrada{opacity:.45}
-  .fila.borrada input,.fila.borrada textarea{text-decoration:line-through}
-  .fila .pie{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:12px}
-  .rejilla{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-  @media (max-width:560px){.rejilla{grid-template-columns:1fr} h1{font-size:26px}}
-  code.linea{display:block;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--fondo-hueco);border:1px solid var(--linea);border-radius:10px;padding:12px;word-break:break-all}
-  .fijo{position:sticky;bottom:0;background:var(--fondo);border-top:1px solid var(--linea);padding:16px 0;margin-top:24px}
-  .fijo .botones{margin-top:0}
-  /* Alta en dos pasos (04/12): primero la cuenta, después el asistente */
-  .paso{display:inline-block;font-size:13px;font-weight:700;color:var(--pulso-texto);margin-bottom:8px}
-  .pwcaja{position:relative}
-  .pwcaja input{padding-right:64px}
-  .pwcaja button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;color:var(--pulso-texto);font-size:13px;font-weight:700;padding:8px}
-  input.codigo{font-family:'JetBrains Mono',monospace;font-size:24px;letter-spacing:8px;text-align:center;max-width:260px}
-  .nota{color:var(--tinta-suave);font-size:13px}
-  a{color:var(--pulso-texto)}
+  .etq.web{background:var(--hueco);color:var(--suave)}
+  .etq.tuyo{background:var(--verde-fondo);color:var(--verde)}
+  .fila{border:1px solid var(--linea);border-radius:14px;padding:18px;margin:12px 0;background:var(--blanco);box-shadow:0 1px 2px rgba(10,14,26,.03);transition:opacity .2s ease}
+  .fila.borrada{opacity:.5;background:var(--hueco)}
+  .fila.borrada .entrada{text-decoration:line-through}
+  .fila .pie{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}
+  .quitar{display:inline-flex;align-items:center;gap:6px;color:var(--suave);font-size:13.5px;font-weight:600;padding:6px 8px;border-radius:8px}
+  .quitar:hover{background:var(--rojo-fondo);color:var(--rojo)}
+  .quitar svg{width:15px;height:15px}
+  .anadir{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border:1.5px dashed var(--campo);border-radius:12px;color:var(--azul-texto);font-weight:600;font-size:14.5px;background:transparent;transition:border-color .15s ease, background .15s ease}
+  .anadir:hover{border-color:var(--azul);background:var(--azul-suave)}
+  .vacio{border:1px solid var(--linea);border-radius:14px;padding:22px;background:var(--blanco);text-align:center;color:var(--suave);font-size:14px;margin:12px 0}
+  .vacio b{display:block;color:var(--tinta);font-size:15px;margin-bottom:4px}
+  .opcion-sin{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--texto)}
+  .pie-fijo{position:sticky;bottom:0;margin:40px -20px 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:rgba(246,248,251,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-top:1px solid var(--linea);
+    display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:20}
+  .pie-fijo .estado-rev{font-size:14px;color:var(--texto);display:flex;align-items:center;gap:8px}
+  .pie-fijo .estado-rev svg{width:18px;height:18px}
+  .pie-fijo .estado-rev.ok{color:var(--verde)}
+  .pie-fijo .estado-rev.falta{color:var(--ambar-texto)}
+  .pie-fijo .botones{margin:0}
+  @media (max-width:520px){ .pie-fijo{margin:32px -16px 0;padding-left:16px;padding-right:16px} .pie-fijo .botones{width:100%} .pie-fijo .botones .btn{flex:1} }
+
+  /* Listo */
+  .listo-cab{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+  .listo-ico{width:44px;height:44px;border-radius:50%;background:var(--verde-fondo);border:1px solid var(--verde-borde);color:var(--verde);display:grid;place-items:center;flex:none}
+  .listo-ico svg{width:22px;height:22px;stroke-width:2.4}
+  .tarjeta + .tarjeta{margin-top:16px}
+  h2.t{font-size:17px;font-weight:700;margin:0 0 6px;line-height:1.4}
+  code.linea{display:block;font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--hueco);border:1px solid var(--linea);border-radius:10px;padding:12px 14px;word-break:break-all;margin-top:12px;color:var(--tinta)}
+  #comprobar .aviso,#interruptor{margin:16px 0 0}
+  #comprobar .entrada{margin-top:4px}
+
+  /* Cargando (transiciones cortas) */
+  .cargando{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 0}
+  .rueda{width:36px;height:36px;border:3px solid var(--azul-suave);border-top-color:var(--azul);border-radius:50%;animation:gira .9s linear infinite;margin-bottom:18px}
+  .cargando h2{font-size:17px;font-weight:600}
+
   /* Aviso de cookies de análisis (PostHog, 03/12) */
   .ph-aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;align-items:center;
     padding:8px 8px 8px 16px;border-radius:14px;background:var(--blanco);border:1px solid var(--linea);box-shadow:0 12px 32px -12px rgba(10,14,26,.35);font-size:13px;line-height:1.4}
   .ph-aviso a{color:var(--azul-texto);font-weight:600;white-space:nowrap}
   .ph-btns{display:flex;gap:6px} .ph-btns .btn{min-width:0}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+    .rueda,.rueda-mini,.btn .rueda-btn,.fase.activa .marca-fase{animation:gira 2.4s linear infinite!important}
+  }
 </style>
 </head>
 <body>
 <div class="staging oculto" id="franja">STAGING · pruebas del alta</div>
-<div class="cab">
+<header class="cab">
   <a class="marca" href="https://www.simpliaspain.com">Simplia<b>Spain</b></a>
   <button class="salir oculto" id="salir" type="button">Salir</button>
-</div>
-<main>
-  <div id="aviso" class="aviso oculto" role="status" aria-live="polite"></div>
+</header>
+<main id="principal">
+  <ol class="pasos oculto" id="pasos" aria-label="Pasos del alta">
+    <li data-paso="1">Tu cuenta</li>
+    <li data-paso="2">Tu asistente</li>
+  </ol>
+  <div class="aviso-sitio arriba" id="avisoArriba"><div id="aviso" class="aviso oculto" role="status" aria-live="polite"></div></div>
   <!-- Turnstile (invisible): fuera de las pantallas, para que también funcione de vuelta de Google -->
   <div id="ts"></div>
 
   <!-- 1. Paso 1: crear la cuenta (04/12: primero la cuenta, también para el Free) -->
-  <section id="pPedir" class="oculto">
-    <span class="paso">Paso 1 de 2</span>
-    <h1>Crea tu cuenta</h1>
-    <p class="sub">Primero tu cuenta. Después creas tu asistente con la web de tu centro.</p>
+  <section id="pPedir" class="oculto" aria-labelledby="tPedir">
+    <h1 id="tPedir">Crea tu cuenta</h1>
+    <p class="sub">Después creas el asistente de tu centro a partir de tu web.</p>
     <form id="fPedir" class="tarjeta" novalidate>
-      <label class="campo" for="email">Correo</label>
-      <input id="email" name="email" type="email" autocomplete="email" placeholder="tu@tucentro.es" maxlength="200" required>
-      <label class="campo" for="clave">Contraseña</label>
-      <div class="pwcaja"><input id="clave" name="clave" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
-        <button type="button" data-ver="clave" aria-label="Ver la contraseña">Ver</button></div>
-      <p class="ayuda">Mínimo 8 caracteres.</p>
-      <div class="rejilla">
-        <div><label class="campo" for="telefono">Teléfono</label>
-          <input id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" maxlength="20" required></div>
-        <div><label class="campo" for="ciudad">Ciudad</label>
-          <input id="ciudad" name="ciudad" type="text" autocomplete="address-level2" list="ciudades" placeholder="Madrid" maxlength="80" required></div>
-      </div>
+      <div class="campo"><label for="email">Correo de trabajo</label>
+        <input class="entrada" id="email" name="email" type="email" autocomplete="email" placeholder="tu@tucentro.es" maxlength="200" required></div>
+      <div class="campo"><label for="clave">Contraseña</label>
+        <div class="pwcaja"><input class="entrada" id="clave" name="clave" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="clave-ayuda">
+          <button type="button" data-ver="clave" aria-label="Ver la contraseña"></button></div>
+        <p class="ayuda" id="clave-ayuda">Mínimo 8 caracteres.</p></div>
+      <div class="campo"><label for="telefono">Teléfono</label>
+        <div class="tel" data-tel="telefono"></div></div>
+      <div class="campo"><label for="ciudad">Ciudad de tu centro</label>
+        <div class="combo" data-ciudad="ciudad" data-de="telefono"></div></div>
       <div class="trampa" aria-hidden="true"><label for="sitio">No rellenar</label><input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
-      <div class="botones">
-        <button class="btn" id="bPedir" type="submit">Crear mi cuenta</button>
-      </div>
+      <div class="aviso-sitio" data-aviso></div>
+      <div class="botones"><button class="btn ancho" id="bPedir" type="submit">Crear mi cuenta</button></div>
       <div id="conGoogle" class="oculto">
         <div class="o">o</div>
         <button class="g-btn" id="bGoogle" type="button">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
           Continuar con Google</button>
-        <p class="ayuda">Con Google, el teléfono y la ciudad te los pedimos al volver.</p>
+        <p class="ayuda" style="text-align:center">Con Google, el teléfono y la ciudad te los pedimos al volver.</p>
       </div>
     </form>
-    <p class="nota">¿Ya tienes cuenta? <a id="aEntrar" href="https://panel.simpliaspain.com">Entra en el panel</a>.</p>
+    <p class="nota centro">¿Ya tienes cuenta? <a id="aEntrar" href="https://panel.simpliaspain.com">Entra en el panel</a></p>
   </section>
-  <datalist id="ciudades">
-    <option value="Madrid"><option value="Barcelona"><option value="Valencia"><option value="Sevilla"><option value="Zaragoza">
-    <option value="Málaga"><option value="Murcia"><option value="Palma"><option value="Las Palmas de Gran Canaria"><option value="Bilbao">
-    <option value="Alicante"><option value="Córdoba"><option value="Valladolid"><option value="Vigo"><option value="Gijón">
-    <option value="A Coruña"><option value="Granada"><option value="Vitoria-Gasteiz"><option value="Santa Cruz de Tenerife"><option value="Pamplona">
-    <option value="San Sebastián"><option value="Santander"><option value="Oviedo"><option value="Salamanca"><option value="Marbella">
-  </datalist>
 
   <!-- 1a. El código del correo (paso 1 con correo) -->
-  <section id="pCodigo" class="oculto">
-    <span class="paso">Paso 1 de 2</span>
-    <h1>Mira tu correo</h1>
-    <p class="sub" id="codigoTexto"></p>
+  <section id="pCodigo" class="oculto" aria-labelledby="tCodigo">
+    <h1 id="tCodigo">Mira tu correo</h1>
+    <p class="sub">Te hemos mandado un código de 6 cifras a <b id="codigoCorreo"></b>. <button class="enlace" id="bCambiarCorreo" type="button">Cambiar el correo</button></p>
     <form id="fCodigo" class="tarjeta" novalidate>
-      <label class="campo" for="codigo">Código</label>
-      <input id="codigo" class="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
-      <p class="ayuda">Caduca en una hora. Si no lo ves, mira en spam o en promociones.</p>
-      <div class="botones">
-        <button class="btn" id="bCodigo" type="submit">Crear mi cuenta</button>
-        <button class="btn claro" id="bOtroCodigo" type="button">Mandarme otro código</button>
-        <button class="btn claro" id="bCambiarCorreo" type="button">Cambiar el correo</button>
+      <fieldset class="otp" id="otp" aria-describedby="otpEstado">
+        <legend class="sr">Código de 6 cifras</legend>
+      </fieldset>
+      <p class="otp-estado" id="otpEstado" aria-live="polite"></p>
+      <div class="aviso-sitio" data-aviso></div>
+      <div id="reenvioFreno" class="aviso ojo oculto" role="alert" style="margin:18px 0 0">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span><b>Has pedido varios códigos seguidos.</b> Por seguridad, espera unos minutos antes de pedir otro. El último que te llegó sigue valiendo durante una hora.</span>
       </div>
+      <p class="reenvio">¿No te ha llegado? Mira en spam o en promociones, o
+        <button class="enlace" id="bOtroCodigo" type="button">pide otro código</button><span class="cuenta" id="reenvioCuenta" aria-hidden="true"></span></p>
     </form>
-    <p class="nota">Si ese correo ya tiene cuenta, no te llegará nada: <a class="aPanel" href="https://panel.simpliaspain.com">entra en el panel</a>.</p>
+    <p class="nota centro">Si ese correo ya tiene cuenta, no te llegará nada: <a class="aPanel" href="https://panel.simpliaspain.com">entra en el panel</a>.</p>
   </section>
 
   <!-- 1c. Completar la cuenta (vuelta de Google, o si faltó algo al crearla) -->
-  <section id="pDatos" class="oculto">
-    <span class="paso">Paso 1 de 2</span>
-    <h1>Completa tu cuenta</h1>
+  <section id="pDatos" class="oculto" aria-labelledby="tDatos">
+    <h1 id="tDatos">Completa tu cuenta</h1>
     <p class="sub" id="datosSub">Solo nos falta tu teléfono y la ciudad de tu centro.</p>
     <form id="fDatos" class="tarjeta" novalidate>
-      <div id="datosClave" class="oculto">
-        <label class="campo" for="clave2">Contraseña</label>
-        <div class="pwcaja"><input id="clave2" type="password" autocomplete="new-password" minlength="8" maxlength="72">
-          <button type="button" data-ver="clave2" aria-label="Ver la contraseña">Ver</button></div>
-        <p class="ayuda">Mínimo 8 caracteres.</p>
+      <div id="datosClave" class="oculto campo">
+        <label for="clave2">Contraseña</label>
+        <div class="pwcaja"><input class="entrada" id="clave2" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="clave2-ayuda">
+          <button type="button" data-ver="clave2" aria-label="Ver la contraseña"></button></div>
+        <p class="ayuda" id="clave2-ayuda">Mínimo 8 caracteres.</p>
       </div>
-      <div class="rejilla">
-        <div><label class="campo" for="telefono2">Teléfono</label>
-          <input id="telefono2" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" maxlength="20" required></div>
-        <div><label class="campo" for="ciudad2">Ciudad</label>
-          <input id="ciudad2" type="text" autocomplete="address-level2" list="ciudades" placeholder="Madrid" maxlength="80" required></div>
-      </div>
+      <div class="campo"><label for="telefono2">Teléfono</label>
+        <div class="tel" data-tel="telefono2"></div></div>
+      <div class="campo"><label for="ciudad2">Ciudad de tu centro</label>
+        <div class="combo" data-ciudad="ciudad2" data-de="telefono2"></div></div>
       <label class="check"><input id="acepto3" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
-      <div class="botones"><button class="btn" id="bDatos" type="submit">Seguir</button></div>
+      <div class="aviso-sitio" data-aviso></div>
+      <div class="botones"><button class="btn ancho" id="bDatos" type="submit">Seguir</button></div>
     </form>
   </section>
 
-  <!-- 1b. Enlace mandado -->
+  <!-- 1b. Enlace mandado (enlaces de antes del 451) -->
   <section id="pMandado" class="oculto">
     <h1>Mira tu correo</h1>
     <p class="sub" id="mandadoTexto"></p>
     <div class="tarjeta">
-      <p>El enlace sirve una sola vez y caduca en una hora. Si no lo ves, mira en spam o en promociones.</p>
+      <p class="nota">El enlace sirve una sola vez y caduca en una hora. Si no lo ves, mira en spam o en promociones.</p>
       <div class="botones"><button class="btn claro" id="bOtraVez" type="button">Cambiar la web o el correo</button></div>
     </div>
   </section>
 
   <!-- 2. Paso 2: la web y el asistente (ya con la cuenta) -->
-  <section id="pWeb" class="oculto">
-    <span class="paso">Paso 2 de 2</span>
+  <section id="pWeb" class="oculto" aria-labelledby="webTitulo">
     <h1 id="webTitulo">Crea tu asistente</h1>
-    <p class="sub" id="webSub">Escribe la web de tu centro. La leemos y en unos minutos revisas lo que sabe tu asistente antes de ponerlo en marcha. El plan Free es un chat para tu web.</p>
+    <p class="sub" id="webSub">Escribe la web de tu centro. La leemos y en un par de minutos revisas lo que sabe tu asistente antes de ponerlo en marcha.</p>
     <form id="fWeb" class="tarjeta" novalidate>
-      <label class="campo" for="web2">Web de tu centro</label>
-      <input id="web2" type="text" inputmode="url" autocomplete="url" placeholder="www.tucentro.es" maxlength="300" required>
+      <div class="campo"><label for="web2">Web de tu centro</label>
+        <div class="url" id="urlCaja"><span aria-hidden="true">https://</span>
+          <input id="web2" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.tucentro.es" maxlength="300" required></div></div>
+      <ul class="sabra" aria-label="Lo que buscamos en tu web">
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Servicios y precios, para contestar «¿cuánto cuesta?»</li>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Direcciones, horarios y forma de contacto</li>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Las preguntas que más te hacen</li>
+      </ul>
       <label class="check oculto" id="acepto2Caja"><input id="acepto2" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
-      <div class="botones"><button class="btn" id="bWeb" type="submit">Crear mi asistente</button></div>
+      <div class="aviso-sitio" data-aviso></div>
+      <div class="botones"><button class="btn ancho" id="bWeb" type="submit">Crear mi asistente</button></div>
     </form>
+    <p class="nota centro">El plan Free es un chat para tu web.</p>
   </section>
 
-  <!-- 3. Esperando -->
+  <!-- 2a. Leyendo la web: pasos que avanzan -->
+  <section id="pLeyendo" class="oculto" aria-labelledby="tLeyendo">
+    <h1 id="tLeyendo">Estamos leyendo tu web</h1>
+    <p class="sub" id="leyendoSub">Buscamos lo que tu asistente necesita saber. Suele tardar uno o dos minutos.</p>
+    <div class="tarjeta">
+      <div class="dominio"><span class="globo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>
+        <b id="leyendoDominio"></b><span class="pastilla" id="leyendoPastilla">Leyendo</span></div>
+      <div class="barra" id="leyendoBarra" role="progressbar" aria-label="Avance de la lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <ol class="fases" id="fases" aria-live="polite"></ol>
+      <ul class="leidas oculto" id="leidas" aria-label="Páginas leídas"></ul>
+      <div class="botones oculto" id="leyendoSeguir"><button class="btn ancho" id="bVerRevision" type="button">Revisar lo que sabe tu asistente</button></div>
+      <div class="reloj" id="leyendoReloj"><span>Tiempo: <b id="leyendoTiempo">0:00</b></span><span id="leyendoNota">Deja esta página abierta: sigue sola cuando acabe.</span></div>
+    </div>
+  </section>
+
+  <!-- 2b. No se ha podido leer la web -->
+  <section id="pFallo" class="oculto" aria-labelledby="tFallo">
+    <div class="icono-grande" id="falloIcono" aria-hidden="true"></div>
+    <h1 id="tFallo">No hemos podido leer tu web</h1>
+    <p class="sub" id="falloTexto"></p>
+    <dl class="intento" id="falloIntento"></dl>
+    <h2 class="t" id="tSalidas">Cómo quieres seguir</h2>
+    <ul class="salidas" id="salidas" aria-labelledby="tSalidas"></ul>
+    <div class="aviso-sitio" data-aviso></div>
+  </section>
+
+  <!-- 3. Esperando (transiciones cortas) -->
   <section id="pCargando" class="oculto">
-    <div class="tarjeta centro">
+    <div class="cargando" role="status" aria-live="polite">
       <div class="rueda" aria-hidden="true"></div>
-      <h2 class="t" id="cargandoTitulo">Un momento…</h2>
+      <h2 id="cargandoTitulo">Un momento…</h2>
       <p class="nota" id="cargandoTexto"></p>
     </div>
   </section>
 
   <!-- 4. Revisar -->
-  <section id="pRevisar" class="oculto">
-    <h1>Revisa tu asistente</h1>
+  <section id="pRevisar" class="oculto" aria-labelledby="tRevisar">
+    <h1 id="tRevisar">Revisa tu asistente</h1>
     <p class="sub" id="revisarSub">Esto es lo que hemos sacado de tu web. Corrige lo que no esté bien y completa lo que falte.</p>
     <div id="lecturaAviso" class="aviso ojo oculto"></div>
     <div id="faltanWeb" class="aviso info oculto"></div>
 
-    <h2>Tu centro</h2>
-    <div class="tarjeta" id="datos"></div>
+    <div class="bloque" style="margin-top:8px">
+      <div class="bloque-cab"><h2>Tu centro</h2></div>
+      <p class="nota">Lo que tu asistente dice cuando le preguntan quiénes sois y cómo contactar.</p>
+      <div class="tarjeta" id="datos"></div>
+    </div>
 
-    <h2>Servicios y precios</h2>
-    <p class="nota">Con precio, tu asistente puede contestar «¿cuánto cuesta?» sin hacer esperar a nadie.</p>
-    <div id="servicios"></div>
-    <button class="btn claro peque" type="button" data-anadir="servicios">Añadir un servicio</button>
-    <label class="check"><input id="sinPrecios" type="checkbox"> <span>No damos precios por el chat (el asistente pedirá el contacto para pasarlos).</span></label>
+    <div class="bloque">
+      <div class="bloque-cab"><h2>Servicios y precios</h2><span class="cuenta-bloque" id="nServicios"></span></div>
+      <p class="nota">Con precio, tu asistente contesta «¿cuánto cuesta?» sin hacer esperar a nadie.</p>
+      <div id="servicios"></div>
+      <button class="anadir" type="button" data-anadir="servicios"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir un servicio</button>
+      <label class="check"><input id="sinPrecios" type="checkbox"> <span>No damos precios por el chat: el asistente pedirá el contacto para pasarlos.</span></label>
+    </div>
 
-    <h2>Centros</h2>
-    <div id="centros"></div>
-    <button class="btn claro peque" type="button" data-anadir="centros">Añadir un centro</button>
+    <div class="bloque">
+      <div class="bloque-cab"><h2>Centros</h2><span class="cuenta-bloque" id="nCentros"></span></div>
+      <p class="nota">Dirección y detalles de cada centro, para explicar dónde estáis y cómo llegar.</p>
+      <div id="centros"></div>
+      <button class="anadir" type="button" data-anadir="centros"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir un centro</button>
+    </div>
 
-    <h2>Preguntas frecuentes</h2>
-    <div id="preguntas"></div>
-    <button class="btn claro peque" type="button" data-anadir="preguntas">Añadir una pregunta</button>
+    <div class="bloque">
+      <div class="bloque-cab"><h2>Preguntas frecuentes</h2><span class="cuenta-bloque" id="nPreguntas"></span></div>
+      <p class="nota">Lo que más os preguntan y cómo lo contestáis vosotros.</p>
+      <div id="preguntas"></div>
+      <button class="anadir" type="button" data-anadir="preguntas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir una pregunta</button>
+    </div>
 
-    <div class="fijo">
-      <div id="motivos" class="aviso ojo oculto"></div>
+    <div id="motivos" class="aviso ojo oculto" style="margin-top:28px"></div>
+    <div class="aviso-sitio" data-aviso></div>
+    <div class="pie-fijo">
+      <span class="estado-rev" id="estadoRev"></span>
       <div class="botones">
         <button class="btn claro" id="bGuardar" type="button">Guardar cambios</button>
         <button class="btn" id="bConfirmar" type="button">Confirmar y poner en marcha</button>
@@ -268,14 +528,17 @@
   </section>
 
   <!-- 5. Listo -->
-  <section id="pListo" class="oculto">
-    <h1>Tu asistente está listo</h1>
+  <section id="pListo" class="oculto" aria-labelledby="tListo">
+    <div class="listo-cab"><span class="listo-ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <h1 id="tListo">Tu asistente está listo</h1></div>
     <p class="sub" id="listoSub"></p>
+    <div class="aviso-sitio" data-aviso></div>
     <div class="tarjeta">
       <h2 class="t">Ponlo en tu web</h2>
       <p class="nota">Pega esta línea en tu web, antes de <code>&lt;/body&gt;</code>. Si te la pone otra persona, mándasela tal cual.</p>
       <code class="linea" id="lineaChat"></code>
-      <div class="botones"><button class="btn claro peque" id="bCopiar" type="button">Copiar la línea</button></div>
+      <div class="botones" style="margin-top:12px"><button class="btn claro peque" id="bCopiar" type="button">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar la línea</button></div>
       <div id="interruptor" class="aviso info"></div>
       <div id="comprobar" class="oculto"></div>
     </div>
@@ -283,7 +546,7 @@
     <div class="tarjeta">
       <h2 class="t">WhatsApp</h2>
       <p class="nota">El asistente también puede contestar en el WhatsApp de tu centro (planes Individual y Equipo). Lo conectamos contigo.</p>
-      <div class="botones"><button class="btn claro" id="bWhatsapp" type="button">Quiero WhatsApp</button></div>
+      <div class="botones" style="margin-top:14px"><button class="btn claro" id="bWhatsapp" type="button">Quiero WhatsApp</button></div>
     </div>
     <div class="botones">
       <a class="btn" id="aPanel" href="../">Ir a mi panel</a>
@@ -301,7 +564,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-04c · alta en dos pasos: primero la cuenta (correo, contraseña, teléfono y ciudad, o Google), después el asistente';
+const VERSION = '2026-12-04e · alta con acabado profesional: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -311,10 +574,20 @@ const N8N_ENLACE = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/al
 const N8N_GOOGLE = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/alta/google';
 // Google: se enciende cuando estén el cliente OAuth, el proveedor en Supabase y Turnstile (GUIA.md).
 const CON_GOOGLE = true;   // 03/12, staging: Turnstile también en este camino (SQL 410). En la raíz, false hasta subirlo
+// Cifras del código del correo. Supabase › Authentication › Email › «Email OTP Length» tiene que estar en 6.
+const LARGO_CODIGO = 6;
+// Cuenta atrás para pedir otro código (segundos): la primera vez, la segunda y de ahí en adelante.
+// Encima está el tope del servidor (mt_alta_enlace_pedir: 3 por hora por correo, por conexión y en total).
+const REENVIO_ESPERAS = [60, 120, 300];
+// Salidas cuando no se puede leer la web. Las apagadas las montan otras sesiones (asistente sin web).
+const SALIDAS = { documentos: false, texto: false, entrevista: false };
 
 const STAGING = location.pathname.startsWith('/staging');
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// Vista de prueba (?demo=…): solo en staging o en local. Nada va a Supabase ni a n8n: todo es inventado.
+const DEMO = (STAGING || LOCAL) ? (new URLSearchParams(location.search).get('demo') || '') : '';
 // La misma sesión que el panel de este entorno: al pulsar «Ir a mi panel» ya está dentro.
-const CLAVE_SESION = 'simplia-panel-sesion-' + (STAGING ? 'staging' : 'produccion');
+const CLAVE_SESION = 'simplia-panel-sesion-' + (STAGING ? 'staging' : 'produccion') + (DEMO ? '-demo' : '');
 const BASE = location.origin + location.pathname.replace(/index\.html$/, '');
 const almacen = {
   getItem(k){ try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return null; } },
@@ -322,16 +595,61 @@ const almacen = {
   removeItem(k){ try { localStorage.removeItem(k); } catch {} try { sessionStorage.removeItem(k); } catch {} }
 };
 const sb = window.supabase.createClient(URL_SB, KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce', storageKey: CLAVE_SESION, storage: almacen }
+  auth: { persistSession: !DEMO, autoRefreshToken: !DEMO, detectSessionInUrl: false, flowType: 'pkce', storageKey: CLAVE_SESION, storage: almacen }
 });
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ['pPedir', 'pCodigo', 'pDatos', 'pMandado', 'pWeb', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
-function ver(id){ for (const p of PANTALLAS) $(p).classList.toggle('oculto', p !== id); window.scrollTo(0, 0); }
+const ICONO = {
+  error: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></svg>',
+  ok: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></svg>',
+  info: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  flecha: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+  abajo: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  lupa: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  ojo: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  ojoNo: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.3 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.7-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  papelera: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+  escudo: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6z"/><path d="M12 8.5v4M12 15.5h.01"/></svg>',
+  enchufe: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/><path d="m4 4 16 16"/></svg>',
+  lapiz: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
+  repetir: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+  mano: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg>',
+  doc: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>',
+  texto: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V7"/></svg>',
+  charla: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg>',
+};
+// Pantallas y en qué paso está cada una
+const PANTALLAS = ['pPedir', 'pCodigo', 'pDatos', 'pMandado', 'pWeb', 'pLeyendo', 'pFallo', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
+const PASO = { pPedir: 1, pCodigo: 1, pDatos: 1, pMandado: 1, pWeb: 2, pLeyendo: 2, pFallo: 2, pRevisar: 2 };
+const ANCHAS = ['pRevisar', 'pListo'];
+let PANTALLA = null;
+function ver(id){
+  for (const p of PANTALLAS) $(p).classList.toggle('oculto', p !== id);
+  if (id !== 'pCargando'){
+    const paso = PASO[id];
+    $('pasos').classList.toggle('oculto', !paso);
+    if (paso) document.querySelectorAll('#pasos li').forEach((li) => {
+      const n = Number(li.dataset.paso);
+      li.classList.toggle('hecho', n < paso);
+      if (n === paso) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    $('principal').classList.toggle('ancho', ANCHAS.includes(id));
+  }
+  // El aviso general va dentro de la pantalla, junto al botón; si no tiene sitio, arriba.
+  const sitio = $(id).querySelector('[data-aviso]') || $('avisoArriba');
+  if ($('aviso').parentElement !== sitio) sitio.append($('aviso'));
+  if (PANTALLA !== id) window.scrollTo(0, 0);
+  PANTALLA = id;
+}
 function aviso(texto, tipo = 'mal'){
   const a = $('aviso');
-  if (!texto){ a.classList.add('oculto'); return; }
-  a.className = 'aviso ' + tipo; a.textContent = texto;
+  if (!texto){ a.classList.add('oculto'); a.replaceChildren(); return; }
+  a.className = 'aviso ' + tipo;
+  a.setAttribute('role', tipo === 'mal' ? 'alert' : 'status');
+  a.innerHTML = tipo === 'ok' ? ICONO.ok : tipo === 'info' ? ICONO.info : ICONO.error;
+  a.append(el('span', { text: texto }));
+  if (a.getBoundingClientRect().top < 0 || a.getBoundingClientRect().bottom > innerHeight) a.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 function cargando(titulo, texto = ''){ $('cargandoTitulo').textContent = titulo; $('cargandoTexto').textContent = texto; ver('pCargando'); }
 // Crear elementos sin innerHTML: lo que viene de la web del cliente nunca se interpreta como HTML.
@@ -340,11 +658,37 @@ function el(tag, props = {}, ...hijos){
   for (const [k, v] of Object.entries(props)){
     if (k === 'class') e.className = v;
     else if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;   // solo para iconos de esta página
     else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), v);
     else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
   }
   for (const h of hijos) if (h != null) e.append(h);
   return e;
+}
+// Errores en línea, debajo de cada campo
+function errorCampo(id, texto){
+  const i = $(id); if (!i) return;
+  const caja = i.closest('.campo') || i.closest('.check') || i.parentElement;
+  let m = $(id + '-error');
+  const marco = i.closest('.tel, .url');
+  if (!texto){
+    i.removeAttribute('aria-invalid'); if (marco) marco.classList.remove('mal');
+    if (m) m.remove();
+    const d = (i.getAttribute('aria-describedby') || '').split(' ').filter((x) => x && x !== id + '-error');
+    if (d.length) i.setAttribute('aria-describedby', d.join(' ')); else i.removeAttribute('aria-describedby');
+    return;
+  }
+  i.setAttribute('aria-invalid', 'true'); if (marco) marco.classList.add('mal');
+  if (!m){ m = el('p', { class: 'error-campo', id: id + '-error' }); if (i.type === 'checkbox') caja.after(m); else caja.append(m); }
+  m.innerHTML = ICONO.error; m.append(el('span', { text: texto }));
+  const d = (i.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+  if (!d.includes(id + '-error')) i.setAttribute('aria-describedby', [...d, id + '-error'].join(' '));
+}
+function limpiarErrores(form){ form.querySelectorAll('[aria-invalid=true]').forEach((i) => errorCampo(i.id, '')); }
+function ocupado(b, si, texto){
+  if (si){ b.dataset.texto = b.dataset.texto || b.textContent.trim(); b.disabled = true; b.setAttribute('aria-busy', 'true');
+    b.replaceChildren(el('span', { class: 'rueda-btn', 'aria-hidden': 'true' }), document.createTextNode(texto || b.dataset.texto)); }
+  else { b.disabled = false; b.removeAttribute('aria-busy'); if (b.dataset.texto) b.textContent = b.dataset.texto; delete b.dataset.texto; }
 }
 const MENSAJE_GENERAL = 'No hemos podido completar el paso. Vuelve a probar en unos minutos o escríbenos a info@simpliaspain.com.';
 async function rpc(fn, args){
@@ -352,11 +696,13 @@ async function rpc(fn, args){
   if (error){ console.warn(fn, error); return { ok: false, error: 'red', mensaje: MENSAJE_GENERAL }; }
   return data || { ok: false, error: 'vacio', mensaje: MENSAJE_GENERAL };
 }
+const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
-if (STAGING) $('franja').classList.remove('oculto');
+if (STAGING || DEMO){ $('franja').classList.remove('oculto'); if (DEMO) $('franja').textContent = 'VISTA DE PRUEBA · nada se guarda ni se manda'; }
 // Los textos legales viven en la web: en staging, en su copia de pruebas hasta que la web pase a producción.
 const WEB_LEGAL = STAGING ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com';
 document.querySelectorAll('a[data-web]').forEach((a) => { a.href = WEB_LEGAL + a.dataset.web; });
+document.querySelectorAll('[data-ver]').forEach((b) => { b.innerHTML = ICONO.ojo; });
 
 // ---------- El plan que eligió en /precios (?plan=individual&creditos=10000) ----------
 // Se guarda en este navegador (el enlace del correo se abre en el mismo) y el panel lo lee en «Plan y uso»:
@@ -403,7 +749,7 @@ window.simpliaTurnstile = () => {
       callback: (t) => tsDar(t), 'error-callback': () => { tsDar(''); return true; }, 'expired-callback': () => {}, 'timeout-callback': () => tsDar('') });
   } catch (e) { console.warn('Turnstile', e); }
 };
-{
+if (!DEMO){
   const s = document.createElement('script');
   s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=simpliaTurnstile';
   s.async = true; s.defer = true;
@@ -418,7 +764,6 @@ function tokenTurnstile(){
     try { window.turnstile.reset(tsId); window.turnstile.execute(tsId); } catch (e) { tsDar(''); }
   });
 }
-
 // ---------- PostHog: el embudo del alta (03/12/2026, usuario) ----------
 // El mismo proyecto que la web y el panel, en la UE. Solo con permiso: la respuesta es la misma que en el panel
 // ('sx-analitica' en este navegador) y que en la web (cookie propia sx_analitica de .simpliaspain.com).
@@ -428,7 +773,7 @@ function tokenTurnstile(){
 // Guía: entregas/2026-12-03-posthog/GUIA.md (repositorio simpliaspain).
 const POSTHOG_KEY = 'phc_oGhJZyaPrD8YWSF5gvCQpFnVMx58euMwy5fbCFvJhgHD';   // phc_… (pública); la pone poner-clave-posthog.mjs al publicar
 const PH = { listo: false, cargando: false, puede: false, cola: [], vistos: new Set() };
-const phActiva = () => /^phc_/.test(POSTHOG_KEY);
+const phActiva = () => !DEMO && /^phc_/.test(POSTHOG_KEY);
 function phCookie(){
   const m = document.cookie.match(/(?:^|;\s*)sx_analitica=(si|no)\.(\d+)/);
   return m && Date.now() - Number(m[2]) < 730 * 864e5 ? m[1] : null;
@@ -541,92 +886,1190 @@ document.addEventListener('click', (e) => {
     else if (!$('pRevisar').classList.contains('oculto')) phUnaVez('alta_revisar');
   } else phOlvidar();
 });
+// ---------- Países: código ISO | nombre | prefijo | otros nombres para buscar ----------
+// Arriba, los más habituales; luego todos por orden alfabético. Sin librerías (la CSP solo deja 'self').
+const PAISES_TXT = `ES|España|34|spain espana
+PT|Portugal|351
+FR|Francia|33|france
+IT|Italia|39|italy
+DE|Alemania|49|germany deutschland
+GB|Reino Unido|44|uk united kingdom inglaterra england escocia gales
+IE|Irlanda|353|ireland
+NL|Países Bajos|31|holanda netherlands
+BE|Bélgica|32|belgium
+CH|Suiza|41|switzerland
+AT|Austria|43
+US|Estados Unidos|1|usa eeuu united states america
+MX|México|52|mexico
+AR|Argentina|54
+CO|Colombia|57
+CL|Chile|56
+PE|Perú|51|peru
+VE|Venezuela|58
+EC|Ecuador|593
+UY|Uruguay|598
+BR|Brasil|55|brazil
+MA|Marruecos|212|morocco
+AD|Andorra|376
+--
+AF|Afganistán|93
+AL|Albania|355
+DE|Alemania|49|germany deutschland
+AD|Andorra|376
+AO|Angola|244
+AG|Antigua y Barbuda|1268
+SA|Arabia Saudí|966|saudi
+DZ|Argelia|213|algeria
+AR|Argentina|54
+AM|Armenia|374
+AW|Aruba|297
+AU|Australia|61
+AT|Austria|43
+AZ|Azerbaiyán|994
+BS|Bahamas|1242
+BH|Baréin|973|bahrain
+BD|Bangladés|880
+BB|Barbados|1246
+BE|Bélgica|32|belgium
+BZ|Belice|501
+BJ|Benín|229
+BY|Bielorrusia|375|belarus
+BO|Bolivia|591
+BA|Bosnia y Herzegovina|387
+BW|Botsuana|267
+BR|Brasil|55|brazil
+BN|Brunéi|673
+BG|Bulgaria|359
+BF|Burkina Faso|226
+BI|Burundi|257
+BT|Bután|975
+CV|Cabo Verde|238
+KH|Camboya|855
+CM|Camerún|237
+CA|Canadá|1|canada
+QA|Catar|974|qatar
+TD|Chad|235
+CL|Chile|56
+CN|China|86
+CY|Chipre|357|cyprus
+CO|Colombia|57
+KM|Comoras|269
+CG|Congo|242
+CD|Congo (R. D.)|243
+KR|Corea del Sur|82|korea
+CI|Costa de Marfil|225
+CR|Costa Rica|506
+HR|Croacia|385|croatia
+CU|Cuba|53
+CW|Curazao|599
+DK|Dinamarca|45|denmark
+DM|Dominica|1767
+EC|Ecuador|593
+EG|Egipto|20|egypt
+SV|El Salvador|503
+AE|Emiratos Árabes Unidos|971|uae dubai
+ER|Eritrea|291
+SK|Eslovaquia|421|slovakia
+SI|Eslovenia|386|slovenia
+ES|España|34|spain espana
+US|Estados Unidos|1|usa eeuu united states america
+EE|Estonia|372
+SZ|Esuatini|268
+ET|Etiopía|251
+PH|Filipinas|63|philippines
+FI|Finlandia|358|finland
+FJ|Fiyi|679
+FR|Francia|33|france
+GA|Gabón|241
+GM|Gambia|220
+GE|Georgia|995
+GH|Ghana|233
+GI|Gibraltar|350
+GD|Granada|1473|grenada
+GR|Grecia|30|greece
+GT|Guatemala|502
+GN|Guinea|224
+GQ|Guinea Ecuatorial|240
+GW|Guinea-Bisáu|245
+GY|Guyana|592
+HT|Haití|509
+HN|Honduras|504
+HK|Hong Kong|852
+HU|Hungría|36|hungary
+IN|India|91
+ID|Indonesia|62
+IQ|Irak|964
+IR|Irán|98
+IE|Irlanda|353|ireland
+IS|Islandia|354|iceland
+IL|Israel|972
+IT|Italia|39|italy
+JM|Jamaica|1876
+JP|Japón|81|japan
+JO|Jordania|962
+KZ|Kazajistán|7
+KE|Kenia|254
+KG|Kirguistán|996
+KW|Kuwait|965
+LA|Laos|856
+LS|Lesoto|266
+LV|Letonia|371|latvia
+LB|Líbano|961
+LR|Liberia|231
+LY|Libia|218
+LI|Liechtenstein|423
+LT|Lituania|370|lithuania
+LU|Luxemburgo|352
+MO|Macao|853
+MK|Macedonia del Norte|389
+MG|Madagascar|261
+MY|Malasia|60
+MW|Malaui|265
+MV|Maldivas|960
+ML|Malí|223
+MT|Malta|356
+MA|Marruecos|212|morocco
+MU|Mauricio|230
+MR|Mauritania|222
+MX|México|52|mexico
+MD|Moldavia|373
+MC|Mónaco|377|monaco
+MN|Mongolia|976
+ME|Montenegro|382
+MZ|Mozambique|258
+MM|Myanmar|95
+NA|Namibia|264
+NP|Nepal|977
+NI|Nicaragua|505
+NE|Níger|227
+NG|Nigeria|234
+NO|Noruega|47|norway
+NZ|Nueva Zelanda|64|new zealand
+OM|Omán|968
+NL|Países Bajos|31|holanda netherlands
+PK|Pakistán|92
+PA|Panamá|507
+PG|Papúa Nueva Guinea|675
+PY|Paraguay|595
+PE|Perú|51|peru
+PL|Polonia|48|poland
+PT|Portugal|351
+PR|Puerto Rico|1787
+GB|Reino Unido|44|uk united kingdom inglaterra england escocia gales
+CF|República Centroafricana|236
+CZ|República Checa|420|chequia czech
+DO|República Dominicana|1809|dominicana
+RW|Ruanda|250
+RO|Rumanía|40|romania
+RU|Rusia|7|russia
+WS|Samoa|685
+SM|San Marino|378
+SN|Senegal|221
+RS|Serbia|381
+SC|Seychelles|248
+SL|Sierra Leona|232
+SG|Singapur|65|singapore
+SY|Siria|963
+SO|Somalia|252
+LK|Sri Lanka|94
+ZA|Sudáfrica|27|south africa
+SD|Sudán|249
+SE|Suecia|46|sweden
+CH|Suiza|41|switzerland
+SR|Surinam|597
+TH|Tailandia|66|thailand
+TW|Taiwán|886
+TZ|Tanzania|255
+TJ|Tayikistán|992
+TG|Togo|228
+TT|Trinidad y Tobago|1868
+TN|Túnez|216|tunisia
+TM|Turkmenistán|993
+TR|Turquía|90|turkey turkiye
+UA|Ucrania|380|ukraine
+UG|Uganda|256
+UY|Uruguay|598
+UZ|Uzbekistán|998
+VE|Venezuela|58
+VN|Vietnam|84
+YE|Yemen|967
+DJ|Yibuti|253
+ZM|Zambia|260
+ZW|Zimbabue|263`;
+const quitarAcentos = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const PAISES_TOP = [], PAISES = [];
+{
+  let arriba = true;
+  for (const l of PAISES_TXT.split('\n')){
+    if (l === '--'){ arriba = false; continue; }
+    const [iso, nombre, prefijo, otros] = l.split('|');
+    const p = { iso, nombre, prefijo, buscar: quitarAcentos(nombre + ' ' + iso + ' ' + (otros || '')) };
+    (arriba ? PAISES_TOP : PAISES).push(p);
+  }
+}
+const PAIS = Object.fromEntries(PAISES.map((p) => [p.iso, p]));
+// Cómo se escribe un número de ese país (solo de ejemplo en el campo)
+const EJEMPLO_TEL = { ES: '600 000 000', PT: '912 345 678', FR: '6 12 34 56 78', IT: '312 345 6789', DE: '1512 3456789', GB: '7400 123456',
+  IE: '85 123 4567', NL: '6 12345678', BE: '470 12 34 56', CH: '78 123 45 67', AT: '664 123456', US: '201 555 0123', CA: '506 234 5678',
+  MX: '55 1234 5678', AR: '11 1234 5678', CO: '321 1234567', CL: '9 6123 4567', PE: '912 345 678', VE: '412 1234567', EC: '99 123 4567',
+  UY: '94 231 234', BR: '11 96123 4567', MA: '650 123456', AD: '312 345' };
+
+// Banderas. Donde el sistema pinta las banderas emoji (Mac, iPhone, Android) se usan esas; en Windows no existen y se
+// dibujan aquí en SVG (franjas, cruces, discos) o, si no hay dibujo, se pone el código del país.
+const EMOJI_BANDERAS = (() => {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const x = c.getContext('2d'); x.font = '24px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    return x.measureText('\u{1F1EA}\u{1F1F8}').width < x.measureText('\u{1F1EA}').width * 1.5;
+  } catch { return false; }
+})();
+// h: franjas horizontales, v: verticales («color*peso»); n: cruz nórdica (fondo, cruz, cruz de dentro); c: cruz centrada;
+// d: disco (fondo, disco, x del centro); @color: punto en el centro; ^color: triángulo en el asta.
+const DIBUJO = {
+  ES: 'h:AA151B,F1BF00*2,AA151B', PT: 'v:046A38*2,DA291C*3@FFE000', FR: 'v:002395,FFFFFF,ED2939', IT: 'v:009246,FFFFFF,CE2B37',
+  DE: 'h:000000,DD0000,FFCE00', IE: 'v:169B62,FFFFFF,FF883E', NL: 'h:AE1C28,FFFFFF,21468B', BE: 'v:000000,FAE042,ED2939',
+  CH: 'c:D52B1E,FFFFFF', AT: 'h:ED2939,FFFFFF,ED2939', MX: 'v:006847,FFFFFF,CE1126@8C6B3A', AR: 'h:74ACDF,FFFFFF,74ACDF@F6B40E',
+  CO: 'h:FCD116*2,003893,CE1126', PE: 'v:D91023,FFFFFF,D91023', VE: 'h:FFCC00,00247D,CF142B', EC: 'h:FFDD00*2,034EA2,ED1C24',
+  BO: 'h:D52B1E,F9E300,007934', PY: 'h:D52B1E,FFFFFF,0038A8', CR: 'h:002B7F,FFFFFF,CE1126*2,FFFFFF,002B7F', HN: 'h:0073CF,FFFFFF,0073CF',
+  SV: 'h:0F47AF,FFFFFF,0F47AF', NI: 'h:0067C6,FFFFFF,0067C6', GT: 'v:4997D0,FFFFFF,4997D0', PA: 'v:FFFFFF,D21034',
+  RO: 'v:002B7F,FCD116,CE1126', MD: 'v:0046AE,FFD200,CC092F', AD: 'v:10069F,FEDF00,D50032', TD: 'v:002664,FECB00,C60C30',
+  CI: 'v:F77F00,FFFFFF,009E60', ML: 'v:14B53A,FCD116,CE1126', GN: 'v:CE1126,FCD116,009460', SN: 'v:00853F,FDEF42,E31B23',
+  NG: 'v:008751,FFFFFF,008751', CM: 'v:007A5E,CE1126,FCD116', IN: 'h:FF9933,FFFFFF,138808@000080', NE: 'h:E05206,FFFFFF,0DB02B@E05206',
+  RU: 'h:FFFFFF,0039A6,D52B1E', UA: 'h:0057B7,FFD700', PL: 'h:FFFFFF,DC143C', ID: 'h:CE1126,FFFFFF', MC: 'h:CE1126,FFFFFF',
+  HU: 'h:CE2939,FFFFFF,477050', BG: 'h:FFFFFF,00966E,D62612', EE: 'h:0072CE,000000,FFFFFF', LT: 'h:FDB913,006A44,C1272D',
+  LV: 'h:9E3039*2,FFFFFF,9E3039*2', LU: 'h:EA141D,FFFFFF,00A1DE', SI: 'h:FFFFFF,0000FF,FF0000', SK: 'h:FFFFFF,0B4EA2,EE1C25',
+  RS: 'h:C6363C,0C4076,FFFFFF', HR: 'h:FF0000,FFFFFF,171796', AM: 'h:D90012,0033A0,F2A800', GA: 'h:009E60,FCD116,3A75C4',
+  SL: 'h:1EB53A,FFFFFF,0072C6', YE: 'h:CE1126,FFFFFF,000000', EG: 'h:CE1126,FFFFFF,000000@C09300', IQ: 'h:CE1126,FFFFFF,000000',
+  SY: 'h:CE1126,FFFFFF,000000', GH: 'h:CE1126,FCD116,006B3F', ET: 'h:078930,FCDD09,DA121A', MU: 'h:EA2839,1A206D,FFD500,00A551',
+  TH: 'h:A51931,F4F5F8,2D2A4A*2,F4F5F8,A51931', LB: 'h:ED1C24,FFFFFF*2,ED1C24@00A651', AE: 'h:00732F,FFFFFF,000000^FF0000',
+  JO: 'h:000000,FFFFFF,007A3D^CE1126', CZ: 'h:FFFFFF,D7141A^11457E', PH: 'h:0038A8,CE1126^FFFFFF',
+  CU: 'h:002A8F,FFFFFF,002A8F,FFFFFF,002A8F^CF142B', PR: 'h:ED0000,FFFFFF,ED0000,FFFFFF,ED0000^0050F0', BS: 'h:00778B,FFC72C,00778B^000000',
+  DO: 'c:FFFFFF,FFFFFF', SE: 'n:006AA7,FECC00', NO: 'n:BA0C2F,FFFFFF,00205B', DK: 'n:C8102E,FFFFFF', FI: 'n:FFFFFF,002F6C',
+  IS: 'n:02529C,FFFFFF,DC1E35', JP: 'd:FFFFFF,BC002D', BD: 'd:006A4E,F42A41,9', KR: 'd:FFFFFF,CD2E3A', TN: 'd:E70013,FFFFFF',
+  TR: 'd:E30A17,FFFFFF,8', VN: 'd:DA251D,FFFF00', CN: 'd:DE2910,FFDE00,5', MA: 'd:C1272D,006233', DZ: 'v:006233,FFFFFF@D21034',
+  BR: 'BR', US: 'US', GB: 'GB', GR: 'GR', CL: 'CL', CA: 'CA', UY: 'UY', AU: 'AU', NZ: 'NZ', IL: 'IL',
+};
+function svgDibujo(iso){
+  const d = DIBUJO[iso]; if (!d) return '';
+  const W = 22, H = 16; let s = '';
+  const franjas = (lista, vert) => {
+    const fr = lista.split(',').map((x) => { const [c, p] = x.split('*'); return ['#' + c, Number(p || 1)]; });
+    const total = fr.reduce((a, f) => a + f[1], 0), largo = vert ? W : H; let pos = 0;
+    for (const [c, p] of fr){ const t = largo * p / total;
+      s += vert ? `<rect x="${pos.toFixed(2)}" width="${(t + .3).toFixed(2)}" height="${H}" fill="${c}"/>` : `<rect y="${pos.toFixed(2)}" width="${W}" height="${(t + .3).toFixed(2)}" fill="${c}"/>`;
+      pos += t; }
+  };
+  const [tipo, resto] = d.includes(':') ? d.split(':') : [d, ''];
+  if (tipo === 'h' || tipo === 'v'){
+    let base = resto, punto = '', tri = '';
+    if (base.includes('^')) [base, tri] = base.split('^');
+    if (base.includes('@')) [base, punto] = base.split('@');
+    franjas(base, tipo === 'v');
+    if (tri) s += `<path d="M0 0L${W * .42} ${H / 2}L0 ${H}z" fill="#${tri}"/>`;
+    if (punto) s += `<circle cx="${tipo === 'v' && d.startsWith('v:046A38') ? 8.8 : W / 2}" cy="${H / 2}" r="2.4" fill="#${punto}"/>`;
+  } else if (tipo === 'n'){
+    const [f, c, i] = resto.split(',');
+    s += `<rect width="${W}" height="${H}" fill="#${f}"/><rect x="6" width="${i ? 4 : 3}" height="${H}" fill="#${c}"/><rect y="${i ? 6 : 6.5}" width="${W}" height="${i ? 4 : 3}" fill="#${c}"/>`;
+    if (i) s += `<rect x="7" width="2" height="${H}" fill="#${i}"/><rect y="7" width="${W}" height="2" fill="#${i}"/>`;
+  } else if (tipo === 'c'){
+    const [f, c] = resto.split(',');
+    if (iso === 'DO') s += `<rect width="${W}" height="${H}" fill="#fff"/><rect width="9.5" height="6.5" fill="#002D62"/><rect x="12.5" y="9.5" width="9.5" height="6.5" fill="#002D62"/><rect x="12.5" width="9.5" height="6.5" fill="#CE1126"/><rect y="9.5" width="9.5" height="6.5" fill="#CE1126"/>`;
+    else s += `<rect width="${W}" height="${H}" fill="#${f}"/><rect x="9.5" y="3.5" width="3" height="9" fill="#${c}"/><rect x="6.5" y="6.5" width="9" height="3" fill="#${c}"/>`;
+  } else if (tipo === 'd'){
+    const [f, c, x] = resto.split(',');
+    s += `<rect width="${W}" height="${H}" fill="#${f}"/><circle cx="${x || W / 2}" cy="${H / 2}" r="${iso === 'CN' ? 2.6 : 4.2}" fill="#${c}"/>`;
+    if (iso === 'TR') s += `<circle cx="9.2" cy="8" r="3.4" fill="#E30A17"/>`;
+  } else if (iso === 'US'){
+    for (let k = 0; k < 7; k++) s += `<rect y="${(k * 2 * H / 13).toFixed(2)}" width="${W}" height="${(H / 13 + .2).toFixed(2)}" fill="#B22234"/>`;
+    s = `<rect width="${W}" height="${H}" fill="#fff"/>` + s + `<rect width="9.6" height="${(H * 7 / 13).toFixed(2)}" fill="#3C3B6E"/>`;
+  } else if (iso === 'GB' || iso === 'AU' || iso === 'NZ'){
+    const jack = `<rect width="${W}" height="${H}" fill="#012169"/><path d="M0 0L${W} ${H}M${W} 0L0 ${H}" stroke="#fff" stroke-width="3.2"/><path d="M0 0L${W} ${H}M${W} 0L0 ${H}" stroke="#C8102E" stroke-width="1.2"/><path d="M${W / 2} 0V${H}M0 ${H / 2}H${W}" stroke="#fff" stroke-width="5"/><path d="M${W / 2} 0V${H}M0 ${H / 2}H${W}" stroke="#C8102E" stroke-width="3"/>`;
+    if (iso === 'GB') s = jack;
+    else s = `<rect width="${W}" height="${H}" fill="#012169"/><svg width="11" height="8" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${jack}</svg><circle cx="5.5" cy="12" r="1.3" fill="#fff"/><circle cx="16.5" cy="5" r=".9" fill="${iso === 'NZ' ? '#C8102E' : '#fff'}"/><circle cx="18.5" cy="9" r=".9" fill="${iso === 'NZ' ? '#C8102E' : '#fff'}"/><circle cx="15" cy="12.5" r=".9" fill="${iso === 'NZ' ? '#C8102E' : '#fff'}"/>`;
+  } else if (iso === 'GR'){
+    for (let k = 0; k < 9; k++) s += `<rect y="${(k * H / 9).toFixed(2)}" width="${W}" height="${(H / 9 + .2).toFixed(2)}" fill="${k % 2 ? '#fff' : '#0D5EAF'}"/>`;
+    s += `<rect width="8.9" height="8.9" fill="#0D5EAF"/><rect x="3.55" width="1.8" height="8.9" fill="#fff"/><rect y="3.55" width="8.9" height="1.8" fill="#fff"/>`;
+  } else if (iso === 'CL'){
+    s = `<rect width="${W}" height="${H}" fill="#fff"/><rect y="8" width="${W}" height="8" fill="#D52B1E"/><rect width="8" height="8" fill="#0039A6"/><circle cx="4" cy="4" r="1.4" fill="#fff"/>`;
+  } else if (iso === 'CA'){
+    s = `<rect width="${W}" height="${H}" fill="#fff"/><rect width="5.5" height="${H}" fill="#D52B1E"/><rect x="16.5" width="5.5" height="${H}" fill="#D52B1E"/><path d="M11 4l1.2 2.4 1.8-.6-.8 3 1.6.4-2.6 2v1.8h-2.4v-1.8l-2.6-2 1.6-.4-.8-3 1.8.6z" fill="#D52B1E"/>`;
+  } else if (iso === 'BR'){
+    s = `<rect width="${W}" height="${H}" fill="#009C3B"/><path d="M11 2L20 8L11 14L2 8z" fill="#FFDF00"/><circle cx="11" cy="8" r="3.6" fill="#002776"/>`;
+  } else if (iso === 'UY'){
+    for (let k = 0; k < 9; k++) s += `<rect y="${(k * H / 9).toFixed(2)}" width="${W}" height="${(H / 9 + .2).toFixed(2)}" fill="${k % 2 ? '#0038A8' : '#fff'}"/>`;
+    s += `<rect width="8.9" height="8.9" fill="#fff"/><circle cx="4.45" cy="4.45" r="2.2" fill="#FCD116"/>`;
+  } else if (iso === 'IL'){
+    s = `<rect width="${W}" height="${H}" fill="#fff"/><rect y="1.6" width="${W}" height="2.2" fill="#0038B8"/><rect y="12.2" width="${W}" height="2.2" fill="#0038B8"/><path d="M11 4.6l2.9 5H8.1zM11 11.4l-2.9-5h5.8z" fill="none" stroke="#0038B8" stroke-width=".8"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+}
+function banderaHtml(iso){
+  if (EMOJI_BANDERAS) return `<span class="bandera emoji" aria-hidden="true">${String.fromCodePoint(...[...iso].map((c) => 0x1F1E6 + c.charCodeAt(0) - 65))}</span>`;
+  const svg = svgDibujo(iso);
+  return svg ? `<span class="bandera" aria-hidden="true">${svg}</span>` : `<span class="bandera iso" aria-hidden="true">${iso}</span>`;
+}
+
+// ---------- Municipios de España (capitales y los de más de unos 20.000 habitantes, de más a menos) ----------
+// Nombre|Provincia|otros nombres para buscar. Se puede escribir cualquier otro: la lista solo ayuda.
+const CIUDADES_TXT = `Madrid|Madrid
+Barcelona|Barcelona
+Valencia|Valencia|valència
+Zaragoza|Zaragoza
+Sevilla|Sevilla
+Málaga|Málaga
+Murcia|Murcia
+Palma|Baleares|palma de mallorca
+Las Palmas de Gran Canaria|Las Palmas|gran canaria
+Bilbao|Bizkaia|bilbo
+Alicante|Alicante|alacant
+Córdoba|Córdoba
+Valladolid|Valladolid
+Vigo|Pontevedra
+Gijón|Asturias|xixon
+L'Hospitalet de Llobregat|Barcelona|hospitalet
+Vitoria-Gasteiz|Álava|vitoria gasteiz
+A Coruña|A Coruña|la coruña coruña
+Elche|Alicante|elx
+Granada|Granada
+Terrassa|Barcelona|tarrasa
+Badalona|Barcelona
+Sabadell|Barcelona
+Oviedo|Asturias|uviéu
+Cartagena|Murcia
+Móstoles|Madrid
+Jerez de la Frontera|Cádiz
+Santa Cruz de Tenerife|Santa Cruz de Tenerife|tenerife
+Pamplona|Navarra|iruña
+Almería|Almería
+Alcalá de Henares|Madrid
+Leganés|Madrid
+Getafe|Madrid
+Fuenlabrada|Madrid
+San Sebastián|Gipuzkoa|donostia donosti
+Castellón de la Plana|Castellón|castelló castellon
+Burgos|Burgos
+Alcorcón|Madrid
+Santander|Cantabria
+Albacete|Albacete
+San Cristóbal de La Laguna|Santa Cruz de Tenerife|la laguna
+Marbella|Málaga
+Logroño|La Rioja
+Badajoz|Badajoz
+Lleida|Lleida|lérida
+Salamanca|Salamanca
+Tarragona|Tarragona
+Torrejón de Ardoz|Madrid
+Huelva|Huelva
+Dos Hermanas|Sevilla
+Parla|Madrid
+Mataró|Barcelona
+Algeciras|Cádiz
+Santa Coloma de Gramenet|Barcelona
+León|León
+Alcobendas|Madrid
+Jaén|Jaén
+Reus|Tarragona
+Roquetas de Mar|Almería
+Cádiz|Cádiz
+Girona|Girona|gerona
+Ourense|Ourense|orense
+Telde|Las Palmas
+Rivas-Vaciamadrid|Madrid|rivas
+Barakaldo|Bizkaia|baracaldo
+Santiago de Compostela|A Coruña
+Lugo|Lugo
+Las Rozas de Madrid|Madrid|las rozas
+Lorca|Murcia
+Torrevieja|Alicante
+Sant Cugat del Vallès|Barcelona|san cugat
+San Sebastián de los Reyes|Madrid|sanse
+Cáceres|Cáceres
+Mijas|Málaga
+San Fernando|Cádiz
+Guadalajara|Guadalajara
+Cornellà de Llobregat|Barcelona|cornella
+El Ejido|Almería
+Torrent|Valencia|torrente
+Chiclana de la Frontera|Cádiz
+El Puerto de Santa María|Cádiz
+Pozuelo de Alarcón|Madrid|pozuelo
+Arona|Santa Cruz de Tenerife
+Toledo|Toledo
+Melilla|Melilla
+Vélez-Málaga|Málaga
+Valdemoro|Madrid
+Sant Boi de Llobregat|Barcelona|san baudilio
+Fuengirola|Málaga
+Orihuela|Alicante
+Talavera de la Reina|Toledo
+Ceuta|Ceuta
+Pontevedra|Pontevedra
+Gandia|Valencia|gandía
+Rubí|Barcelona
+Manresa|Barcelona
+Coslada|Madrid
+Estepona|Málaga
+Santa Lucía de Tirajana|Las Palmas
+Molina de Segura|Murcia
+Benalmádena|Málaga
+Alcalá de Guadaíra|Sevilla
+Palencia|Palencia
+Benidorm|Alicante
+Ciudad Real|Ciudad Real
+Paterna|Valencia
+Getxo|Bizkaia|guecho
+Avilés|Asturias
+Majadahonda|Madrid
+Sagunto|Valencia|sagunt
+Vilanova i la Geltrú|Barcelona|villanueva y geltrú
+Torremolinos|Málaga
+Arrecife|Las Palmas|lanzarote
+Castelldefels|Barcelona
+Sanlúcar de Barrameda|Cádiz
+Viladecans|Barcelona
+Collado Villalba|Madrid
+Boadilla del Monte|Madrid
+El Prat de Llobregat|Barcelona
+Granollers|Barcelona
+La Línea de la Concepción|Cádiz
+Ferrol|A Coruña
+Irun|Gipuzkoa|irún
+Ponferrada|León
+Aranjuez|Madrid
+Alcoy|Alicante|alcoi
+Arganda del Rey|Madrid
+San Vicente del Raspeig|Alicante|sant vicent del raspeig
+Mérida|Badajoz
+Motril|Granada
+Zamora|Zamora
+Ávila|Ávila
+Granadilla de Abona|Santa Cruz de Tenerife
+Colmenar Viejo|Madrid
+Cerdanyola del Vallès|Barcelona|sardañola
+Pinto|Madrid
+Linares|Jaén
+Huesca|Huesca
+Ibiza|Baleares|eivissa
+Elda|Alicante
+Tres Cantos|Madrid
+San Bartolomé de Tirajana|Las Palmas|maspalomas playa del ingles
+Calvià|Baleares|calvia
+Vila-real|Castellón|villarreal
+Cuenca|Cuenca
+Siero|Asturias
+Mollet del Vallès|Barcelona
+Rincón de la Victoria|Málaga
+Utrera|Sevilla
+Segovia|Segovia
+Torrelavega|Cantabria
+Vic|Barcelona
+Adeje|Santa Cruz de Tenerife|costa adeje
+Figueres|Girona|figueras
+Manacor|Baleares
+Gavà|Barcelona
+Alzira|Valencia
+Esplugues de Llobregat|Barcelona
+Mairena del Aljarafe|Sevilla
+Dénia|Alicante|denia
+Mislata|Valencia
+Sant Feliu de Llobregat|Barcelona
+Santurtzi|Bizkaia|santurce
+Puerto del Rosario|Las Palmas|fuerteventura
+Puertollano|Ciudad Real
+Alhaurín de la Torre|Málaga
+Portugalete|Bizkaia
+Alcantarilla|Murcia
+Lucena|Córdoba
+Lloret de Mar|Girona
+Blanes|Girona
+Vilafranca del Penedès|Barcelona
+Puerto Real|Cádiz
+La Orotava|Santa Cruz de Tenerife
+Santa Eulària des Riu|Baleares|santa eulalia
+Igualada|Barcelona
+Antequera|Málaga
+Torre-Pacheco|Murcia
+Burjassot|Valencia
+El Vendrell|Tarragona
+Soria|Soria
+La Rinconada|Sevilla
+Llucmajor|Baleares
+Marratxí|Baleares
+Basauri|Bizkaia
+Plasencia|Cáceres
+Narón|A Coruña
+Ripollet|Barcelona
+Santa Pola|Alicante
+Écija|Sevilla
+Olot|Girona
+Errenteria|Gipuzkoa|rentería
+Sant Adrià de Besòs|Barcelona
+Arucas|Las Palmas
+San Fernando de Henares|Madrid
+Tudela|Navarra
+Oleiros|A Coruña
+Los Palacios y Villafranca|Sevilla
+Langreo|Asturias
+Arroyomolinos|Madrid
+Don Benito|Badajoz
+Burriana|Castellón
+Vilagarcía de Arousa|Pontevedra|villagarcía
+Los Realejos|Santa Cruz de Tenerife
+Águilas|Murcia
+Montcada i Reixac|Barcelona
+Villajoyosa|Alicante|la vila joiosa
+Tomelloso|Ciudad Real
+Cambrils|Tarragona
+Ontinyent|Valencia|onteniente
+Galapagar|Madrid
+Teruel|Teruel
+Miranda de Ebro|Burgos
+San Javier|Murcia
+Yecla|Murcia
+Conil de la Frontera|Cádiz
+Alhama de Murcia|Murcia
+Moguer|Huelva
+Teguise|Las Palmas
+Villanueva de la Cañada|Madrid
+Marín|Pontevedra
+San Miguel de Abona|Santa Cruz de Tenerife
+Vila-seca|Tarragona
+Las Gabias|Granada
+Zarautz|Gipuzkoa|zarauz
+San Juan de Aznalfarache|Sevilla
+Ponteareas|Pontevedra
+Picassent|Valencia
+Sant Feliu de Guíxols|Girona
+Amposta|Tarragona
+Bormujos|Sevilla
+Almoradí|Alicante
+Laguna de Duero|Valladolid
+Valle de Egüés|Navarra
+Arroyo de la Encomienda|Valladolid
+Aljaraque|Huelva
+Sant Joan Despí|Barcelona
+Sant Vicenç dels Horts|Barcelona
+Molins de Rei|Barcelona
+Martorell|Barcelona
+Sitges|Barcelona
+Premià de Mar|Barcelona
+El Masnou|Barcelona
+Pineda de Mar|Barcelona
+Calella|Barcelona
+Sant Andreu de la Barca|Barcelona
+Esparreguera|Barcelona
+Salou|Tarragona
+Valls|Tarragona
+Tortosa|Tarragona
+Calafell|Tarragona
+Salt|Girona
+Torrelodones|Madrid
+Villaviciosa de Odón|Madrid
+Navalcarnero|Madrid
+Ciempozuelos|Madrid
+Humanes de Madrid|Madrid
+Mejorada del Campo|Madrid
+San Lorenzo de El Escorial|Madrid|el escorial
+Algete|Madrid
+Paracuellos de Jarama|Madrid
+Alcalá la Real|Jaén
+Úbeda|Jaén
+Andújar|Jaén
+Baza|Granada
+Guadix|Granada
+Armilla|Granada
+Maracena|Granada
+Almuñécar|Granada
+Ronda|Málaga
+Nerja|Málaga
+Manilva|Málaga
+Coín|Málaga
+Cártama|Málaga
+Alhaurín el Grande|Málaga
+Carmona|Sevilla
+Lebrija|Sevilla
+Morón de la Frontera|Sevilla
+Camas|Sevilla
+Tomares|Sevilla
+Arcos de la Frontera|Cádiz
+Rota|Cádiz
+Barbate|Cádiz
+San Roque|Cádiz
+Lepe|Huelva
+Isla Cristina|Huelva
+Ayamonte|Huelva
+Almonte|Huelva
+Puente Genil|Córdoba
+Montilla|Córdoba
+Priego de Córdoba|Córdoba
+Palma del Río|Córdoba
+Níjar|Almería
+Vícar|Almería
+Adra|Almería
+Huércal-Overa|Almería
+Mazarrón|Murcia
+Totana|Murcia
+Caravaca de la Cruz|Murcia
+Cieza|Murcia
+Jumilla|Murcia
+Torres de Cotillas|Murcia|las torres de cotillas
+San Pedro del Pinatar|Murcia
+Crevillent|Alicante|crevillente
+Novelda|Alicante
+Villena|Alicante
+Petrer|Alicante
+Ibi|Alicante
+Xàbia|Alicante|jávea javea
+Calp|Alicante|calpe
+L'Alfàs del Pi|Alicante|alfaz del pi
+El Campello|Alicante
+Mutxamel|Alicante|muchamiel
+San Juan de Alicante|Alicante|sant joan d'alacant
+Pilar de la Horadada|Alicante
+Guardamar del Segura|Alicante
+Rojales|Alicante
+Xàtiva|Valencia|játiva
+Sueca|Valencia
+Cullera|Valencia
+Catarroja|Valencia
+Aldaia|Valencia
+Manises|Valencia
+Quart de Poblet|Valencia
+Alaquàs|Valencia
+Xirivella|Valencia
+Alboraia|Valencia|alboraya
+Paiporta|Valencia
+Requena|Valencia
+Oliva|Valencia
+Lliria|Valencia|liria
+Alfafar|Valencia
+Bétera|Valencia
+Riba-roja de Túria|Valencia
+L'Eliana|Valencia
+Benicarló|Castellón
+Vinaròs|Castellón|vinaroz
+La Vall d'Uixó|Castellón|vall de uxó
+Onda|Castellón
+Almassora|Castellón|almazora
+Benicàssim|Castellón|benicasim
+Inca|Baleares
+Maó|Baleares|mahón mahon
+Ciutadella de Menorca|Baleares|ciudadela
+Sant Josep de sa Talaia|Baleares|san josé
+Sant Antoni de Portmany|Baleares|san antonio
+Puerto de la Cruz|Santa Cruz de Tenerife
+Los Llanos de Aridane|Santa Cruz de Tenerife|la palma
+Santa Cruz de La Palma|Santa Cruz de Tenerife
+Candelaria|Santa Cruz de Tenerife
+Icod de los Vinos|Santa Cruz de Tenerife
+Tacoronte|Santa Cruz de Tenerife
+Güímar|Santa Cruz de Tenerife
+Ingenio|Las Palmas
+Agüimes|Las Palmas
+Gáldar|Las Palmas
+Mogán|Las Palmas
+Tías|Las Palmas
+Yaiza|Las Palmas
+Pájara|Las Palmas
+La Oliva|Las Palmas|corralejo
+Santa María de Guía|Las Palmas
+Mieres|Asturias
+Castrillón|Asturias
+Llanes|Asturias
+Camargo|Cantabria
+Castro Urdiales|Cantabria
+Piélagos|Cantabria
+Laredo|Cantabria
+Calahorra|La Rioja
+Arnedo|La Rioja
+Haro|La Rioja
+Estella-Lizarra|Navarra|estella
+Barañáin|Navarra
+Burlada|Navarra
+Zizur Mayor|Navarra
+Durango|Bizkaia
+Erandio|Bizkaia
+Leioa|Bizkaia|lejona
+Sestao|Bizkaia
+Galdakao|Bizkaia
+Bermeo|Bizkaia
+Eibar|Gipuzkoa
+Hernani|Gipuzkoa
+Arrasate|Gipuzkoa|mondragón
+Tolosa|Gipuzkoa
+Lasarte-Oria|Gipuzkoa
+Llodio|Álava|laudio
+Calatayud|Zaragoza
+Utebo|Zaragoza
+Ejea de los Caballeros|Zaragoza
+Monzón|Huesca
+Barbastro|Huesca
+Jaca|Huesca
+Fraga|Huesca
+Alcañiz|Teruel
+Aranda de Duero|Burgos
+Medina del Campo|Valladolid
+San Andrés del Rabanedo|León
+Astorga|León
+Benavente|Zamora
+Béjar|Salamanca
+Ciudad Rodrigo|Salamanca
+Santa Marta de Tormes|Salamanca
+El Espinar|Segovia
+Valdepeñas|Ciudad Real
+Alcázar de San Juan|Ciudad Real
+Manzanares|Ciudad Real
+Villarrobledo|Albacete
+Hellín|Albacete
+Almansa|Albacete
+Azuqueca de Henares|Guadalajara
+Illescas|Toledo
+Seseña|Toledo
+Torrijos|Toledo
+Tarancón|Cuenca
+Almendralejo|Badajoz
+Villanueva de la Serena|Badajoz
+Zafra|Badajoz
+Navalmoral de la Mata|Cáceres
+Coria|Cáceres
+Carballo|A Coruña
+Arteixo|A Coruña
+Ames|A Coruña
+Culleredo|A Coruña
+Ribeira|A Coruña
+Cambre|A Coruña
+Redondela|Pontevedra
+Cangas|Pontevedra
+Lalín|Pontevedra
+O Porriño|Pontevedra|porriño
+Monforte de Lemos|Lugo
+Viveiro|Lugo
+O Barco de Valdeorras|Ourense
+Verín|Ourense
+Banyoles|Girona
+Palafrugell|Girona
+Roses|Girona|rosas
+Palamós|Girona
+Tàrrega|Lleida
+Balaguer|Lleida
+La Seu d'Urgell|Lleida
+Mollerussa|Lleida
+Ripoll|Girona
+Berga|Barcelona
+Manlleu|Barcelona
+Sant Sadurní d'Anoia|Barcelona
+Vilassar de Mar|Barcelona
+Arenys de Mar|Barcelona
+Sant Pere de Ribes|Barcelona
+Cubelles|Barcelona
+Badia del Vallès|Barcelona
+Barberà del Vallès|Barcelona
+Santa Perpètua de Mogoda|Barcelona
+Parets del Vallès|Barcelona
+Caldes de Montbui|Barcelona
+Canovelles|Barcelona
+Les Franqueses del Vallès|Barcelona
+Sant Celoni|Barcelona
+Cardedeu|Barcelona
+Teià|Barcelona
+Alella|Barcelona`;
+const CIUDADES = CIUDADES_TXT.split('\n').map((l, i) => {
+  const [nombre, provincia, otros] = l.split('|');
+  return { nombre, provincia, orden: i, buscar: quitarAcentos(nombre), otros: quitarAcentos(otros || '') };
+});
+
+// ---------- Listas desplegables con teclado (país y ciudad) ----------
+// Cada lista: un <ul role="listbox"> con sus opciones; el campo que escribe lleva aria-activedescendant.
+function listaPintar(st){
+  const ul = st.ul; ul.replaceChildren();
+  if (!st.items.length){ ul.append(el('li', { class: 'lista-vacia', role: 'presentation', text: st.vacio || 'Sin resultados' })); st.campo.removeAttribute('aria-activedescendant'); return; }
+  st.items.forEach((it, i) => {
+    if (it.sep){ ul.append(el('li', { class: 'lista-sep', role: 'separator' })); return; }
+    const li = el('li', { role: 'option', id: ul.id + '-' + i, class: 'op' + (i === st.activo ? ' activa' : ''), 'aria-selected': it.elegida ? 'true' : 'false' });
+    it.pintar(li);
+    li.addEventListener('mousedown', (e) => e.preventDefault());
+    li.addEventListener('click', () => st.elegir(it));
+    li.addEventListener('mousemove', () => { if (st.activo !== i){ st.activo = i; listaMarcar(st); } });
+    ul.append(li);
+  });
+  listaMarcar(st);
+}
+function listaMarcar(st){
+  st.ul.querySelectorAll('.op').forEach((li) => li.classList.toggle('activa', li.id === st.ul.id + '-' + st.activo));
+  const a = $(st.ul.id + '-' + st.activo);
+  if (a){ st.campo.setAttribute('aria-activedescendant', a.id); a.scrollIntoView({ block: 'nearest' }); }
+  else st.campo.removeAttribute('aria-activedescendant');
+}
+function listaMover(st, d){
+  if (!st.items.length) return;
+  let i = st.activo;
+  do { i = (i + d + st.items.length) % st.items.length; } while (st.items[i].sep);
+  st.activo = i; listaMarcar(st);
+}
+function listaTeclas(ev, st){
+  if (ev.key === 'ArrowDown'){ ev.preventDefault(); if (!st.abierta) st.abrir(); else listaMover(st, 1); }
+  else if (ev.key === 'ArrowUp'){ ev.preventDefault(); if (st.abierta) listaMover(st, -1); }
+  else if (ev.key === 'Home' && st.abierta && st.items.length && st.campo.tagName === 'BUTTON'){ ev.preventDefault(); st.activo = 0; listaMarcar(st); }
+  else if (ev.key === 'Enter' && st.abierta){ const it = st.items[st.activo]; if (it && !it.sep){ ev.preventDefault(); st.elegir(it); } }
+  else if (ev.key === 'Escape' && st.abierta){ ev.preventDefault(); st.cerrar(true); }
+  else if (ev.key === 'Tab' && st.abierta){ st.cerrar(false); }
+}
+// Resalta lo buscado dentro de un texto (sin innerHTML)
+function resaltado(texto, q){
+  const n = quitarAcentos(texto), i = q ? n.indexOf(q) : -1;
+  if (i < 0) return [document.createTextNode(texto)];
+  return [document.createTextNode(texto.slice(0, i)), el('mark', { text: texto.slice(i, i + q.length) }), document.createTextNode(texto.slice(i + q.length))];
+}
+
+// ---------- Teléfono con prefijo de país ----------
+// Se manda a Supabase como +prefijo y número (E.164). mt_alta_telefono (SQL 451) lo vuelve a comprobar.
+const TEL = {};
+function paisInicial(){
+  let p = null;
+  try { p = localStorage.getItem('simplia-pais'); } catch {}   // el mismo que recuerda la entrada del panel
+  if (!PAIS[p]){ const r = (String(navigator.language || '').split('-')[1] || '').toUpperCase(); p = PAIS[r] ? r : 'ES'; }
+  return p;
+}
+function montarTelefono(caja){
+  const id = caja.dataset.tel;
+  const st = { pais: paisInicial(), abierta: false, activo: 0, items: [] };
+  TEL[id] = st;
+  const boton = el('button', { type: 'button', class: 'tel-pais', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', id: id + '-pais' });
+  const input = el('input', { id, type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', maxlength: '20', required: true });
+  const busca = el('input', { type: 'text', role: 'combobox', 'aria-expanded': 'true', 'aria-autocomplete': 'list', 'aria-controls': id + '-lista',
+    'aria-label': 'Busca un país o prefijo', placeholder: 'Busca un país o prefijo', autocomplete: 'off', spellcheck: 'false' });
+  const ul = el('ul', { class: 'lista', role: 'listbox', id: id + '-lista', 'aria-label': 'Países' });
+  const pop = el('div', { class: 'pop oculto' }, el('div', { class: 'pop-busca', html: ICONO.lupa }, busca), ul);
+  pop.querySelector('.pop-busca').append(busca);
+  caja.append(boton, input, pop);
+  st.ul = ul; st.campo = busca;
+  const pintarBoton = () => {
+    const p = PAIS[st.pais];
+    boton.innerHTML = banderaHtml(p.iso) + `<span>+${p.prefijo}</span>` + ICONO.abajo;
+    boton.setAttribute('aria-label', `Prefijo: ${p.nombre} +${p.prefijo}. Cambiar`);
+    input.placeholder = EJEMPLO_TEL[p.iso] || 'Número de teléfono';
+  };
+  st.filtrar = () => {
+    const q = quitarAcentos(busca.value.trim()).replace(/^\+/, '').replace(/^00/, '');
+    const fila = (p) => ({ p, elegida: p.iso === st.pais, pintar: (li) => {
+      li.innerHTML = banderaHtml(p.iso);
+      li.append(el('span', { class: 'op-nombre' }, ...resaltado(p.nombre, /^\d/.test(q) ? '' : q)), el('span', { class: 'op-extra', text: '+' + p.prefijo }));
+    } });
+    if (!q) st.items = [...PAISES_TOP.map((x) => fila(PAIS[x.iso])), { sep: true }, ...PAISES.map(fila)];
+    else if (/^\d+$/.test(q)) st.items = PAISES.filter((p) => p.prefijo.startsWith(q)).sort((a, b) => a.prefijo.length - b.prefijo.length).map(fila);
+    else st.items = PAISES.filter((p) => p.buscar.split(' ').some((w) => w.startsWith(q)) || quitarAcentos(p.nombre).includes(q))
+      .sort((a, b) => (quitarAcentos(a.nombre).startsWith(q) ? 0 : 1) - (quitarAcentos(b.nombre).startsWith(q) ? 0 : 1)).map(fila);
+    const i = st.items.findIndex((x) => x.elegida);
+    st.activo = q ? 0 : Math.max(0, i);
+    st.vacio = 'No encontramos ese país. Prueba con el prefijo, por ejemplo +33.';
+    listaPintar(st);
+  };
+  st.abrir = () => {
+    if (st.abierta) return;
+    st.abierta = true; busca.value = ''; pop.classList.remove('oculto'); boton.setAttribute('aria-expanded', 'true');
+    st.filtrar(); busca.focus();
+  };
+  st.cerrar = (volver) => {
+    if (!st.abierta) return;
+    st.abierta = false; pop.classList.add('oculto'); boton.setAttribute('aria-expanded', 'false');
+    if (volver) boton.focus();
+  };
+  st.elegir = (it) => { st.pais = it.p.iso; if (!DEMO) try { localStorage.setItem('simplia-pais', st.pais); } catch {}
+    pintarBoton(); st.cerrar(false); input.focus(); errorCampo(id, ''); ciudadesRefrescar(); };
+  st.poner = (valor) => {   // '+34600000000' → España y 600 000 000
+    const t = String(valor || '').replace(/[^\d+]/g, '');
+    const d = detectarPrefijo(t, st.pais);
+    if (d){ st.pais = d.iso; input.value = formatearTel(d.iso, d.resto); } else input.value = valor || '';
+    pintarBoton();
+  };
+  boton.addEventListener('click', () => (st.abierta ? st.cerrar(true) : st.abrir()));
+  boton.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); st.abrir(); } });
+  busca.addEventListener('input', st.filtrar);
+  busca.addEventListener('keydown', (e) => listaTeclas(e, st));
+  document.addEventListener('mousedown', (e) => { if (st.abierta && !caja.contains(e.target)) st.cerrar(false); });
+  // Si pega o escribe el número con +33 o 0033 delante, se cambia el país solo.
+  input.addEventListener('input', () => {
+    const v = input.value.trim();
+    if (/^(\+|00)\d{4,}/.test(v.replace(/[\s.()-]/g, ''))){
+      const d = detectarPrefijo(v.replace(/[^\d+]/g, ''), st.pais);
+      if (d){ st.pais = d.iso; input.value = d.resto; pintarBoton(); ciudadesRefrescar(); }
+    }
+    if (input.getAttribute('aria-invalid')) errorCampo(id, '');
+  });
+  input.addEventListener('blur', () => { const n = input.value.replace(/\D/g, ''); if (n && !input.value.trim().startsWith('+')) input.value = formatearTel(st.pais, n); });
+  pintarBoton();
+}
+function detectarPrefijo(t, actual){
+  let s = t.startsWith('00') ? t.slice(2) : t.startsWith('+') ? t.slice(1) : null;
+  if (s == null) return null;
+  // El prefijo más largo que encaje; si el país elegido encaja, se queda.
+  if (PAIS[actual] && s.startsWith(PAIS[actual].prefijo)) return { iso: actual, resto: s.slice(PAIS[actual].prefijo.length) };
+  for (let n = 4; n >= 1; n--){
+    const p = PAISES_TOP.find((x) => x.prefijo === s.slice(0, n)) || PAISES.find((x) => x.prefijo === s.slice(0, n));
+    if (p) return { iso: p.iso, resto: s.slice(n) };
+  }
+  return null;
+}
+function formatearTel(iso, n){
+  n = String(n || '').replace(/\D/g, '');
+  if (iso === 'ES' && n.length === 9) return n.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
+  if (iso === 'FR' && n.length === 9) return n.replace(/(\d)(\d{2})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4 $5');
+  return n.replace(/(\d{3})(?=\d{4,})/g, '$1 ');
+}
+// El teléfono listo para Supabase, o null si no vale
+function valorTelefono(id){
+  const st = TEL[id], v = $(id).value.trim();
+  if (!v) return null;
+  if (/^(\+|00)/.test(v.replace(/[\s.()-]/g, ''))){
+    const t = v.replace(/[^\d+]/g, '').replace(/^00/, '+');
+    return /^\+[1-9]\d{7,14}$/.test(t) && (!t.startsWith('+34') || /^\+34[6789]\d{8}$/.test(t)) ? t : null;
+  }
+  const p = PAIS[st.pais];
+  let n = v.replace(/\D/g, '');
+  if (p.iso !== 'IT') n = n.replace(/^0+/, '');
+  if (p.iso === 'ES') return /^[6789]\d{8}$/.test(n) ? '+34' + n : null;
+  const t = '+' + p.prefijo + n;
+  return n.length >= 4 && /^\+[1-9]\d{7,14}$/.test(t) ? t : null;
+}
+function errorTelefono(id){
+  const p = PAIS[TEL[id].pais];
+  if (!$(id).value.trim()) return 'Escribe tu teléfono.';
+  return p.iso === 'ES' ? 'Revisa el teléfono: son 9 cifras y empieza por 6, 7, 8 o 9.' : `Revisa el teléfono: escribe el número de ${p.nombre} sin el +${p.prefijo}.`;
+}
+
+// ---------- Ciudad con buscador ----------
+// Municipios de España si el teléfono es de España; fuera, se escribe a mano. Siempre se puede escribir otra.
+const CIUDAD = {};
+function montarCiudad(caja){
+  const id = caja.dataset.ciudad, de = caja.dataset.de;
+  const input = el('input', { class: 'entrada', id, type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false',
+    'aria-controls': id + '-lista', autocomplete: 'off', spellcheck: 'false', maxlength: '80', required: true });
+  const ul = el('ul', { class: 'lista', role: 'listbox', id: id + '-lista', 'aria-label': 'Ciudades' });
+  const pop = el('div', { class: 'pop oculto' }, ul);
+  caja.append(input, pop);
+  const st = { abierta: false, activo: 0, items: [], ul, campo: input };
+  CIUDAD[id] = st;
+  const enEspana = () => !TEL[de] || TEL[de].pais === 'ES';
+  st.placeholder = () => { input.placeholder = enEspana() ? 'Busca tu ciudad' : 'Ciudad'; };
+  st.filtrar = () => {
+    if (!enEspana()){ st.items = []; return; }
+    const crudo = input.value.trim(), q = quitarAcentos(crudo);
+    let lista;
+    if (!q) lista = CIUDADES.slice(0, 8);
+    else {
+      const empieza = [], palabra = [], dentro = [];
+      for (const c of CIUDADES){
+        if (c.buscar.startsWith(q) || c.otros.split(' ').some((w) => w && (q.length > 2 ? w.startsWith(q) : w === q))) empieza.push(c);
+        else if (c.buscar.split(/[\s'-]+/).some((w) => w.startsWith(q))) palabra.push(c);
+        else if (q.length > 2 && c.buscar.includes(q)) dentro.push(c);
+      }
+      lista = [...empieza, ...palabra, ...dentro].slice(0, 8);
+    }
+    st.items = lista.map((c) => ({ valor: c.nombre, elegida: quitarAcentos(crudo) === c.buscar, pintar: (li) => {
+      li.append(el('span', { class: 'op-nombre' }, ...resaltado(c.nombre, q)), el('span', { class: 'op-extra', text: c.provincia }));
+    } }));
+    if (crudo.length >= 2 && !lista.some((c) => c.buscar === q))
+      st.items.push({ valor: crudo, pintar: (li) => { li.append(el('span', { class: 'op-nombre op-usar', text: `Usar «${crudo}»` })); } });
+    st.activo = 0;
+    st.vacio = '';
+  };
+  st.abrir = () => {
+    st.filtrar();
+    if (!st.items.length){ st.cerrar(); return; }
+    st.abierta = true; pop.classList.remove('oculto'); input.setAttribute('aria-expanded', 'true'); listaPintar(st);
+  };
+  st.cerrar = () => { st.abierta = false; pop.classList.add('oculto'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+  st.elegir = (it) => { input.value = it.valor; st.cerrar(); errorCampo(id, ''); };
+  input.addEventListener('focus', () => st.abrir());
+  input.addEventListener('click', () => { if (!st.abierta) st.abrir(); });
+  input.addEventListener('input', () => { st.abrir(); if (input.getAttribute('aria-invalid')) errorCampo(id, ''); });
+  input.addEventListener('keydown', (e) => listaTeclas(e, st));
+  input.addEventListener('blur', () => setTimeout(st.cerrar, 120));
+  st.placeholder();
+}
+function ciudadesRefrescar(){ for (const st of Object.values(CIUDAD)){ st.placeholder(); if (st.abierta) st.abrir(); } }
+function errorCiudad(v){
+  const c = String(v || '').trim();
+  if (!c) return 'Escribe la ciudad de tu centro.';
+  if (c.length < 2 || !/[A-Za-zÀ-ÿ]/.test(c) || /[0-9<>{}\[\]@#$%^*=+|\\~`"_]/.test(c)) return 'Escribe solo el nombre de la ciudad, sin números ni símbolos.';
+  return '';
+}
+document.querySelectorAll('[data-tel]').forEach(montarTelefono);
+document.querySelectorAll('[data-ciudad]').forEach(montarCiudad);
+
+// ---------- Código de 6 cifras ----------
+// Una casilla por cifra; pegar el código entero (o que el móvil lo rellene) lo reparte, y al completarlo se envía solo.
+const OTP = [];
+{
+  const fs = $('otp');
+  for (let i = 0; i < LARGO_CODIGO; i++){
+    const c = el('input', { type: 'text', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: i === 0 ? 'one-time-code' : 'off',
+      'aria-label': `Cifra ${i + 1} de ${LARGO_CODIGO}`, spellcheck: 'false' });
+    OTP.push(c); fs.append(c);
+    c.addEventListener('focus', () => c.select());
+    c.addEventListener('input', () => { otpRepartir(i, c.value); });
+    c.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !c.value && i > 0){ e.preventDefault(); OTP[i - 1].value = ''; OTP[i - 1].focus(); otpQuitarMal(); }
+      else if (e.key === 'ArrowLeft' && i > 0){ e.preventDefault(); OTP[i - 1].focus(); }
+      else if (e.key === 'ArrowRight' && i < LARGO_CODIGO - 1){ e.preventDefault(); OTP[i + 1].focus(); }
+      else if (e.key === 'Enter'){ e.preventDefault(); if (otpLeer().length === LARGO_CODIGO) enviarCodigo(); }
+    });
+    c.addEventListener('paste', (e) => {
+      const t = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      const d = t.replace(/\D/g, '');
+      if (!d) return;
+      e.preventDefault();
+      otpRepartir(d.length >= LARGO_CODIGO ? 0 : i, d);
+    });
+  }
+}
+function otpRepartir(desde, texto){
+  const d = String(texto || '').replace(/\D/g, '');
+  otpQuitarMal();
+  if (!d){ OTP[desde].value = ''; return; }
+  // Con el código entero, siempre desde la primera casilla
+  if (d.length >= LARGO_CODIGO) desde = 0;
+  for (let k = 0; k < d.length && desde + k < LARGO_CODIGO; k++) OTP[desde + k].value = d[k];
+  const siguiente = OTP.find((c) => !c.value);
+  if (siguiente) siguiente.focus(); else { OTP[LARGO_CODIGO - 1].focus(); }
+  if (otpLeer().length === LARGO_CODIGO) enviarCodigo();
+}
+const otpLeer = () => OTP.map((c) => c.value).join('').replace(/\D/g, '');
+function otpLimpiar(){ OTP.forEach((c) => { c.value = ''; }); otpQuitarMal(); otpEstado(''); }
+function otpQuitarMal(){ $('otp').classList.remove('mal'); if ($('otpEstado').classList.contains('mal')) otpEstado(''); }
+function otpEstado(tipo, texto = ''){
+  const e = $('otpEstado'); e.className = 'otp-estado' + (tipo === 'mal' ? ' mal' : '');
+  e.replaceChildren();
+  if (tipo === 'comprobando') e.append(el('span', { class: 'rueda-mini', 'aria-hidden': 'true' }), document.createTextNode('Comprobando el código…'));
+  else if (tipo === 'bien') e.append(document.createTextNode('Código correcto. Creando tu cuenta…'));
+  else if (tipo === 'mal'){ e.innerHTML = ICONO.error; e.append(el('span', { text: texto })); }
+  $('otp').classList.toggle('bien', tipo === 'bien');
+  OTP.forEach((c) => { c.disabled = tipo === 'comprobando' || tipo === 'bien'; });
+}
+function otpError(texto){
+  otpEstado('mal', texto);
+  const fs = $('otp'); fs.classList.add('mal');
+  fs.classList.remove('sacude'); void fs.offsetWidth; fs.classList.add('sacude');
+  setTimeout(() => { OTP.forEach((c) => { c.value = ''; }); OTP[0].focus(); }, 420);
+}
+
+// Cuenta atrás de «pide otro código», guardada por correo en esta pestaña (sobrevive a recargar)
+const reenvioClave = (email) => 'simplia-alta-reenvio:' + email;
+function reenvioLeer(email){ try { return JSON.parse(sessionStorage.getItem(reenvioClave(email)) || 'null') || { n: 0, hasta: 0 }; } catch { return { n: 0, hasta: 0 }; } }
+function reenvioGuardar(email, o){ try { sessionStorage.setItem(reenvioClave(email), JSON.stringify(o)); } catch {} }
+function reenvioApuntar(email){
+  const o = reenvioLeer(email); o.n += 1; o.frenado = false;
+  o.hasta = Date.now() + 1000 * REENVIO_ESPERAS[Math.min(o.n - 1, REENVIO_ESPERAS.length - 1)];
+  reenvioGuardar(email, o); reenvioPintar();
+}
+function reenvioFrenar(email){ const o = reenvioLeer(email); o.frenado = true; o.hasta = Date.now() + 10 * 60e3; reenvioGuardar(email, o); reenvioPintar(); }
+let reenvioReloj = null;
+function reenvioPintar(){
+  clearTimeout(reenvioReloj);
+  if (!CUENTA) return;
+  const o = reenvioLeer(CUENTA.email), queda = Math.ceil((o.hasta - Date.now()) / 1000);
+  const b = $('bOtroCodigo');
+  if (queda > 0 && !b.hasAttribute('aria-busy')){
+    b.disabled = true; $('reenvioCuenta').textContent = ` en ${mmss(queda)}`;
+    b.setAttribute('aria-label', `Pide otro código: disponible en ${Math.ceil(queda / 60)} minuto${queda > 60 ? 's' : ''}`);
+    reenvioReloj = setTimeout(reenvioPintar, 1000 - (Date.now() % 1000) || 1000);
+  } else if (!b.hasAttribute('aria-busy')){ b.disabled = false; $('reenvioCuenta').textContent = ''; b.removeAttribute('aria-label'); }
+  $('reenvioFreno').classList.toggle('oculto', !(o.frenado && queda > 0));
+}
 
 // ---------- 1. Paso 1: la cuenta (SQL 451, 04/12) ----------
 // Con correo: la página pide a n8n un código (Turnstile y topes; nunca se le manda la contraseña). La persona lo
 // escribe aquí mismo: con él se abre la sesión y la contraseña se pone directamente en Supabase (updateUser).
 // Después, ya con sesión, mt_alta_cuenta_guardar apunta el teléfono, la ciudad y el contrato aceptado.
 // Con Google: vuelve con sesión y se le piden el teléfono, la ciudad y el contrato (pDatos).
-const ACEPTAR = 'Para seguir tienes que aceptar las condiciones del servicio, la política de uso aceptable y el contrato de encargado del tratamiento.';
+const ACEPTAR = 'Para seguir tienes que aceptar las condiciones, la política de uso aceptable y el contrato de encargado del tratamiento.';
 // Lo del formulario del paso 1, solo en memoria y solo hasta crear la cuenta (la contraseña nunca se guarda en el navegador).
 let CUENTA = null;
-// Igual que mt_alta_telefono (SQL 451): 9 cifras de España o con el prefijo del país.
-function telefonoLimpio(v){
-  let t = String(v || '').replace(/[\s.()-]/g, '');
-  if (t.startsWith('00')) t = '+' + t.slice(2);
-  if (/^[6789]\d{8}$/.test(t)) return '+34' + t;
-  if (t.startsWith('+34')) return /^\+34[6789]\d{8}$/.test(t) ? t : null;
-  return /^\+[1-9]\d{7,14}$/.test(t) ? t : null;
-}
-function revisarDatos(tel, ciudad){
-  if (!telefonoLimpio(tel)) return 'Revisa el teléfono: escríbelo con 9 cifras (600 000 000) o con el prefijo de tu país.';
-  const c = ciudad.trim();
-  if (c.length < 2 || !/[A-Za-zÀ-ÿ]/.test(c) || /[0-9<>{}\[\]@#$%^*=+|\\~`"_]/.test(c)) return 'Escribe la ciudad de tu centro.';
-  return '';
-}
 document.addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-ver]'); if (!b) return;
-  const i = $(b.dataset.ver), ver = i.type === 'password';
-  i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Ver';
-  b.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Ver la contraseña');
+  const i = $(b.dataset.ver), mostrar = i.type === 'password';
+  i.type = mostrar ? 'text' : 'password'; b.innerHTML = mostrar ? ICONO.ojoNo : ICONO.ojo;
+  b.setAttribute('aria-label', mostrar ? 'Ocultar la contraseña' : 'Ver la contraseña');
 });
+document.querySelectorAll('#acepto, #acepto2, #acepto3').forEach((c) => c.addEventListener('change', () => { if (c.checked) errorCampo(c.id, ''); }));
+['email', 'clave', 'clave2'].forEach((id) => $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid')) errorCampo(id, ''); }));
+// Pide el código a n8n. Devuelve { ok } o { ok:false, motivo, mensaje }.
 async function pedirCodigo(){
   const c = await cargarContrato();
-  if (!c) return aviso(MENSAJE_GENERAL);
+  if (!c) return { ok: false, mensaje: MENSAJE_GENERAL };
   const turnstile = await tokenTurnstile();
   const r = await fetch(N8N_ENLACE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ paso: 'cuenta', email: CUENTA.email, acepto: c.version, base: BASE, sitio: $('sitio').value, turnstile }) });
   const j = await r.json().catch(() => ({}));
-  if (r.ok && j.ok){
-    ph('alta_enlace_pedido', { via: 'codigo' });
-    $('codigoTexto').textContent = 'Te hemos mandado un código a ' + CUENTA.email + '. Escríbelo aquí para crear tu cuenta.';
-    $('codigo').value = ''; ver('pCodigo'); $('codigo').focus();
-    return '';
-  }
-  ph('alta_error', { paso: 'pedir', codigo: r.status });
-  return j.mensaje || MENSAJE_GENERAL;
+  if (r.ok && j.ok){ ph('alta_enlace_pedido', { via: 'codigo' }); return { ok: true }; }
+  ph('alta_error', { paso: 'pedir', codigo: j.motivo || r.status });
+  return { ok: false, motivo: j.motivo || '', mensaje: j.mensaje || MENSAJE_GENERAL };
+}
+function verCodigo(){
+  $('codigoCorreo').textContent = CUENTA.email;
+  otpLimpiar(); aviso(''); ver('pCodigo'); reenvioPintar();
+  setTimeout(() => OTP[0].focus(), 50);
 }
 $('fPedir').addEventListener('submit', async (ev) => {
-  ev.preventDefault(); aviso('');
+  ev.preventDefault(); aviso(''); limpiarErrores($('fPedir'));
   const email = $('email').value.trim().toLowerCase(), clave = $('clave').value;
-  const telefono = $('telefono').value, ciudad = $('ciudad').value;
-  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return aviso('Revisa el correo: no parece una dirección válida.');
-  if (clave.length < 8) return aviso('La contraseña tiene que tener al menos 8 caracteres.');
-  const malo = revisarDatos(telefono, ciudad);
-  if (malo) return aviso(malo);
-  if (!$('acepto').checked) return aviso(ACEPTAR);
-  const b = $('bPedir'); b.disabled = true; b.textContent = 'Creando…';
+  const telefono = valorTelefono('telefono'), ciudad = $('ciudad').value.trim();
+  const malos = [];
+  if (!email) malos.push(['email', 'Escribe tu correo.']);
+  else if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) malos.push(['email', 'Revisa el correo: no parece una dirección válida.']);
+  if (clave.length < 8) malos.push(['clave', clave ? 'La contraseña tiene que tener al menos 8 caracteres.' : 'Elige una contraseña.']);
+  if (!telefono) malos.push(['telefono', errorTelefono('telefono')]);
+  const mc = errorCiudad(ciudad); if (mc) malos.push(['ciudad', mc]);
+  if (!$('acepto').checked) malos.push(['acepto', ACEPTAR]);
+  if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); $(malos[0][0]).focus(); return; }
+  const b = $('bPedir'); ocupado(b, true, 'Mandando el código…');
   try {
-    CUENTA = { email, clave, telefono, ciudad: ciudad.trim() };
-    const fallo = await pedirCodigo();
-    if (fallo) aviso(fallo);
+    CUENTA = { email, clave, telefono, ciudad };
+    const r = await pedirCodigo();
+    if (r.ok){ reenvioApuntar(email); verCodigo(); }
+    else aviso(r.mensaje);
   } catch (e) { ph('alta_error', { paso: 'pedir', codigo: 'red' }); aviso(MENSAJE_GENERAL); }
-  finally { b.disabled = false; b.textContent = 'Crear mi cuenta'; }
+  finally { ocupado(b, false); }
 });
 $('bOtroCodigo').addEventListener('click', async () => {
   if (!CUENTA) return ver('pPedir');
-  aviso(''); const b = $('bOtroCodigo'); b.disabled = true;
-  try { const fallo = await pedirCodigo(); aviso(fallo || 'Te hemos mandado otro código. Vale el último.', fallo ? 'mal' : 'ok'); }
-  catch (e) { aviso(MENSAJE_GENERAL); }
-  finally { b.disabled = false; }
+  const b = $('bOtroCodigo'); if (b.disabled) return;
+  aviso(''); b.disabled = true; b.setAttribute('aria-busy', 'true'); $('reenvioCuenta').textContent = ' · mandando…';
+  try {
+    const r = await pedirCodigo();
+    b.removeAttribute('aria-busy');
+    if (r.ok){ otpLimpiar(); reenvioApuntar(CUENTA.email); aviso('Te hemos mandado otro código. Vale solo el último.', 'ok'); ph('alta_codigo_otro'); OTP[0].focus(); }
+    else if (r.motivo === 'espera'){ reenvioFrenar(CUENTA.email); }
+    else { aviso(r.mensaje); reenvioPintar(); }
+  } catch (e) { b.removeAttribute('aria-busy'); aviso(MENSAJE_GENERAL); reenvioPintar(); }
 });
-$('bCambiarCorreo').addEventListener('click', () => { aviso(''); ver('pPedir'); $('email').focus(); });
-$('fCodigo').addEventListener('submit', async (ev) => {
-  ev.preventDefault(); aviso('');
+$('bCambiarCorreo').addEventListener('click', () => { aviso(''); clearTimeout(reenvioReloj); ver('pPedir'); $('email').focus(); $('email').select(); });
+$('fCodigo').addEventListener('submit', (ev) => { ev.preventDefault(); enviarCodigo(); });
+let CODIGO_ENVIANDO = false;
+async function enviarCodigo(){
+  if (CODIGO_ENVIANDO) return;
   if (!CUENTA) return ver('pPedir');
-  const codigo = $('codigo').value.replace(/\D/g, '');
-  if (codigo.length < 6) return aviso('Escribe el código que te hemos mandado por correo.');
-  const b = $('bCodigo'); b.disabled = true; b.textContent = 'Creando…';
+  const codigo = otpLeer();
+  if (codigo.length !== LARGO_CODIGO) return otpError(`Escribe las ${LARGO_CODIGO} cifras del código.`);
+  CODIGO_ENVIANDO = true; aviso(''); otpEstado('comprobando');
   try {
     let r = await sb.auth.verifyOtp({ email: CUENTA.email, token: codigo, type: 'email' });
-    if (r.error) r = await sb.auth.verifyOtp({ email: CUENTA.email, token: codigo, type: 'magiclink' });
-    if (r.error){ ph('alta_error', { paso: 'codigo' }); return aviso('El código no es correcto o ha caducado. Revísalo o pide otro.'); }
+    if (r.error && !/rate|too many|429/i.test(r.error.message || '')) r = await sb.auth.verifyOtp({ email: CUENTA.email, token: codigo, type: 'magiclink' });
+    if (r.error){
+      ph('alta_error', { paso: 'codigo' });
+      otpError(/rate|too many|429/i.test(r.error.message || '') ? 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.'
+        : 'El código no es correcto o ha caducado. Revísalo o pide otro.');
+      return;
+    }
+    otpEstado('bien');
     ph('alta_enlace_abierto', { via: 'codigo' });
     $('salir').classList.remove('oculto');
+    try { sessionStorage.removeItem(reenvioClave(CUENTA.email)); } catch {}
+    clearTimeout(reenvioReloj);
     await completarCuenta();
-  } catch (e) { aviso(MENSAJE_GENERAL); }
-  finally { b.disabled = false; b.textContent = 'Crear mi cuenta'; }
-});
+  } catch (e) { otpEstado(''); aviso(MENSAJE_GENERAL); }
+  finally { CODIGO_ENVIANDO = false; }
+}
 // Ya con sesión: la contraseña (directa a Supabase) y los datos. Si algo falla, se pide en «Completa tu cuenta».
 async function completarCuenta(){
   const u = await sb.auth.updateUser({ password: CUENTA.clave });
@@ -652,35 +2095,41 @@ function mostrarDatos(o = {}){
   DATOS_CLAVE = !!o.clave;
   $('datosClave').classList.toggle('oculto', !DATOS_CLAVE);
   $('datosSub').textContent = DATOS_CLAVE ? 'Pon tu contraseña y revisa tus datos.' : 'Solo nos falta tu teléfono y la ciudad de tu centro.';
-  if (o.telefono) $('telefono2').value = o.telefono;
+  if (o.telefono) TEL.telefono2.poner(o.telefono);
   if (o.ciudad) $('ciudad2').value = o.ciudad;
   if (o.acepto) $('acepto3').checked = true;
   cargarContrato();
   ver('pDatos');
 }
 $('fDatos').addEventListener('submit', async (ev) => {
-  ev.preventDefault(); aviso('');
-  const telefono = $('telefono2').value, ciudad = $('ciudad2').value, clave = $('clave2').value;
-  if (DATOS_CLAVE && clave.length < 8) return aviso('La contraseña tiene que tener al menos 8 caracteres.');
-  const malo = revisarDatos(telefono, ciudad);
-  if (malo) return aviso(malo);
-  if (!$('acepto3').checked) return aviso(ACEPTAR);
+  ev.preventDefault(); aviso(''); limpiarErrores($('fDatos'));
+  const telefono = valorTelefono('telefono2'), ciudad = $('ciudad2').value.trim(), clave = $('clave2').value;
+  const malos = [];
+  if (DATOS_CLAVE && clave.length < 8) malos.push(['clave2', 'La contraseña tiene que tener al menos 8 caracteres.']);
+  if (!telefono) malos.push(['telefono2', errorTelefono('telefono2')]);
+  const mc = errorCiudad(ciudad); if (mc) malos.push(['ciudad2', mc]);
+  if (!$('acepto3').checked) malos.push(['acepto3', ACEPTAR]);
+  if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); $(malos[0][0]).focus(); return; }
   const c = await cargarContrato();
   if (!c) return aviso(MENSAJE_GENERAL);
-  const b = $('bDatos'); b.disabled = true;
+  const b = $('bDatos'); ocupado(b, true, 'Guardando…');
   try {
     if (DATOS_CLAVE){
       const u = await sb.auth.updateUser({ password: clave });
-      if (u.error) return aviso('No hemos podido guardar la contraseña: '
+      if (u.error) return errorCampo('clave2', 'No hemos podido guardar la contraseña: '
         + (/weak|short|characters/i.test(u.error.message || '') ? 'elige otra más larga o con más variedad.' : 'vuelve a probar.'));
       DATOS_CLAVE = false; $('clave2').value = ''; $('datosClave').classList.add('oculto');
     }
     const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: telefono, p_ciudad: ciudad, p_acepto: c.version });
-    if (!g.ok) return aviso(g.mensaje || MENSAJE_GENERAL);
+    if (!g.ok){
+      if (g.error === 'telefono') return errorCampo('telefono2', g.mensaje);
+      if (g.error === 'ciudad') return errorCampo('ciudad2', g.mensaje);
+      return aviso(g.mensaje || MENSAJE_GENERAL);
+    }
     ph('alta_cuenta_completa', { via: 'datos' });
     await darDeAlta();
   } catch (e) { aviso(MENSAJE_GENERAL); }
-  finally { b.disabled = false; }
+  finally { ocupado(b, false); }
 });
 $('bOtraVez').addEventListener('click', () => ver('pPedir'));
 $('bGoogle').addEventListener('click', async () => {
@@ -739,7 +2188,7 @@ async function ticketTurnstile(){
   } catch (e) { return MENSAJE_GENERAL; }
 }
 async function darDeAlta(web, acepto){
-  cargando('Creando tu cuenta…');
+  if (!web) cargando('Preparando tu cuenta…');
   const r = await rpc('mt_alta_autoservicio', web ? { p_web: web, p_acepto: acepto } : {});
   if (!r.ok){
     // SQL 451: sin teléfono ni ciudad (vuelta de Google, o la cuenta se quedó a medias) → primero la cuenta
@@ -755,36 +2204,121 @@ async function darDeAlta(web, acepto){
         $('webSub').textContent = 'Comprueba la web de tu centro y acepta el contrato para crear tu cuenta.';
         $('web2').value = String(r.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
       }
-      ver('pWeb'); phUnaVez('alta_paso2'); return;
+      ver('pWeb'); phUnaVez('alta_paso2');
+      setTimeout(() => $('web2').focus(), 50);
+      return;
     }
     if (r.error === 'ya_tienes_cuenta' || r.error === 'eres_del_equipo'){ $('finTexto').textContent = r.mensaje; ver('pFin'); return; }
     if (r.error === 'sin_sesion'){ await sb.auth.signOut(); arrancarSinSesion(); aviso(r.mensaje); return; }
-    if (web){ ver('pWeb'); aviso(r.mensaje || MENSAJE_GENERAL); return; }
+    if (web){
+      ver('pWeb');
+      if (/^web_/.test(r.error || '')) errorCampo('web2', r.mensaje || MENSAJE_GENERAL); else aviso(r.mensaje || MENSAJE_GENERAL);
+      return;
+    }
     $('finTexto').textContent = r.mensaje || MENSAJE_GENERAL; ver('pFin'); return;
   }
   SLUG = r.slug;
   await seguir();
 }
+$('web2').addEventListener('input', () => { if ($('web2').getAttribute('aria-invalid')) errorCampo('web2', ''); });
+// Si pega la dirección con https:// delante, se le quita (ya está escrito al lado)
+$('web2').addEventListener('paste', () => setTimeout(() => { $('web2').value = $('web2').value.trim().replace(/^https?:\/\//i, ''); }, 0));
 $('fWeb').addEventListener('submit', async (ev) => {
-  ev.preventDefault(); aviso('');
-  const web = $('web2').value.trim();
-  if (!web) return aviso('Escribe la dirección de la web de tu centro.');
+  ev.preventDefault(); aviso(''); limpiarErrores($('fWeb'));
+  const web = $('web2').value.trim().replace(/^https?:\/\//i, '');
+  if (!web){ errorCampo('web2', 'Escribe la dirección de la web de tu centro.'); return $('web2').focus(); }
+  if (!/^[^\s/]+\.[a-z]{2,}([/?#].*)?$/i.test(web)){ errorCampo('web2', 'Escríbela como la ves en el navegador, por ejemplo www.tucentro.es.'); return $('web2').focus(); }
   // El contrato ya se aceptó en el paso 1 (con sesión); solo los enlaces de antes del 451 lo piden aquí
   const confirmar = MODO_WEB === 'confirmar';
-  if (confirmar && !$('acepto2').checked) return aviso(ACEPTAR);
+  if (confirmar && !$('acepto2').checked){ errorCampo('acepto2', ACEPTAR); return; }
   const c = confirmar ? await cargarContrato() : null;
   if (confirmar && !c) return aviso(MENSAJE_GENERAL);
-  if (MODO_WEB === 'sin_solicitud'){
-    const b = $('bWeb'); b.disabled = true;
-    const fallo = await ticketTurnstile();
-    b.disabled = false;
-    if (fallo) return aviso(fallo);
-  }
-  await darDeAlta(web, confirmar ? c.version : undefined);
+  const b = $('bWeb'); ocupado(b, true, 'Empezando…');
+  try {
+    if (MODO_WEB === 'sin_solicitud'){
+      const fallo = await ticketTurnstile();
+      if (fallo) return aviso(fallo);
+    }
+    WEB_PEDIDA = web;
+    await darDeAlta(web, confirmar ? c.version : undefined);
+  } finally { ocupado(b, false); }
 });
 
-// Según cómo va: leyendo → espera; revisar → revisión; confirmada → listo.
+// ---------- 3a. Esperando la lectura: pasos que avanzan ----------
+// El lector (n8n, [MT] Alta · Leer web) solo escribe al acabar, así que los pasos avanzan con el tiempo que suele
+// tardar y el último no se cierra hasta que mt_alta_estado deja 'leyendo'. Si algún día llega lectura.fase
+// (o paginas mientras lee), manda eso.
+const FASES = [
+  { id: 'abrir', t: 'Abriendo tu web', hasta: 6 },
+  { id: 'buscar', t: 'Buscando las páginas importantes', d: 'Servicios, precios, contacto y preguntas', hasta: 18 },
+  { id: 'leer', t: 'Leyendo el contenido', hasta: 50 },
+  { id: 'sacar', t: 'Sacando servicios y precios', hasta: 80 },
+  { id: 'preparar', t: 'Preparando tu asistente', hasta: Infinity },
+];
+let WEB_PEDIDA = '';
+const LECT = { desde: 0, reloj: null, visto: false, ultimo: null };
+function dominioDe(e){ return String((e && (e.dominio || e.web)) || WEB_PEDIDA || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, ''); }
+function leyendoPintar(){
+  const t = Math.floor((Date.now() - LECT.desde) / 1000);
+  const e = LECT.ultimo || {}, l = e.lectura || {};
+  let activa = FASES.findIndex((f) => t < f.hasta);
+  const porFase = FASES.findIndex((f) => f.id === l.fase);
+  if (porFase >= 0) activa = porFase;
+  const ol = $('fases');
+  if (!ol.children.length) FASES.forEach((f) => ol.append(el('li', { class: 'fase', id: 'fase-' + f.id },
+    el('span', { class: 'marca-fase', html: ICONO.check }), el('span', { class: 't', text: f.t }), el('span', { class: 'd' }))));
+  FASES.forEach((f, i) => {
+    const li = $('fase-' + f.id);
+    li.classList.toggle('hecha', i < activa); li.classList.toggle('activa', i === activa);
+    if (i === activa) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    let d = f.d || '';
+    if (f.id === 'abrir') d = dominioDe(e) ? 'https://' + (String(e.web || '').replace(/^https?:\/\//, '') || dominioDe(e)) : '';
+    if (f.id === 'leer' && Number(l.paginas) > 0) d = `${l.paginas} página${l.paginas === 1 ? '' : 's'} leída${l.paginas === 1 ? '' : 's'}`;
+    li.querySelector('.d').textContent = i <= activa ? d : '';
+  });
+  const pct = Math.min(94, Math.round(100 * (1 - Math.exp(-t / 55))));
+  $('leyendoBarra').querySelector('i').style.width = pct + '%'; $('leyendoBarra').setAttribute('aria-valuenow', String(pct));
+  $('leyendoTiempo').textContent = mmss(t);
+  $('leyendoNota').textContent = t > 180 ? 'Está tardando más de lo normal: hay webs grandes o lentas. Seguimos leyendo.'
+    : 'Deja esta página abierta: sigue sola cuando acabe.';
+  LECT.reloj = setTimeout(leyendoPintar, 1000);
+}
+function verLeyendo(e){
+  if (!LECT.visto || PANTALLA !== 'pLeyendo'){
+    LECT.visto = true; LECT.desde = LECT.desde || Date.now();
+    $('fases').replaceChildren(); $('leidas').classList.add('oculto'); $('leyendoSeguir').classList.add('oculto');
+    $('leyendoReloj').classList.remove('oculto'); $('leyendoBarra').classList.remove('lista');
+    $('tLeyendo').textContent = 'Estamos leyendo tu web';
+    $('leyendoSub').textContent = 'Buscamos lo que tu asistente necesita saber. Suele tardar uno o dos minutos.';
+    $('leyendoPastilla').className = 'pastilla'; $('leyendoPastilla').textContent = 'Leyendo';
+  }
+  LECT.ultimo = e;
+  $('leyendoDominio').textContent = dominioDe(e);
+  if (e.lectura && e.lectura.intento > 1) $('leyendoSub').textContent = 'La primera vez tu web no respondió y lo estamos intentando otra vez. Suele tardar uno o dos minutos.';
+  if (PANTALLA !== 'pLeyendo'){ ver('pLeyendo'); clearTimeout(LECT.reloj); leyendoPintar(); }
+}
+// Acaba bien: todo en verde, lo que se ha leído y a revisar.
+function leyendoAcabado(e){
+  clearTimeout(LECT.reloj);
+  const l = e.lectura || {};
+  FASES.forEach((f) => { const li = $('fase-' + f.id); if (li){ li.classList.add('hecha'); li.classList.remove('activa'); li.removeAttribute('aria-current'); } });
+  $('leyendoBarra').querySelector('i').style.width = '100%'; $('leyendoBarra').classList.add('lista'); $('leyendoBarra').setAttribute('aria-valuenow', '100');
+  $('leyendoPastilla').className = 'pastilla ok'; $('leyendoPastilla').textContent = 'Leída';
+  $('tLeyendo').textContent = 'Ya hemos leído tu web';
+  const n = Number(l.paginas) || 0;
+  $('leyendoSub').textContent = n ? `Hemos leído ${n} página${n === 1 ? '' : 's'} de tu web. Ahora revisa lo que sabe tu asistente.` : 'Ahora revisa lo que sabe tu asistente.';
+  const lista = Array.isArray(l.lista) ? l.lista.filter((x) => x && (x.t || x.u)).slice(0, 8) : [];
+  const ul = $('leidas'); ul.replaceChildren(...lista.map((x) => el('li', { text: x.t || String(x.u).replace(/^https?:\/\/[^/]+/, '') || '/' , title: x.u || '' })));
+  ul.classList.toggle('oculto', !lista.length);
+  $('leyendoReloj').classList.add('oculto');
+  $('leyendoSeguir').classList.remove('oculto');
+  $('bVerRevision').focus({ preventScroll: true });
+}
+$('bVerRevision').addEventListener('click', () => abrirRevision());
+
+// Según cómo va: leyendo → espera; revisar → revisión (o la pantalla de fallo); confirmada → listo.
 let espera = null, vueltas = 0;
+const manualClave = () => 'simplia-alta-manual:' + SLUG;
 async function seguir(){
   clearTimeout(espera);
   const e = await rpc('mt_alta_estado', { p_slug: SLUG });
@@ -792,13 +2326,73 @@ async function seguir(){
   if (e.estado === 'leyendo'){
     vueltas++;
     phUnaVez('alta_web_leyendo');
-    cargando('Estamos leyendo tu web', 'Suele tardar uno o dos minutos. Puedes dejar esta página abierta: sigue sola cuando acabe.'
-      + (e.lectura && e.lectura.intento > 1 ? ' (intento ' + e.lectura.intento + ')' : ''));
+    verLeyendo(e);
     espera = setTimeout(seguir, vueltas < 30 ? 5000 : 15000);
     return;
   }
-  if (e.estado === 'revisar') return abrirRevision();
+  if (e.estado === 'revisar'){
+    const leida = e.lectura && e.lectura.ok;
+    let manual = false; try { manual = sessionStorage.getItem(manualClave()) === '1'; } catch {}
+    if (!leida && !manual) return verFallo(e);
+    if (LECT.visto && PANTALLA === 'pLeyendo' && leida){ LECT.visto = false; LECT.desde = 0; return leyendoAcabado(e); }
+    return abrirRevision();
+  }
   return verListo(e);
+}
+
+// ---------- 3b. Cuando no se puede leer la web ----------
+// Antirobots: la web enseña una pantalla de comprobación («Robot Challenge Screen», «Just a moment…»).
+const TITULOS_ANTIROBOTS = /robot|challenge|just a moment|un momento|attention required|access denied|acceso denegado|captcha|are you (a )?human|security check|ddos|bot protection|verif(y|icando|ication)|cloudflare|forbidden/i;
+function causaFallo(l){
+  if (!l) return 'otra';
+  if (l.causa) return l.causa;
+  const titulos = (Array.isArray(l.lista) ? l.lista : []).map((x) => x && x.t).filter(Boolean).join(' ');
+  if (TITULOS_ANTIROBOTS.test(titulos) || /antirobots|robots|captcha/i.test(l.motivo || '')) return 'antirobots';
+  if (Number(l.paginas) > 0 && Number(l.util) === 0) return 'vacia';
+  return 'otra';
+}
+function verFallo(e){
+  clearTimeout(LECT.reloj); LECT.visto = false; LECT.desde = 0;
+  const l = e.lectura || {}, dom = dominioDe(e), causa = causaFallo(l);
+  phUnaVez('alta_lectura_fallo', { causa });
+  $('falloIcono').innerHTML = causa === 'antirobots' ? ICONO.escudo : ICONO.enchufe;
+  $('falloTexto').textContent = causa === 'antirobots'
+    ? `${dom} tiene una protección contra programas automáticos y no ha dejado entrar a nuestro lector. Es habitual y no significa que tu web tenga ningún problema.`
+    : causa === 'vacia'
+    ? `Hemos entrado en ${dom}, pero no hemos encontrado texto que leer: puede que la web se dibuje con imágenes o que el contenido cargue tarde.`
+    : `No hemos conseguido entrar en ${dom}. Puede que tenga una protección contra programas automáticos, que estuviera caída un momento o que la dirección tenga una errata.`;
+  // Lo que se ha intentado, tal cual
+  const dl = $('falloIntento'); dl.replaceChildren(el('dt', { text: 'Lo que hemos intentado' }));
+  const lista = Array.isArray(l.lista) ? l.lista.filter((x) => x && x.u).slice(0, 3) : [];
+  if (lista.length) lista.forEach((x) => dl.append(el('dd', {}, el('code', { text: x.u }), x.t ? el('span', { text: '→ «' + x.t + '»' }) : null)));
+  else dl.append(el('dd', {}, el('code', { text: 'https://' + String(e.web || dom).replace(/^https?:\/\//, '') })));
+  // Las salidas: primero la que más sentido tiene en cada caso
+  const salidas = [];
+  const fila = (o) => el('li', {}, el(o.href ? 'a' : 'button', { class: 'salida' + (o.principal ? ' principal' : ''), type: o.href ? null : 'button', href: o.href || null, id: o.id || null,
+    onClick: o.accion ? async (ev) => { ph('alta_fallo_salida', { que: o.id || '' }); await o.accion(ev.currentTarget); } : () => ph('alta_fallo_salida', { que: o.id || '' }) },
+    el('span', { class: 'ico', html: o.icono }), el('span', {}, el('b', {}, o.titulo, o.pronto ? el('span', { class: 'pronto', text: 'Muy pronto' }) : null), el('span', { class: 'd', text: o.texto })),
+    el('span', { class: 'flecha', html: ICONO.flecha })));
+  const manual = { id: 'manual', icono: ICONO.lapiz, titulo: 'Rellenarlo tú', texto: 'Escribe tus servicios, precios y preguntas frecuentes. Te lleva unos minutos.',
+    accion: () => { try { sessionStorage.setItem(manualClave(), '1'); } catch {} abrirRevision(); } };
+  const releer = { id: 'releer', icono: ICONO.repetir, titulo: 'Volver a intentarlo',
+    texto: causa === 'antirobots' ? 'Si quitas la protección o nos dejas pasar, vuelve a probar.' : 'Si tu web estaba caída un momento, puede que ahora funcione.',
+    accion: async (b) => { b.disabled = true; aviso('');
+      const r = await rpc('mt_alta_releer', { p_slug: SLUG });
+      b.disabled = false;
+      if (!r.ok) return aviso(r.mensaje || MENSAJE_GENERAL, 'ojo');
+      LECT.desde = Date.now(); vueltas = 0; seguir(); } };
+  const nosotros = { id: 'nosotros', icono: ICONO.mano, titulo: 'Que lo preparemos contigo', texto: 'Escríbenos y montamos tu asistente juntos.',
+    href: 'mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Alta: no se ha podido leer ' + dom) };
+  if (causa === 'otra') salidas.push({ ...releer, principal: true }, manual);
+  else salidas.push({ ...manual, principal: true }, releer);
+  // Huecos para lo que prepara la sesión «asistente sin web» (apagados hasta que estén)
+  if (SALIDAS.documentos) salidas.push({ id: 'documentos', icono: ICONO.doc, titulo: 'Subir tus tarifas o un folleto', texto: 'PDF con tus servicios y precios: lo leemos nosotros.', accion: () => aviso('Muy pronto.', 'info') });
+  if (SALIDAS.texto) salidas.push({ id: 'texto', icono: ICONO.texto, titulo: 'Pegar el texto de tu web', texto: 'Copia el texto de tus páginas y pégalo aquí.', accion: () => aviso('Muy pronto.', 'info') });
+  if (SALIDAS.entrevista) salidas.push({ id: 'entrevista', icono: ICONO.charla, titulo: 'Contárselo a nuestro asistente', texto: 'Te hace unas preguntas y prepara tu asistente con tus respuestas.', accion: () => aviso('Muy pronto.', 'info') });
+  salidas.push(nosotros);
+  $('salidas').replaceChildren(...salidas.map(fila));
+  aviso('');
+  ver('pFallo');
 }
 
 // ---------- 4. Revisar ----------
@@ -808,15 +2402,24 @@ const CAMPOS_LISTA = {
   centros:   [['nombre', 'Nombre', 150], ['direccion', 'Dirección', 300], ['detalles', 'Detalles', 300]],
   preguntas: [['pregunta', 'Pregunta', 300], ['respuesta', 'Respuesta', 1000]],
 };
+const EJEMPLOS = {
+  servicio: 'Puesto flexible', precio: '150 € al mes', ambito: 'Centro de Chamberí', pregunta: '¿Puedo ir a verlo antes?',
+  nombre: 'Centro Chamberí', direccion: 'Calle, número y ciudad',
+};
+const VACIOS = {
+  servicios: ['Todavía no hay servicios', 'Añade lo que ofreces con su precio: es lo primero que te van a preguntar.'],
+  centros: ['Todavía no hay centros', 'Añade la dirección de cada centro para que el asistente explique cómo llegar.'],
+  preguntas: ['Todavía no hay preguntas', 'Añade las que más os hacen y cómo las contestáis.'],
+};
 let REV = null;
 const cambios = { datos: {}, centros: new Map(), servicios: new Map(), preguntas: new Map() };
 let nuevos = 0;
 const hayCambios = () => Object.keys(cambios.datos).length > 0 || ['centros', 'servicios', 'preguntas'].some((t) => cambios[t].size > 0)
   || (REV && $('sinPrecios').checked !== !!REV.sin_precios);
 
-function origen(o){ return o === 'cliente' ? el('span', { class: 'etq tuyo', text: 'tuyo' }) : o === 'web' ? el('span', { class: 'etq web', text: 'de tu web' }) : null; }
-function campoTexto(id, valor, largo, alCambiar){
-  const props = { id, maxlength: largo, onInput: (ev) => alCambiar(ev.target.value) };
+function origen(o){ return o === 'cliente' ? el('span', { class: 'etq tuyo', text: 'Tuyo' }) : o === 'web' ? el('span', { class: 'etq web', text: 'De tu web' }) : null; }
+function campoTexto(id, valor, largo, alCambiar, ejemplo){
+  const props = { id, class: 'entrada', maxlength: largo, placeholder: ejemplo || null, onInput: (ev) => { alCambiar(ev.target.value); pintarEstadoRev(); } };
   const c = largo > 300 ? el('textarea', props) : el('input', { ...props, type: 'text' });
   c.value = valor || '';
   return c;
@@ -825,21 +2428,28 @@ function campoTexto(id, valor, largo, alCambiar){
 function pintarRevision(){
   const r = REV;
   $('sinPrecios').checked = !!r.sin_precios;
-  const la = $('lecturaAviso');
-  if (r.lectura && !r.lectura.ok && r.lectura.motivo){ la.textContent = r.lectura.motivo + ' Rellena tú los datos de abajo.'; la.classList.remove('oculto'); }
-  else la.classList.add('oculto');
+  const leida = !r.lectura || r.lectura.ok;
+  $('tRevisar').textContent = leida ? 'Revisa tu asistente' : 'Cuéntanos cómo es tu centro';
+  $('revisarSub').textContent = leida ? 'Esto es lo que hemos sacado de tu web. Corrige lo que no esté bien y completa lo que falte.'
+    : 'No hemos podido leer tu web, así que lo que escribas aquí es lo que sabrá tu asistente. Con lo básico ya puede atender.';
+  $('lecturaAviso').classList.add('oculto');
   const fw = $('faltanWeb'); fw.replaceChildren();
-  if (Array.isArray(r.faltan_web) && r.faltan_web.length){
-    fw.append(el('b', { text: 'No lo hemos encontrado en tu web:' }), el('ul', {}, ...r.faltan_web.map((x) => el('li', { text: x }))));
+  if (leida && Array.isArray(r.faltan_web) && r.faltan_web.length){
+    fw.innerHTML = ICONO.info;
+    fw.append(el('div', {}, el('b', { text: 'No lo hemos encontrado en tu web:' }), el('ul', {}, ...r.faltan_web.map((x) => el('li', { text: x })))));
     fw.classList.remove('oculto');
   } else fw.classList.add('oculto');
 
   const d = $('datos'); d.replaceChildren();
+  const rej = el('div', { class: 'rejilla' });
   for (const c of r.datos){
     const id = 'dato_' + c.clave;
-    d.append(el('label', { class: 'campo', for: id }, c.etiqueta, c.falta ? el('span', { class: 'etq falta', text: 'Falta' }) : null, origen(c.valor ? c.origen : '')));
-    d.append(campoTexto(id, c.valor, c.largo, (v) => { cambios.datos[c.clave] = v; }));
+    const caja = el('div', { class: 'campo' }, el('label', { for: id }, c.etiqueta, c.falta && !c.valor ? el('span', { class: 'etq falta', text: 'Falta' }) : null, origen(c.valor ? c.origen : '')),
+      campoTexto(id, c.valor, c.largo, (v) => { cambios.datos[c.clave] = v; }));
+    if (c.largo > 150) caja.style.gridColumn = '1 / -1';
+    rej.append(caja);
   }
+  d.append(rej);
   for (const t of ['servicios', 'centros', 'preguntas']) pintarLista(t);
   pintarMotivos();
 }
@@ -847,54 +2457,68 @@ function pintarRevision(){
 function pintarLista(tabla){
   const caja = $(tabla); caja.replaceChildren();
   const filas = REV[tabla];
-  if (!filas.length) caja.append(el('p', { class: 'nota', text: 'Ninguno todavía.' }));
+  const vivos = filas.filter((f) => { const m = cambios[tabla].get(f.id != null ? String(f.id) : f._nuevo); return !(m && m.borrar); }).length;
+  $({ servicios: 'nServicios', centros: 'nCentros', preguntas: 'nPreguntas' }[tabla]).textContent = String(vivos);
+  if (!filas.length){ const [t, x] = VACIOS[tabla]; caja.append(el('div', { class: 'vacio' }, el('b', { text: t }), x)); }
   for (const f of filas){
     const clave = f.id != null ? String(f.id) : f._nuevo;
     const marcada = cambios[tabla].get(clave);
     const fila = el('div', { class: 'fila' + (marcada && marcada.borrar ? ' borrada' : '') });
-    const rej = el('div', { class: 'rejilla' });
+    const rej = el('div', { class: 'rejilla' + (tabla === 'servicios' ? ' tres' : '') });
     for (const [k, etq, largo] of CAMPOS_LISTA[tabla]){
       const id = `${tabla}_${clave}_${k}`;
-      const caja2 = el('div', {}, el('label', { class: 'campo', for: id }, etq,
+      const caja2 = el('div', { class: 'campo' }, el('label', { for: id }, etq,
         tabla === 'servicios' && k === 'precio' && f.falta_precio && !(marcada && marcada.precio) ? el('span', { class: 'etq falta', text: 'Sin precio' }) : null));
       caja2.append(campoTexto(id, (marcada && marcada[k] != null) ? marcada[k] : f[k], largo, (v) => {
         const m = cambios[tabla].get(clave) || { ...f };
         m[k] = v; cambios[tabla].set(clave, m);
-      }));
+      }, f.id == null ? EJEMPLOS[k] : null));
       if (largo > 300 || tabla === 'preguntas') caja2.style.gridColumn = '1 / -1';
       rej.append(caja2);
     }
     fila.append(rej);
+    const quitarTexto = marcada && marcada.borrar ? 'Deshacer' : 'Quitar';
     fila.append(el('div', { class: 'pie' }, origen(f.origen) || el('span'),
-      el('button', { class: 'btn claro peque', type: 'button', text: marcada && marcada.borrar ? 'No quitar' : 'Quitar', onClick: () => {
+      el('button', { class: 'quitar', type: 'button', 'aria-label': `${quitarTexto}: ${f.servicio || f.nombre || f.pregunta || 'fila nueva'}`, onClick: () => {
         const m = cambios[tabla].get(clave) || { ...f };
         if (f.id == null && !m.borrar){ REV[tabla] = REV[tabla].filter((x) => x !== f); cambios[tabla].delete(clave); }
         else { m.borrar = !m.borrar; cambios[tabla].set(clave, m); }
-        pintarLista(tabla);
-      } })));
+        pintarLista(tabla); pintarEstadoRev();
+      } }, marcada && marcada.borrar ? null : el('span', { html: ICONO.papelera, style: 'display:inline-flex' }), quitarTexto)));
     caja.append(fila);
   }
 }
 document.querySelectorAll('[data-anadir]').forEach((b) => b.addEventListener('click', () => {
   const t = b.dataset.anadir;
   const tope = (REV.topes || {})[t] || 30;
-  if (REV[t].length >= tope) return aviso(`Como mucho ${tope}.`);
+  if (REV[t].length >= tope) return aviso(`Como mucho ${tope}.`, 'ojo');
   const f = { _nuevo: 'n' + (++nuevos), origen: '' };
   for (const [k] of CAMPOS_LISTA[t]) f[k] = '';
   REV[t].push(f); cambios[t].set(f._nuevo, { ...f });
-  pintarLista(t);
+  pintarLista(t); pintarEstadoRev();
   const primero = document.getElementById(`${t}_${f._nuevo}_${CAMPOS_LISTA[t][0][0]}`);
-  if (primero) primero.focus();
+  if (primero){ primero.focus(); primero.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 }));
+$('sinPrecios').addEventListener('change', pintarEstadoRev);
 
 function pintarMotivos(){
   const m = $('motivos');
   const motivos = REV.motivos_no || [];
   if (!REV.puede_confirmar && motivos.length){
-    m.replaceChildren(el('b', { text: 'Para ponerlo en marcha falta:' }), el('ul', {}, ...motivos.map((x) => el('li', { text: x }))));
+    m.innerHTML = ICONO.error;
+    m.append(el('div', {}, el('b', { text: 'Para ponerlo en marcha falta:' }), el('ul', {}, ...motivos.map((x) => el('li', { text: x })))));
     m.classList.remove('oculto');
   } else m.classList.add('oculto');
   $('bConfirmar').textContent = REV.estado === 'confirmada' ? 'Guardar y volver' : 'Confirmar y poner en marcha';
+  pintarEstadoRev();
+}
+function pintarEstadoRev(){
+  if (!REV) return;
+  const e = $('estadoRev'), motivos = REV.motivos_no || [];
+  if (hayCambios()){ e.className = 'estado-rev'; e.innerHTML = ICONO.lapiz; e.append(el('span', { text: 'Tienes cambios sin guardar' })); }
+  else if (!REV.puede_confirmar && motivos.length){ e.className = 'estado-rev falta'; e.innerHTML = ICONO.error;
+    e.append(el('span', { text: motivos.length === 1 ? 'Falta 1 cosa para ponerlo en marcha' : `Faltan ${motivos.length} cosas para ponerlo en marcha` })); }
+  else { e.className = 'estado-rev ok'; e.innerHTML = ICONO.ok; e.append(el('span', { text: REV.estado === 'confirmada' ? 'Tu asistente está en marcha' : 'Listo para ponerlo en marcha' })); }
 }
 
 function paquete(){
@@ -921,7 +2545,7 @@ async function abrirRevision(){
   cargando('Cargando lo que sabe tu asistente…');
   const r = await rpc('mt_alta_revision', { p_slug: SLUG });
   if (!r.ok){ $('finTexto').textContent = MENSAJE_GENERAL; ver('pFin'); return; }
-  REV = r; limpiarCambios(); pintarRevision(); ver('pRevisar');
+  REV = r; limpiarCambios(); pintarRevision(); aviso(''); ver('pRevisar');
   phUnaVez('alta_revisar', { sin_precios: !!r.sin_precios, faltan: (r.faltan_web || []).length });
 }
 async function guardar(){
@@ -934,26 +2558,27 @@ async function guardar(){
   return true;
 }
 $('bGuardar').addEventListener('click', async () => {
-  aviso(''); const b = $('bGuardar'); b.disabled = true;
-  if (!hayCambios()) aviso('No has cambiado nada.', 'info');
-  else if (await guardar()) aviso('Guardado. Tu asistente ya lo sabe.', 'ok');
-  b.disabled = false;
+  aviso(''); const b = $('bGuardar');
+  if (!hayCambios()) return aviso('No has cambiado nada.', 'info');
+  ocupado(b, true, 'Guardando…');
+  try { if (await guardar()) aviso('Guardado. Tu asistente ya lo sabe.', 'ok'); }
+  finally { ocupado(b, false); }
 });
 $('bConfirmar').addEventListener('click', async () => {
-  aviso(''); const b = $('bConfirmar'); b.disabled = true;
+  aviso(''); const b = $('bConfirmar'); ocupado(b, true, 'Guardando…');
   try {
     if (!(await guardar())) return;
     if (REV.estado === 'confirmada') return seguir();
-    if (!REV.puede_confirmar){ pintarMotivos(); return aviso('Todavía falta algo: mira la lista de abajo.', 'ojo'); }
+    if (!REV.puede_confirmar){ pintarMotivos(); $('motivos').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     const r = await rpc('mt_alta_confirmar', { p_slug: SLUG });
     if (!r.ok){
       ph('alta_error', { paso: 'confirmar', codigo: r.error || '' });
-      if (r.error === 'faltan_datos'){ REV.puede_confirmar = false; REV.motivos_no = r.motivos_no || []; pintarMotivos(); return aviso('Todavía falta algo: mira la lista de abajo.', 'ojo'); }
+      if (r.error === 'faltan_datos'){ REV.puede_confirmar = false; REV.motivos_no = r.motivos_no || []; pintarMotivos(); $('motivos').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       return aviso(r.mensaje || MENSAJE_GENERAL);
     }
     phUnaVez('alta_confirmada', { plan: (r.plan && r.plan.plan) || '' });
     verListo(r);
-  } finally { b.disabled = false; }
+  } finally { ocupado(b, false); }
 });
 window.addEventListener('beforeunload', (ev) => { if (!$('pRevisar').classList.contains('oculto') && hayCambios()){ ev.preventDefault(); ev.returnValue = ''; } });
 
@@ -968,11 +2593,11 @@ async function pintarComprobacion(sw, vueltas = 0){
   if (!w.ok || !w.autoservicio){ caja.classList.add('oculto'); return; }
   caja.replaceChildren(); caja.classList.remove('oculto');
   if (w.comprobada){
-    caja.append(el('div', { class: 'aviso ok', text: 'Web comprobada: tu chat puede salir en ' + (w.dominios || [w.dominio]).join(', ') + '.' }));
+    caja.append(el('div', { class: 'aviso ok', html: ICONO.ok }, el('span', { text: 'Web comprobada: tu chat puede salir en ' + (w.dominios || [w.dominio]).join(', ') + '.' })));
     return;
   }
-  if (sw === 'todos') $('interruptor').textContent = 'El chat está encendido, pero solo saldrá en tu web cuando comprobemos que es tuya.';
-  const pagina = el('input', { id: 'paginaLinea', type: 'text', inputmode: 'url', placeholder: 'www.' + w.dominio + '/contacto', maxlength: '300' });
+  if (sw === 'todos') $('interruptor').lastChild.textContent = 'El chat está encendido, pero solo saldrá en tu web cuando comprobemos que es tuya.';
+  const pagina = el('input', { class: 'entrada', id: 'paginaLinea', type: 'text', inputmode: 'url', placeholder: 'www.' + w.dominio + '/contacto', maxlength: '300' });
   const boton = el('button', { class: 'btn claro peque', type: 'button', text: w.mirando ? 'Mirando tu web…' : 'Ya la he pegado' });
   boton.disabled = !!w.mirando;
   boton.addEventListener('click', async () => {
@@ -981,23 +2606,24 @@ async function pintarComprobacion(sw, vueltas = 0){
     if (r.ok === false && r.mensaje && r.error !== 'espera'){ aviso(r.mensaje, 'ojo'); boton.disabled = false; boton.textContent = 'Ya la he pegado'; return; }
     esperaWeb = setTimeout(() => pintarComprobacion(sw, 1), 4000);
   });
-  caja.append(el('div', { class: 'aviso ojo' },
+  caja.append(el('div', { class: 'aviso ojo', style: 'display:block' },
     el('p', { text: 'Antes de que el chat salga en ' + w.dominio + ' comprobamos que la web es tuya. Pega la línea en tu web y pulsa «Ya la he pegado»: la buscamos y en unos segundos lo sabes.' }),
-    el('label', { class: 'campo', for: 'paginaLinea', text: 'Página donde la has pegado (si no es la portada)' }), pagina,
-    el('div', { class: 'botones' }, boton),
-    w.motivo && !w.mirando ? el('p', { class: 'nota', text: w.motivo }) : null,
-    el('p', { class: 'nota', text: 'Si la pones con un gestor de etiquetas o prefieres que lo miremos nosotros, escríbenos a info@simpliaspain.com.' })));
+    el('div', { class: 'campo', style: 'margin-top:12px' }, el('label', { for: 'paginaLinea', text: 'Página donde la has pegado (si no es la portada)' }), pagina),
+    el('div', { class: 'botones', style: 'margin-top:12px' }, boton),
+    w.motivo && !w.mirando ? el('p', { class: 'nota', style: 'margin-top:10px', text: w.motivo }) : null,
+    el('p', { class: 'nota', style: 'margin-top:10px', text: 'Si la pones con un gestor de etiquetas o prefieres que lo miremos nosotros, escríbenos a info@simpliaspain.com.' })));
   // Mientras n8n mira, se pregunta otra vez (hasta un minuto)
   if (w.mirando && vueltas < 15) esperaWeb = setTimeout(() => pintarComprobacion(sw, vueltas + 1), 4000);
 }
 async function verListo(e){
   aviso('');
-  $('listoSub').textContent = 'El asistente de ' + (e.nombre || e.dominio || '') + ' ya sabe lo que has revisado. Puedes cambiarlo cuando quieras.';
+  $('listoSub').textContent = 'El asistente de ' + (e.nombre || e.dominio || 'tu centro') + ' ya sabe lo que has revisado. Puedes cambiarlo cuando quieras desde tu panel.';
   $('lineaChat').textContent = (e.chat && e.chat.linea) || '';
   const sw = (e.chat && e.chat.interruptor) || 'apagado';
-  $('interruptor').textContent = sw === 'todos' ? 'El chat está encendido: en cuanto pegues la línea, aparece en tu web.'
+  const it = $('interruptor'); it.innerHTML = ICONO.info;
+  it.append(el('span', { text: sw === 'todos' ? 'El chat está encendido: en cuanto pegues la línea, aparece en tu web.'
     : sw === 'pruebas' ? 'De momento el chat está en pruebas: todavía no sale en tu web. Te escribimos en cuanto lo activemos.'
-    : 'El chat está apagado. Escríbenos a info@simpliaspain.com si quieres encenderlo.';
+    : 'El chat está apagado. Escríbenos a info@simpliaspain.com si quieres encenderlo.' }));
   pintarComprobacion(sw);
   const pl = await rpc('mt_alta_plazas');
   const caja = $('plazas'); caja.replaceChildren();
@@ -1006,13 +2632,13 @@ async function verListo(e){
     const nom = NOMBRE_ELEGIDO[ELEGIDO.plan];
     caja.append(el('h2', { class: 't', text: 'Elegiste el plan ' + nom }),
       el('p', { class: 'nota', text: ELEGIDO.creditos ? `Con ${milesEs(ELEGIDO.creditos)} créditos de IA al mes. Lo activas desde tu panel, en «Plan y uso»: ahí aparece ya con ese escalón.` : 'Lo activas desde tu panel, en «Plan y uso».' }),
-      el('div', { class: 'botones' }, el('a', { class: 'btn claro', href: (STAGING ? '/staging/' : '/') + '#plan', text: 'Ir a «Plan y uso»' })));
+      el('div', { class: 'botones', style: 'margin-top:14px' }, el('a', { class: 'btn claro', href: (STAGING ? '/staging/' : '/') + '#plan', text: 'Ir a «Plan y uso»' })));
   } else if (e.plan && e.plan.estado === 'lanzamiento'){
-    caja.append(el('h2', { class: 't', text: 'Plaza de lanzamiento' }), el('p', { text: `Tienes el plan ${plan === 'red' ? 'Equipo' : 'Individual'} sin pagar mientras dure el lanzamiento.` }));
+    caja.append(el('h2', { class: 't', text: 'Plaza de lanzamiento' }), el('p', { class: 'nota', text: `Tienes el plan ${plan === 'red' ? 'Equipo' : 'Individual'} sin pagar mientras dure el lanzamiento.` }));
   } else if (pl && pl.lanzamiento && pl.libres > 0){
     caja.append(el('h2', { class: 't', text: 'Plazas de lanzamiento' }),
       el('p', { class: 'nota', text: `Quedan ${pl.libres} de ${pl.max}. Pide el plan Individual o Equipo sin pagar mientras dure el lanzamiento.` }),
-      el('div', { class: 'botones' },
+      el('div', { class: 'botones', style: 'margin-top:14px' },
         el('button', { class: 'btn claro', type: 'button', text: 'Quiero el plan Individual', onClick: () => pedirPlan('centro') }),
         el('button', { class: 'btn claro', type: 'button', text: 'Quiero el plan Equipo', onClick: () => pedirPlan('red') })));
   } else {
@@ -1036,14 +2662,111 @@ $('bWhatsapp').addEventListener('click', async () => {
   aviso('Pedido. Te escribimos para conectar tu WhatsApp.', 'ok');
 });
 $('bCopiar').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('lineaChat').textContent); aviso('Línea copiada.', 'ok'); ph('alta_linea_copiada'); }
+  const b = $('bCopiar');
+  try { await navigator.clipboard.writeText($('lineaChat').textContent); ph('alta_linea_copiada');
+    const antes = b.innerHTML; b.innerHTML = ICONO.check + 'Copiada'; setTimeout(() => { b.innerHTML = antes; }, 1800); }
   catch { aviso('No se ha podido copiar: selecciónala y cópiala a mano.', 'ojo'); }
 });
 $('bRevisarOtra').addEventListener('click', abrirRevision);
 $('aPanel').setAttribute('href', STAGING ? '/staging/' : '/');
 
+// ---------- Vista de prueba (?demo=…, solo staging o local) ----------
+// Para enseñar y probar las pantallas sin crear cuentas: Supabase y n8n se cambian por respuestas inventadas.
+// cuenta: desde el principio (el código bueno es 123456; la tercera petición de código sale con el tope del servidor)
+// codigo · web · leyendo · fallo · revisar · listo: entra directamente en esa pantalla. En «web», si la dirección
+// lleva «wecowork» o «falla», la lectura falla con la pantalla antirobots.
+if (DEMO){
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  const D = { sesion: ['web', 'leyendo', 'fallo', 'revisar', 'listo'].includes(DEMO), cuenta: DEMO !== 'cuenta' && DEMO !== 'codigo',
+    alta: ['leyendo', 'fallo', 'revisar', 'listo'].includes(DEMO), estado: DEMO === 'listo' ? 'confirmada' : DEMO === 'revisar' ? 'revisar' : 'leyendo',
+    ok: DEMO !== 'fallo', desde: Date.now(), dura: DEMO === 'fallo' ? 9000 : 32000, pedidos: 0, web: 'www.tucentro.es', id: 100 };
+  if (DEMO === 'fallo') D.web = 'www.wecowork.es';
+  const lectura = () => D.ok
+    ? { ok: true, paginas: 9, util: 7, motivo: '', intento: 1, lista: [{ u: 'https://' + D.web + '/', t: 'Inicio' }, { u: 'https://' + D.web + '/tarifas', t: 'Tarifas' },
+        { u: 'https://' + D.web + '/espacios', t: 'Nuestros espacios' }, { u: 'https://' + D.web + '/salas', t: 'Salas de reuniones' },
+        { u: 'https://' + D.web + '/contacto', t: 'Contacto' }, { u: 'https://' + D.web + '/faq', t: 'Preguntas frecuentes' }] }
+    : { ok: false, paginas: 1, util: 0, intento: 1, motivo: 'No he podido abrir https://' + D.web + '/ (no responde, bloquea la lectura automática o no existe).',
+        lista: [{ u: 'https://' + D.web + '/', t: 'Robot Challenge Screen' }] };
+  const dom = () => D.web.replace(/^www\./, '');
+  const REVD = {
+    ok: true, estado: 'revisar', sin_precios: false, faltan_web: ['El horario de atención'], topes: { servicios: 60, centros: 20, preguntas: 30 },
+    datos: [{ clave: 'nombre', etiqueta: 'Nombre del centro', valor: 'Coworking Demo', origen: 'web', largo: 120 },
+      { clave: 'telefono', etiqueta: 'Teléfono', valor: '910 000 000', origen: 'web', largo: 40 },
+      { clave: 'email', etiqueta: 'Correo', valor: 'hola@tucentro.es', origen: 'web', largo: 120 },
+      { clave: 'horario', etiqueta: 'Horario', valor: '', falta: true, origen: '', largo: 150 },
+      { clave: 'descripcion', etiqueta: 'Cómo es tu centro', valor: 'Espacio de trabajo en el centro de Madrid con puestos fijos y flexibles, despachos y salas.', origen: 'web', largo: 1000 }],
+    servicios: [{ id: 1, servicio: 'Puesto flexible', precio: '150 € al mes', ambito: '', incluye: 'Internet, café y sala de reuniones 2 h al mes', condiciones: '', descripcion: '', origen: 'web' },
+      { id: 2, servicio: 'Despacho privado', precio: '', falta_precio: true, ambito: 'De 2 a 6 personas', incluye: '', condiciones: '', descripcion: '', origen: 'web' }],
+    centros: [{ id: 3, nombre: 'Coworking Demo', direccion: 'Calle Mayor 1, Madrid', detalles: 'Metro Sol', origen: 'web' }],
+    preguntas: [],
+  };
+  const revision = () => {
+    const r = JSON.parse(JSON.stringify(REVD));
+    r.lectura = lectura(); r.estado = D.estado === 'confirmada' ? 'confirmada' : 'revisar';
+    if (!D.ok && !D.rellenado){ r.datos.forEach((x) => { if (x.origen === 'web'){ x.valor = ''; x.falta = x.clave === 'nombre'; x.origen = ''; } }); r.servicios = []; r.centros = []; r.faltan_web = []; }
+    r.puede_confirmar = !!(r.datos.find((x) => x.clave === 'nombre') || {}).valor;
+    r.motivos_no = r.puede_confirmar ? [] : ['El nombre de tu centro'];
+    return r;
+  };
+  const guardarDemo = (p) => {
+    D.rellenado = true;
+    if (!D.ok && !D._vaciado){ REVD.datos.forEach((x) => { if (x.origen === 'web'){ x.valor = ''; x.origen = ''; } }); REVD.servicios = []; REVD.centros = []; REVD.faltan_web = []; D._vaciado = true; }
+    for (const [k, v] of Object.entries(p.datos || {})){ const x = REVD.datos.find((y) => y.clave === k); if (x){ x.valor = v; x.origen = v ? 'cliente' : ''; x.falta = !v; } }
+    for (const t of ['servicios', 'centros', 'preguntas']) for (const x of p[t] || []){
+      if (x.borrar){ REVD[t] = REVD[t].filter((y) => y.id !== x.id); continue; }
+      const y = x.id != null ? REVD[t].find((z) => z.id === x.id) : null;
+      if (y) Object.assign(y, x, { origen: 'cliente', falta_precio: t === 'servicios' && !x.precio });
+      else REVD[t].push({ ...x, id: ++D.id, origen: 'cliente', falta_precio: t === 'servicios' && !x.precio });
+    }
+    if ('sin_precios' in p) REVD.sin_precios = p.sin_precios;
+    return revision();
+  };
+  const estado = () => {
+    if (D.estado === 'leyendo' && Date.now() - D.desde > D.dura) D.estado = 'revisar';
+    return { ok: true, autoservicio: true, slug: 'demo', nombre: 'Coworking Demo', estado: D.estado, web: 'https://' + D.web, dominio: dom(), lectura: D.estado === 'leyendo' ? { ok: false, paginas: null, motivo: '', intento: 1 } : lectura(),
+      plan: { plan: 'gratis', estado: 'activo' }, chat: { linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="demo_0000" async><' + '/script>', interruptor: 'pruebas' } };
+  };
+  const RPC = {
+    mt_alta_contrato: () => ({ ok: true, version: 'demo' }),
+    mt_alta_cuenta_guardar: () => { D.cuenta = true; return { ok: true }; },
+    mt_alta_autoservicio: (a) => {
+      if (!D.cuenta) return { ok: false, error: 'sin_cuenta' };
+      if (!D.alta && !(a && a.p_web)) return { ok: false, error: 'sin_web', mensaje: 'Escribe la web de tu centro para crear tu asistente.' };
+      if (a && a.p_web){ D.web = String(a.p_web).replace(/^https?:\/\//, '').replace(/\/.*$/, ''); D.ok = !/wecowork|falla/i.test(D.web); D.dura = D.ok ? 32000 : 9000; D.alta = true; D.estado = 'leyendo'; D.desde = Date.now(); }
+      return { ok: true, slug: 'demo' };
+    },
+    mt_alta_estado: estado,
+    mt_alta_revision: revision,
+    mt_alta_revision_guardar: (a) => guardarDemo(a.p),
+    mt_alta_confirmar: () => { D.estado = 'confirmada'; return estado(); },
+    mt_alta_releer: () => { D.estado = 'leyendo'; D.desde = Date.now(); D.dura = 12000; return { ok: true, estado: 'leyendo' }; },
+    mt_alta_web_estado: () => ({ ok: true, autoservicio: true, comprobada: false, dominio: dom(), mirando: false }),
+    mt_alta_web_comprobar: () => ({ ok: true }),
+    mt_alta_plazas: () => ({ ok: true, lanzamiento: true, libres: 9, max: 15 }),
+    mt_alta_pedir_plan: () => ({ ok: true }),
+    mt_alta_quiero_whatsapp: () => ({ ok: true }),
+  };
+  sb.rpc = async (fn, args) => { await espera(350); const f = RPC[fn]; return { data: f ? f(args) : { ok: false, error: 'demo' }, error: null }; };
+  const sesion = () => (D.sesion ? { user: { id: 'demo', email: 'tu@tucentro.es' } } : null);
+  sb.auth.getSession = async () => ({ data: { session: sesion() } });
+  sb.auth.verifyOtp = async ({ token }) => { await espera(700); if (token === '123456'){ D.sesion = true; return { data: {}, error: null }; } return { data: {}, error: { message: 'Token has expired or is invalid' } }; };
+  sb.auth.updateUser = async () => ({ data: {}, error: null });
+  sb.auth.signOut = async () => { D.sesion = false; return {}; };
+  sb.auth.signInWithOAuth = async () => { aviso('En la vista de prueba no se entra con Google.', 'info'); return {}; };
+  const fetchDeVerdad = window.fetch.bind(window);
+  window.fetch = async (url, op) => {
+    if (String(url).startsWith('https://simpliaspain-n8n.')){
+      await espera(800); D.pedidos++;
+      const j = D.pedidos >= 3 ? { ok: false, motivo: 'espera', mensaje: 'Has pedido varios códigos seguidos. Espera unos minutos y vuelve a probar.' } : { ok: true, ticket: 'demo' };
+      return new Response(JSON.stringify(j), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return fetchDeVerdad(url, op);
+  };
+  if (DEMO === 'codigo') CUENTA = { email: 'tu@tucentro.es', clave: 'demo-demo', telefono: '+34600000000', ciudad: 'Madrid' };
+}
+
 // ---------- Salir y arranque ----------
-$('salir').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(location.pathname); });
+$('salir').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(location.pathname + (DEMO ? '?demo=' + DEMO : '')); });
 function arrancarSinSesion(){ $('salir').classList.add('oculto'); ver('pPedir'); cargarContrato(); phUnaVez('alta_vista'); }
 
 (async function arrancar(){
@@ -1051,6 +2774,7 @@ function arrancarSinSesion(){ $('salir').classList.add('oculto'); ver('pPedir');
   phArrancar();   // PostHog, ya con la dirección limpia (sin el token del enlace)
   if (PH.tras){ ph(...PH.tras); PH.tras = null; }
   if (entro === 'fallo'){ cargarContrato(); return; }
+  if (DEMO === 'codigo'){ reenvioApuntar(CUENTA.email); return verCodigo(); }
   const { data } = await sb.auth.getSession();
   if (!data.session) return arrancarSinSesion();
   $('salir').classList.remove('oculto');
