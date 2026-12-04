@@ -49,7 +49,8 @@
   .oculto{display:none!important}
   .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .trampa{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
-  .staging{background:var(--ambar-fondo);color:var(--ambar-texto);font-size:12px;font-weight:700;text-align:center;padding:4px 8px;border-bottom:1px solid var(--ambar-borde)}
+  .staging{background:#B54708;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:6px 16px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
   /* Cabecera y pasos */
@@ -328,6 +329,39 @@
     *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
     .rueda,.rueda-mini,.btn .rueda-btn,.fase.activa .marca-fase{animation:gira 2.4s linear infinite!important}
   }
+
+  /* Paso 1 (cuenta, código y completar): la misma cara que la entrada del panel de staging (04d, decisión del usuario 04/12):
+     logo grande y tarjeta centrados, fondo azulado de arriba abajo, título dentro de la tarjeta, botón azul a todo lo ancho. */
+  .marca-centro{display:none}
+  body.auth{background:linear-gradient(180deg,#F7FAFF 0%,#E5EFFE 55%,#DBEAFE 100%) fixed;min-height:100vh}
+  body.auth .cab{position:absolute;top:auto;right:0;left:0;justify-content:flex-end}
+  body.auth .cab .marca{display:none}
+  body.auth #pasos{display:none}
+  body.auth main{max-width:460px;min-height:calc(100vh - 26px);display:flex;flex-direction:column;justify-content:center;padding:40px 20px}
+  body.auth .marca-centro{display:block;text-align:center;font-size:28px;margin:0 0 22px}
+  body.auth .tarjeta{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.7);
+    border-radius:16px;padding:32px 28px;box-shadow:0 1px 2px rgba(10,31,74,.04),0 12px 40px rgba(10,31,74,.07)}
+  body.auth .tarjeta > h1{text-align:center;font-size:24px;line-height:1.25;letter-spacing:-.02em;margin:0}
+  body.auth .tarjeta > .sub{text-align:center;font-size:14px;color:var(--suave);margin:8px 0 24px;text-wrap:balance}
+  body.auth .campo > label{font-size:13px;margin-bottom:8px}
+  body.auth .campo{margin-top:16px}
+  body.auth .entrada,body.auth .tel,body.auth .combo .entrada{height:48px;border:1.5px solid #D5DDE8}
+  body.auth .entrada:hover,body.auth .tel:hover{border-color:var(--campo-hover)}
+  body.auth .entrada:focus,body.auth .tel:focus-within{border-color:#1B7CFF}
+  body.auth .entrada[aria-invalid=true],body.auth .tel.mal{border-color:var(--rojo)}
+  body.auth .botones .btn.ancho{height:52px;border-radius:10px;font-weight:700;background:#1B7CFF;box-shadow:none}
+  body.auth .botones .btn.ancho:hover{background:#0B6BEB}
+  body.auth .botones .btn.ancho:disabled{background:#9DB3CC}
+  body.auth .check input:checked{background:#1B7CFF;border-color:#1B7CFF}
+  body.auth .o{font-size:12px;color:#64748B;margin:18px 0}
+  body.auth .nota.centro{color:#475569;margin-top:18px}
+  body.auth .nota.centro a{font-weight:600}
+  body.auth .otp{margin:0 auto}
+  @media (max-width:520px){
+    body.auth main{padding:28px 16px 40px;justify-content:flex-start}
+    body.auth .marca-centro{font-size:24px;margin-top:12px}
+    body.auth .tarjeta{padding:26px 20px}
+  }
 </style>
 </head>
 <body>
@@ -341,15 +375,16 @@
     <li data-paso="1">Tu cuenta</li>
     <li data-paso="2">Tu asistente</li>
   </ol>
+  <div class="marca marca-centro" aria-hidden="true">Simplia<b>Spain</b></div>
   <div class="aviso-sitio arriba" id="avisoArriba"><div id="aviso" class="aviso oculto" role="status" aria-live="polite"></div></div>
   <!-- Turnstile (invisible): fuera de las pantallas, para que también funcione de vuelta de Google -->
   <div id="ts"></div>
 
   <!-- 1. Paso 1: crear la cuenta (04/12: primero la cuenta, también para el Free) -->
   <section id="pPedir" class="oculto" aria-labelledby="tPedir">
-    <h1 id="tPedir">Crea tu cuenta</h1>
-    <p class="sub">Después creas el asistente de tu centro a partir de tu web.</p>
     <form id="fPedir" class="tarjeta" novalidate>
+      <h1 id="tPedir">Crea tu cuenta</h1>
+      <p class="sub">Después creas el asistente de tu centro a partir de tu web.</p>
       <div class="campo"><label for="email">Correo de trabajo</label>
         <input class="entrada" id="email" name="email" type="email" autocomplete="email" placeholder="tu@tucentro.es" maxlength="200" required></div>
       <div class="campo"><label for="clave">Contraseña</label>
@@ -377,9 +412,9 @@
 
   <!-- 1a. El código del correo (paso 1 con correo) -->
   <section id="pCodigo" class="oculto" aria-labelledby="tCodigo">
-    <h1 id="tCodigo">Mira tu correo</h1>
-    <p class="sub">Te hemos mandado un código de 6 cifras a <b id="codigoCorreo"></b>. <button class="enlace" id="bCambiarCorreo" type="button">Cambiar el correo</button></p>
     <form id="fCodigo" class="tarjeta" novalidate>
+      <h1 id="tCodigo">Mira tu correo</h1>
+      <p class="sub">Te hemos mandado un código de 6 cifras a <b id="codigoCorreo"></b>. <button class="enlace" id="bCambiarCorreo" type="button">Cambiar el correo</button></p>
       <fieldset class="otp" id="otp" aria-describedby="otpEstado">
         <legend class="sr">Código de 6 cifras</legend>
       </fieldset>
@@ -397,9 +432,9 @@
 
   <!-- 1c. Completar la cuenta (vuelta de Google, o si faltó algo al crearla) -->
   <section id="pDatos" class="oculto" aria-labelledby="tDatos">
-    <h1 id="tDatos">Completa tu cuenta</h1>
-    <p class="sub" id="datosSub">Solo nos falta tu teléfono y la ciudad de tu centro.</p>
     <form id="fDatos" class="tarjeta" novalidate>
+      <h1 id="tDatos">Completa tu cuenta</h1>
+      <p class="sub" id="datosSub">Solo nos falta tu teléfono y la ciudad de tu centro.</p>
       <div id="datosClave" class="oculto campo">
         <label for="clave2">Contraseña</label>
         <div class="pwcaja"><input class="entrada" id="clave2" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="clave2-ayuda">
@@ -418,9 +453,9 @@
 
   <!-- 1b. Enlace mandado (enlaces de antes del 451) -->
   <section id="pMandado" class="oculto">
-    <h1>Mira tu correo</h1>
-    <p class="sub" id="mandadoTexto"></p>
     <div class="tarjeta">
+      <h1>Mira tu correo</h1>
+      <p class="sub" id="mandadoTexto"></p>
       <p class="nota">El enlace sirve una sola vez y caduca en una hora. Si no lo ves, mira en spam o en promociones.</p>
       <div class="botones"><button class="btn claro" id="bOtraVez" type="button">Cambiar la web o el correo</button></div>
     </div>
@@ -564,7 +599,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-04e · alta con acabado profesional: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-04f · el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -580,7 +615,9 @@ const LARGO_CODIGO = 6;
 // Encima está el tope del servidor (mt_alta_enlace_pedir: 3 por hora por correo, por conexión y en total).
 const REENVIO_ESPERAS = [60, 120, 300];
 // Salidas cuando no se puede leer la web. Las apagadas las montan otras sesiones (asistente sin web).
-const SALIDAS = { documentos: false, texto: false, entrevista: false };
+// «Dárselo de otra forma» (sesión «asistente sin web», diseño aprobado por el usuario 04/12): lleva al panel, Tu asistente ›
+// Lo que sabe (pegar un texto, subir archivos o 5 preguntas). Apagado hasta que esa pantalla esté en el panel de staging.
+const SALIDAS = { otraForma: false };
 
 const STAGING = location.pathname.startsWith('/staging');
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -635,6 +672,7 @@ function ver(id){
       if (n === paso) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     });
     $('principal').classList.toggle('ancho', ANCHAS.includes(id));
+    document.body.classList.toggle('auth', paso === 1);   // paso 1: la misma cara que la entrada del panel (04d)
   }
   // El aviso general va dentro de la pantalla, junto al botón; si no tiene sitio, arriba.
   const sitio = $(id).querySelector('[data-aviso]') || $('avisoArriba');
@@ -698,7 +736,7 @@ async function rpc(fn, args){
 }
 const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
-if (STAGING || DEMO){ $('franja').classList.remove('oculto'); if (DEMO) $('franja').textContent = 'VISTA DE PRUEBA · nada se guarda ni se manda'; }
+if (STAGING || DEMO){ $('franja').classList.remove('oculto'); $('franja').textContent = DEMO ? 'Vista de prueba · nada se guarda ni se manda' : 'Staging, no es lo que ve el cliente · alta ' + VERSION.split(' ')[0]; }
 // Los textos legales viven en la web: en staging, en su copia de pruebas hasta que la web pase a producción.
 const WEB_LEGAL = STAGING ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com';
 document.querySelectorAll('a[data-web]').forEach((a) => { a.href = WEB_LEGAL + a.dataset.web; });
@@ -2306,7 +2344,10 @@ function leyendoAcabado(e){
   $('leyendoPastilla').className = 'pastilla ok'; $('leyendoPastilla').textContent = 'Leída';
   $('tLeyendo').textContent = 'Ya hemos leído tu web';
   const n = Number(l.paginas) || 0;
-  $('leyendoSub').textContent = n ? `Hemos leído ${n} página${n === 1 ? '' : 's'} de tu web. Ahora revisa lo que sabe tu asistente.` : 'Ahora revisa lo que sabe tu asistente.';
+  // archivo (lector-webs): la web no se dejaba leer y se ha leído la copia guardada en web.archive.org (AAAA-MM-DD)
+  const copia = /^\d{4}-\d{2}-\d{2}$/.test(l.archivo || '') ? l.archivo.split('-').reverse().join('/') : '';
+  $('leyendoSub').textContent = (n ? `Hemos leído ${n} página${n === 1 ? '' : 's'} de ${copia ? 'la copia de tu web guardada el ' + copia + ' en web.archive.org' : 'tu web'}. ` : '')
+    + (copia ? 'Puede que algo haya cambiado desde entonces: revisa lo que sabe tu asistente.' : 'Ahora revisa lo que sabe tu asistente.');
   const lista = Array.isArray(l.lista) ? l.lista.filter((x) => x && (x.t || x.u)).slice(0, 8) : [];
   const ul = $('leidas'); ul.replaceChildren(...lista.map((x) => el('li', { text: x.t || String(x.u).replace(/^https?:\/\/[^/]+/, '') || '/' , title: x.u || '' })));
   ul.classList.toggle('oculto', !lista.length);
@@ -2345,7 +2386,9 @@ async function seguir(){
 const TITULOS_ANTIROBOTS = /robot|challenge|just a moment|un momento|attention required|access denied|acceso denegado|captcha|are you (a )?human|security check|ddos|bot protection|verif(y|icando|ication)|cloudflare|forbidden/i;
 function causaFallo(l){
   if (!l) return 'otra';
-  if (l.causa) return l.causa;
+  // causa la pondrá el lector (sesión «lector-webs»): no_existe, no_responde, bloquea o poco_texto
+  const CAUSAS = { bloquea: 'antirobots', poco_texto: 'vacia', no_existe: 'no_existe', no_responde: 'otra' };
+  if (l.causa) return CAUSAS[l.causa] || 'otra';
   const titulos = (Array.isArray(l.lista) ? l.lista : []).map((x) => x && x.t).filter(Boolean).join(' ');
   if (TITULOS_ANTIROBOTS.test(titulos) || /antirobots|robots|captcha/i.test(l.motivo || '')) return 'antirobots';
   if (Number(l.paginas) > 0 && Number(l.util) === 0) return 'vacia';
@@ -2358,9 +2401,13 @@ function verFallo(e){
   $('falloIcono').innerHTML = causa === 'antirobots' ? ICONO.escudo : ICONO.enchufe;
   $('falloTexto').textContent = causa === 'antirobots'
     ? `${dom} tiene una protección contra programas automáticos y no ha dejado entrar a nuestro lector. Es habitual y no significa que tu web tenga ningún problema.`
+    : causa === 'no_existe'
+    ? `No encontramos ninguna web en ${dom}. Revisa que la dirección esté bien escrita, sin erratas.`
     : causa === 'vacia'
     ? `Hemos entrado en ${dom}, pero no hemos encontrado texto que leer: puede que la web se dibuje con imágenes o que el contenido cargue tarde.`
     : `No hemos conseguido entrar en ${dom}. Puede que tenga una protección contra programas automáticos, que estuviera caída un momento o que la dirección tenga una errata.`;
+  const otraForma = SALIDAS.otraForma || !!DEMO;
+  if (otraForma) $('falloTexto').textContent += ' No pasa nada: dale la información de otra forma y la ordenamos por ti.';
   // Lo que se ha intentado, tal cual
   const dl = $('falloIntento'); dl.replaceChildren(el('dt', { text: 'Lo que hemos intentado' }));
   const lista = Array.isArray(l.lista) ? l.lista.filter((x) => x && x.u).slice(0, 3) : [];
@@ -2372,23 +2419,23 @@ function verFallo(e){
     onClick: o.accion ? async (ev) => { ph('alta_fallo_salida', { que: o.id || '' }); await o.accion(ev.currentTarget); } : () => ph('alta_fallo_salida', { que: o.id || '' }) },
     el('span', { class: 'ico', html: o.icono }), el('span', {}, el('b', {}, o.titulo, o.pronto ? el('span', { class: 'pronto', text: 'Muy pronto' }) : null), el('span', { class: 'd', text: o.texto })),
     el('span', { class: 'flecha', html: ICONO.flecha })));
-  const manual = { id: 'manual', icono: ICONO.lapiz, titulo: 'Rellenarlo tú', texto: 'Escribe tus servicios, precios y preguntas frecuentes. Te lleva unos minutos.',
+  const manual = { id: 'manual', icono: ICONO.lapiz, titulo: 'Rellenarlo a mano', texto: 'Escribe tus servicios, precios y preguntas frecuentes aquí mismo.',
     accion: () => { try { sessionStorage.setItem(manualClave(), '1'); } catch {} abrirRevision(); } };
   const releer = { id: 'releer', icono: ICONO.repetir, titulo: 'Volver a intentarlo',
-    texto: causa === 'antirobots' ? 'Si quitas la protección o nos dejas pasar, vuelve a probar.' : 'Si tu web estaba caída un momento, puede que ahora funcione.',
+    texto: causa === 'antirobots' ? 'Si quitas la protección o nos dejas pasar, vuelve a probar.' : causa === 'no_existe' ? 'Si la web acaba de estrenarse, puede que ahora ya esté.' : 'Si tu web estaba caída un momento, puede que ahora funcione.',
     accion: async (b) => { b.disabled = true; aviso('');
       const r = await rpc('mt_alta_releer', { p_slug: SLUG });
       b.disabled = false;
       if (!r.ok) return aviso(r.mensaje || MENSAJE_GENERAL, 'ojo');
       LECT.desde = Date.now(); vueltas = 0; seguir(); } };
+  const otra = { id: 'otra_forma', icono: ICONO.doc, titulo: 'Dárselo de otra forma', texto: 'Un texto, tu PDF de tarifas, fotos de un folleto o 5 preguntas. Lo ordenamos por ti.',
+    href: (STAGING || LOCAL ? '/staging/' : '/') + '#asistente/sabe' };
   const nosotros = { id: 'nosotros', icono: ICONO.mano, titulo: 'Que lo preparemos contigo', texto: 'Escríbenos y montamos tu asistente juntos.',
     href: 'mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Alta: no se ha podido leer ' + dom) };
-  if (causa === 'otra') salidas.push({ ...releer, principal: true }, manual);
-  else salidas.push({ ...manual, principal: true }, releer);
-  // Huecos para lo que prepara la sesión «asistente sin web» (apagados hasta que estén)
-  if (SALIDAS.documentos) salidas.push({ id: 'documentos', icono: ICONO.doc, titulo: 'Subir tus tarifas o un folleto', texto: 'PDF con tus servicios y precios: lo leemos nosotros.', accion: () => aviso('Muy pronto.', 'info') });
-  if (SALIDAS.texto) salidas.push({ id: 'texto', icono: ICONO.texto, titulo: 'Pegar el texto de tu web', texto: 'Copia el texto de tus páginas y pégalo aquí.', accion: () => aviso('Muy pronto.', 'info') });
-  if (SALIDAS.entrevista) salidas.push({ id: 'entrevista', icono: ICONO.charla, titulo: 'Contárselo a nuestro asistente', texto: 'Te hace unas preguntas y prepara tu asistente con tus respuestas.', accion: () => aviso('Muy pronto.', 'info') });
+  // Primero la que más sentido tiene en cada caso: si la web puede volver a abrirse, volver a intentarlo
+  const reintentar = causa === 'otra';
+  if (otraForma) salidas.push(...(reintentar ? [{ ...releer, principal: true }, otra, manual] : [{ ...otra, principal: true }, manual, releer]));
+  else salidas.push(...(reintentar ? [{ ...releer, principal: true }, manual] : [{ ...manual, principal: true }, releer]));
   salidas.push(nosotros);
   $('salidas').replaceChildren(...salidas.map(fila));
   aviso('');
@@ -2685,8 +2732,7 @@ if (DEMO){
     ? { ok: true, paginas: 9, util: 7, motivo: '', intento: 1, lista: [{ u: 'https://' + D.web + '/', t: 'Inicio' }, { u: 'https://' + D.web + '/tarifas', t: 'Tarifas' },
         { u: 'https://' + D.web + '/espacios', t: 'Nuestros espacios' }, { u: 'https://' + D.web + '/salas', t: 'Salas de reuniones' },
         { u: 'https://' + D.web + '/contacto', t: 'Contacto' }, { u: 'https://' + D.web + '/faq', t: 'Preguntas frecuentes' }] }
-    : { ok: false, paginas: 1, util: 0, intento: 1, motivo: 'No he podido abrir https://' + D.web + '/ (no responde, bloquea la lectura automática o no existe).',
-        lista: [{ u: 'https://' + D.web + '/', t: 'Robot Challenge Screen' }] };
+    : { ok: false, paginas: 0, util: 0, intento: 1, causa: 'bloquea', motivo: 'No he podido abrir https://' + D.web + '/ (no responde, bloquea la lectura automática o no existe).', lista: [] };
   const dom = () => D.web.replace(/^www\./, '');
   const REVD = {
     ok: true, estado: 'revisar', sin_precios: false, faltan_web: ['El horario de atención'], topes: { servicios: 60, centros: 20, preguntas: 30 },
