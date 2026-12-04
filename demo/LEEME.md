@@ -49,3 +49,29 @@ las fotos de quien escribe, la vista del correo y el embudo). Si el panel
 empieza a usar una función nueva de Supabase, hay que añadirla en
 `demo-datos.js` (objeto `R`); mientras no esté, el panel la trata como «aún no
 disponible en el servidor».
+
+## Demo de staging con las pantallas de los planes (04/12/2026)
+
+`panel.simpliaspain.com/staging/demo/` (la de producción, `/demo/`, no se toca). Es `staging/index.html` con los
+mismos datos inventados de «Coworking Demo» **más** las pantallas de los planes públicos, para enseñarlas en una
+llamada de ventas y para la pasada de pruebas del final.
+
+- **Plan y uso:** Individual con 10.000 créditos y el 62 % gastado (6.200), selector de escalones 5.000 / 10.000 / 15.000
+  (cambia créditos y precio), tarjetas de Free, Individual, Equipo y A medida, «Puesta en marcha con nosotros» y tres
+  facturas de ejemplo (con IVA). Al pulsar «Cambiar a…» o «Gestionar pago y facturas» sale un aviso: no se cobra nada.
+- **Conexiones:** Chat de la web (detectado), WhatsApp (conectado), Correo (un buzón; se puede cambiar la contraseña o
+  conectar otro, solo en la pestaña), Agenda (apagada, para «Encender la agenda»), Formularios de Meta Ads,
+  Conecta tu CRM y Tus clientes (86 cargados; «Subir Excel» revisa de verdad el archivo, pero no guarda).
+  Meta Ads y Conecta tu CRM van solo en Equipo: en Individual salen «No va en tu plan» (Meta) o no salen (CRM).
+- **Cambiar de plan:** botones «Ver como» abajo a la derecha, o `?plan=equipo` (Equipo, 30.000 créditos, 62 %, con Meta
+  Ads sin conectar y HubSpot con el token puesto y sin probar). `?plan=individual` es lo de serie.
+- **Chat de la web:** tres conversaciones inventadas.
+- **Avisar de un fallo:** el botón de la izquierda abre el formulario; al enviar dice «Gracias» pero no manda nada.
+- **Entrada con Google:** `?entrada=1` enseña la pantalla de entrada (con el botón de Google). «Entrar con Google» y
+  «Entrar al panel» llevan al panel de la demo sin pedir nada (con Google, a `?google=ok`).
+- Nada se guarda ni sale de la pestaña; sin datos de ningún cliente real. La franja naranja de staging no sale.
+
+Cómo se hace: `node demo/construir.mjs staging` (tras cambiar `staging/index.html` o `demo/planes/demo-planes.js`)
+genera `staging/demo/index.html` y `staging/demo/demo-datos.js` (el de siempre + `demo/planes/demo-planes.js` + cinco
+enganches en el cliente de Supabase de mentira). `demo/demo-datos.js` y `demo/index.html` no cambian.
+Si una pantalla nueva llama a otra función de Supabase, se añade en `demo/planes/demo-planes.js` (objeto `R`).
