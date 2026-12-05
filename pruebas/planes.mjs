@@ -101,6 +101,7 @@ function cliente(o = {}){
       case 'mt_alta_fuentes': return fuentes();
       case 'mt_alta_releer': st.excluir = a.p_excluir; st.estado = 'leyendo'; return { ok: true, estado: 'leyendo' };
       case 'mt_alta_revision': return rev();
+      case 'mt_conocimiento_corregir': return { ok: true, id: 77, nueva: true, pregunta: a.p.pregunta, respuesta: a.p.respuesta };
       case 'mt_alta_revision_guardar': return rev();
       case 'mt_alta_confirmar': st.estado = 'confirmada'; return { ok: true, estado: 'confirmada' };
       case 'mt_alta_texto_guardar': st.textos.push({ id: 99, titulo: a.p.titulo, tipo: a.p.tipo, texto: a.p.texto, largo: a.p.texto.length, activo: true }); return { ...fuentes(), id: 99 };
@@ -283,6 +284,22 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   comprobar('pregunta a n8n con esa sesión', FETCH[0]?.[1].sesion === 'p' + 'a'.repeat(64) && FETCH[0]?.[1].clave === 'cw_x' && /chat-web$/.test(FETCH[0]?.[0]), true);
   comprobar('y pinta la respuesta', /desde 350 €/.test(p.$('#pl-vlista').textContent), true);
   comprobar('cuenta las pruebas que quedan', /Te quedan 19 pruebas/.test(p.$('#pl-quedan').textContent), true);
+  // 475: «Corregir» la respuesta y guardarla como pregunta frecuente
+  comprobar('«Corregir» debajo de la respuesta (no de la bienvenida)', p.w.document.querySelectorAll('#pl-vlista [data-pl="corregir"]').length, 1);
+  await clic(p, p.$('#pl-vlista [data-pl="corregir"]'), 30);
+  comprobar('el cuadro trae la pregunta del visitante', p.$('#pl-cp')?.value, '¿Tenéis despachos?');
+  comprobar('y lo que contestó', /desde 350 €/.test(p.$('#mbox .pl-cita').textContent) && /desde 350 €/.test(p.$('#pl-cr').value), true);
+  escribir(p.w, p.$('#pl-cr'), '');
+  await clic(p, p.$('[data-pl="corregirguarda"]'), 30);
+  comprobar('sin respuesta no guarda', llamo('mt_conocimiento_corregir').length, 0);
+  escribir(p.w, p.$('#pl-cr'), 'Sí, despachos de 2 a 8 personas desde 300 € al mes.');
+  await clic(p, p.$('[data-pl="corregirguarda"]'), 80);
+  const cg = llamo('mt_conocimiento_corregir').pop();
+  comprobar('guarda la pregunta y la respuesta buena', cg?.[1].p.pregunta + '|' + cg?.[1].p.respuesta, '¿Tenéis despachos?|Sí, despachos de 2 a 8 personas desde 300 € al mes.');
+  comprobar('cierra el cuadro y marca la respuesta como corregida', p.$('#modal').style.display !== 'block' && /Corregida/.test(p.$('#pl-vlista').textContent), true);
+  await clic(p, p.$('#pl-vlista [data-pl="repreguntar"]'), 150);
+  comprobar('«Volver a preguntar»: prueba nueva con la misma pregunta', llamo('mt_chat_web_prueba_sesion').length === 2 && FETCH.at(-1)?.[1].texto === '¿Tenéis despachos?'
+    && p.w.document.querySelectorAll('#pl-vlista .pl-b.v').length === 1, true);
   await clic(p, p.$('[data-pl="aspguarda"]'), 80);
   const g = llamo('mt_chat_web_aspecto_guardar').pop();
   comprobar('guarda nombre y color', g?.[1].p.titulo + '|' + g?.[1].p.color, 'Laura|#12B76A');
@@ -309,6 +326,15 @@ await seccion('Chat web: la lista y una conversación', async () => {
   comprobar('sale la conversación', /Ana Ruiz/.test(p.$('.pl-clista').textContent), true);
   await clic(p, p.$('.pl-cit'), 120);
   comprobar('se abre con sus mensajes', /Desde 350 € al mes/.test(p.$('.pl-cdet').textContent), true);
+  comprobar('«Corregir» en la respuesta del asistente (475)', p.w.document.querySelectorAll('.pl-cdet [data-pl="corregir"]').length, 1);
+  await clic(p, p.$('.pl-cdet [data-pl="corregir"]'), 30);
+  comprobar('con la pregunta de esa conversación', p.$('#pl-cp')?.value, '¿Precio del despacho?');
+  escribir(p.w, p.$('#pl-cr'), 'Desde 320 € al mes, IVA aparte.');
+  await clic(p, p.$('[data-pl="corregirguarda"]'), 200);
+  comprobar('se guarda y la respuesta sale como corregida', llamo('mt_conocimiento_corregir').pop()?.[1].p.respuesta === 'Desde 320 € al mes, IVA aparte.'
+    && /Corregida/.test(p.$('.pl-cdet').textContent), true);
+  await clic(p, p.$('.pl-cdet [data-pl="versabe"]'), 200);
+  comprobar('«Ver en Lo que sabe» lleva a Lo que sabe', p.$('nav button.on')?.dataset.v + '|' + p.$('.pl-pasos button.on')?.dataset.paso, 'asistente|sabe');
   p.w.close();
 });
 

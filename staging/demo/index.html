@@ -3546,6 +3546,14 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-ccab b{font-size:16px}.pl-ccab small{font-size:12.5px;color:var(--gris);flex:1 1 200px}
 .pl-cmsgs{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 300px);overflow-y:auto}
 .pl-cmsgs .pl-b.v{background:var(--pulso)}
+/* 475 (05/12): «Corregir» debajo de cada respuesta del asistente (Pruébalo y Chat web) */
+.pl-bacc{align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-4px 0 2px 4px;font-size:12.5px}
+.pl-bacc button{background:none;border:0;padding:2px 0;font:inherit;font-weight:600;color:var(--gris);cursor:pointer}
+.pl-bacc button:hover,.pl-bacc button:focus-visible{color:var(--pulso-texto);text-decoration:underline}
+.pl-bacc .ok{color:#067647;font-weight:600}
+.pl-cita{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--linea);background:var(--fondo-hueco,#F7F8FA);border-radius:0 10px 10px 0;
+  font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow-y:auto;color:var(--tinta-suave)}
+#mbox .pl-modal input[type=text]{width:100%;margin-bottom:16px}
 .pl-volver{display:none;background:none;border:0;font:inherit;font-weight:700;color:var(--pulso-texto);padding:0 0 12px;cursor:pointer}
 
 /* Conexiones */
@@ -4736,7 +4744,8 @@ function plReset(){
     asp: null, aspEdit: null, inst: null, prueba: null,
     releyendo: false, cono: null, por: null, ordenando: null, dar: null, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, ladoAbierto: null, dicta: null,
     conex: null, agenda: null, cobro: null, periodo: 'mensual',
-    chats: null, chatAbierto: null, chatMsgs: null, guia: 'wordpress', ocupado: false });
+    chats: null, chatAbierto: null, chatMsgs: null, guia: 'wordpress', ocupado: false,
+    corrigiendo: null, corregidas: null, corregidaId: null, resaltar: false });
 }
 plReset();
 
@@ -4969,6 +4978,7 @@ async function plAsistente(silencioso){
   pintaEn(plCabAsistente(paso) + plRejilla(plCuerpoPaso(paso)), silencioso);
   plVistaChat();
   if (paso === 'sabe') plSondearPendiente();
+  if (paso === 'sabe' && PL.resaltar) plResaltarCorregida();   // 475: «Ver en Lo que sabe» desde una respuesta corregida
   if (acaba){
     const n = paso === 'web' && PL.fuentes?.ok ? plPaginas().filter(x => !PL.excluir.has(x.u)).length : Number(e.lectura?.paginas) || 0;
     coAviso(e.lectura?.ok === false ? 'No hemos podido leer tu web. En «Lo que sabe» puedes darle la información de otra forma.'
@@ -5118,7 +5128,7 @@ function plFilas(t){
   if (!filas.length) return '<p class="pl-meta">Ninguno todavía.</p>';
   return filas.map(f => {
     const k = f.id != null ? String(f.id) : f._nuevo, m = c[t].get(k), borrada = m?.borrar;
-    return `<div class="pl-fila ${borrada ? 'borrada' : ''} ${plRevisarFila(f.id) ? 'pl-revisar' : ''}"><div class="pl-rej">${PL_CAMPOS[t].map(([campo, etq, largo]) => {
+    return `<div class="pl-fila ${borrada ? 'borrada' : ''} ${plRevisarFila(f.id) ? 'pl-revisar' : ''}" ${f.id != null ? `data-id="${esc(String(f.id))}"` : ''}><div class="pl-rej">${PL_CAMPOS[t].map(([campo, etq, largo]) => {
       const id = `pl-${t}-${k}-${campo}`;
       return `<div class="${largo > 300 || t === 'preguntas' ? 'ancho' : ''}"><label for="${id}">${etq}${t === 'servicios' && campo === 'precio' && f.falta_precio && !m?.precio ? ' <span class="pl-etq falta">Sin precio</span>' : ''}</label>
         ${plCampo(id, m && m[campo] != null ? m[campo] : f[campo], largo, `data-pl="fila" data-t="${t}" data-k="${k}" data-c="${campo}" ${dis}`)}</div>`; }).join('')}</div>
@@ -5865,7 +5875,7 @@ function plVistaChat(){
       <div class="pl-vlista" id="pl-vlista">
         <div class="pl-b a">${esc(e.bienvenida || 'Hola, ¿en qué te puedo ayudar?')}</div>
         ${!msgs.length && sug.length ? `<div class="pl-vsug">${sug.map(x => `<button type="button" data-pl="sug" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
-        ${msgs.map(m => `<div class="pl-b ${m.r}">${esc(m.t)}</div>`).join('')}
+        ${msgs.map((m, i) => `<div class="pl-b ${m.r}">${esc(m.t)}</div>${m.r === 'a' ? plCorregirAcc('prueba', i, m.corregida) : ''}`).join('')}
         ${PL.prueba?.esperando ? '<div class="pl-b a pl-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></div>' : ''}
       </div>
       <form class="pl-vform" data-pl="probar"><textarea id="pl-vtxt" rows="1" maxlength="1000" placeholder="Escribe una pregunta" aria-label="Pregunta de prueba"></textarea>
@@ -5902,6 +5912,92 @@ async function plProbar(texto){
   else if (d?.rechazo === 'ritmo') coAviso('Vas muy rápido. Espera unos segundos y vuelve a probar.');
   else { pr.sesion = null; coAviso(d ? 'El chat no ha podido contestar. Vuelve a probar en un momento.' : 'No se ha podido enviar la pregunta. Revisa la conexión.'); }
   if (VISTA === 'asistente' && $('#pl-vista')){ plVistaChat(); const q = $('#pl-quedan'); if (q) q.textContent = plQuedanTxt(); }
+}
+/* ---------- 475 (05/12, idea de Chatbase): «Corregir» una respuesta y guardarla como respuesta fija ----------
+   Debajo de cada respuesta del asistente, en Pruébalo y en las conversaciones del Chat web. Lo corregido se guarda
+   como pregunta frecuente de «Lo que sabe» (mt_conocimiento_corregir: si la pregunta ya está, la sustituye) y se
+   publica en el momento. «Montar» de [MT] Chat web contesta esas preguntas con su respuesta, casi palabra por palabra. */
+function plCorregirAcc(de, i, hecha){
+  if (!PL.auto) return '';
+  if (hecha) return `<div class="pl-bacc"><span class="ok">✓ Corregida</span>
+      ${de === 'prueba' ? `<button type="button" data-pl="repreguntar" data-i="${i}">Volver a preguntar</button>` : ''}
+      <button type="button" data-pl="versabe">Ver en «Lo que sabe»</button></div>`;
+  return veEscritura() ? `<div class="pl-bacc"><button type="button" data-pl="corregir" data-de="${de}" data-i="${i}">Corregir</button></div>` : '';
+}
+// La pregunta de una respuesta: el último mensaje del visitante antes de ella.
+function plCorregirDatos(de, i){
+  const lista = de === 'prueba' ? (PL.prueba?.msgs || []).map(m => ({ v: m.r === 'v', t: m.t }))
+    : (PL.chatMsgs?.mensajes || []).map(m => ({ v: m.rol === 'visitante', t: m.texto }));
+  const r = lista[i];
+  if (!r || r.v) return null;
+  let p = '';
+  for (let j = i - 1; j >= 0; j--) if (lista[j].v){ p = lista[j].t; break; }
+  return { pregunta: String(p || '').trim(), respuesta: String(r.t || '').trim() };
+}
+function plCorregirModal(de, i){
+  const d = plCorregirDatos(de, i);
+  if (!d) return;
+  PL.corrigiendo = { de, i, chat: de === 'chat' ? PL.chatAbierto : null };
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Corregir la respuesta</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
+    <div class="pl-modal">
+      <label for="pl-cp">Pregunta</label>
+      <input id="pl-cp" type="text" maxlength="300" value="${esc(d.pregunta.slice(0, 300))}" placeholder="Por ejemplo: ¿Tenéis parking?">
+      <label>Lo que contestó tu asistente</label>
+      <div class="pl-cita">${esc(d.respuesta)}</div>
+      <label for="pl-cr">La respuesta buena</label>
+      <textarea id="pl-cr" maxlength="1000" rows="6">${esc(d.respuesta.slice(0, 1000))}</textarea>
+      <p class="pl-meta">Se guarda en «Lo que sabe», en Preguntas frecuentes. A partir de ahora tu asistente contestará así a esa pregunta, aquí y en tu web.</p>
+      <div class="acc"><button class="btn corto" type="button" data-pl="corregirguarda">Guardar</button>
+        <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div></div>`;
+  $('#modal').style.display = 'block';
+  setTimeout(() => { const t = d.pregunta ? $('#pl-cr') : $('#pl-cp'); t?.focus(); if (t === $('#pl-cr')) t.select(); }, 50);
+}
+async function plCorregirGuardar(b){
+  const x = PL.corrigiendo, slug = PL.slug;
+  if (!x) return cerrar();
+  const p = { pregunta: $('#pl-cp').value.trim(), respuesta: $('#pl-cr').value.trim() };
+  if (!p.pregunta){ $('#pl-cp').focus(); return coAviso('Escribe la pregunta.'); }
+  if (!p.respuesta){ $('#pl-cr').focus(); return coAviso('Escribe la respuesta buena.'); }
+  b.disabled = true;
+  const r = await plRpc('mt_conocimiento_corregir', { p_slug: slug, p });
+  if (b.isConnected) b.disabled = false;
+  if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede corregir respuestas.' : 'No se ha podido guardar. Inténtalo de nuevo.'));
+  if (PL.slug !== slug) return;
+  PL.corrigiendo = null; PL.corregidaId = r.id; cerrar();
+  coAviso(r.nueva ? 'Guardada en «Lo que sabe». Tu asistente ya contesta así.' : 'Hemos cambiado la respuesta que ya tenías a esa pregunta. Tu asistente ya contesta así.', false, 6000);
+  if (x.de === 'prueba'){
+    const m = PL.prueba?.msgs?.[x.i]; if (m){ m.corregida = true; m.pregunta = r.pregunta; }
+    if (VISTA === 'asistente'){
+      // En «Lo que sabe», la pregunta sale ya en la lista (sin perder lo que se esté editando).
+      if (plPasoActual() === 'sabe' && PL.rev?.ok){ const rev = await plRpc('mt_alta_revision', { p_slug: slug }); if (rev.ok && PL.slug === slug){ rev.preguntas = [...(rev.preguntas || []), ...(PL.rev.preguntas || []).filter(f => f.id == null)]; PL.rev = rev; plRepintarLista('preguntas'); plResaltarCorregida(); } }
+      plVistaChat();
+    }
+  } else {
+    (PL.corregidas ||= new Set()).add(x.chat + ':' + x.i);
+    if (VISTA === 'chatweb' && PL.chatAbierto === x.chat) plChats(true);
+  }
+}
+// «Volver a preguntar»: una prueba nueva (sin la respuesta mala en el historial) con la misma pregunta.
+function plRepreguntar(i){
+  const m = PL.prueba?.msgs?.[i], q = m?.pregunta || plCorregirDatos('prueba', i)?.pregunta;
+  if (!q || PL.prueba?.esperando) return;
+  PL.prueba = { ...PL.prueba, sesion: null, msgs: [], esperando: false };
+  plProbar(q);
+}
+async function plVerSabe(){
+  if (VISTA === 'asistente' && plPasoActual() === 'sabe') return plResaltarCorregida();
+  PL.resaltar = true;
+  if (VISTA === 'asistente') return plIrPaso('sabe');
+  PL.paso = 'sabe'; try { localStorage.setItem('pl_paso_' + PL.slug, 'sabe'); } catch {}
+  return irA('asistente');
+}
+function plResaltarCorregida(){
+  PL.resaltar = false;
+  const f = PL.corregidaId != null && $(`#vista .pl-fila[data-id="${PL.corregidaId}"]`) || $('#pl-l-preguntas');
+  if (!f) return;
+  f.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
+  f.classList.remove('resalta'); void f.offsetWidth; f.classList.add('resalta');
 }
 async function plAspGuardar(b, callado){
   const e = PL.aspEdit;
@@ -5990,7 +6086,8 @@ function plChatDetalle(c){
     <div class="pl-ccab"><b>${esc(lead?.nombre || 'Visitante')}</b>
       <small>${esc(crmFecha(c.primera_en))} a las ${esc(crmHora(c.primera_en))}${c.pagina ? ' · ' + esc(plRuta(c.pagina)) : ''}</small>
       ${lead ? `<div class="pl-botones">${lead.telefono ? `<a class="cbtn" href="tel:${esc(lead.telefono)}">Llamar</a>` : ''}${lead.email ? `<a class="cbtn" href="mailto:${esc(lead.email)}">Correo</a>` : ''}</div>` : ''}</div>
-    <div class="pl-cmsgs">${d ? (d.mensajes || []).map(m => `<div class="pl-b ${m.rol === 'visitante' ? 'v' : 'a'}">${esc(m.texto)}<time>${esc(crmHora(m.creado_en))}${m.sin_ia ? ' · sin IA' : ''}</time></div>`).join('') : esqueleto('lista')}</div>`;
+    <div class="pl-cmsgs">${d ? (d.mensajes || []).map((m, i) => `<div class="pl-b ${m.rol === 'visitante' ? 'v' : 'a'}">${esc(m.texto)}<time>${esc(crmHora(m.creado_en))}${m.sin_ia ? ' · sin IA' : ''}</time></div>${
+      m.rol === 'visitante' ? '' : plCorregirAcc('chat', i, PL.corregidas?.has(c.id + ':' + i))}`).join('') : esqueleto('lista')}</div>`;
 }
 
 /* ============================================================
@@ -7641,6 +7738,11 @@ document.addEventListener('click', async e => {
   if (a === 'sug') return plProbar(b.dataset.t);
   if (a === 'plantilla') return plPlantilla(b.dataset.c);
   if (a === 'nuevaprueba'){ PL.prueba = PL.prueba ? { ...PL.prueba, sesion: null, msgs: [], esperando: false } : null; return plVistaChat(); }
+  // 475: corregir una respuesta (Pruébalo y Chat web)
+  if (a === 'corregir') return plCorregirModal(b.dataset.de, Number(b.dataset.i));
+  if (a === 'corregirguarda') return plCorregirGuardar(b);
+  if (a === 'repreguntar') return plRepreguntar(Number(b.dataset.i));
+  if (a === 'versabe') return plVerSabe();
   if (a === 'copiar'){
     try { await navigator.clipboard.writeText(PL.inst?.linea || ''); coAviso('Línea copiada.'); }
     catch { const r = document.createRange(); r.selectNodeContents($('#pl-linea')); getSelection().removeAllRanges(); getSelection().addRange(r); coAviso('Selecciónala y cópiala con Ctrl+C.'); }
