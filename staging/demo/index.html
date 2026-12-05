@@ -2807,6 +2807,9 @@ dialog::backdrop{background:rgba(10,14,26,.32);-webkit-backdrop-filter:blur(6px)
 /* --- 3 · sacudida en los errores --- */
 @keyframes sacude{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 #err:not(:empty),.faviso.mal,.cq-mal:not([hidden]),.sacude{animation:sacude 360ms var(--ease-out)}
+/* 05/12 (usuario): lo que falta al guardar se marca en rojo y la pantalla va a lo primero que falta (irAFalta) */
+:is(input,textarea,select).falta{border-color:var(--rojo-texto,#B42318)!important;box-shadow:0 0 0 3px rgba(180,35,24,.14)!important}
+.falta-caja{outline:2px solid #F04438;outline-offset:4px;border-radius:12px}
 
 /* --- 4 · cambio de pestaña con dirección: ver irA (Web Animations) --- */
 
@@ -3398,6 +3401,8 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-barra{position:sticky;bottom:12px;z-index:5;display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;padding:12px;border-radius:16px;
   background:var(--vidrio-fuerte);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--vidrio-borde);box-shadow:var(--sombra-2)}
 .pl-barra .btn{margin:0}
+.pl-barra-conf{align-items:center}
+.pl-barra-conf .pl-meta{flex:1 1 260px;margin:0;color:var(--tinta-suave)}
 .pl-barra .btn:not(.pl-pri){background:var(--aire);color:var(--profundo)}
 .pl-modal label{margin-top:4px}
 .pl-modal .co-sel{width:100%;margin-bottom:16px}
@@ -3405,8 +3410,58 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-horario label{margin:0;font-weight:500}
 .pl-horario input{margin:0;padding:9px 12px;font-size:14px}
 
-/* 3. Pruébalo */
-.pl-prueba{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:22px;align-items:start}
+/* 470 (04/12): Pruébalo siempre al lado (≥ 1100 px) o debajo y plegado */
+.pl-rejilla{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:22px;align-items:start}
+.pl-rejilla.solo{grid-template-columns:minmax(0,1fr)}
+.pl-principal{min-width:0}
+.pl-lado{position:sticky;top:calc(var(--hdralto,64px) + 16px)}
+.pl-lado details{margin:0}
+.pl-lado summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pl-lado summary::-webkit-details-marker{display:none}
+.pl-lado summary span{display:flex;flex-direction:column;gap:2px}
+.pl-lado summary b{font-size:15px}
+.pl-lado summary small{font-size:12.5px;color:var(--gris);font-weight:500}
+.pl-lado summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(45deg);flex:none;margin-right:4px}
+.pl-lado details[open] summary::after{transform:rotate(-135deg)}
+.pl-lado details:not([open]) summary{margin-bottom:0}
+.pl-lado .pl-ventana{height:480px}
+/* «Dale información» */
+.pl-formas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.pl-forma{display:flex;flex-direction:column;gap:4px;padding:14px;border:1.5px dashed var(--gris-claro);border-radius:12px;background:var(--blanco);
+  font:inherit;color:var(--tinta);text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s}
+.pl-forma b{font-size:14.5px}
+.pl-forma span{font-size:12.5px;color:var(--gris);line-height:1.45}
+.pl-forma:hover:not(:disabled),.pl-forma:focus-visible{border-color:var(--pulso);background:var(--aire)}
+.pl-forma:disabled{opacity:.55;cursor:default}
+.pl-ordenando{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--aire);color:var(--profundo);font-size:13.5px;font-weight:600}
+.pl-ordenando .pl-gira{width:16px;height:16px;border-width:2px;flex:none}
+.pl-dar .pl-meta:last-child{margin:10px 0 0}
+.pl-etq.doc{background:#EFEBFF;color:#5B3FD6}
+.pl-revisar input,.pl-revisar textarea,.pl-fila.pl-revisar{background:var(--ambar-tenue)!important}
+.pl-fila.pl-revisar{border-color:var(--ambar-fondo)}
+.pl-revisa{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--ambar-tenue);color:var(--ambar-texto)}
+.pl-revisa .cbtn{flex:none}
+.pl-preg{padding:10px 0;border-bottom:1px solid var(--linea)}
+.pl-preg:last-of-type{border-bottom:0}
+.pl-preg label{display:block;font-weight:600;margin-bottom:6px}
+.pl-mic{display:flex;gap:8px;align-items:flex-start}
+#mbox .pl-modal .pl-mic textarea{margin-bottom:0;min-height:64px}
+.pl-micb{flex:none;width:42px;height:42px;padding:0;display:grid;place-items:center}
+.pl-micb svg,.pl-candado svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-micb.on{background:var(--rojo-fondo);color:var(--rojo-texto);border-color:var(--rojo-texto)}
+.pl-vertexto{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.55;max-height:55vh;overflow:auto;background:var(--fondo-hueco);padding:14px;border-radius:10px;margin:0 0 12px}
+.pl-vresp{font-size:14px;line-height:1.55;margin:0 0 12px}
+/* «Cómo habla» */
+.pl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pl-chip{position:relative;margin:0;cursor:pointer}
+.pl-chip input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pl-chip span{display:inline-block;padding:8px 14px;border:1px solid var(--linea);border-radius:999px;background:var(--blanco);font-size:14px;font-weight:600;color:var(--tinta-suave)}
+.pl-chip input:checked+span{border-color:var(--pulso);background:var(--aire);color:var(--pulso-texto)}
+.pl-chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(27,124,255,.25)}
+.pl-chip input:disabled+span{opacity:.6;cursor:default}
+.pl-pegado{margin:-10px 0 14px}
+.pl-candado{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0;padding:12px 14px;border-radius:10px;background:var(--fondo-hueco);color:var(--tinta-suave);font-size:13px;line-height:1.5}
+.pl-candado svg{flex:none;margin-top:1px}
 .pl-aspecto h3{margin-bottom:16px}
 .pl-colores{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
 .pl-color{width:30px;height:30px;border-radius:999px;border:2px solid var(--blanco);background:var(--c);box-shadow:0 0 0 1px var(--linea);cursor:pointer;padding:0}
@@ -3414,7 +3469,6 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-colores input[type=color]{width:38px;height:32px;padding:2px;margin:0;border-radius:8px;cursor:pointer}
 .pl-colores input[type=text]{width:100px;margin:0;padding:7px 10px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .pl-aspecto input[data-c=sug]{margin-bottom:8px;font-size:14px;padding:10px 12px}
-.pl-probar{position:sticky;top:calc(var(--hdralto,64px) + 16px)}
 .pl-vista{--cc:#0080FF;position:relative;padding-bottom:70px}
 .pl-ventana{display:flex;flex-direction:column;height:520px;max-height:70vh;background:#fff;border-radius:18px;overflow:hidden;
   box-shadow:0 12px 40px rgba(10,14,26,.16),0 0 0 1px rgba(10,14,26,.06)}
@@ -3474,6 +3528,32 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-conico{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--aire);color:var(--profundo);flex:none}
 .pl-conico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pl-con .acc{margin-top:14px}
+/* 05/12 (usuario: «recuadros mal ajustados y texto que se sale; más visual»): cabecera en rejilla (icono grande,
+   título con todo el ancho, «Ver guía» arriba a la derecha y el estado debajo del título), tarjetas del mismo alto
+   con los botones abajo, un color por canal y las que no van en el plan, apagadas y con candado. */
+.pl-cons{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:22px}
+.pl-cons > .pl-con{margin:0;display:flex;flex-direction:column;min-width:0;padding:22px;transition:box-shadow .2s var(--ease-out),border-color .2s var(--ease-out)}
+.pl-cons > .pl-con:hover{border-color:#D3DEEE;box-shadow:0 6px 20px -10px rgba(10,31,74,.18)}
+.pl-cons > .pl-con > .acc:last-child{margin-top:auto;padding-top:14px}
+.pl-concab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ico tit guia" "ico est est";column-gap:12px;row-gap:4px;align-items:center;margin-bottom:14px}
+.pl-concab > .pl-conico{grid-area:ico;width:44px;height:44px;border-radius:12px}
+.pl-concab > .pl-conico svg{width:22px;height:22px}
+.pl-concab > h3{grid-area:tit;font-size:16px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.pl-concab > .pl-estado{grid-area:est;justify-self:start}
+.pl-concab > .pl-verguia{grid-area:guia;align-self:start;padding-top:2px}
+.pl-concab:not(:has(> .pl-estado)) > h3{grid-row:1/3}
+.pl-con .pl-meta{overflow-wrap:anywhere}
+.pl-con[data-canal="wa"] .pl-conico{background:#E7F8EE;color:#0B7A3E}
+.pl-con[data-canal="crm"] .pl-conico,.pl-con.ccr .pl-conico{background:#F3EAFE;color:#7E22CE}
+.pl-con.pco .pl-conico{background:#EEF0FF;color:#4338CA}
+.pl-con.pme .pl-conico{background:#E8F0FE;color:#1458C8}
+.pl-con[data-canal="agenda"] .pl-conico{background:#FFF1E6;color:#B45309}
+.pl-con[data-canal="socios"] .pl-conico{background:#E3F7F3;color:#0F766E}
+.pl-con.bloq{background:#FAFBFD}
+.pl-con.bloq .pl-conico{background:#EEF1F5;color:#7A8699}
+.pl-con.bloq h3{color:var(--tinta-suave)}
+.pl-estado.candado{gap:5px;background:#EEF1F5;color:#5B6B82}
+.pl-estado.candado svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pl-centros{list-style:none;margin:12px 0 0;padding:0}
 .pl-centros li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--linea)}
 .pl-centros li span{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -3522,9 +3602,11 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-extras span{flex:1;min-width:0}
 .pl-extras b{font-variant-numeric:tabular-nums;font-size:13px}
 
+@media (max-width:1099px){
+  .pl-rejilla{grid-template-columns:minmax(0,1fr)}
+  .pl-lado{position:static}
+}
 @media (max-width:900px){
-  .pl-prueba{grid-template-columns:1fr}
-  .pl-probar{position:static}
   .pl-chats{grid-template-columns:1fr}
   .pl-chats.abierto .pl-clista{display:none}
   .pl-chats:not(.abierto) .pl-cdet{display:none}
@@ -3795,7 +3877,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = 'demo · 2026-12-04';
+const VERSION = 'demo · 2026-12-05';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4591,7 +4673,8 @@ $('#ayuda')?.addEventListener('click', ayudaPanel);
    planes-portal (fase 7). Nunca mt_alta_pedir_plan.
    ============================================================ */
 const PL_VISTAS = ['asistente', 'chatweb', 'conexiones', 'plan'];
-const PL_PASOS = [['web', 'Tu web'], ['sabe', 'Lo que sabe'], ['prueba', 'Pruébalo'], ['poner', 'Ponlo en tu web']];
+// 470 (04/12): «Pruébalo» deja de ser un paso y va siempre al lado; entra «Cómo habla».
+const PL_PASOS = [['web', 'Tu web'], ['sabe', 'Lo que sabe'], ['habla', 'Cómo habla'], ['poner', 'Ponlo en tu web']];
 const PL_CHAT_API = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/chat-web';
 // 03/12 (usuario): lo que ve el cliente es Free, Individual, Equipo y A medida; los códigos de la base no cambian.
 const PL_PLAN = { gratis: 'Free', centro: 'Individual', red: 'Equipo', a_medida: 'A medida' };
@@ -4623,6 +4706,7 @@ function plReset(){
   Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, paso: null, turno: 0,
     fuentes: null, excluir: null, rev: null, cambios: null, nuevos: 0,
     asp: null, aspEdit: null, inst: null, prueba: null,
+    releyendo: false, cono: null, por: null, ordenando: null, dar: null, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, ladoAbierto: null, dicta: null,
     conex: null, agenda: null, cobro: null, periodo: 'mensual',
     chats: null, chatAbierto: null, chatMsgs: null, guia: 'wordpress', ocupado: false });
 }
@@ -4741,6 +4825,15 @@ async function plVueltaPago(){
   // Enlaces directos (03/12, para las guías): …/#conexiones y …/#asistente, como #plan.
   const h = location.hash.slice(1);
   if (!pago && h.startsWith('conexiones-meta-') && typeof pmeVuelta === 'function') return pmeVuelta(h);   // vuelta de Facebook (Meta Lead Ads)
+  // 470 (04/12): …/#asistente/sabe (lo enlaza el alta cuando no puede leer la web) y …/#asistente/habla.
+  const hp = /^asistente\/(web|sabe|habla|poner)$/.exec(h);
+  if (!pago && hp){
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!PL.auto) return false;
+    PL.paso = hp[1]; try { localStorage.setItem('pl_paso_' + PL.slug, hp[1]); } catch {}
+    await irA('asistente');
+    return true;
+  }
   if (!pago && (h === 'conexiones' || h === 'asistente')){
     history.replaceState(null, '', location.pathname + location.search);
     if (h === 'asistente' ? !PL.auto : !PL.slug) return false;
@@ -4768,8 +4861,8 @@ async function plPrimeraVez(){
 // Salir de «Lo que sabe» con cambios sin guardar: se pregunta (como en Configuración).
 function plFrenar(v){
   if (VISTA !== 'asistente' || v === 'asistente' || !plHayCambios()) return false;
-  crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado lo que sabe tu asistente y no lo has guardado. Si sales ahora, se pierde.',
-    si: 'Salir sin guardar', no: 'Seguir aquí' }).then(salir => { if (salir){ PL.cambios = null; irA(v); } });
+  crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado tu asistente y no lo has guardado. Si sales ahora, se pierde.',
+    si: 'Salir sin guardar', no: 'Seguir aquí' }).then(salir => { if (salir){ PL.cambios = null; PL.hablaSucio = PL.aspSucio = false; irA(v); } });
   return true;
 }
 addEventListener('beforeunload', e => { if (VISTA === 'asistente' && plHayCambios()){ e.preventDefault(); e.returnValue = ''; } });
@@ -4799,11 +4892,13 @@ function plTic(){
 function plPasoActual(){
   if (PL.paso) return PL.paso;
   let p = null; try { p = localStorage.getItem('pl_paso_' + PL.slug); } catch {}
-  return PL.paso = PL_PASOS.some(x => x[0] === p) ? p : (PL.alta?.estado === 'confirmada' ? 'prueba' : 'web');
+  // 470: sin poner en marcha y con la web sin leer, a «Lo que sabe»; en marcha, a «Ponlo en tu web». Un «prueba» guardado de antes ya no vale.
+  return PL.paso = PL_PASOS.some(x => x[0] === p) ? p
+    : PL.alta?.estado === 'confirmada' ? 'poner' : PL.alta?.lectura?.ok === false ? 'sabe' : 'web';
 }
 function plIrPaso(p){
   if (p === plPasoActual()) return;
-  const ir = () => { PL.paso = p; PL.cambios = null; try { localStorage.setItem('pl_paso_' + PL.slug, p); } catch {} plAsistente(); };
+  const ir = () => { PL.paso = p; PL.cambios = null; PL.hablaSucio = false; PL.aspSucio = false; try { localStorage.setItem('pl_paso_' + PL.slug, p); } catch {} plAsistente(); };
   if (plHayCambios()) return crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Si cambias de paso sin guardar, se pierden.',
     si: 'Cambiar sin guardar', no: 'Seguir aquí' }).then(s => { if (s) ir(); });
   ir();
@@ -4818,30 +4913,59 @@ async function plAsistente(silencioso){
   const turno = ++PL.turno, slug = PL.slug, paso = plPasoActual();
   if (!silencioso) pintaEn(plCabAsistente(paso) + esqueleto());
   const e = await plRpc('mt_alta_estado', { p_slug: slug });
-  if (turno !== PL.turno || VISTA !== 'asistente') return;
+  if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
+  // Al acabar una lectura (la primera o «Volver a leer»), se dice: si no, parece que no ha pasado nada (04/12).
+  const acaba = PL.alta?.estado === 'leyendo' && e.ok && e.autoservicio && e.estado !== 'leyendo';
   if (e.ok && e.autoservicio) PL.alta = e;
   if (PL.alta?.estado === 'leyendo') return pintaEn(plCabAsistente(paso) + plLeyendo(), silencioso);
-  let cuerpo = '';
+  // 470: el aspecto del chat se lee en todos los pasos (Pruébalo va siempre al lado).
+  const aspecto = plRpc('mt_chat_web_aspecto', { p_slug: slug });
   if (paso === 'web'){
     PL.fuentes = await plRpc('mt_alta_fuentes', { p_slug: slug });
     if (PL.fuentes.ok) PL.excluir = new Set(PL.fuentes.excluir || []);
-    cuerpo = () => plPasoWeb();
   } else if (paso === 'sabe'){
-    const [rev, fu] = await Promise.all([plRpc('mt_alta_revision', { p_slug: slug }), plRpc('mt_alta_fuentes', { p_slug: slug })]);
-    PL.rev = rev; PL.fuentes = fu; PL.cambios = plCambiosVacios();
-    cuerpo = () => plPasoSabe();
-  } else if (paso === 'prueba'){
-    PL.asp = await plRpc('mt_chat_web_aspecto', { p_slug: slug });
-    PL.aspEdit = PL.asp.ok ? { titulo: PL.asp.titulo_propio || '', color: PL.asp.color, bienvenida: PL.asp.bienvenida,
-      sugeridas: [...(PL.asp.sugeridas || []), '', '', '', ''].slice(0, 4) } : null;
-    cuerpo = () => plPasoPrueba();
+    const [rev, fu, co, por] = await Promise.all([plRpc('mt_alta_revision', { p_slug: slug }), plRpc('mt_alta_fuentes', { p_slug: slug }),
+      plRpc('mt_conocimiento_fuentes_lista', { p_slug: slug }), plRpc('mt_conocimiento_por_revisar', { p_slug: slug })]);
+    PL.rev = rev; PL.fuentes = fu; PL.cono = co.ok ? co : null; PL.por = por.ok ? por : null; PL.cambios = plCambiosVacios();
+  } else if (paso === 'habla'){
+    PL.habla = await plRpc('mt_asistente_como_habla', { p_slug: slug });
+    PL.hablaEdit = PL.habla.ok ? plHablaEdit(PL.habla) : null; PL.hablaSucio = false;
   } else {
     PL.inst = await plRpc('mt_chat_web_instalacion', { p_slug: slug });
-    cuerpo = () => plPasoPoner();
   }
-  if (turno !== PL.turno || VISTA !== 'asistente') return;
-  pintaEn(plCabAsistente(paso) + cuerpo(), silencioso);
-  if (paso === 'prueba') plVistaChat();
+  const asp = await aspecto;
+  if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
+  PL.asp = asp; PL.aspSucio = false;
+  PL.aspEdit = asp.ok ? { titulo: asp.titulo_propio || '', color: asp.color, bienvenida: asp.bienvenida,
+    sugeridas: [...(asp.sugeridas || []), '', '', '', ''].slice(0, 4) } : null;
+  pintaEn(plCabAsistente(paso) + plRejilla(plCuerpoPaso(paso)), silencioso);
+  plVistaChat();
+  if (paso === 'sabe') plSondearPendiente();
+  if (acaba){
+    const n = paso === 'web' && PL.fuentes?.ok ? plPaginas().filter(x => !PL.excluir.has(x.u)).length : Number(e.lectura?.paginas) || 0;
+    coAviso(e.lectura?.ok === false ? 'No hemos podido leer tu web. En «Lo que sabe» puedes darle la información de otra forma.'
+      : (PL.releyendo ? 'Hemos vuelto a leer tu web' : 'Hemos leído tu web') + (n ? `: ${n} ${n === 1 ? 'página' : 'páginas'}.` : '.'), false, 8000);
+    PL.releyendo = false;
+  }
+}
+function plCuerpoPaso(paso){
+  return paso === 'web' ? plPasoWeb() : paso === 'sabe' ? plPasoSabe() : paso === 'habla' ? plPasoHabla() : plPasoPoner();
+}
+// Repinta el paso con lo que ya hay (sin pedir nada) y Pruébalo con su conversación.
+function plRepintar(){
+  pintaEn(plCabAsistente(plPasoActual()) + plRejilla(plCuerpoPaso(plPasoActual())), true);
+  plVistaChat();
+}
+/* 470: Pruébalo, siempre al lado (≥ 1100 px) o debajo y plegado. Contesta con lo guardado. */
+function plRejilla(html){
+  const a = PL.asp;
+  const abierto = PL.ladoAbierto ?? innerWidth >= 1100;
+  const lado = a?.ok ? `<aside class="pl-lado"><details class="panel" id="pl-lado" ${abierto ? 'open' : ''}>
+      <summary><span><b>Pruébalo</b><small>Usa lo guardado; tarda unos segundos en saberlo.</small></span></summary>
+      <div id="pl-vista" class="pl-vista"></div>
+      <p class="pl-meta" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan conversaciones de tu plan.'}</p></details></aside>`
+    : a?.error === 'sin_chat' ? '<aside class="pl-lado"><div class="panel"><div class="vacio">Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.</div></div></aside>' : '';
+  return `<div class="pl-rejilla ${lado ? '' : 'solo'}"><div class="pl-principal">${html}</div>${lado}</div>`;
 }
 function plLeyendo(){
   const l = PL.alta?.lectura || {};
@@ -4867,7 +4991,7 @@ function plPasoWeb(){
   const usadas = lista.filter(p => !PL.excluir.has(p.u)).length;
   return `<div class="panel">
     <div class="cabpanel"><div><h3>${esc(f.dominio || f.web || 'Tu web')}</h3>
-      <p class="pl-meta">${lec.en ? 'Leída el ' + esc(plFecha(lec.en)) + ' · ' : ''}<span id="pl-usadas">${nf.format(usadas)}</span> de ${nf.format(lista.length)} páginas</p></div>
+      <p class="pl-meta">${lec.en ? esc(plLeida(lec.en)) + ' · ' : ''}<span id="pl-usadas">${nf.format(usadas)}</span> de ${nf.format(lista.length)} páginas</p></div>
       ${f.web ? `<a class="cbtn" href="${esc(f.web)}" target="_blank" rel="noopener noreferrer">Abrir la web</a>` : ''}</div>
     ${lec.ok === false && lec.motivo ? `<p class="pl-aviso ojo">${esc(lec.motivo)}</p>` : ''}
     ${lista.length ? `<ul class="pl-paginas">${lista.map(p => `<li><label>
@@ -4875,10 +4999,21 @@ function plPasoWeb(){
         <span><b>${esc(p.t || plRuta(p.u))}</b><small>${esc(plRuta(p.u))}</small></span></label></li>`).join('')}</ul>`
       : '<div class="vacio">Vuelve a leer tu web para ver aquí sus páginas.</div>'}
     <div class="acc">
-      <button class="btn corto" type="button" data-pl="releer" ${!puede || !f.relecturas_quedan ? 'disabled' : ''}>${plExcluirCambiado() ? 'Guardar y volver a leer' : 'Volver a leer mi web'}</button>
+      <button class="cbtn" type="button" data-pl="releer" ${!puede || !f.relecturas_quedan ? 'disabled' : ''}>${plExcluirCambiado() ? 'Guardar y volver a leer' : 'Volver a leer mi web'}</button>
       <span class="pl-meta" id="pl-relee">${plReleeTxt()}</span>
     </div>
-  </div>`;
+  </div>
+  ${plSiguiente('sabe')}`;
+}
+// 04/12 (el usuario no sabía qué venía después de «Tu web»): «Siguiente» abajo a la derecha de cada paso.
+function plSiguiente(paso, html = ''){
+  const t = (PL_PASOS.find(x => x[0] === paso) || [])[1];
+  return `<div class="pl-barra">${html}<button class="btn corto pl-pri" type="button" data-pl="paso" data-paso="${paso}">Siguiente: ${esc(t || '')} →</button></div>`;
+}
+// «Leída hoy a las 21:40» o «Leída el 4 de diciembre de 2026».
+function plLeida(t){
+  const d = new Date(t), dia = x => x.toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' });
+  return dia(d) === dia(new Date()) ? 'Leída hoy a las ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : 'Leída el ' + plFecha(t);
 }
 function plReleeTxt(){
   const f = PL.fuentes, n = f?.relecturas_quedan || 0;
@@ -4889,7 +5024,7 @@ async function plReleer(b){
   b.disabled = true;
   const r = await plRpc('mt_alta_releer', { p_slug: PL.slug, p_excluir: [...PL.excluir] });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || 'No se ha podido volver a leer tu web.'); }
-  PL.alta = { ...(PL.alta || {}), estado: 'leyendo' };
+  PL.alta = { ...(PL.alta || {}), estado: 'leyendo' }; PL.releyendo = true;
   plAsistente();
 }
 
@@ -4897,57 +5032,65 @@ async function plReleer(b){
 const plCambiosVacios = () => ({ datos: {}, centros: new Map(), servicios: new Map(), preguntas: new Map(), sinPrecios: null });
 function plHayCambios(){
   const c = PL.cambios;
+  if (PL.hablaSucio || PL.aspSucio) return true;   // 470: «Cómo habla» y el aspecto del chat también se preguntan
+  if (plPasoActual() === 'web' && PL.fuentes?.ok && plExcluirCambiado()) return true;   // páginas marcadas sin guardar
+  return !!c && (Object.keys(c.datos).length > 0 || ['centros', 'servicios', 'preguntas'].some(t => c[t].size > 0) || c.sinPrecios !== null);
+}
+function plSabeCambios(){
+  const c = PL.cambios;
   return !!c && (Object.keys(c.datos).length > 0 || ['centros', 'servicios', 'preguntas'].some(t => c[t].size > 0) || c.sinPrecios !== null);
 }
 function plCampo(id, valor, largo, attrs){
   return largo > 300 ? `<textarea id="${id}" maxlength="${largo}" ${attrs}>${esc(valor || '')}</textarea>`
                      : `<input id="${id}" type="text" maxlength="${largo}" value="${esc(valor || '')}" ${attrs}>`;
 }
-const plOrigen = o => o === 'cliente' ? '<span class="pl-etq tuyo">tuyo</span>' : o === 'web' ? '<span class="pl-etq web">de tu web</span>' : '';
+const plOrigen = o => o === 'cliente' ? '<span class="pl-etq tuyo">tuyo</span>' : o === 'web' ? '<span class="pl-etq web">de tu web</span>'
+  : o === 'documento' ? '<span class="pl-etq doc">de tu documento</span>' : '';
+// 470: lo que ha puesto la IA desde un documento y nadie ha revisado (mt_conocimiento_por_revisar).
+const plRevisarDato = clave => !!PL.por?.datos?.includes(clave);
+const plRevisarFila = id => id != null && !!PL.por?.filas?.includes(Number(id));
 function plPasoSabe(){
-  const r = PL.rev, f = PL.fuentes, c = PL.cambios, puede = veEscritura(), dis = puede ? '' : 'disabled';
+  const r = PL.rev, c = PL.cambios, puede = veEscritura(), dis = puede ? '' : 'disabled';
   if (!r?.ok) return plFallo(r);
   const sinPrecios = c.sinPrecios !== null ? c.sinPrecios : !!r.sin_precios;
   const datos = (r.datos || []).map(d => { const id = 'pl-d-' + d.clave;
-    return `<div class="pl-dato ${d.largo > 300 ? 'ancho' : ''}"><label for="${id}">${esc(d.etiqueta)} ${d.falta ? '<span class="pl-etq falta">Falta</span>' : ''}${plOrigen(d.valor ? d.origen : '')}</label>
+    return `<div class="pl-dato ${d.largo > 300 ? 'ancho' : ''} ${plRevisarDato(d.clave) ? 'pl-revisar' : ''}"><label for="${id}">${esc(d.etiqueta)} ${d.falta ? '<span class="pl-etq falta">Falta</span>' : ''}${plOrigen(d.valor ? d.origen : '')}</label>
       ${plCampo(id, c.datos[d.clave] ?? d.valor, d.largo, `data-pl="dato" data-c="${esc(d.clave)}" ${dis}`)}</div>`; }).join('');
   const lista = (t, titulo, boton) => `<div class="panel" id="pl-l-${t}">
     <div class="cabpanel"><h3>${titulo}</h3>${puede ? `<button class="cbtn" type="button" data-pl="anadir" data-t="${t}">${boton}</button>` : ''}</div>
     ${plFilas(t)}</div>`;
-  const textos = f?.ok ? f.textos || [] : [];
-  const uso = f?.ok && f.max ? Math.min(100, Math.round(100 * f.largo / f.max)) : null;
   const motivos = !r.puede_confirmar && (r.motivos_no || []).length
     ? `<div class="pl-aviso ojo"><b>Para ponerlo en marcha falta:</b><ul>${r.motivos_no.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
-  return `${r.lectura && !r.lectura.ok && r.lectura.motivo ? `<p class="pl-aviso ojo">${esc(r.lectura.motivo)} Rellena tú los datos de abajo.</p>` : ''}
-    ${(r.faltan_web || []).length ? `<div class="pl-aviso"><b>No lo hemos encontrado en tu web:</b><ul>${r.faltan_web.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+  const lec = r.lectura || {}, sinLeer = lec.ok === false;
+  const hayRevisar = (PL.por?.datos || []).length + (PL.por?.filas || []).length > 0;
+  return `${sinLeer ? `<div class="pl-aviso ojo"><b>No hemos podido leer tu web.</b> ${esc(lec.motivo || '')}
+      No pasa nada: dale la información de otra forma y en un par de minutos tu asistente la sabrá.</div>` : ''}
+    ${!sinLeer && (r.faltan_web || []).length ? `<div class="pl-aviso"><b>No lo hemos encontrado en tu web:</b><ul>${r.faltan_web.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      Puedes completarlo aquí debajo, con un texto, un documento o unas preguntas.</div>` : ''}
+    ${puede ? plDarHtml() : ''}
+    ${hayRevisar ? `<div class="pl-aviso pl-revisa"><span>En amarillo, lo que ha sacado la IA y aún no has revisado. Al guardarlo queda revisado.</span>
+      ${puede ? '<button class="cbtn" type="button" data-pl="revisado">Dar todo por revisado</button>' : ''}</div>` : ''}
     <div class="panel"><div class="cabpanel"><h3>Datos del centro</h3></div><div class="pl-datos">${datos}</div>
       <label class="pl-casilla"><input type="checkbox" data-pl="sinprecios" ${sinPrecios ? 'checked' : ''} ${dis}> Que no dé precios: que pida los datos y os encarguéis vosotros</label></div>
     ${lista('servicios', 'Servicios y precios', 'Añadir servicio')}
     ${lista('centros', 'Centros', 'Añadir centro')}
     ${lista('preguntas', 'Preguntas frecuentes', 'Añadir pregunta y respuesta')}
-    <div class="panel" id="pl-textos">
-      <div class="cabpanel"><div><h3>Documentos y textos</h3>${uso !== null ? `<p class="pl-meta">Lo que sabe ocupa el ${uso} % de lo que puede saber</p>` : ''}</div>
-        ${puede ? `<div class="pl-botones"><button class="cbtn" type="button" data-pl="texto">Añadir texto</button>
-          <button class="cbtn" type="button" data-pl="pdf">Añadir PDF</button>
-          <input type="file" id="pl-pdf" accept="application/pdf,.pdf" hidden></div>` : ''}</div>
-      ${textos.length ? `<ul class="pl-textos">${textos.map(x => `<li class="${x.activo ? '' : 'apagado'}">
-          <span class="pl-tipo">${x.tipo === 'pdf' ? 'PDF' : 'Texto'}</span>
-          <span class="pl-tt"><b>${esc(x.titulo)}</b><small>${nf.format(x.largo)} caracteres${x.activo ? '' : ' · no lo usa'}</small></span>
-          ${puede ? `<span class="pl-botones"><label class="pl-casilla peque"><input type="checkbox" data-pl="textoact" data-id="${x.id}" ${x.activo ? 'checked' : ''}> Lo usa</label>
-            <button class="cbtn" type="button" data-pl="textoed" data-id="${x.id}">Editar</button>
-            <button class="cbtn" type="button" data-pl="textoborra" data-id="${x.id}">Quitar</button></span>` : ''}</li>`).join('')}</ul>`
-        : '<p class="pl-meta">Tarifas, normas del centro, condiciones… Lo que añadas aquí también lo sabe tu asistente.</p>'}
-    </div>
+    ${plDeDondeHtml()}
     ${motivos}
-    ${puede ? `<div class="pl-barra"><button class="btn corto" type="button" data-pl="guardar">Guardar</button>
-      ${PL.alta?.estado !== 'confirmada' ? '<button class="btn corto pl-pri" type="button" data-pl="confirmar">Confirmar y poner en marcha</button>' : ''}</div>` : ''}`;
+    ${!puede ? plSiguiente('habla') : PL.alta?.estado !== 'confirmada'
+      ? `<div class="pl-barra pl-barra-conf"><p class="pl-meta">Tu asistente aún no contesta a nadie. Cuando esto esté bien, pulsa «Confirmar y poner en marcha».</p>
+          <button class="btn corto" type="button" data-pl="guardar">Guardar</button>
+          <button class="btn corto" type="button" data-pl="paso" data-paso="habla">Siguiente: Cómo habla →</button>
+          <button class="btn corto pl-pri" type="button" data-pl="confirmar">Confirmar y poner en marcha</button></div>`
+      : `<div class="pl-barra"><button class="btn corto" type="button" data-pl="guardar">Guardar</button>
+          <button class="btn corto pl-pri" type="button" data-pl="paso" data-paso="habla">Siguiente: Cómo habla →</button></div>`}`;
 }
 function plFilas(t){
   const r = PL.rev, c = PL.cambios, filas = r[t] || [], dis = veEscritura() ? '' : 'disabled';
   if (!filas.length) return '<p class="pl-meta">Ninguno todavía.</p>';
   return filas.map(f => {
     const k = f.id != null ? String(f.id) : f._nuevo, m = c[t].get(k), borrada = m?.borrar;
-    return `<div class="pl-fila ${borrada ? 'borrada' : ''}"><div class="pl-rej">${PL_CAMPOS[t].map(([campo, etq, largo]) => {
+    return `<div class="pl-fila ${borrada ? 'borrada' : ''} ${plRevisarFila(f.id) ? 'pl-revisar' : ''}"><div class="pl-rej">${PL_CAMPOS[t].map(([campo, etq, largo]) => {
       const id = `pl-${t}-${k}-${campo}`;
       return `<div class="${largo > 300 || t === 'preguntas' ? 'ancho' : ''}"><label for="${id}">${etq}${t === 'servicios' && campo === 'precio' && f.falta_precio && !m?.precio ? ' <span class="pl-etq falta">Sin precio</span>' : ''}</label>
         ${plCampo(id, m && m[campo] != null ? m[campo] : f[campo], largo, `data-pl="fila" data-t="${t}" data-k="${k}" data-c="${campo}" ${dis}`)}</div>`; }).join('')}</div>
@@ -4979,37 +5122,64 @@ function plPaquete(){
   return p;
 }
 async function plGuardarSabe(){
-  if (!plHayCambios()) return true;
+  if (!plSabeCambios()) return true;
   const r = await plRpc('mt_alta_revision_guardar', { p_slug: PL.slug, p: plPaquete() });
   if (!r.ok){ coAviso(r.mensaje || 'No se ha podido guardar. Inténtalo de nuevo.'); return false; }
   PL.rev = r; PL.cambios = plCambiosVacios();
-  if (Array.isArray(r.errores) && r.errores.length){ pintaEn(plCabAsistente('sabe') + plPasoSabe(), true); coAviso('No se ha guardado todo: ' + r.errores.join(' · ')); return false; }
+  if (Array.isArray(r.errores) && r.errores.length){ plRepintar(); coAviso('No se ha guardado todo: ' + r.errores.join(' · ')); return false; }
   return true;
 }
 async function plBotonGuardar(b){
-  if (!plHayCambios()) return coAviso('No has cambiado nada.');
+  if (!plSabeCambios()) return coAviso('No has cambiado nada.');
   b.disabled = true;
   try {
-    if (await plGuardarSabe()){ pintaEn(plCabAsistente('sabe') + plPasoSabe(), true); coAviso('Guardado. Tu asistente ya lo sabe.'); }
+    // 470: lo guardado deja de estar «por revisar»; se vuelve a leer qué queda en amarillo.
+    if (await plGuardarSabe()){ await plSabeDatos(); plRepintar(); coAviso('Guardado. Tu asistente ya lo sabe.'); }
   } finally { if (b.isConnected) b.disabled = false; }
+}
+// 05/12 (usuario): «que te lleve directamente a la primera cosa que te falta y se ponga en rojo».
+// Centra el campo (o la caja) en la pantalla, le pone el foco y lo marca hasta que se escribe en él.
+function irAFalta(el){
+  if (!el) return;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+  if (el.matches('input, textarea, select')){
+    el.classList.add('falta'); el.setAttribute('aria-invalid', 'true');
+    el.focus({ preventScroll: true });
+    const quitar = () => { el.classList.remove('falta'); el.removeAttribute('aria-invalid'); };
+    el.addEventListener('input', quitar, { once: true }); el.addEventListener('change', quitar, { once: true });
+  } else {
+    el.classList.add('falta-caja'); setTimeout(() => el.classList.remove('falta-caja'), 2600);
+  }
+  if (!quieto){ el.classList.remove('sacude'); void el.offsetWidth; el.classList.add('sacude'); }
+}
+// «Lo que sabe»: todos los datos con «Falta» en rojo y la pantalla al primero; si lo que falta es un precio, a Servicios.
+function plIrAFalta(){
+  const campos = [...document.querySelectorAll('#vista .pl-dato')].filter(d => d.querySelector('.pl-etq.falta'))
+    .map(d => d.querySelector('input, textarea, select')).filter(Boolean);
+  campos.slice(1).forEach(c => { c.classList.add('falta'); c.addEventListener('input', () => c.classList.remove('falta'), { once: true }); });
+  if (campos.length) return irAFalta(campos[0]);
+  const motivos = (PL.rev?.motivos_no || []).join(' ').toLowerCase();
+  irAFalta(/precio|servicio/.test(motivos) && $('#pl-l-servicios') ? $('#pl-l-servicios') : $('#vista .pl-aviso.ojo'));
 }
 async function plConfirmar(b){
   b.disabled = true;
   try {
     if (!(await plGuardarSabe())) return;
-    if (!PL.rev.puede_confirmar){ pintaEn(plCabAsistente('sabe') + plPasoSabe(), true); return coAviso('Todavía falta algo: mira la lista de abajo.'); }
+    if (!PL.rev.puede_confirmar){ plRepintar(); plIrAFalta(); return coAviso('Todavía falta algo: te llevamos a lo primero.'); }
     const r = await plRpc('mt_alta_confirmar', { p_slug: PL.slug });
     if (!r.ok){
-      if (r.error === 'faltan_datos'){ PL.rev.puede_confirmar = false; PL.rev.motivos_no = r.motivos_no || []; pintaEn(plCabAsistente('sabe') + plPasoSabe(), true); return coAviso('Todavía falta algo: mira la lista de abajo.'); }
+      if (r.error === 'faltan_datos'){ PL.rev.puede_confirmar = false; PL.rev.motivos_no = r.motivos_no || []; plRepintar(); plIrAFalta(); return coAviso('Todavía falta algo: te llevamos a lo primero.'); }
       return coAviso(r.mensaje || 'No se ha podido poner en marcha. Inténtalo de nuevo.');
     }
     PL.alta = { ...(PL.alta || {}), estado: 'confirmada' };
     coAviso('Tu asistente está en marcha.');
-    PL.cambios = null; plIrPaso('prueba');
+    PL.cambios = null; plIrPaso('poner');
   } finally { if (b.isConnected) b.disabled = false; }
 }
 
-/* Documentos y textos: «Añadir texto» y «Añadir PDF» (el texto del PDF se saca aquí, en el navegador). */
+/* Textos de siempre (mt_alta_texto_guardar): editar, usar o quitar desde «De dónde lo ha sacado».
+   Añadir va por «Dale información» (470), que ordena lo nuevo con la IA. */
 function plTextoModal(x){
   const t = x || { titulo: '', texto: '', tipo: 'texto' };
   $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${t.id ? 'Editar' : t.tipo === 'pdf' ? 'Texto del PDF' : 'Añadir texto'}</h3>
@@ -5041,23 +5211,7 @@ async function plTextoCambiar(id, p, b){
   if (!r.ok){ if (b) b.disabled = false; coAviso(r.mensaje || 'No se ha podido cambiar.'); return plRepintarTextos(); }
   PL.fuentes = r; plRepintarTextos();
 }
-function plRepintarTextos(){
-  const vieja = $('#pl-textos'); if (!vieja) return;
-  const tmp = document.createElement('div'); tmp.innerHTML = plPasoSabe();
-  const nueva = tmp.querySelector('#pl-textos'); if (nueva) vieja.replaceWith(nueva);
-}
-async function plPdfElegido(input){
-  const f = input.files?.[0]; input.value = '';
-  if (!f) return;
-  if (f.size > 15 * 1024 * 1024) return coAviso('El PDF es demasiado grande (más de 15 MB).');
-  coAviso('Leyendo el PDF…');
-  let texto = '';
-  try { texto = await plPdfTexto(await f.arrayBuffer()); } catch (e) { texto = ''; }
-  if (texto.replace(/\s/g, '').length < 20)
-    return coAviso('No hemos podido sacar el texto de este PDF (puede ser una imagen escaneada o estar protegido). Copia el texto y pégalo con «Añadir texto».');
-  const cortado = texto.length > 15000;
-  plTextoModal({ titulo: f.name.replace(/\.pdf$/i, '').slice(0, 120), texto: texto.slice(0, 15000), tipo: 'pdf', cortado });
-}
+function plRepintarTextos(){ plRepintarTarjetas(); }
 
 /* Texto de un PDF sin librerías: objetos (también los comprimidos en /ObjStm), flujos
    FlateDecode con DecompressionStream, fuentes con /ToUnicode y los operadores de texto
@@ -5205,32 +5359,414 @@ async function plPdfTexto(buf){
   return texto.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/* ---------- 3. Pruébalo: nombre, color, bienvenida, preguntas y una prueba de verdad ---------- */
-function plPasoPrueba(){
+/* ============================================================
+   470 (04/12): DALE INFORMACIÓN, DE DÓNDE LO HA SACADO Y CÓMO HABLA
+   El texto, los archivos o las 5 preguntas se preparan aquí, en el
+   navegador, y van a mt_conocimiento_pedir. [MT] Alta · Ordenar documento
+   (n8n) los ordena con la IA en lo que sabe el asistente; esta pantalla
+   pregunta cada 2 s (mt_conocimiento_pedido_estado) hasta que acaba.
+   Lo nuevo sale en amarillo («por revisar») con la etiqueta «de tu documento».
+   ============================================================ */
+const PL_PREGUNTAS = ['¿Cómo se llama tu centro y qué ofreces?', '¿Cuánto cuesta cada cosa?', '¿Dónde estáis y en qué horario?',
+  '¿Cómo se empieza? (visita, día de prueba, fianza, permanencia…)', '¿Cómo pueden contactar con vosotros?'];
+const PL_PREG_EJ = ['Por ejemplo: somos Coworking Ejemplo, en Chamberí. Tenemos puestos flexibles, fijos y despachos…',
+  'Por ejemplo: puesto flexible 150 € al mes, fijo 210 €, más IVA…', 'Por ejemplo: calle Mayor 1, Madrid. De lunes a viernes, de 8 a 20 h.',
+  'Por ejemplo: primero una visita; el primer día es gratis; sin permanencia…', 'Por ejemplo: 910 000 000 o hola@ejemplo.es'];
+const PL_TIPO_TXT = { texto: 'Texto', pdf: 'PDF', word: 'Word', fotos: 'Fotos', preguntas: 'Respuestas' };
+const PL_TITULO_DEF = { texto: 'Texto pegado', pdf: 'Documento', word: 'Documento de Word', fotos: 'Fotos', preguntas: 'Tus respuestas a las preguntas' };
+const PL_ACEPTA = '.pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
+const PL_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const PL_CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const plDictado = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const plResumen = res => {
+  const r = res || {}, n = (x, uno, varios) => Number(x) > 0 ? (Number(x) === 1 ? '1 ' + uno : x + ' ' + varios) : '';
+  return [n(r.servicios, 'servicio', 'servicios'), n(r.precios, 'precio', 'precios'), n(r.centros, 'centro', 'centros'),
+    n(r.preguntas, 'pregunta', 'preguntas'), n(r.datos, 'dato', 'datos')].filter(Boolean).join(', ');
+};
+
+/* «Dale información»: tres formas, lo que está ordenando y cuántos le quedan */
+function plDarHtml(){
+  const k = PL.cono, o = PL.ordenando, dis = o ? 'disabled' : '';
+  let meta = '';
+  if (k){
+    if (k.antes) meta = k.antes_quedan > 0
+      ? `Antes de ponerlo en marcha puedes ordenar ${k.antes_quedan === 1 ? '1 documento más' : k.antes_quedan + ' documentos más'}, sin gastar créditos.`
+      : 'Ya has ordenado 5 documentos. Revisa lo que sabe y ponlo en marcha para seguir añadiendo.';
+    else meta = k.hoy_quedan <= 0 ? 'Hoy ya has ordenado 10 documentos. Mañana puedes seguir.'
+      : k.gratis ? 'El primero no gasta créditos. Después, cada documento ordenado gasta 100.' : 'Cada documento ordenado gasta 100 créditos de IA.';
+  }
+  return `<div class="panel pl-dar" id="pl-dar">
+    <div class="cabpanel"><div><h3>Dale información</h3><p class="pl-meta">La IA la ordena en datos, servicios, precios y preguntas. Luego lo revisas tú.</p></div></div>
+    <div class="pl-formas">
+      <button type="button" class="pl-forma" data-pl="dar" data-f="texto" ${dis}><b>Pegar un texto</b><span>Lo que le contarías a un cliente, o lo que tengas en otro documento.</span></button>
+      <button type="button" class="pl-forma" data-pl="dar" data-f="archivos" ${dis}><b>Subir archivos</b><span>PDF de tarifas, dossier, Word o fotos de un folleto.</span></button>
+      <button type="button" class="pl-forma" data-pl="dar" data-f="preguntas" ${dis}><b>Contestar 5 preguntas</b><span>${plDictado() ? 'Escribiendo o dictando. ' : ''}Unos 3 minutos.</span></button>
+    </div>
+    ${o ? `<div class="pl-ordenando" role="status"><span class="pl-gira" aria-hidden="true"></span><span>Ordenando «${esc(o.titulo)}»… Suele tardar menos de un minuto.</span></div>` : ''}
+    ${meta ? `<p class="pl-meta">${meta}</p>` : ''}</div>`;
+}
+
+/* «De dónde lo ha sacado»: lo ordenado (mt_conocimiento_fuentes) y los textos de siempre, juntos */
+function plDeDondeHtml(){
+  const f = PL.fuentes, puede = veEscritura(), fuentes = PL.cono?.fuentes || [];
+  const copias = new Set(fuentes.map(x => x.usa_texto_id).filter(x => x != null).map(Number));
+  const textos = (f?.ok ? f.textos || [] : []).filter(x => !copias.has(Number(x.id)));
+  const uso = f?.ok && f.max ? Math.min(100, Math.round(100 * f.largo / f.max)) : null;
+  const filaF = x => {
+    const ocupada = x.estado === 'pedido' || x.estado === 'leyendo', que = plResumen(x.resultado);
+    const sub = ocupada ? 'Ordenando…' : x.estado === 'fallo' ? esc(x.motivo || 'No se ha podido ordenar.')
+      : (que ? 'Ha sacado ' + que : 'Ordenado') + (x.usa ? ' · también lee el texto entero' : '');
+    return `<li class="${x.estado === 'fallo' ? 'apagado' : ''}"><span class="pl-tipo">${PL_TIPO_TXT[x.tipo] || 'Texto'}</span>
+      <span class="pl-tt"><b>${esc(x.titulo)}</b><small>${sub}</small></span>
+      ${ocupada ? '' : `<span class="pl-botones">${x.largo ? `<button class="cbtn" type="button" data-pl="fver" data-id="${x.id}">Ver texto</button>` : ''}
+        ${puede ? `${x.estado === 'hecha' && x.largo ? `<label class="pl-casilla peque" title="Además de lo ordenado arriba, tu asistente lee el texto entero"><input type="checkbox" data-pl="fusa" data-id="${x.id}" ${x.usa ? 'checked' : ''}> Lo usa</label>` : ''}
+          ${x.tipo === 'preguntas' && x.estado === 'hecha' ? `<button class="cbtn" type="button" data-pl="fedita" data-id="${x.id}">Editar</button>` : ''}
+          <button class="cbtn" type="button" data-pl="fquita" data-id="${x.id}">Quitar</button>` : ''}</span>`}</li>`;
+  };
+  const filaT = x => `<li class="${x.activo ? '' : 'apagado'}">
+      <span class="pl-tipo">${x.tipo === 'pdf' ? 'PDF' : 'Texto'}</span>
+      <span class="pl-tt"><b>${esc(x.titulo)}</b><small>${nf.format(x.largo)} caracteres${x.activo ? '' : ' · no lo usa'}</small></span>
+      ${puede ? `<span class="pl-botones"><label class="pl-casilla peque"><input type="checkbox" data-pl="textoact" data-id="${x.id}" ${x.activo ? 'checked' : ''}> Lo usa</label>
+        <button class="cbtn" type="button" data-pl="textoed" data-id="${x.id}">Editar</button>
+        <button class="cbtn" type="button" data-pl="textoborra" data-id="${x.id}">Quitar</button></span>` : ''}</li>`;
+  return `<div class="panel" id="pl-textos">
+    <div class="cabpanel"><div><h3>De dónde lo ha sacado</h3>${uso !== null ? `<p class="pl-meta">Lo que sabe ocupa el ${uso} % de lo que puede saber</p>` : ''}</div></div>
+    ${fuentes.length || textos.length ? `<ul class="pl-textos">${fuentes.map(filaF).join('')}${textos.map(filaT).join('')}</ul>`
+      : '<p class="pl-meta">Aquí salen los textos, documentos y respuestas que le des, con lo que ha sacado de cada uno.</p>'}</div>`;
+}
+// Repinta «Dale información» y «De dónde lo ha sacado» sin tocar lo que se está escribiendo.
+function plRepintarTarjetas(){
+  if (VISTA !== 'asistente' || plPasoActual() !== 'sabe' || !PL.rev?.ok || !PL.cambios) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = plPasoSabe();
+  for (const id of ['pl-dar', 'pl-textos']){ const v = $('#' + id), n = tmp.querySelector('#' + id); if (v && n) v.replaceWith(n); }
+}
+async function plSabeDatos(){
+  const slug = PL.slug;
+  const [fu, co, por] = await Promise.all([plRpc('mt_alta_fuentes', { p_slug: slug }), plRpc('mt_conocimiento_fuentes_lista', { p_slug: slug }),
+    plRpc('mt_conocimiento_por_revisar', { p_slug: slug })]);
+  if (PL.slug !== slug) return;
+  if (fu.ok) PL.fuentes = fu; if (co.ok) PL.cono = co; if (por.ok) PL.por = por;
+}
+// Con cambios sin guardar, solo las dos tarjetas; si no, el paso entero (con lo nuevo en amarillo).
+async function plSabeRecargar(){
+  if (VISTA !== 'asistente' || plPasoActual() !== 'sabe') return;
+  if (plSabeCambios()){ await plSabeDatos(); return plRepintarTarjetas(); }
+  return plAsistente(true);
+}
+
+/* Las tres ventanas */
+function plDarModal(titulo, cuerpo){
+  plDictadoParar();
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${titulo}</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div><div class="pl-modal">${cuerpo}</div>`;
+  $('#modal').style.display = 'block';
+}
+const plDarBotones = (f, extra = '') => `<div class="acc"><button class="btn corto" type="button" data-pl="ordenar" data-f="${f}" ${extra}>Ordenar con IA</button>
+  <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div>`;
+function plDarTexto(){
+  plDarModal('Pegar un texto', `<p class="pl-meta">Lo que le contarías a un cliente: qué ofrecéis, precios, horario, condiciones… Hasta 15.000 caracteres.</p>
+    <label for="pl-dt">Título (si quieres)</label><input id="pl-dt" type="text" maxlength="120" placeholder="Por ejemplo: Tarifas 2026">
+    <label for="pl-dx">Texto</label><textarea id="pl-dx" maxlength="15000" rows="12" placeholder="Pega aquí el texto"></textarea>
+    <p class="pl-meta" id="pl-dxn">0 de 15.000 caracteres</p>${plDarBotones('texto')}`);
+  setTimeout(() => $('#pl-dx')?.focus(), 50);
+}
+function plDarArchivos(){
+  PL.dar = null;
+  plDarModal('Subir archivos', `<p class="pl-meta">Un PDF, un Word (.docx) o hasta 5 fotos (JPG, PNG o WebP), por ejemplo de un folleto o de una tabla de precios.</p>
+    <input type="file" id="pl-darch" accept="${PL_ACEPTA}" multiple hidden>
+    <div class="acc" style="margin-top:0"><button class="cbtn" type="button" data-pl="elegir">Elegir archivos</button></div>
+    <p class="pl-meta" id="pl-darl" aria-live="polite"></p>
+    <label for="pl-dt">Título (si quieres)</label><input id="pl-dt" type="text" maxlength="120">
+    ${plDarBotones('archivos', 'disabled')}`);
+}
+function plDarPreguntas(previas, sustituye){
+  const mic = !!plDictado();
+  const resp = i => (previas || []).find(x => x && x.pregunta === PL_PREGUNTAS[i])?.respuesta || '';
+  plDarModal(sustituye ? 'Editar tus respuestas' : 'Cuéntanos tu centro en 5 preguntas', `<p class="pl-meta">Contesta como se lo dirías a un cliente.${mic ? ' Pulsa el micrófono para hablar en lugar de escribir.' : ''}</p>
+    ${PL_PREGUNTAS.map((q, i) => `<div class="pl-preg"><label for="pl-dp${i}">${i + 1}. ${esc(q)}</label>
+      <div class="pl-mic"><textarea id="pl-dp${i}" maxlength="3000" rows="2" placeholder="${esc(PL_PREG_EJ[i])}">${esc(resp(i))}</textarea>
+        ${mic ? `<button type="button" class="cbtn pl-micb" data-pl="mic" data-i="${i}" aria-pressed="false" aria-label="Dictar la respuesta ${i + 1}">${PL_MIC}</button>` : ''}</div></div>`).join('')}
+    ${mic ? '<p class="pl-meta">El dictado lo hace tu navegador.</p>' : ''}
+    ${sustituye ? '<p class="pl-meta">Al ordenarlas de nuevo, sustituyen a las de antes (lo que hayas cambiado tú arriba se queda).</p>' : ''}
+    ${plDarBotones('preguntas', `data-sustituye="${esc(sustituye || '')}"`)}`);
+  setTimeout(() => $('#pl-dp0')?.focus(), 50);
+}
+
+/* Dictado del navegador (SpeechRecognition). Solo sale donde el navegador lo tiene. */
+function plDictar(b){
+  const SR = plDictado(); if (!SR) return;
+  const antes = PL.dicta;
+  if (antes){ plDictadoParar(); if (antes.b === b) return; }
+  const t = $('#pl-dp' + b.dataset.i); if (!t) return;
+  const r = new SR(), base = t.value.trim();
+  r.lang = 'es-ES'; r.continuous = true; r.interimResults = true;
+  r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; t.value = (base ? base + ' ' : '') + s.trim(); };
+  r.onend = () => { if (PL.dicta?.r === r) PL.dicta = null; b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
+  r.onerror = e => { r.onend(); if (e?.error === 'not-allowed') coAviso('El navegador no deja usar el micrófono. Puedes escribir la respuesta.'); };
+  PL.dicta = { r, b }; b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+  try { r.start(); } catch { r.onend(); }
+}
+function plDictadoParar(){ const d = PL.dicta; PL.dicta = null; try { d?.r.stop(); } catch {} if (d?.r.onend) d.r.onend(); }
+
+/* Archivos: un PDF, un Word o hasta 5 fotos, preparados en el navegador */
+async function plArchivosElegidos(input){
+  const fs = [...(input.files || [])]; input.value = '';
+  if (!fs.length) return;
+  const b = $('#mbox [data-pl="ordenar"]'), l = $('#pl-darl');
+  PL.dar = null; if (b) b.disabled = true; if (l) l.textContent = '';
+  const tipo = f => { const n = String(f.name || '').toLowerCase(), t = f.type || '';
+    if (t === 'application/pdf' || n.endsWith('.pdf')) return 'pdf';
+    if (n.endsWith('.docx')) return 'word';
+    if (/^image\/(jpeg|png|webp)$/.test(t) || /\.(jpe?g|png|webp)$/.test(n)) return 'foto';
+    if (n.endsWith('.doc') || t === 'application/msword') return 'doc';
+    return ''; };
+  const tipos = fs.map(tipo);
+  if (tipos.includes('doc')) return coAviso('Los Word antiguos (.doc) no se pueden leer. Guárdalo como .docx o como PDF y vuelve a subirlo.');
+  if (tipos.includes('')) return coAviso('Ese archivo no se puede leer. Sube un PDF, un Word (.docx) o fotos (JPG, PNG o WebP).');
+  if (new Set(tipos).size > 1 || (tipos[0] !== 'foto' && fs.length > 1)) return coAviso('De uno en uno: o un PDF, o un Word, o hasta 5 fotos.');
+  if (tipos[0] === 'foto' && fs.length > 5) return coAviso('Como mucho 5 fotos de una vez.');
+  const nombre = String(fs[0].name || '').replace(/\.[^.]+$/, '').slice(0, 120);
+  if (l) l.textContent = 'Preparando…';
+  let p = null, txt = '';
+  try {
+    if (tipos[0] === 'word'){
+      const texto = (await plDocxTexto(await fs[0].arrayBuffer())).trim();
+      if (!texto) throw new Error('No hemos encontrado texto en este Word.');
+      p = { tipo: 'word', titulo: nombre, texto: texto.slice(0, 15000) };
+      txt = `${fs[0].name}: ${nf.format(Math.min(texto.length, 15000))} caracteres de texto${texto.length > 15000 ? ' (se queda en 15.000)' : ''}.`;
+    } else if (tipos[0] === 'pdf'){
+      const f = fs[0];
+      if (f.size > 15 * 1024 * 1024) throw new Error('El PDF es demasiado grande (más de 15 MB).');
+      const buf = await f.arrayBuffer();
+      let texto = ''; try { texto = await plPdfTexto(buf); } catch { texto = ''; }
+      if (texto.replace(/\s/g, '').length >= 200){
+        p = { tipo: 'pdf', titulo: nombre, texto: texto.slice(0, 15000) };
+        txt = `${f.name}: ${nf.format(Math.min(texto.length, 15000))} caracteres de texto${texto.length > 15000 ? ' (se queda en 15.000)' : ''}.`;
+      } else if (f.size <= 3 * 1024 * 1024){
+        p = { tipo: 'pdf', titulo: nombre, archivos: [{ nombre: String(f.name).slice(0, 120), mime: 'application/pdf', datos_b64: plB64(new Uint8Array(buf)) }] };
+        txt = `${f.name}: no tiene texto (parece escaneado). La IA leerá las páginas.`;
+      } else throw new Error('Este PDF no tiene texto (parece escaneado) y pesa más de 3 MB. Haz fotos de las páginas y súbelas, o pega el texto.');
+    } else {
+      const archivos = [];
+      for (const f of fs){
+        if (f.size > 25 * 1024 * 1024) throw new Error(`«${f.name}» es demasiado grande.`);
+        archivos.push({ nombre: String(f.name).slice(0, 120), mime: 'image/jpeg', datos_b64: await plFotoJpeg(f) });
+      }
+      p = { tipo: 'fotos', titulo: nombre, archivos };
+      txt = archivos.length === 1 ? `1 foto: ${fs[0].name}.` : `${archivos.length} fotos: ${fs.map(f => f.name).join(', ')}.`;
+    }
+  } catch (e) {
+    if (l) l.textContent = '';
+    return coAviso(e?.message && !/^[a-z_]+$/.test(e.message) ? e.message : 'No hemos podido abrir ese archivo.');
+  }
+  PL.dar = p;
+  if (l) l.textContent = txt;
+  const t = $('#pl-dt'); if (t && !t.value.trim()) t.placeholder = nombre;
+  if (b) b.disabled = false;
+}
+function plB64(u8){ let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+// Foto a 1.568 px de lado como mucho, en JPEG (lo que mejor lee la IA y lo que menos pesa).
+async function plFotoJpeg(f){
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error(`No hemos podido abrir «${f.name}».`)); i.src = url; });
+    const k = Math.min(1, 1568 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+// Texto de un Word (.docx) sin librerías: el zip, word/document.xml y sus párrafos (w:p).
+async function plDocxTexto(buf){
+  const NO = 'Ese archivo no es un Word (.docx) que se pueda leer. Guárdalo como .docx o como PDF.';
+  const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), td = new TextDecoder();
+  let fin = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ fin = i; break; }
+  if (fin < 0) throw new Error(NO);
+  let p = dv.getUint32(fin + 16, true), e = null;
+  for (let i = 0, n = dv.getUint16(fin + 10, true); i < n && p + 46 <= u8.length; i++){
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const ln = dv.getUint16(p + 28, true);
+    if (td.decode(u8.subarray(p + 46, p + 46 + ln)) === 'word/document.xml') e = { met: dv.getUint16(p + 10, true), tam: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+    p += 46 + ln + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+  }
+  if (!e) throw new Error(NO);
+  const ini = e.off + 30 + dv.getUint16(e.off + 26, true) + dv.getUint16(e.off + 28, true), datos = u8.subarray(ini, ini + e.tam);
+  let xml;
+  if (e.met === 0) xml = td.decode(datos);
+  else if (e.met === 8 && typeof DecompressionStream !== 'undefined'){
+    const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter();
+    w.write(datos).catch(() => {}); w.close().catch(() => {});
+    const rd = ds.readable.getReader(), partes = []; let n = 0;
+    for (;;){ const { done, value } = await rd.read(); if (done) break; partes.push(value); n += value.length; }
+    const out = new Uint8Array(n); let o = 0; for (const x of partes){ out.set(x, o); o += x.length; }
+    xml = td.decode(out);
+  } else throw new Error('Este navegador no puede abrir el Word. Prueba con Chrome, Edge o Safari al día, o súbelo como PDF.');
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  return [...doc.getElementsByTagNameNS(W, 'p')].map(par => {
+    let t = '';
+    for (const x of par.getElementsByTagNameNS(W, '*')){
+      if (x.localName === 't') t += x.textContent; else if (x.localName === 'tab') t += '\t'; else if (x.localName === 'br' || x.localName === 'cr') t += '\n';
+    }
+    return t;
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* Mandar a ordenar y esperar */
+async function plOrdenar(p, b, sustituye){
+  if (PL.ordenando) return coAviso('Ya estamos ordenando otro. Espera a que termine.');
+  if (b) b.disabled = true;
+  // Editar las respuestas: el servidor quita las de antes al terminar bien, en el mismo paso (si falla, se quedan).
+  if (sustituye) p = { ...p, sustituye: Number(sustituye) };
+  const r = await plRpc('mt_conocimiento_pedir', { p_slug: PL.slug, p });
+  if (!r.ok){
+    if (b?.isConnected) b.disabled = false;
+    return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede añadir información.' : 'No se ha podido mandar. Inténtalo de nuevo.'));
+  }
+  plDictadoParar(); cerrar(); PL.dar = null;
+  PL.ordenando = { id: r.id, titulo: p.titulo || PL_TITULO_DEF[p.tipo] || 'Documento', desde: Date.now() };
+  await plSabeDatos();
+  plRepintarTarjetas();
+  plSondear(r.id);
+}
+async function plSondear(id){
+  const slug = PL.slug;
+  for (;;){
+    await new Promise(r => setTimeout(r, 2000));
+    if (PL.slug !== slug || PL.ordenando?.id !== id) return;
+    // Fuera de «Tu asistente» deja de preguntar; al volver a «Lo que sabe», plSondearPendiente sigue.
+    if (VISTA !== 'asistente'){ PL.ordenando = null; return; }
+    const e = await plRpc('mt_conocimiento_pedido_estado', { p_slug: slug, p_id: id });
+    if (PL.slug !== slug || PL.ordenando?.id !== id) return;
+    if (e.ok && (e.estado === 'hecha' || e.estado === 'fallo')){
+      PL.ordenando = null;
+      const que = plResumen(e.resultado);
+      if (e.estado === 'fallo') coAviso(e.motivo || 'No hemos podido ordenarlo. Vuelve a probar en unos minutos.', false, 8000);
+      else if (plSabeCambios()) coAviso('Listo. Guarda lo que has cambiado y verás lo nuevo en amarillo.', false, 8000);
+      else coAviso((que ? `Listo: ha sacado ${que}.` : 'Listo.') + ' Revisa lo que sale en amarillo.', false, 8000);
+      return plSabeRecargar();
+    }
+    if (!e.ok && e.error === 'no_existe'){ PL.ordenando = null; return plSabeRecargar(); }
+    if (Date.now() - PL.ordenando.desde > 180000){
+      PL.ordenando = null;
+      coAviso('Está tardando más de lo normal. Sigue ordenándose: vuelve a «Lo que sabe» en unos minutos.', false, 8000);
+      return plRepintarTarjetas();
+    }
+  }
+}
+// Al abrir «Lo que sabe» con uno a medias (por ejemplo, tras recargar la página), se sigue esperando.
+function plSondearPendiente(){
+  if (PL.ordenando) return;
+  const x = (PL.cono?.fuentes || []).find(f => f.estado === 'pedido' || f.estado === 'leyendo');
+  if (!x || Date.now() - new Date(x.creado_en || Date.now()).getTime() > 10 * 60000) return;
+  PL.ordenando = { id: x.id, titulo: x.titulo, desde: Date.now() };
+  plRepintarTarjetas(); plSondear(x.id);
+}
+
+/* «De dónde lo ha sacado»: ver, usar, quitar y editar */
+async function plFuenteVer(id){
+  const r = await plRpc('mt_conocimiento_fuente_ver', { p_slug: PL.slug, p_id: Number(id) });
+  if (!r.ok) return coAviso('No se ha podido abrir.');
+  const cuerpo = r.tipo === 'preguntas' && Array.isArray(r.respuestas) && r.respuestas.length
+    ? r.respuestas.map(x => `<p class="pl-vresp"><b>${esc(x.pregunta)}</b><br>${esc(x.respuesta)}</p>`).join('')
+    : `<pre class="pl-vertexto">${esc(r.texto || 'Sin texto.')}</pre>`;
+  plDarModal(esc(r.titulo || 'Texto'), `${cuerpo}<div class="acc"><button class="cbtn" type="button" data-pl="cerrar">Cerrar</button></div>`);
+}
+async function plFuenteUsar(x){
+  x.disabled = true;
+  const r = await plRpc('mt_conocimiento_fuente_usar', { p_slug: PL.slug, p_id: Number(x.dataset.id), p_usa: x.checked });
+  if (!r.ok){ x.checked = !x.checked; x.disabled = false; return coAviso(r.mensaje || 'No se ha podido cambiar.'); }
+  await plSabeDatos(); plRepintarTarjetas();
+}
+async function plFuenteQuitar(b){
+  const x = (PL.cono?.fuentes || []).find(f => String(f.id) === b.dataset.id); if (!x) return;
+  if (!(await crPreguntar({ titulo: `¿Quitar «${x.titulo}»?`, texto: 'Tu asistente deja de saber lo que salió de aquí, salvo lo que hayas cambiado tú.', si: 'Quitar', no: 'No, dejarlo' }))) return;
+  b.disabled = true;
+  const r = await plRpc('mt_conocimiento_fuente_quitar', { p_slug: PL.slug, p_id: x.id });
+  if (!r.ok){ if (b.isConnected) b.disabled = false; return coAviso(r.mensaje || 'No se ha podido quitar.'); }
+  coAviso('Quitado.');
+  return plSabeRecargar();
+}
+async function plFuenteEditar(b){
+  if (PL.ordenando) return coAviso('Ya estamos ordenando otro. Espera a que termine.');
+  const r = await plRpc('mt_conocimiento_fuente_ver', { p_slug: PL.slug, p_id: Number(b.dataset.id) });
+  if (!r.ok) return coAviso('No se ha podido abrir.');
+  plDarPreguntas(r.respuestas || [], b.dataset.id);
+}
+async function plRevisado(b){
+  b.disabled = true;
+  const r = await plRpc('mt_conocimiento_revisado', { p_slug: PL.slug, p_ids: null });
+  if (!r.ok){ if (b.isConnected) b.disabled = false; return coAviso(r.mensaje || 'No se ha podido marcar. Inténtalo de nuevo.'); }
+  PL.por = { ...(PL.por || {}), datos: [], filas: [] };
+  document.querySelectorAll('#vista .pl-revisar').forEach(x => x.classList.remove('pl-revisar'));
+  document.querySelector('#vista .pl-revisa')?.remove();
+  coAviso('Hecho: todo queda como revisado.');
+}
+
+/* ---------- 3. Cómo habla ---------- */
+const plHablaEdit = h => ({ agente: h.agente || '', trato: h.trato === 'usted' ? 'usted' : 'tu',
+  tono: ['cercano', 'profesional', 'directo'].includes(h.tono) ? h.tono : 'cercano', instrucciones: h.instrucciones || '', pasar_persona: h.pasar_persona || '' });
+function plPasoHabla(){
+  const h = PL.habla, e = PL.hablaEdit, a = PL.asp, ae = PL.aspEdit, puede = veEscritura(), dis = puede ? '' : 'disabled';
+  if (!h?.ok || !e) return plFallo(h);
+  const radios = (nombre, ops) => `<div class="pl-chips" role="radiogroup" aria-labelledby="pl-h${nombre}">${ops.map(([k, t]) =>
+    `<label class="pl-chip"><input type="radio" name="pl-${nombre}" value="${k}" data-pl="habla" data-c="${nombre}" ${e[nombre] === k ? 'checked' : ''} ${dis}><span>${t}</span></label>`).join('')}</div>`;
+  const asDis = a?.puede_cambiar ? '' : 'disabled';
+  return `<div class="panel">
+      <div class="cabpanel"><div><h3>Cómo habla tu asistente</h3><p class="pl-meta">Al guardar, Pruébalo tarda unos segundos en notarlo.</p></div></div>
+      <div class="pl-datos">
+        <div class="pl-dato"><label for="pl-hag">Nombre del asistente</label>
+          <input id="pl-hag" type="text" maxlength="40" value="${esc(e.agente)}" placeholder="Por ejemplo: Lucía" data-pl="habla" data-c="agente" ${dis}></div>
+        <div class="pl-dato"><label id="pl-htrato">Trato</label>${radios('trato', [['tu', 'De tú'], ['usted', 'De usted']])}</div>
+        <div class="pl-dato ancho"><label id="pl-htono">Tono</label>${radios('tono', [['cercano', 'Cercano'], ['profesional', 'Profesional'], ['directo', 'Directo y breve']])}</div>
+        <div class="pl-dato ancho"><label for="pl-hin">Instrucciones (lo que debe hacer siempre o nunca)</label>
+          <textarea id="pl-hin" maxlength="2000" rows="5" data-pl="habla" data-c="instrucciones" placeholder="Por ejemplo: ofrece siempre la visita antes de dar el precio de los despachos." ${dis}>${esc(e.instrucciones)}</textarea>
+          <p class="pl-meta pl-pegado">Una por línea. Hasta 2.000 caracteres.</p></div>
+        <div class="pl-dato ancho"><label for="pl-hpp">Cuándo debe dar vuestro contacto o pedir sus datos</label>
+          <textarea id="pl-hpp" maxlength="500" rows="2" data-pl="habla" data-c="pasar_persona" placeholder="Por ejemplo: si quieren negociar el precio o alquilar más de 10 puestos." ${dis}>${esc(e.pasar_persona)}</textarea></div>
+      </div>
+      <p class="pl-candado">${PL_CANDADO}<span>Las reglas básicas las pone SimpliaSpain y no se pueden quitar: no inventar precios ni datos, no hablar de otros temas y no compartir datos de otras personas.</span></p>
+    </div>
+    ${a?.ok && ae ? `<div class="panel pl-aspecto"><div class="cabpanel"><h3>Cómo saluda</h3></div>
+      <label for="pl-ab">Mensaje de bienvenida</label>
+      <textarea id="pl-ab" maxlength="300" rows="3" data-pl="asp" data-c="bienvenida" ${asDis}>${esc(ae.bienvenida)}</textarea>
+      <label>Preguntas sugeridas</label>
+      ${ae.sugeridas.map((s, i) => `<input type="text" maxlength="80" value="${esc(s)}" placeholder="${['¿Tenéis despachos libres?', '¿Cuánto cuesta un puesto fijo?', '¿Puedo ir a verlo?', '¿Qué horario tenéis?'][i]}" data-pl="asp" data-c="sug" data-i="${i}" aria-label="Pregunta sugerida ${i + 1}" ${asDis}>`).join('')}
+    </div>` : ''}
+    ${plSiguiente('poner', puede ? '<button class="btn corto" type="button" data-pl="hablaguarda">Guardar</button>' : '')}`;
+}
+async function plHablaGuardar(b){
+  const e = PL.hablaEdit; if (!e) return;
+  b.disabled = true;
+  try {
+    const r = await plRpc('mt_asistente_como_habla_guardar', { p_slug: PL.slug, p: { agente: e.agente.trim(), trato: e.trato, tono: e.tono,
+      instrucciones: e.instrucciones.trim(), pasar_persona: e.pasar_persona.trim() } });
+    if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido guardar. Inténtalo de nuevo.'));
+    PL.habla = r; PL.hablaEdit = plHablaEdit(r); PL.hablaSucio = false;
+    if (PL.aspSucio && PL.aspEdit && !(await plAspGuardar(null, true))) return;
+    coAviso('Guardado. En unos segundos tu asistente ya habla así.');
+  } finally { if (b.isConnected) b.disabled = false; }
+}
+
+/* ---------- 4. Ponlo en tu web: «Cómo se ve» (nombre y color del chat) ---------- */
+function plAspectoPoner(){
   const a = PL.asp, e = PL.aspEdit;
-  if (!a?.ok) return a?.error === 'sin_chat' ? '<div class="panel"><div class="vacio">Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.</div></div>' : plFallo(a);
+  if (!a?.ok || !e) return '';
   const dis = a.puede_cambiar ? '' : 'disabled';
   const colores = ['#0080FF', '#0A1F4A', '#12B76A', '#7C5CFF', '#E8836B', '#111827'];
-  return `<div class="pl-prueba">
-    <div class="panel pl-aspecto">
-      <h3>Cómo se ve</h3>
+  return `<div class="panel pl-aspecto"><div class="cabpanel"><h3>Cómo se ve</h3></div>
       <label for="pl-at">Nombre del chat</label>
       <input id="pl-at" type="text" maxlength="60" value="${esc(e.titulo)}" placeholder="${esc(a.titulo_auto)}" data-pl="asp" data-c="titulo" ${dis}>
       <label>Color</label>
       <div class="pl-colores">${colores.map(c => `<button type="button" class="pl-color ${e.color.toUpperCase() === c ? 'on' : ''}" style="--c:${c}" data-pl="color" data-c="${c}" aria-label="Color ${c}" ${dis}></button>`).join('')}
         <input type="color" id="pl-acolor" value="${esc(e.color)}" data-pl="asp" data-c="color" aria-label="Otro color" ${dis}>
         <input type="text" id="pl-ahex" maxlength="7" value="${esc(e.color)}" data-pl="asp" data-c="hex" aria-label="Color en hexadecimal" ${dis}></div>
-      <label for="pl-ab">Mensaje de bienvenida</label>
-      <textarea id="pl-ab" maxlength="300" rows="3" data-pl="asp" data-c="bienvenida" ${dis}>${esc(e.bienvenida)}</textarea>
-      <label>Preguntas sugeridas</label>
-      ${e.sugeridas.map((s, i) => `<input type="text" maxlength="80" value="${esc(s)}" placeholder="${['¿Tenéis despachos libres?', '¿Cuánto cuesta un puesto fijo?', '¿Puedo ir a verlo?', '¿Qué horario tenéis?'][i]}" data-pl="asp" data-c="sug" data-i="${i}" ${dis}>`).join('')}
       ${a.puede_cambiar ? '<div class="acc"><button class="btn corto" type="button" data-pl="aspguarda">Guardar</button></div>' : ''}
-    </div>
-    <div class="pl-probar">
-      <div id="pl-vista" class="pl-vista"></div>
-      <p class="pl-meta" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan conversaciones de tu plan.'}</p>
-    </div></div>`;
+    </div>`;
 }
+
+/* ---------- Pruébalo (al lado): la conversación de prueba ---------- */
 const plQuedanTxt = () => PL.prueba.quedan > 0 ? `Te quedan ${PL.prueba.quedan} ${PL.prueba.quedan === 1 ? 'prueba' : 'pruebas'} hoy. No gastan conversaciones de tu plan.` : 'Por hoy ya has hecho todas las pruebas. Mañana puedes seguir.';
 function plVistaChat(){
   const caja = $('#pl-vista'); if (!caja || !PL.aspEdit) return;
@@ -5280,15 +5816,17 @@ async function plProbar(texto){
   else { pr.sesion = null; coAviso(d ? 'El chat no ha podido contestar. Vuelve a probar en un momento.' : 'No se ha podido enviar la pregunta. Revisa la conexión.'); }
   if (VISTA === 'asistente' && $('#pl-vista')){ plVistaChat(); const q = $('#pl-quedan'); if (q) q.textContent = plQuedanTxt(); }
 }
-async function plAspGuardar(b){
+async function plAspGuardar(b, callado){
   const e = PL.aspEdit;
-  if (!/^#[0-9a-f]{6}$/i.test(e.color)) return coAviso('El color tiene que ser como #0080FF.');
-  b.disabled = true;
+  if (!/^#[0-9a-f]{6}$/i.test(e.color)){ coAviso('El color tiene que ser como #0080FF.'); return false; }
+  if (b) b.disabled = true;
   const r = await plRpc('mt_chat_web_aspecto_guardar', { p_slug: PL.slug, p: { titulo: e.titulo.trim(), color: e.color, bienvenida: e.bienvenida.trim(),
     sugeridas: e.sugeridas.map(x => x.trim()).filter(Boolean) } });
-  b.disabled = false;
-  if (!r.ok) return coAviso(r.mensaje || 'No se ha podido guardar.');
-  PL.asp = r; coAviso('Guardado. Tu chat ya se ve así en tu web.');
+  if (b) b.disabled = false;
+  if (!r.ok){ coAviso(r.mensaje || 'No se ha podido guardar.'); return false; }
+  PL.asp = r; PL.aspSucio = false;
+  if (!callado) coAviso('Guardado. Tu chat ya se ve así en tu web.');
+  return true;
 }
 
 /* ---------- 4. Ponlo en tu web ---------- */
@@ -5320,7 +5858,8 @@ function plPasoPoner(){
     <div class="panel"><div class="cabpanel"><h3>Cómo pegarla</h3></div>
       <div class="crm-vistas" role="tablist" aria-label="Tu web está hecha con">${Object.entries(PL_GUIAS).map(([k, [n]]) =>
         `<button type="button" class="crm-vista ${k === PL.guia ? 'on' : ''}" role="tab" aria-selected="${k === PL.guia}" data-pl="guia" data-g="${k}">${n}</button>`).join('')}</div>
-      <ol class="pl-guia">${g[1].map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>`;
+      <ol class="pl-guia">${g[1].map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>
+    ${plAspectoPoner()}`;
 }
 function plDetectadoHtml(x){
   return x.detectado ? `<span class="pl-estado ok">Detectado en ${esc(String(x.detectado.origen).replace(/^https?:\/\//, ''))} · ${esc(desdeEntonces(x.detectado.visto_en).txt)}</span>`
@@ -5405,12 +5944,29 @@ async function plConexiones(silencioso){
   if (!c.ok) return pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plFallo(c), silencioso);
   PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok ? so : null;   // 430: sin el plan, «Disponible en …»
   pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml() + PL_INT_CAJA, silencioso);
+  plConexMarcar(); plConexVigilar();
   await plIntCargar();
+}
+// 05/12: las tarjetas que no van en el plan se apagan y su estado lleva un candado (solo aspecto).
+function plConexMarcar(){
+  for (const e of document.querySelectorAll('#vista .pl-con .pl-concab > .pl-estado')){
+    if (e.textContent.trim() !== 'No va en tu plan' || e.classList.contains('candado')) continue;
+    e.classList.add('candado'); e.insertAdjacentHTML('afterbegin', PL_CANDADO);
+    e.closest('.pl-con')?.classList.add('bloq');
+  }
+}
+// Algunas tarjetas (Correo, Meta Ads, CRM) se pintan solas un poco después: se vuelve a mirar cuando cambian.
+let plConexObs = null;
+function plConexVigilar(){
+  if (plConexObs || !$('#vista')) return;
+  let t = 0;
+  plConexObs = new MutationObserver(() => { if (VISTA !== 'conexiones') return; clearTimeout(t); t = setTimeout(plConexMarcar, 30); });
+  plConexObs.observe($('#vista'), { childList: true, subtree: true });
 }
 const plPlanQue = m => `<p class="pl-meta">${m}</p><div class="acc"><button class="cbtn" type="button" data-pl="irplan">Ver planes</button></div>`;
 function plConexHtml(){
   const c = PL.conex, puede = c.puede_cambiar;
-  const tarjeta = (ico, titulo, estado, cuerpo, guia) => `<div class="panel pl-con"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>${titulo}</h3>${estado}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
+  const tarjeta = (ico, titulo, estado, cuerpo, guia) => `<div class="panel pl-con" data-canal="${{ 'Chat de la web': 'chat', 'WhatsApp': 'wa', 'Conecta tu CRM': 'crm' }[titulo] || ''}"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>${titulo}</h3>${estado}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
   const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
   const ch = c.chat, wa = c.whatsapp, co = c.correo, ag = c.agenda;
   const chat = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M8 13h8M8 16.5h5"/></svg>', 'Chat de la web',
@@ -5445,11 +6001,11 @@ function plCrmHtml(c, puede, tarjeta, est){
 function plAgendaHtml(ag, puede){
   const ico = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   const cab = e => `<div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Agenda de visitas</h3>${e}${plGuia('agenda')}</div>`;
-  if (!ag?.modulo) return `<div class="panel pl-con">${cab('<span class="pl-estado">No va en tu plan</span>')}${plPlanQue('La agenda de visitas va en los planes Individual y Equipo.')}</div>`;
-  if (ag.usa_calcom) return `<div class="panel pl-con">${cab('<span class="pl-estado ok">Con Cal.com</span>')}<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p></div>`;
+  if (!ag?.modulo) return `<div class="panel pl-con" data-canal="agenda">${cab('<span class="pl-estado">No va en tu plan</span>')}${plPlanQue('La agenda de visitas va en los planes Individual y Equipo.')}</div>`;
+  if (ag.usa_calcom) return `<div class="panel pl-con" data-canal="agenda">${cab('<span class="pl-estado ok">Con Cal.com</span>')}<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p></div>`;
   const cfg = PL.agenda, centros = cfg?.centros || [], activos = centros.filter(x => x.activo).length;
   const tope = ag.tope_centros, lleno = tope != null && activos >= tope, encendida = ag.modo === 'todos';
-  return `<div class="panel pl-con pl-conancha">${cab(`<span class="pl-estado ${encendida ? 'ok' : ''}">${encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada'}</span>`)}
+  return `<div class="panel pl-con pl-conancha" data-canal="agenda">${cab(`<span class="pl-estado ${encendida ? 'ok' : ''}">${encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada'}</span>`)}
     <p class="pl-meta">Tu asistente da cita para visitar el centro en tus horas libres y te avisa.</p>
     ${centros.length ? `<ul class="pl-centros">${centros.map(x => `<li class="${x.activo ? '' : 'apagado'}"><span><b>${esc(x.nombre)}</b>
         <small>${esc(x.direccion || 'Sin dirección')} · ${esc(plHorarioResumen(x.horario))}${x.calendario ? ' · calendario conectado' : ''}${x.activo ? '' : ' · no da citas'}</small></span>
@@ -5517,7 +6073,7 @@ const PL_ERR_AGENDA = { horario_no_valido: 'Revisa el horario: cada tramo como 1
   sin_permiso: 'Con esta cuenta no se puede hacer este cambio.' };
 async function plCentroGuardar(b){
   const nombre = $('#pl-cn').value.trim();
-  if (!nombre) return coAviso('Escribe el nombre del centro.');
+  if (!nombre){ irAFalta($('#pl-cn')); return coAviso('Escribe el nombre del centro.'); }
   let horario; try { horario = plLeerHorario(); } catch (e) { return coAviso(e.message); }
   const usadas = (PL.agenda?.centros || []).map(c => c.clave);
   const clave = b.dataset.c || plClave(nombre, usadas);
@@ -5645,7 +6201,7 @@ function plSociosHtml(puede){
   const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
   const estado = !conPlan ? '<span class="pl-estado">No va en tu plan</span>'
     : `<span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' cliente' : ' clientes') : 'Sin clientes'}</span>`;
-  return `<div class="panel pl-con pl-conancha"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Tus clientes</h3>
+  return `<div class="panel pl-con pl-conancha" data-canal="socios"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Tus clientes</h3>
       ${estado}${plGuia('excel-clientes')}</div>
     <p class="pl-meta">${ult && conPlan ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel: felicitamos sus cumpleaños y les pedimos una reseña.'}</p>
     ${conPlan ? `<div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a>
@@ -6491,9 +7047,9 @@ async function pcoGuardar(){
   const f = $('#pco-form'), res = $('#pco-res'), ok = $('#pco-ok'), inp = $('#pco-clave');
   const decir = (t, cl = '') => { res.hidden = false; res.className = 'pco-res ' + cl; res.textContent = t; };
   const email = $('#pco-email').value.trim(), clave = inp.value;
-  if (!email){ $('#pco-email').focus(); return decir('Escribe tu correo.', 'mal'); }
+  if (!email){ irAFalta($('#pco-email')); return decir('Escribe tu correo.', 'mal'); }
   const yaTiene = !!(PCO.datos?.buzones || []).find(x => x.id === f.dataset.id && x.tiene_clave);
-  if (!clave && !yaTiene){ inp.focus(); return decir('Escribe la contraseña del buzón.', 'mal'); }
+  if (!clave && !yaTiene){ irAFalta(inp); return decir('Escribe la contraseña del buzón.', 'mal'); }
   if (!$('#pco-ih').value.trim()) pcoAutorrellenar();
   PCO.ocupado = true; ok.disabled = true;
   try {
@@ -6939,7 +7495,7 @@ document.addEventListener('click', async e => {
   if (a.startsWith('crm') && typeof plCrmClic === 'function') return plCrmClic(b);   // módulo «Conecta tu CRM» (otra sesión)
   if (a === 'datos') return plDatosDescargar(b);
   if (a === 'reintentar') return plPintar(VISTA);
-  if (a === 'cerrar') return cerrar();
+  if (a === 'cerrar'){ plDictadoParar(); return cerrar(); }
   if (a === 'paso') return plIrPaso(b.dataset.paso);
   if (a === 'releer') return plReleer(b);
   if (a === 'anadir'){
@@ -6961,8 +7517,30 @@ document.addEventListener('click', async e => {
   }
   if (a === 'guardar') return plBotonGuardar(b);
   if (a === 'confirmar') return plConfirmar(b);
-  if (a === 'texto') return plTextoModal();
-  if (a === 'pdf') return $('#pl-pdf')?.click();
+  // 470: «Dale información», «De dónde lo ha sacado» y «Cómo habla»
+  if (a === 'dar') return b.dataset.f === 'texto' ? plDarTexto() : b.dataset.f === 'archivos' ? plDarArchivos() : plDarPreguntas();
+  if (a === 'elegir') return $('#pl-darch')?.click();
+  if (a === 'mic') return plDictar(b);
+  if (a === 'ordenar'){
+    const f = b.dataset.f;
+    let p;
+    if (f === 'texto'){
+      p = { tipo: 'texto', titulo: $('#pl-dt').value.trim(), texto: $('#pl-dx').value };
+      if (!p.texto.trim()) return coAviso('Pega primero el texto.');
+    } else if (f === 'archivos'){
+      if (!PL.dar) return coAviso('Elige primero un archivo.');
+      p = { ...PL.dar, titulo: $('#pl-dt').value.trim() || PL.dar.titulo };
+    } else {
+      p = { tipo: 'preguntas', titulo: '', respuestas: PL_PREGUNTAS.map((q, i) => ({ pregunta: q, respuesta: ($('#pl-dp' + i)?.value || '').trim() })) };
+      if (p.respuestas.every(x => !x.respuesta)) return coAviso('Contesta al menos una pregunta.');
+    }
+    return plOrdenar(p, b, f === 'preguntas' ? b.dataset.sustituye : '');
+  }
+  if (a === 'fver') return plFuenteVer(b.dataset.id);
+  if (a === 'fquita') return plFuenteQuitar(b);
+  if (a === 'fedita') return plFuenteEditar(b);
+  if (a === 'revisado') return plRevisado(b);
+  if (a === 'hablaguarda') return plHablaGuardar(b);
   if (a === 'textoed'){ const x = (PL.fuentes?.textos || []).find(t => String(t.id) === b.dataset.id); return x && plTextoModal(x); }
   if (a === 'textoguarda') return plTextoGuardar(b);
   if (a === 'textoborra'){
@@ -6970,7 +7548,7 @@ document.addEventListener('click', async e => {
     if (!(await crPreguntar({ titulo: `¿Quitar «${x.titulo}»?`, texto: 'Tu asistente dejará de saberlo.', si: 'Quitar', no: 'No, dejarlo' }))) return;
     return plTextoCambiar(x.id, { borrar: true }, b);
   }
-  if (a === 'color'){ PL.aspEdit.color = b.dataset.c; $('#pl-acolor').value = b.dataset.c; $('#pl-ahex').value = b.dataset.c;
+  if (a === 'color'){ PL.aspEdit.color = b.dataset.c; PL.aspSucio = true; $('#pl-acolor').value = b.dataset.c; $('#pl-ahex').value = b.dataset.c;
     document.querySelectorAll('.pl-color').forEach(x => x.classList.toggle('on', x === b)); return plVistaChat(); }
   if (a === 'aspguarda') return plAspGuardar(b);
   if (a === 'sug') return plProbar(b.dataset.t);
@@ -6980,7 +7558,7 @@ document.addEventListener('click', async e => {
     catch { const r = document.createRange(); r.selectNodeContents($('#pl-linea')); getSelection().removeAllRanges(); getSelection().addRange(r); coAviso('Selecciónala y cópiala con Ctrl+C.'); }
     return;
   }
-  if (a === 'guia'){ PL.guia = b.dataset.g; return pintaEn(plCabAsistente('poner') + plPasoPoner(), true); }
+  if (a === 'guia'){ PL.guia = b.dataset.g; return plRepintar(); }
   if (a === 'chat'){ PL.chatAbierto = b.dataset.id; PL.chatMsgs = null; return plChats(); }
   if (a === 'chatvolver'){ PL.chatAbierto = null; return plChats(); }
   if (a === 'irplan') return irA('plan');
@@ -7005,10 +7583,12 @@ document.addEventListener('click', async e => {
   if (a === 'portal') return plPortal(b);
 });
 document.addEventListener('input', e => {
-  const x = e.target.closest?.('#vista [data-pl], #mbox #pl-tx');
+  const x = e.target.closest?.('#vista [data-pl], #mbox #pl-tx, #mbox #pl-dx');
   if (!x) return;
   if (x.id === 'pl-tx'){ const n = $('#pl-txn'); if (n) n.textContent = `${nf.format(x.value.length)} de 15.000 caracteres`; return; }
+  if (x.id === 'pl-dx'){ const n = $('#pl-dxn'); if (n) n.textContent = `${nf.format(x.value.length)} de 15.000 caracteres`; return; }
   const a = x.dataset.pl;
+  if (a === 'habla' && PL.hablaEdit){ PL.hablaEdit[x.dataset.c] = x.value; PL.hablaSucio = true; return; }
   if (a === 'dato' && PL.cambios){ PL.cambios.datos[x.dataset.c] = x.value; return; }
   if (a === 'fila' && PL.cambios){
     const t = x.dataset.t, k = x.dataset.k, f = PL.rev[t].find(y => (y.id != null ? String(y.id) : y._nuevo) === k);
@@ -7016,6 +7596,7 @@ document.addEventListener('input', e => {
   }
   if (a === 'asp' && PL.aspEdit){
     const c = x.dataset.c, e2 = PL.aspEdit;
+    PL.aspSucio = true;
     if (c === 'titulo') e2.titulo = x.value;
     else if (c === 'bienvenida') e2.bienvenida = x.value;
     else if (c === 'sug') e2.sugeridas[Number(x.dataset.i)] = x.value;
@@ -7027,7 +7608,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const x = e.target;
-  if (x.id === 'pl-pdf') return plPdfElegido(x);
+  if (x.id === 'pl-darch') return plArchivosElegidos(x);
   if (x.id === 'pl-socios') return plSociosElegido(x);
   if (!x.closest?.('#vista')) return;
   const a = x.dataset?.pl;
@@ -7040,12 +7621,16 @@ document.addEventListener('change', e => {
   }
   if (a === 'sinprecios' && PL.cambios){ PL.cambios.sinPrecios = x.checked === !!PL.rev.sin_precios ? null : x.checked; return; }
   if (a === 'textoact') return plTextoCambiar(x.dataset.id, { activo: x.checked }, x);
+  if (a === 'fusa') return plFuenteUsar(x);
+  if (a === 'habla' && PL.hablaEdit && x.checked){ PL.hablaEdit[x.dataset.c] = x.value; PL.hablaSucio = true; }
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest?.('form[data-pl="probar"]'); if (!f) return;
   e.preventDefault();
   const t = $('#pl-vtxt'); const v = t.value; t.value = ''; plProbar(v);
 });
+// 470: Pruébalo se queda abierto o plegado como lo deje la persona.
+document.addEventListener('toggle', e => { if (e.target?.id === 'pl-lado') PL.ladoAbierto = e.target.open; }, true);
 document.addEventListener('keydown', e => {
   if (e.target.id === 'pl-vtxt' && e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); e.target.closest('form').requestSubmit(); }
 });
@@ -11230,7 +11815,7 @@ function coAccion(el, e){
     case 'cborrar': return coBorrarCarpeta(id);
     case 'cguardar': {
       const nombre = $('#cfnom').value.trim();
-      if (!nombre) return coAviso('Ponle un nombre a la carpeta.');
+      if (!nombre){ irAFalta($('#cfnom')); return coAviso('Ponle un nombre a la carpeta.'); }
       if (CO.carpetas.some(k => k.nombre.toLowerCase() === nombre.toLowerCase() && k.id !== id)) return coAviso('Ya hay una carpeta con ese nombre.');
       const datos = { nombre, que: $('#cfque').value.trim(), remitente: $('#cfrem').value.trim(), asunto: $('#cfasu').value.trim() };
       if (id) Object.assign(coCarp(id), datos);
@@ -11468,7 +12053,7 @@ function coChipsAnadir(input){
 function coUsuarioAnadir(){
   if (!esAdminCorreo()) return;
   const email = $('#couemail').value.trim().toLowerCase(), nombre = $('#counom').value.trim(), rol = $('#courol').value;
-  if (!CO_EMAIL.test(email)) return coAviso('Escribe un correo válido.');
+  if (!CO_EMAIL.test(email)){ irAFalta($('#couemail')); return coAviso('Escribe un correo válido.'); }
   const lista = CO.usuarios[CO.cliente] = CO.usuarios[CO.cliente] || [];
   if (lista.some(u => u.email === email)) return coAviso('Esa persona ya tiene acceso.');
   lista.push({ email, nombre: nombre || email.split('@')[0], rol });
@@ -11996,7 +12581,7 @@ function cuPintar(){
   });
   $('#cucrear').onclick = async () => {
     const email = $('#cuemail').value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ $('#cuemail').focus(); return coAviso('Escribe un correo válido.'); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ irAFalta($('#cuemail')); return coAviso('Escribe un correo válido.'); }
     const operador = emp.value === '__operador';
     const empresa = (d.empresas || []).find(x => x.slug === emp.value);
     const b = $('#cucrear'); b.disabled = true; b.textContent = 'Creando…';
@@ -14612,11 +15197,11 @@ async function pintarAjustes(silencioso){
       const v = leerNumero($(sel).value);
       if (v === undefined){
         m.textContent = `${nombre} ${tiene} que ser un número, por ejemplo 350 o 22,5.`;
-        m.className = 'msg-err'; $(sel).focus(); return;
+        m.className = 'msg-err'; irAFalta($(sel)); return;
       }
       if (v !== null && (v < 0 || v > max)){
         m.textContent = `${nombre} ${tiene} que estar entre 0 y ${nf.format(max)}.`;
-        m.className = 'msg-err'; $(sel).focus(); return;
+        m.className = 'msg-err'; irAFalta($(sel)); return;
       }
       vals[clave] = v;
     }
@@ -18558,7 +19143,7 @@ function afAbrir(op){
     e.preventDefault();
     if (enviando) return;
     const t = texto.value.trim();
-    if (t.length < 5){ decir('Cuéntanos un poco qué ha pasado.', true); texto.focus(); return; }
+    if (t.length < 5){ decir('Cuéntanos un poco qué ha pasado.', true); irAFalta(texto); return; }
     enviando = true; enviar.disabled = true; enviar.textContent = 'Enviando…'; decir('');
     const body = { origen: op.origen, slug: op.slug || undefined, texto: t, pantalla: location.href,
       navegador: navigator.userAgent, ventana: `${innerWidth}x${innerHeight}`, version: op.version || '',

@@ -202,6 +202,9 @@
   .otp.bien input{border-color:var(--verde-icono);background:var(--verde-fondo)}
   .otp.sacude{animation:sacude .38s cubic-bezier(.36,.07,.19,.97)}
   @keyframes sacude{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  /* 05/12 (usuario): al enviar con algo sin rellenar, se va al primero que falta, centrado, y se marca en rojo */
+  .campo.sacude,.check.sacude{animation:sacude .38s cubic-bezier(.36,.07,.19,.97)}
+  .entrada[aria-invalid=true]{box-shadow:0 0 0 3px rgba(180,35,24,.12)}
   .otp input:disabled{opacity:.7}
   @media (max-width:380px){ .otp{gap:7px} .otp input:nth-of-type(4){margin-left:4px} .otp input{font-size:22px} }
   .otp-estado{min-height:22px;margin-top:12px;font-size:14px;display:flex;align-items:center;gap:8px;color:var(--suave)}
@@ -721,6 +724,27 @@ function errorCampo(id, texto){
   m.innerHTML = ICONO.error; m.append(el('span', { text: texto }));
   const d = (i.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
   if (!d.includes(id + '-error')) i.setAttribute('aria-describedby', [...d, id + '-error'].join(' '));
+}
+// 05/12: lleva al campo que falta: lo centra en la pantalla, le pone el foco y lo sacude un momento.
+function irAlFallo(id){
+  const i = typeof id === 'string' ? $(id) : id; if (!i) return;
+  const caja = i.closest('.campo') || i.closest('.check') || i;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  caja.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+  i.focus({ preventScroll: true });
+  if (!quieto){ caja.classList.remove('sacude'); void caja.offsetWidth; caja.classList.add('sacude'); setTimeout(() => caja.classList.remove('sacude'), 450); }
+}
+// En «Revisa tu asistente»: al primer dato con «Falta» o «Sin precio»; si no hay ninguno, a la lista de lo que falta.
+function irAlPrimerFalta(){
+  const etqs = [...document.querySelectorAll('#pRevisar .etq.falta')];
+  for (const e of etqs){
+    const inp = (e.closest('.campo') || e.parentElement)?.querySelector('input, textarea, select');
+    if (!inp) continue;
+    inp.setAttribute('aria-invalid', 'true');
+    inp.addEventListener('input', () => inp.removeAttribute('aria-invalid'), { once: true });
+  }
+  const primero = etqs.map((e) => (e.closest('.campo') || e.parentElement)?.querySelector('input, textarea, select')).find(Boolean);
+  if (primero) irAlFallo(primero); else $('motivos').scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 function limpiarErrores(form){ form.querySelectorAll('[aria-invalid=true]').forEach((i) => errorCampo(i.id, '')); }
 function ocupado(b, si, texto){
@@ -2059,7 +2083,7 @@ $('fPedir').addEventListener('submit', async (ev) => {
   if (!telefono) malos.push(['telefono', errorTelefono('telefono')]);
   const mc = errorCiudad(ciudad); if (mc) malos.push(['ciudad', mc]);
   if (!$('acepto').checked) malos.push(['acepto', ACEPTAR]);
-  if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); $(malos[0][0]).focus(); return; }
+  if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); irAlFallo(malos[0][0]); return; }
   const b = $('bPedir'); ocupado(b, true, 'Mandando el código…');
   try {
     CUENTA = { email, clave, telefono, ciudad };
@@ -2147,7 +2171,7 @@ $('fDatos').addEventListener('submit', async (ev) => {
   if (!telefono) malos.push(['telefono2', errorTelefono('telefono2')]);
   const mc = errorCiudad(ciudad); if (mc) malos.push(['ciudad2', mc]);
   if (!$('acepto3').checked) malos.push(['acepto3', ACEPTAR]);
-  if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); $(malos[0][0]).focus(); return; }
+  if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); irAlFallo(malos[0][0]); return; }
   const c = await cargarContrato();
   if (!c) return aviso(MENSAJE_GENERAL);
   const b = $('bDatos'); ocupado(b, true, 'Guardando…');
@@ -2264,8 +2288,8 @@ $('web2').addEventListener('paste', () => setTimeout(() => { $('web2').value = $
 $('fWeb').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso(''); limpiarErrores($('fWeb'));
   const web = $('web2').value.trim().replace(/^https?:\/\//i, '');
-  if (!web){ errorCampo('web2', 'Escribe la dirección de la web de tu centro.'); return $('web2').focus(); }
-  if (!/^[^\s/]+\.[a-z]{2,}([/?#].*)?$/i.test(web)){ errorCampo('web2', 'Escríbela como la ves en el navegador, por ejemplo www.tucentro.es.'); return $('web2').focus(); }
+  if (!web){ errorCampo('web2', 'Escribe la dirección de la web de tu centro.'); return irAlFallo('web2'); }
+  if (!/^[^\s/]+\.[a-z]{2,}([/?#].*)?$/i.test(web)){ errorCampo('web2', 'Escríbela como la ves en el navegador, por ejemplo www.tucentro.es.'); return irAlFallo('web2'); }
   // El contrato ya se aceptó en el paso 1 (con sesión); solo los enlaces de antes del 451 lo piden aquí
   const confirmar = MODO_WEB === 'confirmar';
   if (confirmar && !$('acepto2').checked){ errorCampo('acepto2', ACEPTAR); return; }
@@ -2624,11 +2648,11 @@ $('bConfirmar').addEventListener('click', async () => {
   try {
     if (!(await guardar())) return;
     if (REV.estado === 'confirmada') return seguir();
-    if (!REV.puede_confirmar){ pintarMotivos(); $('motivos').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (!REV.puede_confirmar){ pintarMotivos(); irAlPrimerFalta(); return; }
     const r = await rpc('mt_alta_confirmar', { p_slug: SLUG });
     if (!r.ok){
       ph('alta_error', { paso: 'confirmar', codigo: r.error || '' });
-      if (r.error === 'faltan_datos'){ REV.puede_confirmar = false; REV.motivos_no = r.motivos_no || []; pintarMotivos(); $('motivos').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      if (r.error === 'faltan_datos'){ REV.puede_confirmar = false; REV.motivos_no = r.motivos_no || []; pintarMotivos(); irAlPrimerFalta(); return; }
       return aviso(r.mensaje || MENSAJE_GENERAL);
     }
     phUnaVez('alta_confirmada', { plan: (r.plan && r.plan.plan) || '' });

@@ -2807,6 +2807,9 @@ dialog::backdrop{background:rgba(10,14,26,.32);-webkit-backdrop-filter:blur(6px)
 /* --- 3 · sacudida en los errores --- */
 @keyframes sacude{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 #err:not(:empty),.faviso.mal,.cq-mal:not([hidden]),.sacude{animation:sacude 360ms var(--ease-out)}
+/* 05/12 (usuario): lo que falta al guardar se marca en rojo y la pantalla va a lo primero que falta (irAFalta) */
+:is(input,textarea,select).falta{border-color:var(--rojo-texto,#B42318)!important;box-shadow:0 0 0 3px rgba(180,35,24,.14)!important}
+.falta-caja{outline:2px solid #F04438;outline-offset:4px;border-radius:12px}
 
 /* --- 4 · cambio de pestaña con dirección: ver irA (Web Animations) --- */
 
@@ -3525,6 +3528,32 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 .pl-conico{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--aire);color:var(--profundo);flex:none}
 .pl-conico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pl-con .acc{margin-top:14px}
+/* 05/12 (usuario: «recuadros mal ajustados y texto que se sale; más visual»): cabecera en rejilla (icono grande,
+   título con todo el ancho, «Ver guía» arriba a la derecha y el estado debajo del título), tarjetas del mismo alto
+   con los botones abajo, un color por canal y las que no van en el plan, apagadas y con candado. */
+.pl-cons{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:22px}
+.pl-cons > .pl-con{margin:0;display:flex;flex-direction:column;min-width:0;padding:22px;transition:box-shadow .2s var(--ease-out),border-color .2s var(--ease-out)}
+.pl-cons > .pl-con:hover{border-color:#D3DEEE;box-shadow:0 6px 20px -10px rgba(10,31,74,.18)}
+.pl-cons > .pl-con > .acc:last-child{margin-top:auto;padding-top:14px}
+.pl-concab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ico tit guia" "ico est est";column-gap:12px;row-gap:4px;align-items:center;margin-bottom:14px}
+.pl-concab > .pl-conico{grid-area:ico;width:44px;height:44px;border-radius:12px}
+.pl-concab > .pl-conico svg{width:22px;height:22px}
+.pl-concab > h3{grid-area:tit;font-size:16px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.pl-concab > .pl-estado{grid-area:est;justify-self:start}
+.pl-concab > .pl-verguia{grid-area:guia;align-self:start;padding-top:2px}
+.pl-concab:not(:has(> .pl-estado)) > h3{grid-row:1/3}
+.pl-con .pl-meta{overflow-wrap:anywhere}
+.pl-con[data-canal="wa"] .pl-conico{background:#E7F8EE;color:#0B7A3E}
+.pl-con[data-canal="crm"] .pl-conico,.pl-con.ccr .pl-conico{background:#F3EAFE;color:#7E22CE}
+.pl-con.pco .pl-conico{background:#EEF0FF;color:#4338CA}
+.pl-con.pme .pl-conico{background:#E8F0FE;color:#1458C8}
+.pl-con[data-canal="agenda"] .pl-conico{background:#FFF1E6;color:#B45309}
+.pl-con[data-canal="socios"] .pl-conico{background:#E3F7F3;color:#0F766E}
+.pl-con.bloq{background:#FAFBFD}
+.pl-con.bloq .pl-conico{background:#EEF1F5;color:#7A8699}
+.pl-con.bloq h3{color:var(--tinta-suave)}
+.pl-estado.candado{gap:5px;background:#EEF1F5;color:#5B6B82}
+.pl-estado.candado svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pl-centros{list-style:none;margin:12px 0 0;padding:0}
 .pl-centros li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--linea)}
 .pl-centros li span{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -3849,7 +3878,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-04d · entrada en dos pasos (país y correo, después la contraseña)';
+const VERSION = '2026-12-05a · Conexiones con tarjetas del mismo alto, color por canal y candado; al guardar con algo sin rellenar, va a lo primero que falta y lo marca en rojo; antes 04d: entrada en dos pasos';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5109,14 +5138,39 @@ async function plBotonGuardar(b){
     if (await plGuardarSabe()){ await plSabeDatos(); plRepintar(); coAviso('Guardado. Tu asistente ya lo sabe.'); }
   } finally { if (b.isConnected) b.disabled = false; }
 }
+// 05/12 (usuario): «que te lleve directamente a la primera cosa que te falta y se ponga en rojo».
+// Centra el campo (o la caja) en la pantalla, le pone el foco y lo marca hasta que se escribe en él.
+function irAFalta(el){
+  if (!el) return;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+  if (el.matches('input, textarea, select')){
+    el.classList.add('falta'); el.setAttribute('aria-invalid', 'true');
+    el.focus({ preventScroll: true });
+    const quitar = () => { el.classList.remove('falta'); el.removeAttribute('aria-invalid'); };
+    el.addEventListener('input', quitar, { once: true }); el.addEventListener('change', quitar, { once: true });
+  } else {
+    el.classList.add('falta-caja'); setTimeout(() => el.classList.remove('falta-caja'), 2600);
+  }
+  if (!quieto){ el.classList.remove('sacude'); void el.offsetWidth; el.classList.add('sacude'); }
+}
+// «Lo que sabe»: todos los datos con «Falta» en rojo y la pantalla al primero; si lo que falta es un precio, a Servicios.
+function plIrAFalta(){
+  const campos = [...document.querySelectorAll('#vista .pl-dato')].filter(d => d.querySelector('.pl-etq.falta'))
+    .map(d => d.querySelector('input, textarea, select')).filter(Boolean);
+  campos.slice(1).forEach(c => { c.classList.add('falta'); c.addEventListener('input', () => c.classList.remove('falta'), { once: true }); });
+  if (campos.length) return irAFalta(campos[0]);
+  const motivos = (PL.rev?.motivos_no || []).join(' ').toLowerCase();
+  irAFalta(/precio|servicio/.test(motivos) && $('#pl-l-servicios') ? $('#pl-l-servicios') : $('#vista .pl-aviso.ojo'));
+}
 async function plConfirmar(b){
   b.disabled = true;
   try {
     if (!(await plGuardarSabe())) return;
-    if (!PL.rev.puede_confirmar){ plRepintar(); return coAviso('Todavía falta algo: mira la lista de abajo.'); }
+    if (!PL.rev.puede_confirmar){ plRepintar(); plIrAFalta(); return coAviso('Todavía falta algo: te llevamos a lo primero.'); }
     const r = await plRpc('mt_alta_confirmar', { p_slug: PL.slug });
     if (!r.ok){
-      if (r.error === 'faltan_datos'){ PL.rev.puede_confirmar = false; PL.rev.motivos_no = r.motivos_no || []; plRepintar(); return coAviso('Todavía falta algo: mira la lista de abajo.'); }
+      if (r.error === 'faltan_datos'){ PL.rev.puede_confirmar = false; PL.rev.motivos_no = r.motivos_no || []; plRepintar(); plIrAFalta(); return coAviso('Todavía falta algo: te llevamos a lo primero.'); }
       return coAviso(r.mensaje || 'No se ha podido poner en marcha. Inténtalo de nuevo.');
     }
     PL.alta = { ...(PL.alta || {}), estado: 'confirmada' };
@@ -5891,12 +5945,29 @@ async function plConexiones(silencioso){
   if (!c.ok) return pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plFallo(c), silencioso);
   PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok ? so : null;   // 430: sin el plan, «Disponible en …»
   pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml() + PL_INT_CAJA, silencioso);
+  plConexMarcar(); plConexVigilar();
   await plIntCargar();
+}
+// 05/12: las tarjetas que no van en el plan se apagan y su estado lleva un candado (solo aspecto).
+function plConexMarcar(){
+  for (const e of document.querySelectorAll('#vista .pl-con .pl-concab > .pl-estado')){
+    if (e.textContent.trim() !== 'No va en tu plan' || e.classList.contains('candado')) continue;
+    e.classList.add('candado'); e.insertAdjacentHTML('afterbegin', PL_CANDADO);
+    e.closest('.pl-con')?.classList.add('bloq');
+  }
+}
+// Algunas tarjetas (Correo, Meta Ads, CRM) se pintan solas un poco después: se vuelve a mirar cuando cambian.
+let plConexObs = null;
+function plConexVigilar(){
+  if (plConexObs || !$('#vista')) return;
+  let t = 0;
+  plConexObs = new MutationObserver(() => { if (VISTA !== 'conexiones') return; clearTimeout(t); t = setTimeout(plConexMarcar, 30); });
+  plConexObs.observe($('#vista'), { childList: true, subtree: true });
 }
 const plPlanQue = m => `<p class="pl-meta">${m}</p><div class="acc"><button class="cbtn" type="button" data-pl="irplan">Ver planes</button></div>`;
 function plConexHtml(){
   const c = PL.conex, puede = c.puede_cambiar;
-  const tarjeta = (ico, titulo, estado, cuerpo, guia) => `<div class="panel pl-con"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>${titulo}</h3>${estado}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
+  const tarjeta = (ico, titulo, estado, cuerpo, guia) => `<div class="panel pl-con" data-canal="${{ 'Chat de la web': 'chat', 'WhatsApp': 'wa', 'Conecta tu CRM': 'crm' }[titulo] || ''}"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>${titulo}</h3>${estado}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
   const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
   const ch = c.chat, wa = c.whatsapp, co = c.correo, ag = c.agenda;
   const chat = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M8 13h8M8 16.5h5"/></svg>', 'Chat de la web',
@@ -5931,11 +6002,11 @@ function plCrmHtml(c, puede, tarjeta, est){
 function plAgendaHtml(ag, puede){
   const ico = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   const cab = e => `<div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Agenda de visitas</h3>${e}${plGuia('agenda')}</div>`;
-  if (!ag?.modulo) return `<div class="panel pl-con">${cab('<span class="pl-estado">No va en tu plan</span>')}${plPlanQue('La agenda de visitas va en los planes Individual y Equipo.')}</div>`;
-  if (ag.usa_calcom) return `<div class="panel pl-con">${cab('<span class="pl-estado ok">Con Cal.com</span>')}<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p></div>`;
+  if (!ag?.modulo) return `<div class="panel pl-con" data-canal="agenda">${cab('<span class="pl-estado">No va en tu plan</span>')}${plPlanQue('La agenda de visitas va en los planes Individual y Equipo.')}</div>`;
+  if (ag.usa_calcom) return `<div class="panel pl-con" data-canal="agenda">${cab('<span class="pl-estado ok">Con Cal.com</span>')}<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p></div>`;
   const cfg = PL.agenda, centros = cfg?.centros || [], activos = centros.filter(x => x.activo).length;
   const tope = ag.tope_centros, lleno = tope != null && activos >= tope, encendida = ag.modo === 'todos';
-  return `<div class="panel pl-con pl-conancha">${cab(`<span class="pl-estado ${encendida ? 'ok' : ''}">${encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada'}</span>`)}
+  return `<div class="panel pl-con pl-conancha" data-canal="agenda">${cab(`<span class="pl-estado ${encendida ? 'ok' : ''}">${encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada'}</span>`)}
     <p class="pl-meta">Tu asistente da cita para visitar el centro en tus horas libres y te avisa.</p>
     ${centros.length ? `<ul class="pl-centros">${centros.map(x => `<li class="${x.activo ? '' : 'apagado'}"><span><b>${esc(x.nombre)}</b>
         <small>${esc(x.direccion || 'Sin dirección')} · ${esc(plHorarioResumen(x.horario))}${x.calendario ? ' · calendario conectado' : ''}${x.activo ? '' : ' · no da citas'}</small></span>
@@ -6003,7 +6074,7 @@ const PL_ERR_AGENDA = { horario_no_valido: 'Revisa el horario: cada tramo como 1
   sin_permiso: 'Con esta cuenta no se puede hacer este cambio.' };
 async function plCentroGuardar(b){
   const nombre = $('#pl-cn').value.trim();
-  if (!nombre) return coAviso('Escribe el nombre del centro.');
+  if (!nombre){ irAFalta($('#pl-cn')); return coAviso('Escribe el nombre del centro.'); }
   let horario; try { horario = plLeerHorario(); } catch (e) { return coAviso(e.message); }
   const usadas = (PL.agenda?.centros || []).map(c => c.clave);
   const clave = b.dataset.c || plClave(nombre, usadas);
@@ -6131,7 +6202,7 @@ function plSociosHtml(puede){
   const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
   const estado = !conPlan ? '<span class="pl-estado">No va en tu plan</span>'
     : `<span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' cliente' : ' clientes') : 'Sin clientes'}</span>`;
-  return `<div class="panel pl-con pl-conancha"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Tus clientes</h3>
+  return `<div class="panel pl-con pl-conancha" data-canal="socios"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Tus clientes</h3>
       ${estado}${plGuia('excel-clientes')}</div>
     <p class="pl-meta">${ult && conPlan ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel: felicitamos sus cumpleaños y les pedimos una reseña.'}</p>
     ${conPlan ? `<div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a>
@@ -6977,9 +7048,9 @@ async function pcoGuardar(){
   const f = $('#pco-form'), res = $('#pco-res'), ok = $('#pco-ok'), inp = $('#pco-clave');
   const decir = (t, cl = '') => { res.hidden = false; res.className = 'pco-res ' + cl; res.textContent = t; };
   const email = $('#pco-email').value.trim(), clave = inp.value;
-  if (!email){ $('#pco-email').focus(); return decir('Escribe tu correo.', 'mal'); }
+  if (!email){ irAFalta($('#pco-email')); return decir('Escribe tu correo.', 'mal'); }
   const yaTiene = !!(PCO.datos?.buzones || []).find(x => x.id === f.dataset.id && x.tiene_clave);
-  if (!clave && !yaTiene){ inp.focus(); return decir('Escribe la contraseña del buzón.', 'mal'); }
+  if (!clave && !yaTiene){ irAFalta(inp); return decir('Escribe la contraseña del buzón.', 'mal'); }
   if (!$('#pco-ih').value.trim()) pcoAutorrellenar();
   PCO.ocupado = true; ok.disabled = true;
   try {
@@ -11744,7 +11815,7 @@ function coAccion(el, e){
     case 'cborrar': return coBorrarCarpeta(id);
     case 'cguardar': {
       const nombre = $('#cfnom').value.trim();
-      if (!nombre) return coAviso('Ponle un nombre a la carpeta.');
+      if (!nombre){ irAFalta($('#cfnom')); return coAviso('Ponle un nombre a la carpeta.'); }
       if (CO.carpetas.some(k => k.nombre.toLowerCase() === nombre.toLowerCase() && k.id !== id)) return coAviso('Ya hay una carpeta con ese nombre.');
       const datos = { nombre, que: $('#cfque').value.trim(), remitente: $('#cfrem').value.trim(), asunto: $('#cfasu').value.trim() };
       if (id) Object.assign(coCarp(id), datos);
@@ -11982,7 +12053,7 @@ function coChipsAnadir(input){
 function coUsuarioAnadir(){
   if (!esAdminCorreo()) return;
   const email = $('#couemail').value.trim().toLowerCase(), nombre = $('#counom').value.trim(), rol = $('#courol').value;
-  if (!CO_EMAIL.test(email)) return coAviso('Escribe un correo válido.');
+  if (!CO_EMAIL.test(email)){ irAFalta($('#couemail')); return coAviso('Escribe un correo válido.'); }
   const lista = CO.usuarios[CO.cliente] = CO.usuarios[CO.cliente] || [];
   if (lista.some(u => u.email === email)) return coAviso('Esa persona ya tiene acceso.');
   lista.push({ email, nombre: nombre || email.split('@')[0], rol });
@@ -12510,7 +12581,7 @@ function cuPintar(){
   });
   $('#cucrear').onclick = async () => {
     const email = $('#cuemail').value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ $('#cuemail').focus(); return coAviso('Escribe un correo válido.'); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ irAFalta($('#cuemail')); return coAviso('Escribe un correo válido.'); }
     const operador = emp.value === '__operador';
     const empresa = (d.empresas || []).find(x => x.slug === emp.value);
     const b = $('#cucrear'); b.disabled = true; b.textContent = 'Creando…';
@@ -15126,11 +15197,11 @@ async function pintarAjustes(silencioso){
       const v = leerNumero($(sel).value);
       if (v === undefined){
         m.textContent = `${nombre} ${tiene} que ser un número, por ejemplo 350 o 22,5.`;
-        m.className = 'msg-err'; $(sel).focus(); return;
+        m.className = 'msg-err'; irAFalta($(sel)); return;
       }
       if (v !== null && (v < 0 || v > max)){
         m.textContent = `${nombre} ${tiene} que estar entre 0 y ${nf.format(max)}.`;
-        m.className = 'msg-err'; $(sel).focus(); return;
+        m.className = 'msg-err'; irAFalta($(sel)); return;
       }
       vals[clave] = v;
     }
@@ -19072,7 +19143,7 @@ function afAbrir(op){
     e.preventDefault();
     if (enviando) return;
     const t = texto.value.trim();
-    if (t.length < 5){ decir('Cuéntanos un poco qué ha pasado.', true); texto.focus(); return; }
+    if (t.length < 5){ decir('Cuéntanos un poco qué ha pasado.', true); irAFalta(texto); return; }
     enviando = true; enviar.disabled = true; enviar.textContent = 'Enviando…'; decir('');
     const body = { origen: op.origen, slug: op.slug || undefined, texto: t, pantalla: location.href,
       navegador: navigator.userAgent, ventana: `${innerWidth}x${innerHeight}`, version: op.version || '',
