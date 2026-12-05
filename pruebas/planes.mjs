@@ -857,10 +857,12 @@ await seccion('470 · «De dónde lo ha sacado»: ver, usar, quitar, editar y da
     textos: [{ id: 98, titulo: 'Tarifas 2026', tipo: 'pdf', texto: 'x', largo: 900, activo: true }, { id: 99, titulo: 'Normas', tipo: 'texto', texto: 'y', largo: 40, activo: true }],
     fc: [{ id: 5, tipo: 'pdf', titulo: 'Tarifas 2026', estado: 'hecha', motivo: '', resultado: { nuevos: 3, servicios: 3 }, usa: true, usa_texto_id: 98, largo: 900 },
          { id: 6, tipo: 'preguntas', titulo: 'Tus respuestas a las preguntas', estado: 'hecha', motivo: '', resultado: { nuevos: 2, datos: 2 }, usa: false, usa_texto_id: null, largo: 300 },
-         { id: 7, tipo: 'texto', titulo: 'Notas', estado: 'fallo', motivo: 'No hemos encontrado información de tu centro en este archivo.', resultado: {}, usa: false, usa_texto_id: null, largo: 13 }] });
+         { id: 7, tipo: 'texto', titulo: 'Notas', estado: 'fallo', motivo: 'No hemos encontrado información de tu centro en este archivo.', resultado: {}, usa: false, usa_texto_id: null, largo: 13 },
+         { id: 8, tipo: 'fotos', titulo: 'Fotos', estado: 'fallo', motivo: 'No hemos encontrado información de tu centro en este archivo.', resultado: {}, usa: false, usa_texto_id: null, largo: 0 }] });
   const p = await entrar(c);
   const filas = () => p.$$('#pl-textos li').map(li => li.querySelector('b')?.textContent).join('|');
-  comprobar('documentos y textos juntos, sin repetir la copia que usa', filas(), 'Tarifas 2026|Tus respuestas a las preguntas|Notas|Normas');
+  comprobar('documentos y textos juntos, sin repetir la copia que usa', filas(), 'Tarifas 2026|Tus respuestas a las preguntas|Notas|Fotos|Normas');
+  comprobar('una que falló sin texto no tiene «Ver texto»', !!p.$('[data-pl="fver"][data-id="8"]') + '|' + !!p.$('[data-pl="fver"][data-id="7"]'), 'false|true');
   comprobar('qué ha salido de cada uno', /3 servicios/.test(p.$('#pl-textos').textContent) && /2 datos/.test(p.$('#pl-textos').textContent), true);
   comprobar('el aviso de amarillo con «Dar todo por revisado»', !!p.$('[data-pl="revisado"]'), true);
   await clic(p, p.$('[data-pl="fver"][data-id="5"]'), 100);
@@ -880,8 +882,8 @@ await seccion('470 · «De dónde lo ha sacado»: ver, usar, quitar, editar y da
   escribir(p.w, p.$('#pl-dp1'), '130 € al mes');
   await clic(p, p.$('#mbox [data-pl="ordenar"]'), 150);
   const r = llamo('mt_conocimiento_pedir').pop()?.[1].p;
-  comprobar('y las vuelve a ordenar', r?.tipo + '|' + r?.respuestas?.[1]?.respuesta, 'preguntas|130 € al mes');
-  comprobar('quitando las de antes', llamo('mt_conocimiento_fuente_quitar').map(x => x[1].p_id).join(), '7,6');
+  comprobar('y las vuelve a ordenar diciendo a cuáles sustituye', r?.tipo + '|' + r?.respuestas?.[1]?.respuesta + '|' + r?.sustituye, 'preguntas|130 € al mes|6');
+  comprobar('sin quitar las de antes desde el panel (se quitan al terminar bien)', llamo('mt_conocimiento_fuente_quitar').map(x => x[1].p_id).join(), '7');
   await espera(4600);
   await clic(p, p.$('[data-pl="revisado"]'), 150);
   comprobar('Dar todo por revisado', JSON.stringify(llamo('mt_conocimiento_revisado').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_ids: null }));
@@ -944,6 +946,35 @@ await seccion('«Siguiente» en cada paso y aviso al acabar de leer (04/12, el u
   await clic(v, v.$('[data-pl="paso"][data-paso="sabe"]'), 150);
   comprobar('en marcha: Lo que sabe sigue a Cómo habla', v.$('#vista .pl-barra .pl-pri')?.dataset.paso, 'habla');
   v.w.close();
+  // Tu web: quitar una página y pulsar «Siguiente» pregunta antes de perderlo
+  const w = await entrar(cliente(), { extraJs: 'window.__PL = PL;' });
+  w.$$('input[data-pl="pagina"]')[2].click(); await espera(20);
+  await clic(w, w.$('#vista .pl-barra .pl-pri[data-pl="paso"]'), 80);
+  comprobar('Tu web: páginas sin guardar, pregunta antes de seguir', /Tienes cambios sin guardar/.test(w.w.document.getElementById('crpreg')?.textContent || '')
+    && w.$('.pl-pasos button.on')?.dataset.paso, 'web');
+  await clic(w, w.w.document.querySelector('#crpreg [data-si]'), 150);
+  comprobar('y si dice que sí, sigue', w.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
+  // Una carga que acaba después de cambiar de empresa no pinta en la nueva
+  await w.ev("__PL.alta = null; window.__carga = plAsistente(true); __PL.slug = 'otra-empresa';");
+  await espera(120);
+  comprobar('una carga de otra empresa no se queda en esta', w.ev('__PL.alta === null'), true);
+  w.w.close();
+});
+
+await seccion('470 · Ordenando: deja de preguntar al salir de Tu asistente y sigue al volver', async () => {
+  const c = cliente({ lectura: ESCANEADA, faltanWeb: [], estados: ['leyendo', 'hecha'] });
+  const p = await entrar(c);
+  await clic(p, p.$('[data-pl="dar"][data-f="texto"]'), 60);
+  escribir(p.w, p.$('#pl-dx'), 'Puesto flexible 120 € al mes.');
+  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 120);
+  await clic(p, p.$('nav button[data-v="chatweb"]'), 120);
+  const n = llamo('mt_conocimiento_pedido_estado').length;
+  await espera(4600);
+  comprobar('fuera de Tu asistente no sigue preguntando', llamo('mt_conocimiento_pedido_estado').length, n);
+  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
+  await espera(4600);
+  comprobar('al volver, sigue preguntando hasta que está', llamo('mt_conocimiento_pedido_estado').length > n && !/Ordenando/.test(p.$('#vista').textContent), true);
+  p.w.close();
 });
 
 await seccion('470 · Enlaces #asistente/sabe y #asistente/habla', async () => {

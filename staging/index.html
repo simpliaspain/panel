@@ -4885,7 +4885,7 @@ async function plAsistente(silencioso){
   const turno = ++PL.turno, slug = PL.slug, paso = plPasoActual();
   if (!silencioso) pintaEn(plCabAsistente(paso) + esqueleto());
   const e = await plRpc('mt_alta_estado', { p_slug: slug });
-  if (turno !== PL.turno || VISTA !== 'asistente') return;
+  if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
   // Al acabar una lectura (la primera o «Volver a leer»), se dice: si no, parece que no ha pasado nada (04/12).
   const acaba = PL.alta?.estado === 'leyendo' && e.ok && e.autoservicio && e.estado !== 'leyendo';
   if (e.ok && e.autoservicio) PL.alta = e;
@@ -4906,7 +4906,7 @@ async function plAsistente(silencioso){
     PL.inst = await plRpc('mt_chat_web_instalacion', { p_slug: slug });
   }
   const asp = await aspecto;
-  if (turno !== PL.turno || VISTA !== 'asistente') return;
+  if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
   PL.asp = asp; PL.aspSucio = false;
   PL.aspEdit = asp.ok ? { titulo: asp.titulo_propio || '', color: asp.color, bienvenida: asp.bienvenida,
     sugeridas: [...(asp.sugeridas || []), '', '', '', ''].slice(0, 4) } : null;
@@ -5005,6 +5005,7 @@ const plCambiosVacios = () => ({ datos: {}, centros: new Map(), servicios: new M
 function plHayCambios(){
   const c = PL.cambios;
   if (PL.hablaSucio || PL.aspSucio) return true;   // 470: «Cómo habla» y el aspecto del chat también se preguntan
+  if (plPasoActual() === 'web' && PL.fuentes?.ok && plExcluirCambiado()) return true;   // páginas marcadas sin guardar
   return !!c && (Object.keys(c.datos).length > 0 || ['centros', 'servicios', 'preguntas'].some(t => c[t].size > 0) || c.sinPrecios !== null);
 }
 function plSabeCambios(){
@@ -5364,7 +5365,7 @@ function plDeDondeHtml(){
       : (que ? 'Ha sacado ' + que : 'Ordenado') + (x.usa ? ' · también lee el texto entero' : '');
     return `<li class="${x.estado === 'fallo' ? 'apagado' : ''}"><span class="pl-tipo">${PL_TIPO_TXT[x.tipo] || 'Texto'}</span>
       <span class="pl-tt"><b>${esc(x.titulo)}</b><small>${sub}</small></span>
-      ${ocupada ? '' : `<span class="pl-botones"><button class="cbtn" type="button" data-pl="fver" data-id="${x.id}">Ver texto</button>
+      ${ocupada ? '' : `<span class="pl-botones">${x.largo ? `<button class="cbtn" type="button" data-pl="fver" data-id="${x.id}">Ver texto</button>` : ''}
         ${puede ? `${x.estado === 'hecha' && x.largo ? `<label class="pl-casilla peque" title="Además de lo ordenado arriba, tu asistente lee el texto entero"><input type="checkbox" data-pl="fusa" data-id="${x.id}" ${x.usa ? 'checked' : ''}> Lo usa</label>` : ''}
           ${x.tipo === 'preguntas' && x.estado === 'hecha' ? `<button class="cbtn" type="button" data-pl="fedita" data-id="${x.id}">Editar</button>` : ''}
           <button class="cbtn" type="button" data-pl="fquita" data-id="${x.id}">Quitar</button>` : ''}</span>`}</li>`;
@@ -5563,13 +5564,13 @@ async function plDocxTexto(buf){
 async function plOrdenar(p, b, sustituye){
   if (PL.ordenando) return coAviso('Ya estamos ordenando otro. Espera a que termine.');
   if (b) b.disabled = true;
+  // Editar las respuestas: el servidor quita las de antes al terminar bien, en el mismo paso (si falla, se quedan).
+  if (sustituye) p = { ...p, sustituye: Number(sustituye) };
   const r = await plRpc('mt_conocimiento_pedir', { p_slug: PL.slug, p });
   if (!r.ok){
     if (b?.isConnected) b.disabled = false;
     return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede añadir información.' : 'No se ha podido mandar. Inténtalo de nuevo.'));
   }
-  // Editar las respuestas: las nuevas sustituyen a las de antes (lo que el cliente cambió a mano se queda).
-  if (sustituye) await plRpc('mt_conocimiento_fuente_quitar', { p_slug: PL.slug, p_id: Number(sustituye) });
   plDictadoParar(); cerrar(); PL.dar = null;
   PL.ordenando = { id: r.id, titulo: p.titulo || PL_TITULO_DEF[p.tipo] || 'Documento', desde: Date.now() };
   await plSabeDatos();
@@ -5581,6 +5582,8 @@ async function plSondear(id){
   for (;;){
     await new Promise(r => setTimeout(r, 2000));
     if (PL.slug !== slug || PL.ordenando?.id !== id) return;
+    // Fuera de «Tu asistente» deja de preguntar; al volver a «Lo que sabe», plSondearPendiente sigue.
+    if (VISTA !== 'asistente'){ PL.ordenando = null; return; }
     const e = await plRpc('mt_conocimiento_pedido_estado', { p_slug: slug, p_id: id });
     if (PL.slug !== slug || PL.ordenando?.id !== id) return;
     if (e.ok && (e.estado === 'hecha' || e.estado === 'fallo')){
