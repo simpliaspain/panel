@@ -3324,6 +3324,9 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 #login .card{background:var(--vidrio-fuerte);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--vidrio-borde)}
 /* ---------- Tu asistente, Chat de la web, Conexiones y Plan y uso (fase 6 de los planes, 02/12) ---------- */
 nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
+/* 05/12: con la barra lateral, «body.lateral nav button{display:flex}» pisaba el «hidden» de Correo y Portales:
+   salían a todas las empresas y, al pulsarlos sin acceso, se quedaba el esqueleto gris para siempre. */
+nav button[hidden]{display:none!important}
 .pl-estado{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;
   background:var(--fondo-hueco);color:var(--tinta-suave);white-space:nowrap}
 .pl-estado.ok{background:var(--verde-fondo);color:var(--verde-texto)}
@@ -7675,6 +7678,9 @@ function irA(v){
   if ((v === 'correo' || v === 'idealista') && CO.realVista !== v){ CO.realBusca = ''; CO.realVista = v; }
   if (v === 'correo' && correoPermitido()) return pintarCorreo();
   if (v === 'idealista' && correoPermitido()) return pintarIdealista();
+  // 05/12: sin acceso al correo (enlace viejo, pestaña recordada), al Latido; antes caía en
+  // Configuración, que no pinta si la vista no es «ajustes», y se quedaba el esqueleto.
+  if (v === 'correo' || v === 'idealista') return irA('latido');
   if (PL_VISTAS.includes(v)) return plPintar(v);   // fase 6 de los planes
   if (v === 'cuentas') return pintarCuentas();
   return pintarAjustes();
