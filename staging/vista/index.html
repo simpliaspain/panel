@@ -228,7 +228,17 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--c);outline-o
           else aviso('El chat no ha podido contestar. Vuelve a probar en un momento.');
           ajustar(); area.focus();
         })
-        .catch(function () { clearTimeout(reloj); es.remove(); ocupado = false; aviso('No se ha podido enviar la pregunta. Revisa la conexión.'); ajustar(); });
+        .catch(function () {
+          // n8n no deja leer la respuesta cuando rechaza la sesión (enlace cambiado o desactivado, o caducada):
+          // se pide otra con el enlace. Si el enlace ya no vale, se dice; si vale, se sigue con la sesión nueva.
+          clearTimeout(reloj); es.remove();
+          pedirSesion().then(function (e) {
+            ocupado = false;
+            if (!e) return fallo();
+            var q = est.quedan, m = est.msgs; est = e; est.quedan = Math.min(q, e.quedan); est.msgs = m; guardar(est); quedanTxt();
+            aviso(est.sesion ? 'No ha llegado la respuesta. Vuelve a enviar la pregunta.' : 'Por hoy ya se han hecho todas las pruebas.'); ajustar();
+          }).catch(function () { ocupado = false; aviso('No se ha podido enviar la pregunta. Revisa la conexión.'); ajustar(); });
+        });
     }
   }
 })();
