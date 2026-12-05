@@ -3327,6 +3327,14 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
 /* 05/12: con la barra lateral, «body.lateral nav button{display:flex}» pisaba el «hidden» de Correo y Portales:
    salían a todas las empresas y, al pulsarlos sin acceso, se quedaba el esqueleto gris para siempre. */
 nav button[hidden]{display:none!important}
+/* 05/12 (usuario): Correo y Portales se ven siempre; sin acceso, en gris y con «No incluido en el plan» debajo. */
+nav button.nav-bloq{color:var(--gris)}
+nav button.nav-bloq .nav-ico{opacity:.5}
+.nav-no{display:block;font-size:11px;font-weight:500;line-height:1.25;color:var(--gris);white-space:normal}
+.pl-noinc{max-width:560px}
+.pl-noinc .pl-estado{margin-bottom:10px}
+.pl-noinc ul{margin:10px 0 16px;padding-left:20px;color:var(--tinta-suave)}
+.pl-noinc li{margin:4px 0}
 .pl-estado{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;
   background:var(--fondo-hueco);color:var(--tinta-suave);white-space:nowrap}
 .pl-estado.ok{background:var(--verde-fondo);color:var(--verde-texto)}
@@ -7755,9 +7763,9 @@ function irA(v){
   if ((v === 'correo' || v === 'idealista') && CO.realVista !== v){ CO.realBusca = ''; CO.realVista = v; }
   if (v === 'correo' && correoPermitido()) return pintarCorreo();
   if (v === 'idealista' && correoPermitido()) return pintarIdealista();
-  // 05/12: sin acceso al correo (enlace viejo, pestaña recordada), al Latido; antes caía en
-  // Configuración, que no pinta si la vista no es «ajustes», y se quedaba el esqueleto.
-  if (v === 'correo' || v === 'idealista') return irA('latido');
+  // 05/12: sin acceso al correo, una pantalla que lo explica; antes caía en Configuración,
+  // que no pinta si la vista no es «ajustes», y se quedaba el esqueleto gris.
+  if (v === 'correo' || v === 'idealista') return pintarNoIncluido(v);
   if (PL_VISTAS.includes(v)) return plPintar(v);   // fase 6 de los planes
   if (v === 'cuentas') return pintarCuentas();
   return pintarAjustes();
@@ -8090,10 +8098,30 @@ CO.usuarios = {
 };
 CO.avisos = ['andrea@coworkingdemo.es'];
 function correoAcceso(){
-  for (const v of ['correo', 'idealista']){ const b = document.querySelector(`nav button[data-v="${v}"]`); if (b) b.hidden = !correoPermitido(); }
+  // 05/12 (usuario): en vez de ocultarlos, se ven con «No incluido en el plan» y llevan a una pantalla que lo explica.
+  const tiene = correoPermitido();
+  for (const v of ['correo', 'idealista']){
+    const b = document.querySelector(`nav button[data-v="${v}"]`); if (!b) continue;
+    b.hidden = false; b.classList.toggle('nav-bloq', !tiene);
+    const t = b.querySelector('.nav-t'); t?.querySelector('.nav-no')?.remove();
+    if (!tiene && t) t.insertAdjacentHTML('beforeend', '<small class="nav-no">No incluido en el plan</small>');
+  }
   CO.cliente = esSimplia() ? (CO.cliente || 'ejemplo') : TENANT?.slug;
   coLeerVista();
   coBadge();
+}
+function pintarNoIncluido(v){
+  const correo = v === 'correo';
+  pintaEn(`<div class="crm-cab"><h2>${correo ? 'Correo' : 'Portales'}</h2></div>
+    <div class="panel pl-noinc"><span class="pl-estado candado">${PL_CANDADO}No incluido en el plan</span>
+      <h3>${correo ? 'Un asistente que lee y contesta el correo de tu centro' : 'Los contactos de idealista y otros portales, en un solo sitio'}</h3>
+      <ul>${(correo ? ['Lee los correos que llegan a vuestros buzones y los ordena por carpetas.',
+        'Prepara la respuesta con lo que sabe tu asistente; tú la revisas o se envía sola.',
+        'Los interesados pasan a Leads con su conversación.']
+        : ['Recoge los mensajes que llegan de idealista y otros portales.',
+        'Les contesta con lo que sabe tu asistente y propone la visita.',
+        'Cada contacto pasa a Leads, igual que los del chat y WhatsApp.']).map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="pl-meta">Para añadirlo, escríbenos a <a href="mailto:info@simpliaspain.com">info@simpliaspain.com</a> y te contamos cómo.</p></div>`);
 }
 function coBadge(){
   // Con datos reales (modo sombra) no hay nada que revisar ni enviar: sin número.
