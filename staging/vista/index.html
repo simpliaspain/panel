@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Vista previa del chat (05/12/2026, ideas de Chatbase, SQL 485). El centro copia el enlace en «Tu asistente ›
+     Ponlo en tu web» y se lo manda a su equipo: aquí se ve su chat tal cual (nombre, color, bienvenida, preguntas
+     sugeridas y marca), sin pegarlo en su web. El enlace (#v…) pide una sesión de prueba a Supabase
+     (mt_chat_web_vista_sesion): cuenta en las 20 pruebas al día de Pruébalo y no gasta conversaciones del plan.
+     Si el centro cambia o desactiva el enlace, deja de funcionar al momento. El token va detrás de # (no llega a ningún servidor). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host; object-src 'none'; base-uri 'self'; form-action 'none'">
+<style id="sinmarco">html{display:none!important}</style>
+<script>if (window.self === window.top) document.getElementById('sinmarco').remove(); else window.top.location = window.self.location.href;</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Vista previa del chat</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230080FF%22%2F%3E%3C%2Fsvg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#EEF1F5;color:#0A0E1A;display:flex;flex-direction:column;align-items:center;min-height:100%}
+.nota{width:100%;max-width:760px;padding:28px 20px 18px;text-align:center}
+.nota h1{font-size:20px;line-height:1.3;margin:0 0 6px;font-weight:700}
+.nota p{margin:0;font-size:14px;line-height:1.5;color:#4A5060}
+.nota p + p{margin-top:4px}
+.caja{width:370px;max-width:calc(100vw - 24px);height:min(600px,calc(100vh - 170px));min-height:420px;background:#fff;border-radius:16px;
+  box-shadow:0 12px 40px rgba(10,14,26,.18);display:flex;flex-direction:column;overflow:hidden;font-size:15px;line-height:1.45;margin-bottom:28px}
+.cab{background:var(--c);color:var(--t);padding:14px 16px;display:flex;align-items:center;gap:10px;flex:none}
+.logo{width:34px;height:34px;border-radius:50%;background:#fff;object-fit:contain;flex:none}
+.ini{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.tit{flex:1;min-width:0}.tit div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nom{font-weight:700;font-size:15px;line-height:1.2}.sub{font-size:12px;opacity:.85}
+.nuevo{background:rgba(255,255,255,.18);color:inherit;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.lista{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px;background:#F6F7F9;overscroll-behavior:contain}
+.m{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.v{align-self:flex-end;background:var(--c);color:var(--t);border-bottom-right-radius:4px}
+.a{align-self:flex-start;background:#fff;color:#0A0E1A;border:1px solid #E4E6EA;border-bottom-left-radius:4px}
+.a a{color:inherit;text-decoration:underline}
+.aviso{align-self:center;font-size:13px;color:#6B7080;text-align:center}
+.aviso a{color:#0A0E1A}
+.sug{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%}
+.sug button{font:inherit;font-size:13.5px;color:var(--s);background:#fff;border:1px solid var(--c);border-radius:999px;padding:6px 12px;cursor:pointer;text-align:left}
+.sug button:hover{background:#F0F4FA}
+.escribe{align-self:flex-start;display:flex;gap:4px;padding:12px;background:#fff;border:1px solid #E4E6EA;border-radius:14px}
+.escribe i{width:7px;height:7px;border-radius:50%;background:#9AA0AE;animation:p 1s infinite}.escribe i:nth-child(2){animation-delay:.15s}.escribe i:nth-child(3){animation-delay:.3s}
+@keyframes p{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.pie{border-top:1px solid #E4E6EA;padding:10px;display:flex;gap:8px;align-items:flex-end;background:#fff;flex:none}
+textarea{flex:1;resize:none;border:1px solid #D5D8DE;border-radius:12px;padding:9px 12px;font:inherit;font-size:16px;line-height:1.35;max-height:110px;min-height:40px;color:#0A0E1A;background:#fff;outline:none}
+textarea:focus{border-color:var(--c)}
+.enviar{width:40px;height:40px;border-radius:50%;border:0;background:var(--c);color:var(--t);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.enviar:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.marca{text-align:center;font-size:11.5px;color:#6B7080;padding:0 0 8px;background:#fff;flex:none}
+.marca a{color:#6B7080;text-decoration:none}.marca span{margin:0 6px}
+.fallo{max-width:440px;margin:60px 20px;background:#fff;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 8px 30px rgba(10,14,26,.1)}
+.fallo h1{font-size:19px;margin:0 0 8px}.fallo p{margin:0;color:#4A5060;font-size:14.5px;line-height:1.5}
+@media (max-width:480px){.nota{padding:16px 16px 10px}.nota h1{font-size:17px}.caja{max-width:100vw;width:100vw;height:calc(100dvh - 120px);border-radius:0;margin:0}}
+@media (prefers-reduced-motion:reduce){.escribe i{animation:none}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"><div class="nota"><p>Cargando el chat…</p></div></main>
+<script>
+(function () {
+  'use strict';
+  var SUPA = 'https://gwibsjohvfxasslcrxuq.supabase.co/rest/v1/rpc/mt_chat_web_vista_sesion';
+  var LLAVE = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81'; // pública por diseño
+  var API = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/chat-web';
+  var app = document.getElementById('app');
+  var token = (location.hash.match(/^#(v[0-9a-f]{48})$/) || [])[1] || '';
+  var K = 'simplia_vista_' + token;
+
+  function el(tag, cls, txt) { var d = document.createElement(tag); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; }
+  function fallo() {
+    try { sessionStorage.removeItem(K); } catch (e) { /* modo privado */ }
+    document.title = 'Enlace sin efecto';
+    app.innerHTML = '';
+    var c = el('div', 'fallo');
+    c.appendChild(el('h1', '', 'Este enlace ya no funciona'));
+    c.appendChild(el('p', '', 'Puede que lo hayan cambiado o desactivado. Pide el enlace nuevo a quien te lo mandó.'));
+    app.appendChild(c);
+  }
+  if (!token) return fallo();
+  function leer() { try { return JSON.parse(sessionStorage.getItem(K) || 'null'); } catch (e) { return null; } }
+  function guardar(v) { try { sessionStorage.setItem(K, JSON.stringify(v)); } catch (e) { /* modo privado */ } }
+  function claro(hex) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    var l = function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+    return 0.2126 * l(r) + 0.7152 * l(g) + 0.0722 * l(b) > 0.45;
+  }
+
+  function pedirSesion() {
+    return fetch(SUPA, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: LLAVE }, body: JSON.stringify({ p_token: token }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) { if (!v || !v.ok) return null; var e = { t: Date.now(), cfg: v, sesion: v.sesion, quedan: v.quedan, msgs: [] }; guardar(e); return e; });
+  }
+
+  // La sesión de la pestaña dura 11 horas (Supabase la da por 12): al recargar se sigue la misma conversación.
+  var est = leer();
+  (est && est.cfg && est.t > Date.now() - 11 * 3600000 ? Promise.resolve(est) : pedirSesion())
+    .then(function (e) { if (!e) return fallo(); est = e; pintar(); })
+    .catch(function () {
+      app.innerHTML = '<div class="fallo"><h1>No se ha podido cargar el chat</h1><p>Revisa la conexión y vuelve a cargar la página.</p></div>';
+    });
+
+  function pintar() {
+    var cfg = est.cfg;
+    var color = /^#[0-9a-fA-F]{6}$/.test(cfg.color) ? cfg.color : '#0080FF';
+    var titulo = String(cfg.titulo || 'Chat').slice(0, 60);
+    document.title = 'Vista previa · ' + titulo;
+    document.body.style.setProperty('--c', color);
+    document.body.style.setProperty('--t', claro(color) ? '#0A0E1A' : '#FFFFFF');
+    document.body.style.setProperty('--s', claro(color) ? '#0A0E1A' : color);
+    app.innerHTML = '';
+
+    var nota = el('div', 'nota');
+    nota.appendChild(el('h1', '', 'Vista previa del chat de ' + titulo));
+    nota.appendChild(el('p', '', 'Así sale en vuestra web. Prueba a preguntarle lo que preguntaría un cliente.'));
+    var qd = el('p', '');
+    nota.appendChild(qd);
+    app.appendChild(nota);
+    function quedanTxt() {
+      qd.textContent = est.quedan > 0 ? 'Cuenta como prueba: quedan ' + est.quedan + (est.quedan === 1 ? ' pregunta' : ' preguntas') + ' hoy para todo el equipo.'
+                                      : 'Por hoy ya se han hecho todas las pruebas. Mañana se puede seguir.';
+    }
+    quedanTxt();
+
+    var caja = el('section', 'caja'); caja.setAttribute('aria-label', 'Chat de ' + titulo);
+    var cab = el('div', 'cab');
+    if (/^https:\/\//.test(cfg.logo || '')) { var img = el('img', 'logo'); img.alt = ''; img.src = cfg.logo; cab.appendChild(img); }
+    else cab.appendChild(el('span', 'ini', titulo.charAt(0).toUpperCase()));
+    var tit = el('div', 'tit'); tit.appendChild(el('div', 'nom', titulo)); tit.appendChild(el('div', 'sub', 'Asistente con IA')); cab.appendChild(tit);
+    var nuevo = el('button', 'nuevo', 'Empezar de nuevo'); nuevo.type = 'button'; nuevo.hidden = !est.msgs.length; cab.appendChild(nuevo);
+    caja.appendChild(cab);
+    var lista = el('div', 'lista'); lista.setAttribute('aria-live', 'polite'); caja.appendChild(lista);
+    var form = el('form', 'pie');
+    var area = el('textarea'); area.rows = 1; area.maxLength = 1000; area.placeholder = 'Escribe tu pregunta'; area.setAttribute('aria-label', 'Tu mensaje');
+    var enviar = el('button', 'enviar'); enviar.type = 'submit'; enviar.setAttribute('aria-label', 'Enviar'); enviar.disabled = true;
+    enviar.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    form.appendChild(area); form.appendChild(enviar); caja.appendChild(form);
+    var priv = /^https:\/\/[^\s"'<>]+$/.test(cfg.privacidad || '') ? cfg.privacidad : '';
+    var enlaces = [];
+    if (priv) enlaces.push(['Privacidad', priv]);
+    if (cfg.marca) enlaces.push(['Funciona con SimpliaSpain', 'https://www.simpliaspain.com/?utm_source=chat_vista&utm_medium=referral']);
+    if (enlaces.length) {
+      var pie = el('div', 'marca');
+      enlaces.forEach(function (x, i) {
+        if (i) { var s = el('span', '', '·'); s.setAttribute('aria-hidden', 'true'); pie.appendChild(s); }
+        var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; pie.appendChild(a);
+      });
+      caja.appendChild(pie);
+    }
+    app.appendChild(caja);
+
+    function burbuja(rol, texto) {
+      var d = el('div', 'm ' + (rol === 'v' ? 'v' : 'a'));
+      String(texto).split(/(https?:\/\/[^\s<>"']+)/g).forEach(function (t, i) {
+        if (i % 2) {
+          var limpio = t.replace(/[.,;:!?)]+$/, ''), resto = t.slice(limpio.length);
+          var a = el('a', '', limpio); a.href = limpio; a.target = '_blank'; a.rel = 'noopener nofollow';
+          d.appendChild(a); if (resto) d.appendChild(document.createTextNode(resto));
+        } else if (t) d.appendChild(document.createTextNode(t));
+      });
+      lista.appendChild(d); lista.scrollTop = lista.scrollHeight;
+    }
+    var cajaSug = null, ocupado = false;
+    function empezar() {
+      lista.innerHTML = '';
+      var av = el('div', 'aviso', 'Hablas con un asistente de inteligencia artificial de ' + titulo + '. Puede equivocarse: confirma con el equipo lo importante. ');
+      if (priv) { var a = el('a', '', 'Privacidad'); a.href = priv; a.target = '_blank'; a.rel = 'noopener'; av.appendChild(a); }
+      lista.appendChild(av);
+      burbuja('a', String(cfg.bienvenida || 'Hola, ¿en qué te puedo ayudar?'));
+      est.msgs.forEach(function (m) { burbuja(m.r, m.t); });
+      var sugs = Array.isArray(cfg.sugeridas) ? cfg.sugeridas.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 4) : [];
+      cajaSug = null;
+      if (sugs.length && !est.msgs.length) {
+        cajaSug = el('div', 'sug');
+        sugs.forEach(function (x) {
+          var b = el('button', '', x.trim().slice(0, 80)); b.type = 'button';
+          b.addEventListener('click', function () { if (ocupado) return; area.value = b.textContent; mandar(); });
+          cajaSug.appendChild(b);
+        });
+        lista.appendChild(cajaSug);
+      }
+    }
+    empezar();
+
+    function ajustar() { enviar.disabled = ocupado || !area.value.trim() || !est.sesion || est.quedan <= 0; }
+    area.addEventListener('input', function () { area.style.height = 'auto'; area.style.height = Math.min(area.scrollHeight, 110) + 'px'; ajustar(); });
+    area.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!enviar.disabled) mandar(); } });
+    form.addEventListener('submit', function (e) { e.preventDefault(); if (!enviar.disabled) mandar(); });
+    nuevo.addEventListener('click', function () {
+      if (ocupado) return;
+      // Conversación nueva: otra sesión (la de antes ya tiene su historial).
+      nuevo.disabled = true;
+      var quedan = est.quedan;
+      pedirSesion().then(function (e) {
+        nuevo.disabled = false;
+        if (!e) return fallo();
+        est = e; est.quedan = Math.min(quedan, e.quedan); guardar(est); nuevo.hidden = true; quedanTxt(); empezar(); ajustar();
+      }).catch(function () { nuevo.disabled = false; });
+    });
+    if (!est.sesion || est.quedan <= 0) area.placeholder = 'Por hoy ya no quedan pruebas';
+    ajustar();
+
+    function aviso(t) { var d = el('div', 'aviso', t); lista.appendChild(d); lista.scrollTop = lista.scrollHeight; }
+    function mandar() {
+      var texto = area.value.trim().slice(0, 1000);
+      if (!texto || ocupado || !est.sesion) return;
+      if (est.quedan <= 0) return aviso('Por hoy ya se han hecho todas las pruebas.');
+      ocupado = true; area.value = ''; area.style.height = 'auto'; ajustar();
+      if (cajaSug) { cajaSug.remove(); cajaSug = null; }
+      burbuja('v', texto); est.msgs.push({ r: 'v', t: texto }); guardar(est); nuevo.hidden = false;
+      var es = el('div', 'escribe'); es.setAttribute('aria-label', 'Escribiendo'); es.innerHTML = '<i></i><i></i><i></i>';
+      lista.appendChild(es); lista.scrollTop = lista.scrollHeight;
+      var ctl = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({ clave: cfg.clave, sesion: est.sesion, texto: texto, pagina: location.origin + location.pathname }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          clearTimeout(reloj); es.remove(); ocupado = false;
+          if (d && d.ok && d.texto) {
+            burbuja('a', d.texto); est.msgs.push({ r: 'a', t: d.texto });
+            if (!d.sin_ia) est.quedan = Math.max(0, est.quedan - 1);
+            guardar(est); quedanTxt();
+          } else if (d && d.rechazo === 'ritmo') aviso('Vas muy rápido. Espera unos segundos y vuelve a probar.');
+          else if (d && d.rechazo) return fallo();
+          else aviso('El chat no ha podido contestar. Vuelve a probar en un momento.');
+          ajustar(); area.focus();
+        })
+        .catch(function () { clearTimeout(reloj); es.remove(); ocupado = false; aviso('No se ha podido enviar la pregunta. Revisa la conexión.'); ajustar(); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

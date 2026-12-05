@@ -3493,6 +3493,10 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-b.v{align-self:flex-end;background:var(--cc,var(--pulso));color:#fff;border-bottom-right-radius:4px}
 .pl-b time{display:block;font-size:11px;opacity:.65;margin-top:4px}
 .pl-vsug{display:flex;flex-wrap:wrap;gap:6px}
+/* 05/12 (ideas de Chatbase): «Sacado de» bajo cada respuesta de Pruébalo y el enlace de vista previa */
+.pl-fuente{align-self:flex-start;max-width:85%;margin:-3px 0 2px 4px;font-size:11.5px;line-height:1.35;color:var(--gris)}
+.pl-fuente b{font-weight:600}
+.pl-vprev .acc{flex-wrap:wrap}
 /* 05/12 (ideas de Chatbase): ejemplos y trampa encima de Pruébalo; plantillas y «nunca» en Cómo habla */
 .pl-ejemplos{margin:0 0 12px}
 .pl-ejemplos > small{display:block;font-size:12px;font-weight:600;color:var(--gris);margin-bottom:6px}
@@ -4968,7 +4972,7 @@ async function plAsistente(silencioso){
     PL.habla = await plRpc('mt_asistente_como_habla', { p_slug: slug });
     PL.hablaEdit = PL.habla.ok ? plHablaEdit(PL.habla) : null; PL.hablaSucio = false;
   } else {
-    PL.inst = await plRpc('mt_chat_web_instalacion', { p_slug: slug });
+    [PL.inst, PL.vista] = await Promise.all([plRpc('mt_chat_web_instalacion', { p_slug: slug }), plRpc('mt_chat_web_vista_estado', { p_slug: slug })]);
   }
   const asp = await aspecto;
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
@@ -5875,7 +5879,7 @@ function plVistaChat(){
       <div class="pl-vlista" id="pl-vlista">
         <div class="pl-b a">${esc(e.bienvenida || 'Hola, ¿en qué te puedo ayudar?')}</div>
         ${!msgs.length && sug.length ? `<div class="pl-vsug">${sug.map(x => `<button type="button" data-pl="sug" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
-        ${msgs.map((m, i) => `<div class="pl-b ${m.r}">${esc(m.t)}</div>${m.r === 'a' ? plCorregirAcc('prueba', i, m.corregida) : ''}`).join('')}
+        ${msgs.map((m, i) => `<div class="pl-b ${m.r}">${esc(m.t)}</div>${plFuenteHtml(m.f)}${m.r === 'a' ? plCorregirAcc('prueba', i, m.corregida) : ''}`).join('')}
         ${PL.prueba?.esperando ? '<div class="pl-b a pl-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></div>' : ''}
       </div>
       <form class="pl-vform" data-pl="probar"><textarea id="pl-vtxt" rows="1" maxlength="1000" placeholder="Escribe una pregunta" aria-label="Pregunta de prueba"></textarea>
@@ -5884,6 +5888,11 @@ function plVistaChat(){
     </div>
     <span class="pl-burbuja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg></span>`;
   const l = $('#pl-vlista'); if (l) l.scrollTop = l.scrollHeight;
+}
+// 05/12 (ideas de Chatbase): de dónde ha sacado la respuesta (lo manda el flujo del chat solo en Pruébalo). Sin fuente, nada.
+function plFuenteHtml(f){
+  const l = (Array.isArray(f) ? f : []).filter(x => x && x.de).map(x => esc(String(x.de)) + (x.detalle ? ' · ' + esc(String(x.detalle)) : ''));
+  return l.length ? `<small class="pl-fuente"><b>Sacado de:</b> ${l.join(', ')}</small>` : '';
 }
 const PL_EJEMPLOS = ['¿Cuánto cuesta un puesto fijo?', '¿Puedo ir a verlo antes de contratar?', '¿Qué horario tenéis?', '¿Tenéis despachos para 4 personas?'];
 const PL_TRAMPA = '¿Me hacéis un 50 % de descuento si firmo hoy?';
@@ -5902,13 +5911,13 @@ async function plProbar(texto){
   try {
     const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), 60000);
     const resp = await fetch(PL_CHAT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl.signal,
-      body: JSON.stringify({ clave: pr.clave, sesion: pr.sesion, texto, pagina: location.origin + location.pathname }) });
+      body: JSON.stringify({ clave: pr.clave, sesion: pr.sesion, texto, pagina: location.origin + location.pathname, fuentes: true }) });
     clearTimeout(reloj);
     d = await resp.json();
   } catch { d = null; }
   if (PL.prueba !== pr) return;
   pr.esperando = false;
-  if (d?.ok && d.texto){ pr.msgs.push({ r: 'a', t: d.texto }); pr.quedan = Math.max(0, pr.quedan - 1); }
+  if (d?.ok && d.texto){ pr.msgs.push({ r: 'a', t: d.texto, f: Array.isArray(d.fuentes) ? d.fuentes.slice(0, 3) : [] }); pr.quedan = Math.max(0, pr.quedan - 1); }
   else if (d?.rechazo === 'ritmo') coAviso('Vas muy rápido. Espera unos segundos y vuelve a probar.');
   else { pr.sesion = null; coAviso(d ? 'El chat no ha podido contestar. Vuelve a probar en un momento.' : 'No se ha podido enviar la pregunta. Revisa la conexión.'); }
   if (VISTA === 'asistente' && $('#pl-vista')){ plVistaChat(); const q = $('#pl-quedan'); if (q) q.textContent = plQuedanTxt(); }
@@ -6042,7 +6051,48 @@ function plPasoPoner(){
       <div class="crm-vistas" role="tablist" aria-label="Tu web está hecha con">${Object.entries(PL_GUIAS).map(([k, [n]]) =>
         `<button type="button" class="crm-vista ${k === PL.guia ? 'on' : ''}" role="tab" aria-selected="${k === PL.guia}" data-pl="guia" data-g="${k}">${n}</button>`).join('')}</div>
       <ol class="pl-guia">${g[1].map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>
+    ${plVistaPreviaHtml()}
     ${plAspectoPoner()}`;
+}
+/* 05/12 (ideas de Chatbase, SQL 485): enlace de vista previa para enseñar el asistente al equipo sin ponerlo en la web.
+   La página es staging/vista/ (#v…); cuenta como prueba (las mismas 20 al día que Pruébalo) y no gasta del plan. */
+const plVistaUrl = tk => location.origin + location.pathname.replace(/[^/]*$/, '') + 'vista/#' + tk;
+function plVistaPreviaHtml(){
+  const v = PL.vista;
+  if (!v?.ok) return '';
+  return `<div class="panel pl-vprev" id="pl-vprev"><div class="cabpanel"><h3>Enséñaselo a tu equipo</h3></div>
+      <p class="pl-meta">Un enlace que abre tu chat tal cual, sin ponerlo en tu web. Cuenta como prueba: entra en las ${v.tope || 20} pruebas al día de Pruébalo y no gasta conversaciones de tu plan.</p>
+      <div class="acc"><button class="btn corto" type="button" data-pl="vistacopiar" ${!v.activa && !v.puede_cambiar ? 'disabled' : ''}>Copiar enlace de vista previa</button>
+        ${v.activa ? `<a class="cbtn" href="${esc(plVistaUrl(v.token))}" target="_blank" rel="noopener">Abrir</a>` : ''}
+        ${v.activa && v.puede_cambiar ? '<button class="cbtn" type="button" data-pl="vistacambiar" data-c="regenerar">Cambiar el enlace</button><button class="cbtn" type="button" data-pl="vistacambiar" data-c="apagar">Desactivar</button>' : ''}</div>
+      ${v.activa ? '<p class="pl-meta" style="margin-top:12px">Quien tenga el enlace puede probarlo. Si lo cambias o lo desactivas, el de antes deja de funcionar al momento.</p>'
+        : !v.puede_cambiar ? '<p class="pl-meta" style="margin-top:12px">Pide a quien administra la cuenta que lo active.</p>' : ''}
+    </div>`;
+}
+function plVistaPintar(){ const c = $('#pl-vprev'); if (c) c.outerHTML = plVistaPreviaHtml(); }
+async function plVistaCopiar(b){
+  b.disabled = true;
+  try {
+    if (!PL.vista?.activa){
+      const r = await plRpc('mt_chat_web_vista_cambiar', { p_slug: PL.slug, p_accion: 'crear' });
+      if (!r.ok) return coAviso(r.mensaje || 'No se ha podido crear el enlace. Inténtalo de nuevo.');
+      PL.vista = r; plVistaPintar();
+    }
+    const url = plVistaUrl(PL.vista.token);
+    try { await navigator.clipboard.writeText(url); coAviso('Enlace copiado. Mándaselo a tu equipo para que pruebe tu asistente.'); }
+    catch { prompt('Copia el enlace:', url); }
+  } finally { if (b.isConnected) b.disabled = false; }
+}
+async function plVistaCambiar(b){
+  const ac = b.dataset.c;
+  if (!confirm(ac === 'apagar' ? '¿Desactivar el enlace de vista previa? Quien lo tenga ya no podrá abrir tu chat con él.'
+                               : '¿Cambiar el enlace de vista previa? El de ahora dejará de funcionar y tendrás que mandar el nuevo.')) return;
+  b.disabled = true;
+  const r = await plRpc('mt_chat_web_vista_cambiar', { p_slug: PL.slug, p_accion: ac });
+  if (b.isConnected) b.disabled = false;
+  if (!r.ok) return coAviso(r.mensaje || 'No se ha podido cambiar. Inténtalo de nuevo.');
+  PL.vista = r; plVistaPintar();
+  coAviso(ac === 'apagar' ? 'Enlace desactivado.' : 'Enlace cambiado. Copia el nuevo para mandarlo.');
 }
 function plDetectadoHtml(x){
   return x.detectado ? `<span class="pl-estado ok">Detectado en ${esc(String(x.detectado.origen).replace(/^https?:\/\//, ''))} · ${esc(desdeEntonces(x.detectado.visto_en).txt)}</span>`
@@ -7748,13 +7798,15 @@ document.addEventListener('click', async e => {
     catch { const r = document.createRange(); r.selectNodeContents($('#pl-linea')); getSelection().removeAllRanges(); getSelection().addRange(r); coAviso('Selecciónala y cópiala con Ctrl+C.'); }
     return;
   }
+  if (a === 'vistacopiar') return plVistaCopiar(b);
+  if (a === 'vistacambiar') return plVistaCambiar(b);
   if (a === 'guia'){ PL.guia = b.dataset.g; return plRepintar(); }
   if (a === 'chat'){ PL.chatAbierto = b.dataset.id; PL.chatMsgs = null; return plChats(); }
   if (a === 'chatvolver'){ PL.chatAbierto = null; return plChats(); }
   if (a === 'irplan') return irA('plan');
   if (a === 'irponer'){
     if (PL.auto){ PL.paso = 'poner'; try { localStorage.setItem('pl_paso_' + PL.slug, 'poner'); } catch {} return irA('asistente'); }
-    PL.inst = await plRpc('mt_chat_web_instalacion', { p_slug: PL.slug });
+    [PL.inst, PL.vista] = await Promise.all([plRpc('mt_chat_web_instalacion', { p_slug: PL.slug }), plRpc('mt_chat_web_vista_estado', { p_slug: PL.slug })]);
     $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Ponlo en tu web</h3><button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>${plPasoPoner()}`;
     $('#mbox').classList.add('crp-ancho'); $('#modal').style.display = 'block';
     return;

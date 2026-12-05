@@ -51,6 +51,7 @@ function cliente(o = {}){
     centros: [], agenda: '', detectado: o.detectado || null,
     // 470 (04/12): «Dale información», «De dónde lo ha sacado» y «Cómo habla»
     lectura: o.lectura || { ok: true }, fc: o.fc || [], por: o.por || { datos: [], filas: [] }, origenServ: o.origenServ || 'web',
+    vista: null,   // 485: enlace de vista previa
     sondeos: 0, pid: 70, habla: { agente: '', trato: 'tu', tono: 'cercano', instrucciones: '', pasar_persona: '' }
   };
   if (o.textos) st.textos = o.textos;
@@ -108,6 +109,9 @@ function cliente(o = {}){
       case 'mt_chat_web_aspecto': return { ok: true, clave: 'cw_x', titulo: 'Centro Gratis', titulo_propio: '', titulo_auto: 'Centro Gratis', color: '#0080FF', logo: '',
         bienvenida: 'Hola, ¿en qué te puedo ayudar?', sugeridas: ['¿Tenéis despachos?'], marca: plan === 'gratis', puede_cambiar: st.puede };
       case 'mt_chat_web_aspecto_guardar': return { ok: true, ...a.p };
+      case 'mt_chat_web_vista_estado': return { ok: true, activa: !!st.vista, token: st.vista, puede_cambiar: st.puede, quedan: 20, tope: 20 };
+      case 'mt_chat_web_vista_cambiar': st.vista = a.p_accion === 'apagar' ? null : (a.p_accion === 'regenerar' || !st.vista) ? 'v' + String(++st.pid).padStart(48, '0') : st.vista;
+        return { ok: true, activa: !!st.vista, token: st.vista, puede_cambiar: st.puede, quedan: 20, tope: 20 };
       case 'mt_chat_web_prueba_sesion': return { ok: true, sesion: 'p' + 'a'.repeat(64), clave: 'cw_x', quedan: 20, tope: 20 };
       case 'mt_chat_web_instalacion': return { ok: true, clave: 'cw_x', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_x" async></script>',
         origenes: ['https://gratis.es', 'https://www.gratis.es'], web: 'https://gratis.es', interruptor: 'todos', confirmada: st.estado === 'confirmada', detectado: st.detectado };
@@ -283,6 +287,8 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   comprobar('pide una sesión de prueba', llamo('mt_chat_web_prueba_sesion').length, 1);
   comprobar('pregunta a n8n con esa sesión', FETCH[0]?.[1].sesion === 'p' + 'a'.repeat(64) && FETCH[0]?.[1].clave === 'cw_x' && /chat-web$/.test(FETCH[0]?.[0]), true);
   comprobar('y pinta la respuesta', /desde 350 €/.test(p.$('#pl-vlista').textContent), true);
+  comprobar('pide de dónde lo ha sacado (05/12)', FETCH[0]?.[1].fuentes, true);
+  comprobar('sin fuente, no pinta «Sacado de»', !!p.$('.pl-fuente'), false);
   comprobar('cuenta las pruebas que quedan', /Te quedan 19 pruebas/.test(p.$('#pl-quedan').textContent), true);
   // 475: «Corregir» la respuesta y guardarla como pregunta frecuente
   comprobar('«Corregir» debajo de la respuesta (no de la bienvenida)', p.w.document.querySelectorAll('#pl-vlista [data-pl="corregir"]').length, 1);
@@ -304,6 +310,44 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   const g = llamo('mt_chat_web_aspecto_guardar').pop();
   comprobar('guarda nombre y color', g?.[1].p.titulo + '|' + g?.[1].p.color, 'Laura|#12B76A');
   p.w.close();
+});
+
+await seccion('Pruébalo: «Sacado de» bajo la respuesta (05/12, Chatbase)', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }), { respuestaChat: { ok: true, texto: 'El puesto fijo cuesta 200 €.',
+    fuentes: [{ de: 'Servicios y precios', detalle: 'Puesto fijo' }, { de: 'Datos del centro', detalle: '' }, { de: '<b>x</b>', detalle: '<i>' }] } });
+  await clic(p, p.$('nav button[data-v="asistente"]'), 120);
+  await clic(p, p.$('.pl-vsug button'), 120);
+  const fu = p.$('.pl-fuente');
+  comprobar('línea pequeña bajo la burbuja', fu?.previousElementSibling?.classList.contains('a'), true);
+  comprobar('con la parte y el dato', fu?.textContent, 'Sacado de: Servicios y precios · Puesto fijo, Datos del centro, <b>x</b> · <i>');
+  comprobar('sin HTML de fuera', !!fu?.querySelector('i'), false);
+  p.w.close();
+});
+
+await seccion('Ponlo en tu web: enlace de vista previa (05/12, SQL 485)', async () => {
+  const c = cliente({ estado: 'confirmada' });
+  const p = await entrar(c);
+  p.w.confirm = () => true;
+  let copiado = ''; Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async x => { copiado = x; } }, configurable: true });
+  await clic(p, p.$('nav button[data-v="asistente"]'), 80);
+  await clic(p, p.$('[data-pl="paso"][data-paso="poner"]'), 120);
+  comprobar('lee el estado del enlace', llamo('mt_chat_web_vista_estado').length >= 1, true);
+  comprobar('explica que cuenta como prueba', /Cuenta como prueba: entra en las 20 pruebas al día de Pruébalo/.test(p.$('#pl-vprev').textContent), true);
+  comprobar('sin enlace: ni Abrir ni Desactivar', !!p.$('#pl-vprev a') || !!p.$('[data-pl="vistacambiar"]'), false);
+  await clic(p, p.$('[data-pl="vistacopiar"]'), 80);
+  comprobar('al copiar, lo crea', llamo('mt_chat_web_vista_cambiar').pop()?.[1].p_accion, 'crear');
+  comprobar('y copia la página de staging con el enlace', copiado, 'https://panel.simpliaspain.com/staging/vista/#v' + '71'.padStart(48, '0'));
+  comprobar('ya sale Abrir', p.$('#pl-vprev a')?.getAttribute('href'), copiado);
+  await clic(p, p.$('[data-pl="vistacambiar"][data-c="regenerar"]'), 80);
+  comprobar('cambiar el enlace: otro', p.$('#pl-vprev a')?.getAttribute('href') !== copiado && /vista\/#v\d{48}$/.test(p.$('#pl-vprev a')?.getAttribute('href')), true);
+  await clic(p, p.$('[data-pl="vistacambiar"][data-c="apagar"]'), 80);
+  comprobar('desactivar: sin enlace', !!p.$('#pl-vprev a'), false);
+  p.w.close();
+  const q = await entrar(cliente({ estado: 'confirmada', puede: false }));
+  await clic(q, q.$('nav button[data-v="asistente"]'), 80);
+  await clic(q, q.$('[data-pl="paso"][data-paso="poner"]'), 120);
+  comprobar('quien solo mira y no hay enlace: botón apagado y a quién pedírselo', q.$('[data-pl="vistacopiar"]')?.disabled && /Pide a quien administra/.test(q.$('#pl-vprev').textContent), true);
+  q.w.close();
 });
 
 await seccion('4. Ponlo en tu web', async () => {
