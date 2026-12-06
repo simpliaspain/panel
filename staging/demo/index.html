@@ -6252,13 +6252,27 @@ async function plSimUna(s, x){
     Object.assign(x, { estado: 'fallo', fallo: 'Tu asistente no ha podido contestar. Vuelve a probar en un rato.' });
     return pinta();
   }
+  // El chat contesta antes de guardar su respuesta: si Supabase aún no la tiene, dice «espera» y se repite.
+  const paso = async (p, ms) => {
+    let d;
+    for (let k = 0; k < 6; k++){
+      d = await plSimPost(PL_SIM_API, { sesion: x.sesion, paso: p }, ms);
+      if (d?.rechazo !== 'espera') break;
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    return d;
+  };
   for (let i = 0; i < 2; i++){
     x.estado = 'visitante'; pinta();
-    const v = await plSimPost(PL_SIM_API, { sesion: x.sesion, paso: 'visitante' });
-    if (!v?.ok || !v.texto || !(await chat(v.texto))) break;   // se juzga lo que haya
+    const v = await paso('visitante');
+    if (!v?.ok || !v.texto) break;   // se juzga lo que haya
+    if (!(await chat(v.texto))){
+      Object.assign(x, { estado: 'fallo', fallo: 'Tu asistente no ha podido contestar. Vuelve a probar en un rato.' });
+      return pinta();
+    }
   }
   x.estado = 'juez'; pinta();
-  const j = await plSimPost(PL_SIM_API, { sesion: x.sesion, paso: 'juez' }, 90000);
+  const j = await paso('juez', 90000);
   if (j?.ok && j.nota) Object.assign(x, { nota: j.nota, estado: 'hecho' });
   else Object.assign(x, { estado: 'fallo', fallo: 'No se ha podido poner la nota a esta conversación.' });
   pinta();

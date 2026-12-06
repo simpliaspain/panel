@@ -3967,7 +3967,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06c · Tu asistente: lo que guardas en Lo que sabe y Cómo habla queda en borrador (Pruébalo ya lo usa), con Publicar, Descartar cambios y Versiones para volver a una anterior (SQL 491); antes 06b: «Probar con 4 clientes inventados» en Pruébalo: conversaciones de prueba con nota (SQL 495, [MT] Chat web · Simulados); antes 06a: Latido con «De qué te preguntan» (temas de las conversaciones: precios, visitas, horarios…) y «Lo que no supo contestar» (SQL 490), con botón a «Lo que sabe»; antes 05f: Pruébalo dice de dónde ha sacado cada respuesta («Sacado de»); en Ponlo en tu web, enlace de vista previa para enseñárselo al equipo (staging/vista/, SQL 485); antes 05e: «Corregir» en cada respuesta de Pruébalo y del Chat web: se guarda como pregunta frecuente en «Lo que sabe» y el asistente contesta así; antes 05d: Correo y Portales se ven siempre: sin acceso, «No incluido en el plan» y una pantalla que lo explica; antes 05c: Cómo habla con plantillas y un cuadro aparte para lo que nunca debe hacer; Pruébalo con preguntas de ejemplo y una trampa; antes 05b: Correo y Portales ya no salen a quien no los tiene (se quedaban en gris); antes 05a: Conexiones con tarjetas del mismo alto, color por canal y candado; al guardar con algo sin rellenar, va a lo primero que falta y lo marca en rojo; antes 04d: entrada en dos pasos';
+const VERSION = '2026-12-06d · «Probar con 4 clientes inventados»: espera a que el chat guarde su respuesta antes del siguiente paso; antes 06c · Tu asistente: lo que guardas en Lo que sabe y Cómo habla queda en borrador (Pruébalo ya lo usa), con Publicar, Descartar cambios y Versiones para volver a una anterior (SQL 491); antes 06b: «Probar con 4 clientes inventados» en Pruébalo: conversaciones de prueba con nota (SQL 495, [MT] Chat web · Simulados); antes 06a: Latido con «De qué te preguntan» (temas de las conversaciones: precios, visitas, horarios…) y «Lo que no supo contestar» (SQL 490), con botón a «Lo que sabe»; antes 05f: Pruébalo dice de dónde ha sacado cada respuesta («Sacado de»); en Ponlo en tu web, enlace de vista previa para enseñárselo al equipo (staging/vista/, SQL 485); antes 05e: «Corregir» en cada respuesta de Pruébalo y del Chat web: se guarda como pregunta frecuente en «Lo que sabe» y el asistente contesta así; antes 05d: Correo y Portales se ven siempre: sin acceso, «No incluido en el plan» y una pantalla que lo explica; antes 05c: Cómo habla con plantillas y un cuadro aparte para lo que nunca debe hacer; Pruébalo con preguntas de ejemplo y una trampa; antes 05b: Correo y Portales ya no salen a quien no los tiene (se quedaban en gris); antes 05a: Conexiones con tarjetas del mismo alto, color por canal y candado; al guardar con algo sin rellenar, va a lo primero que falta y lo marca en rojo; antes 04d: entrada en dos pasos';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6253,13 +6253,27 @@ async function plSimUna(s, x){
     Object.assign(x, { estado: 'fallo', fallo: 'Tu asistente no ha podido contestar. Vuelve a probar en un rato.' });
     return pinta();
   }
+  // El chat contesta antes de guardar su respuesta: si Supabase aún no la tiene, dice «espera» y se repite.
+  const paso = async (p, ms) => {
+    let d;
+    for (let k = 0; k < 6; k++){
+      d = await plSimPost(PL_SIM_API, { sesion: x.sesion, paso: p }, ms);
+      if (d?.rechazo !== 'espera') break;
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    return d;
+  };
   for (let i = 0; i < 2; i++){
     x.estado = 'visitante'; pinta();
-    const v = await plSimPost(PL_SIM_API, { sesion: x.sesion, paso: 'visitante' });
-    if (!v?.ok || !v.texto || !(await chat(v.texto))) break;   // se juzga lo que haya
+    const v = await paso('visitante');
+    if (!v?.ok || !v.texto) break;   // se juzga lo que haya
+    if (!(await chat(v.texto))){
+      Object.assign(x, { estado: 'fallo', fallo: 'Tu asistente no ha podido contestar. Vuelve a probar en un rato.' });
+      return pinta();
+    }
   }
   x.estado = 'juez'; pinta();
-  const j = await plSimPost(PL_SIM_API, { sesion: x.sesion, paso: 'juez' }, 90000);
+  const j = await paso('juez', 90000);
   if (j?.ok && j.nota) Object.assign(x, { nota: j.nota, estado: 'hecho' });
   else Object.assign(x, { estado: 'fallo', fallo: 'No se ha podido poner la nota a esta conversación.' });
   pinta();
