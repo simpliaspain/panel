@@ -701,8 +701,16 @@ await seccion('Conexiones: «Conecta tu CRM» solo en Equipo', async () => {
 await seccion('Plan y uso: quien no administra no puede cambiar', async () => {
   const p = await entrar(cliente({ estado: 'confirmada', puede: false }));
   await clic(p, p.$('nav button[data-v="plan"]'), 120);
-  comprobar('botón desactivado', p.$('[data-pl="mejorar"][data-q="centro"]').disabled, true);
-  comprobar('y lo dice', /Solo quien administra la cuenta/.test(p.$('#vista').textContent), true);
+  comprobar('sin botones de plan ni de pago', p.$$('[data-pl="mejorar"], [data-pl="portal"], #pl-puesta').length, 0);
+  comprobar('y lo dice', /solo quien administra la cuenta \(la persona que la creó\)/.test(p.$('#vista').textContent), true);
+  p.w.close();
+});
+
+await seccion('Plan y uso: no se baja de plan con más personas de las que caben (504)', async () => {
+  const p = await entrar(cliente({ plan: 'red', estado: 'confirmada', conCobro: true, creditos: { usuarios_usados: 4 } }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  comprobar('sin botón para bajar a Individual', !!p.$('[data-pl="mejorar"][data-q="centro"]'), false);
+  comprobar('y dice cuántas personas quitar', /Tu plan nuevo incluye 2 usuarios: quita a 2 personas antes de cambiar/.test(p.$('#vista').textContent), true);
   p.w.close();
 });
 

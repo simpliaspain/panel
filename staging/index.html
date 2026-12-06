@@ -4038,7 +4038,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06i · Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06j · Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7158,6 +7158,12 @@ function plPlanHtml(){
       const sinPlazas = !co.con_cobro && plazas === 0;
       boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="${p.codigo}" ${!puede || sinPlazas ? 'disabled' : ''}>${co.con_cobro ? 'Cambiar a ' + esc(plNombrePlan(p.codigo, p.nombre)) : 'Pedir plaza de lanzamiento'}</button>`;
     }
+    // 504: el plan y los pagos, solo la persona principal; y no se baja con más personas de las que caben.
+    if (/data-pl="mejorar"/.test(boton)){
+      const sobran = p.usuarios != null ? Number(i.usuarios_usados || 0) - Number(p.usuarios) : 0;
+      if (!puede) boton = '';
+      else if (sobran > 0) boton = `<p class="pl-meta">Tu plan nuevo incluye ${p.usuarios} ${Number(p.usuarios) === 1 ? 'usuario' : 'usuarios'}: quita a ${sobran} ${sobran === 1 ? 'persona' : 'personas'} antes de cambiar.</p>`;
+    }
     return `<div class="pl-pcard ${actual ? 'on' : ''}"><h3>${esc(plNombrePlan(p.codigo, p.nombre))}</h3>
       <p class="pl-pprecio">${esc(plPrecio(p.codigo))}</p>${selector}
       <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="pl-pacc">${boton}</div></div>`;
@@ -7166,7 +7172,7 @@ function plPlanHtml(){
   const siguiente = { gratis: 'centro', centro: 'red', red: 'a_medida' }[plan];
   const agotado = lim != null && gastado >= lim
     || i.usuarios != null && Number(i.usuarios_usados || 0) > i.usuarios || i.centros != null && Number(i.centros_usados || 0) > i.centros;
-  const subir = agotado && siguiente ? `<div class="pl-subir"><p>${lim != null && gastado >= lim
+  const subir = agotado && siguiente && puede ? `<div class="pl-subir"><p>${lim != null && gastado >= lim
       ? (conCr ? 'Has usado todos los créditos de este mes.' : 'Has usado todas las conversaciones de este mes.') : 'Tienes más de lo que entra en tu plan.'} Con ${esc(PL_PLAN[siguiente])} tienes más.</p>
       ${siguiente === 'a_medida' ? '<a class="btn corto" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>'
         : `<button class="btn corto" type="button" data-pl="mejorar" data-q="${siguiente}" ${!puede || (!co.con_cobro && plazas === 0) ? 'disabled' : ''}>Pasar a ${esc(PL_PLAN[siguiente])}</button>`}</div>` : '';
@@ -7187,15 +7193,15 @@ function plPlanHtml(){
         ${plMedidor('Centros', Number(i.centros_usados || 0), i.centros ?? null, '', true)}
       </div>
       ${subir}
-      ${co.tiene_portal ? '<div class="acc"><button class="cbtn" type="button" data-pl="portal">Gestionar pago y facturas</button></div>' : ''}
+      ${co.tiene_portal && puede ? '<div class="acc"><button class="cbtn" type="button" data-pl="portal">Gestionar pago y facturas</button></div>' : ''}
     </div>
     <div class="cabpanel"><h3>Planes</h3>
       ${co.con_cobro ? `<div class="rangos" role="tablist">${[['mensual', 'Al mes'], ['anual', 'Al año']].map(([k, t]) => `<button type="button" class="rg ${PL.periodo === k ? 'on' : ''}" data-pl="periodo" data-p="${k}">${t}</button>`).join('')}</div>`
         : plazas != null ? `<span class="pl-meta">${plazas ? `Quedan ${plazas} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento` : 'No quedan plazas de lanzamiento'}</span>` : ''}</div>
-    ${puesta}
+    ${puede ? puesta : ''}
     <div class="pl-planes">${cards}</div>
-    ${!puede ? '<p class="pl-meta">Solo quien administra la cuenta puede cambiar el plan.</p>' : ''}
-    ${montaje}
+    ${!puede ? '<p class="pl-meta">El plan y los pagos los cambia solo quien administra la cuenta (la persona que la creó).</p>' : ''}
+    ${puede ? montaje : ''}
     ${(co.facturas || []).length ? `<div class="panel"><div class="cabpanel"><h3>Facturas</h3></div><ul class="pl-extras">${co.facturas.map(f =>
       `<li><span>${esc(f.numero || '')} · ${esc(plFecha(f.pagada_en))}</span><b>${plEur(f.total_eur)}</b>${f.url_pdf || f.url_factura ? `<a class="cbtn" href="${esc(f.url_pdf || f.url_factura)}" target="_blank" rel="noopener noreferrer">Ver</a>` : ''}</li>`).join('')}</ul></div>` : ''}`;
 }
@@ -8430,7 +8436,7 @@ function plEquipoHtml(){
         <div><label class="pp-et" for="eq-nombre">Nombre</label><input id="eq-nombre" type="text" maxlength="120" autocomplete="off"></div>
         <div><label class="pp-et" for="eq-email">Correo</label><input id="eq-email" type="email" maxlength="200" autocomplete="off"></div>
         <div class="ancho"><span class="pp-et">Qué puede hacer</span><div class="pp-opc">
-          <label><input type="radio" name="eq-rol" value="editar" checked><span>Puede editar: cambia el agente, contesta y mueve leads</span></label>
+          <label><input type="radio" name="eq-rol" value="editar" checked><span>Puede editar: cambia el agente, contesta y mueve leads (el plan y los pagos, solo tú)</span></label>
           <label><input type="radio" name="eq-rol" value="mirar"><span>Solo mirar: ve todo, sin cambiar nada</span></label></div></div></div>
         <p class="pp-err" id="eq-err" role="alert"></p>
         <div class="acc"><button class="btn corto" type="submit">Mandar la invitación</button></div>
