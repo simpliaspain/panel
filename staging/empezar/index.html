@@ -641,7 +641,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-06a · alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-06b · desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -2445,7 +2445,7 @@ $('fPlan').addEventListener('submit', async (ev) => {
   ph('alta_plan_pagar', { que, periodo: PLAN.periodo, puesta, ...(que === 'centro' && PLAN.escalon ? { creditos: PLAN.escalon } : {}) });
   try {
     const r = await invocar('planes-mejorar', { body: { slug: SLUG, que, periodo: PLAN.periodo, peticion: idPeticion(),
-      ...(que === 'centro' && PLAN.escalon ? { creditos: PLAN.escalon } : {}), ...(puesta ? { puesta: true } : {}) } });
+      ...(que === 'centro' && PLAN.escalon ? { creditos: PLAN.escalon } : {}), ...(puesta ? { puesta: true } : {}), ...(location.pathname.startsWith('/staging/') ? { entorno: 'staging' } : {}) } });
     let d = r.data && typeof r.data === 'object' ? r.data : null;
     if (!d) { try { d = await r.error?.context?.json?.(); } catch {} }
     if (d && d.accion === 'pago' && d.url){ location.href = d.url; return; }

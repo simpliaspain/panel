@@ -4038,7 +4038,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06j · Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06k · Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7221,7 +7221,7 @@ async function plMejorar(b){
   if (que === 'centro') { try { localStorage.removeItem('simplia-plan-elegido'); } catch {} }
   try {
     const conPuesta = ['centro', 'red'].includes(que) && !!$('#pl-puesta')?.checked;
-    const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...(que === 'centro' && plEscalon() ? { creditos: plEscalon() } : {}), ...(conPuesta ? { puesta: true } : {}) } });
+    const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...(que === 'centro' && plEscalon() ? { creditos: plEscalon() } : {}), ...(conPuesta ? { puesta: true } : {}), ...(location.pathname.startsWith('/staging/') ? { entorno: 'staging' } : {}) } });
     const d = await plCuerpoError(r);
     ph('plan_mejorar_resultado', { que, accion: d?.accion || 'error' });
     if (!d?.accion) return coAviso(d?.error || 'No se ha podido hacer el cambio. Inténtalo de nuevo en un momento.');
@@ -7236,7 +7236,7 @@ async function plPortal(b){
   if (b) b.disabled = true;
   ph('plan_portal');
   try {
-    const r = await supabase.functions.invoke('planes-portal', { body: { slug: PL.slug } });
+    const r = await supabase.functions.invoke('planes-portal', { body: { slug: PL.slug, ...(location.pathname.startsWith('/staging/') ? { entorno: 'staging' } : {}) } });
     const d = await plCuerpoError(r);
     if (d?.accion === 'portal' && d.url){ location.href = d.url; return; }
     coAviso(d?.mensaje || d?.error || 'No se ha podido abrir. Inténtalo de nuevo en un momento.');

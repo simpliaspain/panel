@@ -593,6 +593,7 @@ await seccion('Plan y uso (Gratis, cobros apagados): plaza de lanzamiento', asyn
   await clic(p, p.$('[data-pl="mejorar"][data-q="centro"]'), 600);
   comprobar('va por planes-mejorar', INVOCADAS[0]?.[0] + '|' + INVOCADAS[0]?.[1].que + '|' + /^[A-Za-z0-9-]{8,64}$/.test(INVOCADAS[0]?.[1].peticion), 'planes-mejorar|centro|true');
   comprobar('nunca mt_alta_pedir_plan', llamo('mt_alta_pedir_plan').length, 0);
+  comprobar('desde staging pide volver a staging', INVOCADAS[0]?.[1].entorno, 'staging');
   p.w.close();
 });
 
