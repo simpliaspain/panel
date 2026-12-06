@@ -1142,5 +1142,127 @@ await seccion('470 · Enlaces #asistente/sabe y #asistente/habla', async () => {
   b.w.close();
 });
 
+/* ---------- 06/12: Primeros pasos (SQL 501), WhatsApp (502) y Tu equipo (503) ---------- */
+const PP_LISTAS = { gratis: ['web', 'disena', 'habla', 'probar', 'poner'],
+  centro: ['web', 'disena', 'habla', 'whatsapp', 'correo', 'calendario', 'probar', 'poner'],
+  red: ['web', 'disena', 'habla', 'whatsapp', 'correo', 'calendario', 'probar', 'equipo', 'poner'] };
+function conPrimeros(o = {}){
+  const plan = o.plan || 'gratis', c = cliente({ ...o, plan });
+  const pp = { hechos: new Set(o.hechos || []), alta: { estado: o.estado || 'revisar', web: o.estado === 'sin_web' ? null : 'https://gratis.es', sin_web: false, leyendo_desde: ahora() } };
+  const wa = { estado: 'borrador', datos: { numero: '+34600111222', nombre_visible: 'Centro Gratis' } };
+  const eq = { personas: [{ user_id: 'u1', nombre: 'Ana', email: 'ana@gratis.es', rol: 'editar', yo: true, principal: true, entro: true }] };
+  const ppDatos = () => {
+    const pasos = PP_LISTAS[plan].map(x => ({ paso: x, hecho: x === 'web' ? ['revisar', 'confirmada'].includes(pp.alta.estado) : pp.hechos.has(x), auto: false, marcas: x === 'probar' ? {} : undefined }));
+    const hechos = pasos.filter(x => x.hecho).length;
+    return { ok: true, aplica: true, slug: 'gratis-es', plan, pasos, hechos, total: pasos.length, todo_hecho: hechos === pasos.length, listo_hoy: false, puede_marcar: true, alta: { ...pp.alta } };
+  };
+  const base = c.rpc;
+  c.rpc = (fn, a) => {
+    switch (fn){
+      case 'mt_primeros_pasos': LLAMADAS.push([fn, a]); return ppDatos();
+      case 'mt_primeros_marcar': LLAMADAS.push([fn, a]); a.p_hecho ? pp.hechos.add(a.p_paso) : pp.hechos.delete(a.p_paso); return ppDatos();
+      case 'mt_alta_estado': if (pp.alta.estado === 'sin_web' || pp.alta.estado === 'leyendo'){ LLAMADAS.push([fn, a]); return { ok: true, autoservicio: true, slug: 'gratis-es', estado: pp.alta.estado, lectura: {} }; } break;
+      case 'mt_alta_web_poner': LLAMADAS.push([fn, a]); pp.alta.estado = 'leyendo'; pp.alta.web = 'https://' + a.p_web; return { ok: true, autoservicio: true, estado: 'leyendo' };
+      case 'mt_whatsapp_solicitud': LLAMADAS.push([fn, a]); return { ok: true, plan_ok: plan !== 'gratis', estado: wa.estado, enviada_en: null, datos: { ...wa.datos }, faltan: [], puede_cambiar: true };
+      case 'mt_whatsapp_solicitud_guardar': LLAMADAS.push([fn, a]); Object.assign(wa.datos, a.p); if (a.p_enviar) wa.estado = 'enviada';
+        return { ok: true, plan_ok: true, estado: wa.estado, enviada_en: a.p_enviar ? ahora() : null, datos: { ...wa.datos }, faltan: [], puede_cambiar: true };
+      case 'mt_equipo': LLAMADAS.push([fn, a]); return { ok: true, plan, max: plan === 'red' ? 5 : 1, hay: eq.personas.length, manda: true, puede_invitar: plan === 'red' && eq.personas.length < 5, personas: eq.personas };
+      case 'mt_equipo_rol': LLAMADAS.push([fn, a]); eq.personas.find(x => x.user_id === a.p_user).rol = a.p_rol; return { ok: true, plan, max: 5, hay: eq.personas.length, manda: true, puede_invitar: true, personas: eq.personas };
+    }
+    return base(fn, a);
+  };
+  return { ...c, pp, wa, eq };
+}
+const filasPP = p => p.$$('.pp-lista li').length;
+
+await seccion('Primeros pasos (Free, sin web): se entra por la lista y «Pon tu web»', async () => {
+  const c = conPrimeros({ estado: 'sin_web' });
+  const p = await entrar(c); await espera(150);
+  comprobar('entra en Primeros pasos', p.$('nav button.on')?.dataset.v, 'primeros');
+  comprobar('el menú cuenta lo que falta', p.$('#navpp')?.textContent.trim(), '5');
+  comprobar('Free: 5 pasos', filasPP(p), 5);
+  comprobar('sin WhatsApp ni equipo en Free', !!p.$('[data-p="whatsapp"]') || !!p.$('[data-p="equipo"]'), false);
+  comprobar('la caja grande «Pon tu web»', /Pon tu web/.test(p.$('.pp-web')?.textContent || ''), true);
+  comprobar('Pruébalo tapado hasta leer la web', !!p.$('.pp-tapado'), true);
+  p.$('#pp-web').value = 'gratis';
+  p.$('form[data-pp="webform"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(80);
+  comprobar('una web sin dominio no se manda', llamo('mt_alta_web_poner').length, 0);
+  p.$('#pp-web').value = 'https://www.gratis.es';
+  p.$('form[data-pp="webform"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(150);
+  comprobar('pone la web (sin https://)', llamo('mt_alta_web_poner').pop()?.[1].p_web, 'www.gratis.es');
+  comprobar('y enseña las fases de la lectura', p.$$('#pp-fases li').length, 5);
+  p.w.close();
+});
+
+await seccion('Primeros pasos (Individual): 8 pasos, marcar y el formulario de WhatsApp', async () => {
+  const c = conPrimeros({ plan: 'centro' });
+  const p = await entrar(c); await espera(150);
+  comprobar('Individual: 8 pasos', filasPP(p), 8);
+  comprobar('con la web leída, Pruébalo ya no está tapado', !!p.$('.pp-tapado'), false);
+  comprobar('el menú no enseña Tu equipo', visibles(p).includes('equipo'), false);
+  await clic(p, p.$('[data-pp="marcar"][data-p="correo"]'), 120);
+  comprobar('«Ya lo he hecho» marca el paso', JSON.stringify(llamo('mt_primeros_marcar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_paso: 'correo', p_hecho: true }));
+  comprobar('y el menú baja a 6', p.$('#navpp')?.textContent.trim(), '6');
+  await clic(p, p.$('[data-pp="hacer"][data-p="habla"]'), 150);
+  comprobar('«Hacerlo» en Cómo habla abre Tu asistente', p.$('nav button.on')?.dataset.v + '|' + p.$('.pl-pasos button.on')?.dataset.paso, 'asistente|habla');
+  comprobar('con la franja para volver', /Primeros pasos · 2 de 8/.test(p.$('#ppfranja')?.textContent.replace(/\s+/g, ' ') || ''), true);
+  await clic(p, p.$('#ppfranja [data-pp="lista"]'), 150);
+  comprobar('«Volver a la lista»', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#ppfranja'), 'primeros|false');
+  await clic(p, p.$('[data-pp="hacer"][data-p="whatsapp"]'), 150);
+  comprobar('WhatsApp se abre aquí mismo, con el número del alta', p.$('#pp-wa-numero')?.value, '+34600111222');
+  comprobar('lista de lo que falta', p.$$('#pp-wa-check li').length, 7);
+  escribir(p.w, p.$('#pp-wa-nombre'), 'Centro Sol');
+  await espera(1000);
+  comprobar('se guarda solo al dejar de escribir', JSON.stringify(llamo('mt_whatsapp_solicitud_guardar').pop()?.[1].p), JSON.stringify({ nombre_visible: 'Centro Sol' }));
+  await clic(p, p.$('[data-pp="waenviar"]'), 120);
+  comprobar('con huecos no se envía y dice qué falta', /Te falta: si ese número ya tiene whatsapp/.test(p.$('#pp-wa-err')?.textContent || '') && !llamo('mt_whatsapp_solicitud_guardar').some(x => x[1].p_enviar), true);
+  const marca = (n, v) => { const r = p.$(`input[name="pp-${n}"][value="${v}"]`); r.checked = true; r.dispatchEvent(new p.w.Event('change', { bubbles: true })); };
+  marca('tiene_whatsapp', 'nuevo'); await espera(120);
+  marca('verificada', 'sin_meta'); await espera(150);
+  comprobar('sin Meta Business: no pide el identificador', !!p.$('#pp-wa-mid'), false);
+  await clic(p, p.$('[data-pp="waenviar"]'), 200);
+  const env = llamo('mt_whatsapp_solicitud_guardar').pop()?.[1];
+  comprobar('envía a SimpliaSpain', env?.p_enviar, true);
+  comprobar('y vuelve a la lista', filasPP(p), 8);
+  p.w.close();
+});
+
+await seccion('Conexiones con Primeros pasos: «Quiero WhatsApp» abre el formulario', async () => {
+  const p = await entrar(conPrimeros({ plan: 'centro' })); await espera(150);
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
+  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 200);
+  comprobar('no lo pide sin datos', llamo('mt_conexion_pedir').length, 0);
+  comprobar('abre el formulario', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pp-wa'), 'primeros|true');
+  p.w.close();
+});
+
+await seccion('Tu equipo (Equipo): ver, cambiar acceso e invitar', async () => {
+  const c = conPrimeros({ plan: 'red' });
+  c.eq.personas.push({ user_id: 'u2', nombre: 'Luis', email: 'luis@gratis.es', rol: 'mirar', yo: false, principal: false, entro: false });
+  const p = await entrar(c); await espera(150);
+  comprobar('Equipo: 9 pasos', filasPP(p), 9);
+  comprobar('el menú enseña Tu equipo', visibles(p).includes('equipo'), true);
+  await clic(p, p.$('nav button[data-v="equipo"]'), 200);
+  comprobar('lista las personas', p.$$('.eq-tabla tbody tr').length, 2);
+  comprobar('abrir Tu equipo marca el paso', llamo('mt_primeros_marcar').some(x => x[1].p_paso === 'equipo'), true);
+  comprobar('quien no ha entrado tiene Reenviar', !!p.$('[data-eq="reenviar"][data-u="u2"]'), true);
+  const sel = p.$('select[data-eq="rol"][data-u="u2"]'); sel.value = 'editar'; sel.dispatchEvent(new p.w.Event('change', { bubbles: true })); await espera(120);
+  comprobar('cambia el acceso', JSON.stringify(llamo('mt_equipo_rol').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_user: 'u2', p_rol: 'editar' }));
+  p.w.supabase.auth.getSession = async () => ({ data: { session: { access_token: 'tok' } }, error: null });
+  const enviados = [];
+  p.w.fetch = async (u, o) => { enviados.push([u, JSON.parse(o.body), o.headers]); return { ok: true, json: async () => ({ ok: true, email: 'eva@gratis.es' }) }; };
+  const f = p.$('form[data-eq="form"]');
+  p.$('#eq-nombre').value = 'Eva'; p.$('#eq-email').value = 'no-es-correo';
+  f.dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(80);
+  comprobar('un correo malo no se manda', enviados.length, 0);
+  p.$('#eq-email').value = ' Eva@Gratis.es ';
+  p.$('input[name="eq-rol"][value="mirar"]').checked = true;
+  f.dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(200);
+  comprobar('invita por n8n', enviados[0]?.[0], 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/equipo');
+  comprobar('con nombre, correo, acceso y la dirección de staging', JSON.stringify(enviados[0]?.[1]), JSON.stringify({ accion: 'invitar', nombre: 'Eva', email: 'eva@gratis.es', rol: 'mirar', slug: 'gratis-es', base: 'https://panel.simpliaspain.com/staging/' }));
+  comprobar('y con la sesión', enviados[0]?.[2]?.Authorization, 'Bearer tok');
+  p.w.close();
+});
+
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
 process.exit(MAL ? 1 : 0);

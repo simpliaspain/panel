@@ -86,6 +86,13 @@
   .entrada,input[type=text].entrada,textarea.entrada{width:100%;height:46px;padding:0 14px;border:1px solid var(--campo);border-radius:10px;background:var(--blanco);
     color:var(--tinta);transition:border-color .15s ease, box-shadow .15s ease}
   textarea.entrada{height:auto;min-height:92px;padding:11px 14px;resize:vertical;line-height:1.5}
+  select.entrada{appearance:auto;font:inherit;font-size:15px}
+  /* «Tu plan» (06/12): periodo y escalón como en «Plan y uso» del panel */
+  .rangos{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+  .rangos .rg{flex:1;min-height:40px;padding:0 12px;border:1px solid var(--campo);border-radius:10px;background:var(--blanco);color:var(--tinta);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+  .rangos .rg.on{border-color:var(--azul);background:#EFF6FF;color:var(--azul-texto)}
+  .rangos .rg:focus-visible{outline:none;box-shadow:var(--anillo)}
+  .plan-precio{font-size:26px;font-weight:700;color:var(--tinta);margin:16px 0 2px;font-variant-numeric:tabular-nums}
   .entrada::placeholder{color:var(--marcador);opacity:1}
   .entrada:hover{border-color:var(--campo-hover)}
   .entrada:focus{outline:none;border-color:var(--azul);box-shadow:var(--anillo)}
@@ -376,7 +383,7 @@
 <main id="principal">
   <ol class="pasos oculto" id="pasos" aria-label="Pasos del alta">
     <li data-paso="1">Tu cuenta</li>
-    <li data-paso="2">Tu asistente</li>
+    <li data-paso="2">Tu plan</li>
   </ol>
   <div class="marca marca-centro" aria-hidden="true">Simplia<b>Spain</b></div>
   <div class="aviso-sitio arriba" id="avisoArriba"><div id="aviso" class="aviso oculto" role="status" aria-live="polite"></div></div>
@@ -387,7 +394,11 @@
   <section id="pPedir" class="oculto" aria-labelledby="tPedir">
     <form id="fPedir" class="tarjeta" novalidate>
       <h1 id="tPedir">Crea tu cuenta</h1>
-      <p class="sub">Después creas el asistente de tu centro a partir de tu web.</p>
+      <p class="sub">Después entras en tu panel y creas el agente de tu centro paso a paso.</p>
+      <div class="campo"><label for="nombre">Tu nombre</label>
+        <input class="entrada" id="nombre" name="nombre" type="text" autocomplete="name" maxlength="120" required></div>
+      <div class="campo"><label for="empresa">Nombre de tu empresa</label>
+        <input class="entrada" id="empresa" name="empresa" type="text" autocomplete="organization" maxlength="120" required></div>
       <div class="campo"><label for="email">Correo de trabajo</label>
         <input class="entrada" id="email" name="email" type="email" autocomplete="email" placeholder="tu@tucentro.es" maxlength="200" required></div>
       <div class="campo"><label for="clave">Contraseña</label>
@@ -395,9 +406,11 @@
           <button type="button" data-ver="clave" aria-label="Ver la contraseña"></button></div>
         <p class="ayuda" id="clave-ayuda">Mínimo 8 caracteres.</p></div>
       <div class="campo"><label for="telefono">Teléfono</label>
-        <div class="tel" data-tel="telefono"></div></div>
+        <div class="tel" data-tel="telefono" data-pais="pais"></div></div>
+      <div class="campo"><label for="pais">País</label>
+        <select class="entrada" id="pais" data-pais-de="telefono" autocomplete="country"></select></div>
       <div class="campo"><label for="ciudad">Ciudad de tu centro</label>
-        <div class="combo" data-ciudad="ciudad" data-de="telefono"></div></div>
+        <div class="combo" data-ciudad="ciudad" data-de="pais"></div></div>
       <div class="trampa" aria-hidden="true"><label for="sitio">No rellenar</label><input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
       <div class="aviso-sitio" data-aviso></div>
@@ -407,7 +420,7 @@
         <button class="g-btn" id="bGoogle" type="button">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
           Continuar con Google</button>
-        <p class="ayuda" style="text-align:center">Con Google, el teléfono y la ciudad te los pedimos al volver.</p>
+        <p class="ayuda" style="text-align:center">Con Google, la empresa, el teléfono y la ciudad te los pedimos al volver.</p>
       </div>
     </form>
     <p class="nota centro">¿Ya tienes cuenta? <a id="aEntrar" href="https://panel.simpliaspain.com">Entra en el panel</a></p>
@@ -437,7 +450,11 @@
   <section id="pDatos" class="oculto" aria-labelledby="tDatos">
     <form id="fDatos" class="tarjeta" novalidate>
       <h1 id="tDatos">Completa tu cuenta</h1>
-      <p class="sub" id="datosSub">Solo nos falta tu teléfono y la ciudad de tu centro.</p>
+      <p class="sub" id="datosSub">Solo nos faltan unos datos de tu empresa.</p>
+      <div class="campo" id="datosNombre"><label for="nombre2">Tu nombre</label>
+        <input class="entrada" id="nombre2" type="text" autocomplete="name" maxlength="120"></div>
+      <div class="campo"><label for="empresa2">Nombre de tu empresa</label>
+        <input class="entrada" id="empresa2" type="text" autocomplete="organization" maxlength="120"></div>
       <div id="datosClave" class="oculto campo">
         <label for="clave2">Contraseña</label>
         <div class="pwcaja"><input class="entrada" id="clave2" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="clave2-ayuda">
@@ -445,9 +462,11 @@
         <p class="ayuda" id="clave2-ayuda">Mínimo 8 caracteres.</p>
       </div>
       <div class="campo"><label for="telefono2">Teléfono</label>
-        <div class="tel" data-tel="telefono2"></div></div>
+        <div class="tel" data-tel="telefono2" data-pais="pais2"></div></div>
+      <div class="campo"><label for="pais2">País</label>
+        <select class="entrada" id="pais2" data-pais-de="telefono2" autocomplete="country"></select></div>
       <div class="campo"><label for="ciudad2">Ciudad de tu centro</label>
-        <div class="combo" data-ciudad="ciudad2" data-de="telefono2"></div></div>
+        <div class="combo" data-ciudad="ciudad2" data-de="pais2"></div></div>
       <label class="check"><input id="acepto3" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
       <div class="aviso-sitio" data-aviso></div>
       <div class="botones"><button class="btn ancho" id="bDatos" type="submit">Seguir</button></div>
@@ -464,7 +483,27 @@
     </div>
   </section>
 
-  <!-- 2. Paso 2: la web y el asistente (ya con la cuenta) -->
+  <!-- 2. Paso 2 (06/12, SQL 500): el plan de pago que eligió en /precios. Free va directo al panel. -->
+  <section id="pPlan" class="oculto" aria-labelledby="tPlan">
+    <form id="fPlan" class="tarjeta" novalidate>
+      <h1 id="tPlan">Tu plan</h1>
+      <p class="sub" id="planSub"></p>
+      <div class="rangos oculto" id="planPeriodo" role="radiogroup" aria-label="Cómo pagas">
+        <button type="button" class="rg on" data-periodo="mensual" role="radio" aria-checked="true">Al mes</button>
+        <button type="button" class="rg" data-periodo="anual" role="radio" aria-checked="false">Al año</button></div>
+      <div class="rangos oculto" id="planEscalon" role="radiogroup" aria-label="Créditos de IA al mes"></div>
+      <p class="plan-precio" id="planPrecio"></p>
+      <p class="nota" id="planNota"></p>
+      <label class="check oculto" id="planPuestaCaja"><input id="planPuesta" type="checkbox">
+        <span id="planPuestaTexto">Puesta en marcha con nosotros (149 €, pago único). Lo dejamos todo listo contigo. Se suma al primer pago y no se devuelve.</span></label>
+      <div class="aviso-sitio" data-aviso></div>
+      <div class="botones"><button class="btn ancho" id="bPagar" type="submit">Pagar y entrar en mi panel</button></div>
+      <div class="botones"><button class="btn claro ancho" id="bAhoraNo" type="button">Ahora no, seguir con el plan Free</button></div>
+    </form>
+    <p class="nota centro">El pago lo hace Stripe. Puedes cambiar de plan o darte de baja cuando quieras desde tu panel.</p>
+  </section>
+
+  <!-- 2b. Altas de antes del 500: la web y el asistente (ya con la cuenta) -->
   <section id="pWeb" class="oculto" aria-labelledby="webTitulo">
     <h1 id="webTitulo">Crea tu asistente</h1>
     <p class="sub" id="webSub">Escribe la web de tu centro. La leemos y en un par de minutos revisas lo que sabe tu asistente antes de ponerlo en marcha.</p>
@@ -602,7 +641,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-04g · «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-06a · alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -660,15 +699,16 @@ const ICONO = {
   charla: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg>',
 };
 // Pantallas y en qué paso está cada una
-const PANTALLAS = ['pPedir', 'pCodigo', 'pDatos', 'pMandado', 'pWeb', 'pLeyendo', 'pFallo', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
-const PASO = { pPedir: 1, pCodigo: 1, pDatos: 1, pMandado: 1, pWeb: 2, pLeyendo: 2, pFallo: 2, pRevisar: 2 };
+const PANTALLAS = ['pPedir', 'pCodigo', 'pDatos', 'pMandado', 'pPlan', 'pWeb', 'pLeyendo', 'pFallo', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
+const PASO = { pPedir: 1, pCodigo: 1, pDatos: 1, pMandado: 1, pPlan: 2, pWeb: 2, pLeyendo: 2, pFallo: 2, pRevisar: 2 };
 const ANCHAS = ['pRevisar', 'pListo'];
 let PANTALLA = null;
 function ver(id){
   for (const p of PANTALLAS) $(p).classList.toggle('oculto', p !== id);
   if (id !== 'pCargando'){
     const paso = PASO[id];
-    $('pasos').classList.toggle('oculto', !paso);
+    // Los pasos solo se ven si eligió un plan de pago (cuenta → plan); con Free se entra directo al panel.
+    $('pasos').classList.toggle('oculto', !paso || !(ELEGIDO && ELEGIDO.plan !== 'free') || ['pWeb', 'pLeyendo', 'pFallo', 'pRevisar'].includes(id));
     if (paso) document.querySelectorAll('#pasos li').forEach((li) => {
       const n = Number(li.dataset.paso);
       li.classList.toggle('hecho', n < paso);
@@ -1837,7 +1877,12 @@ function montarTelefono(caja){
     if (volver) boton.focus();
   };
   st.elegir = (it) => { st.pais = it.p.iso; if (!DEMO) try { localStorage.setItem('simplia-pais', st.pais); } catch {}
+    // El país de la empresa sigue al prefijo mientras no se haya elegido a mano
+    const sp = caja.dataset.pais && $(caja.dataset.pais);
+    if (sp && !sp.dataset.tocado && PAIS[st.pais]) sp.value = st.pais;
     pintarBoton(); st.cerrar(false); input.focus(); errorCampo(id, ''); ciudadesRefrescar(); };
+  // Al elegir el país de la empresa, el prefijo cambia con él si aún no hay número escrito
+  st.cambiarPais = (iso) => { if (!PAIS[iso] || input.value.trim()) return; st.pais = iso; pintarBoton(); };
   st.poner = (valor) => {   // '+34600000000' → España y 600 000 000
     const t = String(valor || '').replace(/[^\d+]/g, '');
     const d = detectarPrefijo(t, st.pais);
@@ -1911,7 +1956,8 @@ function montarCiudad(caja){
   caja.append(input, pop);
   const st = { abierta: false, activo: 0, items: [], ul, campo: input };
   CIUDAD[id] = st;
-  const enEspana = () => !TEL[de] || TEL[de].pais === 'ES';
+  // 06/12: la lista de municipios va con el país de la empresa (antes, con el prefijo del teléfono)
+  const enEspana = () => { const s = $(de); if (s && s.tagName === 'SELECT') return s.value === 'ES'; return !TEL[de] || TEL[de].pais === 'ES'; };
   st.placeholder = () => { input.placeholder = enEspana() ? 'Busca tu ciudad' : 'Ciudad'; };
   st.filtrar = () => {
     if (!enEspana()){ st.items = []; return; }
@@ -1949,6 +1995,13 @@ function montarCiudad(caja){
   input.addEventListener('blur', () => setTimeout(st.cerrar, 120));
   st.placeholder();
 }
+// Nombre de la persona o de la empresa (SQL 500: de 2 a 120 letras, sin símbolos de código)
+function limpioNombre(v){ return String(v || '').replace(/\s+/g, ' ').trim(); }
+function errorNombre(v, que){
+  if (!v) return 'Escribe ' + que + '.';
+  if (v.length < 2 || !/[A-Za-zÀ-ÿ]/.test(v) || /[<>{}\[\]`|]/.test(v)) return 'Revisa ' + que + ': solo letras, números y signos normales.';
+  return '';
+}
 function ciudadesRefrescar(){ for (const st of Object.values(CIUDAD)){ st.placeholder(); if (st.abierta) st.abrir(); } }
 function errorCiudad(v){
   const c = String(v || '').trim();
@@ -1957,6 +2010,16 @@ function errorCiudad(v){
   return '';
 }
 document.querySelectorAll('[data-tel]').forEach(montarTelefono);
+// País de la empresa (06/12): lista con los de arriba primero; de serie, el del prefijo
+function montarPais(sel){
+  const de = sel.dataset.paisDe;
+  const op = (p) => el('option', { value: p.iso, text: p.nombre });
+  sel.append(el('optgroup', { label: 'Más habituales' }, ...PAISES_TOP.map((x) => op(PAIS[x.iso] || x))),
+    el('optgroup', { label: 'Todos' }, ...PAISES.map(op)));
+  sel.value = (TEL[de] && TEL[de].pais) || 'ES';
+  sel.addEventListener('change', () => { sel.dataset.tocado = '1'; if (TEL[de]) TEL[de].cambiarPais(sel.value); ciudadesRefrescar(); errorCampo(sel.id, ''); });
+}
+document.querySelectorAll('[data-pais-de]').forEach(montarPais);
 document.querySelectorAll('[data-ciudad]').forEach(montarCiudad);
 
 // ---------- Código de 6 cifras ----------
@@ -2075,8 +2138,11 @@ function verCodigo(){
 $('fPedir').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso(''); limpiarErrores($('fPedir'));
   const email = $('email').value.trim().toLowerCase(), clave = $('clave').value;
-  const telefono = valorTelefono('telefono'), ciudad = $('ciudad').value.trim();
+  const telefono = valorTelefono('telefono'), ciudad = $('ciudad').value.trim(), pais = $('pais').value || 'ES';
+  const nombre = limpioNombre($('nombre').value), empresa = limpioNombre($('empresa').value);
   const malos = [];
+  const mn = errorNombre(nombre, 'tu nombre'); if (mn) malos.push(['nombre', mn]);
+  const me = errorNombre(empresa, 'el nombre de tu empresa'); if (me) malos.push(['empresa', me]);
   if (!email) malos.push(['email', 'Escribe tu correo.']);
   else if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) malos.push(['email', 'Revisa el correo: no parece una dirección válida.']);
   if (clave.length < 8) malos.push(['clave', clave ? 'La contraseña tiene que tener al menos 8 caracteres.' : 'Elige una contraseña.']);
@@ -2086,7 +2152,7 @@ $('fPedir').addEventListener('submit', async (ev) => {
   if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); irAlFallo(malos[0][0]); return; }
   const b = $('bPedir'); ocupado(b, true, 'Mandando el código…');
   try {
-    CUENTA = { email, clave, telefono, ciudad };
+    CUENTA = { email, clave, telefono, ciudad, pais, nombre, empresa };
     const r = await pedirCodigo();
     if (r.ok){ reenvioApuntar(email); verCodigo(); }
     else aviso(r.mensaje);
@@ -2138,8 +2204,9 @@ async function completarCuenta(){
   const faltaClave = !!u.error;
   if (faltaClave) console.warn('contraseña', u.error);
   const c = await cargarContrato();
-  const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: CUENTA.telefono, p_ciudad: CUENTA.ciudad, p_acepto: c && c.version });
-  const datos = { telefono: CUENTA.telefono, ciudad: CUENTA.ciudad };
+  const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: CUENTA.telefono, p_ciudad: CUENTA.ciudad, p_acepto: c && c.version,
+    p_nombre: CUENTA.nombre, p_empresa: CUENTA.empresa, p_pais: CUENTA.pais });
+  const datos = { telefono: CUENTA.telefono, ciudad: CUENTA.ciudad, pais: CUENTA.pais, nombre: CUENTA.nombre, empresa: CUENTA.empresa };
   CUENTA = null;   // fuera la contraseña de la memoria
   if (faltaClave || !g.ok){
     mostrarDatos({ ...datos, clave: faltaClave, acepto: g.ok || g.error !== 'acepto' });
@@ -2156,17 +2223,25 @@ let DATOS_CLAVE = false;
 function mostrarDatos(o = {}){
   DATOS_CLAVE = !!o.clave;
   $('datosClave').classList.toggle('oculto', !DATOS_CLAVE);
-  $('datosSub').textContent = DATOS_CLAVE ? 'Pon tu contraseña y revisa tus datos.' : 'Solo nos falta tu teléfono y la ciudad de tu centro.';
+  $('datosSub').textContent = DATOS_CLAVE ? 'Pon tu contraseña y revisa tus datos.' : 'Solo nos faltan unos datos de tu empresa.';
   if (o.telefono) TEL.telefono2.poner(o.telefono);
   if (o.ciudad) $('ciudad2').value = o.ciudad;
+  if (o.pais && PAIS[o.pais]){ $('pais2').value = o.pais; $('pais2').dataset.tocado = '1'; }
+  if (o.empresa) $('empresa2').value = o.empresa;
+  // Con Google, el nombre suele venir de la cuenta: si lo tenemos, no se pregunta
+  if (o.nombre) $('nombre2').value = o.nombre;
+  $('datosNombre').classList.toggle('oculto', !!limpioNombre($('nombre2').value) && !o.verNombre);
   if (o.acepto) $('acepto3').checked = true;
   cargarContrato();
   ver('pDatos');
 }
 $('fDatos').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso(''); limpiarErrores($('fDatos'));
-  const telefono = valorTelefono('telefono2'), ciudad = $('ciudad2').value.trim(), clave = $('clave2').value;
+  const telefono = valorTelefono('telefono2'), ciudad = $('ciudad2').value.trim(), clave = $('clave2').value, pais = $('pais2').value || 'ES';
+  const nombre = limpioNombre($('nombre2').value), empresa = limpioNombre($('empresa2').value);
   const malos = [];
+  const mn = errorNombre(nombre, 'tu nombre'); if (mn){ $('datosNombre').classList.remove('oculto'); malos.push(['nombre2', mn]); }
+  const me = errorNombre(empresa, 'el nombre de tu empresa'); if (me) malos.push(['empresa2', me]);
   if (DATOS_CLAVE && clave.length < 8) malos.push(['clave2', 'La contraseña tiene que tener al menos 8 caracteres.']);
   if (!telefono) malos.push(['telefono2', errorTelefono('telefono2')]);
   const mc = errorCiudad(ciudad); if (mc) malos.push(['ciudad2', mc]);
@@ -2182,10 +2257,13 @@ $('fDatos').addEventListener('submit', async (ev) => {
         + (/weak|short|characters/i.test(u.error.message || '') ? 'elige otra más larga o con más variedad.' : 'vuelve a probar.'));
       DATOS_CLAVE = false; $('clave2').value = ''; $('datosClave').classList.add('oculto');
     }
-    const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: telefono, p_ciudad: ciudad, p_acepto: c.version });
+    const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: telefono, p_ciudad: ciudad, p_acepto: c.version, p_nombre: nombre, p_empresa: empresa, p_pais: pais });
     if (!g.ok){
       if (g.error === 'telefono') return errorCampo('telefono2', g.mensaje);
       if (g.error === 'ciudad') return errorCampo('ciudad2', g.mensaje);
+      if (g.error === 'nombre'){ $('datosNombre').classList.remove('oculto'); return errorCampo('nombre2', g.mensaje); }
+      if (g.error === 'empresa') return errorCampo('empresa2', g.mensaje);
+      if (g.error === 'pais') return errorCampo('pais2', g.mensaje);
       return aviso(g.mensaje || MENSAJE_GENERAL);
     }
     ph('alta_cuenta_completa', { via: 'datos' });
@@ -2249,23 +2327,38 @@ async function ticketTurnstile(){
     return u.ok ? '' : (u.mensaje || MENSAJE_GENERAL);
   } catch (e) { return MENSAJE_GENERAL; }
 }
-async function darDeAlta(web, acepto){
+// Con Google, el nombre viene de la cuenta; la empresa y lo demás se piden en «Completa tu cuenta».
+async function datosDeGoogle(){
+  try {
+    const { data } = await sb.auth.getUser();
+    const m = (data && data.user && data.user.user_metadata) || {};
+    return { nombre: limpioNombre(m.full_name || m.name || '') };
+  } catch { return {}; }
+}
+const PANEL = () => (STAGING ? '/staging/' : '/');
+const PAGA = () => !!(ELEGIDO && ELEGIDO.plan !== 'free');
+// SQL 500 (06/12): la empresa se crea sin web, con el plan que eligió; la web se pone ya dentro del panel.
+async function darDeAlta(web, acepto, otraVez){
   if (!web) cargando('Preparando tu cuenta…');
-  const r = await rpc('mt_alta_autoservicio', web ? { p_web: web, p_acepto: acepto } : {});
+  const plan = ELEGIDO && ELEGIDO.plan !== 'free' ? ELEGIDO.plan : null;
+  const r = await rpc('mt_alta_autoservicio', web ? { p_web: web, p_acepto: acepto } : (plan ? { p_plan: plan } : {}));
   if (!r.ok){
-    // SQL 451: sin teléfono ni ciudad (vuelta de Google, o la cuenta se quedó a medias) → primero la cuenta
-    if (r.error === 'sin_cuenta'){ mostrarDatos(); return; }
-    if (r.error === 'sin_solicitud' || r.error === 'confirmar' || r.error === 'sin_web'){
-      // 'sin_web': cuenta hecha con el código. 'sin_solicitud': cuenta de Google (hará falta el ticket de Turnstile).
-      // 'confirmar': enlace de antes del 451; la web es la que pidió y el contrato se acepta aquí, ya con sesión.
+    // Sin nombre, empresa, teléfono o ciudad (vuelta de Google, o la cuenta se quedó a medias) → primero la cuenta
+    if (r.error === 'sin_cuenta'){ mostrarDatos(await datosDeGoogle()); return; }
+    // Cuenta de Google: Supabase no crea la empresa sin un ticket de Turnstile atado a esta sesión (SQL 410)
+    if (r.error === 'sin_solicitud' && !web && !otraVez){
+      const fallo = await ticketTurnstile();
+      if (fallo){ $('finTexto').textContent = fallo; ver('pFin'); return; }
+      return darDeAlta(null, null, true);
+    }
+    if (r.error === 'confirmar'){
+      // Enlace de antes del 451: la web es la que pidió y el contrato se acepta aquí, ya con sesión.
       MODO_WEB = r.error;
       await cargarContrato();
-      $('acepto2Caja').classList.toggle('oculto', r.error !== 'confirmar');
-      if (r.error === 'confirmar'){
-        $('webTitulo').textContent = 'Confirma tu alta';
-        $('webSub').textContent = 'Comprueba la web de tu centro y acepta el contrato para crear tu cuenta.';
-        $('web2').value = String(r.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-      }
+      $('acepto2Caja').classList.remove('oculto');
+      $('webTitulo').textContent = 'Confirma tu alta';
+      $('webSub').textContent = 'Comprueba la web de tu centro y acepta el contrato para crear tu cuenta.';
+      $('web2').value = String(r.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
       ver('pWeb'); phUnaVez('alta_paso2');
       setTimeout(() => $('web2').focus(), 50);
       return;
@@ -2280,8 +2373,91 @@ async function darDeAlta(web, acepto){
     $('finTexto').textContent = r.mensaje || MENSAJE_GENERAL; ver('pFin'); return;
   }
   SLUG = r.slug;
-  await seguir();
+  if (r.nuevo) ph('alta_empresa_creada', { plan_elegido: plan || 'free', sin_web: r.estado === 'sin_web' });
+  // Altas de antes del 500 a medio hacer (leyendo o revisando la web): como siempre
+  if (['leyendo', 'revisar'].includes(r.estado) && !r.nuevo) return seguir();
+  // Individual o Equipo, aún en Free: a pagar. Free (o ya con su plan): al panel.
+  const e = await rpc('mt_alta_estado', { p_slug: SLUG });
+  if (PAGA() && e.ok && (!e.plan || e.plan.plan === 'gratis')) return verPlan();
+  irAlPanel();
 }
+function irAlPanel(){
+  if (DEMO){ $('finTexto').textContent = 'Aquí entraría en su panel, en «Primeros pasos». (Vista de prueba: no se ha creado nada.)'; ver('pFin'); return; }
+  cargando('Entrando en tu panel…'); location.replace(PANEL());
+}
+
+// ---------- 2. «Tu plan»: el pago de Individual o Equipo (planes-mejorar, como «Plan y uso» del panel) ----------
+const PLAN = { info: null, periodo: 'mensual', escalon: null, ocupado: false };
+const QUE_ELEGIDO = () => (ELEGIDO && ELEGIDO.plan === 'equipo' ? 'red' : 'centro');
+const eur = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
+function planPrecio(){
+  const co = PLAN.info || {}, que = QUE_ELEGIDO();
+  return (co.precios || []).find((x) => x.tipo === 'plan' && x.plan === que && x.periodo === PLAN.periodo
+    && (que !== 'centro' || x.creditos == null || Number(x.creditos) === PLAN.escalon));
+}
+function planPintar(){
+  const co = PLAN.info || {}, que = QUE_ELEGIDO(), nom = que === 'red' ? 'Equipo' : 'Individual';
+  const conCobro = !!co.con_cobro;
+  $('tPlan').textContent = 'Tu plan ' + nom;
+  $('planSub').textContent = que === 'red'
+    ? 'Para centros con varias sedes y hasta 5 personas en el panel. Los créditos de IA son para todo el equipo.'
+    : 'Para un centro: el agente en tu web, en WhatsApp y en tu correo.';
+  $('planPeriodo').classList.toggle('oculto', !conCobro);
+  $('planPeriodo').querySelectorAll('.rg').forEach((b) => { const on = b.dataset.periodo === PLAN.periodo; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  const escs = que === 'centro' ? [...new Set((co.precios || []).filter((x) => x.tipo === 'plan' && x.plan === 'centro' && x.creditos != null).map((x) => Number(x.creditos)))].sort((a, b) => a - b) : [];
+  if (escs.length && !escs.includes(PLAN.escalon)) PLAN.escalon = escs.includes(ELEGIDO && ELEGIDO.creditos) ? ELEGIDO.creditos : escs[0];
+  const ce = $('planEscalon'); ce.replaceChildren();
+  ce.classList.toggle('oculto', escs.length < 2 || !conCobro);
+  escs.forEach((c) => ce.append(el('button', { type: 'button', class: 'rg' + (c === PLAN.escalon ? ' on' : ''), role: 'radio', 'aria-checked': c === PLAN.escalon ? 'true' : 'false',
+    text: milesEs(c) + ' créditos', onClick: () => { PLAN.escalon = c; planPintar(); } })));
+  const pr = planPrecio();
+  const libres = co.plazas_lanzamiento ? Math.max(0, (co.plazas_lanzamiento.max || 15) - (co.plazas_lanzamiento.usadas || 0)) : 0;
+  if (conCobro){
+    $('planPrecio').textContent = pr ? `${eur(pr.importe_eur)} al ${PLAN.periodo === 'anual' ? 'año' : 'mes'} + IVA` : '';
+    $('planNota').textContent = que === 'centro' && PLAN.escalon ? `Con ${milesEs(PLAN.escalon)} créditos de IA al mes. Puedes cambiar de escalón desde tu panel.` : '';
+    $('bPagar').textContent = 'Pagar y entrar en mi panel';
+    $('bPagar').disabled = !pr;
+  } else {
+    $('planPrecio').textContent = 'Sin cobro mientras dure el lanzamiento';
+    $('planNota').textContent = libres ? `Quedan ${libres} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento.` : 'Ya no quedan plazas de lanzamiento: de momento sigues con el plan Free y te avisamos.';
+    $('bPagar').textContent = 'Pedir mi plaza y entrar en mi panel';
+    $('bPagar').disabled = !libres;
+  }
+  const pm = (co.precios || []).find((x) => x.tipo === 'montaje');
+  $('planPuestaCaja').classList.toggle('oculto', !conCobro);
+  $('planPuestaTexto').textContent = `Puesta en marcha con nosotros (${pm ? eur(pm.importe_eur) : '149 €'} + IVA, pago único). Lo dejamos todo listo contigo. Se suma al primer pago y no se devuelve.`;
+}
+async function verPlan(){
+  cargando('Preparando tu plan…');
+  PLAN.info = await rpc('mt_cobro_info', { p_slug: SLUG });
+  if (!PLAN.info || PLAN.info.ok === false && !PLAN.info.precios){ irAlPanel(); return; }
+  planPintar(); aviso(''); ver('pPlan'); phUnaVez('alta_plan_vista', { que: QUE_ELEGIDO() });
+}
+$('planPeriodo').addEventListener('click', (ev) => { const b = ev.target.closest('[data-periodo]'); if (!b) return; PLAN.periodo = b.dataset.periodo; planPintar(); });
+// Funciones de Supabase (en la vista de prueba se cambia por una respuesta inventada: sb.functions es un getter)
+let invocar = (fn, o) => sb.functions.invoke(fn, o);
+const idPeticion = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10));
+$('fPlan').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); if (PLAN.ocupado) return;
+  const que = QUE_ELEGIDO(), co = PLAN.info || {};
+  const puesta = !!co.con_cobro && $('planPuesta').checked;
+  const b = $('bPagar'); PLAN.ocupado = true; aviso(''); ocupado(b, true, co.con_cobro ? 'Abriendo el pago…' : 'Pidiendo tu plaza…');
+  ph('alta_plan_pagar', { que, periodo: PLAN.periodo, puesta, ...(que === 'centro' && PLAN.escalon ? { creditos: PLAN.escalon } : {}) });
+  try {
+    const r = await invocar('planes-mejorar', { body: { slug: SLUG, que, periodo: PLAN.periodo, peticion: idPeticion(),
+      ...(que === 'centro' && PLAN.escalon ? { creditos: PLAN.escalon } : {}), ...(puesta ? { puesta: true } : {}) } });
+    let d = r.data && typeof r.data === 'object' ? r.data : null;
+    if (!d) { try { d = await r.error?.context?.json?.(); } catch {} }
+    if (d && d.accion === 'pago' && d.url){ location.href = d.url; return; }
+    if (d && ['lanzamiento', 'nada', 'cambiado'].includes(d.accion)){ irAlPanel(); return; }
+    aviso((d && (d.error || d.mensaje)) || 'No se ha podido abrir el pago. Vuelve a probar en un momento o sigue con el plan Free.');
+  } catch (e) { aviso('No se ha podido conectar. Vuelve a probar en un momento.'); }
+  finally { PLAN.ocupado = false; ocupado(b, false); }
+});
+$('bAhoraNo').addEventListener('click', () => {
+  ph('alta_plan_ahora_no', { que: QUE_ELEGIDO() });
+  irAlPanel();
+});
 $('web2').addEventListener('input', () => { if ($('web2').getAttribute('aria-invalid')) errorCampo('web2', ''); });
 // Si pega la dirección con https:// delante, se le quita (ya está escrito al lado)
 $('web2').addEventListener('paste', () => setTimeout(() => { $('web2').value = $('web2').value.trim().replace(/^https?:\/\//i, ''); }, 0));
@@ -2809,7 +2985,7 @@ if (DEMO){
     mt_alta_cuenta_guardar: () => { D.cuenta = true; return { ok: true }; },
     mt_alta_autoservicio: (a) => {
       if (!D.cuenta) return { ok: false, error: 'sin_cuenta' };
-      if (!D.alta && !(a && a.p_web)) return { ok: false, error: 'sin_web', mensaje: 'Escribe la web de tu centro para crear tu asistente.' };
+      if (!D.alta && !(a && a.p_web)){ D.alta = true; D.estado = 'sin_web'; return { ok: true, slug: 'demo', nuevo: true, estado: 'sin_web' }; }
       if (a && a.p_web){ D.web = String(a.p_web).replace(/^https?:\/\//, '').replace(/\/.*$/, ''); D.ok = !/wecowork|falla/i.test(D.web); D.archivo = /archivo/i.test(D.web); D.dura = D.ok ? 32000 : 9000; D.alta = true; D.estado = 'leyendo'; D.desde = Date.now(); }
       return { ok: true, slug: 'demo' };
     },
@@ -2821,9 +2997,15 @@ if (DEMO){
     mt_alta_web_estado: () => ({ ok: true, autoservicio: true, comprobada: false, dominio: dom(), mirando: false }),
     mt_alta_web_comprobar: () => ({ ok: true }),
     mt_alta_plazas: () => ({ ok: true, lanzamiento: true, libres: 9, max: 15 }),
+    mt_cobro_info: () => ({ plan: 'gratis', estado: 'gratis', con_cobro: !/lanzamiento/.test(location.search), plazas_lanzamiento: { usadas: 6, max: 15 },
+      precios: [{ tipo: 'plan', plan: 'centro', periodo: 'mensual', creditos: 5000, importe_eur: 45 }, { tipo: 'plan', plan: 'centro', periodo: 'mensual', creditos: 10000, importe_eur: 75 },
+        { tipo: 'plan', plan: 'centro', periodo: 'mensual', creditos: 15000, importe_eur: 99 }, { tipo: 'plan', plan: 'centro', periodo: 'anual', creditos: 5000, importe_eur: 450 },
+        { tipo: 'plan', plan: 'centro', periodo: 'anual', creditos: 10000, importe_eur: 750 }, { tipo: 'plan', plan: 'centro', periodo: 'anual', creditos: 15000, importe_eur: 990 },
+        { tipo: 'plan', plan: 'red', periodo: 'mensual', importe_eur: 130 }, { tipo: 'plan', plan: 'red', periodo: 'anual', importe_eur: 1300 }, { tipo: 'montaje', importe_eur: 149 }] }),
     mt_alta_pedir_plan: () => ({ ok: true }),
     mt_alta_quiero_whatsapp: () => ({ ok: true }),
   };
+  invocar = async () => { await espera(500); return { data: { accion: 'lanzamiento' }, error: null }; };
   sb.rpc = async (fn, args) => { await espera(350); const f = RPC[fn]; return { data: f ? f(args) : { ok: false, error: 'demo' }, error: null }; };
   const sesion = () => (D.sesion ? { user: { id: 'demo', email: 'tu@tucentro.es' } } : null);
   sb.auth.getSession = async () => ({ data: { session: sesion() } });
