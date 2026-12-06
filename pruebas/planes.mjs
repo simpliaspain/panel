@@ -1264,5 +1264,32 @@ await seccion('Tu equipo (Equipo): ver, cambiar acceso e invitar', async () => {
   p.w.close();
 });
 
+await seccion('Configuración › General: Resumen por correo (SQL 531)', async () => {
+  const prueba = async (estado, puede) => {
+    const c = cliente({ plan: 'centro', estado: 'confirmada' }), base = c.rpc;
+    let st = { ok: true, tipo: estado, activo: true, cuando: 'El día 1 de cada mes a las 9:00', para: ['ana@gratis.es', 'luis@gratis.es'], puede_cambiar: puede };
+    c.rpc = (fn, a) => fn === 'mt_resumen_estado' ? (LLAMADAS.push([fn, a]), st)
+      : fn === 'mt_resumen_ajustar' ? (LLAMADAS.push([fn, a]), st = { ...st, activo: a.p_activo }) : base(fn, a);
+    const p = await entrar(c);
+    p.ev("AJ_TAB = 'general'");
+    await clic(p, p.$('nav button[data-v="ajustes"]'), 200);
+    return p;
+  };
+  let p = await prueba('mensual', true);
+  const t = p.$('#aj-resumen')?.textContent.replace(/\s+/g, ' ') || '';
+  comprobar('sale la fila con cuándo llega', /Resumen por correo.*Resumen del mes.*El día 1 de cada mes a las 9:00/.test(t), true);
+  comprobar('y a quién', /Llega a: ana@gratis\.es, luis@gratis\.es/.test(t), true);
+  const x = p.$('#aj-res-on'); x.checked = false; x.dispatchEvent(new p.w.Event('change', { bubbles: true })); await espera(120);
+  comprobar('el interruptor lo apaga', JSON.stringify(llamo('mt_resumen_ajustar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_activo: false }));
+  comprobar('y se queda apagado', p.$('#aj-res-on')?.checked, false);
+  p.w.close();
+  p = await prueba('diario', false);
+  comprobar('quien solo mira: interruptor desactivado', p.$('#aj-res-on')?.disabled, true);
+  p.w.close();
+  p = await prueba(null, true);
+  comprobar('sin resumen en su plan no sale nada', p.$('#aj-resumen')?.textContent.trim(), '');
+  p.w.close();
+});
+
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
 process.exit(MAL ? 1 : 0);

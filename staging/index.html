@@ -4038,7 +4038,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06g · Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06h · Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -16101,6 +16101,8 @@ async function pintarAjustes(silencioso){
       </dl>`}
     </div>
 
+    <div id="aj-resumen"></div>
+
     <div class="panel">
       <h3>Horario de tu equipo</h3>
       <p class="ph">Para contar lo que entra fuera de horario.</p>
@@ -19980,7 +19982,42 @@ function ajAutoGuardar(a, puede){
   document.querySelectorAll('.sugmin [data-min]').forEach(b => b.addEventListener('click', () => ajPulsar('#guardarpar', 0)));
   veCargar();
   ajPuestaPintar();
+  ajResumenPintar();
   ajBuscarEnlazar();
+}
+
+/* ---------- Resumen por correo (SQL 531): Individual mensual, Equipo y A medida diario ----------
+   mt_resumen_estado → { ok, tipo: 'diario'|'mensual'|null, activo, cuando, para, puede_cambiar }.
+   Sin tipo (su plan no lo trae) no sale nada. El interruptor llama a mt_resumen_ajustar. */
+let AJ_RES = null;
+async function ajResumenPintar(recargar = true){
+  const caja = $('#aj-resumen'); if (!caja || !TENANT?.slug) return;
+  const slug = TENANT.slug;
+  if (recargar || !AJ_RES || AJ_RES.slug !== slug){
+    const r = await plRpc('mt_resumen_estado', { p_slug: slug });
+    if (slug !== TENANT?.slug) return;
+    AJ_RES = r.ok ? { ...r, slug } : null;
+  }
+  const c = $('#aj-resumen'); if (!c) return;
+  const r = AJ_RES;
+  if (!r || !r.tipo){ c.innerHTML = ''; return; }
+  const para = Array.isArray(r.para) ? r.para.join(', ') : (r.para || '');
+  c.innerHTML = `<div class="panel">
+      <h3>Resumen por correo</h3>
+      <div class="cr-prefs">
+        <label class="co-interr"><input type="checkbox" id="aj-res-on" ${r.activo ? 'checked' : ''} ${r.puede_cambiar ? '' : 'disabled'}>
+          <span>${r.tipo === 'mensual' ? 'Resumen del mes' : 'Resumen del día'}<small>${esc(r.cuando || '')}${para ? ` · Llega a: ${esc(para)}` : ''}</small></span></label>
+      </div>
+      ${r.puede_cambiar ? '' : '<p class="ph">Solo quien administra la cuenta puede cambiarlo.</p>'}
+    </div>`;
+  $('#aj-res-on')?.addEventListener('change', async e => {
+    const x = e.target; x.disabled = true;
+    const n = await plRpc('mt_resumen_ajustar', { p_slug: slug, p_activo: x.checked });
+    if (!n.ok){ x.checked = !x.checked; x.disabled = false; return coAviso(n.mensaje || 'No se ha podido cambiar.'); }
+    AJ_RES = { ...n, slug };
+    coAviso(n.activo ? 'Resumen por correo encendido.' : 'Resumen por correo apagado.');
+    ajResumenPintar(false);
+  });
 }
 
 /* ---------- Puesta a punto ---------- */

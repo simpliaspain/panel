@@ -1076,8 +1076,15 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   ];
   const intCorta = u => u ? u.slice(0, 32) + (u.length > 32 ? '…' : '') : null;
   const intClave = () => Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+  // SQL 531: resumen por correo (Individual mensual, Equipo diario)
+  const RESUMEN = { activo: true };
+  const resumenEstado = () => { const eq = new URLSearchParams(location.search).get('plan') === 'equipo';
+    return { ok: true, tipo: eq ? 'diario' : 'mensual', activo: RESUMEN.activo, cuando: eq ? 'Cada día a las 21:00' : 'El día 1 de cada mes a las 9:00',
+      para: ['direccion@coworkingdemo.es'], puede_cambiar: true }; };
   const R = {
     mt_ping: () => true,
+    mt_resumen_estado: () => resumenEstado(),
+    mt_resumen_ajustar: a => { RESUMEN.activo = !!a.p_activo; return resumenEstado(); },
     mt_mi_config: () => [{ slug: SLUG, nombre: EMPRESA, zona_horaria: 'Europe/Madrid', rol: 'admin', puede_escribir: true, es_operador: false, ajustes: { ...AJUSTES } }],
     mt_ver_como: () => true,
     mt_mis_clientes: () => [],
@@ -1397,7 +1404,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   const PEQUIPO = PQ.get('plan') === 'equipo';
   const PPLAN = PEQUIPO ? 'red' : 'centro';
 
-  const PMOD_IND = ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'formularios_web', 'socios', 'resumen_diario', 'correo_ia', 'marca_simplia'];
+  const PMOD_IND = ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'formularios_web', 'socios', 'resumen_mensual', 'correo_ia', 'marca_simplia'];
   const PMOD_EQ = ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'formularios_web', 'socios', 'resumen_diario', 'correo_ia',
     'agenda_equipo', 'asistencia', 'alquiler', 'informe_mensual', 'portales', 'formularios_ads', 'conecta_crm', 'encuestas'];
   const PPLANES = [
