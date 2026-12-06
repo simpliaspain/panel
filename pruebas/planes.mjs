@@ -52,8 +52,15 @@ function cliente(o = {}){
     // 470 (04/12): «Dale información», «De dónde lo ha sacado» y «Cómo habla»
     lectura: o.lectura || { ok: true }, fc: o.fc || [], por: o.por || { datos: [], filas: [] }, origenServ: o.origenServ || 'web',
     vista: null,   // 485: enlace de vista previa
-    sondeos: 0, pid: 70, habla: { agente: '', trato: 'tu', tono: 'cercano', instrucciones: '', pasar_persona: '' }
+    sondeos: 0, pid: 70, habla: { agente: '', trato: 'tu', tono: 'cercano', instrucciones: '', pasar_persona: '' },
+    // 491 (06/12): borrador y versiones (con el alta confirmada hay una publicada)
+    sucio: !!o.sucio, versiones: [{ id: 5, numero: 2, en: ahora(), motivo: 'publicar', resumen: { datos: 2, servicios: 1, centros: 1 }, quien: 'ana@gratis.es' },
+                                  { id: 4, numero: 1, en: '2026-12-01T10:00:00Z', motivo: 'alta', resumen: { datos: 1, servicios: 1 }, quien: 'ana@gratis.es' }], enUso: 5
   };
+  const borr = (extra = {}) => ({ ok: true, confirmada: st.estado === 'confirmada', puede: st.puede, cambios: st.estado === 'confirmada' && st.sucio,
+    cambia_sabe: st.sucio, cambia_habla: false, publicada: st.estado === 'confirmada' ? { id: st.enUso, numero: st.versiones.find(v => v.id === st.enUso).numero, en: ahora() } : null,
+    versiones: st.estado === 'confirmada' ? st.versiones.map(v => ({ ...v, en_uso: v.id === st.enUso })) : [], ...extra });
+  const ensucia = r => { st.sucio = true; return r; };
   if (o.textos) st.textos = o.textos;
   const rev = () => ({ ok: true, estado: st.estado, web: 'https://gratis.es', lectura: { ok: true, paginas: 3, motivo: '', ...st.lectura },
     datos: [{ clave: 'nombre', etiqueta: 'Nombre del centro', valor: 'Centro Gratis', origen: 'web', falta: false, largo: 150 },
@@ -102,12 +109,20 @@ function cliente(o = {}){
         return { ...fuentes(), ok: true }; }
       case 'mt_conocimiento_revisado': st.por = { datos: [], filas: [] }; return { ok: true, n: 2 };
       case 'mt_asistente_como_habla': return { ok: true, ...st.habla };
-      case 'mt_asistente_como_habla_guardar': Object.assign(st.habla, a.p); return { ok: true, ...st.habla };
+      case 'mt_asistente_como_habla_guardar': Object.assign(st.habla, a.p); return ensucia({ ok: true, ...st.habla });
+      case 'mt_asistente_estado': return borr();
+      case 'mt_asistente_publicar': { if (!st.sucio) return borr({ igual: true });
+        const n = Math.max(...st.versiones.map(v => v.numero)) + 1; st.versiones.unshift({ id: 10 + n, numero: n, en: ahora(), motivo: 'publicar', resumen: { datos: 2 }, quien: 'ana@gratis.es' });
+        st.enUso = 10 + n; st.sucio = false; return borr({ publicado: true }); }
+      case 'mt_asistente_descartar': st.sucio = false; return borr({ descartado: true });
+      case 'mt_asistente_volver': { const de = st.versiones.find(v => v.id === a.p_version), n = Math.max(...st.versiones.map(v => v.numero)) + 1;
+        st.versiones.unshift({ id: 10 + n, numero: n, en: ahora(), motivo: 'volver', resumen: { ...de.resumen, de_numero: de.numero }, quien: 'ana@gratis.es' });
+        st.enUso = 10 + n; st.sucio = false; return borr({ vuelta: n }); }
       case 'mt_alta_fuentes': return fuentes();
       case 'mt_alta_releer': st.excluir = a.p_excluir; st.estado = 'leyendo'; return { ok: true, estado: 'leyendo' };
       case 'mt_alta_revision': return rev();
-      case 'mt_conocimiento_corregir': return { ok: true, id: 77, nueva: true, pregunta: a.p.pregunta, respuesta: a.p.respuesta };
-      case 'mt_alta_revision_guardar': return rev();
+      case 'mt_conocimiento_corregir': return ensucia({ ok: true, id: 77, nueva: true, pregunta: a.p.pregunta, respuesta: a.p.respuesta });
+      case 'mt_alta_revision_guardar': return ensucia(rev());
       case 'mt_alta_confirmar': st.estado = 'confirmada'; return { ok: true, estado: 'confirmada' };
       case 'mt_alta_texto_guardar': st.textos.push({ id: 99, titulo: a.p.titulo, tipo: a.p.tipo, texto: a.p.texto, largo: a.p.texto.length, activo: true }); return { ...fuentes(), id: 99 };
       case 'mt_chat_web_aspecto': return { ok: true, clave: 'cw_x', titulo: 'Centro Gratis', titulo_propio: '', titulo_auto: 'Centro Gratis', color: '#0080FF', logo: '',
@@ -280,7 +295,7 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   await clic(p, p.$('nav button[data-v="asistente"]'), 120);
   comprobar('abre en Ponlo en tu web', p.$('.pl-pasos button.on')?.dataset.paso, 'poner');
   comprobar('con Pruébalo al lado, abierto (pantalla ancha)', !!p.$('.pl-rejilla .pl-lado #pl-vista') && p.$('#pl-lado').open, true);
-  comprobar('que avisa de que usa lo guardado', /Usa lo guardado; tarda unos segundos en saberlo/.test(p.$('#pl-lado').textContent), true);
+  comprobar('que avisa de que contesta con lo guardado', /Contesta con lo que has guardado/.test(p.$('#pl-lado').textContent), true);
   comprobar('la vista previa lleva la marca (Gratis)', /Con SimpliaSpain/.test(p.$('#pl-vista').textContent), true);
   escribir(p.w, p.$('#pl-at'), 'Laura');
   comprobar('el nombre cambia en la vista previa', p.$('.pl-vcab b').textContent, 'Laura');
@@ -314,6 +329,59 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   const g = llamo('mt_chat_web_aspecto_guardar').pop();
   comprobar('guarda nombre y color', g?.[1].p.titulo + '|' + g?.[1].p.color, 'Laura|#12B76A');
   p.w.close();
+});
+
+await seccion('Borrador, Publicar y versiones (06/12, Chatbase, SQL 491)', async () => {
+  // sin poner en marcha: nada de borrador
+  const q = await entrar(cliente());
+  await clic(q, q.$('[data-pl="paso"][data-paso="sabe"]'), 120);
+  comprobar('sin alta confirmada: ni franja ni Versiones', !!q.$('#pl-borr') && q.$('#pl-borr').hidden && !q.$('[data-pl="versiones"]'), true);
+  q.w.close();
+  const c = cliente({ estado: 'confirmada' });
+  const p = await entrar(c);
+  await clic(p, p.$('nav button[data-v="asistente"]'), 80);
+  await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 150);
+  comprobar('sin cambios: línea con «Publicado hoy» y Versiones', /Publicado hoy a las/.test(p.$('#pl-borr').textContent) && !p.$('#pl-borr').classList.contains('sucio') && !!p.$('#pl-borr [data-pl="versiones"]'), true);
+  comprobar('sin botón Publicar', !!p.$('[data-pl="publicar"]'), false);
+  escribir(p.w, p.$('#pl-servicios-11-precio'), '350 € al mes');
+  await clic(p, p.$('[data-pl="guardar"]'), 500);
+  comprobar('al guardar mira otra vez el borrador', llamo('mt_asistente_estado').length >= 2, true);
+  comprobar('franja amarilla «Tienes cambios sin publicar»', p.$('#pl-borr').classList.contains('sucio') && /Tienes cambios sin publicar en «Lo que sabe»/.test(p.$('#pl-borr').textContent), true);
+  comprobar('Pruébalo dice que contesta con los cambios', p.$('#pl-lado-txt')?.textContent, 'Contesta con tus cambios sin publicar.');
+  comprobar('el aviso dice que queda en borrador', /Guardado en el borrador/.test(p.w.document.body.textContent), true);
+  await clic(p, p.$('[data-pl="publicar"]'), 120);
+  comprobar('Publicar llama a mt_asistente_publicar con su slug', llamo('mt_asistente_publicar').pop()?.[1].p_slug, 'gratis-es');
+  comprobar('y la franja vuelve a gris', p.$('#pl-borr').classList.contains('sucio'), false);
+  // Versiones: la publicada en uso, las otras con «Volver a esta»
+  await clic(p, p.$('[data-pl="versiones"]'), 60);
+  comprobar('Versiones: tres, la nueva en uso', p.$$('.pl-vers li').length + '|' + /En uso/.test(p.$$('.pl-vers li')[0].textContent), '3|true');
+  comprobar('las otras con «Volver a esta»', p.$$('.pl-vers [data-pl="volver"]').length, 2);
+  comprobar('dice quién y qué tenía', /por ana@gratis\.es/.test(p.$('.pl-vers').textContent) && /1 servicio/.test(p.$('.pl-vers').textContent), true);
+  await clic(p, p.$('.pl-vers [data-pl="volver"][data-n="1"]'), 40);
+  comprobar('antes de volver, pregunta', !!p.w.document.getElementById('crpreg'), true);
+  await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 250);
+  comprobar('vuelve a la versión 1', llamo('mt_asistente_volver').pop()?.[1].p_version, 4);
+  comprobar('cierra el cuadro y repinta', p.$('#modal').style.display !== 'block' && llamo('mt_alta_revision').length >= 2, true);
+  await clic(p, p.$('[data-pl="versiones"]'), 60);
+  comprobar('la nueva versión dice de cuál viene', /Vuelta a la versión 1/.test(p.$$('.pl-vers li')[0].textContent), true);
+  await clic(p, p.$('#mbox [data-pl="cerrar"]'), 30);
+  // Descartar
+  escribir(p.w, p.$('#pl-servicios-11-precio'), '400 €');
+  await clic(p, p.$('[data-pl="guardar"]'), 500);
+  await clic(p, p.$('[data-pl="descartar"]'), 40);
+  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
+  comprobar('Descartar pregunta y, si no, no descarta', llamo('mt_asistente_descartar').length, 0);
+  await clic(p, p.$('[data-pl="descartar"]'), 40);
+  await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 250);
+  comprobar('descarta y quita la franja amarilla', llamo('mt_asistente_descartar').length === 1 && !p.$('#pl-borr').classList.contains('sucio'), true);
+  p.w.close();
+  // quien solo mira: ve la franja, sin botones
+  const r = await entrar(cliente({ estado: 'confirmada', puede: false, sucio: true }));
+  await clic(r, r.$('nav button[data-v="asistente"]'), 150);
+  comprobar('quien solo mira: ve los cambios pero sin Publicar ni Descartar', r.$('#pl-borr').classList.contains('sucio') && !r.$('[data-pl="publicar"]') && !r.$('[data-pl="descartar"]'), true);
+  await clic(r, r.$('[data-pl="versiones"]'), 60);
+  comprobar('y en Versiones, sin «Volver a esta»', r.$$('.pl-vers [data-pl="volver"]').length, 0);
+  r.w.close();
 });
 
 await seccion('Pruébalo: «Sacado de» bajo la respuesta (05/12, Chatbase)', async () => {

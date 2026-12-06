@@ -3498,6 +3498,20 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-b.v{align-self:flex-end;background:var(--cc,var(--pulso));color:#fff;border-bottom-right-radius:4px}
 .pl-b time{display:block;font-size:11px;opacity:.65;margin-top:4px}
 .pl-vsug{display:flex;flex-wrap:wrap;gap:6px}
+/* 06/12 (idea de Chatbase, SQL 491): borrador, «Publicar» y versiones */
+.pl-borr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--gris)}
+.pl-borr.sucio{padding:10px 10px 10px 16px;border-radius:12px;background:var(--ambar-tenue);color:var(--ambar-texto)}
+.pl-borr-txt{flex:1 1 300px}
+.pl-borr-txt b{font-weight:700}
+.pl-borr-acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pl-borr-ver{background:none;border:0;padding:4px 2px;font:inherit;font-weight:600;color:var(--azul-texto);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pl-vers{list-style:none;margin:0;padding:0}
+.pl-vers li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--borde-fuerte)}
+.pl-vers li:first-child{border-top:0}
+.pl-vers b{display:block;font-size:14px}
+.pl-vers small{display:block;font-size:12.5px;line-height:1.45;color:var(--gris)}
+.pl-vers .pl-estado{flex:none}
+.pl-vers button{flex:none}
 /* 05/12 (ideas de Chatbase): «Sacado de» bajo cada respuesta de Pruébalo y el enlace de vista previa */
 .pl-fuente{align-self:flex-start;max-width:85%;margin:-3px 0 2px 4px;font-size:11.5px;line-height:1.35;color:var(--gris)}
 .pl-fuente b{font-weight:600}
@@ -3953,7 +3967,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06b · «Probar con 4 clientes inventados» en Pruébalo: conversaciones de prueba con nota (SQL 495, [MT] Chat web · Simulados); antes 06a: Latido con «De qué te preguntan» (temas de las conversaciones: precios, visitas, horarios…) y «Lo que no supo contestar» (SQL 490), con botón a «Lo que sabe»; antes 05f: Pruébalo dice de dónde ha sacado cada respuesta («Sacado de»); en Ponlo en tu web, enlace de vista previa para enseñárselo al equipo (staging/vista/, SQL 485); antes 05e: «Corregir» en cada respuesta de Pruébalo y del Chat web: se guarda como pregunta frecuente en «Lo que sabe» y el asistente contesta así; antes 05d: Correo y Portales se ven siempre: sin acceso, «No incluido en el plan» y una pantalla que lo explica; antes 05c: Cómo habla con plantillas y un cuadro aparte para lo que nunca debe hacer; Pruébalo con preguntas de ejemplo y una trampa; antes 05b: Correo y Portales ya no salen a quien no los tiene (se quedaban en gris); antes 05a: Conexiones con tarjetas del mismo alto, color por canal y candado; al guardar con algo sin rellenar, va a lo primero que falta y lo marca en rojo; antes 04d: entrada en dos pasos';
+const VERSION = '2026-12-06c · Tu asistente: lo que guardas en Lo que sabe y Cómo habla queda en borrador (Pruébalo ya lo usa), con Publicar, Descartar cambios y Versiones para volver a una anterior (SQL 491); antes 06b: «Probar con 4 clientes inventados» en Pruébalo: conversaciones de prueba con nota (SQL 495, [MT] Chat web · Simulados); antes 06a: Latido con «De qué te preguntan» (temas de las conversaciones: precios, visitas, horarios…) y «Lo que no supo contestar» (SQL 490), con botón a «Lo que sabe»; antes 05f: Pruébalo dice de dónde ha sacado cada respuesta («Sacado de»); en Ponlo en tu web, enlace de vista previa para enseñárselo al equipo (staging/vista/, SQL 485); antes 05e: «Corregir» en cada respuesta de Pruébalo y del Chat web: se guarda como pregunta frecuente en «Lo que sabe» y el asistente contesta así; antes 05d: Correo y Portales se ven siempre: sin acceso, «No incluido en el plan» y una pantalla que lo explica; antes 05c: Cómo habla con plantillas y un cuadro aparte para lo que nunca debe hacer; Pruébalo con preguntas de ejemplo y una trampa; antes 05b: Correo y Portales ya no salen a quien no los tiene (se quedaban en gris); antes 05a: Conexiones con tarjetas del mismo alto, color por canal y candado; al guardar con algo sin rellenar, va a lo primero que falta y lo marca en rojo; antes 04d: entrada en dos pasos';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4779,7 +4793,7 @@ const PL_CAMPOS = {
 const PL_DIAS = [['1', 'Lunes'], ['2', 'Martes'], ['3', 'Miércoles'], ['4', 'Jueves'], ['5', 'Viernes'], ['6', 'Sábado'], ['7', 'Domingo']];
 const PL = {};
 function plReset(){
-  Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, paso: null, turno: 0,
+  Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, paso: null, turno: 0, borr: null,
     fuentes: null, excluir: null, rev: null, cambios: null, nuevos: 0,
     asp: null, aspEdit: null, inst: null, prueba: null,
     releyendo: false, cono: null, por: null, ordenando: null, dar: null, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, ladoAbierto: null, dicta: null,
@@ -4795,6 +4809,7 @@ async function plRpc(fn, args){
     const { data, error } = await supabase.rpc(fn, args);
     if (error) return { ok: false, error: 'red', mensaje: mensajeError(error) };
     if (!data || Array.isArray(data) || typeof data !== 'object') return { ok: false, error: 'vacio' };
+    plBorrTocado(fn, data);
     return data;
   } catch { return { ok: false, error: 'red', mensaje: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.' }; }
 }
@@ -4958,6 +4973,7 @@ function plPintar(v, silencioso){
 function plTic(){
   if (VISTA === 'asistente'){
     if (PL.alta?.estado === 'leyendo') return plAsistente(true);
+    plBorrRefrescar();   // 491: otra persona puede haber guardado o publicado
     if (plPasoActual() === 'poner') return plDetectadoAlDia();
   }
   if (VISTA === 'chatweb') return plChats(true);
@@ -4984,7 +5000,107 @@ function plCabAsistente(paso){
   const conf = PL.alta?.estado === 'confirmada';
   return `<div class="crm-cab"><h2>Tu asistente</h2>${PL.alta ? `<span class="pl-estado ${conf ? 'ok' : ''}">${conf ? 'En marcha' : 'Sin poner en marcha'}</span>` : ''}${plGuia('alta')}</div>
     <ol class="pl-pasos" role="tablist" aria-label="Pasos">${PL_PASOS.map(([k, t], i) =>
-      `<li><button type="button" role="tab" aria-selected="${k === paso}" class="${k === paso ? 'on' : ''}" data-pl="paso" data-paso="${k}"><b>${i + 1}</b><span>${t}</span></button></li>`).join('')}</ol>`;
+      `<li><button type="button" role="tab" aria-selected="${k === paso}" class="${k === paso ? 'on' : ''}" data-pl="paso" data-paso="${k}"><b>${i + 1}</b><span>${t}</span></button></li>`).join('')}</ol>
+    ${plBorrBarra()}`;
+}
+
+/* ============================================================
+   06/12 (idea de Chatbase, SQL 491): borrador, «Publicar» y volver a una versión anterior.
+   Lo que se guarda en «Lo que sabe» y «Cómo habla» es el borrador: Pruébalo (y la vista previa) contestan
+   con él; el chat de la web y WhatsApp, con lo publicado. Antes de poner en marcha el asistente no hay
+   nada publicado y no sale nada de esto (PL.borr.publicada = null).
+   ============================================================ */
+const plConBorrador = () => !!PL.borr?.ok && !!PL.borr.publicada;
+const plCuando = t => {
+  const d = new Date(t), dia = x => x.toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' });
+  const hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+  return (dia(d) === dia(new Date()) ? 'hoy' : 'el ' + d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })) + ' a las ' + hora;
+};
+function plBorrBarra(){
+  if (!plConBorrador()) return '<div id="pl-borr" hidden></div>';
+  const b = PL.borr, puede = veEscritura(), cuando = plCuando(b.publicada.en);
+  const ver = '<button type="button" class="pl-borr-ver" data-pl="versiones">Versiones</button>';
+  if (!b.cambios) return `<div class="pl-borr" id="pl-borr" role="status"><span class="pl-borr-txt">Publicado ${esc(cuando)}. Lo que guardes queda en borrador hasta que lo publiques.</span>${ver}</div>`;
+  const que = b.cambia_sabe && b.cambia_habla ? 'en «Lo que sabe» y en «Cómo habla»' : b.cambia_habla ? 'en «Cómo habla»' : 'en «Lo que sabe»';
+  return `<div class="pl-borr sucio" id="pl-borr" role="status">
+      <span class="pl-borr-txt"><b>Tienes cambios sin publicar</b> ${que}. Pruébalo ya los usa; tu chat sigue con lo publicado ${esc(cuando)}.</span>
+      <span class="pl-borr-acc">${puede ? `<button class="btn corto" type="button" data-pl="publicar">Publicar</button>
+        <button class="cbtn" type="button" data-pl="descartar">Descartar cambios</button>` : ''}${ver}</span></div>`;
+}
+// Lo que dice Pruébalo encima de la conversación
+const plLadoTxt = () => plConBorrador() && PL.borr.cambios ? 'Contesta con tus cambios sin publicar.' : 'Contesta con lo que has guardado.';
+function plBorrPintar(){
+  const v = $('#pl-borr'); if (v) v.outerHTML = plBorrBarra();
+  const s = $('#pl-lado-txt'); if (s) s.textContent = plLadoTxt();
+}
+async function plBorrRefrescar(){
+  const slug = PL.slug;
+  if (!slug || !PL.auto) return;
+  const e = await plRpc('mt_asistente_estado', { p_slug: slug });
+  if (slug !== PL.slug || !e.ok) return;
+  const igual = JSON.stringify(e) === JSON.stringify(PL.borr);   // sin cambios no se repinta (no se pierde el foco)
+  PL.borr = e;
+  if (VISTA === 'asistente' && !igual) plBorrPintar();
+}
+// Después de guardar algo del borrador (sin repintar la pantalla): se vuelve a mirar si hay cambios.
+const PL_TOCAN_BORRADOR = new Set(['mt_alta_revision_guardar', 'mt_alta_texto_guardar', 'mt_asistente_como_habla_guardar', 'mt_conocimiento_corregir',
+  'mt_conocimiento_fuente_quitar', 'mt_conocimiento_fuente_usar', 'mt_conocimiento_revisado']);
+function plBorrTocado(fn, data){
+  if (!(PL_TOCAN_BORRADOR.has(fn) || (fn === 'mt_conocimiento_pedido_estado' && data.estado === 'hecha')) || data.ok === false) return;
+  clearTimeout(plBorrTocado.t); plBorrTocado.t = setTimeout(plBorrRefrescar, 300);
+}
+// Avisos al guardar: con algo publicado, lo nuevo va al borrador.
+const plGuardadoTxt = (antes) => plConBorrador() ? 'Guardado en el borrador. Pruébalo ya lo usa; publica para que llegue a tu chat.' : antes;
+async function plPublicar(b){
+  b.disabled = true;
+  const r = await plRpc('mt_asistente_publicar', { p_slug: PL.slug });
+  if (b.isConnected) b.disabled = false;
+  if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede publicar.' : 'No se ha podido publicar. Inténtalo de nuevo.'));
+  PL.borr = r; plBorrPintar();
+  coAviso(r.igual ? 'No había nada nuevo que publicar.' : 'Publicado. En unos segundos tu chat contesta así.', false, 6000);
+}
+async function plDescartar(){
+  const si = await crPreguntar({ titulo: 'Descartar los cambios', texto: 'Lo que has cambiado desde la última vez que publicaste se pierde y tu asistente vuelve a lo publicado.',
+    si: 'Descartar cambios', no: 'Seguir aquí' });
+  if (!si) return;
+  const r = await plRpc('mt_asistente_descartar', { p_slug: PL.slug });
+  if (!r.ok) return coAviso(r.mensaje || 'No se ha podido descartar. Inténtalo de nuevo.');
+  PL.borr = r; PL.cambios = null; PL.hablaSucio = PL.aspSucio = false;
+  await plAsistente();
+  coAviso('Cambios descartados. Todo está como lo publicaste.');
+}
+function plResumenVersion(x){
+  const r = x.resumen || {}, n = (k, uno, varios) => r[k] ? `${nf.format(r[k])} ${r[k] === 1 ? uno : varios}` : '';
+  return [n('datos', 'dato', 'datos'), n('servicios', 'servicio', 'servicios'), n('centros', 'centro', 'centros'), n('preguntas', 'pregunta', 'preguntas'),
+    n('textos', 'texto', 'textos')].filter(Boolean).join(', ');
+}
+function plVersiones(){
+  const b = PL.borr; if (!plConBorrador()) return;
+  const puede = veEscritura();
+  const motivo = x => x.motivo === 'volver' ? `Vuelta a la versión ${x.resumen?.de_numero || ''}`.trim()
+    : x.motivo === 'alta' ? 'Al poner en marcha tu asistente' : x.motivo === 'inicio' ? 'La que había antes de los borradores' : 'Publicada';
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Versiones de tu asistente</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
+    <div class="pl-modal">
+      <p class="pl-meta">Cada vez que publicas se guarda una versión. Puedes volver a cualquiera de estas: tu chat pasa a contestar con ella y tu borrador también vuelve a ser ella.</p>
+      <ul class="pl-vers">${b.versiones.map(x => `<li><div><b>Versión ${x.numero} · ${esc(plCuando(x.en))}</b>
+          <small>${esc(motivo(x))}${x.quien ? ' por ' + esc(x.quien) : ''}</small>
+          <small>${esc(plResumenVersion(x))}</small></div>
+        ${x.en_uso ? '<span class="pl-estado ok">En uso</span>' : puede ? `<button class="cbtn" type="button" data-pl="volver" data-id="${x.id}" data-n="${x.numero}">Volver a esta</button>` : ''}</li>`).join('')}</ul>
+      ${b.versiones.length >= 10 ? '<p class="pl-meta">Se ven las 10 últimas.</p>' : ''}</div>`;
+  $('#modal').style.display = 'block';
+}
+async function plVolver(b){
+  const id = Number(b.dataset.id), n = b.dataset.n;
+  const si = await crPreguntar({ titulo: `Volver a la versión ${n}`, texto: (PL.borr?.cambios ? 'Tienes cambios sin publicar: se pierden. ' : '')
+    + 'Tu chat pasa a contestar con esa versión y lo que ves en el panel vuelve a ser ella.', si: 'Volver a esta versión', no: 'Seguir aquí' });
+  if (!si) return;
+  const r = await plRpc('mt_asistente_volver', { p_slug: PL.slug, p_version: id });
+  if (!r.ok) return coAviso(r.mensaje || 'No se ha podido volver a esa versión. Inténtalo de nuevo.');
+  cerrar();
+  PL.borr = r; PL.cambios = null; PL.hablaSucio = PL.aspSucio = false;
+  await plAsistente();
+  coAviso(`Has vuelto a la versión ${n}. En unos segundos tu chat contesta así.`, false, 6000);
 }
 async function plAsistente(silencioso){
   const turno = ++PL.turno, slug = PL.slug, paso = plPasoActual();
@@ -4997,6 +5113,7 @@ async function plAsistente(silencioso){
   if (PL.alta?.estado === 'leyendo') return pintaEn(plCabAsistente(paso) + plLeyendo(), silencioso);
   // 470: el aspecto del chat se lee en todos los pasos (Pruébalo va siempre al lado).
   const aspecto = plRpc('mt_chat_web_aspecto', { p_slug: slug });
+  const borr = plRpc('mt_asistente_estado', { p_slug: slug });   // 491: borrador y versiones
   if (paso === 'web'){
     PL.fuentes = await plRpc('mt_alta_fuentes', { p_slug: slug });
     if (PL.fuentes.ok) PL.excluir = new Set(PL.fuentes.excluir || []);
@@ -5010,8 +5127,9 @@ async function plAsistente(silencioso){
   } else {
     [PL.inst, PL.vista] = await Promise.all([plRpc('mt_chat_web_instalacion', { p_slug: slug }), plRpc('mt_chat_web_vista_estado', { p_slug: slug })]);
   }
-  const asp = await aspecto;
+  const [asp, bo] = await Promise.all([aspecto, borr]);
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
+  PL.borr = bo.ok ? bo : null;
   PL.asp = asp; PL.aspSucio = false;
   PL.aspEdit = asp.ok ? { titulo: asp.titulo_propio || '', color: asp.color, bienvenida: asp.bienvenida,
     sugeridas: [...(asp.sugeridas || []), '', '', '', ''].slice(0, 4) } : null;
@@ -5039,7 +5157,7 @@ function plRejilla(html){
   const a = PL.asp;
   const abierto = PL.ladoAbierto ?? innerWidth >= 1100;
   const lado = a?.ok ? `<aside class="pl-lado"><details class="panel" id="pl-lado" ${abierto ? 'open' : ''}>
-      <summary><span><b>Pruébalo</b><small>Usa lo guardado; tarda unos segundos en saberlo.</small></span></summary>
+      <summary><span><b>Pruébalo</b><small id="pl-lado-txt">${plLadoTxt()}</small></span></summary>
       <div id="pl-vista" class="pl-vista"></div>
       <p class="pl-meta" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan conversaciones de tu plan.'}</p>
       <div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div></details></aside>`
@@ -5213,7 +5331,7 @@ async function plBotonGuardar(b){
   b.disabled = true;
   try {
     // 470: lo guardado deja de estar «por revisar»; se vuelve a leer qué queda en amarillo.
-    if (await plGuardarSabe()){ await plSabeDatos(); plRepintar(); coAviso('Guardado. Tu asistente ya lo sabe.'); }
+    if (await plGuardarSabe()){ await plSabeDatos(); plRepintar(); coAviso(plGuardadoTxt('Guardado. Tu asistente ya lo sabe.')); }
   } finally { if (b.isConnected) b.disabled = false; }
 }
 // 05/12 (usuario): «que te lleve directamente a la primera cosa que te falta y se ponga en rojo».
@@ -5282,7 +5400,7 @@ async function plTextoGuardar(b){
   if (!r.ok) return coAviso(r.mensaje || 'No se ha podido guardar.');
   PL.fuentes = r; cerrar();
   plRepintarTextos();
-  coAviso('Guardado. Tu asistente ya lo sabe.');
+  coAviso(plGuardadoTxt('Guardado. Tu asistente ya lo sabe.'));
 }
 async function plTextoCambiar(id, p, b){
   if (b) b.disabled = true;
@@ -5832,7 +5950,7 @@ function plPasoHabla(){
     `<label class="pl-chip"><input type="radio" name="pl-${nombre}" value="${k}" data-pl="habla" data-c="${nombre}" ${e[nombre] === k ? 'checked' : ''} ${dis}><span>${t}</span></label>`).join('')}</div>`;
   const asDis = a?.puede_cambiar ? '' : 'disabled';
   return `<div class="panel">
-      <div class="cabpanel"><div><h3>Cómo habla tu asistente</h3><p class="pl-meta">Al guardar, Pruébalo tarda unos segundos en notarlo.</p></div></div>
+      <div class="cabpanel"><div><h3>Cómo habla tu asistente</h3><p class="pl-meta">${plConBorrador() ? 'Lo que guardes lo usa Pruébalo al momento; tu chat, cuando publiques.' : 'Al guardar, Pruébalo ya habla así.'}</p></div></div>
       ${puede ? `<div class="pl-plantillas"><p class="pl-meta">Empieza con una plantilla y cámbiala a tu gusto:</p>
         <div>${PL_PLANTILLAS.map(p => `<button type="button" data-pl="plantilla" data-c="${p.k}">${esc(p.t)}</button>`).join('')}</div></div>` : ''}
       <div class="pl-datos">
@@ -5874,7 +5992,7 @@ async function plHablaGuardar(b){
     if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido guardar. Inténtalo de nuevo.'));
     PL.habla = r; PL.hablaEdit = plHablaEdit(r); PL.hablaSucio = false;
     if (PL.aspSucio && PL.aspEdit && !(await plAspGuardar(null, true))) return;
-    coAviso('Guardado. En unos segundos tu asistente ya habla así.');
+    coAviso(plGuardadoTxt('Guardado. Tu asistente ya habla así.'));
   } finally { if (b.isConnected) b.disabled = false; }
 }
 
@@ -5993,7 +6111,7 @@ function plCorregirModal(de, i){
       <div class="pl-cita">${esc(d.respuesta)}</div>
       <label for="pl-cr">La respuesta buena</label>
       <textarea id="pl-cr" maxlength="1000" rows="6">${esc(d.respuesta.slice(0, 1000))}</textarea>
-      <p class="pl-meta">Se guarda en «Lo que sabe», en Preguntas frecuentes. A partir de ahora tu asistente contestará así a esa pregunta, aquí y en tu web.</p>
+      <p class="pl-meta">Se guarda en «Lo que sabe», en Preguntas frecuentes. ${plConBorrador() ? 'Pruébalo contesta así desde ya; tu chat, cuando publiques.' : 'A partir de ahora tu asistente contestará así a esa pregunta, aquí y en tu web.'}</p>
       <div class="acc"><button class="btn corto" type="button" data-pl="corregirguarda">Guardar</button>
         <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div></div>`;
   $('#modal').style.display = 'block';
@@ -6011,7 +6129,8 @@ async function plCorregirGuardar(b){
   if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede corregir respuestas.' : 'No se ha podido guardar. Inténtalo de nuevo.'));
   if (PL.slug !== slug) return;
   PL.corrigiendo = null; PL.corregidaId = r.id; cerrar();
-  coAviso(r.nueva ? 'Guardada en «Lo que sabe». Tu asistente ya contesta así.' : 'Hemos cambiado la respuesta que ya tenías a esa pregunta. Tu asistente ya contesta así.', false, 6000);
+  coAviso((r.nueva ? 'Guardada en «Lo que sabe». ' : 'Hemos cambiado la respuesta que ya tenías a esa pregunta. ')
+    + (plConBorrador() ? 'Pruébalo ya contesta así; publica para que llegue a tu chat.' : 'Tu asistente ya contesta así.'), false, 6000);
   if (x.de === 'prueba'){
     const m = PL.prueba?.msgs?.[x.i]; if (m){ m.corregida = true; m.pregunta = r.pregunta; }
     if (VISTA === 'asistente'){
@@ -7912,6 +8031,10 @@ document.addEventListener('click', async e => {
   if (a === 'fedita') return plFuenteEditar(b);
   if (a === 'revisado') return plRevisado(b);
   if (a === 'hablaguarda') return plHablaGuardar(b);
+  if (a === 'publicar') return plPublicar(b);
+  if (a === 'descartar') return plDescartar();
+  if (a === 'versiones') return plVersiones();
+  if (a === 'volver') return plVolver(b);
   if (a === 'textoed'){ const x = (PL.fuentes?.textos || []).find(t => String(t.id) === b.dataset.id); return x && plTextoModal(x); }
   if (a === 'textoguarda') return plTextoGuardar(b);
   if (a === 'textoborra'){
