@@ -19040,6 +19040,11 @@ async function intCargar(){
 }
 function intPintar(){
   const caja = $('#aj-int'); if (!caja) return;
+  // 06/12 (usuario): los avisos a Slack, Teams, Google Chat y webhook, solo en A medida (módulo «integraciones» de mt_planes).
+  const miPlan = (PL.info?.planes || []).find(p => p.codigo === PL.info?.plan);
+  const sinAvisos = !!PL.ver && !(miPlan?.modulos || []).includes('integraciones');
+  // Sin el SQL 252 instalado, quien no tiene A medida ve el candado y no «aún no están activas».
+  if (sinAvisos && INT.estado === 'sin'){ caja.innerHTML = INT_SIN_AVISOS(); return; }
   if (INT.estado === 'sin' || INT.estado === 'error'){
     caja.innerHTML = `<div class="panel"><h3>Integraciones</h3><div class="vacio">${INT.estado === 'sin'
       ? 'Las integraciones aún no están activas. Avisa a SimpliaSpain para activarlas.'
@@ -19059,6 +19064,7 @@ function intPintar(){
   const icalUrl = clave('ical') ? FUNCIONES + 'agenda-ical/' + clave('ical') + '.ics' : '';
   const entradaUrl = clave('entrada') ? FUNCIONES + 'entrada-cliente/' + clave('entrada') : '';
   caja.innerHTML = `
+    ${sinAvisos ? INT_SIN_AVISOS() : `
     <div class="panel">
       <div class="int-cab"><div><h3>Avisos</h3></div>
         ${ed && !INT.form ? '<button class="btn corto" type="button" data-int="nueva">Añadir</button>' : ''}</div>
@@ -19071,7 +19077,7 @@ function intPintar(){
             <button class="cbtn sec" type="button" data-int="borrar" data-id="${esc(i.id)}">Quitar</button></div>` : ''}
           ${i.tipo === 'webhook' && i.secreto ? `<div style="flex-basis:100%"><div class="int-copia"><input readonly value="${esc(i.secreto)}" aria-label="Clave para comprobar la firma"><button class="cbtn sec" type="button" data-intcopia>Copiar clave</button></div></div>` : ''}
         </li>`).join('')}</ul>` : (!INT.form ? '<p class="hint" style="margin-top:12px">Todavía no hay ninguno.</p>' : '')}
-    </div>
+    </div>`}
 
     <div class="panel">
       <h3>Canales de entrada</h3>
@@ -19113,6 +19119,13 @@ Content-Type: application/json
       ${ed ? `<div class="int-copia" style="margin-top:14px"><input type="text" id="int-otro" maxlength="60" placeholder="Otro software"><button class="cbtn sec" type="button" data-int="pedir-otro">Pedir</button></div>` : ''}
     </div>`;
 }
+const INT_SIN_AVISOS = () =>
+  `<div class="panel pl-noinc"><span class="pl-estado candado">${PL_CANDADO}No incluido en el plan</span>
+      <h3>Avisos a Slack, Teams y Google Chat</h3>
+      <ul><li>Un mensaje en el canal de tu equipo con cada lead nuevo.</li>
+        <li>También cuando se reserva o se cancela una visita, o cuando alguien se hace cliente.</li>
+        <li>Eliges qué avisos van a cada canal.</li></ul>
+      <p class="pl-meta">Está en el plan A medida. Escríbenos a <a href="mailto:info@simpliaspain.com">info@simpliaspain.com</a> y te contamos cómo.</p></div>`;
 function intFormHtml(){
   const f = INT.form;
   return `<div class="int-form" role="group" aria-label="${f.id ? 'Cambiar aviso' : 'Nuevo aviso'}">

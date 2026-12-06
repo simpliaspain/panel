@@ -234,7 +234,9 @@ await seccion('Integraciones: de Configuración a Conexiones (03/12)', async () 
   await clic(p, p.$('#aj-res [data-ajir]'), 200);
   comprobar('y abre Conexiones', p.$('nav button.on')?.dataset.v, 'conexiones');
   const t = p.$('#vista').textContent;
-  comprobar('tarjetas del plan y debajo las integraciones', !!p.$('.pl-cons') && /Avisos/.test(t) && /Canal de ventas/.test(t) && /Cuando alguien paga o firma/.test(t), true);
+  comprobar('tarjetas del plan y debajo las integraciones', !!p.$('.pl-cons') && /Cuando alguien paga o firma/.test(t), true);
+  // 06/12: los avisos a Slack y Teams, solo en A medida; Individual ve el candado y no sus avisos.
+  comprobar('Individual: avisos a Slack y Teams con «No incluido en el plan»', !!p.$('#aj-int .pl-noinc') && /Avisos a Slack, Teams y Google Chat/.test(t) && !/Canal de ventas/.test(t) && !p.$('[data-int="nueva"]'), true);
   comprobar('sin repetir WhatsApp y correo en los canales', p.$$('#aj-int .int-grupo h4').map(h => h.textContent).includes('Mensajes'), false);
   comprobar('sin CRM en «Tu software» (va en «Conecta tu CRM», Equipo)', /HubSpot|Pipedrive/.test(p.$('#aj-int').textContent), false);
   await clic(p, p.$('[data-int="pedir"][data-sis="Nexudus"]'), 150);

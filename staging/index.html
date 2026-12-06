@@ -3967,7 +3967,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06e · «Probar con 4 clientes inventados»: la cabecera de cada tarjeta ya no se pega encima del menú, y el juez mira el borrador que usa el chat; antes 06d: espera a que el chat guarde su respuesta antes del siguiente paso; antes 06c · Tu asistente: lo que guardas en Lo que sabe y Cómo habla queda en borrador (Pruébalo ya lo usa), con Publicar, Descartar cambios y Versiones para volver a una anterior (SQL 491); antes 06b: «Probar con 4 clientes inventados» en Pruébalo: conversaciones de prueba con nota (SQL 495, [MT] Chat web · Simulados); antes 06a: Latido con «De qué te preguntan» (temas de las conversaciones: precios, visitas, horarios…) y «Lo que no supo contestar» (SQL 490), con botón a «Lo que sabe»; antes 05f: Pruébalo dice de dónde ha sacado cada respuesta («Sacado de»); en Ponlo en tu web, enlace de vista previa para enseñárselo al equipo (staging/vista/, SQL 485); antes 05e: «Corregir» en cada respuesta de Pruébalo y del Chat web: se guarda como pregunta frecuente en «Lo que sabe» y el asistente contesta así; antes 05d: Correo y Portales se ven siempre: sin acceso, «No incluido en el plan» y una pantalla que lo explica; antes 05c: Cómo habla con plantillas y un cuadro aparte para lo que nunca debe hacer; Pruébalo con preguntas de ejemplo y una trampa; antes 05b: Correo y Portales ya no salen a quien no los tiene (se quedaban en gris); antes 05a: Conexiones con tarjetas del mismo alto, color por canal y candado; al guardar con algo sin rellenar, va a lo primero que falta y lo marca en rojo; antes 04d: entrada en dos pasos';
+const VERSION = '2026-12-06f · Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -19040,6 +19040,11 @@ async function intCargar(){
 }
 function intPintar(){
   const caja = $('#aj-int'); if (!caja) return;
+  // 06/12 (usuario): los avisos a Slack, Teams, Google Chat y webhook, solo en A medida (módulo «integraciones» de mt_planes).
+  const miPlan = (PL.info?.planes || []).find(p => p.codigo === PL.info?.plan);
+  const sinAvisos = !!PL.ver && !(miPlan?.modulos || []).includes('integraciones');
+  // Sin el SQL 252 instalado, quien no tiene A medida ve el candado y no «aún no están activas».
+  if (sinAvisos && INT.estado === 'sin'){ caja.innerHTML = INT_SIN_AVISOS(); return; }
   if (INT.estado === 'sin' || INT.estado === 'error'){
     caja.innerHTML = `<div class="panel"><h3>Integraciones</h3><div class="vacio">${INT.estado === 'sin'
       ? 'Las integraciones aún no están activas. Avisa a SimpliaSpain para activarlas.'
@@ -19059,6 +19064,7 @@ function intPintar(){
   const icalUrl = clave('ical') ? FUNCIONES + 'agenda-ical/' + clave('ical') + '.ics' : '';
   const entradaUrl = clave('entrada') ? FUNCIONES + 'entrada-cliente/' + clave('entrada') : '';
   caja.innerHTML = `
+    ${sinAvisos ? INT_SIN_AVISOS() : `
     <div class="panel">
       <div class="int-cab"><div><h3>Avisos</h3></div>
         ${ed && !INT.form ? '<button class="btn corto" type="button" data-int="nueva">Añadir</button>' : ''}</div>
@@ -19071,7 +19077,7 @@ function intPintar(){
             <button class="cbtn sec" type="button" data-int="borrar" data-id="${esc(i.id)}">Quitar</button></div>` : ''}
           ${i.tipo === 'webhook' && i.secreto ? `<div style="flex-basis:100%"><div class="int-copia"><input readonly value="${esc(i.secreto)}" aria-label="Clave para comprobar la firma"><button class="cbtn sec" type="button" data-intcopia>Copiar clave</button></div></div>` : ''}
         </li>`).join('')}</ul>` : (!INT.form ? '<p class="hint" style="margin-top:12px">Todavía no hay ninguno.</p>' : '')}
-    </div>
+    </div>`}
 
     <div class="panel">
       <h3>Canales de entrada</h3>
@@ -19113,6 +19119,13 @@ Content-Type: application/json
       ${ed ? `<div class="int-copia" style="margin-top:14px"><input type="text" id="int-otro" maxlength="60" placeholder="Otro software"><button class="cbtn sec" type="button" data-int="pedir-otro">Pedir</button></div>` : ''}
     </div>`;
 }
+const INT_SIN_AVISOS = () =>
+  `<div class="panel pl-noinc"><span class="pl-estado candado">${PL_CANDADO}No incluido en el plan</span>
+      <h3>Avisos a Slack, Teams y Google Chat</h3>
+      <ul><li>Un mensaje en el canal de tu equipo con cada lead nuevo.</li>
+        <li>También cuando se reserva o se cancela una visita, o cuando alguien se hace cliente.</li>
+        <li>Eliges qué avisos van a cada canal.</li></ul>
+      <p class="pl-meta">Está en el plan A medida. Escríbenos a <a href="mailto:info@simpliaspain.com">info@simpliaspain.com</a> y te contamos cómo.</p></div>`;
 function intFormHtml(){
   const f = INT.form;
   return `<div class="int-form" role="group" aria-label="${f.id ? 'Cambiar aviso' : 'Nuevo aviso'}">
