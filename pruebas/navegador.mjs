@@ -428,7 +428,15 @@ const FALLO = { tipo:null, fns:new Set() };
 // (SQL 211, «No se les pudo dar») y mt_mi_lista_espera; y los contactos.
 const LATIDO_LECTURAS = ['mt_mis_contactos','mt_conversaciones_lista','mt_resumen','mt_por_hora',
   'mt_tiempo_respuesta','mt_actividad','mt_demanda','mt_patron_horario','mt_mis_numeros',
-  'mt_actividad_personas','mt_mi_demanda','mt_mi_lista_espera'];
+  'mt_actividad_personas','mt_mi_demanda','mt_mi_lista_espera',
+  // 06/12 (SQL 490): «De qué te preguntan» y «Lo que no supo contestar».
+  'mt_mis_temas'];
+const TEMASQ = () => ({ ok:true, total:3, apunta_desde:ahora(), preguntas_total:3,
+  temas:[{ clave:'precios', nombre:'Precios', conversaciones:2 }, { clave:'visitas', nombre:'Visitas', conversaciones:1 },
+         { clave:'parking', nombre:'Parking', conversaciones:0 }],
+  preguntas:[{ pregunta:'¿Tenéis parking para motos?', veces:2, ultima:ahora(), tema:'Parking',
+               gente:[{ user_ref:PERSONAS[0].user_ref, nombre:PERSONAS[0].nombre, cuando:ahora() }] },
+             { pregunta:'¿Hay duchas?', veces:1, ultima:ahora(), tema:null, gente:[] }] });
 let PATRON = [{ dia:1, hora:10, mensajes:3 }, { dia:7, hora:12, mensajes:2 }];
 let BLOQUE_ROTO = false;
 const INCID_PANEL = [];
@@ -468,6 +476,7 @@ async function rpcLatido(fn, a){
     case 'mt_actividad_personas': return [{ user_ref:PERSONAS[0].user_ref, nombre:PERSONAS[0].nombre,
                                    telefono:PERSONAS[0].telefono, ultima:ahora(), texto:'Busco despacho', papel:'human' }];
     case 'mt_patron_horario': return PATRON.map(x => ({ ...x }));
+    case 'mt_mis_temas': return TEMASQ();
     case 'mt_registrar_incidencia': INCID_PANEL.push(a); return 1;
     case 'mt_demanda': {
       const d = rpcCliente(fn, a);
@@ -508,6 +517,29 @@ for (const ancho of [390, 1400]){
     p.w.close();
   });
 }
+
+await seccion('Latido · De qué te preguntan (SQL 490)', async () => {
+  sinFallos();
+  let p = await entrarCliente(1400, rpcLatido);
+  comprobar('sale la fila, debajo de lo demás', !!p.$('#f-preguntan #p-temasq') && !!p.$('#f-preguntan #p-nosupo'), true);
+  comprobar('los temas con su cifra sobre las conversaciones', /Precios\s*2 de 3/.test(textoDe(p, '#p-temasq')), true);
+  comprobar('un tema sin conversaciones no sale', /Parking/.test(textoDe(p, '#p-temasq')), false);
+  comprobar('las preguntas, con cuántas veces y su tema',
+    /2\s*«¿Tenéis parking para motos\?»\s*Parking/.test(textoDe(p, '#p-nosupo')), true);
+  comprobar('sin «Tu asistente», sin el botón a «Lo que sabe»', !!p.$('#pq-saber'), false);
+  p.$('#p-nosupo .dem-quien')?.click();
+  await espera(TIC);
+  comprobar('pulsar a quien preguntó abre su conversación', p.$('#modal')?.style.display, 'block');
+  p.w.close();
+
+  sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_mis_temas');
+  p = await entrarCliente(390, rpcLatido);
+  comprobar('si no llega, el Latido se pinta igual', latidoPintado(p), true);
+  comprobar('y los dos bloques lo dicen con su título',
+    /De qué te preguntan\s*No ha llegado este dato.*Lo que no supo contestar\s*No ha llegado este dato/.test(textoDe(p, '#vista')), true);
+  p.w.close();
+  sinFallos();
+});
 
 await seccion('Latido · una lectura falla y luego vuelve', async () => {
   sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_por_hora');

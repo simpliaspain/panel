@@ -73,6 +73,10 @@ function cliente(o = {}){
       case 'mt_mi_plan': return { ok: true, slug: 'gratis-es', plan, nombre: lim.nombre, estado: o.estadoPlan || 'activo', conversaciones: lim.conversaciones,
         centros: lim.centros, usuarios: lim.usuarios, modulos: lim.modulos, usadas: o.usadas ?? 41, sin_ia: 0, recargas: 0, quedan: 9,
         usuarios_usados: 1, centros_usados: 1, autoservicio: auto, puede_cambiar: st.puede, planes: PLANES, ...(o.creditos || {}) };
+      // 490 (06/12): la fila «De qué te preguntan» del Latido.
+      case 'mt_mis_temas': return { ok: true, total: 4, apunta_desde: ahora(), preguntas_total: 1,
+        temas: [{ clave: 'precios', nombre: 'Precios', conversaciones: 3 }],
+        preguntas: [{ pregunta: '¿Tenéis parking?', veces: 1, ultima: ahora(), tema: 'Parking', gente: [] }] };
       case 'mt_alta_estado': return auto ? { ok: true, autoservicio: true, slug: 'gratis-es', estado: st.estado, lectura: st.lectura } : { ok: true, autoservicio: false };
       case 'mt_conocimiento_fuentes_lista': return { ok: true, fuentes: st.fc, antes: st.estado !== 'confirmada', antes_quedan: 4, hoy_quedan: 9, gratis: true, creditos: 100 };
       case 'mt_conocimiento_por_revisar': return { ok: true, ...st.por, fuentes: {} };
@@ -691,6 +695,16 @@ await seccion('Vuelta de Stripe: ?pago=ok#plan', async () => {
   comprobar('aterriza en Plan y uso', p.$('nav button.on')?.dataset.v, 'plan');
   comprobar('quita el ?pago de la dirección', p.w.location.search + p.w.location.hash, '');
   comprobar('y avisa', /Pago hecho/.test(p.$('#cotoast')?.textContent || ''), true);
+  p.w.close();
+});
+
+await seccion('Latido · «Lo que no supo contestar» lleva a «Lo que sabe» (490)', async () => {
+  const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
+  await clic(p, p.$('nav button[data-v="latido"]'), 400);
+  comprobar('con «Tu asistente», la pregunta y el botón', !!p.$('#p-nosupo') && !!p.$('#pq-saber'), true);
+  comprobar('y dice que la próxima vez contestará', /la próxima vez contestará/.test(p.$('#p-nosupo .ph')?.textContent || ''), true);
+  await clic(p, p.$('#pq-saber'), 200);
+  comprobar('el botón abre «Lo que sabe»', p.$('nav button.on')?.dataset.v + '|' + p.$('.pl-pasos button.on')?.dataset.paso, 'asistente|sabe');
   p.w.close();
 });
 

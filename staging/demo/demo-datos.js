@@ -1472,6 +1472,48 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   const pPipes = [{ id: 'p1', nombre: 'Ventas', etapas: [{ id: 'e1', nombre: 'Lead nuevo' }, { id: 'e2', nombre: 'Visita agendada' }, { id: 'e3', nombre: 'Propuesta' }] }];
   const pHex = n => Array.from({ length: n }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
 
+  // 06/12 (SQL 490): «De qué te preguntan» y «Lo que no supo contestar» en el Latido. Los temas salen
+  // de lo que escriben las personas de la demo, con las mismas palabras que mt_temas; las preguntas,
+  // inventadas sobre esas personas. Nada se guarda.
+  const pqNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const PQ_TEMAS_DEMO = [
+    ['precios', 'Precios', /(^|[^a-z0-9])(precios?([^a-z]|$)|tarifas?([^a-z]|$)|cuanto (cuesta|cuestan|vale|valen|sale|salen)|coste|cuesta|presupuesto|mensualidad|[0-9]+ ?(€|euros?))/],
+    ['visitas', 'Visitas', /(^|[^a-z0-9])(visit[a-z]*|pasar(me|nos)? a ver|ir a ver|citas?([^a-z]|$)|ensenar[a-z]*)/],
+    ['disponibilidad', 'Disponibilidad', /(^|[^a-z0-9])(disponib[a-z]*|libres?([^a-z]|$)|huecos?([^a-z]|$)|hay sitio)/],
+    ['horarios', 'Horarios', /(^|[^a-z0-9])(horarios?|a que hora|abr(is|e|en)([^a-z]|$)|24 ?(h|horas)([^a-z]|$)|fines? de semana|sabados?([^a-z]|$))/],
+    ['domiciliacion', 'Domiciliación', /(^|[^a-z0-9])(domicili[a-z]*|direccion (fiscal|social|comercial)|correspondencia|paqueteria)/],
+    ['parking', 'Parking', /(^|[^a-z0-9])(parking|aparca[a-z]*|garajes?([^a-z]|$)|coches?([^a-z]|$)|motos?([^a-z]|$))/],
+    ['contrato', 'Contrato y fianza', /(^|[^a-z0-9])(contratos?([^a-z]|$)|permanencia|fianza|preaviso)/],
+    ['incluye', 'Qué incluye', /(^|[^a-z0-9])(inclu(ye|yen|ido|idos|ida|idas)([^a-z]|$)|wi-?fi|internet|limpieza|cafe([^a-z]|$)|taquillas?([^a-z]|$))/],
+    ['llegar', 'Cómo llegar', /(^|[^a-z0-9])(como (llego|llegar)|metro([^a-z]|$)|ubicacion)/]
+  ];
+  // [pregunta, tema, cuántas personas, hace cuántos días la última]
+  const PQ_PREGUNTAS_DEMO = [
+    ['¿Tenéis parking para motos en el edificio?', 'Parking', 4, 1], ['¿Se puede ir con el perro a la oficina?', null, 3, 2],
+    ['¿La factura sale con el IVA desglosado cada mes?', 'Precios', 2, 4], ['¿Abrís el 24 y el 31 de diciembre?', 'Horarios', 2, 6],
+    ['¿Hay duchas para ir en bici?', null, 1, 9], ['¿Puedo recibir paquetes grandes, de más de 20 kilos?', 'Domiciliación', 1, 13],
+    ['¿La fianza se devuelve al terminar el contrato?', 'Contrato y fianza', 1, 24], ['¿Se puede pintar la pared del despacho?', null, 1, 50]
+  ];
+  R.mt_mis_temas = a => {
+    const desde = desdeDe(a, 24 * 30);
+    const v = conversacionesQueCuentan().filter(c => c.ultima > desde);
+    const temas = PQ_TEMAS_DEMO.map(([clave, nombre, re]) => ({ clave, nombre,
+      conversaciones: v.filter(c => c.msgs.some(m => m.papel === 'human' && re.test(pqNorm(m.contenido)))).length }))
+      .sort((x, y) => y.conversaciones - x.conversaciones);
+    const gente = vivas();
+    let i = 0;
+    const preguntas = PQ_PREGUNTAS_DEMO.map(([pregunta, tema, n, dias]) => {
+      const quien = [];
+      for (let k = 0; k < n && gente.length; k++, i++) {
+        const p = gente[(i * 5 + 3) % gente.length], cuando = AHORA - (dias + k * 3) * DIA - (i % 7) * HORA;
+        if (cuando > desde) quien.push({ user_ref: p.user_ref, nombre: p.nombre, cuando: iso(cuando) });
+      }
+      return { pregunta, tema, veces: quien.length, ultima: quien[0]?.cuando, gente: quien };
+    }).filter(p => p.veces).sort((x, y) => y.veces - x.veces);
+    return { ok: true, total: v.length, temas, preguntas, preguntas_total: preguntas.reduce((s, p) => s + p.veces, 0),
+      apunta_desde: iso(AHORA - 80 * DIA) };
+  };
+
   Object.assign(R, {
     mt_panel_entrar: () => ({ ok: true, reactivado: false }),
     mt_mi_conservacion: () => ({ ok: true, pendientes: 0, lista: [] }),

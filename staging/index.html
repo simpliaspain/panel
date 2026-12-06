@@ -268,6 +268,11 @@
   .dem-espera .dem-quien:last-of-type{border-bottom:0}
   .dem-mas{background:none;border:0;padding:10px 0 0;font:inherit;font-size:13px;font-weight:600;color:var(--pulso);cursor:pointer}
   .dem-para{font-size:11.5px;color:var(--gris);margin-top:5px}
+  /* «De qué te preguntan» y «Lo que no supo contestar» (06/12, SQL 490): las mismas
+     barras y líneas de la demanda; solo la fecha y el texto entero de la pregunta. */
+  .pq-fecha{flex:none;font-size:12px;color:var(--gris);white-space:nowrap}
+  .pq-entera{margin:0 0 10px 42px;font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+  .pq-sin-flecha{visibility:hidden}
   .panel p.dem-plazo{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--linea)}
   @media (max-width:560px){ .dem-gente{margin-left:0} }
 
@@ -3918,7 +3923,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-05f · Pruébalo dice de dónde ha sacado cada respuesta («Sacado de»); en Ponlo en tu web, enlace de vista previa para enseñárselo al equipo (staging/vista/, SQL 485); antes 05e: «Corregir» en cada respuesta de Pruébalo y del Chat web: se guarda como pregunta frecuente en «Lo que sabe» y el asistente contesta así; antes 05d: Correo y Portales se ven siempre: sin acceso, «No incluido en el plan» y una pantalla que lo explica; antes 05c: Cómo habla con plantillas y un cuadro aparte para lo que nunca debe hacer; Pruébalo con preguntas de ejemplo y una trampa; antes 05b: Correo y Portales ya no salen a quien no los tiene (se quedaban en gris); antes 05a: Conexiones con tarjetas del mismo alto, color por canal y candado; al guardar con algo sin rellenar, va a lo primero que falta y lo marca en rojo; antes 04d: entrada en dos pasos';
+const VERSION = '2026-12-06a · Latido con «De qué te preguntan» (temas de las conversaciones: precios, visitas, horarios…) y «Lo que no supo contestar» (SQL 490), con botón a «Lo que sabe»; antes 05f: Pruébalo dice de dónde ha sacado cada respuesta («Sacado de»); en Ponlo en tu web, enlace de vista previa para enseñárselo al equipo (staging/vista/, SQL 485); antes 05e: «Corregir» en cada respuesta de Pruébalo y del Chat web: se guarda como pregunta frecuente en «Lo que sabe» y el asistente contesta así; antes 05d: Correo y Portales se ven siempre: sin acceso, «No incluido en el plan» y una pantalla que lo explica; antes 05c: Cómo habla con plantillas y un cuadro aparte para lo que nunca debe hacer; Pruébalo con preguntas de ejemplo y una trampa; antes 05b: Correo y Portales ya no salen a quien no los tiene (se quedaban en gris); antes 05a: Conexiones con tarjetas del mismo alto, color por canal y candado; al guardar con algo sin rellenar, va a lo primero que falta y lo marca en rojo; antes 04d: entrada en dos pasos';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -13169,7 +13174,7 @@ async function datos(periodo = PERIODO, ligero = false){
   // el panel abierto (lo normal en una demostración) salía como un
   // número de WhatsApp y con «Llamar» roto. Si fallan, se queda la
   // lista que había.
-  const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers, demanda, espera, ventasEst] = await Promise.all([
+  const [cts, convs, resumen, porHora, lat, reciente, lugares, patron, numeros, pers, demanda, espera, ventasEst, temasq] = await Promise.all([
     deCache ? Promise.resolve(null) : supabase.rpc('mt_mis_contactos'),
     deCache ? guardado('convs') : supabase.rpc('mt_conversaciones_lista', { p_limite: 1000 }),
     supabase.rpc('mt_resumen',    { p_horas: horas, p_desde: desde }),
@@ -13191,9 +13196,16 @@ async function datos(periodo = PERIODO, ligero = false){
     supabase.rpc('mt_mi_lista_espera'),
     // 01/12 (SQL 260): las ventas estimadas del periodo. Si la función no está, no sale la partida.
     (VE_RELLENO ? Promise.resolve() : supabase.rpc('mt_parametros_rellenar', {}).then(() => { VE_RELLENO = true; }, () => {}))
-      .then(() => supabase.rpc('mt_ventas_estimadas', { p_desde: desde })).then(r => r, () => ({ error: true }))
+      .then(() => supabase.rpc('mt_ventas_estimadas', { p_desde: desde })).then(r => r, () => ({ error: true })),
+    // 06/12 (SQL 490): «De qué te preguntan» y «Lo que no supo contestar». Va aparte: si falla,
+    // solo lo dicen esos dos bloques (se ve lo último que llegó, si llegó algo).
+    supabase.rpc('mt_mis_temas', { p_desde: desde }).then(r => r, () => ({ error: true }))
   ]);
   aplicaEspera(espera);
+  const tqOk = temasq && !temasq.error && temasq.data && typeof temasq.data === 'object' && temasq.data.ok ? temasq.data : null;
+  if (tqOk) LATIDO_CACHE.set('temasq|' + periodo, tqOk);
+  const tq = tqOk || LATIDO_CACHE.get('temasq|' + periodo) || null;
+  const tqFallo = !tq && !!temasq?.error;
   VENTAS_EST = ventasEst && !ventasEst.error && ventasEst.data && typeof ventasEst.data === 'object' && !Array.isArray(ventasEst.data) ? ventasEst.data : null;
   if (!deCache && convs && !convs.error && patron && !patron.error) LAT_PESADO_T.set(periodo, Date.now());
   if (cts && !cts.error && Array.isArray(cts.data)) CONTACTOS = cts.data;
@@ -13262,6 +13274,7 @@ async function datos(periodo = PERIODO, ligero = false){
     reciente: lista('reciente'),
     temas:    lista('lugares'),
     patron:   lista('patron'),
+    temasq: tq, temasqFallo: tqFallo,
     vivas: cs.filter(c => !c.historico),
     hist:  cs.filter(c =>  c.historico),
     fallos, viejos
@@ -13590,6 +13603,9 @@ function pintarLatidoCon(d, silencioso){
 
     ${F.has('demanda') ? (demOculto() ? '' : sinDato('No se les pudo dar')) : seguro('No se les pudo dar', () => bloqueDemanda(d))}
 
+    ${d.temasqFallo ? `<div class="rejilla2">${sinDato('De qué te preguntan')}${sinDato('Lo que no supo contestar')}</div>`
+      : seguro('De qué te preguntan', () => bloquePreguntan(d))}
+
     ${F.has('patron') ? sinDato('Cuándo escriben') : seguro('Cuándo escriben', () => bloquePatron(d))}
 
     <div class="rejilla2">
@@ -13623,6 +13639,7 @@ function pintarLatidoCon(d, silencioso){
   // aquí: así Leaflet solo se descarga si alguien baja hasta él.
   tramo('Señales', activarSenales);
   tramo('Demanda', activarDemanda);
+  tramo('De qué te preguntan', activarPreguntan);
 
   tramo('Actividad reciente', () => {
     // desde la actividad reciente se abre la conversación completa
@@ -16779,6 +16796,103 @@ function demPlazo(){
     p.tipo?.interior ? `${nf.format(p.tipo.interior)} interior` : ''
   ].filter(Boolean);
   return lista.length ? `<p class="nota dem-plazo">Entre quienes lo han dicho: ${lista.join(' · ')}.</p>` : '';
+}
+
+/* ---------- Latido: de qué te preguntan (06/12, SQL 490, idea de Chatbase) ----------
+   Una fila debajo de «No se les pudo dar» (boceto aprobado por el usuario el 06/12):
+   · «De qué te preguntan»: los temas de las conversaciones del periodo (precios, visitas,
+     horarios…), por reglas fijas de palabras sobre lo que escribe el cliente (mt_temas).
+   · «Lo que no supo contestar»: lo que el asistente apuntó que no sabía
+     (mt_preguntas_sin_respuesta), con quién lo preguntó y, si el centro tiene «Tu asistente»,
+     un botón a «Lo que sabe» para añadir la respuesta.
+   Todo sale de mt_mis_temas(p_desde). Si la función no contesta nada, la fila no sale. */
+const PQ = { abiertos: new Set(), todo: false };
+const PQ_TEMAS = 6, PQ_CORTO = 5, PQ_LARGO = 140;
+// «Lo que sabe» solo existe para los centros con «Tu asistente» (planes y altas de la web).
+const pqPuedeSaber = () => !!PL.auto;
+function pqCorta(t){
+  const c = [...String(t || '')];
+  return c.length > PQ_LARGO ? c.slice(0, PQ_LARGO - 1).join('').trimEnd() + '…' : c.join('');
+}
+function pqTemas(x){
+  const total = Number(x.total) || 0;
+  const temas = (Array.isArray(x.temas) ? x.temas : [])
+    .filter(t => Number(t.conversaciones) > 0)
+    .sort((a, b) => b.conversaciones - a.conversaciones).slice(0, PQ_TEMAS);
+  const cab = `<h3>De qué te preguntan</h3>
+    <p class="ph">Temas de las conversaciones, ${esc(PER_FRASE[PERIODO])}.</p>`;
+  if (!total) return `<div class="panel" id="p-temasq">${cab}<div class="vacio">
+    Ninguna conversación en este periodo.<br>Elige un periodo más largo arriba.</div></div>`;
+  if (!temas.length) return `<div class="panel" id="p-temasq">${cab}<div class="vacio">
+    Ninguna conversación de este periodo pregunta por precios, visitas, horarios u otros temas habituales.</div></div>`;
+  return `<div class="panel" id="p-temasq">${cab}
+    <div class="barras">${temas.map(t => {
+      const n = Number(t.conversaciones) || 0;
+      return `<div class="bfila">
+        <div class="bcab"><span class="blab">${esc(t.nombre)}</span>
+          <span class="bnum mono">${nf.format(n)} <small>de ${nf.format(total)}</small></span></div>
+        <div class="btrack"><div class="bfill az" style="width:${Math.max(n / total * 100, 0.6).toFixed(1)}%"></div></div>
+      </div>`;
+    }).join('')}</div>
+    ${temas.length > 1 ? '<p class="nota" style="margin:16px 0 0">Una conversación puede tocar varios temas.</p>' : ''}
+  </div>`;
+}
+function pqPreguntas(x){
+  const lista = Array.isArray(x.preguntas) ? x.preguntas : [];
+  const n = Number(x.preguntas_total) || 0;
+  const puede = pqPuedeSaber();
+  const ph = n
+    ? `${nf.format(n)} ${n === 1 ? 'pregunta' : 'preguntas'}, ${PER_FRASE[PERIODO]}. ${puede
+        ? 'Añade la respuesta a «Lo que sabe» y la próxima vez contestará.' : 'Pulsa una para ver quién la hizo.'}`
+    : 'Preguntas que el asistente no pudo responder porque no tenía el dato.';
+  const lineas = lista.map(p => {
+    const clave = String(p.pregunta || '').toLowerCase();
+    const gente = Array.isArray(p.gente) ? p.gente : [];
+    const larga = pqCorta(p.pregunta) !== String(p.pregunta || '');
+    const hay = gente.length || larga;
+    return `<details class="dem-grupo" data-pq="${esc(clave)}"${PQ.abiertos.has(clave) ? ' open' : ''}>
+      <summary${hay ? '' : ' style="cursor:default"'}><span class="dem-n">${nf.format(Number(p.veces) || 0)}</span><span class="dem-frase">«${esc(pqCorta(p.pregunta))}»${p.tema ? `<span class="dem-motivo">${esc(p.tema)}</span>` : ''}</span><span class="pq-fecha">${esc(fechaCorta(p.ultima))}</span><span class="dem-flecha${hay ? '' : ' pq-sin-flecha'}" aria-hidden="true">▸</span></summary>
+      ${larga ? `<p class="pq-entera">${esc(p.pregunta)}</p>` : ''}
+      ${gente.length ? `<div class="dem-gente">${gente.map(g => `<button type="button" class="dem-quien" data-ver="${esc(g.user_ref)}">
+        <b>${demQuien(g.user_ref, g.nombre)}</b><span>Ver la conversación</span><span>${esc(fechaCorta(g.cuando))}</span></button>`).join('')}</div>` : ''}
+    </details>`;
+  });
+  const cuerpo = !lineas.length
+    ? `<div class="vacio">${x.apunta_desde ? 'Nada apuntado en este periodo.<br>Elige un periodo más largo arriba.'
+        : '<strong>Todavía no hay nada apuntado.</strong><br>Aquí saldrán las preguntas que el asistente no sepa contestar.'}</div>`
+    : (lineas.length <= PQ_CORTO ? lineas.join('')
+      : (PQ.todo ? lineas : lineas.slice(0, PQ_CORTO)).join('')
+        + `<button type="button" class="dem-mas" id="pq-mas">${PQ.todo ? 'Ver menos' : `Ver todo (${nf.format(lineas.length)})`}</button>`);
+  return `<div class="panel" id="p-nosupo">
+    <h3>Lo que no supo contestar</h3>
+    <p class="ph">${esc(ph)}</p>
+    ${cuerpo}
+    ${puede && lineas.length ? `<div class="dacc" style="margin:16px 0 0;padding:0;border:0">
+      <button class="cbtn" id="pq-saber" type="button">Añadir a Lo que sabe</button></div>` : ''}
+  </div>`;
+}
+function bloquePreguntan(d){
+  const x = d?.temasq;
+  if (!x || x.ok === false) return '';
+  return `<div class="rejilla2" id="f-preguntan">${pqTemas(x)}${pqPreguntas(x)}</div>`;
+}
+function activarPreguntan(){
+  const fila = $('#f-preguntan'); if (!fila) return;
+  fila.querySelectorAll('.dem-grupo[data-pq]').forEach(g => g.addEventListener('toggle', () =>
+    g.open ? PQ.abiertos.add(g.dataset.pq) : PQ.abiertos.delete(g.dataset.pq)));
+  fila.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
+  fila.querySelector('#pq-mas')?.addEventListener('click', () => {
+    PQ.todo = !PQ.todo;
+    if (!ULTIMOS) return;
+    fila.outerHTML = bloquePreguntan(ULTIMOS);
+    activarPreguntan();
+  });
+  fila.querySelector('#pq-saber')?.addEventListener('click', () => {
+    if (!pqPuedeSaber()) return;
+    PL.paso = 'sabe';
+    try { localStorage.setItem('pl_paso_' + PL.slug, 'sabe'); } catch {}
+    irA('asistente');
+  });
 }
 
 /* ---------- lista de espera ----------
