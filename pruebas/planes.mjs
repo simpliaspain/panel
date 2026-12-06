@@ -1217,6 +1217,11 @@ await seccion('Primeros pasos (Individual): 8 pasos, marcar y el formulario de W
   await clic(p, p.$('[data-pp="waenviar"]'), 120);
   comprobar('con huecos no se envía y dice qué falta', /Te falta: si ese número ya tiene whatsapp/.test(p.$('#pp-wa-err')?.textContent || '') && !llamo('mt_whatsapp_solicitud_guardar').some(x => x[1].p_enviar), true);
   const marca = (n, v) => { const r = p.$(`input[name="pp-${n}"][value="${v}"]`); r.checked = true; r.dispatchEvent(new p.w.Event('change', { bubbles: true })); };
+  comprobar('la guía da el identificador de SimpliaSpain en Meta', /850938577861320/.test(p.$('.pp-guia')?.textContent || '') && !/te lo mandamos/.test(p.$('#pp-wa').textContent), true);
+  let copiado = '';
+  Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async t => { copiado = t; } }, configurable: true });
+  await clic(p, p.$('[data-pp="copiasocio"]'), 60);
+  comprobar('y «Copiar» lo copia', copiado, '850938577861320');
   marca('tiene_whatsapp', 'nuevo'); await espera(120);
   marca('verificada', 'sin_meta'); await espera(150);
   comprobar('sin Meta Business: no pide el identificador', !!p.$('#pp-wa-mid'), false);

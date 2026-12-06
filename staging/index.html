@@ -4038,7 +4038,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06h · Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06i · Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -8108,7 +8108,7 @@ const PL_PP = {
 const PL_PP_MARCA = new Set(['disena', 'habla', 'whatsapp', 'correo', 'calendario', 'equipo', 'poner']);
 // Identificador de empresa de SimpliaSpain en Meta Business, para dar acceso como socio. Vacío hasta tenerlo:
 // entonces el texto dice que se lo mandamos por correo.
-const PL_META_SOCIO = '';
+const PL_META_SOCIO = '850938577861320';   // portfolio empresarial de SimpliaSpain en Meta (no es secreto)
 const PL_PP_FASES = [['Abriendo tu web', 6], ['Buscando las páginas importantes', 18], ['Leyendo el contenido', 50], ['Sacando servicios y precios', 80], ['Preparando tu agente', Infinity]];
 
 // Una marca automática (probado, sabe_visto, habla, disena, equipo): solo si hace falta y sin esperar.
@@ -8276,7 +8276,7 @@ function plPPWhatsapp(){
   const radio = (c, ops) => `<div class="pp-opc" role="radiogroup">${ops.map(([k, t]) =>
     `<label><input type="radio" name="pp-${c}" value="${k}" data-wa="${c}" ${d[c] === k ? 'checked' : ''} ${dis}><span>${t}</span></label>`).join('')}</div>`;
   const enviada = w.estado !== 'borrador';
-  const socio = PL_META_SOCIO ? `<code>${esc(PL_META_SOCIO)}</code>` : 'el de SimpliaSpain (te lo mandamos por correo en cuanto envíes esto)';
+  const socio = PL_META_SOCIO ? `<code>${esc(PL_META_SOCIO)}</code> <button type="button" class="cbtn" data-pp="copiasocio">Copiar</button>` : 'el de SimpliaSpain (te lo mandamos por correo en cuanto envíes esto)';
   return `${volver}<div class="panel"><div class="cabpanel"><div><h3>Conecta tu WhatsApp</h3>
       <p class="pl-meta">Usamos la API oficial de WhatsApp. Con esto lo conectamos nosotros y te avisamos. Se guarda solo mientras escribes.</p></div>
       ${enviada ? `<span class="pl-estado ok">Enviado ${esc(plFecha(w.enviada_en))}</span>` : ''}</div>
@@ -8529,6 +8529,7 @@ document.addEventListener('click', async e => {
   if (a === 'web') return;   // lo lleva el submit del formulario
   if (a === 'sinweb') return plPPSinWeb();
   if (a === 'waenviar') return plWaEnviar(b);
+  if (a === 'copiasocio'){ try { await navigator.clipboard.writeText(PL_META_SOCIO); b.textContent = 'Copiado'; coAviso('Identificador copiado.'); } catch { coAviso('No se ha podido copiar: escríbelo a mano.'); } return; }
   if (a === 'waquitafoto'){ PL.waEdit.foto = ''; await plWaGuardar({ foto: '' }); return plPrimeros(true); }
   if (q === 'reenviar'){
     b.disabled = true;
