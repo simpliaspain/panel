@@ -2498,6 +2498,9 @@ body{background:
 header{background:var(--vidrio);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
        border-bottom:1px solid var(--vidrio-linea)}
 
+/* 06/12 (de staging 05b): «body.lateral nav button{display:flex}» pisaba el «hidden» de Correo y Portales:
+   salían a todas las empresas y, al pulsarlos sin acceso, se quedaba el esqueleto gris para siempre. */
+nav button[hidden]{display:none!important}
 /* --- barra lateral desde 1024 px --- */
 @media (min-width:1024px){
   body.lateral header{position:fixed;top:12px;left:12px;bottom:12px;width:var(--lat);z-index:30;
@@ -3385,7 +3388,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-02d · Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-06a · Correo y Portales ya no salen a quien no los tiene; antes 02d: Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -4037,6 +4040,9 @@ function irA(v){
   if ((v === 'correo' || v === 'idealista') && CO.realVista !== v){ CO.realBusca = ''; CO.realVista = v; }
   if (v === 'correo' && correoPermitido()) return pintarCorreo();
   if (v === 'idealista' && correoPermitido()) return pintarIdealista();
+  // 06/12 (de staging 05b): sin acceso al correo (enlace viejo, pestaña recordada), al Latido; antes caía en
+  // Configuración, que no pinta si la vista no es «ajustes», y se quedaba el esqueleto.
+  if (v === 'correo' || v === 'idealista') return irA('latido');
   if (v === 'cuentas') return pintarCuentas();
   return pintarAjustes();
 }
