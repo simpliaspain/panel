@@ -3535,8 +3535,8 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-simbarra .btn{margin-left:auto}
 .pl-simrejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .pl-simtar{display:flex;flex-direction:column;border:1px solid var(--linea,#E4E7EC);border-radius:14px;background:#fff;overflow:hidden;min-width:0}
-.pl-simtar > header{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linea,#E4E7EC)}
-.pl-simtar > header b{flex:1;font-size:14px;line-height:1.35}
+.pl-simcab{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linea,#E4E7EC)}
+.pl-simcab b{flex:1;font-size:14px;line-height:1.35}
 .pl-simest{flex:none;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#F2F4F7;color:var(--gris)}
 .pl-simest.bien{background:#ECFDF3;color:#067647}
 .pl-simest.mal{background:#FEF3F2;color:#B42318}
@@ -6203,7 +6203,7 @@ function plSimTarjeta(x){
     : `<span class="pl-simest">${x.estado === 'juez' ? 'Poniendo nota…' : 'Hablando…'}</span>`;
   const escribe = x.estado === 'escribe' ? '<div class="pl-b a pl-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></div>'
     : x.estado === 'visitante' ? '<div class="pl-b v pl-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></div>' : '';
-  return `<article class="pl-simtar"><header><b>${esc(x.titulo || '')}</b>${est}</header>
+  return `<article class="pl-simtar"><div class="pl-simcab"><b>${esc(x.titulo || '')}</b>${est}</div>
     <div class="pl-simconv">${x.mensajes.map(m => `<div class="pl-b ${m.r}">${esc(m.t)}</div>`).join('')}${escribe}</div>
     ${n ? `<div class="pl-simnota">${n.resumen ? `<p>${esc(n.resumen)}</p>` : ''}<ul>${(n.puntos || []).map(p =>
         `<li>${icono(p.ok)}<span><b>${esc(p.texto || '')}</b>${esc(p.por_que || '')}</span></li>`).join('')}</ul></div>`
