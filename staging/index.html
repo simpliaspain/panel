@@ -5447,9 +5447,11 @@ async function plAsistente(silencioso){
   PL.fuentes = fu; if (fu.ok) PL.excluir = new Set(fu.excluir || []);
   PL.rev = rev; PL.cono = co.ok ? co : null; PL.por = por.ok ? por : null;
   PL.avisos = av.ok ? av : null; PL.centros = ce.ok ? ce : null;
-  if (!(silencioso && PL.hablaSucio)){ PL.habla = ha; PL.hablaEdit = ha.ok ? plHablaEdit(ha) : null; PL.hablaSucio = false; }
+  // 06w: «Cómo habla» y el color elegidos sin guardar se quedan al repintar (al confirmar, al elegir un precio…);
+  // las marcas de «sucio» se borran al guardar, al publicar o al salir sin guardar.
+  if (!(PL.hablaSucio && PL.hablaEdit)){ PL.habla = ha; PL.hablaEdit = ha.ok ? plHablaEdit(ha) : null; PL.hablaSucio = false; }
   PL.inst = inst; PL.vista = vi; PL.borr = bo.ok ? bo : null;
-  plAspecto(asp, silencioso && PL.aspSucio);
+  plAspecto(asp, PL.aspSucio);
   pintaEn(plCabAsistente() + plRejilla(plCuerpo()), silencioso);
   plVistaChat();
   plSondearPendiente();
@@ -5560,7 +5562,7 @@ function plEstWeb(){
       <div class="pl-estweb-cuerpo"><p class="pl-estweb-txt">${mal ? `<b>No hemos podido leer tu web.</b> ${esc(mal.motivo || '')} Dale la información en «Lo que sabe».`
         : `<b>Listo</b> · hemos leído ${nf.format(n)} ${n === 1 ? 'página' : 'páginas'} de ${esc(dominio)}`}</p>
         ${meta ? `<p class="pl-meta">${esc(meta)}</p>` : ''}</div>
-      <button class="cbtn" type="button" data-pl="releer" ${!puede || !f.relecturas_quedan ? 'disabled' : ''}>Volver a leer</button></div>
+      ${puede ? `<button class="cbtn" type="button" data-pl="releer" ${f.relecturas_quedan ? '' : 'disabled'}>Volver a leer</button>` : ''}</div>
     ${lista.length ? `<details class="pl-leido" id="pl-leido"${PL.leidoAbierto ? ' open' : ''}><summary>Ver las páginas</summary>
         <ul class="pl-paginas">${lista.map(x => `<li><span><b>${esc(x.t || plRuta(x.u))}</b><small>${esc(plRuta(x.u))}</small></span>
           ${PL.excluir.has(x.u) ? '<span class="pl-est no">Quitada</span>' : '<span class="pl-est">Leída</span>'}</li>`).join('')}</ul></details>` : ''}
@@ -5638,6 +5640,16 @@ function plReleeTxt(){
   return n ? `Puedes volver a leerla ${n === 1 ? 'una vez más' : n + ' veces más'} hoy.` : 'Por hoy ya no se puede volver a leer.';
 }
 async function plReleer(b){
+  // 06w: volver a leer rehace lo que salió de la web; lo cambiado en «Lo que sabe» y sin guardar se guarda antes o no se lee.
+  // («Cómo habla» y el color no los toca la lectura: se quedan como estén.)
+  if (plSabeCambios()){
+    if (!(await crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado «Lo que sabe» y no lo has guardado. Lo guardamos antes de volver a leer tu web.',
+      si: 'Guardar y volver a leer', no: 'Cancelar' }))) return;
+    b.disabled = true;
+    const ok = await plGuardarSabe();
+    if (b.isConnected) b.disabled = false;
+    if (!ok) return;
+  }
   b.disabled = true;
   const r = await plRpc('mt_alta_releer', { p_slug: PL.slug, p_excluir: [...PL.excluir] });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || 'No se ha podido volver a leer tu web.'); }

@@ -76,7 +76,7 @@ function cliente(o = {}){
     lectura: { ok: true, paginas: 3, motivo: '', en: ahora() },
     paginas: [{ u: 'https://gratis.es/', t: 'Inicio', usada: true }, { u: 'https://gratis.es/precios', t: 'Precios', usada: true }, { u: 'https://gratis.es/blog/x', t: 'Blog', usada: true }]
       .filter(p => !st.excluir.includes(p.u)),
-    excluir: st.excluir, relecturas_quedan: 5, textos: st.textos, largo: 4000, max: 30000 });
+    excluir: st.excluir, relecturas_quedan: o.relecturas ?? 5, textos: st.textos, largo: 4000, max: 30000 });
   function rpc(fn, a){
     LLAMADAS.push([fn, a]);
     switch (fn){
@@ -1245,6 +1245,50 @@ await seccion('06w · Volver a leer y aviso al acabar de leer', async () => {
   await espera(120);
   comprobar('una carga de otra empresa no se queda en esta', w.ev('__PL.alta === null'), true);
   w.w.close();
+});
+
+await seccion('06w · Arreglos: confirmar sin perder Cómo habla ni el color, Volver a leer con cambios y sin permiso', async () => {
+  // 1. «Confirmar y poner en marcha» no tira lo que se ha cambiado en «Personalizar» sin guardar
+  const p = await entrar(cliente());
+  p.$('#pl-personalizar').open = true;
+  await clic(p, p.$('.pl-tipo[data-c="negocios"]'), 40);
+  escribir(p.w, p.$('#pl-hfr'), 'El parking es gratis.');
+  await clic(p, p.$('[data-pl="color"][data-c="#7C5CFF"]'), 40);
+  await clic(p, p.$('[data-pl="confirmar"]'), 150);
+  await espera(120);
+  comprobar('confirma', llamo('mt_alta_confirmar').length, 1);
+  comprobar('y sigue lo elegido en Cómo habla, sin guardar', p.$('.pl-tipo[aria-checked="true"]')?.dataset.c + '|' + p.$('#pl-hfr')?.value + '|' + llamo('mt_asistente_como_habla_guardar').length,
+    'negocios|El parking es gratis.|0');
+  comprobar('y el color elegido', p.$('.pl-color.on')?.dataset.c, '#7C5CFF');
+  await clic(p, p.$('nav button[data-v="plan"]'), 60);
+  comprobar('y al salir, sigue preguntando', !!p.w.document.getElementById('crpreg'), true);
+  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
+  p.w.close();
+  // 2. «Volver a leer» con cambios sin guardar en «Lo que sabe»: pregunta y guarda antes
+  const q = await entrar(cliente());
+  escribir(q.w, q.$('#pl-servicios-11-precio'), '350 € al mes');
+  await clic(q, q.$('[data-pl="releer"]'), 60);
+  comprobar('con cambios sin guardar, pregunta antes de volver a leer', q.w.document.querySelector('#crpreg #crpregt')?.textContent + '|' + q.w.document.querySelector('#crpreg [data-si]')?.textContent,
+    'Tienes cambios sin guardar|Guardar y volver a leer');
+  await clic(q, q.w.document.querySelector('#crpreg [data-no]'), 60);
+  comprobar('si cancela, ni guarda ni lee', llamo('mt_alta_revision_guardar').length + '|' + llamo('mt_alta_releer').length + '|' + q.$('#pl-servicios-11-precio')?.value, '0|0|350 € al mes');
+  await clic(q, q.$('[data-pl="releer"]'), 60);
+  await clic(q, q.w.document.querySelector('#crpreg [data-si]'), 150);
+  comprobar('si acepta, guarda primero y luego lee', llamo('mt_alta_revision_guardar').pop()?.[1].p.servicios?.[0]?.precio + '|' + llamo('mt_alta_releer').length, '350 € al mes|1');
+  comprobar('y enseña que está leyendo', /Leyendo tu web/.test(q.$('#vista').textContent), true);
+  q.w.close();
+  const r = await entrar(cliente());
+  await clic(r, r.$('[data-pl="releer"]'), 120);
+  comprobar('sin cambios, lee sin preguntar', !r.w.document.getElementById('crpreg') && llamo('mt_alta_releer').length, 1);
+  r.w.close();
+  // 3. Quien solo puede mirar no ve «Volver a leer»; sin relecturas hoy, se ve pero apagado
+  const s = await entrar(cliente({ estado: 'confirmada', puede: false }));
+  await clic(s, s.$('nav button[data-v="asistente"]'), 150);
+  comprobar('solo mirar: lo leído arriba, sin «Volver a leer»', !!s.$('#pl-estweb .pl-estweb-txt') + '|' + !!s.$('[data-pl="releer"]'), 'true|false');
+  s.w.close();
+  const t = await entrar(cliente({ relecturas: 0 }));
+  comprobar('sin relecturas hoy: «Volver a leer» apagado', t.$('[data-pl="releer"]')?.disabled, true);
+  t.w.close();
 });
 
 await seccion('470 · Ordenando: deja de preguntar al salir de Tu asistente y sigue al volver', async () => {
