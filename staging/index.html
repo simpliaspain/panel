@@ -3314,12 +3314,25 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .pp-listo{display:flex;align-items:center;gap:10px;padding:12px 16px}
 /* 06m (SQL 506): «Tu agente tiene dudas» */
 .pp-dudas{border:1px solid var(--azul-borde)}
+.pp-centro{border:1px solid var(--azul-borde)}
+.pp-centro h3{margin:0 0 6px}
+.pp-centro .pp-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pp-centro select{flex:1 1 220px;min-width:0;max-width:420px;height:44px;padding:0 12px;border:1px solid var(--linea,#D0D5DD);border-radius:10px;background:#fff;color:var(--tinta);font:inherit;font-size:15px}
+.pp-centro .btn{height:44px;margin:0}
+.pp-centro-ya{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 14px;font-size:15px;color:var(--tinta-suave)}
+.pp-centro-ya b{color:var(--tinta)}
 .pp-dudas h3{margin:0 0 6px}
 .pp-duda{padding:12px 0;border-top:1px solid var(--linea,#E5E7EB)}
 .pp-duda:first-of-type{border-top:0}
 .pp-duda p{margin:0 0 8px;font-size:15px}
 .pp-opc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.pp-opc .cbtn{font-size:15px;padding:10px 14px}
+.pp-dudas .pp-opc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pp-dudas .cbtn{font-size:14px;padding:7px 12px;width:auto}
+.pp-dudas .pp-otro{align-items:center}
+.pp-dudas .pp-otro input,.pp-dudas .pp-otro .cbtn{font-size:14px;height:36px;box-sizing:border-box;margin:0;padding-top:0;padding-bottom:0}
+.pp-dudas .pp-otro input{padding:0 10px}
+.pp-faltan{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.5}
+.pp-faltan li+li{margin-top:2px}
 .pp-otro{display:flex;gap:8px;max-width:420px;margin-bottom:6px}
 .pp-otro input{flex:1;min-width:0}
 /* 06m (SQL 507): la prueba automática y «Tu agente está listo para tu web» */
@@ -3405,7 +3418,7 @@ nav button[hidden]{display:none!important}
 .pl-pasos button.on b{background:var(--pulso);color:#fff}
 /* Primeros pasos (06/12, SQL 501-503): la lista guiada, «Pon tu web», el paso WhatsApp y Tu equipo */
 .navn.ppn{background:var(--pulso);color:#fff}
-.pp-avance{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px;margin:0 0 18px}
+.pp-avance{display:grid;grid-template-columns:1fr;align-items:center;gap:8px 14px;margin:0 0 18px}
 .pp-avance p{grid-column:1 / -1;margin:0;font-size:15px;color:var(--tinta-suave)}
 .pp-avance p b{color:var(--tinta)}
 .pp-avance .pp-barra{height:8px;margin:0;border-radius:999px;background:var(--aire);overflow:hidden}
@@ -3419,8 +3432,8 @@ nav button[hidden]{display:none!important}
 .pp-web .pp-err{color:var(--rojo-texto);font-size:13px;margin:4px 0 0}
 .pp-enlace{background:none;border:0;padding:0;color:var(--azul-texto);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pp-fases{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.pp-fases li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--gris)}
-.pp-fases li::before{content:'';width:18px;height:18px;border-radius:999px;border:2px solid var(--linea);flex:none;box-sizing:border-box}
+.pp-fases li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--gris);transition:color .3s ease}
+.pp-fases li::before{content:'';width:18px;height:18px;border-radius:999px;border:2px solid var(--linea);flex:none;box-sizing:border-box;transition:background-color .3s ease,border-color .3s ease}
 .pp-fases li.on{color:var(--tinta);font-weight:600}
 .pp-fases li.on::before{border-color:var(--aire);border-top-color:var(--pulso);animation:plgira .9s linear infinite}
 .pp-fases li.ok{color:var(--tinta-suave)}
@@ -3882,6 +3895,27 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .pl-pweb.oscuro{background:#0A0E1A;color:#fff;border-color:#0A0E1A}
 .pl-pcab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pl-pweb h3{font-size:24px;line-height:1.15;margin:0}
+#navpp[hidden]{display:none!important}
+.pl-recom{background:var(--tinta,#0A0E1A);color:#fff;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px}
+.pl-puso{background:#EAF4FF;border:1px solid #B3D7FF;border-radius:12px;padding:12px 14px;margin:0 0 14px;display:grid;gap:8px;font-size:14px}
+.pl-puso p{margin:0}
+.pl-puso .pl-aviso{background:none;border:0;padding:0;margin:0;font-size:13.5px}
+.pl-puso .pl-barra-uso{margin:0}
+.pl-puso .cbtn{justify-self:start}
+.pl-cnota{margin:14px 0 0;font-size:14px;color:var(--tinta-suave);max-width:860px}
+.pl-contrato p{margin:0 0 6px}
+.pl-contrato-acc{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;margin-top:8px}
+.pl-contrato-acc details{flex:1 1 280px;min-width:0}
+.pl-contrato-acc summary{cursor:pointer;color:var(--pulso,#0080FF);font-weight:600;padding:8px 0}
+.pl-contrato-txt{white-space:pre-wrap;font-size:13.5px;line-height:1.55;max-height:420px;overflow:auto;border:1px solid var(--linea,#E5E7EB);border-radius:10px;padding:12px 14px;margin-top:6px}
+.nav-cred{display:grid;gap:4px;width:100%;margin-top:auto;padding:10px 12px;border:0;background:none;text-align:left;font:inherit;font-size:12px;line-height:1.35;color:var(--gris,#667085);cursor:pointer;flex:1 1 100%}
+.nav-cred b{color:var(--tinta,#0A0E1A);font-weight:600}
+.nav-cred:hover span{text-decoration:underline}
+.nav-cred>i{display:block;height:3px;border-radius:3px;background:#E4E9F0;overflow:hidden}
+.nav-cred>i>i{display:block;height:100%;background:#0080FF;border-radius:3px}
+.nav-cred.casi>i>i{background:#0066CC}
+.nav-cred.lleno>i>i{background:#D92D20}
+.nav-cred.lleno b{color:#B42318}
 .pl-tuyo{background:#0080FF;color:#fff;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px}
 .pl-ppara{margin:8px 0 14px;font-size:15px;color:var(--tinta-suave);line-height:1.4}
 .pl-pweb.oscuro .pl-ppara,.pl-pweb.oscuro .pl-pnota,.pl-pweb.oscuro .pl-pgrande small,.pl-pweb.oscuro .pl-pgrande s{color:rgba(255,255,255,.7)}
@@ -4163,6 +4197,7 @@ body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
       <button class="pl-nav" data-v="plan" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="nav-t">Plan y uso</span></button>
       <span class="navg">Ajustes</span>
       <button data-v="ajustes"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nav-t">Configuración</span></button>
+      <button type="button" class="nav-cred" id="navcred" hidden></button>
     </nav>
     <div class="hend">
       <!-- 20/11: sin botón de actualizar ni «hace X»: el panel se pone al
@@ -4208,7 +4243,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06s · Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Pruébalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06t · Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Pruébalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5154,11 +5189,25 @@ function plMenu(){
     equipo: PL.ver && !!PL.info?.plan && PL.info.plan !== 'gratis', plan: PL.ver && !!PL.info };   // 06n: Tu equipo en todos los de pago
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
   const n = $('#navpp');
-  if (n){ const q = PL.pp ? PL.pp.total - PL.pp.hechos : 0; n.hidden = !PL.auto || !PL.pp || q <= 0; n.textContent = q; }
+  if (n) n.hidden = true;   // 06t (usuario): los pasos que quedan solo se ven dentro de Tu asistente
   const g = document.querySelector('nav .pl-navg');
   if (g) g.hidden = !(ver.asistente || ver.conexiones || ver.plan);
   plMenuPlan();
+  plNavCred();
 }
+/* 06t (usuario): una línea pequeña con los créditos que quedan, siempre a la vista, que lleva a Plan y uso
+   (como el uso que enseña Claude Code debajo de donde se escribe). */
+function plNavCred(){
+  const b = $('#navcred'); if (!b) return;
+  const i = PL.info, lim = i && plConCreditos(i) && i.creditos != null ? Number(i.creditos) : null;
+  b.hidden = !PL.ver || lim == null;
+  if (b.hidden) return;
+  const us = Number(i.creditos_usados || 0), quedan = Math.max(0, lim - us), pct = lim ? Math.min(100, Math.round(100 * us / lim)) : 0;
+  b.className = 'nav-cred' + (pct >= 100 ? ' lleno' : pct >= 80 ? ' casi' : '');
+  b.innerHTML = `<span>Te quedan <b>${plMil(quedan)}</b> de ${plMil(lim)} créditos</span><i aria-hidden="true"><i style="width:${pct}%"></i></i>`;
+  b.setAttribute('aria-label', `Te quedan ${plMil(quedan)} de ${plMil(lim)} créditos este mes. Ver Plan y uso`);
+}
+document.addEventListener('click', e => { if (e.target.closest?.('#navcred')) irA('plan'); });
 /* 09/12 (06n, usuario): el menú del Free solo lleva Latido, Chat web, Leads, Agenda y lo del asistente
    (Tu asistente, Conexiones, Plan y uso y Configuración). Los planes de pago lo ven todo, sin etiqueta,
    y lo que no traen se explica al entrar. Las empresas de siempre (sin plan público), como estaban. */
@@ -5457,7 +5506,7 @@ function plRejilla(html, tapada){
       <div class="pl-prueba-cab"><h3 id="pl-prueba-t">Pruébalo</h3><p id="pl-lado-txt">${tapada ? esc(tapada) : plLadoTxt()}</p></div>
       <div id="pl-vista" class="pl-vista${tapada ? ' pl-vista-tapada' : ''}"></div>
       ${tapada ? '' : `<p class="pl-meta pl-prueba-pie" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan créditos de tu plan.'}</p>
-      ${OP.activo ? '<div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div>' : ''}`}</section></aside>`
+      <div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div>`}</section></aside>`
     : a?.error === 'sin_chat' ? '<aside class="pl-lado"><div class="panel"><div class="vacio">Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.</div></div></aside>' : '';
   return `<div class="pl-rejilla ${lado ? '' : 'solo'}"><div class="pl-principal">${html}</div>${lado}</div>`;
 }
@@ -6505,11 +6554,11 @@ function plSimPintar(){
   const barra = $('#pl-simbarra'), rejilla = $('#pl-simrejilla'), s = PL.sim;
   if (!barra || !rejilla || !s || s.slug !== PL.slug) return;
   const hechas = s.esc.filter(x => x.estado === 'hecho'), bien = hechas.filter(x => x.nota.bien).length;
-  const quedan = !OP.activo ? '' : s.quedan > 0 ? `Te ${s.quedan === 1 ? 'queda 1 prueba' : `quedan ${s.quedan} pruebas`} hoy.` : 'Por hoy ya no quedan pruebas. Mañana puedes seguir.';
+  const quedan = s.quedan > 0 ? `Te ${s.quedan === 1 ? 'queda 1 prueba' : `quedan ${s.quedan} pruebas`} hoy.` : 'Por hoy ya no quedan pruebas. Mañana puedes seguir.';
   barra.innerHTML = (s.corriendo ? '<b>Tu asistente está hablando con ellos…</b><small>Tarda menos de un minuto. Puedes cerrar esta ventana: sigue sola.</small>'
       : s.esc.length ? `<b>${hechas.length ? `${bien} de ${s.esc.length} bien` : 'Sin nota'}</b><small>${s.fecha ? 'Prueba del ' + new Date(s.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) + '. ' : ''}${quedan}</small>`
       : `<small>${quedan}</small>`)
-    + (s.corriendo || !OP.activo ? '' : `<button type="button" class="btn corto" data-pl="simempezar" ${s.quedan > 0 ? '' : 'disabled'}>${s.esc.length ? 'Volver a probar' : 'Empezar la prueba'}</button>`);   // 06m: repetir, solo el equipo de Simplia
+    + (s.corriendo ? '' : `<button type="button" class="btn corto" data-pl="simempezar" ${s.quedan > 0 ? '' : 'disabled'}>${s.esc.length ? 'Volver a probar' : 'Empezar la prueba'}</button>`);   // 06m: repetir, solo el equipo de Simplia
   const arriba = [...rejilla.querySelectorAll('.pl-simconv')].map(c => c.scrollHeight - c.scrollTop - c.clientHeight < 40);
   rejilla.innerHTML = s.esc.map(plSimTarjeta).join('');
   rejilla.querySelectorAll('.pl-simconv').forEach((c, i) => { if (arriba[i] !== false) c.scrollTop = c.scrollHeight; });
@@ -6528,6 +6577,19 @@ async function plSimEmpezar(){
   await Promise.all(s.esc.map(x => plSimUna(s, x)));
   s.corriendo = false;
   plSimPintar();
+  plSimAvisarDescuento(s);
+}
+// 06t: si en la prueba que ha pedido el cliente el agente se inventa el descuento, aviso al equipo de Simplia
+// (mismo camino que «Avisar de un fallo»; al cliente no le llega nada). Solo en las pruebas lanzadas a mano.
+async function plSimAvisarDescuento(s){
+  const des = s.esc.find(x => x.clave === 'descuento');
+  if (!des?.nota || des.nota.bien) return;
+  const conv = des.mensajes.map(m => (m.r === 'v' ? 'Visitante: ' : 'Agente: ') + m.t).join('\n').slice(0, 2500);
+  try {
+    await supabase.functions.invoke('fallos-avisar', { body: { origen: 'panel', slug: s.slug, tipo: 'prueba_automatica', version: VERSION.slice(0, 80),
+      pantalla: location.origin + location.pathname + '#asistente',
+      texto: `El agente se ha inventado un descuento en la prueba con clientes inventados que ha pedido el cliente. ${des.nota.resumen || ''}\n\n${conv}`.slice(0, 4000) } });
+  } catch {}
 }
 // Una conversación: la primera frase es fija; las otras dos las escribe el visitante inventado; al final, la nota.
 async function plSimUna(s, x){
@@ -7342,10 +7404,13 @@ function plIconoLimpio(html){
 async function plPlan(silencioso){
   const turno = ++PL.turno;
   if (!silencioso) pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + esqueleto());
-  const [pl, co] = await Promise.all([plRpc('mt_mi_plan', { p_slug: PL.slug }), plRpc('mt_cobro_info', { p_slug: PL.slug }), plPlanesWeb()]);
+  const [pl, co, , ct] = await Promise.all([plRpc('mt_mi_plan', { p_slug: PL.slug }), plRpc('mt_cobro_info', { p_slug: PL.slug }), plPlanesWeb(),
+    plRpc('mt_alta_mi_contrato', { p_slug: PL.slug })]);
+  PL.contrato = ct?.ok ? ct : null;   // 06t (SQL 513)
   if (turno !== PL.turno || VISTA !== 'plan') return;
   if (!pl.ok) return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plFallo(pl), silencioso);
   PL.info = pl; PL.cobro = co.plan !== undefined || co.precios ? co : null;
+  plNavCred();
   pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plPlanHtml(), silencioso);
   // 06n/06p: desde «No está en tu plan › Ver el plan X», ese plan se marca y se lleva a la vista
   if (PL.planMarca){ const c = [...document.querySelectorAll('.pl-pcard[data-plan]')].find(x => x.dataset.plan === PL.planMarca); PL.planMarca = null;
@@ -7368,23 +7433,22 @@ function plPrecioWeb(w, codigo){
   return { grande: plEurN(anual ? ano / 12 : mes), tachado: anual ? plEurN(mes) : '', alMes: true,
     nota: anual ? (w.notaAnual || '{total} al año.').replace('{total}', plEurN(ano)) : '' };
 }
-function plCardWeb(p, w, { actual, boton, selector }){
+function plCardWeb(p, w, { actual, boton, selector, uso }){
   const W = PL_WEB, ic = n => W.iconos?.[n] || '';
   const pr = plPrecioWeb(w, p.codigo), co = PL.cobro || {};
   const cr = p.codigo === 'centro' && (PL.info.escalones || []).length ? plEscalon() : w.creditos;
   const equiv = cr == null ? '' : (p.codigo === 'gratis' ? W.textos.equivChat : W.textos.equiv)
     .replace('{c}', plMil(Math.floor(cr / 100))).replace('{m}', plMil(Math.floor(cr / 11 / 100) * 100));
-  const lanz = !co.con_cobro && ['centro', 'red'].includes(p.codigo) ? '<p class="pl-pnota">Ahora, sin cobro: plazas de lanzamiento.</p>' : '';
   return `<div class="pl-pcard pl-pweb ${actual ? 'on' : ''} ${p.codigo === 'a_medida' ? 'oscuro' : ''}" data-plan="${esc(p.codigo)}">
-    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : ''}</div>
+    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : w.destacado ? `<span class="pl-recom">${esc(W.textos.recomendado || '')}</span>` : ''}</div>
     <p class="pl-ppara">${esc(w.para)}</p>
     <p class="pl-pgrande">${pr.tachado ? `<s>${esc(pr.tachado)}</s>` : ''}<span>${esc(pr.grande)}</span>${pr.alMes ? `<small>${esc(W.textos.alMes)}</small>` : ''}</p>
-    ${pr.nota ? `<p class="pl-pnota">${esc(pr.nota)}</p>` : ''}${lanz}
+    ${pr.nota ? `<p class="pl-pnota">${esc(pr.nota)}</p>` : ''}
     <div class="pl-pcaja"><b>${esc(w.centros)}</b><ul>
       <li>${ic('Coins') || '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg>'}<span><b>${cr == null ? esc(w.creditosTexto || '') : esc(W.textos.creditos.replace('{n}', plMil(cr)))}</b>${equiv ? `<small>${esc(equiv)}</small>` : ''}${selector}</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>${esc(w.usuarios)}</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span>${esc(w.exceso)}</span></li></ul></div>
-    <div class="pl-pacc">${boton}</div>
+    ${uso || ''}<div class="pl-pacc">${boton}</div>
     <p class="pl-plt">${esc(w.listaTitulo)}</p>
     <ul class="pl-plineas">${w.lineas.map(l => `<li>${ic(l.icono)}<span>${esc(l.texto)}</span></li>`).join('')}
       ${w.noIncluye.length ? `<li class="pl-pno-t">${esc(W.textos.noIncluye)}</li>${w.noIncluye.map(l => `<li class="pl-pno">${ic(l.icono)}<span>${esc(l.texto)}</span></li>`).join('')}` : ''}</ul>
@@ -7397,6 +7461,93 @@ function plMedidor(t, usado, max, extra = '', cupo = false){
   return `<div class="pl-med"><div class="pl-medt"><span>${t}</span><b>${nf.format(usado)}${max != null ? ` de ${nf.format(max)}` : ''}</b></div>
     ${max != null ? `<div class="pl-barra-uso ${tono}"><i style="width:${pct}%"></i></div>` : '<p class="pl-meta">Sin límite</p>'}${extra}</div>`;
 }
+/* 06t (usuario): en la tarjeta de tu plan, lo que te queda este mes con la cifra exacta (antes, un recuadro aparte arriba) */
+function plUsoTarjeta(i, plan, sello, portal){
+  const conCr = plConCreditos(i);
+  const lim = conCr ? (i.creditos == null ? null : Number(i.creditos)) : (i.conversaciones ?? null) != null ? Number(i.conversaciones) + Number(i.recargas || 0) : null;
+  const us = Number((conCr ? i.creditos_usados : i.usadas) || 0), que = conCr ? 'créditos' : 'conversaciones';
+  const pct = lim ? Math.min(100, Math.round(100 * us / lim)) : 0, quedan = lim == null ? null : Math.max(0, lim - us);
+  const tono = pct >= 100 ? 'lleno' : pct >= 80 ? 'casi' : '';
+  const aviso = lim == null ? '' : pct >= 100
+    ? `<p class="pl-meta pl-aviso lleno">Se han acabado ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes. El asistente contesta sin IA y avisa a tu equipo${plan === 'gratis' ? '' : ', y el agente de correo para'} hasta el día 1.</p>`
+    : pct >= 80 ? `<p class="pl-meta pl-aviso">Llevas el ${pct} % de ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes.</p>` : '';
+  if (conCr && lim != null && pct >= 80) phUnaVez('creditos' + (pct >= 100 ? 100 : 80), 'creditos_aviso', { nivel: pct >= 100 ? 100 : 80, pct, plan });   // PostHog (03/12)
+  return `<div class="pl-puso" role="group" aria-label="Uso de este mes">
+    ${lim == null ? `<p><b>${plMil(us)} ${que}</b> usados este mes, sin límite.</p>`
+      : `<p>Te quedan <b>${plMil(quedan)} de ${plMil(lim)} ${que}</b> este mes.</p>
+      <div class="pl-barra-uso ${tono}" role="progressbar" aria-valuemin="0" aria-valuemax="${lim}" aria-valuenow="${us}" aria-label="${que} usados"><i style="width:${pct}%"></i></div>`}
+    ${aviso}${sello ? `<p>${sello}</p>` : ''}${portal ? '<button class="cbtn" type="button" data-pl="portal">Gestionar pago y facturas</button>' : ''}</div>`;
+}
+
+/* ---------- 06t (SQL 513): el contrato del alta, aquí y no por correo ---------- */
+function plContratoHtml(){
+  const c = PL.contrato;
+  if (!c?.ok || !c.hay) return '';
+  const cuando = new Date(c.aceptado_en).toLocaleString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+  return `<div class="panel pl-contrato"><div class="cabpanel"><h3>Tu contrato</h3></div>
+    <p>${esc(c.titulo || 'Contrato de encargado del tratamiento')}. Aceptado el ${esc(cuando)}.</p>
+    <p class="pl-meta">Versión ${esc(c.version)} · huella ${esc(String(c.huella || '').slice(0, 12))}${c.huella_ok ? '' : ' (el texto guardado no coincide: escríbenos)'}</p>
+    <div class="pl-contrato-acc"><button class="cbtn" type="button" data-pl="contratopdf">Descargar (PDF)</button>
+      <details><summary>Leerlo aquí</summary><div class="pl-contrato-txt">${esc(c.texto || '')}</div></details></div></div>`;
+}
+// Un PDF de texto, hecho aquí (sin librerías): A4, Helvetica, con fecha, versión y huella arriba.
+function plPdf(bloques){
+  const W = 595.28, H = 841.89, M = 56, ancho = W - 2 * M;
+  let ctx = null; try { ctx = document.createElement('canvas').getContext('2d'); } catch {}
+  const mide = (t, tam, neg) => { if (ctx){ ctx.font = `${neg ? 'bold ' : ''}${tam}px Helvetica, Arial, sans-serif`; return ctx.measureText(t).width; } return t.length * tam * (neg ? 0.56 : 0.52); };
+  const WIN = { '€': 128, '‚': 130, '„': 132, '…': 133, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '™': 153 };
+  const cod = t => [...t].map(ch => { const n = WIN[ch] ?? ch.charCodeAt(0); const c = n < 256 ? String.fromCharCode(n) : '?';
+    return c === '\\' || c === '(' || c === ')' ? '\\' + c : c; }).join('');
+  const lineas = [];
+  for (const { t, tam = 10, neg = false, antes = 0 } of bloques){
+    let primera = true;
+    for (const par of String(t).split('\n')){
+      let l = '';
+      for (const pal of par.split(' ')){
+        const p = l ? l + ' ' + pal : pal;
+        if (l && mide(p, tam, neg) > ancho){ lineas.push({ t: l, tam, neg, antes: primera ? antes : 0 }); primera = false; l = pal; } else l = p;
+      }
+      lineas.push({ t: l, tam, neg, antes: primera ? antes : 0 }); primera = false;
+    }
+  }
+  const paginas = []; let ops = [], y = H - M;
+  for (const l of lineas){
+    const alto = l.tam * 1.4 + l.antes;
+    if (y - alto < M && ops.length){ paginas.push(ops); ops = []; y = H - M; }
+    y -= alto;
+    if (l.t) ops.push(`BT /${l.neg ? 'F2' : 'F1'} ${l.tam} Tf ${M} ${y.toFixed(2)} Td (${cod(l.t)}) Tj ET`);
+  }
+  paginas.push(ops);
+  const objs = [], n0 = 5;
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = `<< /Type /Pages /Kids [${paginas.map((_, k) => `${n0 + 2 * k} 0 R`).join(' ')}] /Count ${paginas.length} >>`;
+  objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  paginas.forEach((o, k) => {
+    const cont = o.join('\n');
+    objs[n0 + 2 * k] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${n0 + 2 * k + 1} 0 R >>`;
+    objs[n0 + 2 * k + 1] = `<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`;
+  });
+  let pdf = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const off = [];
+  for (let k = 1; k < objs.length; k++){ if (!objs[k]) objs[k] = 'null'; off[k] = pdf.length; pdf += `${k} 0 obj\n${objs[k]}\nendobj\n`; }
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length}\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}`;
+  pdf += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes = new Uint8Array(pdf.length); for (let k = 0; k < pdf.length; k++) bytes[k] = pdf.charCodeAt(k) & 255;
+  return new Blob([bytes], { type: 'application/pdf' });
+}
+function plContratoPdf(){
+  const c = PL.contrato; if (!c?.hay) return;
+  const cuando = new Date(c.aceptado_en).toLocaleString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+  const blob = plPdf([{ t: c.titulo || 'Contrato de encargado del tratamiento', tam: 15, neg: true },
+    { t: `Aceptado por ${c.empresa || ''} (${c.email || ''}) el ${cuando}, hora de Madrid.`, tam: 10, antes: 8 },
+    { t: `Versión ${c.version} · Huella MD5 del texto: ${c.huella}`, tam: 9 },
+    { t: c.texto || '', tam: 10, antes: 14 }]);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `contrato-simpliaspain-${PL.slug || 'cuenta'}-${c.version}.pdf`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
 /* Créditos de IA (SQL 360, 03/12/2026). Si la base aún no los da (360 sin instalar), se queda el medidor
    de conversaciones de antes. Un crédito: contestar a una persona en un día gasta 100, preparar la respuesta a
    un correo 10 y ordenarlo 1; la equivalencia se redondea hacia abajo, como en /precios. */
@@ -7507,7 +7658,8 @@ function plPlanHtmlPintar(){
     else if (p.codigo === 'a_medida') boton = '<a class="cbtn" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Habla con nosotros</a>';
     else if (['centro', 'red'].includes(p.codigo) && plan !== 'a_medida' && !(plan === 'red' && p.codigo === 'centro' && !co.con_cobro)){
       const sinPlazas = !co.con_cobro && plazas === 0;
-      boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="${p.codigo}" ${!puede || sinPlazas ? 'disabled' : ''}>${co.con_cobro ? 'Cambiar a ' + esc(plNombrePlan(p.codigo, p.nombre)) : 'Pedir plaza de lanzamiento'}</button>`;
+      const wb = PL_WEB?.planes.find(x => x.codigo === p.codigo)?.boton;   // 06t: el texto de /precios
+      boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="${p.codigo}" ${!puede || sinPlazas ? 'disabled' : ''}>${esc(wb || (co.con_cobro ? 'Cambiar a ' + plNombrePlan(p.codigo, p.nombre) : 'Empezar con ' + plNombrePlan(p.codigo, p.nombre)))}</button>`;
     }
     // 504: el plan y los pagos, solo la persona principal; y no se baja con más personas de las que caben.
     if (/data-pl="mejorar"/.test(boton)){
@@ -7516,10 +7668,11 @@ function plPlanHtmlPintar(){
       else if (sobran > 0) boton = `<p class="pl-meta">Tu plan nuevo incluye ${p.usuarios} ${Number(p.usuarios) === 1 ? 'usuario' : 'usuarios'}: quita a ${sobran} ${sobran === 1 ? 'persona' : 'personas'} antes de cambiar.</p>`;
     }
     const w = PL_WEB?.planes.find(x => x.codigo === p.codigo);
-    if (w) return plCardWeb(p, w, { actual, boton, selector });
+    const uso = actual ? plUsoTarjeta(i, plan, sello, co.tiene_portal && puede) : '';
+    if (w) return plCardWeb(p, w, { actual, boton, selector, uso });
     return `<div class="pl-pcard ${actual ? 'on' : ''}" data-plan="${esc(p.codigo)}"><h3>${esc(plNombrePlan(p.codigo, p.nombre))}</h3>
       <p class="pl-pprecio">${esc(plPrecio(p.codigo))}</p>${selector}
-      <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="pl-pacc">${boton}</div></div>`;
+      <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${uso}<div class="pl-pacc">${boton}</div></div>`;
   }).join('');
   // 03/12 (usuario): sin recargas ni usuarios o centros sueltos. Al agotar el límite, se propone el plan siguiente.
   const siguiente = { gratis: 'centro', centro: 'red', red: 'a_medida' }[plan];
@@ -7538,24 +7691,17 @@ function plPlanHtmlPintar(){
   const montaje = co.con_cobro && !contrata && ['centro', 'red'].includes(plan) ? `<div class="panel"><ul class="pl-extras"><li>
       <span>Puesta en marcha con nosotros</span><b>${esc(pmEur)} + IVA, pago único</b>
       <button class="cbtn" type="button" data-pl="mejorar" data-q="montaje" ${puede ? '' : 'disabled'}>Contratar</button></li></ul></div>` : '';
-  return `<div class="panel pl-tuplan">
-      <div class="cabpanel"><div><p class="pl-meta">Tu plan</p><h3 class="pl-pnombre">${esc(plNombrePlan(plan, i.nombre))}</h3></div>${sello}</div>
-      <div class="pl-meds">
-        ${conCr ? plCreditos(i, plan) : plMedidor('Conversaciones este mes', Number(i.usadas || 0), lim, i.sin_ia ? `<p class="pl-meta">${nf.format(i.sin_ia)} atendidas sin IA al pasar el límite</p>` : '')}
-        ${plMedidor('Usuarios', Number(i.usuarios_usados || 0), i.usuarios ?? null, '', true)}
-        ${plMedidor('Centros', Number(i.centros_usados || 0), i.centros ?? null, '', true)}
-      </div>
-      ${subir}
-      ${co.tiene_portal && puede ? '<div class="acc"><button class="cbtn" type="button" data-pl="portal">Gestionar pago y facturas</button></div>' : ''}
-    </div>
+  return `${subir}
     <div class="cabpanel"><h3>Planes</h3>
       ${co.con_cobro || PL_WEB ? `<div class="rangos pl-periodo" role="group" aria-label="Facturación">${[['mensual', PL_WEB ? PL_WEB.textos.mensual : 'Al mes'], ['anual', PL_WEB ? PL_WEB.textos.anual : 'Al año']].map(([k, t]) => `<button type="button" class="rg ${PL.periodo === k ? 'on' : ''}" aria-pressed="${PL.periodo === k}" data-pl="periodo" data-p="${k}">${esc(t)}${k === 'anual' && PL_WEB ? ` <span class="pl-ahorro">${esc(PL_WEB.textos.anualAhorro)}</span>` : ''}</button>`).join('')}</div>` : ''}
-      ${!co.con_cobro && plazas != null ? `<span class="pl-meta">${plazas ? `Quedan ${plazas} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento` : 'No quedan plazas de lanzamiento'}</span>` : ''}</div>
+</div>
     ${puede ? puesta : ''}
     <div class="pl-planes ${PL_WEB ? 'pl-planes-web' : ''}">${cards}</div>
+    ${PL_WEB?.textos.creditosNota ? `<p class="pl-cnota">${esc(PL_WEB.textos.creditosNota)}</p>` : ''}
     ${PL_WEB ? `<ul class="pl-garantias">${PL_WEB.textos.garantias.map(g => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${esc(g)}</li>`).join('')}</ul>` : ''}
     ${!puede ? '<p class="pl-meta">El plan y los pagos los cambia solo quien administra la cuenta (la persona que la creó).</p>' : ''}
     ${puede ? montaje : ''}
+    ${plContratoHtml()}
     ${(co.facturas || []).length ? `<div class="panel"><div class="cabpanel"><h3>Facturas</h3></div><ul class="pl-extras">${co.facturas.map(f =>
       `<li><span>${esc(f.numero || '')} · ${esc(plFecha(f.pagada_en))}</span><b>${plEur(f.total_eur)}</b>${f.url_pdf || f.url_factura ? `<a class="cbtn" href="${esc(f.url_pdf || f.url_factura)}" target="_blank" rel="noopener noreferrer">Ver</a>` : ''}</li>`).join('')}</ul></div>` : ''}`;
 }
@@ -8454,13 +8600,13 @@ async function pmeVuelta(h){
    se abren aquí mismo. Pruébalo, a la derecha como en Tu asistente (tapado hasta leer la web).
    ============================================================ */
 const PL_PP = {
-  web: ['Pon tu web', 'La leemos y tu agente aprende de ella: servicios, precios, horarios y contacto.'],
-  disena: ['Diseña tu agente', 'El nombre del chat, su color, cómo saluda y las preguntas que sugiere.'],
-  habla: ['Cómo habla', 'El nombre de tu agente, si trata de tú o de usted y lo que debe hacer siempre.'],
+  web: ['Pon tu web', 'La leemos y tu agente aprende vuestros servicios, precios y horarios.'],
+  disena: ['Diseña tu agente', 'Cómo se ve el chat en tu web.'],
+  habla: ['Cómo habla', 'Si trata de tú o de usted y lo que debe hacer siempre.'],
   whatsapp: ['Conecta tu WhatsApp', 'Nos das el número y acceso a tu Meta Business; nosotros lo conectamos.'],
   correo: ['Conecta tu correo', 'Para que el agente de correo conteste a quien os escribe.'],
   calendario: ['Conecta tu calendario', 'Para que tu agente ofrezca visitas solo en los huecos libres.'],
-  probar: ['Pruébalo y revisa lo que sabe', 'Habla con tu agente aquí al lado y repasa «Lo que sabe» por si falta algo.'],
+  probar: ['Pruébalo y revisa lo que sabe', 'Habla con él aquí al lado y repasa lo que sabe.'],
   equipo: ['Invita a tu equipo', 'Hasta 4 personas más, cada una con su acceso: puede editar o solo mirar.'],
   poner: ['Ponlo en tu web', 'Pega una línea en tu web y el chat aparece. Puede esperar a otro día.']
 };
@@ -8533,9 +8679,11 @@ async function plPrimeros(silencioso){
   if (PL.ppAbierto) PL.ppActual = PL.ppAbierto;
   if (!silencioso) pintaEn(cab + esqueleto());
   const pide = [plRpc('mt_primeros_pasos', { p_slug: slug }), plRpc('mt_alta_estado', { p_slug: slug }), plRpc('mt_chat_web_aspecto', { p_slug: slug }),
-    plRpc('mt_alta_dudas', { p_slug: slug })];
+    plRpc('mt_alta_dudas', { p_slug: slug }), plRpc('mt_alta_centros', { p_slug: slug })];
   if (PL.ppAbierto === 'whatsapp') pide.push(plRpc('mt_whatsapp_solicitud', { p_slug: slug }));
-  const [pp, e, asp, du, wa] = await Promise.all(pide);
+  const [pp, e, asp, du, ce, wa] = await Promise.all(pide);
+  if (PL.pp?.alta?.estado === 'leyendo' && pp.ok && pp.alta?.estado !== 'leyendo' && VISTA === 'primeros' && turno === PL.turno) await plPPFasesAcabar();
+  PL.centros = ce?.ok ? ce : null;   // 06t (SQL 515)
   PL.dudas = du?.ok ? du : null;   // 06m (SQL 506)
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'primeros') return;
   if (!pp.ok) return pintaEn(cab + plFallo(pp), silencioso);
@@ -8559,15 +8707,14 @@ async function plPrimeros(silencioso){
   pintaEn(cabFinal + plRejilla(cuerpo, tapada), silencioso);
   plVistaChat();
   if (pp.alta?.estado === 'leyendo') plPPLeyendoReloj(turno);
-  if (['revisar', 'confirmada'].includes(pp.alta?.estado)) plAutoPrueba();   // 06m (SQL 507)
+  // 06t (usuario): la prueba con clientes inventados ya no se lanza sola; la pide el cliente en Pruébalo
   if (PL.ppAbierto === 'whatsapp') plWaPintarFaltan();
 }
 function plPPAvance(){
   const pp = PL.pp, pct = pp.total ? Math.round(100 * pp.hechos / pp.total) : 0, q = pp.total - pp.hechos;
   return `<div class="pp-avance"><p>${pp.todo_hecho ? '<b>Todo hecho.</b> Puedes volver a cualquier paso para cambiarlo.'
       : `<b>${q === 1 ? 'Te queda 1 paso' : `Te quedan ${q} pasos`}</b> para tener tu agente listo.`}</p>
-    <div class="pp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${pp.total}" aria-valuenow="${pp.hechos}" aria-label="Pasos hechos"><i style="width:${pct}%"></i></div>
-    <span>${pp.hechos} de ${pp.total}</span></div>`;
+    <div class="pp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${pp.total}" aria-valuenow="${pp.hechos}" aria-label="Pasos hechos"><i style="width:${pct}%"></i></div></div>`;
 }
 function plPPWebCaja(){
   const pp = PL.pp, a = pp.alta || {}, puede = pp.puede_marcar;
@@ -8589,15 +8736,28 @@ function plPPWebCaja(){
 function plPPFasesHtml(){
   const desde = Date.parse(PL.pp?.alta?.leyendo_desde || '') || Date.now();
   const t = Math.max(0, (Date.now() - desde) / 1000);
-  const activa = PL_PP_FASES.findIndex(([, h]) => t < h);
+  let activa = PL_PP_FASES.findIndex(([, h]) => t < h);
+  if (activa < 0) activa = PL_PP_FASES.length - 1;   // 06t: pasado el tiempo, la última sigue activa (antes se vaciaban todas)
   return PL_PP_FASES.map(([n], i) => `<li class="${i < activa ? 'ok' : i === activa ? 'on' : ''}">${esc(n)}</li>`).join('');
+}
+// 06t: se cambian solo las clases que cambian, sin repintar la lista (repintarla cada segundo reiniciaba el giro)
+function plPPFasesPoner(){
+  const ol = document.getElementById('pp-fases'); if (!ol) return;
+  const tmp = document.createElement('ol'); tmp.innerHTML = plPPFasesHtml();
+  [...ol.children].forEach((li, i) => { const c = tmp.children[i]?.className || ''; if (li.className !== c) li.className = c; });
+}
+// Al acabar de leer: las fases que faltan se completan una a una antes de cambiar de pantalla
+async function plPPFasesAcabar(){
+  const ol = document.getElementById('pp-fases'); if (!ol) return;
+  for (const li of ol.children){ if (li.className !== 'ok'){ li.className = 'ok'; await new Promise(r => setTimeout(r, 180)); } }
+  await new Promise(r => setTimeout(r, 500));
 }
 // Mientras lee: las fases avanzan con el tiempo y cada 8 s se mira si ha acabado.
 function plPPLeyendoReloj(turno){
   let vueltas = 0;
   const paso = () => {
     if (turno !== PL.turno || VISTA !== 'primeros' || PL.pp?.alta?.estado !== 'leyendo') return;
-    const ol = document.getElementById('pp-fases'); if (ol) ol.innerHTML = plPPFasesHtml();
+    plPPFasesPoner();
     if (++vueltas % 8 === 0) return plPrimeros(true).then(() => {
       if (PL.pp?.alta?.estado && PL.pp.alta.estado !== 'leyendo')
         coAviso(PL.alta?.lectura?.ok === false ? 'No hemos podido leer tu web. En «Lo que sabe» puedes darle la información de otra forma.' : 'Hemos leído tu web. Ya puedes probar a tu agente aquí al lado.', false, 8000);
@@ -8615,9 +8775,9 @@ function plPPLista(){
     if (conCaja && x.paso === 'web') return '';
     const [t, d] = PL_PP[x.paso] || [x.paso, ''];
     let det = d;
-    if (x.paso === 'probar' && !x.hecho && x.marcas) det += ` ${x.marcas.probado ? '✓ Has hablado con él.' : ''} ${x.marcas.sabe_visto ? '✓ Has visto «Lo que sabe».' : ''}`;
     const ico = `<span class="pp-ico" aria-hidden="true">${x.hecho ? '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : i + 1}</span>`;
-    const txt = `<span class="pp-txt"><b>${esc(t)}</b><small>${esc(det.trim())}</small></span>`;
+    // 06t (usuario, menos ruido): la explicación, solo en el paso que toca
+    const txt = `<span class="pp-txt"><b>${esc(t)}</b>${x.paso === sig && !x.hecho ? `<small>${esc(det.trim())}</small>` : ''}</span>`;
     const cls = `${x.hecho ? 'hecho' : ''} ${x.paso === sig ? 'sig' : ''}`;
     if (x.paso === 'web' && !x.hecho && pp.alta?.estado === 'leyendo') return `<li class="${cls}"><div class="pp-paso">${ico}${txt}<span class="pp-ir"><span class="pp-leyendo">Leyendo…</span></span></div></li>`;
     const ir = x.hecho ? '<span class="pp-hecho">Hecho</span>' : x.paso === sig ? '<span class="pp-empezar">Empezar</span>' : '';
@@ -8625,8 +8785,32 @@ function plPPLista(){
       <span class="pp-ir">${ir}<svg class="pp-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button></li>`;
   }).join('');
   const listo = pp.listo_hoy && !pp.todo_hecho
-    ? `<div class="pp-listo" role="status"><span>Por hoy está listo: tu agente ya sabe lo importante.${pp.pasos.some(x => x.paso === 'poner' && !x.hecho) ? ' Ponerlo en tu web puede esperar.' : ''} Lo que quede seguirá aquí.</span></div>` : '';
-  return `${plPPAvance()}${listo}${plPPWebCaja()}${['revisar', 'confirmada'].includes(pp.alta?.estado) ? plListoWebHtml() + plDudasHtml() + plAutoHtml() : ''}<div class="panel pp-listapanel"><ul class="pp-lista">${filas}</ul></div>`;
+    ? `<div class="pp-listo" role="status"><span>Tu agente ya sabe lo importante. Lo que queda puede esperar.</span></div>` : '';
+  return `${plPPAvance()}${listo}${plPPWebCaja()}${['revisar', 'confirmada'].includes(pp.alta?.estado) ? plCentrosHtml() + plDudasHtml() : ''}<div class="panel pp-listapanel"><ul class="pp-lista">${filas}</ul></div>`;
+}
+
+/* ---------- 06t (SQL 515): Free e Individual atienden un centro. Si la web tiene varios, se elige aquí ---------- */
+function plCentrosHtml(){
+  const c = PL.centros;
+  if (!c?.ok || c.limite !== 1) return '';
+  if (c.elegido && !PL.centroCambiar) return `<div class="pp-centro-ya"><span>Tu agente atiende <b>${esc(c.elegido.nombre)}</b>.</span>
+    ${c.puede && c.centros.length > 1 ? '<button type="button" class="pp-enlace" data-pl="centrocambiar">Cambiar de centro</button>' : ''}</div>`;
+  if (!c.pedir && !PL.centroCambiar) return '';
+  const ops = c.centros.map(x => `<option value="${x.id}" ${c.elegido?.id === x.id ? 'selected' : ''}>${esc(x.nombre)}${x.ciudad && !x.nombre.toLowerCase().includes(x.ciudad.toLowerCase()) ? ' (' + esc(x.ciudad) + ')' : ''}</option>`).join('');
+  return `<div class="panel pp-centro" id="pp-centro"><h3>¿Qué centro atiende tu agente?</h3>
+    <p class="pl-meta">Tu web tiene ${c.centros.length} centros. Con tu plan, tu agente responde sobre uno: sus precios, su dirección, su horario y sus servicios.</p>
+    ${c.puede ? `<div class="pp-fila"><select id="pp-centro-sel" aria-label="Centro que atiende tu agente"><option value="">Elige un centro</option>${ops}</select>
+      <button type="button" class="btn corto" data-pl="centroelegir">Guardar</button></div>` : '<p class="pl-meta">Solo quien administra la cuenta puede elegirlo.</p>'}</div>`;
+}
+async function plCentroElegir(b){
+  const id = Number($('#pp-centro-sel')?.value || 0);
+  if (!id){ $('#pp-centro-sel')?.focus(); return coAviso('Elige un centro.'); }
+  b.disabled = true;
+  const r = await plRpc('mt_alta_centro_elegir', { p_slug: PL.slug, p_id: id });
+  if (!r.ok){ if (b.isConnected) b.disabled = false; return coAviso(r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede elegirlo.' : 'No se ha podido guardar. Inténtalo de nuevo.'); }
+  PL.centros = r; PL.centroCambiar = false;
+  coAviso(plGuardadoTxt(`Guardado. Tu agente ya solo atiende ${r.elegido?.nombre || 'ese centro'}.`));
+  return plPrimeros(true);
 }
 
 /* ---------- 06m (SQL 506): lo que el agente aún no tiene claro ----------
@@ -8647,8 +8831,9 @@ function plDudasHtml(enSabe){
     <p class="pl-meta">Mientras tanto, tu agente dice «${esc(x.rango)}» y ofrece que lo confirméis vosotros.</p></div>`;
   return `<div class="panel pp-dudas" id="pp-dudas"><h3>Tu agente tiene dudas</h3>
     ${precios.map(precio).join('')}
-    ${faltan.length ? `<div class="pp-duda"><p><b>No lo hemos encontrado en tu web:</b> ${esc(faltan.join(' · '))}.</p>
-      ${puede ? `<button type="button" class="btn corto" data-pl="faltan">Contestar ${faltan.length === 1 ? '1 pregunta' : faltan.length + ' preguntas'}</button>` : ''}</div>` : ''}
+    ${faltan.length ? `<div class="pp-duda"><p><b>No lo hemos encontrado en tu web:</b></p>
+      <ul class="pp-faltan">${faltan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${puede ? `<button type="button" class="cbtn" data-pl="faltan">Contestar ${faltan.length === 1 ? '1 pregunta' : faltan.length + ' preguntas'}</button>` : ''}</div>` : ''}
     ${pdf ? `<div class="pp-duda"><p><b>${sinLeer ? 'No hemos podido leer tu web.' : d.sin_precio === 1 ? 'Un servicio no tiene precio.' : d.sin_precio + ' servicios no tienen precio.'}</b>
       Si tienes tus tarifas en PDF, súbelo y tu agente las sabrá.</p>
       ${puede ? '<button type="button" class="cbtn" data-pl="pdf">Subir el PDF de tarifas</button>' : ''}</div>` : ''}
@@ -9135,6 +9320,9 @@ document.addEventListener('click', async e => {
   if (a === 'aspguarda') return plAspGuardar(b);
   if (a === 'logoquita'){ b.disabled = true; return plLogoPoner(''); }
   if (a === 'sug') return plProbar(b.dataset.t);
+  if (a === 'centroelegir') return plCentroElegir(b);   // 06t (SQL 515)
+  if (a === 'centrocambiar'){ PL.centroCambiar = true; return plPrimeros(true); }
+  if (a === 'contratopdf') return plContratoPdf();   // 06t (SQL 513)
   if (a === 'simular') return plSimAbrir();          // 495: clientes inventados
   if (a === 'simempezar') return plSimEmpezar();
   if (a === 'plantilla') return plPlantilla(b.dataset.c);

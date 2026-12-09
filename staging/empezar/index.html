@@ -28,7 +28,7 @@
     --azul:#0080FF; --boton:#0066CC; --boton-hover:#0055AD; --azul-texto:#0058B3; --azul-suave:#EEF5FF; --azul-borde:#B9D7FF;
     --tinta:#0A0E1A; --texto:#2F3A4C; --suave:#566175; --marcador:#6B7588; --linea:#E3E8EF; --campo:#CDD5E0; --campo-hover:#AEB9C8;
     --fondo:#F6F8FB; --blanco:#FFFFFF; --hueco:#F2F5F9;
-    --verde:#067647; --verde-fondo:#ECFDF3; --verde-borde:#ABEFC6; --verde-icono:#17B26A;
+    --verde:#0066CC; --verde-fondo:#EAF4FF; --verde-borde:#B3D7FF; --verde-icono:#0080FF;   /* 06t: línea de marca, sin verde */
     --ambar-texto:#93370D; --ambar-fondo:#FFFAEB; --ambar-borde:#FEDF89;
     --rojo:#B42318; --rojo-fondo:#FEF3F2; --rojo-borde:#FDA29B;
     --sombra:0 1px 2px rgba(10,14,26,.04), 0 16px 40px -20px rgba(10,14,26,.22);
@@ -651,7 +651,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-06e · Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-06f · Fases de la lectura que no vuelven atrás y acaban una a una; azul de marca en vez de verde; antes 06e: Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -2506,7 +2506,7 @@ const FASES = [
   { id: 'preparar', t: 'Preparando tu asistente', hasta: Infinity },
 ];
 let WEB_PEDIDA = '';
-const LECT = { desde: 0, reloj: null, visto: false, ultimo: null };
+const LECT = { desde: 0, reloj: null, visto: false, ultimo: null, max: 0 };
 function dominioDe(e){ return String((e && (e.dominio || e.web)) || WEB_PEDIDA || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, ''); }
 function leyendoPintar(){
   const t = Math.floor((Date.now() - LECT.desde) / 1000);
@@ -2514,6 +2514,8 @@ function leyendoPintar(){
   let activa = FASES.findIndex((f) => t < f.hasta);
   const porFase = FASES.findIndex((f) => f.id === l.fase);
   if (porFase >= 0) activa = porFase;
+  // 06t: las fases nunca vuelven atrás (el servidor podía decir una fase anterior a la que marcaba el reloj)
+  activa = Math.max(activa, LECT.max); LECT.max = activa;
   const ol = $('fases');
   if (!ol.children.length) FASES.forEach((f) => ol.append(el('li', { class: 'fase', id: 'fase-' + f.id },
     el('span', { class: 'marca-fase', html: ICONO.check }), el('span', { class: 't', text: f.t }), el('span', { class: 'd' }))));
@@ -2535,7 +2537,7 @@ function leyendoPintar(){
 }
 function verLeyendo(e){
   if (!LECT.visto || PANTALLA !== 'pLeyendo'){
-    LECT.visto = true; LECT.desde = LECT.desde || Date.now();
+    LECT.visto = true; LECT.desde = LECT.desde || Date.now(); LECT.max = 0;
     $('fases').replaceChildren(); $('leidas').classList.add('oculto'); $('leyendoSeguir').classList.add('oculto');
     $('leyendoReloj').classList.remove('oculto'); $('leyendoBarra').classList.remove('lista');
     $('tLeyendo').textContent = 'Estamos leyendo tu web';
@@ -2551,7 +2553,9 @@ function verLeyendo(e){
 function leyendoAcabado(e){
   clearTimeout(LECT.reloj);
   const l = e.lectura || {};
-  FASES.forEach((f) => { const li = $('fase-' + f.id); if (li){ li.classList.add('hecha'); li.classList.remove('activa'); li.removeAttribute('aria-current'); } });
+  // 06t: las que faltan se completan una a una, no todas de golpe
+  let k = 0;
+  FASES.forEach((f) => { const li = $('fase-' + f.id); if (li && !li.classList.contains('hecha')) setTimeout(() => { li.classList.add('hecha'); li.classList.remove('activa'); li.removeAttribute('aria-current'); }, 160 * k++); });
   $('leyendoBarra').querySelector('i').style.width = '100%'; $('leyendoBarra').classList.add('lista'); $('leyendoBarra').setAttribute('aria-valuenow', '100');
   $('leyendoPastilla').className = 'pastilla ok'; $('leyendoPastilla').textContent = 'Leída';
   $('tLeyendo').textContent = 'Ya hemos leído tu web';
