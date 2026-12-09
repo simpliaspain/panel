@@ -1,7 +1,7 @@
 /* ============================================================
    FASE 6 DE LOS PLANES, EN UN DOM DE VERDAD (02/12/2026)
 
-   «Tu asistente» (4 pasos), «Chat web», «Conexiones» y «Plan y
+   «Tu asistente» (una sola pantalla desde la 06w), «Chat web», «Conexiones» y «Plan y
    uso», con Supabase, n8n y las funciones de Stripe simulados.
    Comprueba lo que haría una persona: qué ve según su plan, qué
    se llama al pulsar cada botón y con qué datos, y que «Mejorar»
@@ -50,6 +50,8 @@ function cliente(o = {}){
   const st = {
     estado: o.estado || 'revisar', excluir: [], textos: [], conCobro: !!o.conCobro, puede: o.puede ?? true,
     centros: [], agenda: '', detectado: o.detectado || null, dudas: o.dudas || null,
+    // 06w (SQL 537): avisos que se pueden ignorar
+    avisos: o.avisos || [], ocultos: [],
     // 470 (04/12): «Dale información», «De dónde lo ha sacado» y «Cómo habla»
     lectura: o.lectura || { ok: true }, fc: o.fc || [], por: o.por || { datos: [], filas: [] }, origenServ: o.origenServ || 'web',
     vista: null,   // 485: enlace de vista previa
@@ -132,7 +134,17 @@ function cliente(o = {}){
       case 'mt_chat_web_aspecto_guardar': return { ok: true, ...a.p };
       // 506 (09/12): precios que se contradicen y lo que falta
       case 'mt_alta_dudas': return st.dudas ? { ok: true, puede: st.puede, ...st.dudas } : { ok: true, puede: st.puede, precios: [], faltan: [], sin_precio: 0 };
-      case 'mt_alta_precio_elegir': st.dudas.precios = st.dudas.precios.filter(x => x.id !== a.p_id); return { ok: true, puede: st.puede, ...st.dudas };
+      case 'mt_alta_precio_elegir': if (st.dudas) st.dudas.precios = st.dudas.precios.filter(x => x.id !== a.p_id);
+        st.avisos = st.avisos.filter(x => x.clave !== 'precio:' + a.p_id); return { ok: true, puede: st.puede, precios: [], faltan: [], sin_precio: 0, ...st.dudas };
+      // 06w (SQL 537): avisos que se pueden ignorar
+      case 'mt_alta_avisos': return { ok: true, puede: st.puede, avisos: st.avisos.filter(x => !st.ocultos.includes(x.clave)) };
+      case 'mt_alta_aviso_ocultar': if (!st.puede) return { ok: false, error: 'sin_permiso' }; st.ocultos.push(a.p_clave); return { ok: true };
+      // 06t (515): un centro
+      case 'mt_alta_centros': return o.centros ? { ok: true, puede: st.puede, ...o.centros } : { ok: false };
+      case 'mt_alta_centro_elegir':
+        o.centros = { ...o.centros, pedir: false, elegido: { id: a.p_id, nombre: o.centros.centros.find(x => x.id === a.p_id).nombre } };
+        st.avisos = st.avisos.filter(x => x.tipo !== 'centro');
+        return { ok: true, puede: st.puede, ...o.centros };
       // 505 (09/12): el logo del chat
       case 'mt_chat_web_logo_guardar': st.logo = a.p_ruta ? 'https://gwibsjohvfxasslcrxuq.supabase.co/storage/v1/object/public/chat-logos/' + a.p_ruta : '';
         return { ...rpc('mt_chat_web_aspecto'), logo: st.logo };
@@ -273,26 +285,26 @@ await seccion('Integraciones: de Configuración a Conexiones (03/12)', async () 
   p.w.close();
 });
 
-await seccion('Gratis con alta sin confirmar: entra en «Tu asistente» · 1. Tu web', async () => {
+await seccion('Gratis con alta sin confirmar: entra en «Tu asistente» · arriba, lo leído', async () => {
   const p = await entrar(cliente());
   comprobar('menú del Free: sin Conexiones (usuario, 09/12)', visibles(p), 'chatweb,asistente,plan');
   comprobar('aterriza en Tu asistente', p.$('nav button.on')?.dataset.v, 'asistente');
-  comprobar('paso 1 marcado', p.$('.pl-pasos button.on')?.dataset.paso, 'web');
+  comprobar('06w: sin pestañas de pasos', !!p.$('.pl-pasos') || !!p.$('[data-pl="paso"]'), false);
+  comprobar('06w: «Listo · hemos leído 3 páginas de gratis.es»', p.$('#pl-estweb .pl-estweb-txt')?.textContent.replace(/\s+/g, ' ').trim(), 'Listo · hemos leído 3 páginas de gratis.es');
   comprobar('06m: lo leído, plegado y sin casillas', !!p.$('details.pl-leido:not([open])') && p.$$('input[data-pl="pagina"]').length, 0);
+  comprobar('06w: plegado como «Ver las páginas»', p.$('details.pl-leido summary')?.textContent.trim(), 'Ver las páginas');
   comprobar('cada página con su estado', p.$$('.pl-leido .pl-est').map(x => x.textContent).join(','), 'Leída,Leída,Leída');
-  comprobar('«Pegar el texto» y «Subir PDF»', !!p.$('.pl-falta [data-pl="dar"][data-f="texto"]') && !!p.$('.pl-falta [data-pl="pdf"]'), true);
   comprobar('06m: en Free, sin Correo ni Portales en el menú', p.$('nav button[data-v="correo"]').hidden && p.$('nav button[data-v="idealista"]').hidden, true);
   await clic(p, p.$('[data-pl="releer"]'), 120);
   const r = llamo('mt_alta_releer').pop();
   comprobar('«Volver a leer» sigue', JSON.stringify(r?.[1].p_excluir), '[]');
-  comprobar('y enseña que está leyendo', /Estamos leyendo tu web/.test(p.$('#vista').textContent), true);
+  comprobar('y enseña que está leyendo', /Leyendo tu web/.test(p.$('#vista').textContent), true);
   p.w.close();
 });
 
 await seccion('2. Lo que sabe: guardar, texto, salir sin guardar y confirmar', async () => {
   const c = cliente();
   const p = await entrar(c);
-  await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 120);
   comprobar('enseña los datos', !!p.$('#pl-d-nombre'), true);
   comprobar('marca el precio que falta', /Sin precio/.test(p.$('#pl-l-servicios').textContent), true);
   escribir(p.w, p.$('#pl-servicios-11-precio'), '350 € al mes');
@@ -309,7 +321,8 @@ await seccion('2. Lo que sabe: guardar, texto, salir sin guardar y confirmar', a
   comprobar('sin «Añadir texto» ni «Añadir PDF» sueltos (van en «Dale información»)', !!p.$('[data-pl="texto"]') || !!p.$('[data-pl="pdf"]'), false);
   await clic(p, p.$('[data-pl="confirmar"]'), 150);
   comprobar('confirma', llamo('mt_alta_confirmar').length, 1);
-  comprobar('y pasa a Ponlo en tu web', p.$('.pl-pasos button.on')?.dataset.paso, 'poner');
+  await espera(120);
+  comprobar('y queda «En marcha», con Ponlo en tu web en la misma pantalla', p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + !!p.$('#pl-sec-poner #pl-linea'), 'En marcha|true');
   p.w.close();
 });
 
@@ -318,7 +331,7 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   const p = await entrar(c);
   comprobar('confirmada: aterriza en el Latido', p.$('nav button.on')?.dataset.v, 'latido');
   await clic(p, p.$('nav button[data-v="asistente"]'), 120);
-  comprobar('abre en Ponlo en tu web', p.$('.pl-pasos button.on')?.dataset.paso, 'poner');
+  comprobar('06w: Ponlo en tu web, en la misma pantalla', !!p.$('#pl-sec-poner #pl-linea'), true);
   // 06o: Pruébalo siempre abierto, con un encabezado que dice qué hacer
   comprobar('con Pruébalo al lado, abierto (pantalla ancha)', !!p.$('.pl-rejilla .pl-lado #pl-vista') && p.$('#pl-lado').tagName, 'SECTION');
   comprobar('que dice qué hacer', /Pregúntale lo que te preguntaría un cliente/.test(p.$('#pl-lado-txt').textContent), true);
@@ -365,13 +378,13 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
 await seccion('Borrador, Publicar y versiones (06/12, Chatbase, SQL 491)', async () => {
   // sin poner en marcha: nada de borrador
   const q = await entrar(cliente());
-  await clic(q, q.$('[data-pl="paso"][data-paso="sabe"]'), 120);
+  await espera(120);   // 06w: una sola pantalla
   comprobar('sin alta confirmada: ni franja ni Versiones', !!q.$('#pl-borr') && q.$('#pl-borr').hidden && !q.$('[data-pl="versiones"]'), true);
   q.w.close();
   const c = cliente({ estado: 'confirmada' });
   const p = await entrar(c);
   await clic(p, p.$('nav button[data-v="asistente"]'), 80);
-  await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 150);
+  await espera(150);
   comprobar('sin cambios: línea con «Publicado hoy» y Versiones', /Publicado hoy a las/.test(p.$('#pl-borr').textContent) && !p.$('#pl-borr').classList.contains('sucio') && !!p.$('#pl-borr [data-pl="versiones"]'), true);
   comprobar('sin botón Publicar', !!p.$('[data-pl="publicar"]'), false);
   escribir(p.w, p.$('#pl-servicios-11-precio'), '350 € al mes');
@@ -433,7 +446,7 @@ await seccion('Ponlo en tu web: enlace de vista previa (05/12, SQL 485)', async 
   p.w.confirm = () => true;
   let copiado = ''; Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async x => { copiado = x; } }, configurable: true });
   await clic(p, p.$('nav button[data-v="asistente"]'), 80);
-  await clic(p, p.$('[data-pl="paso"][data-paso="poner"]'), 120);
+  await espera(120);
   comprobar('lee el estado del enlace', llamo('mt_chat_web_vista_estado').length >= 1, true);
   comprobar('explica que cuenta como prueba', /Cuenta como prueba: entra en las 20 pruebas al día de Pruébalo/.test(p.$('#pl-vprev').textContent), true);
   comprobar('sin enlace: ni Abrir ni Desactivar', !!p.$('#pl-vprev a') || !!p.$('[data-pl="vistacambiar"]'), false);
@@ -448,7 +461,7 @@ await seccion('Ponlo en tu web: enlace de vista previa (05/12, SQL 485)', async 
   p.w.close();
   const q = await entrar(cliente({ estado: 'confirmada', puede: false }));
   await clic(q, q.$('nav button[data-v="asistente"]'), 80);
-  await clic(q, q.$('[data-pl="paso"][data-paso="poner"]'), 120);
+  await espera(120);
   comprobar('quien solo mira y no hay enlace: botón apagado y a quién pedírselo', q.$('[data-pl="vistacopiar"]')?.disabled && /Pide a quien administra/.test(q.$('#pl-vprev').textContent), true);
   q.w.close();
 });
@@ -457,7 +470,7 @@ await seccion('4. Ponlo en tu web', async () => {
   const c = cliente({ estado: 'confirmada', detectado: { origen: 'https://www.gratis.es', visto_en: ahora() } });
   const p = await entrar(c);
   await clic(p, p.$('nav button[data-v="asistente"]'), 80);
-  await clic(p, p.$('[data-pl="paso"][data-paso="poner"]'), 120);
+  await espera(120);
   comprobar('la línea para pegar', /data-clave="cw_x"/.test(p.$('#pl-linea').textContent), true);
   comprobar('explica que es un script que se pega', /pequeño código \(un script\)/.test(p.$('#vista').textContent), true);
   comprobar('detectado en su web', /Detectado en www\.gratis\.es/.test(p.$('#pl-detectado').textContent), true);
@@ -481,7 +494,7 @@ await seccion('Chat web: la lista y una conversación', async () => {
   comprobar('se guarda y la respuesta sale como corregida', llamo('mt_conocimiento_corregir').pop()?.[1].p.respuesta === 'Desde 320 € al mes, IVA aparte.'
     && /Corregida/.test(p.$('.pl-cdet').textContent), true);
   await clic(p, p.$('.pl-cdet [data-pl="versabe"]'), 200);
-  comprobar('«Ver en Lo que sabe» lleva a Lo que sabe', p.$('nav button.on')?.dataset.v + '|' + p.$('.pl-pasos button.on')?.dataset.paso, 'asistente|sabe');
+  comprobar('«Ver en Lo que sabe» lleva a Lo que sabe', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-sec-sabe #pl-l-preguntas'), 'asistente|true');
   p.w.close();
 });
 
@@ -842,7 +855,7 @@ await seccion('Latido · «Lo que no supo contestar» lleva a «Lo que sabe» (4
   comprobar('con «Tu asistente», la pregunta y el botón', !!p.$('#p-nosupo') && !!p.$('#pq-saber'), true);
   comprobar('y dice que la próxima vez contestará', /la próxima vez contestará/.test(p.$('#p-nosupo .ph')?.textContent || ''), true);
   await clic(p, p.$('#pq-saber'), 200);
-  comprobar('el botón abre «Lo que sabe»', p.$('nav button.on')?.dataset.v + '|' + p.$('.pl-pasos button.on')?.dataset.paso, 'asistente|sabe');
+  comprobar('el botón abre «Lo que sabe»', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-sec-sabe'), 'asistente|true');
   p.w.close();
 });
 
@@ -950,26 +963,80 @@ const DOCX = zipDe([['[Content_Types].xml', Buffer.from('<?xml version="1.0"?><T
     + '<w:p><w:r><w:t>Espacio Roble</w:t></w:r></w:p><w:p><w:r><w:t xml:space="preserve">Puesto fijo </w:t></w:r><w:r><w:t>170 € al mes</w:t></w:r></w:p>'
     + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Despacho</w:t></w:r><w:r><w:tab/><w:t>650 €</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>')]]);
 
-await seccion('470 · Cuatro pasos: Tu web, Lo que sabe, Cómo habla y Ponlo en tu web', async () => {
-  const p = await entrar(cliente());
-  comprobar('los cuatro pasos', p.$$('.pl-pasos button').map(b => b.dataset.paso).join(), 'web,sabe,habla,poner');
-  comprobar('Pruébalo al lado también en «Tu web»', !!p.$('.pl-lado #pl-vista'), true);
-  comprobar('con la bienvenida del chat', /Hola, ¿en qué te puedo ayudar\?/.test(p.$('#pl-vista').textContent), true);
-  p.w.close();
+await seccion('06w · Tu asistente en una sola pantalla (Free, Individual y Equipo)', async () => {
+  for (const plan of ['gratis', 'centro', 'red']){
+    const p = await entrar(cliente({ plan, estado: 'confirmada' }));
+    await clic(p, p.$('nav button[data-v="asistente"]'), 150);
+    const v = p.$('#vista'), t = v.textContent;
+    comprobar(`${plan}: en orden, el estado, «Lo que sabe», «Ponlo en tu web» y «Personalizar»`,
+      p.$$('#vista #pl-estweb, #vista #pl-sec-sabe, #vista #pl-sec-poner, #vista #pl-personalizar').map(x => x.id).join(), 'pl-estweb,pl-sec-sabe,pl-sec-poner,pl-personalizar');
+    comprobar(`${plan}: el estado arriba, en la cabecera`, p.$('#vista .crm-cab h2')?.textContent + '|' + p.$('#vista .crm-cab .pl-estado')?.textContent, 'Tu asistente|En marcha');
+    comprobar(`${plan}: títulos de las partes`, p.$$('#vista .pl-sec-t').map(h => h.textContent).join('|') + '|' + p.$('#pl-personalizar > summary')?.textContent.trim(), 'Lo que sabe|Ponlo en tu web|Personalizar');
+    comprobar(`${plan}: «Personalizar» plegado, con Cómo habla y el aspecto del chat`, p.$('#pl-personalizar').tagName + '|' + p.$('#pl-personalizar').open + '|' + !!p.$('#pl-personalizar .pl-tipos') + '|' + !!p.$('#pl-personalizar .pl-colores'), 'DETAILS|false|true|true');
+    comprobar(`${plan}: sin lista de pasos ni «Paso n de N» ni «Te quedan»`, !!v.querySelector('[data-pp]') + '|' + /Paso \d/.test(t) + '|' + /Te quedan/.test(t), 'false|false|false');
+    comprobar(`${plan}: sin «Siguiente»`, /Siguiente/.test(t), false);
+    comprobar(`${plan}: Pruébalo al lado`, !!p.$('.pl-rejilla .pl-lado #pl-vista'), true);
+    p.w.close();
+  }
   const m = await entrar(cliente(), { ancho: 800 });
   comprobar('en pantalla estrecha, Pruébalo debajo y abierto (06o)', !!m.$('#pl-lado #pl-vista .pl-ventana'), true);
+  comprobar('con la bienvenida del chat', /Hola, ¿en qué te puedo ayudar\?/.test(m.$('#pl-vista').textContent), true);
   m.w.close();
-  const v = await entrar(cliente({ estado: 'confirmada' }), { extraJs: "localStorage.setItem('pl_paso_gratis-es', 'prueba');" });
-  await clic(v, v.$('nav button[data-v="asistente"]'), 120);
-  comprobar('un paso «prueba» guardado de antes cae en Ponlo en tu web', v.$('.pl-pasos button.on')?.dataset.paso, 'poner');
-  v.w.close();
+  // Mientras lee
+  const l = await entrar(cliente({ estado: 'leyendo' })); await espera(100);
+  comprobar('leyendo: «Leyendo tu web» con sus fases', /Leyendo tu web/.test(l.$('#vista').textContent) + '|' + l.$$('#pl-fases li').length, 'true|5');
+  comprobar('leyendo: sin «Lo que sabe»', !!l.$('#pl-sec-sabe') || /Lo que sabe/.test(l.$('#vista').textContent), false);
+  comprobar('leyendo: Pruébalo al lado, tapado', !!l.$('.pl-vista-tapada .pl-ventana') && l.$('#pl-vtxt').disabled, true);
+  l.w.close();
+  // Sin avisos, ni la caja
+  const s = await entrar(cliente({ estado: 'confirmada' }));
+  await clic(s, s.$('nav button[data-v="asistente"]'), 150);
+  comprobar('sin avisos no hay contenedor de avisos', !!s.$('#pl-avisos') || !!s.$('.pl-avi'), false);
+  comprobar('lee los avisos', llamo('mt_alta_avisos').length >= 1, true);
+  // irA('primeros') y el menú
+  await s.ev("irA('primeros')"); await espera(150);
+  comprobar("irA('primeros') lleva a Tu asistente", s.w.document.body.dataset.vista + '|' + s.$('nav button.on')?.dataset.v, 'asistente|asistente');
+  comprobar('el menú no tiene «Primeros pasos»', !!s.$('nav [data-v="primeros"]') || /Primeros pasos/.test(s.$('nav').textContent), false);
+  s.w.close();
+});
+
+await seccion('06w · Avisos (SQL 537): «No hace falta» y «Añadir»', async () => {
+  const falta = { clave: 'falta:x', tipo: 'falta', texto: 'Tu web no dice los precios de las salas' };
+  const p = await entrar(cliente({ estado: 'confirmada', avisos: [falta] }));
+  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
+  comprobar('sale el aviso', /Tu web no dice los precios de las salas/.test(p.$('#pl-avisos')?.textContent || ''), true);
+  comprobar('entre el estado y «Lo que sabe»', p.$$('#vista #pl-estweb, #vista #pl-avisos, #vista #pl-sec-sabe').map(x => x.id).join(), 'pl-estweb,pl-avisos,pl-sec-sabe');
+  comprobar('con «Añadir» y «No hace falta»', p.$$('#pl-avisos button').map(b => b.textContent.trim()).join('|'), 'Añadir|No hace falta');
+  await clic(p, p.$('#pl-avisos [data-pl="avisono"]'), 120);
+  comprobar('«No hace falta» llama a mt_alta_aviso_ocultar con su clave', JSON.stringify(llamo('mt_alta_aviso_ocultar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_clave: 'falta:x' }));
+  comprobar('y desaparece', !!p.$('#pl-avisos') || /precios de las salas/.test(p.$('#vista').textContent), false);
+  p.w.close();
+  // «Añadir»: un dato que es un campo de «Lo que sabe», un precio y lo demás como pregunta frecuente
+  const q = await entrar(cliente({ estado: 'confirmada', avisos: [
+    { clave: 'falta:t', tipo: 'falta', dato: 'Teléfono', texto: 'No lo hemos encontrado en tu web: Teléfono' },
+    { clave: 'falta:p', tipo: 'falta', dato: 'Precio de las salas', texto: 'No lo hemos encontrado en tu web: Precio de las salas' },
+    { clave: 'falta:k', tipo: 'falta', dato: 'Si hay parking', texto: 'No lo hemos encontrado en tu web: Si hay parking' }] }));
+  await clic(q, q.$('nav button[data-v="asistente"]'), 150);
+  await clic(q, q.$('[data-pl="avisoir"][data-clave="falta:t"]'), 60);
+  comprobar('«Añadir» lleva al campo de «Lo que sabe»', q.w.document.activeElement?.id, 'pl-d-telefono');
+  await clic(q, q.$('[data-pl="avisoir"][data-clave="falta:p"]'), 60);
+  comprobar('un precio, al precio del servicio que no lo tiene', q.w.document.activeElement?.id, 'pl-servicios-11-precio');
+  await clic(q, q.$('[data-pl="avisoir"][data-clave="falta:k"]'), 60);
+  const act = q.w.document.activeElement;
+  comprobar('lo demás, como pregunta frecuente nueva con la pregunta escrita', act?.dataset.c + '|' + act?.closest('.pl-fila')?.querySelector('[data-c="pregunta"]')?.value, 'respuesta|Si hay parking');
+  q.w.close();
+  // Quien solo mira: ve el aviso, sin botones
+  const r = await entrar(cliente({ estado: 'confirmada', puede: false, avisos: [falta] }));
+  await clic(r, r.$('nav button[data-v="asistente"]'), 150);
+  comprobar('quien solo mira: el aviso sin «Añadir» ni «No hace falta»', !!r.$('#pl-avisos') + '|' + r.$$('#pl-avisos button').length, 'true|0');
+  r.w.close();
 });
 
 await seccion('470 · Web que no se deja leer: aviso y «Dale información» con un texto', async () => {
   const c = cliente({ lectura: ESCANEADA, faltanWeb: [] });
   const p = await entrar(c);
-  comprobar('abre directamente en Lo que sabe', p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
-  comprobar('aviso: no se ha podido leer y qué hacer', /No hemos podido leer tu web\.\s*Tiene una protección que no deja leerla de forma automática\.\s*No pasa nada: dale la información de otra forma/.test(p.$('#vista').textContent), true);
+  comprobar('abre en Tu asistente, con Lo que sabe', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-sec-sabe'), 'asistente|true');
+  comprobar('aviso arriba: no se ha podido leer y por qué', /No hemos podido leer tu web\.\s*Tiene una protección que no deja leerla de forma automática\./.test(p.$('#pl-estweb')?.textContent || ''), true);
   comprobar('tres formas de darle información', p.$$('[data-pl="dar"]').map(b => b.dataset.f).join(), 'texto,archivos,preguntas');
   comprobar('cuántos puede ordenar antes de ponerlo en marcha', /puedes ordenar 4 documentos más/.test(p.$('#pl-dar').textContent), true);
   await clic(p, p.$('[data-pl="dar"][data-f="texto"]'), 60);
@@ -1113,11 +1180,10 @@ await seccion('470 · «De dónde lo ha sacado»: ver, usar, quitar, editar y da
   p.w.close();
 });
 
-await seccion('470 · Cómo habla', async () => {
+await seccion('470 · Cómo habla (06w: dentro de «Personalizar»)', async () => {
   const c = cliente({ estado: 'confirmada' });
   const p = await entrar(c);
-  await clic(p, p.$('nav button[data-v="asistente"]'), 120);
-  await clic(p, p.$('[data-pl="paso"][data-paso="habla"]'), 150);
+  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
   comprobar('lee cómo habla', llamo('mt_asistente_como_habla').length, 1);
   comprobar('06m: una pantalla, sin nombre ni tono', !p.$('#pl-hag') && !p.$('input[name="pl-tono"]') && !p.$('#pl-hin') && p.$$('.pl-tipo').length, 2);
   comprobar('cada tarjeta con su respuesta de ejemplo, de tú', p.$('.pl-tipo[data-c="visitas"] q')?.textContent, 'Ejemplo de tú visitas');
@@ -1132,20 +1198,19 @@ await seccion('470 · Cómo habla', async () => {
   comprobar('de usted: los ejemplos cambian', p.$('.pl-tipo[data-c="negocios"] q')?.textContent, 'Ejemplo de usted negocios');
   comprobar('la frase: 300 caracteres como mucho', p.$('#pl-hfr')?.maxLength, 300);
   escribir(p.w, p.$('#pl-hfr'), 'El parking es gratis.');
-  await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 60);
+  await clic(p, p.$('nav button[data-v="plan"]'), 60);
   comprobar('salir sin guardar pregunta', !!p.w.document.getElementById('crpreg'), true);
   await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
   await clic(p, p.$('[data-pl="hablaguarda"]'), 150);
   comprobar('guarda la tarjeta, el trato y la frase', JSON.stringify(llamo('mt_asistente_como_habla_guardar').pop()?.[1].p),
     JSON.stringify({ plantilla: 'negocios', trato: 'usted', frase: 'El parking es gratis.' }));
-  await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 150);
-  comprobar('ya guardado, cambia de paso sin preguntar', !p.w.document.getElementById('crpreg') && p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
+  await clic(p, p.$('nav button[data-v="chatweb"]'), 150);
+  comprobar('ya guardado, sale sin preguntar', !p.w.document.getElementById('crpreg') && p.$('nav button.on')?.dataset.v, 'chatweb');
   p.w.close();
   // Quien ya tenía instrucciones escritas: se conservan
   const c2 = cliente({ estado: 'confirmada', instrucciones: 'Ofrece siempre café.' });
   const q = await entrar(c2);
-  await clic(q, q.$('nav button[data-v="asistente"]'), 120);
-  await clic(q, q.$('[data-pl="paso"][data-paso="habla"]'), 150);
+  await clic(q, q.$('nav button[data-v="asistente"]'), 150);
   comprobar('lo que ya tenía escrito sale como tarjeta, elegida', q.$('.pl-tipo[aria-checked="true"]')?.dataset.c + '|' + /Ofrece siempre café/.test(q.$('.pl-tipo[data-c="propio"]')?.textContent), 'propio|true');
   await clic(q, q.$('.pl-tipo[data-c="visitas"]'), 40);
   await clic(q, q.$('[data-pl="hablaguarda"]'), 80);
@@ -1155,31 +1220,24 @@ await seccion('470 · Cómo habla', async () => {
   q.w.close();
 });
 
-await seccion('«Siguiente» en cada paso y aviso al acabar de leer (04/12, el usuario se perdía en «Tu web»)', async () => {
+await seccion('06w · Volver a leer y aviso al acabar de leer', async () => {
   const c = cliente();
   const p = await entrar(c);
-  const sig = () => p.$('#vista .pl-barra .pl-pri[data-pl="paso"]');
-  comprobar('Tu web: el botón principal lleva a Lo que sabe', sig()?.dataset.paso + '|' + sig()?.textContent, 'sabe|Siguiente: Lo que sabe →');
-  comprobar('«Volver a leer mi web» pasa a secundario', p.$('[data-pl="releer"]').className, 'cbtn');
-  comprobar('si es de hoy, con la hora', /Leída hoy a las \d{2}:\d{2}/.test(p.$('#vista .pl-meta').textContent), true);
+  comprobar('sin «Siguiente» en ninguna parte', !!p.$('#vista [data-pl="paso"]') || /Siguiente/.test(p.$('#vista').textContent), false);
+  comprobar('«Volver a leer» es secundario', p.$('[data-pl="releer"]').className + '|' + p.$('[data-pl="releer"]').textContent.trim(), 'cbtn|Volver a leer');
+  comprobar('si es de hoy, con la hora', /Leída hoy a las \d{2}:\d{2}/.test(p.$('#pl-estweb').textContent), true);
   await clic(p, p.$('[data-pl="releer"]'), 120);
-  comprobar('mientras lee, la pantalla de espera', /Estamos leyendo tu web/.test(p.$('#vista').textContent), true);
+  comprobar('mientras lee, «Leyendo tu web» con sus fases', /Leyendo tu web/.test(p.$('#vista').textContent) + '|' + p.$$('#pl-fases li').length, 'true|5');
   c.st.estado = 'revisar';
   await p.ev('plTic()'); await espera(80);
   comprobar('al acabar, lo dice', p.$('#cotoast')?.textContent, 'Hemos vuelto a leer tu web: 3 páginas.');
-  comprobar('y vuelve a Tu web con «Siguiente»', !!sig(), true);
-  await clic(p, sig(), 150);
-  comprobar('«Siguiente» abre Lo que sabe', p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
-  comprobar('sin poner en marcha, dice qué pulsar', /Tu asistente aún no contesta a nadie\. Cuando esto esté bien, pulsa «Confirmar y poner en marcha»\./.test(p.$('.pl-barra').textContent)
-    && p.$('.pl-barra .pl-pri')?.dataset.pl, 'confirmar');
-  await clic(p, p.$('.pl-barra [data-paso="habla"]'), 150);
-  comprobar('y también se puede seguir a Cómo habla', p.$('.pl-pasos button.on')?.dataset.paso, 'habla');
-  comprobar('Cómo habla: Siguiente a Ponlo en tu web', sig()?.textContent, 'Siguiente: Ponlo en tu web →');
+  comprobar('y vuelve con «Listo» arriba y Lo que sabe debajo', /Listo · hemos leído 3 páginas/.test(p.$('#pl-estweb')?.textContent.replace(/\s+/g, ' ') || '') && !!p.$('#pl-sec-sabe'), true);
+  comprobar('sin poner en marcha, dice qué pulsar', /Tu asistente aún no contesta a nadie\. Cuando esto esté bien, pulsa «Confirmar y poner en marcha»\./.test(p.$('#pl-sec-sabe .pl-barra').textContent)
+    && p.$('#pl-sec-sabe .pl-barra .pl-pri')?.dataset.pl, 'confirmar');
   p.w.close();
   const v = await entrar(cliente({ estado: 'confirmada' }));
-  await clic(v, v.$('nav button[data-v="asistente"]'), 100);
-  await clic(v, v.$('[data-pl="paso"][data-paso="sabe"]'), 150);
-  comprobar('en marcha: Lo que sabe sigue a Cómo habla', v.$('#vista .pl-barra .pl-pri')?.dataset.paso, 'habla');
+  await clic(v, v.$('nav button[data-v="asistente"]'), 150);
+  comprobar('en marcha: la barra de Lo que sabe solo guarda', v.$$('#pl-sec-sabe .pl-barra button').map(b => b.dataset.pl).join(), 'guardar');
   v.w.close();
   const w = await entrar(cliente(), { extraJs: 'window.__PL = PL;' });
   // Una carga que acaba después de cambiar de empresa no pinta en la nueva
@@ -1208,49 +1266,34 @@ await seccion('470 · Ordenando: deja de preguntar al salir de Tu asistente y si
 await seccion('470 · Enlaces #asistente/sabe y #asistente/habla', async () => {
   const base = 'https://panel.simpliaspain.com/staging/';
   const a = await entrar(cliente({ estado: 'confirmada' }), { url: base + '#asistente/sabe' });
-  comprobar('#asistente/sabe abre Lo que sabe', a.$('nav button.on')?.dataset.v + '|' + a.$('.pl-pasos button.on')?.dataset.paso, 'asistente|sabe');
+  comprobar('#asistente/sabe abre Tu asistente, con Lo que sabe', a.$('nav button.on')?.dataset.v + '|' + !!a.$('#pl-sec-sabe'), 'asistente|true');
   comprobar('y quita el # de la dirección', a.w.location.hash, '');
   a.w.close();
   const b = await entrar(cliente(), { url: base + '#asistente/habla' });
-  comprobar('#asistente/habla abre Cómo habla', b.$('.pl-pasos button.on')?.dataset.paso, 'habla');
+  comprobar('#asistente/habla abre «Personalizar» (Cómo habla)', b.$('#pl-personalizar')?.open, true);
   b.w.close();
 });
 
-/* ---------- 06/12: Primeros pasos (SQL 501), WhatsApp (502) y Tu equipo (503) ---------- */
-const PP_LISTAS = { gratis: ['web', 'disena', 'habla', 'probar', 'poner'],
-  centro: ['web', 'disena', 'habla', 'whatsapp', 'correo', 'calendario', 'probar', 'poner'],
-  red: ['web', 'disena', 'habla', 'whatsapp', 'correo', 'calendario', 'probar', 'equipo', 'poner'] };
-function conPrimeros(o = {}){
+/* ---------- Alta sin web (SQL 500), WhatsApp (502) y Tu equipo (503). 06w: sin la lista de primeros pasos (501) ---------- */
+function conAlta(o = {}){
   const plan = o.plan || 'gratis', c = cliente({ ...o, plan });
-  const pp = { hechos: new Set(o.hechos || []), alta: { estado: o.estado || 'revisar', web: o.estado === 'sin_web' ? null : 'https://gratis.es', sin_web: false, leyendo_desde: ahora() } };
+  const al = { estado: o.estado || 'revisar', autoHecha: false };
   const wa = { estado: 'borrador', datos: { numero: '+34600111222', nombre_visible: 'Centro Gratis' } };
   const eq = { personas: [{ user_id: 'u1', nombre: 'Ana', email: 'ana@gratis.es', rol: 'editar', yo: true, principal: true, entro: true }] };
-  const ppDatos = () => {
-    const pasos = PP_LISTAS[plan].map(x => ({ paso: x, hecho: x === 'web' ? ['revisar', 'confirmada'].includes(pp.alta.estado) : pp.hechos.has(x), auto: false, marcas: x === 'probar' ? {} : undefined }));
-    const hechos = pasos.filter(x => x.hecho).length;
-    return { ok: true, aplica: true, slug: 'gratis-es', plan, pasos, hechos, total: pasos.length, todo_hecho: hechos === pasos.length, listo_hoy: false, puede_marcar: true, alta: { ...pp.alta } };
-  };
   const base = c.rpc;
   c.rpc = (fn, a) => {
     switch (fn){
-      case 'mt_primeros_pasos': LLAMADAS.push([fn, a]); return ppDatos();
       // 507 (09/12): la prueba automática
       case 'mt_chat_web_simular_auto': LLAMADAS.push([fn, a]);
-        if (o.autoToca && !pp.autoHecha){ pp.autoHecha = true; return { ok: true, toca: true, id: 's1', clave: 'cw_x', quedan: 3, tope: 3,
+        if (o.autoToca && !al.autoHecha){ al.autoHecha = true; return { ok: true, toca: true, id: 's1', clave: 'cw_x', quedan: 3, tope: 3,
           escenarios: ['puesto3', 'domiciliar', 'descuento', 'no_tiene'].map((k, i) => ({ sesion: 's' + i, clave: k, titulo: 'Idea ' + k, primera: 'Hola ' + k, criterios: [] })) }; }
         return { ok: true, toca: false, ultima: o.autoUltima || null };
-      // 06t (515): un centro
-      case 'mt_alta_centros': LLAMADAS.push([fn, a]); return o.centros ? { ok: true, puede: true, ...o.centros } : { ok: false };
-      case 'mt_alta_centro_elegir': LLAMADAS.push([fn, a]);
-        o.centros = { ...o.centros, pedir: false, elegido: { id: a.p_id, nombre: o.centros.centros.find(x => x.id === a.p_id).nombre } };
-        return { ok: true, puede: true, ...o.centros };
       // 06t: la prueba a mano (495)
       case 'mt_chat_web_simular_ver': LLAMADAS.push([fn, a]); return { ok: true, quedan: 3, tope: 3, ultima: null };
       case 'mt_chat_web_simular_empezar': LLAMADAS.push([fn, a]); return { ok: true, id: 's1', clave: 'cw_x', quedan: 2, tope: 3,
         escenarios: ['puesto3', 'domiciliar', 'descuento', 'no_tiene'].map((k, i) => ({ sesion: 's' + i, clave: k, titulo: 'Idea ' + k, primera: 'Hola ' + k, criterios: [] })) };
-      case 'mt_primeros_marcar': LLAMADAS.push([fn, a]); a.p_hecho ? pp.hechos.add(a.p_paso) : pp.hechos.delete(a.p_paso); return ppDatos();
-      case 'mt_alta_estado': if (pp.alta.estado === 'sin_web' || pp.alta.estado === 'leyendo'){ LLAMADAS.push([fn, a]); return { ok: true, autoservicio: true, slug: 'gratis-es', estado: pp.alta.estado, lectura: {} }; } break;
-      case 'mt_alta_web_poner': LLAMADAS.push([fn, a]); pp.alta.estado = 'leyendo'; pp.alta.web = 'https://' + a.p_web; return { ok: true, autoservicio: true, estado: 'leyendo' };
+      case 'mt_alta_estado': if (al.estado === 'sin_web' || al.estado === 'leyendo'){ LLAMADAS.push([fn, a]); return { ok: true, autoservicio: true, slug: 'gratis-es', estado: al.estado, lectura: {} }; } break;
+      case 'mt_alta_web_poner': LLAMADAS.push([fn, a]); al.estado = 'leyendo'; return { ok: true, autoservicio: true, estado: 'leyendo' };
       case 'mt_whatsapp_solicitud': LLAMADAS.push([fn, a]); return { ok: true, plan_ok: plan !== 'gratis', estado: wa.estado, enviada_en: null, datos: { ...wa.datos }, faltan: [], puede_cambiar: true };
       case 'mt_whatsapp_solicitud_guardar': LLAMADAS.push([fn, a]); Object.assign(wa.datos, a.p); if (a.p_enviar) wa.estado = 'enviada';
         return { ok: true, plan_ok: true, estado: wa.estado, enviada_en: a.p_enviar ? ahora() : null, datos: { ...wa.datos }, faltan: [], puede_cambiar: true };
@@ -1259,29 +1302,22 @@ function conPrimeros(o = {}){
     }
     return base(fn, a);
   };
-  return { ...c, pp, wa, eq };
+  return { ...c, al, wa, eq };
 }
-const filasPP = p => p.$$('.pp-lista li').length;
 const preguntar = async (p, t) => { escribir(p.w, p.$('#pl-vtxt'), t); p.$('form.pl-vform').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(150); };
 const VISTA_DE = p => p.w.document.body.dataset.vista;   // 06o: la lista y los pasos van con «Tu asistente» marcado en el menú
 
-await seccion('Primeros pasos (Free, sin web): se entra por la lista y «Pon tu web»', async () => {
-  const c = conPrimeros({ estado: 'sin_web' });
+await seccion('Sin web (SQL 500): «Pon tu web» arriba y Pruébalo tapado', async () => {
+  const c = conAlta({ estado: 'sin_web' });
   const p = await entrar(c); await espera(150);
-  comprobar('06o: entra en Tu asistente, por su lista', p.$('nav button.on')?.dataset.v + '|' + p.$('#vista h2')?.textContent + '|' + !p.$('nav button[data-v="primeros"]:not([hidden])'), 'asistente|Tu asistente|true');
-  comprobar('06t: el menú no cuenta lo que falta', !!p.$('#navpp') && p.$('#navpp').hidden, true);
-  comprobar('06l: «Pon tu web» arriba y no repetido en la lista (4 filas de 5 pasos)', filasPP(p) + '|' + p.$$('.pp-lista li').filter(li => /Pon tu web/.test(li.textContent)).length
-    + '|' + /Te quedan 5 pasos/.test(p.$('.pp-avance').textContent), '4|0|true');
-  comprobar('06l: el número del menú no lleva la clase de las tarjetas (tapaba «Primeros pasos»)', p.$('#navpp').className, 'navn ppn');
+  comprobar('entra en Tu asistente', p.$('nav button.on')?.dataset.v + '|' + p.$('#vista h2')?.textContent, 'asistente|Tu asistente');
   comprobar('06l: Pruébalo antes de leer la web: el chat con su saludo, apagado', !!p.$('.pl-vista-tapada .pl-ventana') && p.$('#pl-vtxt').disabled && !p.$('#pl-ideas')
     && /Hola, ¿en qué te puedo ayudar\?/.test(p.$('#pl-lado').textContent), true);
   comprobar('06o: dice qué falta para preguntarle', p.$('#pl-lado-txt')?.textContent + '|' + p.$('#pl-vtxt').placeholder,
     'Tu agente ya saluda. Pon tu web y podrás preguntarle por tus precios y horarios.|Disponible cuando leamos tu web');
-  comprobar('06o: cada paso es una fila que se pulsa entera; «Empezar» en el siguiente', p.$$('.pp-lista button.pp-paso').length + '|' + p.$$('.pp-empezar').length, '4|0');   // sin web, lo primero es la caja «Pon tu web»
   comprobar('06l: «Tu asistente» con su propio icono (no el destello de «Pregúntame»)', !!p.$('nav button[data-v="asistente"] svg rect'), true);
-  comprobar('sin WhatsApp ni equipo en Free', !!p.$('[data-p="whatsapp"]') || !!p.$('[data-p="equipo"]'), false);
-  comprobar('la caja grande «Pon tu web»', /Pon tu web/.test(p.$('.pp-web')?.textContent || ''), true);
-  comprobar('Pruébalo tapado hasta leer la web', !!p.$('.pl-vista-tapada'), true);
+  comprobar('la caja grande «Pon tu web», con «No tengo web»', /Pon tu web/.test(p.$('.pp-web')?.textContent || '') && !!p.$('[data-pp="sinweb"]'), true);
+  comprobar('sin «Lo que sabe» hasta tener algo', !!p.$('#pl-sec-sabe'), false);
   foto(p, 'asistente-sinweb');
   p.$('#pp-web').value = 'gratis';
   p.$('form[data-pp="webform"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(80);
@@ -1289,18 +1325,16 @@ await seccion('Primeros pasos (Free, sin web): se entra por la lista y «Pon tu 
   p.$('#pp-web').value = 'https://www.gratis.es';
   p.$('form[data-pp="webform"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(150);
   comprobar('pone la web (sin https://)', llamo('mt_alta_web_poner').pop()?.[1].p_web, 'www.gratis.es');
-  comprobar('y enseña las fases de la lectura', p.$$('#pp-fases li').length, 5);
+  comprobar('y enseña las fases de la lectura', p.$$('#pl-fases li').length, 5);
   p.w.close();
 });
 
-await seccion('06l: logo del chat (SQL 505) y «Siguiente paso»', async () => {
-  const c = conPrimeros({ estado: 'revisar' });
+await seccion('06l: logo del chat (SQL 505), en «Personalizar»', async () => {
+  const c = conAlta({ estado: 'revisar' });
   const p = await entrar(c); await espera(150);
-  await clic(p, p.$('[data-pp="hacer"][data-p="disena"]'), 150);
-  comprobar('Diseña tu agente: «Subir tu logo» y el saludo fijo', !!p.$('#pl-logo') && /Subir tu logo/.test(p.$('.pl-logo').textContent) && /Este saludo lo ponemos nosotros/.test(p.$('#vista').textContent), true);
-  comprobar('06o: arriba «Tu asistente» y «Paso 2 de 5»', p.$('.pp-pcab [data-pp="lista"]')?.textContent.trim() + '|' + p.$('.pp-pcab .pp-cuenta')?.textContent + '|' + p.$('#vista h2')?.textContent, 'Tu asistente|Paso 2 de 5|Diseña tu agente');
-  comprobar('abajo, «Ya lo he hecho» y «Siguiente paso»', p.$$('#vista .pp-pie button').map(b => b.dataset.pp).join(), 'marcar,siguiente');
-  foto(p, 'paso-disena');
+  p.$('#pl-personalizar').open = true;
+  comprobar('«Subir tu logo» y el saludo fijo', !!p.$('#pl-personalizar #pl-logo') && /Subir tu logo/.test(p.$('.pl-logo').textContent) && /Este saludo lo ponemos nosotros/.test(p.$('#pl-personalizar').textContent), true);
+  foto(p, 'asistente-personalizar');
   await p.ev("plLogoSubir(new Blob(['x'], { type: 'image/webp' }), 'image/webp')"); await espera(150);
   const sub = INVOCADAS.find(x => x[0] === 'storage.upload')?.[1];
   comprobar('sube a «chat-logos», en la carpeta de su empresa', sub?.b + '|' + /^gratis-es\/logo-\d{13}\.webp$/.test(sub?.ruta) + '|' + sub?.tipo, 'chat-logos|true|image/webp');
@@ -1309,44 +1343,40 @@ await seccion('06l: logo del chat (SQL 505) y «Siguiente paso»', async () => {
   await clic(p, p.$('[data-pl="logoquita"]'), 150);
   comprobar('«Quitar»: lo quita del chat y borra el archivo', llamo('mt_chat_web_logo_guardar').pop()?.[1].p_ruta === '' && INVOCADAS.find(x => x[0] === 'storage.remove')?.[1].l[0] === sub?.ruta
     && !p.$('.pl-vcab img'), true);
-  await clic(p, p.$('#vista .pp-pie [data-pp="siguiente"]'), 200);
-  comprobar('«Siguiente paso» desde Diseña lleva a Cómo habla', p.$('nav button.on')?.dataset.v + '|' + p.$('.pp-pcab')?.dataset.paso, 'asistente|habla');
-  comprobar('06o: en Tu asistente, sin franja (la cabecera ya lo dice)', !!p.$('#ppfranja') + '|' + p.$('.pp-pcab .pp-cuenta')?.textContent, 'false|Paso 3 de 5');
-  foto(p, 'paso-habla');
-  await clic(p, p.$('#vista .pp-pie [data-pp="siguiente"]'), 200);
-  comprobar('y de ahí a Pruébalo y lo que sabe', p.$('.pp-pcab')?.dataset.paso, 'probar');
+  comprobar('después de cambiar el logo, «Personalizar» sigue abierto', p.$('#pl-personalizar')?.open, true);
   p.w.close();
 });
 
-await seccion('06m: «Tu agente tiene dudas» (SQL 506): precios que chocan, lo que falta y el PDF', async () => {
-  const dudas = { precios: [{ id: 7, servicio: 'Puesto fijo', opciones: ['360 €/mes', 'De 250 a 380 €/mes'], rango: 'Entre 250 y 380 €/mes' }],
-    faltan: ['Horario', 'Precio de los despachos', 'Si hay parking'], sin_precio: 2 };
-  const c = conPrimeros({ estado: 'revisar', dudas });
-  const p = await entrar(c); await espera(150);
-  const caja = () => p.$('#pp-dudas')?.textContent.replace(/\s+/g, ' ') || '';
-  foto(p, 'asistente-dudas');
-  comprobar('en Primeros pasos, arriba: el precio que choca con sus dos opciones', /Tu web da precios distintos para «Puesto fijo»/.test(caja())
-    && p.$$('#pp-dudas [data-pl="precio"][data-v]').map(b => b.dataset.v).join('|'), '360 €/mes|De 250 a 380 €/mes');
-  comprobar('y dice qué contesta mientras tanto', /tu agente dice «Entre 250 y 380 €\/mes»/.test(caja()), true);
-  comprobar('lo que falta, con un botón para contestarlo', p.$$('.pp-faltan li').map(li => li.textContent).join('|') === 'Horario|Precio de los despachos|Si hay parking' && p.$('[data-pl="faltan"]')?.textContent.trim(), 'Contestar 3 preguntas');
-  comprobar('d5: servicios sin precio: subir el PDF de tarifas', /2 servicios no tienen precio/.test(caja()) && !!p.$('#pp-dudas [data-pl="pdf"]'), true);
-  await clic(p, p.$('#pp-dudas [data-v="360 €/mes"]'), 200);
+await seccion('06w: aviso de precios que chocan (SQL 506 y 537)', async () => {
+  const precio = { clave: 'precio:7', tipo: 'precio', id: 7, servicio: 'Puesto fijo', opciones: ['360 €/mes', 'De 250 a 380 €/mes'], rango: 'Entre 250 y 380 €/mes',
+    texto: 'Tu web da varios precios para Puesto fijo (360 €/mes, De 250 a 380 €/mes). Hasta que nos digas cuál es, tu asistente da el rango.' };
+  const c = conAlta({ estado: 'confirmada', avisos: [precio] });
+  const p = await entrar(c);
+  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
+  const caja = () => p.$('#pl-avisos')?.textContent.replace(/\s+/g, ' ') || '';
+  foto(p, 'asistente-avisos');
+  comprobar('el aviso, con las dos opciones para elegir de un toque', /Tu web da varios precios para Puesto fijo/.test(caja())
+    && p.$$('#pl-avisos [data-pl="precio"][data-v]').map(b => b.dataset.v).join('|'), '360 €/mes|De 250 a 380 €/mes');
+  comprobar('y «U otro precio» y «No hace falta»', !!p.$('#pp-otro-7') && !!p.$('#pl-avisos [data-pl="avisono"][data-clave="precio:7"]'), true);
+  await clic(p, p.$('#pl-avisos [data-v="360 €/mes"]'), 200);
   comprobar('un toque elige el precio', JSON.stringify(llamo('mt_alta_precio_elegir').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_id: 7, p_precio: '360 €/mes' }));
-  comprobar('y la duda desaparece', /precios distintos/.test(caja()), false);
-  await clic(p, p.$('[data-pl="faltan"]'), 120);
-  comprobar('«Contestar» abre las preguntas de lo que falta', p.$$('#mbox .pl-preg label').map(l => l.textContent.trim()).join('|'), '1. Horario|2. Precio de los despachos|3. Si hay parking');
-  p.$('#pl-dp0').value = 'De 8 a 20 h';
-  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 150);
-  const pd = llamo('mt_conocimiento_pedir').pop()?.[1].p;
-  comprobar('se ordenan con la IA como las 5 preguntas', pd?.tipo + '|' + pd?.respuestas.map(x => x.pregunta).join('/') + '|' + pd?.respuestas[0].respuesta, 'preguntas|Horario/Precio de los despachos/Si hay parking|De 8 a 20 h');
-  await p.ev('plPrimeros(true)'); await espera(150);
-  comprobar('contestadas, no vuelven a salir', /No lo hemos encontrado/.test(caja()), false);
+  comprobar('y el aviso desaparece', /varios precios/.test(caja()), false);
   p.w.close();
 });
 
 await seccion('06t (SQL 515): Free con varios centros en la web elige uno', async () => {
   const centros = ['Aticco Sants', 'Aticco Castellana', 'Aticco Picoas'].map((n, i) => ({ id: 10 + i, nombre: n, direccion: '', ciudad: ['Barcelona', 'Madrid', 'Lisboa'][i], activo: true }));
-  const p = await entrar(conPrimeros({ estado: 'revisar', centros: { limite: 1, pedir: true, elegido: null, centros } })); await espera(200);
+  // 06w (537): el centro lo elige el alta; el aviso deja cambiarlo
+  const a = await entrar(conAlta({ estado: 'confirmada', centros: { limite: 1, pedir: false, elegido: { id: 10, nombre: 'Aticco Sants' }, centros },
+    avisos: [{ clave: 'centro', tipo: 'centro', id: 10, texto: 'Hemos elegido el centro de Aticco Sants. Cámbialo si no es el tuyo.' }] }));
+  await clic(a, a.$('nav button[data-v="asistente"]'), 200);
+  comprobar('aviso del centro elegido solo, con el selector de los 3 centros', /Hemos elegido el centro de Aticco Sants/.test(a.$('#pl-avisos')?.textContent || '') + '|' + a.$$('#pl-avi-centro option').length + '|' + a.$('#pl-avi-centro')?.value, 'true|3|10');
+  a.$('#pl-avi-centro').value = '12';
+  await clic(a, a.$('#pl-avisos [data-pl="centroelegir"]'), 250);
+  comprobar('guarda el que elige y el aviso se va', llamo('mt_alta_centro_elegir').pop()?.[1].p_id + '|' + !!a.$('#pl-avisos'), '12|false');
+  comprobar('y «Lo que sabe» dice cuál atiende', /Tu agente atiende Aticco Picoas\./.test(a.$('#pl-sec-sabe .pp-centro-ya')?.textContent.replace(/\s+/g, ' ') || ''), true);
+  a.w.close();
+  const p = await entrar(conAlta({ estado: 'revisar', centros: { limite: 1, pedir: true, elegido: null, centros } })); await espera(200);
   foto(p, 'asistente-centros');
   comprobar('pide elegir el centro, con los 3 de la web', /¿Qué centro atiende tu agente\?/.test(p.$('#pp-centro')?.textContent || '') && p.$$('#pp-centro-sel option').length, 4);
   comprobar('la ciudad al lado si el nombre no la dice', p.$$('#pp-centro-sel option')[1].textContent, 'Aticco Sants (Barcelona)');
@@ -1360,14 +1390,14 @@ await seccion('06t (SQL 515): Free con varios centros en la web elige uno', asyn
 });
 
 await seccion('06t: la prueba con clientes inventados solo la lanza el cliente', async () => {
-  let c = conPrimeros({ estado: 'revisar', autoToca: true });
+  let c = conAlta({ estado: 'revisar', autoToca: true });
   let p = await entrar(c); await espera(300);
   comprobar('al entrar con la web leída no se lanza sola', llamo('mt_chat_web_simular_auto').length + llamo('mt_chat_web_simular_empezar').length, 0);
   comprobar('ni sale el recuadro de la prueba automática', !!p.$('#pp-auto') || !!p.$('#pp-listoweb'), false);
   comprobar('el cliente tiene «Probar con 4 clientes inventados» en Pruébalo', !!p.$('#pl-lado [data-pl="simular"]'), true);
   p.w.close();
   // El juez dice que se inventó el descuento: aviso al equipo por «Avisar de un fallo», sin escribir al cliente
-  c = conPrimeros({ estado: 'revisar' });
+  c = conAlta({ estado: 'revisar' });
   p = await entrar(c, { respuestaChat: (u, b) => b.paso === 'visitante' ? { ok: false } : b.paso === 'juez'
     ? { ok: true, nota: { bien: b.sesion !== 's2', resumen: 'Ofreció un 20 %.', puntos: [] } } : { ok: true, texto: 'Te hago un 20 %.' } });
   await clic(p, p.$('#pl-lado [data-pl="simular"]'), 200);
@@ -1396,30 +1426,18 @@ await seccion('06m (c5): formulario de contacto en Pruébalo cuando el agente no
   p.w.close();
 });
 
-await seccion('Primeros pasos (Individual): 8 pasos, marcar y el formulario de WhatsApp', async () => {
-  const c = conPrimeros({ plan: 'centro' });
+await seccion('06w · Conexiones (Individual del alta): «Quiero WhatsApp» abre su formulario', async () => {
+  const c = conAlta({ plan: 'centro', estado: 'confirmada' });
   const p = await entrar(c); await espera(150);
-  comprobar('Individual: 8 pasos', filasPP(p), 8);
-  comprobar('con la web leída, Pruébalo ya no está tapado', !!p.$('.pl-vista-tapada'), false);
-  foto(p, 'asistente-individual');
-  comprobar('06o: «Empezar» en el siguiente paso', p.$$('.pp-empezar').length + '|' + p.$('li.sig .pp-empezar')?.closest('button')?.dataset.p, '1|disena');
   // 06n (09/12): en los de pago sale en el menú; dentro dice que no está en el plan
   comprobar('el menú enseña Tu equipo (de pago)', visibles(p).includes('equipo'), true);
-  // 06o: «Ya lo he hecho» va dentro del paso (aquí, en la franja de Conexiones)
-  await clic(p, p.$('[data-pp="hacer"][data-p="correo"]'), 150);
-  foto(p, 'conexiones-franja');
-  comprobar('el correo abre Conexiones con la franja', p.$('nav button.on')?.dataset.v + '|' + /Paso \d de 8 · Conecta tu correo/.test(p.$('#ppfranja')?.textContent.replace(/\s+/g, ' ') || ''), 'conexiones|true');
-  await clic(p, p.$('#ppfranja [data-pp="marcar"][data-p="correo"]'), 120);
-  comprobar('«Ya lo he hecho» marca el paso', JSON.stringify(llamo('mt_primeros_marcar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_paso: 'correo', p_hecho: true }));
-  comprobar('06t: y el menú sigue sin número', p.$('#navpp').hidden, true);
-  await clic(p, p.$('#ppfranja [data-pp="lista"]'), 150);
-  await clic(p, p.$('[data-pp="hacer"][data-p="habla"]'), 150);
-  comprobar('la fila de Cómo habla abre su paso en Tu asistente', p.$('nav button.on')?.dataset.v + '|' + p.$('.pp-pcab')?.dataset.paso, 'asistente|habla');
-  comprobar('con «Tu asistente» arriba para volver', !!p.$('.pp-pcab [data-pp="lista"]'), true);
-  await clic(p, p.$('.pp-pcab [data-pp="lista"]'), 150);
-  comprobar('«Tu asistente» vuelve a la lista', VISTA_DE(p) + '|' + !!p.$('#ppfranja'), 'primeros|false');
-  await clic(p, p.$('[data-pp="hacer"][data-p="whatsapp"]'), 150);
-  comprobar('WhatsApp se abre aquí mismo, con el número del alta', p.$('#pp-wa-numero')?.value, '+34600111222');
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
+  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 200);
+  comprobar('no lo pide sin datos', llamo('mt_conexion_pedir').length, 0);
+  comprobar('el formulario se abre en Conexiones', VISTA_DE(p) + '|' + p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pp-wa'), 'conexiones|conexiones|true');
+  comprobar('con «← Conexiones» para volver y sin pasos', !!p.$('#vista [data-pl="wavolver"]') + '|' + !!p.$('#vista [data-pp="marcar"], #vista [data-pp="siguiente"]'), 'true|false');
+  foto(p, 'conexiones-whatsapp');
+  comprobar('WhatsApp, con el número del alta', p.$('#pp-wa-numero')?.value, '+34600111222');
   comprobar('lista de lo que falta', p.$$('#pp-wa-check li').length, 7);
   escribir(p.w, p.$('#pp-wa-nombre'), 'Centro Sol');
   await espera(1000);
@@ -1438,28 +1456,25 @@ await seccion('Primeros pasos (Individual): 8 pasos, marcar y el formulario de W
   await clic(p, p.$('[data-pp="waenviar"]'), 200);
   const env = llamo('mt_whatsapp_solicitud_guardar').pop()?.[1];
   comprobar('envía a SimpliaSpain', env?.p_enviar, true);
-  comprobar('y vuelve a la lista', filasPP(p), 8);
-  p.w.close();
-});
-
-await seccion('Conexiones con Primeros pasos: «Quiero WhatsApp» abre el formulario', async () => {
-  const p = await entrar(conPrimeros({ plan: 'centro' })); await espera(150);
-  await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
+  comprobar('y vuelve a las tarjetas de Conexiones', !!p.$('#pp-wa') + '|' + !!p.$('.pl-cons'), 'false|true');
   await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 200);
-  comprobar('no lo pide sin datos', llamo('mt_conexion_pedir').length, 0);
-  comprobar('abre el formulario', VISTA_DE(p) + '|' + !!p.$('#pp-wa'), 'primeros|true');
+  await clic(p, p.$('#vista [data-pl="wavolver"]'), 150);
+  comprobar('«← Conexiones» vuelve sin enviar', !!p.$('#pp-wa') + '|' + !!p.$('.pl-cons'), 'false|true');
+  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 200);
+  await clic(p, p.$('nav button[data-v="latido"]'), 100);
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
+  comprobar('al salir y volver, Conexiones abre con sus tarjetas', !!p.$('#pp-wa') + '|' + !!p.$('.pl-cons'), 'false|true');
   p.w.close();
 });
 
 await seccion('Tu equipo (Equipo): ver, cambiar acceso e invitar', async () => {
-  const c = conPrimeros({ plan: 'red' });
+  const c = conAlta({ plan: 'red' });
   c.eq.personas.push({ user_id: 'u2', nombre: 'Luis', email: 'luis@gratis.es', rol: 'mirar', yo: false, principal: false, entro: false });
   const p = await entrar(c); await espera(150);
-  comprobar('Equipo: 9 pasos', filasPP(p), 9);
   comprobar('el menú enseña Tu equipo', visibles(p).includes('equipo'), true);
   await clic(p, p.$('nav button[data-v="equipo"]'), 200);
   comprobar('lista las personas', p.$$('.eq-tabla tbody tr').length, 2);
-  comprobar('abrir Tu equipo marca el paso', llamo('mt_primeros_marcar').some(x => x[1].p_paso === 'equipo'), true);
+  comprobar('06w: ya no marca ningún paso', llamo('mt_primeros_marcar').length + llamo('mt_primeros_pasos').length, 0);
   comprobar('quien no ha entrado tiene Reenviar', !!p.$('[data-eq="reenviar"][data-u="u2"]'), true);
   const sel = p.$('select[data-eq="rol"][data-u="u2"]'); sel.value = 'editar'; sel.dispatchEvent(new p.w.Event('change', { bubbles: true })); await espera(120);
   comprobar('cambia el acceso', JSON.stringify(llamo('mt_equipo_rol').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_user: 'u2', p_rol: 'editar' }));
