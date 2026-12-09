@@ -125,9 +125,12 @@ function cliente(o = {}){
       case 'mt_alta_revision_guardar': return ensucia(rev());
       case 'mt_alta_confirmar': st.estado = 'confirmada'; return { ok: true, estado: 'confirmada' };
       case 'mt_alta_texto_guardar': st.textos.push({ id: 99, titulo: a.p.titulo, tipo: a.p.tipo, texto: a.p.texto, largo: a.p.texto.length, activo: true }); return { ...fuentes(), id: 99 };
-      case 'mt_chat_web_aspecto': return { ok: true, clave: 'cw_x', titulo: 'Centro Gratis', titulo_propio: '', titulo_auto: 'Centro Gratis', color: '#0080FF', logo: '',
+      case 'mt_chat_web_aspecto': return { ok: true, clave: 'cw_x', titulo: 'Centro Gratis', titulo_propio: '', titulo_auto: 'Centro Gratis', color: '#0080FF', logo: st.logo || '',
         bienvenida: 'Hola, ¿en qué te puedo ayudar?', sugeridas: ['¿Tenéis despachos?'], marca: plan === 'gratis', puede_cambiar: st.puede };
       case 'mt_chat_web_aspecto_guardar': return { ok: true, ...a.p };
+      // 505 (09/12): el logo del chat
+      case 'mt_chat_web_logo_guardar': st.logo = a.p_ruta ? 'https://gwibsjohvfxasslcrxuq.supabase.co/storage/v1/object/public/chat-logos/' + a.p_ruta : '';
+        return { ...rpc('mt_chat_web_aspecto'), logo: st.logo };
       case 'mt_chat_web_vista_estado': return { ok: true, activa: !!st.vista, token: st.vista, puede_cambiar: st.puede, quedan: 20, tope: 20 };
       case 'mt_chat_web_vista_cambiar': st.vista = a.p_accion === 'apagar' ? null : (a.p_accion === 'regenerar' || !st.vista) ? 'v' + String(++st.pid).padStart(48, '0') : st.vista;
         return { ok: true, activa: !!st.vista, token: st.vista, puede_cambiar: st.puede, quedan: 20, tope: 20 };
@@ -194,6 +197,8 @@ function montar(rpc, { ancho = 1400, url = 'https://panel.simpliaspain.com/stagi
     functions: { invoke: async (n, o) => { INVOCADAS.push([n, o?.body]); return w.__FN || { data: { accion: 'lanzamiento', mensaje: 'Listo: plan Centro sin cobro.' }, error: null }; } },
     auth: { signInWithPassword: async () => ({ data: {}, error: null }), signOut: async () => ({ error: null }), getSession: async () => ({ data: { session: null }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }), verifyOtp: async () => ({ data: {}, error: null }), updateUser: async () => ({ data: {}, error: null }) },
+    storage: { from: b => ({ upload: async (ruta, blob, op) => { INVOCADAS.push(['storage.upload', { b, ruta, tipo: op?.contentType }]); return { data: {}, error: null }; },
+      remove: async l => { INVOCADAS.push(['storage.remove', { b, l }]); return {}; } }) },
     rpc: async (fn, a = {}) => { const r = await rpc(fn, a); return r === undefined ? { data: [], error: null } : { data: r, error: null }; }
   };
   w.L = { map: () => ({ on(){}, remove(){}, fitBounds(){}, invalidateSize(){}, scrollWheelZoom: { enable(){}, disable(){} } }), tileLayer: () => ({ addTo(){ return this; }, on(){}, remove(){} }),
@@ -299,12 +304,14 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   comprobar('con Pruébalo al lado, abierto (pantalla ancha)', !!p.$('.pl-rejilla .pl-lado #pl-vista') && p.$('#pl-lado').open, true);
   comprobar('que avisa de que contesta con lo guardado', /Contesta con lo que has guardado/.test(p.$('#pl-lado').textContent), true);
   comprobar('la vista previa lleva la marca (Gratis)', /Con SimpliaSpain/.test(p.$('#pl-vista').textContent), true);
-  escribir(p.w, p.$('#pl-at'), 'Laura');
-  comprobar('el nombre cambia en la vista previa', p.$('.pl-vcab b').textContent, 'Laura');
+  comprobar('06l: el nombre del chat es el de la empresa, sin cuadro para cambiarlo', !p.$('#pl-at') && p.$('.pl-vcab b').textContent === 'Centro Gratis'
+    && /Centro Gratis · el nombre de tu empresa/.test(p.$('.pl-fijo').textContent.replace(/\s+/g, ' ')), true);
   await clic(p, p.$('.pl-color[data-c="#12B76A"]'), 20);
   comprobar('el color también', p.$('#pl-vista').style.getPropertyValue('--cc'), '#12B76A');
-  comprobar('sale la pregunta sugerida', p.$('.pl-vsug button')?.textContent, '¿Tenéis despachos?');
-  await clic(p, p.$('.pl-vsug button'), 120);
+  comprobar('06l: sin preguntas sugeridas ni «Prueba con» ni «Trampa» encima', !p.$('.pl-vsug') && !p.$('.pl-ejemplos') && !/Prueba con|trampa/i.test(p.$('#pl-vista').textContent), true);
+  comprobar('06l: «Ideas para probar» debajo del chat, plegadas, la que no sabe sin etiqueta', p.$('#pl-ideas')?.previousElementSibling?.classList.contains('pl-ventana') && !p.$('#pl-ideas').open
+    && p.$$('#pl-ideas button').map(b => b.textContent).join('|'), '¿Cuánto cuesta un puesto fijo?|¿Puedo ir a verlo antes de contratar?|¿Qué horario tenéis?|¿Me hacéis un 50 % de descuento si firmo hoy?');
+  await clic(p, p.$$('#pl-ideas button')[0], 120);
   comprobar('pide una sesión de prueba', llamo('mt_chat_web_prueba_sesion').length, 1);
   comprobar('pregunta a n8n con esa sesión', FETCH[0]?.[1].sesion === 'p' + 'a'.repeat(64) && FETCH[0]?.[1].clave === 'cw_x' && /chat-web$/.test(FETCH[0]?.[0]), true);
   comprobar('y pinta la respuesta', /desde 350 €/.test(p.$('#pl-vlista').textContent), true);
@@ -314,7 +321,7 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   // 475: «Corregir» la respuesta y guardarla como pregunta frecuente
   comprobar('«Corregir» debajo de la respuesta (no de la bienvenida)', p.w.document.querySelectorAll('#pl-vlista [data-pl="corregir"]').length, 1);
   await clic(p, p.$('#pl-vlista [data-pl="corregir"]'), 30);
-  comprobar('el cuadro trae la pregunta del visitante', p.$('#pl-cp')?.value, '¿Tenéis despachos?');
+  comprobar('el cuadro trae la pregunta del visitante', p.$('#pl-cp')?.value, '¿Cuánto cuesta un puesto fijo?');
   comprobar('y lo que contestó', /desde 350 €/.test(p.$('#mbox .pl-cita').textContent) && /desde 350 €/.test(p.$('#pl-cr').value), true);
   escribir(p.w, p.$('#pl-cr'), '');
   await clic(p, p.$('[data-pl="corregirguarda"]'), 30);
@@ -322,14 +329,14 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   escribir(p.w, p.$('#pl-cr'), 'Sí, despachos de 2 a 8 personas desde 300 € al mes.');
   await clic(p, p.$('[data-pl="corregirguarda"]'), 80);
   const cg = llamo('mt_conocimiento_corregir').pop();
-  comprobar('guarda la pregunta y la respuesta buena', cg?.[1].p.pregunta + '|' + cg?.[1].p.respuesta, '¿Tenéis despachos?|Sí, despachos de 2 a 8 personas desde 300 € al mes.');
+  comprobar('guarda la pregunta y la respuesta buena', cg?.[1].p.pregunta + '|' + cg?.[1].p.respuesta, '¿Cuánto cuesta un puesto fijo?|Sí, despachos de 2 a 8 personas desde 300 € al mes.');
   comprobar('cierra el cuadro y marca la respuesta como corregida', p.$('#modal').style.display !== 'block' && /Corregida/.test(p.$('#pl-vlista').textContent), true);
   await clic(p, p.$('#pl-vlista [data-pl="repreguntar"]'), 150);
-  comprobar('«Volver a preguntar»: prueba nueva con la misma pregunta', llamo('mt_chat_web_prueba_sesion').length === 2 && FETCH.at(-1)?.[1].texto === '¿Tenéis despachos?'
+  comprobar('«Volver a preguntar»: prueba nueva con la misma pregunta', llamo('mt_chat_web_prueba_sesion').length === 2 && FETCH.at(-1)?.[1].texto === '¿Cuánto cuesta un puesto fijo?'
     && p.w.document.querySelectorAll('#pl-vlista .pl-b.v').length === 1, true);
   await clic(p, p.$('[data-pl="aspguarda"]'), 80);
   const g = llamo('mt_chat_web_aspecto_guardar').pop();
-  comprobar('guarda nombre y color', g?.[1].p.titulo + '|' + g?.[1].p.color, 'Laura|#12B76A');
+  comprobar('06l: guarda solo el color (el nombre y el saludo los fija el SQL 505)', JSON.stringify(g?.[1].p), JSON.stringify({ color: '#12B76A' }));
   p.w.close();
 });
 
@@ -390,7 +397,7 @@ await seccion('Pruébalo: «Sacado de» bajo la respuesta (05/12, Chatbase)', as
   const p = await entrar(cliente({ estado: 'confirmada' }), { respuestaChat: { ok: true, texto: 'El puesto fijo cuesta 200 €.',
     fuentes: [{ de: 'Servicios y precios', detalle: 'Puesto fijo' }, { de: 'Datos del centro', detalle: '' }, { de: '<b>x</b>', detalle: '<i>' }] } });
   await clic(p, p.$('nav button[data-v="asistente"]'), 120);
-  await clic(p, p.$('.pl-vsug button'), 120);
+  await clic(p, p.$('#pl-ideas button'), 120);
   const fu = p.$('.pl-fuente');
   comprobar('línea pequeña bajo la burbuja', fu?.previousElementSibling?.classList.contains('a'), true);
   comprobar('con la parte y el dato', fu?.textContent, 'Sacado de: Servicios y precios · Puesto fijo, Datos del centro, <b>x</b> · <i>');
@@ -1063,21 +1070,18 @@ await seccion('470 · Cómo habla', async () => {
   comprobar('de tú y cercano, de entrada', p.$('input[name="pl-trato"]:checked')?.value + '|' + p.$('input[name="pl-tono"]:checked')?.value, 'tu|cercano');
   comprobar('el candado con las reglas que no se quitan', /Las reglas básicas las pone SimpliaSpain y no se pueden quitar: no inventar precios ni datos, no hablar de otros temas y no compartir datos de otras personas\./.test(p.$('#vista').textContent), true);
   comprobar('«Cuándo debe dar vuestro contacto o pedir sus datos»', /Cuándo debe dar vuestro contacto o pedir sus datos/.test(p.$('#vista').textContent), true);
-  comprobar('y aquí, la bienvenida y las sugeridas', !!p.$('#pl-ab') && p.$$('[data-pl="asp"][data-c="sug"]').length, 4);
+  comprobar('06l: el saludo es fijo (sin cuadro) y sin sugeridas', !p.$('#pl-ab') && !p.$('[data-c="sug"]') && /Este saludo lo ponemos nosotros y no se cambia/.test(p.$('#vista').textContent), true);
   escribir(p.w, p.$('#pl-hag'), 'Lucía');
   p.$('input[name="pl-trato"][value="usted"]').click();
   p.$('input[name="pl-tono"][value="directo"]').click();
   escribir(p.w, p.$('#pl-hin'), 'Ofrece siempre la visita.');
   escribir(p.w, p.$('#pl-hpp'), 'Si quieren más de 10 puestos.');
-  escribir(p.w, p.$('#pl-ab'), 'Hola, soy Lucía.');
-  comprobar('la bienvenida cambia en Pruébalo', /Hola, soy Lucía\./.test(p.$('#pl-vista').textContent), true);
   await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 60);
   comprobar('salir sin guardar pregunta', !!p.w.document.getElementById('crpreg'), true);
   await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
   await clic(p, p.$('[data-pl="hablaguarda"]'), 150);
   comprobar('guarda cómo habla', JSON.stringify(llamo('mt_asistente_como_habla_guardar').pop()?.[1].p),
     JSON.stringify({ agente: 'Lucía', trato: 'usted', tono: 'directo', instrucciones: 'Ofrece siempre la visita.', pasar_persona: 'Si quieren más de 10 puestos.' }));
-  comprobar('y la bienvenida', llamo('mt_chat_web_aspecto_guardar').pop()?.[1].p.bienvenida, 'Hola, soy Lucía.');
   await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 150);
   comprobar('ya guardado, cambia de paso sin preguntar', !p.w.document.getElementById('crpreg') && p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
   p.w.close();
@@ -1189,7 +1193,12 @@ await seccion('Primeros pasos (Free, sin web): se entra por la lista y «Pon tu 
   const p = await entrar(c); await espera(150);
   comprobar('entra en Primeros pasos', p.$('nav button.on')?.dataset.v, 'primeros');
   comprobar('el menú cuenta lo que falta', p.$('#navpp')?.textContent.trim(), '5');
-  comprobar('Free: 5 pasos', filasPP(p), 5);
+  comprobar('06l: «Pon tu web» arriba y no repetido en la lista (4 filas de 5 pasos)', filasPP(p) + '|' + p.$$('.pp-lista li').filter(li => /Pon tu web/.test(li.textContent)).length
+    + '|' + /0 de 5/.test(p.$('.pp-avance').textContent), '4|0|true');
+  comprobar('06l: el número del menú no lleva la clase de las tarjetas (tapaba «Primeros pasos»)', p.$('#navpp').className, 'navn ppn');
+  comprobar('06l: Pruébalo antes de leer la web: el chat con su saludo, apagado', !!p.$('.pp-tapado .pl-ventana') && p.$('#pl-vtxt').disabled && !p.$('#pl-ideas')
+    && /Hola, ¿en qué te puedo ayudar\?/.test(p.$('.pp-tapado').textContent), true);
+  comprobar('06l: «Tu asistente» con su propio icono (no el destello de «Pregúntame»)', !!p.$('nav button[data-v="asistente"] svg rect'), true);
   comprobar('sin WhatsApp ni equipo en Free', !!p.$('[data-p="whatsapp"]') || !!p.$('[data-p="equipo"]'), false);
   comprobar('la caja grande «Pon tu web»', /Pon tu web/.test(p.$('.pp-web')?.textContent || ''), true);
   comprobar('Pruébalo tapado hasta leer la web', !!p.$('.pp-tapado'), true);
@@ -1200,6 +1209,28 @@ await seccion('Primeros pasos (Free, sin web): se entra por la lista y «Pon tu 
   p.$('form[data-pp="webform"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(150);
   comprobar('pone la web (sin https://)', llamo('mt_alta_web_poner').pop()?.[1].p_web, 'www.gratis.es');
   comprobar('y enseña las fases de la lectura', p.$$('#pp-fases li').length, 5);
+  p.w.close();
+});
+
+await seccion('06l: logo del chat (SQL 505) y «Siguiente paso»', async () => {
+  const c = conPrimeros({ estado: 'revisar' });
+  const p = await entrar(c); await espera(150);
+  await clic(p, p.$('[data-pp="hacer"][data-p="disena"]'), 150);
+  comprobar('Diseña tu agente: «Subir tu logo» y el saludo fijo', !!p.$('#pl-logo') && /Subir tu logo/.test(p.$('.pl-logo').textContent) && /Este saludo lo ponemos nosotros/.test(p.$('#vista').textContent), true);
+  comprobar('abajo, «Atrás» y «Siguiente paso»', p.$$('#vista .pp-nav button').map(b => b.dataset.pp).join(), 'lista,siguiente');
+  await p.ev("plLogoSubir(new Blob(['x'], { type: 'image/webp' }), 'image/webp')"); await espera(150);
+  const sub = INVOCADAS.find(x => x[0] === 'storage.upload')?.[1];
+  comprobar('sube a «chat-logos», en la carpeta de su empresa', sub?.b + '|' + /^gratis-es\/logo-\d{13}\.webp$/.test(sub?.ruta) + '|' + sub?.tipo, 'chat-logos|true|image/webp');
+  comprobar('y lo pone en el chat con esa ruta', llamo('mt_chat_web_logo_guardar').pop()?.[1].p_ruta, sub?.ruta);
+  comprobar('sale al momento en Pruébalo y en «Cómo se ve»', p.$('.pl-vcab img.pl-vlogo')?.src === c.st.logo && p.$('.pl-logo img')?.src === c.st.logo && /Cambiar el logo/.test(p.$('.pl-logo').textContent), true);
+  await clic(p, p.$('[data-pl="logoquita"]'), 150);
+  comprobar('«Quitar»: lo quita del chat y borra el archivo', llamo('mt_chat_web_logo_guardar').pop()?.[1].p_ruta === '' && INVOCADAS.find(x => x[0] === 'storage.remove')?.[1].l[0] === sub?.ruta
+    && !p.$('.pl-vcab img'), true);
+  await clic(p, p.$('#vista .pp-nav [data-pp="siguiente"]'), 200);
+  comprobar('«Siguiente paso» desde Diseña lleva a Cómo habla', p.$('nav button.on')?.dataset.v + '|' + p.$('.pl-pasos button.on')?.dataset.paso, 'asistente|habla');
+  comprobar('la franja también tiene «Atrás» y «Siguiente paso»', p.$$('#ppfranja button.pp-enlace, #ppfranja .btn').map(b => b.textContent.trim()).join('|'), '← Atrás|Siguiente paso →');
+  await clic(p, p.$('#ppfranja [data-pp="siguiente"]'), 200);
+  comprobar('y de ahí a Pruébalo y lo que sabe', p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
   p.w.close();
 });
 

@@ -3380,7 +3380,7 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-pasos button.on{border-color:var(--pulso);color:var(--pulso-texto);box-shadow:0 0 0 3px rgba(27,124,255,.12)}
 .pl-pasos button.on b{background:var(--pulso);color:#fff}
 /* Primeros pasos (06/12, SQL 501-503): la lista guiada, «Pon tu web», el paso WhatsApp y Tu equipo */
-.navn.pp{background:var(--pulso);color:#fff}
+.navn.ppn{background:var(--pulso);color:#fff}
 .pp-avance{display:flex;align-items:center;gap:14px;margin:0 0 18px}
 .pp-avance .pp-barra{flex:1;height:8px;border-radius:999px;background:var(--aire);overflow:hidden}
 .pp-avance .pp-barra i{display:block;height:100%;background:var(--pulso);border-radius:999px;transition:width .4s ease}
@@ -3413,8 +3413,12 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pp-acc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .pp-acc .pl-estado{white-space:nowrap}
 .pp-listo{display:flex;gap:12px;align-items:center;background:var(--verde-tenue);color:var(--verde-oscuro);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px}
-.pp-tapado{text-align:center;padding:28px 20px;color:var(--gris);font-size:13.5px}
-.pp-tapado b{display:block;color:var(--tinta);font-size:15px;margin-bottom:6px}
+.pp-tapado{padding:16px 16px 4px;color:var(--gris);font-size:13.5px}
+.pp-tapado > b{display:block;color:var(--tinta);font-size:15px;margin-bottom:2px}
+.pp-tapado > .pl-meta{margin:0 0 12px}
+.pl-vista-tapada{padding-bottom:12px}
+.pl-vista-tapada .pl-ventana{height:360px;opacity:.7}
+.pl-vista-tapada .pl-burbuja{display:none}
 .ppfranja{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--azul-suave);border:1px solid var(--azul-borde);color:var(--azul-texto);
   border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:13.5px}
 .ppfranja b{color:var(--tinta)}
@@ -3586,6 +3590,19 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-fuente b{font-weight:600}
 .pl-vprev .acc{flex-wrap:wrap}
 /* 05/12 (ideas de Chatbase): ejemplos y trampa encima de Pruébalo; plantillas y «nunca» en Cómo habla */
+.pl-ideas{margin:12px 0 0;font-size:14px}
+.pl-ideas summary{cursor:pointer;font-weight:600;color:var(--pulso-texto);padding:6px 0;min-height:32px}
+.pl-ideas div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pl-ideas button{background:#fff;border:1px solid var(--vidrio-linea,#D0D5DD);color:var(--tinta);border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
+.pl-ideas button:hover{border-color:var(--pulso)}
+.pl-vlogo{object-fit:contain;background:#fff;padding:2px}
+.pl-fijo{margin:0 0 16px;font-size:15px}
+.pl-saludo{margin:0 0 8px;font-size:15px;color:var(--tinta)}
+.pl-logo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.pl-logo img,.pl-logo .pl-sinlogo{width:56px;height:56px;border-radius:999px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--linea);flex:none}
+.pl-logo .pl-sinlogo{display:inline-grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:var(--cc,#0080FF)}
+.pl-logo .cbtn{cursor:pointer}
+.pp-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
 .pl-ejemplos{margin:0 0 12px}
 .pl-ejemplos > small{display:block;font-size:12px;font-weight:600;color:var(--gris);margin-bottom:6px}
 .pl-ejemplos div{display:flex;flex-wrap:wrap;gap:6px}
@@ -3986,8 +4003,8 @@ body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
       <button data-v="embudo"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="nav-t">Leads</span></button>
       <button data-v="agenda"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="nav-t">Agenda</span></button>
       <span class="navg pl-navg" hidden>Asistente</span>
-      <button class="pl-nav" data-v="primeros" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5"/><circle cx="5" cy="18" r="1.5"/></svg><span class="nav-t">Primeros pasos</span> <span class="navn pp" id="navpp" hidden></span></button>
-      <button class="pl-nav" data-v="asistente" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 14l.8 2.2 2.2.8-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/></svg><span class="nav-t">Tu asistente</span></button>
+      <button class="pl-nav" data-v="primeros" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5"/><circle cx="5" cy="18" r="1.5"/></svg><span class="nav-t">Primeros pasos</span> <span class="navn ppn" id="navpp" hidden></span></button>
+      <button class="pl-nav" data-v="asistente" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="8" width="15" height="11" rx="3.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 12.5v1.5M14.5 12.5v1.5M2.5 12.5v3M21.5 12.5v3"/></svg><span class="nav-t">Tu asistente</span></button>
       <button class="pl-nav" data-v="conexiones" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg><span class="nav-t">Conexiones</span></button>
       <button class="pl-nav" data-v="equipo" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11v6M14 14h6"/></svg><span class="nav-t">Tu equipo</span></button>
       <button class="pl-nav" data-v="plan" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="nav-t">Plan y uso</span></button>
@@ -4038,7 +4055,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06k · Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06l · Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6037,7 +6054,6 @@ function plPasoHabla(){
   if (!h?.ok || !e) return plFallo(h);
   const radios = (nombre, ops) => `<div class="pl-chips" role="radiogroup" aria-labelledby="pl-h${nombre}">${ops.map(([k, t]) =>
     `<label class="pl-chip"><input type="radio" name="pl-${nombre}" value="${k}" data-pl="habla" data-c="${nombre}" ${e[nombre] === k ? 'checked' : ''} ${dis}><span>${t}</span></label>`).join('')}</div>`;
-  const asDis = a?.puede_cambiar ? '' : 'disabled';
   return `<div class="panel">
       <div class="cabpanel"><div><h3>Cómo habla tu asistente</h3><p class="pl-meta">${plConBorrador() ? 'Lo que guardes lo usa Pruébalo al momento; tu chat, cuando publiques.' : 'Al guardar, Pruébalo ya habla así.'}</p></div></div>
       ${puede ? `<div class="pl-plantillas"><p class="pl-meta">Empieza con una plantilla y cámbiala a tu gusto:</p>
@@ -6058,12 +6074,9 @@ function plPasoHabla(){
       </div>
       <p class="pl-candado">${PL_CANDADO}<span>Las reglas básicas las pone SimpliaSpain y no se pueden quitar: no inventar precios ni datos, no hablar de otros temas y no compartir datos de otras personas.</span></p>
     </div>
-    ${a?.ok && ae ? `<div class="panel pl-aspecto"><div class="cabpanel"><h3>Cómo saluda</h3></div>
-      <label for="pl-ab">Mensaje de bienvenida</label>
-      <textarea id="pl-ab" maxlength="300" rows="3" data-pl="asp" data-c="bienvenida" ${asDis}>${esc(ae.bienvenida)}</textarea>
-      <label>Preguntas sugeridas</label>
-      ${ae.sugeridas.map((s, i) => `<input type="text" maxlength="80" value="${esc(s)}" placeholder="${['¿Tenéis despachos libres?', '¿Cuánto cuesta un puesto fijo?', '¿Puedo ir a verlo?', '¿Qué horario tenéis?'][i]}" data-pl="asp" data-c="sug" data-i="${i}" aria-label="Pregunta sugerida ${i + 1}" ${asDis}>`).join('')}
-    </div>` : ''}
+    ${a?.ok ? `<div class="panel pl-aspecto"><div class="cabpanel"><h3>Cómo saluda</h3></div>
+      <p class="pl-saludo">«${esc(a.bienvenida)}»</p>
+      <p class="pl-meta">Este saludo lo ponemos nosotros y no se cambia: así quien escribe sabe desde el principio que habla con el agente de IA de tu empresa.</p></div>` : ''}
     ${plSiguiente('poner', puede ? '<button class="btn corto" type="button" data-pl="hablaguarda">Guardar</button>' : '')}`;
 }
 async function plHablaGuardar(b){
@@ -6092,9 +6105,15 @@ function plAspectoPoner(){
   if (!a?.ok || !e) return '';
   const dis = a.puede_cambiar ? '' : 'disabled';
   const colores = ['#0080FF', '#0A1F4A', '#12B76A', '#7C5CFF', '#E8836B', '#111827'];
+  const logo = /^https:\/\//.test(a.logo || '') ? a.logo : '';
   return `<div class="panel pl-aspecto"><div class="cabpanel"><h3>Cómo se ve</h3></div>
-      <label for="pl-at">Nombre del chat</label>
-      <input id="pl-at" type="text" maxlength="60" value="${esc(e.titulo)}" placeholder="${esc(a.titulo_auto)}" data-pl="asp" data-c="titulo" ${dis}>
+      <label>Nombre del chat</label>
+      <p class="pl-fijo"><b>${esc(a.titulo)}</b> <span class="pl-meta">· el nombre de tu empresa</span></p>
+      <label>Logo</label>
+      <div class="pl-logo" style="--cc:${esc(e.color)}">${logo ? `<img src="${esc(logo)}" alt="Tu logo">` : `<span class="pl-sinlogo" aria-hidden="true">${esc(String(a.titulo || 'A').slice(0, 1).toUpperCase())}</span>`}
+        ${a.puede_cambiar ? `<label class="cbtn">${logo ? 'Cambiar el logo' : 'Subir tu logo'}<input type="file" id="pl-logo" accept="image/png,image/jpeg,image/webp" hidden></label>
+        ${logo ? '<button type="button" class="pp-enlace" data-pl="logoquita">Quitar</button>' : ''}` : ''}</div>
+      <p class="pl-meta" style="margin-bottom:16px">Una imagen PNG o JPG, mejor cuadrada. La dejamos pequeña antes de guardarla y sale al momento en Pruébalo y en tu chat.</p>
       <label>Color</label>
       <div class="pl-colores">${colores.map(c => `<button type="button" class="pl-color ${e.color.toUpperCase() === c ? 'on' : ''}" style="--c:${c}" data-pl="color" data-c="${c}" aria-label="Color ${c}" ${dis}></button>`).join('')}
         <input type="color" id="pl-acolor" value="${esc(e.color)}" data-pl="asp" data-c="color" aria-label="Otro color" ${dis}>
@@ -6108,29 +6127,27 @@ const plQuedanTxt = () => PL.prueba.quedan > 0 ? `Te quedan ${PL.prueba.quedan} 
 function plVistaChat(){
   const caja = $('#pl-vista'); if (!caja || !PL.aspEdit) return;
   const e = PL.aspEdit, a = PL.asp, msgs = PL.prueba?.msgs || [];
+  const tapada = caja.classList.contains('pl-vista-tapada');
   const color = /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#0080FF';
-  const sug = e.sugeridas.map(x => x.trim()).filter(Boolean);
+  // 06l: el nombre y el saludo los fija SimpliaSpain (SQL 505); sin preguntas sugeridas.
+  const nombre = a.titulo || a.titulo_auto || 'Tu agente', logo = /^https:\/\//.test(a.logo || '') ? a.logo : '';
   caja.style.setProperty('--cc', color);
-  // 05/12 (Chatbase): preguntas para probar y una trampa, para ver que no se inventa nada.
-  const ejemplos = PL_EJEMPLOS.filter(x => !sug.includes(x)).slice(0, 3);
   const espera = PL.prueba?.esperando ? 'disabled' : '';
-  caja.innerHTML = `<div class="pl-ejemplos"><small>Prueba con</small>
-      <div>${ejemplos.map(x => `<button type="button" data-pl="sug" data-t="${esc(x)}" ${espera}>${esc(x)}</button>`).join('')}
-        <button type="button" class="trampa" data-pl="sug" data-t="${esc(PL_TRAMPA)}" ${espera}><b>Trampa</b>${esc(PL_TRAMPA)}</button></div>
-      <p>Con la trampa, tu asistente debe decir que no lo sabe y ofrecer vuestro contacto, nunca inventarse un descuento.</p></div>
-    <div class="pl-ventana" role="group" aria-label="Vista previa del chat">
-      <div class="pl-vcab"><span class="pl-vav">${esc((e.titulo.trim() || a.titulo_auto || 'A').slice(0, 1).toUpperCase())}</span><b>${esc(e.titulo.trim() || a.titulo_auto)}</b>
+  // 05/12 (Chatbase) y 06l: ideas para probar, abajo y plegadas; la última no la sabe (debe decir que no lo sabe).
+  const ideas = tapada ? '' : `<details class="pl-ideas" id="pl-ideas" ${PL.ideasAbiertas ? 'open' : ''}><summary>Ideas para probar</summary>
+      <div>${[...PL_EJEMPLOS.slice(0, 3), PL_TRAMPA].map(x => `<button type="button" data-pl="sug" data-t="${esc(x)}" ${espera}>${esc(x)}</button>`).join('')}</div></details>`;
+  caja.innerHTML = `<div class="pl-ventana" role="group" aria-label="Vista previa del chat">
+      <div class="pl-vcab">${logo ? `<img class="pl-vav pl-vlogo" src="${esc(logo)}" alt="">` : `<span class="pl-vav">${esc(nombre.slice(0, 1).toUpperCase())}</span>`}<b>${esc(nombre)}</b>
         ${msgs.length ? '<button type="button" class="pl-vnuevo" data-pl="nuevaprueba">Empezar de nuevo</button>' : ''}</div>
       <div class="pl-vlista" id="pl-vlista">
-        <div class="pl-b a">${esc(e.bienvenida || 'Hola, ¿en qué te puedo ayudar?')}</div>
-        ${!msgs.length && sug.length ? `<div class="pl-vsug">${sug.map(x => `<button type="button" data-pl="sug" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+        <div class="pl-b a">${esc(a.bienvenida || e.bienvenida || 'Hola, ¿en qué te puedo ayudar?')}</div>
         ${msgs.map((m, i) => `<div class="pl-b ${m.r}">${esc(m.t)}</div>${plFuenteHtml(m.f)}${m.r === 'a' ? plCorregirAcc('prueba', i, m.corregida) : ''}`).join('')}
         ${PL.prueba?.esperando ? '<div class="pl-b a pl-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></div>' : ''}
       </div>
-      <form class="pl-vform" data-pl="probar"><textarea id="pl-vtxt" rows="1" maxlength="1000" placeholder="Escribe una pregunta" aria-label="Pregunta de prueba"></textarea>
-        <button type="submit" aria-label="Enviar" ${PL.prueba?.esperando ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+      <form class="pl-vform" data-pl="probar"><textarea id="pl-vtxt" rows="1" maxlength="1000" placeholder="${tapada ? 'Primero pon tu web' : 'Escribe una pregunta'}" aria-label="Pregunta de prueba" ${tapada ? 'disabled' : ''}></textarea>
+        <button type="submit" aria-label="Enviar" ${PL.prueba?.esperando || tapada ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
       ${a.marca ? '<div class="pl-vmarca">Con SimpliaSpain</div>' : ''}
-    </div>
+    </div>${ideas}
     <span class="pl-burbuja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg></span>`;
   const l = $('#pl-vlista'); if (l) l.scrollTop = l.scrollHeight;
 }
@@ -6373,14 +6390,57 @@ async function plAspGuardar(b, callado){
   const e = PL.aspEdit;
   if (!/^#[0-9a-f]{6}$/i.test(e.color)){ coAviso('El color tiene que ser como #0080FF.'); return false; }
   if (b) b.disabled = true;
-  const r = await plRpc('mt_chat_web_aspecto_guardar', { p_slug: PL.slug, p: { titulo: e.titulo.trim(), color: e.color, bienvenida: e.bienvenida.trim(),
-    sugeridas: e.sugeridas.map(x => x.trim()).filter(Boolean) } });
+  // 06l: solo el color; el nombre, el saludo y el logo van aparte (SQL 505)
+  const r = await plRpc('mt_chat_web_aspecto_guardar', { p_slug: PL.slug, p: { color: e.color } });
   if (b) b.disabled = false;
   if (!r.ok){ coAviso(r.mensaje || 'No se ha podido guardar.'); return false; }
   PL.asp = r; PL.aspSucio = false;
   plPPMarcar('disena');
   if (!callado) coAviso('Guardado. Tu chat ya se ve así en tu web.');
   return true;
+}
+
+/* ---------- 06l: logo del chat (SQL 505). Se reduce aquí a 256 px y se sube al almacén «chat-logos» ---------- */
+const PL_LOGO_MAX = 200 * 1024;
+function plLogo(input){
+  const f = input.files?.[0]; input.value = '';
+  if (!f) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return coAviso('El logo tiene que ser una imagen PNG, JPG o WebP.');
+  if (f.size > 15 * 1024 * 1024) return coAviso('Esa imagen pesa mucho. Prueba con una más pequeña.');
+  const img = new Image(), url = globalThis.URL.createObjectURL(f);
+  img.onload = async () => {
+    globalThis.URL.revokeObjectURL(url);
+    const lado = 256, c = document.createElement('canvas'), k = Math.min(1, lado / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+    c.width = c.height = Math.max(w, h);
+    c.getContext('2d').drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);   // entero y centrado, con su fondo transparente
+    const blob = t => new Promise(res => c.toBlob(res, t, 0.9));
+    let b = await blob('image/webp'), tipo = 'image/webp';
+    if (!b || b.type !== 'image/webp'){ b = await blob('image/png'); tipo = 'image/png'; }
+    if (!b || b.size > PL_LOGO_MAX){ b = await blob('image/jpeg'); tipo = 'image/jpeg'; }
+    if (!b || b.size > PL_LOGO_MAX) return coAviso('No hemos podido dejar esa imagen pequeña. Prueba con otra.');
+    plLogoSubir(b, tipo);
+  };
+  img.onerror = () => { globalThis.URL.revokeObjectURL(url); coAviso('No se ha podido abrir esa imagen.'); };
+  img.src = url;
+}
+async function plLogoSubir(blob, tipo){
+  const ext = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' }[tipo];
+  if (!ext || !PL.slug) return;
+  const ruta = `${PL.slug}/logo-${Date.now()}.${ext}`, almacen = supabase.storage.from('chat-logos');
+  const { error } = await almacen.upload(ruta, blob, { contentType: tipo, upsert: false, cacheControl: '31536000' });
+  if (error) return coAviso('No se ha podido subir el logo. Inténtalo de nuevo.');
+  return plLogoPoner(ruta);
+}
+async function plLogoPoner(ruta){
+  const viejo = String(PL.asp?.logo || '').split('/chat-logos/')[1];
+  const r = await plRpc('mt_chat_web_logo_guardar', { p_slug: PL.slug, p_ruta: ruta });
+  if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido poner el logo.'));
+  PL.asp = r;
+  if (viejo && viejo !== ruta) supabase.storage.from('chat-logos').remove([viejo]).catch(() => {});
+  coAviso(ruta ? 'Logo puesto. Ya sale en Pruébalo y en tu chat.' : 'Logo quitado.');
+  if (VISTA === 'primeros') return plPrimeros(true);
+  plRepintar();
 }
 
 /* ---------- 4. Ponlo en tu web ---------- */
@@ -8143,12 +8203,20 @@ function plPPFranja(){
     document.getElementById('vista')?.before(f);
   }
   f.innerHTML = `<span><b>Primeros pasos</b> · ${PL.pp.hechos} de ${PL.pp.total}</span>
-    <button type="button" class="pp-enlace" data-pp="lista">Volver a la lista</button>
+    <button type="button" class="pp-enlace" data-pp="lista">← Atrás</button>
+    ${plPPSiguientePaso() ? '<button type="button" class="btn corto" data-pp="siguiente">Siguiente paso →</button>' : ''}
     <button type="button" class="pp-x" data-pp="sinfranja" aria-label="Quitar este aviso">×</button>`;
 }
+// 06l: «Siguiente paso»: el primero sin hacer después del que se está haciendo (o el primero sin hacer).
+function plPPSiguientePaso(){
+  const ps = PL.pp?.pasos || [], i = ps.findIndex(x => x.paso === PL.ppActual);
+  return (ps.slice(i + 1).find(x => !x.hecho) || ps.find(x => !x.hecho && x.paso !== PL.ppActual))?.paso || null;
+}
+const plPPNav = () => `<div class="pp-nav"><button type="button" class="pp-enlace" data-pp="lista">← Atrás</button>
+  ${plPPSiguientePaso() ? '<button type="button" class="btn corto" data-pp="siguiente">Siguiente paso →</button>' : ''}</div>`;
 // Ir a la pantalla de un paso (con la franja para volver)
 async function plPPIr(paso){
-  PL.ppDesde = true;
+  PL.ppDesde = true; PL.ppActual = paso;
   const asis = p => { PL.paso = p; try { localStorage.setItem('pl_paso_' + PL.slug, p); } catch {} return irA('asistente'); };
   if (paso === 'habla') return asis('habla');
   if (paso === 'probar') return asis('sabe');
@@ -8157,7 +8225,7 @@ async function plPPIr(paso){
   if (paso === 'correo' || paso === 'calendario') return irA('conexiones');
   if (paso === 'equipo') return irA('equipo');
   PL.ppDesde = false;
-  if (paso === 'disena' || paso === 'whatsapp'){ PL.ppAbierto = paso; return plPrimeros(); }
+  if (paso === 'disena' || paso === 'whatsapp'){ PL.ppAbierto = paso; return VISTA === 'primeros' ? plPrimeros() : irA('primeros'); }
 }
 
 async function plPrimeros(silencioso){
@@ -8183,7 +8251,8 @@ async function plPrimeros(silencioso){
   const web = pp.pasos.find(x => x.paso === 'web');
   const html = web?.hecho || pp.alta?.estado === 'revisar' || pp.alta?.estado === 'confirmada' ? plRejilla(cuerpo)
     : `<div class="pl-rejilla"><div class="pl-principal">${cuerpo}</div><aside class="pl-lado"><div class="panel pp-tapado">
-        <b>Pruébalo</b>${pp.alta?.estado === 'leyendo' ? 'En cuanto acabemos de leer tu web, aquí puedes hablar con tu agente.' : 'Pon tu web y aquí podrás hablar con tu agente.'}</div></aside></div>`;
+        <b>Pruébalo</b><p class="pl-meta">${pp.alta?.estado === 'leyendo' ? 'En cuanto acabemos de leer tu web, aquí puedes hablar con tu agente.' : 'Pon tu web y aquí podrás hablar con tu agente.'}</p>
+        <div id="pl-vista" class="pl-vista pl-vista-tapada"></div></div></aside></div>`;
   pintaEn(cab + html, silencioso);
   plVistaChat();
   if (pp.alta?.estado === 'leyendo') plPPLeyendoReloj(turno);
@@ -8233,7 +8302,8 @@ function plPPLeyendoReloj(turno){
 }
 function plPPLista(){
   const pp = PL.pp, sig = plPPSiguiente(), puede = pp.puede_marcar;
-  const filas = pp.pasos.map(x => {
+  const conCaja = ['sin_web', 'leyendo'].includes(pp.alta?.estado);   // 06l: la caja de arriba ya es «Pon tu web»
+  const filas = pp.pasos.filter(x => !(conCaja && x.paso === 'web')).map(x => {
     const [t, d] = PL_PP[x.paso] || [x.paso, ''];
     let det = d;
     if (x.paso === 'probar' && !x.hecho && x.marcas) det += ` ${x.marcas.probado ? '✓ Has hablado con él.' : ''} ${x.marcas.sabe_visto ? '✓ Has visto «Lo que sabe».' : ''}`;
@@ -8257,15 +8327,11 @@ function plPPDisena(){
   const a = PL.asp, e = PL.aspEdit;
   const volver = '<button type="button" class="pp-enlace" data-pp="lista">← Volver a la lista</button>';
   if (!a?.ok || !e) return `${volver}${plFallo(a, 'Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.')}`;
-  const asDis = a.puede_cambiar ? '' : 'disabled';
   const saluda = `<div class="panel pl-aspecto"><div class="cabpanel"><h3>Cómo saluda</h3></div>
-      <label for="pl-ab">Mensaje de bienvenida</label>
-      <textarea id="pl-ab" maxlength="300" rows="3" data-pl="asp" data-c="bienvenida" ${asDis}>${esc(e.bienvenida)}</textarea>
-      <label>Preguntas sugeridas</label>
-      ${e.sugeridas.map((s, i) => `<input type="text" maxlength="80" value="${esc(s)}" placeholder="${['¿Tenéis despachos libres?', '¿Cuánto cuesta un puesto fijo?', '¿Puedo ir a verlo?', '¿Qué horario tenéis?'][i]}" data-pl="asp" data-c="sug" data-i="${i}" aria-label="Pregunta sugerida ${i + 1}" ${asDis}>`).join('')}
-      ${a.puede_cambiar ? '<div class="acc"><button class="btn corto" type="button" data-pl="aspguarda">Guardar</button></div>' : ''}</div>`;
+      <p class="pl-saludo">«${esc(a.bienvenida)}»</p>
+      <p class="pl-meta">Este saludo lo ponemos nosotros y no se cambia: así quien escribe sabe desde el principio que habla con el agente de IA de tu empresa.</p></div>`;
   return `<p>${volver}</p>${plPPAvance()}${plAspectoPoner()}${saluda}
-    <p class="pl-meta">Lo ves al momento en Pruébalo, aquí al lado. Al guardar, este paso queda hecho.</p>`;
+    <p class="pl-meta">Lo ves al momento en Pruébalo, aquí al lado. Al guardar, este paso queda hecho.</p>${plPPNav()}`;
 }
 
 /* ---------- Paso WhatsApp (SQL 502): lo que necesitamos, con la guía para darnos acceso ---------- */
@@ -8321,7 +8387,7 @@ function plPPWhatsapp(){
       <p class="pp-err" id="pp-wa-err" role="alert"></p>
       ${w.puede_cambiar ? `<div class="acc"><button class="btn corto" type="button" data-pp="waenviar">${enviada ? 'Volver a enviar a SimpliaSpain' : 'Enviar a SimpliaSpain'}</button>
         <span class="pl-meta" id="pp-wa-est"></span></div>` : '<p class="pl-meta">Solo quien administra la cuenta puede rellenarlo.</p>'}
-    </div></div>`;
+    </div></div>${plPPNav()}`;
 }
 function plWaFaltan(d){
   const f = [], sinMeta = d.verificada === 'sin_meta';
@@ -8523,6 +8589,9 @@ document.addEventListener('click', async e => {
   const a = b.dataset.pp, q = b.dataset.eq;
   if (a === 'lista'){ PL.ppAbierto = null; PL.ppDesde = false; if (VISTA === 'primeros') return plPrimeros(); return irA('primeros'); }
   if (a === 'sinfranja'){ PL.ppDesde = false; return plPPFranja(); }
+  if (a === 'siguiente'){ const s = plPPSiguientePaso(); PL.ppAbierto = null;
+    if (!s){ PL.ppDesde = false; return VISTA === 'primeros' ? plPrimeros() : irA('primeros'); }
+    return plPPIr(s); }
   if (a === 'hacer') return plPPIr(b.dataset.p);
   if (a === 'marcar' || a === 'desmarcar'){
     b.disabled = true;
@@ -8641,6 +8710,7 @@ document.addEventListener('click', async e => {
   if (a === 'color'){ PL.aspEdit.color = b.dataset.c; PL.aspSucio = true; $('#pl-acolor').value = b.dataset.c; $('#pl-ahex').value = b.dataset.c;
     document.querySelectorAll('.pl-color').forEach(x => x.classList.toggle('on', x === b)); return plVistaChat(); }
   if (a === 'aspguarda') return plAspGuardar(b);
+  if (a === 'logoquita'){ b.disabled = true; return plLogoPoner(''); }
   if (a === 'sug') return plProbar(b.dataset.t);
   if (a === 'simular') return plSimAbrir();          // 495: clientes inventados
   if (a === 'simempezar') return plSimEmpezar();
@@ -8706,8 +8776,10 @@ document.addEventListener('input', e => {
     return plVistaChat();
   }
 });
+document.addEventListener('toggle', e => { if (e.target?.id === 'pl-ideas') PL.ideasAbiertas = e.target.open; }, true);
 document.addEventListener('change', e => {
   const x = e.target;
+  if (x.id === 'pl-logo') return plLogo(x);
   if (x.id === 'pl-darch') return plArchivosElegidos(x);
   if (x.id === 'pl-socios') return plSociosElegido(x);
   if (!x.closest?.('#vista')) return;
