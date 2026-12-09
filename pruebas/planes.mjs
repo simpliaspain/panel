@@ -273,7 +273,7 @@ await seccion('Integraciones: de Configuración a Conexiones (03/12)', async () 
 
 await seccion('Gratis con alta sin confirmar: entra en «Tu asistente» · 1. Tu web', async () => {
   const p = await entrar(cliente());
-  comprobar('menú con los cuatro', visibles(p), 'chatweb,asistente,conexiones,plan');
+  comprobar('menú del Free: sin Conexiones (usuario, 09/12)', visibles(p), 'chatweb,asistente,plan');
   comprobar('aterriza en Tu asistente', p.$('nav button.on')?.dataset.v, 'asistente');
   comprobar('paso 1 marcado', p.$('.pl-pasos button.on')?.dataset.paso, 'web');
   comprobar('06m: lo leído, plegado y sin casillas', !!p.$('details.pl-leido:not([open])') && p.$$('input[data-pl="pagina"]').length, 0);

@@ -3783,6 +3783,11 @@ button.pp-paso:hover .pp-empezar{background:#0070E0}
    título con todo el ancho, «Ver guía» arriba a la derecha y el estado debajo del título), tarjetas del mismo alto
    con los botones abajo, un color por canal y las que no van en el plan, apagadas y con candado. */
 .pl-cons{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:22px}
+/* 09/12 (usuario): «Hecho», «Bien» y los avisos en azul de marca, sin verde ni ámbar; el rojo, solo para errores.
+   Latido y Correo no se tocan. */
+body:not([data-vista="latido"]):not([data-vista="correo"]) main{
+  --verde:#0080FF;--verde-tenue:#EEF5FF;--verde-oscuro:#0060C0;--verde-claro:#7DBBFF;--verde-texto:#0062C4;--verde-fondo:#EEF5FF;--verde-borde:#BFDBFE;
+  --ambar:#0080FF;--ambar-tenue:#F3F8FF;--ambar-fuerte:#0070E0;--ambar-oscuro:#0060C0;--ambar-texto:#0A3D7A;--ambar-fondo:#DCEBFF;--ambar-borde:#BFDBFE}
 /* 06q: Conexiones en bloques */
 .pl-conintro{margin:-4px 0 22px;font-size:15px;color:var(--tinta-suave)}
 .pl-cgrupo{margin:0 0 10px}
@@ -4195,7 +4200,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06q · Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06r · Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5137,7 +5142,7 @@ document.addEventListener('click', e => {
 function plMenu(){
   // 03/12: «Conexiones» para todas las empresas (lleva lo que era Configuración › Integraciones).
   // 06o (09/12, usuario): «Primeros pasos» y «Tu asistente» son una sola pantalla. La lista es la portada de Tu asistente.
-  const ver = { primeros: false, asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug,
+  const ver = { primeros: false, asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug && PL.info?.plan !== 'gratis',   // 09/12 (usuario): Conexiones no sale en Free
     equipo: PL.ver && !!PL.info?.plan && PL.info.plan !== 'gratis', plan: PL.ver && !!PL.info };   // 06n: Tu equipo en todos los de pago
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
   const n = $('#navpp');
@@ -6797,7 +6802,7 @@ function plConexHtml(){
   const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
   const ch = c.chat, wa = c.whatsapp, co = c.correo, ag = c.agenda;
   const chat = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M8 13h8M8 16.5h5"/></svg>', 'Chat de la web',
-    !ch.modulo ? est('No va en tu plan') : !ch.hay ? est('Sin preparar') : ch.interruptor === 'todos' ? est('Encendido', 'ok') : ch.interruptor === 'pruebas' ? est('En pruebas') : est('Apagado'),
+    !ch.modulo ? est('No va en tu plan') : !ch.hay ? est('Sin preparar') : ch.interruptor === 'todos' ? (ch.detectado ? est('Encendido', 'ok') : est('Falta ponerlo en tu web')) : ch.interruptor === 'pruebas' ? est('En pruebas') : est('Apagado'),
     !ch.modulo ? plPlanQue('El chat para tu web va en otro plan.')
       : !ch.hay ? '<p class="pl-meta">Escríbenos a info@simpliaspain.com y lo preparamos.</p>'
       : `<p class="pl-meta">${ch.detectado ? `Detectado en ${esc(String(ch.detectado.origen).replace(/^https?:\/\//, ''))} ${esc(desdeEntonces(ch.detectado.visto_en).txt)}.` : 'Aún no lo hemos visto en tu web.'}</p>
@@ -6830,7 +6835,7 @@ function plConexOrdenar(){
   }
   for (const s of v.querySelectorAll('.pl-cgrupo')){
     const n = s.querySelectorAll('.pl-con').length; s.hidden = !n;
-    const c = s.querySelector('.pl-cgn'); if (c) c.textContent = n;
+    const c = s.querySelector('.pl-cgn'); if (c && c.textContent !== String(n)) c.textContent = n;   // si no, el observador vuelve a llamar sin fin
   }
 }
 // «Conecta tu CRM» (03/12): solo Equipo y A medida. Tarjeta reservada: la monta la sesión del CRM.
@@ -7152,7 +7157,7 @@ async function plSociosAm(){
   if (PL.slug !== slug || VISTA !== 'conexiones' || PL.ver) return;
   PL.socios = so.ok && so.plan?.socios === true && so.fuente !== 'hoja' ? so : null;
   if (!PL.socios || $('#pl-socaj')) return;
-  let cons = $('#vista .pl-cons');
+  let cons = $('#vista .pl-cgrupo[data-g="falta"] > .pl-cons') || $('#vista .pl-cons');
   if (!cons){ cons = document.createElement('div'); cons.className = 'pl-cons'; $('#vista .crm-cab')?.after(cons); }
   cons?.insertAdjacentHTML('beforeend', plSociosHtml(veEscritura()));
 }
@@ -7295,15 +7300,36 @@ async function plXlsxFilas(buf, hojaNombres){
 const PL_PLANES_URL = 'https://main.simpliaspain-web.pages.dev/planes.json';
 let PL_WEB = null, PL_WEB_EN = 0;
 async function plPlanesWeb(){
-  if (PL_WEB && Date.now() - PL_WEB_EN < 10 * 60e3) return PL_WEB;
+  if (Date.now() - PL_WEB_EN < 10 * 60e3) return PL_WEB;   // también tras un fallo (PL_WEB null): no se pide sin parar
   try {
     const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), 5000);
     const r = await fetch(PL_PLANES_URL, { signal: ctl.signal, cache: 'no-cache' });
     clearTimeout(reloj);
     const j = r.ok ? await r.json() : null;
-    if (j?.version === 1 && Array.isArray(j.planes)){ PL_WEB = j; PL_WEB_EN = Date.now(); }
+    if (j?.version === 1 && Array.isArray(j.planes) && j.planes.every(p => p && typeof p.codigo === 'string')){
+      j.textos = j.textos && typeof j.textos === 'object' ? j.textos : {};
+      for (const k of ['garantias']) if (!Array.isArray(j.textos[k])) j.textos[k] = [];
+      for (const p of j.planes){ if (!Array.isArray(p.lineas)) p.lineas = []; if (!Array.isArray(p.noIncluye)) p.noIncluye = []; }
+      const ic = {}; for (const [k, v] of Object.entries(j.iconos || {})) ic[k] = plIconoLimpio(v);
+      j.iconos = ic; PL_WEB = j; PL_WEB_EN = Date.now();
+    }
   } catch {}
   return PL_WEB;
+}
+// 06r (revisión): los iconos de planes.json entran como HTML; solo se dejan SVG sencillos y una imagen data:image,
+// sin atributos on…, href ni style. Lo demás se quita.
+const PL_ICO_OK = new Set(['svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'g', 'img']);
+function plIconoLimpio(html){
+  const t = document.createElement('template'); t.innerHTML = String(html || '');
+  for (const el of [...t.content.querySelectorAll('*')]){
+    if (!PL_ICO_OK.has(el.localName)){ el.remove(); continue; }
+    for (const a of [...el.attributes]){
+      const n = a.name.toLowerCase();
+      if (n.startsWith('on') || n.includes('href') || n === 'style' || (n === 'src' && !/^data:image\/(png|svg\+xml|webp);base64,/i.test(a.value))) el.removeAttribute(a.name);
+    }
+    if (el.localName === 'img' && !el.getAttribute('src')) el.remove();
+  }
+  return t.innerHTML;
 }
 async function plPlan(silencioso){
   const turno = ++PL.turno;
@@ -7437,7 +7463,12 @@ function plPrecio(plan){
     && (plan !== 'centro' || x.creditos == null || Number(x.creditos) === plEscalon()));
   return p ? `${plEur(p.importe_eur)} al ${PL.periodo === 'anual' ? 'año' : 'mes'} + IVA` : '';
 }
+// 06r (revisión): si planes.json trae algo que no se espera, se pintan las tarjetas de antes y no la pantalla rota
 function plPlanHtml(){
+  try { return plPlanHtmlPintar(); }
+  catch (err){ if (!PL_WEB) throw err; console.warn('planes.json', err); PL_WEB = null; PL_WEB_EN = Date.now() + 50 * 60e3; return plPlanHtmlPintar(); }
+}
+function plPlanHtmlPintar(){
   const i = PL.info, co = PL.cobro || {}, puede = !!(co.puede_cambiar ?? i.puede_cambiar), plan = i.plan || co.plan || 'gratis';
   const conCr = plConCreditos(i);
   const lim = conCr ? (i.creditos == null ? null : Number(i.creditos))
@@ -8458,8 +8489,9 @@ function plPPFranja(){
     document.getElementById('vista')?.before(f);
   }
   const ps = PL.pp.pasos, i = ps.findIndex(x => x.paso === PL.ppActual), x = ps[i];
-  const marca = x && PL.pp.puede_marcar && PL_PP_MARCA.has(x.paso) && !x.auto && !x.hecho
-    ? `<button type="button" class="cbtn" data-pp="marcar" data-p="${x.paso}">Ya lo he hecho</button>` : '';
+  const marca = !(x && PL.pp.puede_marcar && PL_PP_MARCA.has(x.paso) && !x.auto) ? ''
+    : x.hecho ? `<button type="button" class="cbtn" data-pp="desmarcar" data-p="${x.paso}">Marcar como no hecho</button>`
+    : `<button type="button" class="cbtn" data-pp="marcar" data-p="${x.paso}">Ya lo he hecho</button>`;
   f.innerHTML = `<button type="button" class="pp-volver" data-pp="lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Tu asistente</button>
     <span>${i >= 0 ? `Paso ${i + 1} de ${ps.length} · <b>${esc((PL_PP[x.paso] || [x.paso])[0])}</b>` : ''}</span>
     <span class="pp-fder">${marca}${plPPSiguientePaso() ? '<button type="button" class="btn corto" data-pp="siguiente">Siguiente paso →</button>' : ''}</span>`;
@@ -8962,6 +8994,11 @@ document.addEventListener('click', async e => {
   if (a === 'lista'){ if (VISTA === 'asistente' && plFrenar('primeros')) return;
     PL.ppAbierto = null; PL.ppDesde = false; if (VISTA === 'primeros') return plPrimeros(); return irA('primeros'); }
   if (a === 'sinfranja'){ PL.ppDesde = false; return plPPFranja(); }
+  if (a === 'siguiente' && VISTA === 'asistente' && plHayCambios()){
+    return crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Si cambias de paso sin guardar, se pierden.', si: 'Cambiar sin guardar', no: 'Seguir aquí' })
+      .then(s => { if (!s) return; PL.cambios = null; PL.hablaSucio = false; PL.aspSucio = false; const sig = plPPSiguientePaso(); PL.ppAbierto = null;
+        if (!sig){ PL.ppDesde = false; return irA('primeros'); } plPPIr(sig); });
+  }
   if (a === 'siguiente'){ const s = plPPSiguientePaso(); PL.ppAbierto = null;
     if (!s){ PL.ppDesde = false; return VISTA === 'primeros' ? plPrimeros() : irA('primeros'); }
     return plPPIr(s); }

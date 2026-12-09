@@ -651,7 +651,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-06d · La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-06e · Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -2271,7 +2271,7 @@ $('fDatos').addEventListener('submit', async (ev) => {
     }
     const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: telefono, p_ciudad: ciudad, p_acepto: c.version, p_nombre: nombre, p_empresa: empresa, p_pais: pais });
     if (!g.ok){
-      if (g.error === 'telefono') return errorCampo('telefono2', g.mensaje);
+      if (g.error === 'telefono' || g.error === 'telefono_usado') return errorCampo('telefono2', g.mensaje);   // 512: un teléfono, una cuenta
       if (g.error === 'ciudad') return errorCampo('ciudad2', g.mensaje);
       if (g.error === 'nombre'){ $('datosNombre').classList.remove('oculto'); return errorCampo('nombre2', g.mensaje); }
       if (g.error === 'empresa') return errorCampo('empresa2', g.mensaje);
