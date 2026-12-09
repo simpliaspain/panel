@@ -4124,6 +4124,159 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 /* En la cabecera, discreto como «Salir»; con el menú a la izquierda, con su icono */
 body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E")}
 /* <<< AVISAR DE UN FALLO (estilos) */
+/* ================================================================
+   06u (09/12, usuario: «quita el ruido», «como Apple, Notion y Trade Republic»). Solo lo de los planes:
+   Plan y uso, Conexiones, Tu asistente, Chat web, Tu equipo y la línea de créditos del menú.
+   Una cifra grande por pantalla, listas agrupadas con filas finas, un solo botón azul por bloque,
+   etiquetas en gris o azul suave, y lo secundario plegado («Qué incluye», «Leer», «Qué es un crédito»).
+   ================================================================ */
+:root{--pu-linea:#E8EDF3}
+.pu-mas{display:block}
+/* Desplegables de texto: un enlace azul con su flecha, sin el triángulo del navegador */
+:is(.pu-que,.pu-inc,.pu-leer,.pu-mas)>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--pulso-texto);font-weight:600;font-size:14px}
+:is(.pu-que,.pu-inc,.pu-leer,.pu-mas)>summary::-webkit-details-marker{display:none}
+:is(.pu-que,.pu-inc,.pu-leer,.pu-mas)>summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s var(--ease-out)}
+:is(.pu-que,.pu-inc,.pu-leer,.pu-mas)[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+:is(.pu-que,.pu-inc,.pu-leer,.pu-mas)>summary:focus-visible{outline:2px solid var(--pulso);outline-offset:2px;border-radius:6px}
+
+/* --- Plan y uso: tu plan, como un saldo --- */
+.pu-hero.pl-puso{display:block;padding:24px 26px 20px;margin:0 0 34px;background:var(--blanco);border:1px solid var(--pu-linea);border-radius:20px;font-size:inherit}
+.pu-hcab{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
+.pu-hcab .pl-estado{margin:0}
+.pu-hero .pu-et{margin:0;font-size:13px;font-weight:600;color:var(--gris)}
+.pu-nom{margin:2px 0 20px!important;font-size:24px!important;letter-spacing:-.02em;line-height:1.15}
+.pu-hero .pu-cifra{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 14px}
+.pu-cifra .pu-cet{flex-basis:100%;font-size:14px;color:var(--tinta-suave);font-weight:500}
+.pu-cifra b{font-size:46px;font-weight:700;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--tinta)}
+.pu-cifra>span:last-child{font-size:15px;color:var(--tinta-suave)}
+.pu-hero .pl-barra-uso{height:6px;max-width:560px;background:#EDF1F6}
+.pu-hero .pl-barra-uso.casi i{background:#0066CC}
+.pu-hero .pu-meta{margin:14px 0 0;font-size:14px;color:var(--tinta-suave);line-height:1.5}
+.pu-hero .pl-aviso{margin:14px 0 0;padding:11px 14px;border-radius:12px;background:#EEF5FF;color:#0A3D7A;font-size:14px;line-height:1.5}
+.pu-hero .pl-aviso.lleno{background:var(--rojo-fondo);color:var(--rojo-texto)}
+.pu-hero .pl-subir{margin:12px 0 0;padding:0;border:0}
+.pu-hero .pl-subir p{flex:0 1 auto;min-width:0;font-size:14px;color:var(--tinta-suave)}
+.pu-hpie{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:20px;padding-top:12px;border-top:1px solid var(--pu-linea)}
+.pu-que[open]{flex-basis:100%}
+.pu-que .pl-cnota{margin:2px 0 6px;max-width:620px;font-size:14px;line-height:1.55;color:var(--tinta-suave)}
+.pu-scab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.pu-scab h3{margin:0;font-size:18px;letter-spacing:-.01em}
+
+/* --- Las tarjetas de los planes: solo lo que los distingue --- */
+.pl-planes.pl-planes-web{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:14px;align-items:start}
+.pl-pweb{padding:22px 20px 14px;border:1px solid var(--pu-linea);border-radius:18px;box-shadow:none}
+.pl-pweb.on{border:1.5px solid #0080FF;box-shadow:none}
+.pl-pweb.marca{box-shadow:0 0 0 4px rgba(0,128,255,.16)}
+.pl-pweb h3{font-size:19px!important}
+.pl-pcab{min-height:26px}
+.pl-tuyo,.pl-recom{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.pl-tuyo{background:#EEF5FF;color:#0062C4}
+.pl-recom{background:var(--fondo-hueco);color:var(--tinta-suave)}
+.pl-pweb .pl-ppara{margin:4px 0 14px;font-size:14px;color:var(--gris)}
+.pl-pweb .pl-pgrande{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.pl-pweb .pl-pgrande small{font-size:14px;font-weight:500;color:var(--gris)}
+.pl-pweb .pl-pgrande s{font-size:18px;font-weight:500}
+.pl-pweb .pl-pnota{font-size:13px;color:var(--gris)}
+.pu-claves{list-style:none;margin:16px 0;padding:0;font-size:14px;color:var(--tinta-suave);border-top:1px solid var(--pu-linea)}
+.pu-claves li{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--pu-linea);line-height:1.4}
+.pu-claves b{color:var(--tinta);font-weight:600}
+.pu-claves small{font-size:13px;color:var(--gris)}
+.pu-claves .rangos{margin:8px 0 2px!important;width:100%}
+.pu-claves .rg{flex:1 1 0;padding:7px 4px;text-align:center}
+.pl-pweb .pl-pacc{margin:0}
+.pl-pweb .pl-pacc:empty{display:none}
+.pl-pweb .pl-pacc :is(.btn,.cbtn){width:100%;min-height:44px}
+.pu-inc{margin-top:8px}
+.pu-inc .pl-plt{margin:6px 0 10px;padding:0;border:0;font-size:13px;font-weight:600;color:var(--gris)}
+.pu-inc .pl-plineas{gap:9px;font-size:13.5px;color:var(--tinta-suave);padding-bottom:8px}
+.pu-inc .pl-plineas li svg{color:var(--gris-claro)}
+.pl-garantias{list-style:none;display:flex;flex-wrap:wrap;margin:0 0 40px;padding:0;gap:2px 0;font-size:13px;color:var(--gris)}
+.pl-garantias li{display:inline}
+.pl-garantias li+li::before{content:'·';margin:0 10px;color:var(--gris-claro)}
+.pl-puesta{border:1px solid var(--pu-linea);border-radius:14px;padding:14px 16px;margin:0 0 14px;background:var(--blanco)}
+.pu-solo{margin:-24px 0 34px}
+
+/* --- Tu cuenta: una lista de filas, como Ajustes --- */
+.pu-lista{padding:2px 22px;border:1px solid var(--pu-linea);border-radius:18px;box-shadow:none}
+.pu-lista .pl-extras li{flex-wrap:wrap;gap:8px 14px;padding:14px 0;border-top:1px solid var(--pu-linea)}
+.pu-lista .pl-extras li:first-child{border-top:0}
+.pu-lista .pl-extras li>span{display:grid;gap:2px}
+.pu-lista .pl-extras b{font-size:14.5px;font-weight:600}
+.pu-lista .pl-extras small{font-size:13px;color:var(--gris)}
+.pu-leer>summary{min-height:36px}
+.pu-leer[open]{flex-basis:100%;order:3}
+.pu-leer .pl-meta{margin:2px 0 8px}
+
+/* --- Conexiones: tarjetas iguales, iconos en un solo azul, lo avanzado plegado --- */
+body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{background:#EEF5FF;color:#0070E0}
+body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con.bloq .pl-conico{background:#F1F4F8;color:#8A94A6}
+.pl-cons > .pl-con{border:1px solid var(--pu-linea);border-radius:18px;box-shadow:none}
+.pl-cons > .pl-con:hover{box-shadow:none;border-color:#D6DEEA}
+.pl-cgcab h3{font-size:17px}
+.pl-cgrupo:not([data-g="plan"]) > .pl-cons{grid-template-columns:minmax(0,1fr);gap:12px}
+.pl-cgrupo:not([data-g="plan"]) .pl-con{padding:20px 22px}
+.pl-cgrupo:not([data-g="plan"]) .pl-con .pl-concab{margin-bottom:8px}
+.pl-cgrupo:not([data-g="plan"]) .pl-con > .pl-meta{max-width:640px}
+.pl-cgrupo:not([data-g="plan"]) .pl-con > .acc:last-child{padding-top:12px}
+.pl-intmas{margin:22px 0 0;padding:4px 22px;border:1px solid var(--pu-linea);border-radius:18px;background:var(--blanco)}
+.pl-intmas[open]{padding-bottom:18px}
+.pl-intmas>summary{display:flex;width:100%;justify-content:space-between;min-height:64px;color:var(--tinta)}
+.pl-intmas>summary>span{display:grid;gap:2px}
+.pl-intmas>summary b{font-size:16px}
+.pl-intmas>summary small{font-size:13.5px;font-weight:500;color:var(--gris)}
+.pl-intmas>summary::after{color:var(--gris)}
+.pl-intmas .int{margin-top:6px}
+.pl-intmas .panel{box-shadow:none;border:1px solid var(--pu-linea);border-radius:14px}
+.pl-socmas{margin-top:14px;border-top:1px solid var(--pu-linea)}
+.pl-socmas .pl-socaj{margin-top:0;padding-top:0;border-top:0}
+.pl-socmas .pl-socaj>h4{display:none}
+/* --- Opciones de elegir una (WhatsApp, Tu equipo…): el círculo a su tamaño, junto a su texto, y la fila entera se pulsa --- */
+#vista .pp-opc input:is([type=radio],[type=checkbox]){width:18px;height:18px;flex:none;margin:1px 0 0;padding:0;accent-color:#0080FF}
+#vista .pp-form .pp-opc{display:grid;gap:8px}
+#vista .pp-form .pp-opc label{display:flex;align-items:flex-start;gap:12px;margin:0;padding:12px 14px;border:1px solid var(--pu-linea);border-radius:12px;background:var(--blanco);font-size:14.5px;font-weight:500;color:var(--tinta);cursor:pointer;line-height:1.4}
+#vista .pp-form .pp-opc label:has(input:checked){border-color:#0080FF;box-shadow:0 0 0 3px rgba(0,128,255,.12)}
+#vista .pp-form .pp-opc label span{min-width:0;text-align:left}
+/* --- Tu equipo: las dos opciones de acceso como filas que se eligen enteras --- */
+.pp-form span.pp-et{display:block;font-weight:600;font-size:13.5px;color:var(--tinta);margin-bottom:8px}
+.pu-opcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.pu-opcs .pu-opc{display:flex;align-items:flex-start;gap:12px;margin:0;padding:14px 16px;border:1px solid var(--pu-linea);border-radius:14px;background:var(--blanco);cursor:pointer;font-weight:500;transition:border-color .15s,box-shadow .15s}
+.pu-opcs .pu-opc:has(input:checked){border-color:#0080FF;box-shadow:0 0 0 3px rgba(0,128,255,.12)}
+.pu-opcs .pu-opc input{width:18px;height:18px;flex:none;margin:1px 0 0;padding:0;accent-color:#0080FF}
+.pu-opcs .pu-opc span{display:grid;gap:3px;min-width:0;text-align:left}
+.pu-opcs .pu-opc b{font-size:14.5px;color:var(--tinta)}
+.pu-opcs .pu-opc small{font-size:13px;color:var(--gris);line-height:1.45}
+/* --- La línea de créditos del menú: «Créditos  3.800 de 5.000», sin cortarse --- */
+.nav-cred{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;gap:6px 8px;white-space:nowrap;margin:0 0 6px;padding:10px 10px 8px;border-radius:10px}
+.nav-cred .nc-n{font-variant-numeric:tabular-nums}
+.nav-cred>i{grid-column:1/-1}
+.nav-cred:hover span{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.nav-cred:hover{background:rgba(27,124,255,.07)}}
+@media (min-width:1024px){
+  body.lateral:not(.fija) header:not(:hover):not(:focus-within) .nav-cred>span{opacity:0}
+  body.lateral .nav-cred>span{transition:opacity 160ms ease}
+}
+@media (max-width:1023px){ .nav-cred{display:none!important} }
+/* 06u: en pantallas bajas (portátiles) el menú entero cabe sin barra: filas y títulos un poco más juntos,
+   y si aun así no cabe, un degradado abajo avisa de que hay más. */
+@media (min-width:1024px) and (max-height:940px){
+  body.lateral nav button{min-height:31px;padding-top:5px;padding-bottom:5px}
+  body.lateral .navg{padding-top:7px;padding-bottom:2px}
+  body.lateral:not(.fija) header:not(:hover):not(:focus-within) .navg{height:20px;padding-top:6px}
+  body.lateral .hend{gap:0;margin-top:4px;padding-top:6px}
+  body.lateral .hend .salir{min-height:32px;padding-top:6px;padding-bottom:6px}
+  body.lateral .hend .vivo{padding-top:4px;padding-bottom:4px}
+  .nav-cred{padding-top:7px;padding-bottom:6px;margin-bottom:2px}
+}
+@media (min-width:1024px){
+  body.lateral nav{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+  body.lateral nav.sin-mas{-webkit-mask-image:none;mask-image:none}
+}
+
+@media (max-width:600px){
+  .pu-hero{padding:20px 18px 18px;margin-bottom:28px}
+  .pu-cifra b{font-size:40px}
+  .pu-lista{padding:2px 16px}
+}
 </style>
 </head>
 <body>
@@ -4197,9 +4350,9 @@ body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
       <button class="pl-nav" data-v="plan" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="nav-t">Plan y uso</span></button>
       <span class="navg">Ajustes</span>
       <button data-v="ajustes"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nav-t">Configuración</span></button>
-      <button type="button" class="nav-cred" id="navcred" hidden></button>
     </nav>
     <div class="hend">
+      <button type="button" class="nav-cred" id="navcred" hidden></button>
       <!-- 20/11: sin botón de actualizar ni «hace X»: el panel se pone al
            día solo (ver autoRefresco) sin recargar la página. -->
       <div class="vivo"><span class="dot on"></span><span id="cliente">—</span></div>
@@ -4243,7 +4396,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06t · Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Pruébalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06u · Menos ruido en lo de los planes: Plan y uso con «Tu plan» arriba (lo que te queda en grande), tarjetas con lo que las distingue y «Qué incluye» plegado, tu cuenta en una lista; créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Pruébalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5204,10 +5357,14 @@ function plNavCred(){
   if (b.hidden) return;
   const us = Number(i.creditos_usados || 0), quedan = Math.max(0, lim - us), pct = lim ? Math.min(100, Math.round(100 * us / lim)) : 0;
   b.className = 'nav-cred' + (pct >= 100 ? ' lleno' : pct >= 80 ? ' casi' : '');
-  b.innerHTML = `<span>Te quedan <b>${plMil(quedan)}</b> de ${plMil(lim)} créditos</span><i aria-hidden="true"><i style="width:${pct}%"></i></i>`;
+  b.innerHTML = `<span>Créditos</span><span class="nc-n"><b>${plMil(quedan)}</b> de ${plMil(lim)}</span><i aria-hidden="true"><i style="width:${pct}%"></i></i>`;
   b.setAttribute('aria-label', `Te quedan ${plMil(quedan)} de ${plMil(lim)} créditos este mes. Ver Plan y uso`);
 }
 document.addEventListener('click', e => { if (e.target.closest?.('#navcred')) irA('plan'); });
+// 06u: el degradado de abajo del menú solo cuando queda algo por ver
+function navMas(){ const n = document.querySelector('header nav'); if (n) n.classList.toggle('sin-mas', n.scrollTop + n.clientHeight >= n.scrollHeight - 4); }
+addEventListener('resize', navMas); document.querySelector('header nav')?.addEventListener('scroll', navMas, { passive: true });
+new MutationObserver(navMas).observe(document.querySelector('header nav') || document.body, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
 /* 09/12 (06n, usuario): el menú del Free solo lleva Latido, Chat web, Leads, Agenda y lo del asistente
    (Tu asistente, Conexiones, Plan y uso y Configuración). Los planes de pago lo ven todo, sin etiqueta,
    y lo que no traen se explica al entrar. Las empresas de siempre (sin plan público), como estaban. */
@@ -6823,6 +6980,7 @@ async function plIrConexiones(sel){
   if (!sel) return;
   const el = [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === sel);
   const p = el?.closest('.panel'); if (!p) return;
+  const d = p.closest('details'); if (d && !d.open){ d.open = true; PL.intAbierto = true; }   // 06u: «Más conexiones» va plegado
   p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
   p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
 }
@@ -6844,7 +7002,10 @@ async function plConexiones(silencioso){
   if (turno !== PL.turno || VISTA !== 'conexiones') return;
   if (!c.ok) return pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plFallo(c), silencioso);
   PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok ? so : null;   // 430: sin el plan, «Disponible en …»
-  pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml() + PL_INT_CAJA, silencioso);
+  // 06u (usuario: «quita el ruido»): portales, formularios, tu programa de gestión, el calendario y la dirección de entrada
+  // son para quien los busca: plegados en «Más conexiones».
+  pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml()
+    + `<details class="pu-mas pl-intmas"${PL.intAbierto ? ' open' : ''}><summary><span><b>Más conexiones</b><small>Portales, formularios, tu programa de gestión y el calendario</small></span></summary>${PL_INT_CAJA}</details>`, silencioso);
   plConexMarcar(); plConexVigilar();
   await plIntCargar();
 }
@@ -6857,6 +7018,9 @@ function plConexMarcar(){
   }
   plConexOrdenar();
 }
+// 06u: lo plegado sigue como lo dejó la persona al repintar (cada 20 s o al guardar). «toggle» no sube: se escucha en captura.
+document.addEventListener('toggle', e => { const d = e.target;
+  if (d.classList?.contains('pl-intmas')) PL.intAbierto = d.open; else if (d.classList?.contains('pl-socmas')) PL.socAbierto = d.open; }, true);
 // Algunas tarjetas (Correo, Meta Ads, CRM) se pintan solas un poco después: se vuelve a mirar cuando cambian.
 let plConexObs = null;
 function plConexVigilar(){
@@ -6891,8 +7055,8 @@ function plConexHtml(){
       <div class="pl-cgcab"><h3>${t} <span class="pl-cgn"></span></h3>${d ? `<p>${d}</p>` : ''}</div><div class="pl-cons">${html}</div></section>`;
   return `<p class="pl-conintro">Por dónde te escriben tus clientes y lo que tu agente usa para atenderles.</p>
     ${grupo('ok', 'Funcionando', '')}
-    ${grupo('falta', 'Por conectar', 'Vienen en tu plan. Conéctalas cuando quieras.', `${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plMetaTarjeta()}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}`)}
-    ${grupo('plan', 'Con otro plan', 'No vienen en tu plan. Mira en «Plan y uso» cuál las trae.')}`;
+    ${grupo('falta', 'Por conectar', '', `${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plMetaTarjeta()}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}`)}
+    ${grupo('plan', 'Con otro plan', '')}`;
 }
 // 06q: cada tarjeta a su bloque, por el estado que enseña (verde: funcionando; «No va en tu plan»: con otro plan)
 function plConexOrdenar(){
@@ -7132,7 +7296,7 @@ function plSociosHtml(puede){
     ${conPlan ? `<div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a>
       ${puede ? `<button class="btn corto" type="button" data-pl="socios">Subir Excel</button>
       <input type="file" id="pl-socios" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>` : ''}</div>` : ''}
-    ${plSociosAjHtml(s, puede)}</div>`;
+    <details class="pu-mas pl-socmas"${PL.socAbierto ? ' open' : ''}><summary>Cumpleaños y reseñas</summary>${plSociosAjHtml(s, puede)}</details></div>`;
 }
 /* ---------- Tus clientes (SQL 430, 04/12/2026): el centro enciende él solo cumpleaños y reseñas ----------
    mt_panel_socios_estado dice qué está encendido, qué falta y en qué planes va (plan.disponible_en);
@@ -7433,25 +7597,29 @@ function plPrecioWeb(w, codigo){
   return { grande: plEurN(anual ? ano / 12 : mes), tachado: anual ? plEurN(mes) : '', alMes: true,
     nota: anual ? (w.notaAnual || '{total} al año.').replace('{total}', plEurN(ano)) : '' };
 }
-function plCardWeb(p, w, { actual, boton, selector, uso }){
+/* 06u (09/12, usuario: «quita el ruido», como Apple, Notion y Trade Republic): cada tarjeta enseña solo lo que
+   distingue un plan de otro (precio, créditos, centros y usuarios) y un botón. Lo que incluye, plegado. */
+function plCardWeb(p, w, { actual, boton, selector }){
   const W = PL_WEB, ic = n => W.iconos?.[n] || '';
-  const pr = plPrecioWeb(w, p.codigo), co = PL.cobro || {};
+  const pr = plPrecioWeb(w, p.codigo);
   const cr = p.codigo === 'centro' && (PL.info.escalones || []).length ? plEscalon() : w.creditos;
   const equiv = cr == null ? '' : (p.codigo === 'gratis' ? W.textos.equivChat : W.textos.equiv)
     .replace('{c}', plMil(Math.floor(cr / 100))).replace('{m}', plMil(Math.floor(cr / 11 / 100) * 100));
-  return `<div class="pl-pcard pl-pweb ${actual ? 'on' : ''} ${p.codigo === 'a_medida' ? 'oscuro' : ''}" data-plan="${esc(p.codigo)}">
-    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : w.destacado ? `<span class="pl-recom">${esc(W.textos.recomendado || '')}</span>` : ''}</div>
+  const etq = actual ? '<span class="pl-tuyo">Tu plan</span>' : w.destacado ? `<span class="pl-recom">${esc(W.textos.recomendado || '')}</span>` : '';
+  return `<div class="pl-pcard pl-pweb ${actual ? 'on' : ''}" data-plan="${esc(p.codigo)}">
+    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${etq}</div>
     <p class="pl-ppara">${esc(w.para)}</p>
     <p class="pl-pgrande">${pr.tachado ? `<s>${esc(pr.tachado)}</s>` : ''}<span>${esc(pr.grande)}</span>${pr.alMes ? `<small>${esc(W.textos.alMes)}</small>` : ''}</p>
     ${pr.nota ? `<p class="pl-pnota">${esc(pr.nota)}</p>` : ''}
-    <div class="pl-pcaja"><b>${esc(w.centros)}</b><ul>
-      <li>${ic('Coins') || '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg>'}<span><b>${cr == null ? esc(w.creditosTexto || '') : esc(W.textos.creditos.replace('{n}', plMil(cr)))}</b>${equiv ? `<small>${esc(equiv)}</small>` : ''}${selector}</span></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>${esc(w.usuarios)}</span></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span>${esc(w.exceso)}</span></li></ul></div>
-    ${uso || ''}<div class="pl-pacc">${boton}</div>
-    <p class="pl-plt">${esc(w.listaTitulo)}</p>
-    <ul class="pl-plineas">${w.lineas.map(l => `<li>${ic(l.icono)}<span>${esc(l.texto)}</span></li>`).join('')}
-      ${w.noIncluye.length ? `<li class="pl-pno-t">${esc(W.textos.noIncluye)}</li>${w.noIncluye.map(l => `<li class="pl-pno">${ic(l.icono)}<span>${esc(l.texto)}</span></li>`).join('')}` : ''}</ul>
+    <ul class="pu-claves">
+      <li><b>${cr == null ? esc(w.creditosTexto || '') : esc(W.textos.creditos.replace('{n}', plMil(cr)))}</b>${equiv ? `<small>${esc(equiv)}</small>` : ''}${selector}</li>
+      <li>${esc(w.centros)}</li>
+      <li>${esc(w.usuarios)}</li></ul>
+    <div class="pl-pacc">${boton}</div>
+    <details class="pu-inc"><summary>Qué incluye</summary>
+      <p class="pl-plt">${esc(w.listaTitulo)}</p>
+      <ul class="pl-plineas">${w.lineas.map(l => `<li>${ic(l.icono)}<span>${esc(l.texto)}</span></li>`).join('')}
+        ${w.noIncluye.length ? `<li class="pl-pno-t">${esc(W.textos.noIncluye)}</li>${w.noIncluye.map(l => `<li class="pl-pno">${ic(l.icono)}<span>${esc(l.texto)}</span></li>`).join('')}` : ''}</ul></details>
   </div>`;
 }
 // cupo: usuarios y centros. Tenerlos todos ocupados es lo normal (no es un aviso); solo pasarse.
@@ -7461,34 +7629,41 @@ function plMedidor(t, usado, max, extra = '', cupo = false){
   return `<div class="pl-med"><div class="pl-medt"><span>${t}</span><b>${nf.format(usado)}${max != null ? ` de ${nf.format(max)}` : ''}</b></div>
     ${max != null ? `<div class="pl-barra-uso ${tono}"><i style="width:${pct}%"></i></div>` : '<p class="pl-meta">Sin límite</p>'}${extra}</div>`;
 }
-/* 06t (usuario): en la tarjeta de tu plan, lo que te queda este mes con la cifra exacta (antes, un recuadro aparte arriba) */
-function plUsoTarjeta(i, plan, sello, portal){
+/* 06u: «Tu plan», arriba y solo: el nombre, lo que te queda este mes en grande (como un saldo) y su barra.
+   Antes iba dentro de la tarjeta del plan, perdido entre las demás. */
+function plUsoTarjeta(i, plan, sello, portal, subir = ''){
   const conCr = plConCreditos(i);
   const lim = conCr ? (i.creditos == null ? null : Number(i.creditos)) : (i.conversaciones ?? null) != null ? Number(i.conversaciones) + Number(i.recargas || 0) : null;
   const us = Number((conCr ? i.creditos_usados : i.usadas) || 0), que = conCr ? 'créditos' : 'conversaciones';
   const pct = lim ? Math.min(100, Math.round(100 * us / lim)) : 0, quedan = lim == null ? null : Math.max(0, lim - us);
   const tono = pct >= 100 ? 'lleno' : pct >= 80 ? 'casi' : '';
   const aviso = lim == null ? '' : pct >= 100
-    ? `<p class="pl-meta pl-aviso lleno">Se han acabado ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes. El asistente contesta sin IA y avisa a tu equipo${plan === 'gratis' ? '' : ', y el agente de correo para'} hasta el día 1.</p>`
-    : pct >= 80 ? `<p class="pl-meta pl-aviso">Llevas el ${pct} % de ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes.</p>` : '';
+    ? `<p class="pl-aviso lleno">Se han acabado ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes. El asistente contesta sin IA y avisa a tu equipo${plan === 'gratis' ? '' : ', y el agente de correo para'} hasta el día 1.</p>`
+    : pct >= 80 ? `<p class="pl-aviso">Llevas el ${pct} % de ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes.</p>` : '';
   if (conCr && lim != null && pct >= 80) phUnaVez('creditos' + (pct >= 100 ? 100 : 80), 'creditos_aviso', { nivel: pct >= 100 ? 100 : 80, pct, plan });   // PostHog (03/12)
-  return `<div class="pl-puso" role="group" aria-label="Uso de este mes">
-    ${lim == null ? `<p><b>${plMil(us)} ${que}</b> usados este mes, sin límite.</p>`
-      : `<p>Te quedan <b>${plMil(quedan)} de ${plMil(lim)} ${que}</b> este mes.</p>
+  const nombre = PL_WEB?.planes.find(x => x.codigo === plan)?.nombre || plNombrePlan(plan, PL.info?.nombre);
+  const conv = Math.floor((quedan || 0) / 100), cor = Math.floor((quedan || 0) / 11 / 100) * 100;
+  const equiv = conCr && quedan != null ? `<p class="pu-meta">${quedan >= 100 ? `Te dan para atender a unas ${plMil(conv)} ${conv === 1 ? 'persona' : 'personas'}${plan === 'gratis' || !cor ? '' : ` o responder unos ${plMil(cor)} correos`}. ` : ''}Se renuevan el día 1 de cada mes.</p>` : '';
+  const nota = conCr && PL_WEB?.textos.creditosNota ? `<details class="pu-que"><summary>Qué es un crédito</summary><p class="pl-cnota">${esc(PL_WEB.textos.creditosNota)}</p></details>` : '';
+  return `<section class="panel pu-hero pl-puso ${tono}" role="group" aria-label="Tu plan y lo que te queda este mes">
+    <div class="pu-hcab"><p class="pu-et">Tu plan</p>${sello || ''}</div>
+    <h3 class="pu-nom">${esc(nombre)}</h3>
+    ${lim == null ? `<p class="pu-cifra"><b>${plMil(us)}</b> <span>${que} usados este mes, sin límite</span></p>`
+      : `<p class="pu-cifra"><span class="pu-cet">Te quedan</span> <b>${plMil(quedan)}</b> <span>de ${plMil(lim)} ${que} este mes</span></p>
       <div class="pl-barra-uso ${tono}" role="progressbar" aria-valuemin="0" aria-valuemax="${lim}" aria-valuenow="${us}" aria-label="${que} usados"><i style="width:${pct}%"></i></div>`}
-    ${aviso}${sello ? `<p>${sello}</p>` : ''}${portal ? '<button class="cbtn" type="button" data-pl="portal">Gestionar pago y facturas</button>' : ''}</div>`;
+    ${aviso || equiv}${subir}
+    ${portal || nota ? `<div class="pu-hpie">${portal ? '<button class="cbtn" type="button" data-pl="portal">Pago y facturas</button>' : ''}${nota}</div>` : ''}</section>`;
 }
 
 /* ---------- 06t (SQL 513): el contrato del alta, aquí y no por correo ---------- */
+/* 06u: una fila, como en Ajustes de un teléfono; la versión y la huella, dentro de «Leer». */
 function plContratoHtml(){
   const c = PL.contrato;
   if (!c?.ok || !c.hay) return '';
   const cuando = new Date(c.aceptado_en).toLocaleString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
-  return `<div class="panel pl-contrato"><div class="cabpanel"><h3>Tu contrato</h3></div>
-    <p>${esc(c.titulo || 'Contrato de encargado del tratamiento')}. Aceptado el ${esc(cuando)}.</p>
-    <p class="pl-meta">Versión ${esc(c.version)} · huella ${esc(String(c.huella || '').slice(0, 12))}${c.huella_ok ? '' : ' (el texto guardado no coincide: escríbenos)'}</p>
-    <div class="pl-contrato-acc"><button class="cbtn" type="button" data-pl="contratopdf">Descargar (PDF)</button>
-      <details><summary>Leerlo aquí</summary><div class="pl-contrato-txt">${esc(c.texto || '')}</div></details></div></div>`;
+  return `<li class="pl-contrato"><span><b>${esc(c.titulo || 'Contrato de encargado del tratamiento')}</b><small>Aceptado el ${esc(cuando)}</small></span>
+    <button class="cbtn" type="button" data-pl="contratopdf">Descargar</button>
+    <details class="pu-leer"><summary>Leer</summary><p class="pl-meta">Versión ${esc(c.version)} · huella ${esc(String(c.huella || '').slice(0, 12))}${c.huella_ok ? '' : ' (el texto guardado no coincide: escríbenos)'}</p><div class="pl-contrato-txt">${esc(c.texto || '')}</div></details></li>`;
 }
 // Un PDF de texto, hecho aquí (sin librerías): A4, Helvetica, con fecha, versión y huella arriba.
 function plPdf(bloques){
@@ -7654,7 +7829,7 @@ function plPlanHtmlPintar(){
     const selector = escs ? `<div class="rangos" role="tablist" aria-label="Créditos de IA al mes" style="margin:6px 0 2px">${escs.map(c =>
       `<button type="button" class="rg ${plEscalon() === c ? 'on' : ''}" data-pl="escalon" data-c="${c}">${plMil(c)}</button>`).join('')}</div>` : '';
     if (otroEsc) boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="centro" ${!puede || (!co.con_cobro && estado !== 'lanzamiento') ? 'disabled' : ''}>Cambiar a ${plMil(plEscalon())} créditos</button>`;
-    else if (actual) boton = PL_WEB ? '' : '<span class="pl-estado ok">Tu plan</span>';
+    else if (actual) boton = '';
     else if (p.codigo === 'a_medida') boton = '<a class="cbtn" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Habla con nosotros</a>';
     else if (['centro', 'red'].includes(p.codigo) && plan !== 'a_medida' && !(plan === 'red' && p.codigo === 'centro' && !co.con_cobro)){
       const sinPlazas = !co.con_cobro && plazas === 0;
@@ -7668,18 +7843,17 @@ function plPlanHtmlPintar(){
       else if (sobran > 0) boton = `<p class="pl-meta">Tu plan nuevo incluye ${p.usuarios} ${Number(p.usuarios) === 1 ? 'usuario' : 'usuarios'}: quita a ${sobran} ${sobran === 1 ? 'persona' : 'personas'} antes de cambiar.</p>`;
     }
     const w = PL_WEB?.planes.find(x => x.codigo === p.codigo);
-    const uso = actual ? plUsoTarjeta(i, plan, sello, co.tiene_portal && puede) : '';
-    if (w) return plCardWeb(p, w, { actual, boton, selector, uso });
-    return `<div class="pl-pcard ${actual ? 'on' : ''}" data-plan="${esc(p.codigo)}"><h3>${esc(plNombrePlan(p.codigo, p.nombre))}</h3>
+    if (w) return plCardWeb(p, w, { actual, boton, selector });
+    return `<div class="pl-pcard ${actual ? 'on' : ''}" data-plan="${esc(p.codigo)}"><div class="pl-pcab"><h3>${esc(plNombrePlan(p.codigo, p.nombre))}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : ''}</div>
       <p class="pl-pprecio">${esc(plPrecio(p.codigo))}</p>${selector}
-      <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${uso}<div class="pl-pacc">${boton}</div></div>`;
+      <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="pl-pacc">${boton}</div></div>`;
   }).join('');
   // 03/12 (usuario): sin recargas ni usuarios o centros sueltos. Al agotar el límite, se propone el plan siguiente.
   const siguiente = { gratis: 'centro', centro: 'red', red: 'a_medida' }[plan];
   const agotado = lim != null && gastado >= lim
     || i.usuarios != null && Number(i.usuarios_usados || 0) > i.usuarios || i.centros != null && Number(i.centros_usados || 0) > i.centros;
   const subir = agotado && siguiente && puede ? `<div class="pl-subir"><p>${lim != null && gastado >= lim
-      ? (conCr ? 'Has usado todos los créditos de este mes.' : 'Has usado todas las conversaciones de este mes.') : 'Tienes más de lo que entra en tu plan.'} Con ${esc(PL_PLAN[siguiente])} tienes más.</p>
+      ? '' : 'Tienes más de lo que entra en tu plan. '}Con ${esc(PL_PLAN[siguiente])} tienes más.</p>
       ${siguiente === 'a_medida' ? '<a class="btn corto" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>'
         : `<button class="btn corto" type="button" data-pl="mejorar" data-q="${siguiente}" ${!puede || (!co.con_cobro && plazas === 0) ? 'disabled' : ''}>Pasar a ${esc(PL_PLAN[siguiente])}</button>`}</div>` : '';
   // «Puesta en marcha con nosotros» (SQL 327): pago único, sin devolución. Casilla al contratar Individual o Equipo
@@ -7688,22 +7862,21 @@ function plPlanHtmlPintar(){
   const contrata = co.con_cobro && (plan === 'gratis' || estado === 'lanzamiento');
   const puesta = contrata ? `<label class="pl-puesta"><input type="checkbox" id="pl-puesta" ${puede ? '' : 'disabled'}>
       <span>Puesta en marcha con nosotros (${esc(pmEur)}, pago único)<small>Lo dejamos todo listo contigo. Se suma al primer pago del plan y no se devuelve.</small></span></label>` : '';
-  const montaje = co.con_cobro && !contrata && ['centro', 'red'].includes(plan) ? `<div class="panel"><ul class="pl-extras"><li>
-      <span>Puesta en marcha con nosotros</span><b>${esc(pmEur)} + IVA, pago único</b>
-      <button class="cbtn" type="button" data-pl="mejorar" data-q="montaje" ${puede ? '' : 'disabled'}>Contratar</button></li></ul></div>` : '';
-  return `${subir}
-    <div class="cabpanel"><h3>Planes</h3>
+  const montaje = co.con_cobro && !contrata && ['centro', 'red'].includes(plan) ? `<li>
+      <span><b>Puesta en marcha con nosotros</b><small>${esc(pmEur)} + IVA, pago único</small></span>
+      <button class="cbtn" type="button" data-pl="mejorar" data-q="montaje" ${puede ? '' : 'disabled'}>Contratar</button></li>` : '';
+  // 06u: arriba, tu plan y lo que te queda; debajo, los planes para cambiar; al final, tu cuenta (puesta en marcha, contrato y facturas) en una lista.
+  const cuenta = [puede ? montaje : '', plContratoHtml(), ...(co.facturas || []).map(f =>
+      `<li><span><b>Factura ${esc(f.numero || '')}</b><small>${esc(plFecha(f.pagada_en))} · ${plEur(f.total_eur)}</small></span>${f.url_pdf || f.url_factura ? `<a class="cbtn" href="${esc(f.url_pdf || f.url_factura)}" target="_blank" rel="noopener noreferrer">Ver</a>` : ''}</li>`)].join('');
+  return `${plUsoTarjeta(i, plan, sello, co.tiene_portal && puede, subir)}
+    <div class="cabpanel pu-scab"><h3>${plan === 'a_medida' ? 'Planes' : 'Cambiar de plan'}</h3>
       ${co.con_cobro || PL_WEB ? `<div class="rangos pl-periodo" role="group" aria-label="Facturación">${[['mensual', PL_WEB ? PL_WEB.textos.mensual : 'Al mes'], ['anual', PL_WEB ? PL_WEB.textos.anual : 'Al año']].map(([k, t]) => `<button type="button" class="rg ${PL.periodo === k ? 'on' : ''}" aria-pressed="${PL.periodo === k}" data-pl="periodo" data-p="${k}">${esc(t)}${k === 'anual' && PL_WEB ? ` <span class="pl-ahorro">${esc(PL_WEB.textos.anualAhorro)}</span>` : ''}</button>`).join('')}</div>` : ''}
 </div>
     ${puede ? puesta : ''}
     <div class="pl-planes ${PL_WEB ? 'pl-planes-web' : ''}">${cards}</div>
-    ${PL_WEB?.textos.creditosNota ? `<p class="pl-cnota">${esc(PL_WEB.textos.creditosNota)}</p>` : ''}
-    ${PL_WEB ? `<ul class="pl-garantias">${PL_WEB.textos.garantias.map(g => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${esc(g)}</li>`).join('')}</ul>` : ''}
-    ${!puede ? '<p class="pl-meta">El plan y los pagos los cambia solo quien administra la cuenta (la persona que la creó).</p>' : ''}
-    ${puede ? montaje : ''}
-    ${plContratoHtml()}
-    ${(co.facturas || []).length ? `<div class="panel"><div class="cabpanel"><h3>Facturas</h3></div><ul class="pl-extras">${co.facturas.map(f =>
-      `<li><span>${esc(f.numero || '')} · ${esc(plFecha(f.pagada_en))}</span><b>${plEur(f.total_eur)}</b>${f.url_pdf || f.url_factura ? `<a class="cbtn" href="${esc(f.url_pdf || f.url_factura)}" target="_blank" rel="noopener noreferrer">Ver</a>` : ''}</li>`).join('')}</ul></div>` : ''}`;
+    ${PL_WEB ? `<ul class="pl-garantias">${PL_WEB.textos.garantias.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
+    ${!puede ? '<p class="pl-meta pu-solo">El plan y los pagos los cambia solo quien creó la cuenta.</p>' : ''}
+    ${cuenta ? `<div class="cabpanel pu-scab"><h3>Tu cuenta</h3></div><div class="panel pu-lista"><ul class="pl-extras">${cuenta}</ul></div>` : ''}`;
 }
 async function plCuerpoError(r){
   if (r.data && typeof r.data === 'object') return r.data;
@@ -9098,9 +9271,9 @@ function plEquipoHtml(){
       <form class="pp-form" data-eq="form" novalidate><div class="eq-inv">
         <div><label class="pp-et" for="eq-nombre">Nombre</label><input id="eq-nombre" type="text" maxlength="120" autocomplete="off"></div>
         <div><label class="pp-et" for="eq-email">Correo</label><input id="eq-email" type="email" maxlength="200" autocomplete="off"></div>
-        <div class="ancho"><span class="pp-et">Qué puede hacer</span><div class="pp-opc">
-          <label><input type="radio" name="eq-rol" value="editar" checked><span>Puede editar: cambia el agente, contesta y mueve leads (el plan y los pagos, solo tú)</span></label>
-          <label><input type="radio" name="eq-rol" value="mirar"><span>Solo mirar: ve todo, sin cambiar nada</span></label></div></div></div>
+        <div class="ancho"><span class="pp-et">Qué puede hacer</span><div class="pp-opc pu-opcs">
+          <label class="pu-opc"><input type="radio" name="eq-rol" value="editar" checked><span><b>Puede editar</b><small>Cambia el agente, contesta y mueve leads. El plan y los pagos, solo tú.</small></span></label>
+          <label class="pu-opc"><input type="radio" name="eq-rol" value="mirar"><span><b>Solo mirar</b><small>Lo ve todo, sin cambiar nada.</small></span></label></div></div></div>
         <p class="pp-err" id="eq-err" role="alert"></p>
         <div class="acc"><button class="btn corto" type="submit">Mandar la invitación</button></div>
         <p class="pp-ayuda">Le llega un correo para poner su contraseña y entrar en este panel.</p></form></div>`

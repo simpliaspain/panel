@@ -601,7 +601,7 @@ await seccion('Plan y uso (Gratis, cobros apagados): plaza de lanzamiento', asyn
   const p = await entrar(cliente({ estado: 'confirmada' }));
   await clic(p, p.$('nav button[data-v="plan"]'), 120);
   const t = p.$('#vista').textContent;
-  comprobar('06t: lo que queda, en la tarjeta de tu plan', /Te quedan 9 de 50 conversaciones/.test(p.$('.pl-pcard.on .pl-puso')?.textContent || ''), true);
+  comprobar('06u: lo que queda, arriba en «Tu plan»', /Te quedan 9 de 50 conversaciones/.test(p.$('.pu-hero.pl-puso')?.textContent || ''), true);
   comprobar('06t: sin el recuadro «Tu plan» de arriba', !!p.$('.pl-tuplan'), false);
   comprobar('Centro y Red, «Lanzamiento, sin cobro»', (t.match(/Lanzamiento, sin cobro/g) || []).length, 2);
   comprobar('06t: sin las plazas de lanzamiento', /plazas/i.test(t), false);
@@ -677,7 +677,7 @@ await seccion('06p: Plan y uso como /precios (planes.json de la web)', async () 
 await seccion('Plan y uso: al agotar las conversaciones, el plan siguiente', async () => {
   const p = await entrar(cliente({ estado: 'confirmada', usadas: 50 }));
   await clic(p, p.$('nav button[data-v="plan"]'), 120);
-  comprobar('lo dice', /Has usado todas las conversaciones de este mes/.test(p.$('.pl-subir')?.textContent || ''), true);
+  comprobar('lo dice', /Se han acabado las conversaciones de este mes/.test(p.$('.pu-hero .pl-aviso.lleno')?.textContent || '') && /Con Individual tienes más/.test(p.$('.pu-hero .pl-subir')?.textContent || ''), true);
   comprobar('y propone Individual', p.$('.pl-subir [data-pl="mejorar"]')?.dataset.q + '|' + p.$('.pl-subir [data-pl="mejorar"]')?.textContent, 'centro|Pasar a Individual');
   p.w.close();
   const e = await entrar(cliente({ plan: 'red', estado: 'confirmada', usadas: 1500 }));
@@ -695,11 +695,11 @@ await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desgl
   const d = { conversaciones: { veces: 30, creditos: 3000 }, correo: { veces: 40, clasificados: 60, creditos: 460 }, resto: { veces: 2, creditos: 20 } };
   const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', creditos: cr(3480, 10000, d) }));
   await clic(p, p.$('nav button[data-v="plan"]'), 120);
-  const c = p.$('.pl-pcard.on .pl-puso'), t = c?.textContent || '';
-  comprobar('06t: los créditos, en la tarjeta de tu plan', !!c && !/Conversaciones este mes/.test(p.$('#vista').textContent), true);
+  const c = p.$('.pu-hero.pl-puso'), t = c?.textContent || '';
+  comprobar('06u: los créditos, arriba en «Tu plan»', !!c && !/Conversaciones este mes/.test(p.$('#vista').textContent), true);
   comprobar('06t: lo que queda, con la cifra exacta y punto de millar', /Te quedan 6\.520 de 10\.000 créditos/.test(t), true);
   comprobar('06t: la barra mide lo gastado', p.$('.pl-puso .pl-barra-uso i')?.style.width, '35%');
-  comprobar('06t: y la línea del menú lo mismo', /Te quedan 6\.520 de 10\.000 créditos/.test(p.$('#navcred')?.textContent || '') && !p.$('#navcred').hidden, true);
+  comprobar('06u: y la línea del menú lo mismo, corta', /Créditos\s*6\.520 de 10\.000/.test(p.$('#navcred')?.textContent || '') && !p.$('#navcred').hidden, true);
   comprobar('sin aviso por debajo del 80 %', !!p.$('.pl-puso .pl-aviso'), false);
   const tarjeta = n => p.$$('.pl-pcard').find(x => x.querySelector('h3').textContent === n)?.textContent || '';
   comprobar('Free en créditos, solo conversaciones', /3\.000 créditos de IA al mes \(≈ 30 personas atendidas\)/.test(tarjeta('Free')), true);
@@ -722,12 +722,12 @@ await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desgl
   await clic(g, g.$('nav button[data-v="plan"]'), 120);
   comprobar('Free agotado: sin IA hasta el día 1, sin hablar del correo', /Se han acabado los créditos de este mes\. El asistente contesta sin IA y avisa a tu equipo hasta el día 1\./.test(g.$('.pl-puso .pl-aviso.lleno')?.textContent || ''), true);
   comprobar('06t: Free agotado: te quedan 0', /Te quedan 0 de 3\.000 créditos/.test(g.$('.pl-puso').textContent), true);
-  comprobar('y propone Individual en créditos', /Has usado todos los créditos de este mes\. Con Individual tienes más/.test(g.$('.pl-subir')?.textContent || ''), true);
+  comprobar('y propone Individual en créditos', /Con Individual tienes más/.test(g.$('.pu-hero .pl-subir')?.textContent || ''), true);
   comprobar('la barra no se sale', g.$('.pl-puso .pl-barra-uso i').style.width, '100%');
   g.w.close();
   const o = await entrar(cliente({ plan: 'a_medida', estado: 'confirmada', creditos: cr(11257, null, { conversaciones: { veces: 89, creditos: 8900 }, correo: { veces: 218, clasificados: 177, creditos: 2357 } }) }));
   await clic(o, o.$('nav button[data-v="plan"]'), 120);
-  const to = o.$('.pl-pcard.on .pl-puso')?.textContent || '';
+  const to = o.$('.pu-hero.pl-puso')?.textContent || '';
   comprobar('06t: A medida sin límite: lo gastado, sin «te quedan»', /11\.257 créditos/.test(to) && /sin límite/.test(to) && !/Te quedan/.test(to), true);
   o.w.close();
 });
@@ -762,7 +762,7 @@ await seccion('Plan y uso: quien no administra no puede cambiar', async () => {
   const p = await entrar(cliente({ estado: 'confirmada', puede: false }));
   await clic(p, p.$('nav button[data-v="plan"]'), 120);
   comprobar('sin botones de plan ni de pago', p.$$('[data-pl="mejorar"], [data-pl="portal"], #pl-puesta').length, 0);
-  comprobar('y lo dice', /solo quien administra la cuenta \(la persona que la creó\)/.test(p.$('#vista').textContent), true);
+  comprobar('y lo dice', /El plan y los pagos los cambia solo quien creó la cuenta/.test(p.$('#vista').textContent), true);
   p.w.close();
 });
 
