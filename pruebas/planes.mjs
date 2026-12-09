@@ -52,7 +52,8 @@ function cliente(o = {}){
     // 470 (04/12): «Dale información», «De dónde lo ha sacado» y «Cómo habla»
     lectura: o.lectura || { ok: true }, fc: o.fc || [], por: o.por || { datos: [], filas: [] }, origenServ: o.origenServ || 'web',
     vista: null,   // 485: enlace de vista previa
-    sondeos: 0, pid: 70, habla: { agente: '', trato: 'tu', tono: 'cercano', instrucciones: '', pasar_persona: '' },
+    sondeos: 0, pid: 70, habla: { agente: '', trato: 'tu', tono: 'cercano', instrucciones: o.instrucciones || '', pasar_persona: '', plantilla: o.instrucciones ? 'propio' : null, frase: '',
+      plantillas: ['visitas', 'negocios'].map(k => ({ k, t: 'Tipo ' + k, pregunta: '¿Precio?', ejemplo_tu: 'Ejemplo de tú ' + k, ejemplo_usted: 'Ejemplo de usted ' + k })) },
     // 491 (06/12): borrador y versiones (con el alta confirmada hay una publicada)
     sucio: !!o.sucio, versiones: [{ id: 5, numero: 2, en: ahora(), motivo: 'publicar', resumen: { datos: 2, servicios: 1, centros: 1 }, quien: 'ana@gratis.es' },
                                   { id: 4, numero: 1, en: '2026-12-01T10:00:00Z', motivo: 'alta', resumen: { datos: 1, servicios: 1 }, quien: 'ana@gratis.es' }], enUso: 5
@@ -109,7 +110,7 @@ function cliente(o = {}){
         return { ...fuentes(), ok: true }; }
       case 'mt_conocimiento_revisado': st.por = { datos: [], filas: [] }; return { ok: true, n: 2 };
       case 'mt_asistente_como_habla': return { ok: true, ...st.habla };
-      case 'mt_asistente_como_habla_guardar': Object.assign(st.habla, a.p); return ensucia({ ok: true, ...st.habla });
+      case 'mt_asistente_como_habla_guardar': Object.assign(st.habla, a.p); if (a.p.plantilla && a.p.plantilla !== 'propio') st.habla.instrucciones = 'De la tarjeta ' + a.p.plantilla; return ensucia({ ok: true, ...st.habla });
       case 'mt_asistente_estado': return borr();
       case 'mt_asistente_publicar': { if (!st.sucio) return borr({ igual: true });
         const n = Math.max(...st.versiones.map(v => v.numero)) + 1; st.versiones.unshift({ id: 10 + n, numero: n, en: ahora(), motivo: 'publicar', resumen: { datos: 2 }, quien: 'ana@gratis.es' });
@@ -1070,24 +1071,40 @@ await seccion('470 · Cómo habla', async () => {
   await clic(p, p.$('nav button[data-v="asistente"]'), 120);
   await clic(p, p.$('[data-pl="paso"][data-paso="habla"]'), 150);
   comprobar('lee cómo habla', llamo('mt_asistente_como_habla').length, 1);
-  comprobar('de tú y cercano, de entrada', p.$('input[name="pl-trato"]:checked')?.value + '|' + p.$('input[name="pl-tono"]:checked')?.value, 'tu|cercano');
+  comprobar('06m: una pantalla, sin nombre ni tono', !p.$('#pl-hag') && !p.$('input[name="pl-tono"]') && !p.$('#pl-hin') && p.$$('.pl-tipo').length, 2);
+  comprobar('cada tarjeta con su respuesta de ejemplo, de tú', p.$('.pl-tipo[data-c="visitas"] q')?.textContent, 'Ejemplo de tú visitas');
   comprobar('el candado con las reglas que no se quitan', /Las reglas básicas las pone SimpliaSpain y no se pueden quitar: no inventar precios ni datos, no hablar de otros temas y no compartir datos de otras personas\./.test(p.$('#vista').textContent), true);
-  comprobar('«Cuándo debe dar vuestro contacto o pedir sus datos»', /Cuándo debe dar vuestro contacto o pedir sus datos/.test(p.$('#vista').textContent), true);
   comprobar('06l: el saludo es fijo (sin cuadro) y sin sugeridas', !p.$('#pl-ab') && !p.$('[data-c="sug"]') && /Este saludo lo ponemos nosotros y no se cambia/.test(p.$('#vista').textContent), true);
-  escribir(p.w, p.$('#pl-hag'), 'Lucía');
+  await clic(p, p.$('[data-pl="hablaguarda"]'), 80);
+  comprobar('sin tarjeta no guarda', llamo('mt_asistente_como_habla_guardar').length, 0);
+  await clic(p, p.$('.pl-tipo[data-c="negocios"]'), 40);
+  comprobar('elegir una tarjeta la marca', p.$('.pl-tipo[aria-checked="true"]')?.dataset.c, 'negocios');
   p.$('input[name="pl-trato"][value="usted"]').click();
-  p.$('input[name="pl-tono"][value="directo"]').click();
-  escribir(p.w, p.$('#pl-hin'), 'Ofrece siempre la visita.');
-  escribir(p.w, p.$('#pl-hpp'), 'Si quieren más de 10 puestos.');
+  p.$('input[name="pl-trato"][value="usted"]').dispatchEvent(new p.w.Event('change', { bubbles: true }));
+  comprobar('de usted: los ejemplos cambian', p.$('.pl-tipo[data-c="negocios"] q')?.textContent, 'Ejemplo de usted negocios');
+  comprobar('la frase: 300 caracteres como mucho', p.$('#pl-hfr')?.maxLength, 300);
+  escribir(p.w, p.$('#pl-hfr'), 'El parking es gratis.');
   await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 60);
   comprobar('salir sin guardar pregunta', !!p.w.document.getElementById('crpreg'), true);
   await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
   await clic(p, p.$('[data-pl="hablaguarda"]'), 150);
-  comprobar('guarda cómo habla', JSON.stringify(llamo('mt_asistente_como_habla_guardar').pop()?.[1].p),
-    JSON.stringify({ agente: 'Lucía', trato: 'usted', tono: 'directo', instrucciones: 'Ofrece siempre la visita.', pasar_persona: 'Si quieren más de 10 puestos.' }));
+  comprobar('guarda la tarjeta, el trato y la frase', JSON.stringify(llamo('mt_asistente_como_habla_guardar').pop()?.[1].p),
+    JSON.stringify({ plantilla: 'negocios', trato: 'usted', frase: 'El parking es gratis.' }));
   await clic(p, p.$('[data-pl="paso"][data-paso="sabe"]'), 150);
   comprobar('ya guardado, cambia de paso sin preguntar', !p.w.document.getElementById('crpreg') && p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
   p.w.close();
+  // Quien ya tenía instrucciones escritas: se conservan
+  const c2 = cliente({ estado: 'confirmada', instrucciones: 'Ofrece siempre café.' });
+  const q = await entrar(c2);
+  await clic(q, q.$('nav button[data-v="asistente"]'), 120);
+  await clic(q, q.$('[data-pl="paso"][data-paso="habla"]'), 150);
+  comprobar('lo que ya tenía escrito sale como tarjeta, elegida', q.$('.pl-tipo[aria-checked="true"]')?.dataset.c + '|' + /Ofrece siempre café/.test(q.$('.pl-tipo[data-c="propio"]')?.textContent), 'propio|true');
+  await clic(q, q.$('.pl-tipo[data-c="visitas"]'), 40);
+  await clic(q, q.$('[data-pl="hablaguarda"]'), 80);
+  comprobar('cambiarla pregunta antes', !!q.w.document.getElementById('crpreg'), true);
+  await clic(q, q.w.document.querySelector('#crpreg [data-no]'), 60);
+  comprobar('y si no, no guarda', llamo('mt_asistente_como_habla_guardar').length, 0);
+  q.w.close();
 });
 
 await seccion('«Siguiente» en cada paso y aviso al acabar de leer (04/12, el usuario se perdía en «Tu web»)', async () => {

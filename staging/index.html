@@ -3665,6 +3665,16 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-simnota li span b{display:block;color:var(--tinta);font-weight:600}
 .pl-simfallo{padding:12px 14px;margin:0;font-size:13px;color:var(--gris)}
 .pl-plantillas{margin:0 0 18px}
+/* 06m (SQL 508): «Cómo habla» en una pantalla, con tarjetas de tipo de negocio */
+.pl-tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:0 0 18px}
+.pl-tipo{display:flex;flex-direction:column;gap:8px;text-align:left;background:#fff;border:1px solid var(--vidrio-linea,#D0D5DD);border-radius:14px;padding:14px 16px;font:inherit;color:var(--tinta);cursor:pointer}
+.pl-tipo:hover:not(:disabled){border-color:var(--pulso)}
+.pl-tipo[aria-checked="true"]{border-color:var(--pulso);box-shadow:0 0 0 3px rgba(27,124,255,.12)}
+.pl-tipo b{font-size:15px}
+.pl-tipo small{color:var(--gris);font-size:13px}
+.pl-tipo q{display:block;quotes:none;background:var(--fondo-hueco,#F2F4F7);border-radius:12px 12px 12px 4px;padding:8px 10px;font-size:13px;line-height:1.45}
+.pl-tipo q::before,.pl-tipo q::after{content:none}
+.pl-frase textarea{min-height:64px}
 .pl-plantillas > p{margin:0 0 8px}
 .pl-plantillas div{display:flex;flex-wrap:wrap;gap:8px}
 .pl-plantillas button{background:#fff;border:1px solid var(--vidrio-linea,#D0D5DD);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--tinta);cursor:pointer}
@@ -6036,71 +6046,38 @@ async function plRevisado(b){
 }
 
 /* ---------- 3. Cómo habla ---------- */
-/* 05/12: «Lo que nunca debe hacer» va en su cuadro, pero se guarda dentro de las instrucciones,
-   detrás de esta línea: así el prompt lo lee tal cual y no hace falta tocar Supabase ni n8n. */
-const PL_NUNCA = 'Lo que nunca debe hacer:';
-function plPartirInstrucciones(t){
-  const i = String(t || '').indexOf(PL_NUNCA);
-  return i < 0 ? [String(t || '').trim(), ''] : [String(t).slice(0, i).trim(), String(t).slice(i + PL_NUNCA.length).trim()];
-}
-const plJuntarInstrucciones = e => [e.instrucciones.trim(), e.nunca.trim() ? PL_NUNCA + '\n' + e.nunca.trim() : ''].filter(Boolean).join('\n\n');
-const plHablaEdit = h => { const [siempre, nunca] = plPartirInstrucciones(h.instrucciones);
-  return { agente: h.agente || '', trato: h.trato === 'usted' ? 'usted' : 'tu',
-    tono: ['cercano', 'profesional', 'directo'].includes(h.tono) ? h.tono : 'cercano', instrucciones: siempre, nunca, pasar_persona: h.pasar_persona || '' }; };
-/* Plantillas para empezar (Chatbase las tiene por tipo de negocio). Rellenan el tono, lo que hace
-   siempre, lo que nunca hace y cuándo pasar a una persona; el nombre y el trato no se tocan. */
-const PL_PLANTILLAS = [
-  { k: 'visitas', t: 'Coworking que quiere visitas', tono: 'cercano',
-    siempre: 'Cuando alguien muestre interés, ofrécele una visita sin compromiso.\nSi pregunta el precio, dáselo y después propón la visita.\nPregunta para cuántas personas es y desde cuándo lo necesita.',
-    nunca: 'Nunca des un precio que no esté en lo que sabes.\nNunca prometas que hay sitio libre sin que lo confirme el equipo.\nNunca insistas para que contrate en la conversación.',
-    pasar: 'Si quiere negociar el precio, es para más de 10 personas o pregunta por el contrato.' },
-  { k: 'negocios', t: 'Centro de negocios', tono: 'profesional',
-    siempre: 'Pregunta cuántas personas son en el equipo y para cuánto tiempo lo necesitan.\nExplica las opciones (despacho, sala de reuniones, domiciliación) según lo que pidan.\nOfrece una visita o una llamada con el equipo.',
-    nunca: 'Nunca des condiciones de contrato ni descuentos que no estén en lo que sabes.\nNunca digas que un despacho está libre sin que lo confirme el equipo.',
-    pasar: 'Si piden un presupuesto para su equipo o un contrato a medida.' },
-  { k: 'virtual', t: 'Oficina virtual y domiciliación', tono: 'directo',
-    siempre: 'Explica qué incluye la domiciliación y la oficina virtual, con el precio si está en lo que sabes.\nPregunta si es para una empresa nueva o para cambiar el domicilio de una que ya existe.',
-    nunca: 'Nunca des consejos legales ni fiscales.\nNunca asegures que la domiciliación vale para un trámite concreto: que lo consulte con el equipo.',
-    pasar: 'Si pregunta por trámites o documentación, o quiere contratar ya.' },
-  { k: 'salas', t: 'Salas y eventos', tono: 'cercano',
-    siempre: 'Pregunta la fecha, la hora y cuántas personas serán.\nDa el precio por hora o por día si está en lo que sabes.',
-    nunca: 'Nunca des una reserva por hecha: la confirma el equipo.\nNunca prometas catering, material ni servicios que no estén en lo que sabes.',
-    pasar: 'Si quiere reservar una fecha concreta o necesita algo a medida para un evento.' }
-];
-async function plPlantilla(k){
-  const p = PL_PLANTILLAS.find(x => x.k === k), e = PL.hablaEdit; if (!p || !e) return;
-  if ((e.instrucciones.trim() || e.nunca.trim() || e.pasar_persona.trim()) && !(await crPreguntar({ titulo: 'Usar la plantilla «' + p.t + '»',
-    texto: 'Cambia el tono, lo que hace siempre, lo que nunca hace y cuándo dar vuestro contacto por lo de la plantilla. El nombre y el trato se quedan. No se guarda hasta que pulses «Guardar».',
-    si: 'Usar la plantilla', no: 'Dejarlo como está' }))) return;
-  Object.assign(e, { tono: p.tono, instrucciones: p.siempre, nunca: p.nunca, pasar_persona: p.pasar });
-  PL.hablaSucio = true;
-  plRepintar();
-  coAviso('Plantilla puesta. Cámbiala a tu gusto y pulsa «Guardar».');
+// 06m (SQL 508): «Cómo habla» en una pantalla. Las tarjetas vienen del servidor (mt_asistente_plantillas);
+// «propio» es lo que el cliente ya tenía escrito, que se conserva.
+const plHablaEdit = h => ({ plantilla: h.plantilla || null, trato: h.trato === 'usted' ? 'usted' : 'tu', frase: h.frase || '' });
+const PL_FRASE_MAX = 300;
+function plPlantilla(k){
+  const e = PL.hablaEdit; if (!e || !veEscritura()) return;
+  e.plantilla = k; PL.hablaSucio = true;
+  document.querySelectorAll('.pl-tipo').forEach(b => b.setAttribute('aria-checked', String(b.dataset.c === k)));
 }
 function plPasoHabla(){
-  const h = PL.habla, e = PL.hablaEdit, a = PL.asp, ae = PL.aspEdit, puede = veEscritura(), dis = puede ? '' : 'disabled';
+  const h = PL.habla, e = PL.hablaEdit, a = PL.asp, puede = veEscritura(), dis = puede ? '' : 'disabled';
   if (!h?.ok || !e) return plFallo(h);
-  const radios = (nombre, ops) => `<div class="pl-chips" role="radiogroup" aria-labelledby="pl-h${nombre}">${ops.map(([k, t]) =>
-    `<label class="pl-chip"><input type="radio" name="pl-${nombre}" value="${k}" data-pl="habla" data-c="${nombre}" ${e[nombre] === k ? 'checked' : ''} ${dis}><span>${t}</span></label>`).join('')}</div>`;
+  const usted = e.trato === 'usted';
+  const tarjetas = (h.plantillas || []).map(p => `<button type="button" class="pl-tipo" role="radio" aria-checked="${e.plantilla === p.k}" data-pl="plantilla" data-c="${esc(p.k)}" ${dis}>
+      <b>${esc(p.t)}</b><small>Si preguntan «${esc(p.pregunta)}», contesta algo así:</small>
+      <q>${esc(usted ? p.ejemplo_usted : p.ejemplo_tu)}</q></button>`);
+  if (h.plantilla === 'propio') tarjetas.unshift(`<button type="button" class="pl-tipo" role="radio" aria-checked="${e.plantilla === 'propio'}" data-pl="plantilla" data-c="propio" ${dis}>
+      <b>Lo que ya tenías escrito</b><small>Tus instrucciones de antes, tal cual.</small>
+      <q>${esc(String(h.instrucciones || h.pasar_persona).slice(0, 160))}${String(h.instrucciones || h.pasar_persona).length > 160 ? '…' : ''}</q></button>`);
+  const radios = `<div class="pl-chips" role="radiogroup" aria-labelledby="pl-htrato">${[['tu', 'De tú'], ['usted', 'De usted']].map(([k, t]) =>
+    `<label class="pl-chip"><input type="radio" name="pl-trato" value="${k}" data-pl="habla" data-c="trato" ${e.trato === k ? 'checked' : ''} ${dis}><span>${t}</span></label>`).join('')}</div>`;
   return `<div class="panel">
-      <div class="cabpanel"><div><h3>Cómo habla tu asistente</h3><p class="pl-meta">${plConBorrador() ? 'Lo que guardes lo usa Pruébalo al momento; tu chat, cuando publiques.' : 'Al guardar, Pruébalo ya habla así.'}</p></div></div>
-      ${puede ? `<div class="pl-plantillas"><p class="pl-meta">Empieza con una plantilla y cámbiala a tu gusto:</p>
-        <div>${PL_PLANTILLAS.map(p => `<button type="button" data-pl="plantilla" data-c="${p.k}">${esc(p.t)}</button>`).join('')}</div></div>` : ''}
+      <div class="cabpanel"><div><h3>Cómo habla tu agente</h3><p class="pl-meta">${plConBorrador() ? 'Lo que guardes lo usa Pruébalo al momento; tu chat, cuando publiques.' : 'Al guardar, Pruébalo ya habla así.'}</p></div></div>
+      <p class="pl-meta" id="pl-htipo">¿A qué se parece más tu negocio? Elige una y mira cómo contestaría.</p>
+      <div class="pl-tipos" role="radiogroup" aria-labelledby="pl-htipo">${tarjetas.join('')}</div>
       <div class="pl-datos">
-        <div class="pl-dato"><label for="pl-hag">Nombre del asistente</label>
-          <input id="pl-hag" type="text" maxlength="40" value="${esc(e.agente)}" placeholder="Por ejemplo: Lucía" data-pl="habla" data-c="agente" ${dis}></div>
-        <div class="pl-dato"><label id="pl-htrato">Trato</label>${radios('trato', [['tu', 'De tú'], ['usted', 'De usted']])}</div>
-        <div class="pl-dato ancho"><label id="pl-htono">Tono</label>${radios('tono', [['cercano', 'Cercano'], ['profesional', 'Profesional'], ['directo', 'Directo y breve']])}</div>
-        <div class="pl-dato ancho"><label for="pl-hin">Lo que debe hacer siempre</label>
-          <textarea id="pl-hin" maxlength="2000" rows="4" data-pl="habla" data-c="instrucciones" placeholder="Por ejemplo: ofrece siempre la visita antes de dar el precio de los despachos." ${dis}>${esc(e.instrucciones)}</textarea>
-          <p class="pl-meta pl-pegado">Una por línea.</p></div>
-        <div class="pl-dato ancho pl-nunca"><label for="pl-hnu">Lo que nunca debe hacer</label>
-          <textarea id="pl-hnu" maxlength="1000" rows="3" data-pl="habla" data-c="nunca" placeholder="Por ejemplo: nunca prometas descuentos ni des por hecha una reserva." ${dis}>${esc(e.nunca)}</textarea>
-          <p class="pl-meta pl-pegado">Una por línea. Entre los dos cuadros, hasta 2.000 caracteres.</p></div>
-        <div class="pl-dato ancho"><label for="pl-hpp">Cuándo debe dar vuestro contacto o pedir sus datos</label>
-          <textarea id="pl-hpp" maxlength="500" rows="2" data-pl="habla" data-c="pasar_persona" placeholder="Por ejemplo: si quieren negociar el precio o alquilar más de 10 puestos." ${dis}>${esc(e.pasar_persona)}</textarea></div>
+        <div class="pl-dato"><label id="pl-htrato">Trato</label>${radios}</div>
+        <div class="pl-dato ancho pl-frase"><label for="pl-hfr">Algo más que deba saber (opcional)</label>
+          <textarea id="pl-hfr" maxlength="${PL_FRASE_MAX}" rows="2" data-pl="habla" data-c="frase" placeholder="Por ejemplo: recuerda que el parking es gratis para los clientes." ${dis}>${esc(e.frase)}</textarea>
+          <p class="pl-meta pl-pegado">Una frase, hasta ${PL_FRASE_MAX} caracteres.</p></div>
       </div>
-      <p class="pl-candado">${PL_CANDADO}<span>Las reglas básicas las pone SimpliaSpain y no se pueden quitar: no inventar precios ni datos, no hablar de otros temas y no compartir datos de otras personas.</span></p>
+      <p class="pl-candado">${PL_CANDADO}<span>Las reglas básicas las pone SimpliaSpain y no se pueden quitar: no inventar precios ni datos, no hablar de otros temas y no compartir datos de otras personas. Si tu frase choca con ellas, mandan las reglas.</span></p>
     </div>
     ${a?.ok ? `<div class="panel pl-aspecto"><div class="cabpanel"><h3>Cómo saluda</h3></div>
       <p class="pl-saludo">«${esc(a.bienvenida)}»</p>
@@ -6109,21 +6086,21 @@ function plPasoHabla(){
 }
 async function plHablaGuardar(b){
   const e = PL.hablaEdit; if (!e) return;
-  const instrucciones = plJuntarInstrucciones(e);
-  if (instrucciones.length > 2000){
-    coAviso(`Entre «Lo que debe hacer siempre» y «Lo que nunca debe hacer» hay ${nf.format(instrucciones.length)} caracteres. Caben 2.000: acórtalo un poco.`);
-    const t = $('#pl-hnu')?.value.trim() ? $('#pl-hnu') : $('#pl-hin'); if (t) irAFalta(t);
+  if (!e.plantilla){
+    coAviso('Elige el tipo de negocio que más se parece al tuyo.');
+    document.querySelector('.pl-tipo')?.focus();
     return;
   }
+  if (PL.habla?.plantilla === 'propio' && e.plantilla !== 'propio' && !(await crPreguntar({ titulo: 'Cambiar lo que tenías escrito',
+    texto: 'Tus instrucciones de antes se cambian por las de la tarjeta que has elegido.', si: 'Cambiarlas', no: 'Dejarlas como están' }))) return;
   b.disabled = true;
   try {
-    const r = await plRpc('mt_asistente_como_habla_guardar', { p_slug: PL.slug, p: { agente: e.agente.trim(), trato: e.trato, tono: e.tono,
-      instrucciones, pasar_persona: e.pasar_persona.trim() } });
+    const r = await plRpc('mt_asistente_como_habla_guardar', { p_slug: PL.slug, p: { plantilla: e.plantilla, trato: e.trato, frase: e.frase.trim().slice(0, PL_FRASE_MAX) } });
     if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido guardar. Inténtalo de nuevo.'));
     PL.habla = r; PL.hablaEdit = plHablaEdit(r); PL.hablaSucio = false;
     if (PL.aspSucio && PL.aspEdit && !(await plAspGuardar(null, true))) return;
     plPPMarcar('habla');
-    coAviso(plGuardadoTxt('Guardado. Tu asistente ya habla así.'));
+    coAviso(plGuardadoTxt('Guardado. Tu agente ya habla así.'));
   } finally { if (b.isConnected) b.disabled = false; }
 }
 
@@ -8924,7 +8901,8 @@ document.addEventListener('change', e => {
   if (a === 'sinprecios' && PL.cambios){ PL.cambios.sinPrecios = x.checked === !!PL.rev.sin_precios ? null : x.checked; return; }
   if (a === 'textoact') return plTextoCambiar(x.dataset.id, { activo: x.checked }, x);
   if (a === 'fusa') return plFuenteUsar(x);
-  if (a === 'habla' && PL.hablaEdit && x.checked){ PL.hablaEdit[x.dataset.c] = x.value; PL.hablaSucio = true; }
+  if (a === 'habla' && PL.hablaEdit && x.checked){ PL.hablaEdit[x.dataset.c] = x.value; PL.hablaSucio = true;
+    if (x.dataset.c === 'trato') document.querySelectorAll('.pl-tipo[data-c] q').forEach(q => { const p = (PL.habla?.plantillas || []).find(y => y.k === q.closest('.pl-tipo').dataset.c); if (p) q.textContent = x.value === 'usted' ? p.ejemplo_usted : p.ejemplo_tu; }); }
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest?.('form[data-pl="probar"]'); if (!f) return;
