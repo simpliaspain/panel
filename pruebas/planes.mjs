@@ -48,7 +48,7 @@ function cliente(o = {}){
   const lim = PLANES.find(p => p.codigo === plan);
   const st = {
     estado: o.estado || 'revisar', excluir: [], textos: [], conCobro: !!o.conCobro, puede: o.puede ?? true,
-    centros: [], agenda: '', detectado: o.detectado || null,
+    centros: [], agenda: '', detectado: o.detectado || null, dudas: o.dudas || null,
     // 470 (04/12): «Dale información», «De dónde lo ha sacado» y «Cómo habla»
     lectura: o.lectura || { ok: true }, fc: o.fc || [], por: o.por || { datos: [], filas: [] }, origenServ: o.origenServ || 'web',
     vista: null,   // 485: enlace de vista previa
@@ -128,6 +128,9 @@ function cliente(o = {}){
       case 'mt_chat_web_aspecto': return { ok: true, clave: 'cw_x', titulo: 'Centro Gratis', titulo_propio: '', titulo_auto: 'Centro Gratis', color: '#0080FF', logo: st.logo || '',
         bienvenida: 'Hola, ¿en qué te puedo ayudar?', sugeridas: ['¿Tenéis despachos?'], marca: plan === 'gratis', puede_cambiar: st.puede };
       case 'mt_chat_web_aspecto_guardar': return { ok: true, ...a.p };
+      // 506 (09/12): precios que se contradicen y lo que falta
+      case 'mt_alta_dudas': return st.dudas ? { ok: true, puede: st.puede, ...st.dudas } : { ok: true, puede: st.puede, precios: [], faltan: [], sin_precio: 0 };
+      case 'mt_alta_precio_elegir': st.dudas.precios = st.dudas.precios.filter(x => x.id !== a.p_id); return { ok: true, puede: st.puede, ...st.dudas };
       // 505 (09/12): el logo del chat
       case 'mt_chat_web_logo_guardar': st.logo = a.p_ruta ? 'https://gwibsjohvfxasslcrxuq.supabase.co/storage/v1/object/public/chat-logos/' + a.p_ruta : '';
         return { ...rpc('mt_chat_web_aspecto'), logo: st.logo };
@@ -1231,6 +1234,31 @@ await seccion('06l: logo del chat (SQL 505) y «Siguiente paso»', async () => {
   comprobar('la franja también tiene «Atrás» y «Siguiente paso»', p.$$('#ppfranja button.pp-enlace, #ppfranja .btn').map(b => b.textContent.trim()).join('|'), '← Atrás|Siguiente paso →');
   await clic(p, p.$('#ppfranja [data-pp="siguiente"]'), 200);
   comprobar('y de ahí a Pruébalo y lo que sabe', p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
+  p.w.close();
+});
+
+await seccion('06m: «Tu agente tiene dudas» (SQL 506): precios que chocan, lo que falta y el PDF', async () => {
+  const dudas = { precios: [{ id: 7, servicio: 'Puesto fijo', opciones: ['360 €/mes', 'De 250 a 380 €/mes'], rango: 'Entre 250 y 380 €/mes' }],
+    faltan: ['Horario', 'Precio de los despachos', 'Si hay parking'], sin_precio: 2 };
+  const c = conPrimeros({ estado: 'revisar', dudas });
+  const p = await entrar(c); await espera(150);
+  const caja = () => p.$('#pp-dudas')?.textContent.replace(/\s+/g, ' ') || '';
+  comprobar('en Primeros pasos, arriba: el precio que choca con sus dos opciones', /Tu web da precios distintos para «Puesto fijo»/.test(caja())
+    && p.$$('#pp-dudas [data-pl="precio"][data-v]').map(b => b.dataset.v).join('|'), '360 €/mes|De 250 a 380 €/mes');
+  comprobar('y dice qué contesta mientras tanto', /tu agente dice «Entre 250 y 380 €\/mes»/.test(caja()), true);
+  comprobar('lo que falta, con un botón para contestarlo', /Horario · Precio de los despachos · Si hay parking/.test(caja()) && p.$('[data-pl="faltan"]')?.textContent.trim(), 'Contestar 3 preguntas');
+  comprobar('d5: servicios sin precio: subir el PDF de tarifas', /2 servicios no tienen precio/.test(caja()) && !!p.$('#pp-dudas [data-pl="pdf"]'), true);
+  await clic(p, p.$('#pp-dudas [data-v="360 €/mes"]'), 200);
+  comprobar('un toque elige el precio', JSON.stringify(llamo('mt_alta_precio_elegir').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_id: 7, p_precio: '360 €/mes' }));
+  comprobar('y la duda desaparece', /precios distintos/.test(caja()), false);
+  await clic(p, p.$('[data-pl="faltan"]'), 120);
+  comprobar('«Contestar» abre las preguntas de lo que falta', p.$$('#mbox .pl-preg label').map(l => l.textContent.trim()).join('|'), '1. Horario|2. Precio de los despachos|3. Si hay parking');
+  p.$('#pl-dp0').value = 'De 8 a 20 h';
+  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 150);
+  const pd = llamo('mt_conocimiento_pedir').pop()?.[1].p;
+  comprobar('se ordenan con la IA como las 5 preguntas', pd?.tipo + '|' + pd?.respuestas.map(x => x.pregunta).join('/') + '|' + pd?.respuestas[0].respuesta, 'preguntas|Horario/Precio de los despachos/Si hay parking|De 8 a 20 h');
+  await p.ev('plPrimeros(true)'); await espera(150);
+  comprobar('contestadas, no vuelven a salir', /No lo hemos encontrado/.test(caja()), false);
   p.w.close();
 });
 

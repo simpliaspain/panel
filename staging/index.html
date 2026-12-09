@@ -3311,6 +3311,16 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .pp-q.pp-hecha{opacity:.55}
 .pp-mas{font-size:12px;color:var(--gris);margin:4px 0 0}
 .pp-listo{display:flex;align-items:center;gap:10px;padding:12px 16px}
+/* 06m (SQL 506): «Tu agente tiene dudas» */
+.pp-dudas{border-left:4px solid var(--azul,#0080FF)}
+.pp-dudas h3{margin:0 0 6px}
+.pp-duda{padding:12px 0;border-top:1px solid var(--linea,#E5E7EB)}
+.pp-duda:first-of-type{border-top:0}
+.pp-duda p{margin:0 0 8px;font-size:15px}
+.pp-opc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pp-opc .cbtn{font-size:15px;padding:10px 14px}
+.pp-otro{display:flex;gap:8px;max-width:420px;margin-bottom:6px}
+.pp-otro input{flex:1;min-width:0}
 .pp-listo b{font-size:14px}.pp-listo span{font-size:13px;color:var(--verde-texto);font-weight:600}
 
 /* Aviso de versión nueva (actualización automática) */
@@ -4055,7 +4065,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06l · Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06m · «Tu agente tiene dudas»: precios que se contradicen en la web, lo que falta en preguntas cortas y el PDF de tarifas (SQL 506); antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5148,7 +5158,7 @@ async function plBorrRefrescar(){
   if (VISTA === 'asistente' && !igual) plBorrPintar();
 }
 // Después de guardar algo del borrador (sin repintar la pantalla): se vuelve a mirar si hay cambios.
-const PL_TOCAN_BORRADOR = new Set(['mt_alta_revision_guardar', 'mt_alta_texto_guardar', 'mt_asistente_como_habla_guardar', 'mt_conocimiento_corregir',
+const PL_TOCAN_BORRADOR = new Set(['mt_alta_revision_guardar', 'mt_alta_texto_guardar', 'mt_asistente_como_habla_guardar', 'mt_conocimiento_corregir', 'mt_alta_precio_elegir',
   'mt_conocimiento_fuente_quitar', 'mt_conocimiento_fuente_usar', 'mt_conocimiento_revisado']);
 function plBorrTocado(fn, data){
   if (!(PL_TOCAN_BORRADOR.has(fn) || (fn === 'mt_conocimiento_pedido_estado' && data.estado === 'hecha')) || data.ok === false) return;
@@ -5223,8 +5233,9 @@ async function plAsistente(silencioso){
     PL.fuentes = await plRpc('mt_alta_fuentes', { p_slug: slug });
     if (PL.fuentes.ok) PL.excluir = new Set(PL.fuentes.excluir || []);
   } else if (paso === 'sabe'){
-    const [rev, fu, co, por] = await Promise.all([plRpc('mt_alta_revision', { p_slug: slug }), plRpc('mt_alta_fuentes', { p_slug: slug }),
-      plRpc('mt_conocimiento_fuentes_lista', { p_slug: slug }), plRpc('mt_conocimiento_por_revisar', { p_slug: slug })]);
+    const [rev, fu, co, por, du] = await Promise.all([plRpc('mt_alta_revision', { p_slug: slug }), plRpc('mt_alta_fuentes', { p_slug: slug }),
+      plRpc('mt_conocimiento_fuentes_lista', { p_slug: slug }), plRpc('mt_conocimiento_por_revisar', { p_slug: slug }), plRpc('mt_alta_dudas', { p_slug: slug })]);
+    PL.dudas = du.ok ? du : null;   // 06m (SQL 506)
     PL.rev = rev; PL.fuentes = fu; PL.cono = co.ok ? co : null; PL.por = por.ok ? por : null; PL.cambios = plCambiosVacios();
   } else if (paso === 'habla'){
     PL.habla = await plRpc('mt_asistente_como_habla', { p_slug: slug });
@@ -5368,7 +5379,7 @@ function plPasoSabe(){
   const hayRevisar = (PL.por?.datos || []).length + (PL.por?.filas || []).length > 0;
   return `${sinLeer ? `<div class="pl-aviso ojo"><b>No hemos podido leer tu web.</b> ${esc(lec.motivo || '')}
       No pasa nada: dale la información de otra forma y en un par de minutos tu asistente la sabrá.</div>` : ''}
-    ${!sinLeer && (r.faltan_web || []).length ? `<div class="pl-aviso"><b>No lo hemos encontrado en tu web:</b><ul>${r.faltan_web.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${PL.dudas?.ok ? plDudasHtml(true) : !sinLeer && (r.faltan_web || []).length ? `<div class="pl-aviso"><b>No lo hemos encontrado en tu web:</b><ul>${r.faltan_web.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       Puedes completarlo aquí debajo, con un texto, un documento o unas preguntas.</div>` : ''}
     ${puede ? plDarHtml() : ''}
     ${hayRevisar ? `<div class="pl-aviso pl-revisa"><span>En amarillo, lo que ha sacado la IA y aún no has revisado. Al guardarlo queda revisado.</span>
@@ -5782,12 +5793,14 @@ function plDarArchivos(){
     <label for="pl-dt">Título (si quieres)</label><input id="pl-dt" type="text" maxlength="120">
     ${plDarBotones('archivos', 'disabled')}`);
 }
-function plDarPreguntas(previas, sustituye){
+function plDarPreguntas(previas, sustituye, lista){
   const mic = !!plDictado();
-  const resp = i => (previas || []).find(x => x && x.pregunta === PL_PREGUNTAS[i])?.respuesta || '';
-  plDarModal(sustituye ? 'Editar tus respuestas' : 'Cuéntanos tu centro en 5 preguntas', `<p class="pl-meta">Contesta como se lo dirías a un cliente.${mic ? ' Pulsa el micrófono para hablar en lugar de escribir.' : ''}</p>
-    ${PL_PREGUNTAS.map((q, i) => `<div class="pl-preg"><label for="pl-dp${i}">${i + 1}. ${esc(q)}</label>
-      <div class="pl-mic"><textarea id="pl-dp${i}" maxlength="3000" rows="2" placeholder="${esc(PL_PREG_EJ[i])}">${esc(resp(i))}</textarea>
+  // 06m: con «lista», las preguntas son lo que falta en su web (SQL 506)
+  const qs = PL.darPreg = lista?.length ? lista : PL_PREGUNTAS;
+  const resp = i => (previas || []).find(x => x && x.pregunta === qs[i])?.respuesta || '';
+  plDarModal(sustituye ? 'Editar tus respuestas' : lista?.length ? 'Lo que no estaba en tu web' : 'Cuéntanos tu centro en 5 preguntas', `<p class="pl-meta">Contesta como se lo dirías a un cliente.${mic ? ' Pulsa el micrófono para hablar en lugar de escribir.' : ''}</p>
+    ${qs.map((q, i) => `<div class="pl-preg"><label for="pl-dp${i}">${i + 1}. ${esc(q)}</label>
+      <div class="pl-mic"><textarea id="pl-dp${i}" maxlength="3000" rows="2" placeholder="${esc(lista?.length ? 'Escríbelo como se lo dirías a un cliente' : PL_PREG_EJ[i])}">${esc(resp(i))}</textarea>
         ${mic ? `<button type="button" class="cbtn pl-micb" data-pl="mic" data-i="${i}" aria-pressed="false" aria-label="Dictar la respuesta ${i + 1}">${PL_MIC}</button>` : ''}</div></div>`).join('')}
     ${mic ? '<p class="pl-meta">El dictado lo hace tu navegador.</p>' : ''}
     ${sustituye ? '<p class="pl-meta">Al ordenarlas de nuevo, sustituyen a las de antes (lo que hayas cambiado tú arriba se queda).</p>' : ''}
@@ -8232,9 +8245,11 @@ async function plPrimeros(silencioso){
   const turno = ++PL.turno, slug = PL.slug;
   const cab = '<div class="crm-cab"><h2>Primeros pasos</h2></div>';
   if (!silencioso) pintaEn(cab + esqueleto());
-  const pide = [plRpc('mt_primeros_pasos', { p_slug: slug }), plRpc('mt_alta_estado', { p_slug: slug }), plRpc('mt_chat_web_aspecto', { p_slug: slug })];
+  const pide = [plRpc('mt_primeros_pasos', { p_slug: slug }), plRpc('mt_alta_estado', { p_slug: slug }), plRpc('mt_chat_web_aspecto', { p_slug: slug }),
+    plRpc('mt_alta_dudas', { p_slug: slug })];
   if (PL.ppAbierto === 'whatsapp') pide.push(plRpc('mt_whatsapp_solicitud', { p_slug: slug }));
-  const [pp, e, asp, wa] = await Promise.all(pide);
+  const [pp, e, asp, du, wa] = await Promise.all(pide);
+  PL.dudas = du?.ok ? du : null;   // 06m (SQL 506)
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'primeros') return;
   if (!pp.ok) return pintaEn(cab + plFallo(pp), silencioso);
   if (!pp.aplica){ PL.pp = null; plMenu(); return pintaEn(cab + '<div class="panel"><div class="vacio">Esta lista es para las cuentas creadas desde la web.</div></div>', silencioso); }
@@ -8319,7 +8334,43 @@ function plPPLista(){
   }).join('');
   const listo = pp.listo_hoy && !pp.todo_hecho
     ? `<div class="pp-listo" role="status"><span>Por hoy está listo: tu agente ya sabe lo importante.${pp.pasos.some(x => x.paso === 'poner' && !x.hecho) ? ' Ponerlo en tu web puede esperar.' : ''} Lo que quede seguirá aquí.</span></div>` : '';
-  return `${plPPAvance()}${listo}${plPPWebCaja()}<div class="panel"><ul class="pp-lista">${filas}</ul></div>`;
+  return `${plPPAvance()}${listo}${plPPWebCaja()}${['revisar', 'confirmada'].includes(pp.alta?.estado) ? plDudasHtml() : ''}<div class="panel"><ul class="pp-lista">${filas}</ul></div>`;
+}
+
+/* ---------- 06m (SQL 506): lo que el agente aún no tiene claro ----------
+   Precios que se contradicen en la web (se elige uno con un toque), lo que falta (3 a 5 preguntas cortas)
+   y, si hay servicios sin precio o no se pudo leer la web, subir el PDF de tarifas. */
+function plDudasHtml(enSabe){
+  const d = PL.dudas;
+  if (!d?.ok) return '';
+  let contestadas = ''; try { contestadas = localStorage.getItem('pl_faltan_' + PL.slug) || ''; } catch {}
+  const f5 = (d.faltan || []).slice(0, 5), faltan = contestadas === JSON.stringify(f5) ? [] : f5;   // ya las contestó
+  const precios = d.precios || [], sinLeer = PL.alta?.lectura?.ok === false;
+  const pdf = d.sin_precio > 0 || sinLeer && !enSabe, puede = d.puede;   // en «Lo que sabe», si no se leyó, ya está «Dale información» debajo
+  if (!precios.length && !faltan.length && !pdf) return '';
+  const precio = x => `<div class="pp-duda"><p><b>Tu web da precios distintos para «${esc(x.servicio)}».</b> ¿Cuál les decimos a tus clientes?</p>
+    ${puede ? `<div class="pp-opc">${(x.opciones || []).map(o => `<button type="button" class="cbtn" data-pl="precio" data-id="${x.id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+      <div class="pp-otro"><input type="text" id="pp-otro-${x.id}" maxlength="150" placeholder="U otro precio" aria-label="Otro precio para ${esc(x.servicio)}">
+        <button type="button" class="cbtn" data-pl="precio" data-id="${x.id}">Guardar</button></div>` : ''}
+    <p class="pl-meta">Mientras tanto, tu agente dice «${esc(x.rango)}» y ofrece que lo confirméis vosotros.</p></div>`;
+  return `<div class="panel pp-dudas" id="pp-dudas"><h3>Tu agente tiene dudas</h3>
+    ${precios.map(precio).join('')}
+    ${faltan.length ? `<div class="pp-duda"><p><b>No lo hemos encontrado en tu web:</b> ${esc(faltan.join(' · '))}.</p>
+      ${puede ? `<button type="button" class="btn corto" data-pl="faltan">Contestar ${faltan.length === 1 ? '1 pregunta' : faltan.length + ' preguntas'}</button>` : ''}</div>` : ''}
+    ${pdf ? `<div class="pp-duda"><p><b>${sinLeer ? 'No hemos podido leer tu web.' : d.sin_precio === 1 ? 'Un servicio no tiene precio.' : d.sin_precio + ' servicios no tienen precio.'}</b>
+      Si tienes tus tarifas en PDF, súbelo y tu agente las sabrá.</p>
+      ${puede ? '<button type="button" class="cbtn" data-pl="pdf">Subir el PDF de tarifas</button>' : ''}</div>` : ''}
+  </div>`;
+}
+async function plPrecioElegir(b){
+  const id = Number(b.dataset.id), v = (b.dataset.v ?? $('#pp-otro-' + id)?.value ?? '').trim();
+  if (!v){ $('#pp-otro-' + id)?.focus(); return coAviso('Escribe el precio.'); }
+  b.disabled = true;
+  const r = await plRpc('mt_alta_precio_elegir', { p_slug: PL.slug, p_id: id, p_precio: v });
+  if (!r.ok){ if (b.isConnected) b.disabled = false; return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido guardar. Inténtalo de nuevo.')); }
+  PL.dudas = r;
+  coAviso(plGuardadoTxt('Guardado. Tu agente ya da ese precio.'));
+  return VISTA === 'primeros' ? plPrimeros(true) : plAsistente(true);
 }
 
 /* ---------- «Diseña tu agente»: Cómo se ve y Cómo saluda, aquí mismo ---------- */
@@ -8674,6 +8725,9 @@ document.addEventListener('click', async e => {
   if (a === 'confirmar') return plConfirmar(b);
   // 470: «Dale información», «De dónde lo ha sacado» y «Cómo habla»
   if (a === 'dar') return b.dataset.f === 'texto' ? plDarTexto() : b.dataset.f === 'archivos' ? plDarArchivos() : plDarPreguntas();
+  if (a === 'precio') return plPrecioElegir(b);   // 06m
+  if (a === 'pdf') return plDarArchivos();
+  if (a === 'faltan') return plDarPreguntas(null, '', (PL.dudas?.faltan || []).slice(0, 5));
   if (a === 'elegir') return $('#pl-darch')?.click();
   if (a === 'mic') return plDictar(b);
   if (a === 'ordenar'){
@@ -8686,9 +8740,10 @@ document.addEventListener('click', async e => {
       if (!PL.dar) return coAviso('Elige primero un archivo.');
       p = { ...PL.dar, titulo: $('#pl-dt').value.trim() || PL.dar.titulo };
     } else {
-      p = { tipo: 'preguntas', titulo: '', respuestas: PL_PREGUNTAS.map((q, i) => ({ pregunta: q, respuesta: ($('#pl-dp' + i)?.value || '').trim() })) };
+      p = { tipo: 'preguntas', titulo: '', respuestas: (PL.darPreg || PL_PREGUNTAS).map((q, i) => ({ pregunta: q, respuesta: ($('#pl-dp' + i)?.value || '').trim() })) };
       if (p.respuestas.every(x => !x.respuesta)) return coAviso('Contesta al menos una pregunta.');
     }
+    if (f === 'preguntas' && PL.darPreg && PL.darPreg !== PL_PREGUNTAS){ try { localStorage.setItem('pl_faltan_' + PL.slug, JSON.stringify(PL.darPreg)); } catch {} }
     return plOrdenar(p, b, f === 'preguntas' ? b.dataset.sustituye : '');
   }
   if (a === 'fver') return plFuenteVer(b.dataset.id);
