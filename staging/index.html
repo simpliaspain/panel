@@ -7,7 +7,7 @@
      solo de Supabase y de n8n; nada de plugins ni formularios hacia fuera. Las
      imágenes, de cualquier web https (fotos de perfil, mapas, iconos). Si se añade
      un servicio nuevo, hay que añadirlo aquí o no cargará. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co wss://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://eu.i.posthog.com https://eu-assets.i.posthog.com; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://main.simpliaspain-web.pages.dev https://www.simpliaspain.com https://gwibsjohvfxasslcrxuq.supabase.co wss://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://eu.i.posthog.com https://eu-assets.i.posthog.com; frame-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- 30/11: ninguna otra web puede mostrar el panel dentro de la suya (engañar con
      clics escondidos). GitHub Pages no deja poner la cabecera que lo prohíbe, así
      que se hace aquí: dentro de un marco, la página no se ve y se va a la suya. -->
@@ -3846,6 +3846,53 @@ button.pp-paso:hover .pp-empezar{background:#0070E0}
 .pl-pcard li{padding:3px 0 3px 18px;position:relative}
 .pl-pcard li::before{content:'';position:absolute;left:2px;top:9px;width:8px;height:4px;border-left:2px solid var(--verde);border-bottom:2px solid var(--verde);transform:rotate(-45deg)}
 .pl-pacc .btn{width:100%;margin:0;padding:11px 14px;font-size:14px}
+/* 06p: tarjetas como /precios */
+.pl-planes-web{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:start}
+.pl-pweb{padding:22px;border-radius:16px;gap:0}
+.pl-pweb.on{border:2px solid #0080FF;box-shadow:none}
+.pl-pweb.marca{box-shadow:0 0 0 4px rgba(0,128,255,.18)}
+.pl-pweb.oscuro{background:#0A0E1A;color:#fff;border-color:#0A0E1A}
+.pl-pcab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pl-pweb h3{font-size:24px;line-height:1.15;margin:0}
+.pl-tuyo{background:#0080FF;color:#fff;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px}
+.pl-ppara{margin:8px 0 14px;font-size:15px;color:var(--tinta-suave);line-height:1.4}
+.pl-pweb.oscuro .pl-ppara,.pl-pweb.oscuro .pl-pnota,.pl-pweb.oscuro .pl-pgrande small,.pl-pweb.oscuro .pl-pgrande s{color:rgba(255,255,255,.7)}
+.pl-pgrande{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0;font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.pl-pgrande s{font-size:22px;color:var(--gris);font-weight:700}
+.pl-pgrande small{font-size:15px;font-weight:600;letter-spacing:0;color:var(--tinta-suave)}
+.pl-pnota{margin:8px 0 0;font-size:13px;color:var(--tinta-suave)}
+.pl-pcaja{background:#F2F5F9;border-radius:12px;padding:14px;margin:16px 0}
+.pl-pweb.oscuro .pl-pcaja{background:rgba(255,255,255,.08)}
+.pl-pcaja>b{font-size:16px}
+.pl-pweb ul{flex:none;margin:0;padding:0;list-style:none}
+.pl-pweb li{padding:0}
+.pl-pweb li::before{display:none}
+.pl-pcaja ul{display:grid;gap:9px;margin-top:10px;font-size:14px;color:var(--tinta-suave)}
+.pl-pweb.oscuro .pl-pcaja ul{color:rgba(255,255,255,.75)}
+.pl-pcaja li,.pl-plineas li{display:flex;align-items:flex-start;gap:10px;line-height:1.4}
+.pl-pcaja li>span{display:grid;gap:3px;min-width:0}
+.pl-pcaja li b{color:var(--tinta)}
+.pl-pweb.oscuro .pl-pcaja li b{color:#fff}
+.pl-pcaja small{font-size:13.5px}
+.pl-pweb li svg,.pl-pweb li img{width:16px;height:16px;flex:none;margin-top:2px}
+.pl-pweb li svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-pcaja li svg{color:var(--gris)}
+.pl-pcaja .rangos{margin:6px 0 0!important}
+.pl-pweb .pl-pacc{margin:0 0 6px}
+.pl-pweb.oscuro .pl-pacc .cbtn{background:#fff;color:#0A0E1A;border-color:#fff}
+.pl-plt{margin:12px 0 10px;padding-top:14px;border-top:1px solid var(--linea);font-size:14px;font-weight:700}
+.pl-pweb.oscuro .pl-plt{border-color:rgba(255,255,255,.15)}
+.pl-plineas{display:grid;gap:10px;font-size:14px}
+.pl-plineas li svg{color:#0080FF}
+.pl-pweb.oscuro .pl-plineas li svg{color:#7DB6FF}
+.pl-pno-t{font-size:13px;font-weight:700;color:var(--gris);padding-top:4px!important}
+.pl-pno{color:var(--gris)}
+.pl-pno svg{color:var(--gris)!important}
+.pl-periodo .rg{display:inline-flex;align-items:center;gap:6px}
+.pl-ahorro{background:#EEF5FF;color:#0070E0;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.pl-garantias{list-style:none;margin:-6px 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--tinta-suave)}
+.pl-garantias li{display:flex;align-items:center;gap:6px}
+.pl-garantias svg{width:16px;height:16px;fill:none;stroke:#0080FF;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pl-pacc .cbtn{display:block;text-align:center}
 .pl-extras{list-style:none;margin:0;padding:0}
 .pl-extras li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--linea);font-size:14px}
@@ -4133,7 +4180,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06o · «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06p · «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7203,14 +7250,74 @@ async function plXlsxFilas(buf, hojaNombres){
 /* ============================================================
    PLAN Y USO
    ============================================================ */
+/* 06p (09/12, usuario): «Plan y uso» como /precios y al día con ella. Los planes (cifras, textos e iconos) salen de
+   /planes.json, que la web genera en cada despliegue desde planes.ts y precios-textos.ts: un solo sitio para los dos.
+   Lo que se cobra sigue saliendo de Stripe (mt_cobro_info) y lo que trae cada plan, de mt_planes.
+   Mientras los planes no estén en www (esperan al CIF), se lee la web de staging; el día que estén: 'https://www.simpliaspain.com/planes.json'.
+   Si no carga, las tarjetas de antes. */
+const PL_PLANES_URL = 'https://main.simpliaspain-web.pages.dev/planes.json';
+let PL_WEB = null, PL_WEB_EN = 0;
+async function plPlanesWeb(){
+  if (PL_WEB && Date.now() - PL_WEB_EN < 10 * 60e3) return PL_WEB;
+  try {
+    const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch(PL_PLANES_URL, { signal: ctl.signal, cache: 'no-cache' });
+    clearTimeout(reloj);
+    const j = r.ok ? await r.json() : null;
+    if (j?.version === 1 && Array.isArray(j.planes)){ PL_WEB = j; PL_WEB_EN = Date.now(); }
+  } catch {}
+  return PL_WEB;
+}
 async function plPlan(silencioso){
   const turno = ++PL.turno;
   if (!silencioso) pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + esqueleto());
-  const [pl, co] = await Promise.all([plRpc('mt_mi_plan', { p_slug: PL.slug }), plRpc('mt_cobro_info', { p_slug: PL.slug })]);
+  const [pl, co] = await Promise.all([plRpc('mt_mi_plan', { p_slug: PL.slug }), plRpc('mt_cobro_info', { p_slug: PL.slug }), plPlanesWeb()]);
   if (turno !== PL.turno || VISTA !== 'plan') return;
   if (!pl.ok) return pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plFallo(pl), silencioso);
   PL.info = pl; PL.cobro = co.plan !== undefined || co.precios ? co : null;
   pintaEn('<div class="crm-cab"><h2>Plan y uso</h2>' + plGuia('plan') + '</div>' + plPlanHtml(), silencioso);
+  // 06n/06p: desde «No está en tu plan › Ver el plan X», ese plan se marca y se lleva a la vista
+  if (PL.planMarca){ const c = [...document.querySelectorAll('.pl-pcard[data-plan]')].find(x => x.dataset.plan === PL.planMarca); PL.planMarca = null;
+    if (c){ c.classList.add('marca'); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+}
+// La tarjeta de un plan como en /precios: nombre, para quién, precio, la caja con las cifras, el botón y lo que incluye.
+const plEurN = n => `${plMil(Math.round(n))} €`;
+function plPrecioWeb(w, codigo){
+  const co = PL.cobro, anual = PL.periodo === 'anual';
+  if (!w.precio) return { grande: w.precioTexto || 'A medida', nota: w.notaAnual || '' };
+  if (codigo === 'gratis') return { grande: '0 €', nota: '' };
+  let mes = w.precio.mensual, ano = w.precio.anual;
+  if (codigo === 'centro'){ const es = (PL_WEB?.escalonesIndividual || []).find(x => x.creditos === plEscalon()); if (es){ mes = es.mensual; ano = es.anual; } }
+  // Si se cobra, manda Stripe (lo que de verdad se paga)
+  if (co?.con_cobro){
+    const st = p => (co.precios || []).find(x => x.tipo === 'plan' && x.plan === codigo && x.periodo === p && (codigo !== 'centro' || x.creditos == null || Number(x.creditos) === plEscalon()));
+    const m = st('mensual'), a = st('anual');
+    if (m) mes = Number(m.importe_eur); if (a) ano = Number(a.importe_eur);
+  }
+  return { grande: plEurN(anual ? ano / 12 : mes), tachado: anual ? plEurN(mes) : '', alMes: true,
+    nota: anual ? (w.notaAnual || '{total} al año.').replace('{total}', plEurN(ano)) : '' };
+}
+function plCardWeb(p, w, { actual, boton, selector }){
+  const W = PL_WEB, ic = n => W.iconos?.[n] || '';
+  const pr = plPrecioWeb(w, p.codigo), co = PL.cobro || {};
+  const cr = p.codigo === 'centro' && (PL.info.escalones || []).length ? plEscalon() : w.creditos;
+  const equiv = cr == null ? '' : (p.codigo === 'gratis' ? W.textos.equivChat : W.textos.equiv)
+    .replace('{c}', plMil(Math.floor(cr / 100))).replace('{m}', plMil(Math.floor(cr / 11 / 100) * 100));
+  const lanz = !co.con_cobro && ['centro', 'red'].includes(p.codigo) ? '<p class="pl-pnota">Ahora, sin cobro: plazas de lanzamiento.</p>' : '';
+  return `<div class="pl-pcard pl-pweb ${actual ? 'on' : ''} ${p.codigo === 'a_medida' ? 'oscuro' : ''}" data-plan="${esc(p.codigo)}">
+    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : ''}</div>
+    <p class="pl-ppara">${esc(w.para)}</p>
+    <p class="pl-pgrande">${pr.tachado ? `<s>${esc(pr.tachado)}</s>` : ''}<span>${esc(pr.grande)}</span>${pr.alMes ? `<small>${esc(W.textos.alMes)}</small>` : ''}</p>
+    ${pr.nota ? `<p class="pl-pnota">${esc(pr.nota)}</p>` : ''}${lanz}
+    <div class="pl-pcaja"><b>${esc(w.centros)}</b><ul>
+      <li>${ic('Coins') || '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg>'}<span><b>${cr == null ? esc(w.creditosTexto || '') : esc(W.textos.creditos.replace('{n}', plMil(cr)))}</b>${equiv ? `<small>${esc(equiv)}</small>` : ''}${selector}</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>${esc(w.usuarios)}</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span>${esc(w.exceso)}</span></li></ul></div>
+    <div class="pl-pacc">${boton}</div>
+    <p class="pl-plt">${esc(w.listaTitulo)}</p>
+    <ul class="pl-plineas">${w.lineas.map(l => `<li>${ic(l.icono)}<span>${esc(l.texto)}</span></li>`).join('')}
+      ${w.noIncluye.length ? `<li class="pl-pno-t">${esc(W.textos.noIncluye)}</li>${w.noIncluye.map(l => `<li class="pl-pno">${ic(l.icono)}<span>${esc(l.texto)}</span></li>`).join('')}` : ''}</ul>
+  </div>`;
 }
 // cupo: usuarios y centros. Tenerlos todos ocupados es lo normal (no es un aviso); solo pasarse.
 function plMedidor(t, usado, max, extra = '', cupo = false){
@@ -7320,8 +7427,8 @@ function plPlanHtml(){
     const selector = escs ? `<div class="rangos" role="tablist" aria-label="Créditos de IA al mes" style="margin:6px 0 2px">${escs.map(c =>
       `<button type="button" class="rg ${plEscalon() === c ? 'on' : ''}" data-pl="escalon" data-c="${c}">${plMil(c)}</button>`).join('')}</div>` : '';
     if (otroEsc) boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="centro" ${!puede || (!co.con_cobro && estado !== 'lanzamiento') ? 'disabled' : ''}>Cambiar a ${plMil(plEscalon())} créditos</button>`;
-    else if (actual) boton = '<span class="pl-estado ok">Tu plan</span>';
-    else if (p.codigo === 'a_medida') boton = '<a class="cbtn" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Hablar con nosotros</a>';
+    else if (actual) boton = PL_WEB ? '' : '<span class="pl-estado ok">Tu plan</span>';
+    else if (p.codigo === 'a_medida') boton = '<a class="cbtn" href="mailto:info@simpliaspain.com?subject=' + encodeURIComponent('Plan a medida') + '">Habla con nosotros</a>';
     else if (['centro', 'red'].includes(p.codigo) && plan !== 'a_medida' && !(plan === 'red' && p.codigo === 'centro' && !co.con_cobro)){
       const sinPlazas = !co.con_cobro && plazas === 0;
       boton = `<button class="btn corto" type="button" data-pl="mejorar" data-q="${p.codigo}" ${!puede || sinPlazas ? 'disabled' : ''}>${co.con_cobro ? 'Cambiar a ' + esc(plNombrePlan(p.codigo, p.nombre)) : 'Pedir plaza de lanzamiento'}</button>`;
@@ -7332,7 +7439,9 @@ function plPlanHtml(){
       if (!puede) boton = '';
       else if (sobran > 0) boton = `<p class="pl-meta">Tu plan nuevo incluye ${p.usuarios} ${Number(p.usuarios) === 1 ? 'usuario' : 'usuarios'}: quita a ${sobran} ${sobran === 1 ? 'persona' : 'personas'} antes de cambiar.</p>`;
     }
-    return `<div class="pl-pcard ${actual ? 'on' : ''}"><h3>${esc(plNombrePlan(p.codigo, p.nombre))}</h3>
+    const w = PL_WEB?.planes.find(x => x.codigo === p.codigo);
+    if (w) return plCardWeb(p, w, { actual, boton, selector });
+    return `<div class="pl-pcard ${actual ? 'on' : ''}" data-plan="${esc(p.codigo)}"><h3>${esc(plNombrePlan(p.codigo, p.nombre))}</h3>
       <p class="pl-pprecio">${esc(plPrecio(p.codigo))}</p>${selector}
       <ul>${rasgos.map(r => `<li>${esc(r)}</li>`).join('')}</ul><div class="pl-pacc">${boton}</div></div>`;
   }).join('');
@@ -7364,10 +7473,11 @@ function plPlanHtml(){
       ${co.tiene_portal && puede ? '<div class="acc"><button class="cbtn" type="button" data-pl="portal">Gestionar pago y facturas</button></div>' : ''}
     </div>
     <div class="cabpanel"><h3>Planes</h3>
-      ${co.con_cobro ? `<div class="rangos" role="tablist">${[['mensual', 'Al mes'], ['anual', 'Al año']].map(([k, t]) => `<button type="button" class="rg ${PL.periodo === k ? 'on' : ''}" data-pl="periodo" data-p="${k}">${t}</button>`).join('')}</div>`
-        : plazas != null ? `<span class="pl-meta">${plazas ? `Quedan ${plazas} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento` : 'No quedan plazas de lanzamiento'}</span>` : ''}</div>
+      ${co.con_cobro || PL_WEB ? `<div class="rangos pl-periodo" role="group" aria-label="Facturación">${[['mensual', PL_WEB ? PL_WEB.textos.mensual : 'Al mes'], ['anual', PL_WEB ? PL_WEB.textos.anual : 'Al año']].map(([k, t]) => `<button type="button" class="rg ${PL.periodo === k ? 'on' : ''}" aria-pressed="${PL.periodo === k}" data-pl="periodo" data-p="${k}">${esc(t)}${k === 'anual' && PL_WEB ? ` <span class="pl-ahorro">${esc(PL_WEB.textos.anualAhorro)}</span>` : ''}</button>`).join('')}</div>` : ''}
+      ${!co.con_cobro && plazas != null ? `<span class="pl-meta">${plazas ? `Quedan ${plazas} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento` : 'No quedan plazas de lanzamiento'}</span>` : ''}</div>
     ${puede ? puesta : ''}
-    <div class="pl-planes">${cards}</div>
+    <div class="pl-planes ${PL_WEB ? 'pl-planes-web' : ''}">${cards}</div>
+    ${PL_WEB ? `<ul class="pl-garantias">${PL_WEB.textos.garantias.map(g => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${esc(g)}</li>`).join('')}</ul>` : ''}
     ${!puede ? '<p class="pl-meta">El plan y los pagos los cambia solo quien administra la cuenta (la persona que la creó).</p>' : ''}
     ${puede ? montaje : ''}
     ${(co.facturas || []).length ? `<div class="panel"><div class="cabpanel"><h3>Facturas</h3></div><ul class="pl-extras">${co.facturas.map(f =>

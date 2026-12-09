@@ -35,6 +35,7 @@ process.on('unhandledRejection', e => { MAL++; console.log('  FALLO error sin ca
 
 const ahora = () => new Date().toISOString();
 let LLAMADAS = [], INVOCADAS = [], FETCH = [];
+let PLANES_WEB = null;   // 06p: el /planes.json que genera la web (npm run build en web-repo)
 
 /* ---------- datos de prueba ---------- */
 const PLANES = [
@@ -196,7 +197,10 @@ function montar(rpc, { ancho = 1400, url = 'https://panel.simpliaspain.com/stagi
   Object.defineProperty(w, 'innerWidth', { value: ancho, configurable: true });
   w.scrollTo = () => {}; w.Element.prototype.scrollTo = function(){}; w.Element.prototype.scrollIntoView = function(){};
   w.DecompressionStream = globalThis.DecompressionStream; w.TextDecoder = globalThis.TextDecoder; w.TextEncoder = globalThis.TextEncoder;
-  w.fetch = async (u, o) => { const b = JSON.parse(o.body); FETCH.push([u, b]);
+  w.fetch = async (u, o) => {
+    // 06p: /planes.json de la web; sin PLANES_WEB, como si no hubiera red (salen las tarjetas de antes)
+    if (String(u).endsWith('/planes.json')){ FETCH.push([u, null]); if (!PLANES_WEB) throw new Error('sin red'); return { ok: true, json: async () => PLANES_WEB }; }
+    const b = JSON.parse(o.body); FETCH.push([u, b]);
     return { json: async () => (typeof respuestaChat === 'function' ? respuestaChat(u, b) : respuestaChat) || { ok: true, texto: 'Sí, desde 350 € al mes.' } }; };
   w.supabase = {
     functions: { invoke: async (n, o) => { INVOCADAS.push([n, o?.body]); return w.__FN || { data: { accion: 'lanzamiento', mensaje: 'Listo: plan Centro sin cobro.' }, error: null }; } },
@@ -633,6 +637,36 @@ await seccion('Plan y uso (Centro, con cobro): cambiar a Red lleva a pagar', asy
   await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 200);
   comprobar('y cambia por planes-mejorar', INVOCADAS.pop()?.[1].que, 'red');
   p.w.close();
+});
+
+await seccion('06p: Plan y uso como /precios (planes.json de la web)', async () => {
+  const ruta = new URL('../../web-repo/dist/planes.json', import.meta.url);
+  if (!fs.existsSync(ruta)){ console.log('  (sin web-repo/dist/planes.json: haz npm run build en web-repo)'); return; }
+  PLANES_WEB = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+  try {
+    const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', conCobro: true }));
+    await clic(p, p.$('nav button[data-v="plan"]'), 150);
+    comprobar('lee planes.json de la web de staging', FETCH.some(([u]) => u === 'https://main.simpliaspain-web.pages.dev/planes.json'), true);
+    comprobar('cuatro tarjetas como /precios', p.$$('.pl-pcard.pl-pweb').length + '|' + p.$$('.pl-pweb h3').map(h => h.textContent).join(','), '4|Free,Individual,Equipo,A medida');
+    const ind = p.$('.pl-pweb[data-plan="centro"]'), eq = p.$('.pl-pweb[data-plan="red"]');
+    comprobar('la suya, marcada «Tu plan»', !!ind.querySelector('.pl-tuyo') && ind.classList.contains('on'), true);
+    comprobar('con los textos de la web', ind.querySelector('.pl-ppara').textContent + '|' + ind.querySelectorAll('.pl-plineas li').length, PLANES_WEB.planes[1].para + '|' + PLANES_WEB.planes[1].lineas.length);
+    comprobar('los iconos de la lista', ind.querySelectorAll('.pl-plineas li svg, .pl-plineas li img').length, PLANES_WEB.planes[1].lineas.length);
+    comprobar('el precio de Equipo sale de Stripe (89 €)', eq.querySelector('.pl-pgrande span').textContent, '89 €');
+    comprobar('Free dice lo que no incluye', p.$$('.pl-pweb[data-plan="gratis"] .pl-pno').length, PLANES_WEB.planes[0].noIncluye.length);
+    comprobar('las garantías debajo', p.$$('.pl-garantias li').length, 4);
+    foto(p, 'plan-individual');
+    await clic(p, p.$('[data-pl="periodo"][data-p="anual"]'), 60);
+    comprobar('anual: el mensual tachado y el total al año', !!p.$('.pl-pweb[data-plan="red"] .pl-pgrande s') && /al año/.test(p.$('.pl-pweb[data-plan="red"]').textContent), true);
+    comprobar('el botón de siempre (planes-mejorar)', !!eq.isConnected || !!p.$('.pl-pweb[data-plan="red"] [data-pl="mejorar"][data-q="red"]'), true);
+    p.w.close();
+    const q = await entrar(cliente({ estado: 'confirmada' }));
+    q.$('#vista').insertAdjacentHTML('beforeend', '<button type="button" id="prueba-irplan" data-pl="irplan" data-marca="red">Ver el plan Equipo</button>');
+    await clic(q, q.$('#prueba-irplan'), 150);   // como el botón de «No está en tu plan»
+    comprobar('«Ver el plan Equipo» lo marca', q.$('.pl-pweb[data-plan="red"]')?.classList.contains('marca'), true);
+    comprobar('Free sin cobro: Individual y Equipo dicen que ahora no se cobra', q.$$('.pl-pweb .pl-pnota').filter(x => /plazas de lanzamiento/.test(x.textContent)).length, 2);
+    q.w.close();
+  } finally { PLANES_WEB = null; }
 });
 
 await seccion('Plan y uso: al agotar las conversaciones, el plan siguiente', async () => {
