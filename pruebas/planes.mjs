@@ -1343,7 +1343,8 @@ await seccion('Primeros pasos (Individual): 8 pasos, marcar y el formulario de W
   const p = await entrar(c); await espera(150);
   comprobar('Individual: 8 pasos', filasPP(p), 8);
   comprobar('con la web leída, Pruébalo ya no está tapado', !!p.$('.pp-tapado'), false);
-  comprobar('el menú no enseña Tu equipo', visibles(p).includes('equipo'), false);
+  // 06n (09/12): en los de pago sale en el menú; dentro dice que no está en el plan
+  comprobar('el menú enseña Tu equipo (de pago)', visibles(p).includes('equipo'), true);
   await clic(p, p.$('[data-pp="marcar"][data-p="correo"]'), 120);
   comprobar('«Ya lo he hecho» marca el paso', JSON.stringify(llamo('mt_primeros_marcar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_paso: 'correo', p_hecho: true }));
   comprobar('y el menú baja a 6', p.$('#navpp')?.textContent.trim(), '6');

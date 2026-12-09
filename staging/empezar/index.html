@@ -651,7 +651,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-06c · todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-06d · La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -1984,7 +1984,9 @@ function montarCiudad(caja){
       lista = [...empieza, ...palabra, ...dentro].slice(0, 8);
     }
     st.items = lista.map((c) => ({ valor: c.nombre, elegida: quitarAcentos(crudo) === c.buscar, pintar: (li) => {
-      li.append(el('span', { class: 'op-nombre' }, ...resaltado(c.nombre, q)), el('span', { class: 'op-extra', text: c.provincia }));
+      // 09/12 (usuario): «Madrid Madrid» no; la provincia solo cuando no es el mismo nombre (sirve en pueblos y nombres repetidos)
+      li.append(el('span', { class: 'op-nombre' }, ...resaltado(c.nombre, q)));
+      if (c.provincia && quitarAcentos(c.provincia) !== c.buscar) li.append(el('span', { class: 'op-extra', text: c.provincia }));
     } }));
     if (crudo.length >= 2 && !lista.some((c) => c.buscar === q))
       st.items.push({ valor: crudo, pintar: (li) => { li.append(el('span', { class: 'op-nombre op-usar', text: `Usar «${crudo}»` })); } });

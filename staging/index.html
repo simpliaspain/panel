@@ -2897,7 +2897,7 @@ details[open]::details-content{block-size:auto}
 .crm-th button{background:none;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;padding:0;display:inline-flex;gap:4px;align-items:center}
 .crm-th button.on{color:var(--pulso-texto)}
 @media (hover:hover) and (pointer:fine){.crm-fila:not(.crm-th):hover{background:rgba(27,124,255,.04)}}
-.crm-fila.abierta{background:#F2F7FF;box-shadow:inset 3px 0 0 var(--pulso)}
+.crm-fila.abierta{background:#EAF2FF}
 .crm-per{display:flex;align-items:center;gap:12px;min-width:0}
 .crm-av{width:34px;height:34px;border-radius:999px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;
   background:var(--av,var(--pulso));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
@@ -3053,7 +3053,7 @@ button.crm-etq:focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
 .ag-col{position:relative;border-left:1px solid var(--linea);background-image:repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--hh,52px) - 1px),var(--linea) calc(var(--hh,52px) - 1px),var(--linea) var(--hh,52px))}
 .ag-col.hoy{background-color:rgba(27,124,255,.03)}
 .ag-ev{position:absolute;left:4px;right:4px;border-radius:8px;padding:4px 7px;font-size:12px;line-height:1.3;overflow:hidden;text-align:left;
-  background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,#0A0E1A);border-left:3px solid var(--c);
+  background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,#0A0E1A);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);
   box-shadow:0 1px 2px rgba(10,31,74,.06);transition:transform 140ms var(--ease-out),box-shadow .15s ease}
 .ag-ev b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ag-ev span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
@@ -3312,7 +3312,7 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .pp-mas{font-size:12px;color:var(--gris);margin:4px 0 0}
 .pp-listo{display:flex;align-items:center;gap:10px;padding:12px 16px}
 /* 06m (SQL 506): «Tu agente tiene dudas» */
-.pp-dudas{border-left:4px solid var(--azul,#0080FF)}
+.pp-dudas{border:1px solid var(--azul-borde)}
 .pp-dudas h3{margin:0 0 6px}
 .pp-duda{padding:12px 0;border-top:1px solid var(--linea,#E5E7EB)}
 .pp-duda:first-of-type{border-top:0}
@@ -3331,8 +3331,8 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .pp-auto li i{display:inline-block;width:22px;font-style:normal;font-weight:700}
 .pp-auto li.si i{color:var(--verde-oscuro,#067647)}
 .pp-auto li.no i{color:var(--rojo-texto,#B42318)}
-.pp-auto.bien{border-left:4px solid var(--verde,#12B76A)}
-.pp-auto.mal{border-left:4px solid var(--rojo,#F04438)}
+.pp-auto.bien{border:1px solid var(--azul-borde)}
+.pp-auto.mal{border:1px solid var(--rojo-borde)}
 .pp-auto .pl-gira{flex:none;margin-top:2px}
 .pp-listoweb{background:var(--verde-tenue,#ECFDF3);border-radius:14px;margin-bottom:14px;flex-wrap:wrap}
 .pp-listoweb b{font-size:16px;color:var(--verde-texto,#067647)}
@@ -3358,13 +3358,11 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
    salían a todas las empresas y, al pulsarlos sin acceso, se quedaba el esqueleto gris para siempre. */
 nav button[hidden]{display:none!important}
 /* 05/12 (usuario): Correo y Portales se ven siempre; sin acceso, en gris y con «No incluido en el plan» debajo. */
-nav button.nav-bloq{color:var(--gris)}
-nav button.nav-bloq .nav-ico{opacity:.5}
-.nav-no{display:block;font-size:11px;font-weight:500;line-height:1.25;color:var(--gris);white-space:normal}
 .pl-noinc{max-width:560px}
 .pl-noinc .pl-estado{margin-bottom:10px}
 .pl-noinc ul{margin:10px 0 16px;padding-left:20px;color:var(--tinta-suave)}
 .pl-noinc li{margin:4px 0}
+.pl-noinc-plan{font-size:15px;margin:0 0 12px}
 .pl-estado{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;
   background:var(--fondo-hueco);color:var(--tinta-suave);white-space:nowrap}
 .pl-estado.ok{background:var(--verde-fondo);color:var(--verde-texto)}
@@ -3739,7 +3737,7 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-bacc button{background:none;border:0;padding:2px 0;font:inherit;font-weight:600;color:var(--gris);cursor:pointer}
 .pl-bacc button:hover,.pl-bacc button:focus-visible{color:var(--pulso-texto);text-decoration:underline}
 .pl-bacc .ok{color:#067647;font-weight:600}
-.pl-cita{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--linea);background:var(--fondo-hueco,#F7F8FA);border-radius:0 10px 10px 0;
+.pl-cita{margin:0 0 16px;padding:10px 14px;background:var(--fondo-hueco,#F7F8FA);border-radius:10px;
   font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow-y:auto;color:var(--tinta-suave)}
 #mbox .pl-modal input[type=text]{width:100%;margin-bottom:16px}
 .pl-volver{display:none;background:none;border:0;font:inherit;font-weight:700;color:var(--pulso-texto);padding:0 0 12px;cursor:pointer}
@@ -4106,7 +4104,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06m · «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06n · Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5048,14 +5046,25 @@ document.addEventListener('click', e => {
 function plMenu(){
   // 03/12: «Conexiones» para todas las empresas (lleva lo que era Configuración › Integraciones).
   const ver = { primeros: PL.auto && !!PL.pp && !PL.pp.todo_hecho, asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug,
-    equipo: PL.ver && PL.info?.plan === 'red', plan: PL.ver && !!PL.info };
+    equipo: PL.ver && !!PL.info?.plan && PL.info.plan !== 'gratis', plan: PL.ver && !!PL.info };   // 06n: Tu equipo en todos los de pago
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
-  // 06m (usuario, 09/12): en Free, Correo y Portales no salen en el menú
-  if (PL.info?.plan === 'gratis' && !correoPermitido()) for (const v of ['correo', 'idealista']){ const b = document.querySelector(`nav button[data-v="${v}"]`); if (b) b.hidden = true; }
   const n = $('#navpp');
   if (n){ const q = PL.pp ? PL.pp.total - PL.pp.hechos : 0; n.hidden = !ver.primeros || q <= 0; n.textContent = q; }
   const g = document.querySelector('nav .pl-navg');
   if (g) g.hidden = !(ver.asistente || ver.conexiones || ver.plan);
+  plMenuPlan();
+}
+/* 09/12 (06n, usuario): el menú del Free solo lleva Latido, Chat web, Leads, Agenda y lo del asistente
+   (Tu asistente, Conexiones, Plan y uso y Configuración). Los planes de pago lo ven todo, sin etiqueta,
+   y lo que no traen se explica al entrar. Las empresas de siempre (sin plan público), como estaban. */
+const PL_SOLO_PAGO = ['convs', 'correo', 'idealista', 'formularios'];
+function plMenuPlan(){
+  const plan = PL.ver ? PL.info?.plan : null;
+  for (const v of PL_SOLO_PAGO){
+    const b = document.querySelector(`nav button[data-v="${v}"]`); if (!b) continue;
+    if (v === 'correo' || v === 'idealista') b.hidden = plan === 'gratis' ? !correoPermitido() : !TENANT;
+    else b.hidden = plan === 'gratis';
+  }
 }
 // Vuelta de la página de pago de Stripe: …/?pago=ok#plan o ?pago=cancelado#plan.
 async function plVueltaPago(){
@@ -8890,7 +8899,8 @@ document.addEventListener('click', async e => {
   if (a === 'guia'){ PL.guia = b.dataset.g; return plRepintar(); }
   if (a === 'chat'){ PL.chatAbierto = b.dataset.id; PL.chatMsgs = null; return plChats(); }
   if (a === 'chatvolver'){ PL.chatAbierto = null; return plChats(); }
-  if (a === 'irplan') return irA('plan');
+  if (a === 'irplan'){ PL.planMarca = b.dataset.marca || null; return irA('plan'); }   // 06n: «Ver el plan Individual» lo marca
+  if (a === 'irconex') return irA('conexiones');
   if (a === 'irponer'){
     if (PL.auto){ PL.paso = 'poner'; try { localStorage.setItem('pl_paso_' + PL.slug, 'poner'); } catch {} return irA('asistente'); }
     [PL.inst, PL.vista] = await Promise.all([plRpc('mt_chat_web_instalacion', { p_slug: PL.slug }), plRpc('mt_chat_web_vista_estado', { p_slug: PL.slug })]);
@@ -8999,6 +9009,7 @@ function irA(v){
     LMAP.remove(); LMAP = null; LCAPA = null;
   }
   if (v === 'latido') return pintarLatido();
+  if (plFueraDelPlan(v)) return pintarNoIncluido(v);   // 06n: lo que no va en el plan se explica al entrar
   if (v === 'convs')  return pintarConvs();
   if (v === 'embudo') return CO.embudoCanal === 'correo' && correoPermitido() && CO_MAQUETA ? pintarEmbudoCorreo() : pintarEmbudo();
   if (v === 'agenda') return pintarAgenda();
@@ -9342,30 +9353,53 @@ CO.usuarios = {
 };
 CO.avisos = ['roberto@oficinasya.es'];
 function correoAcceso(){
-  // 05/12 (usuario): en vez de ocultarlos, se ven con «No incluido en el plan» y llevan a una pantalla que lo explica.
-  const tiene = correoPermitido();
-  for (const v of ['correo', 'idealista']){
-    const b = document.querySelector(`nav button[data-v="${v}"]`); if (!b) continue;
-    b.hidden = !tiene && PL.info?.plan === 'gratis'; b.classList.toggle('nav-bloq', !tiene);   // 06m: en Free no salen
-    const t = b.querySelector('.nav-t'); t?.querySelector('.nav-no')?.remove();
-    if (!tiene && t) t.insertAdjacentHTML('beforeend', '<small class="nav-no">No incluido en el plan</small>');
-  }
+  // 09/12 (06n, usuario): sin etiqueta en el menú; lo que no va en el plan se explica al entrar (pintarNoIncluido).
+  plMenuPlan();
   CO.cliente = esSimplia() ? (CO.cliente || 'oficinasya') : TENANT?.slug;
   coLeerVista();
   coBadge();
 }
+/* 09/12 (06n, usuario): «No incluido en el plan» ya no sale en el menú, sino aquí, al entrar.
+   Dice qué hace, en qué plan va y lleva a Plan y uso con ese plan marcado. Si el plan lo trae
+   pero aún falta conectarlo (el Correo de Individual), lo dice y lleva a Conexiones. */
+const PL_NOINC = {
+  convs: ['WhatsApp', 'Tu agente, contestando por WhatsApp', ['Contesta a quien os escribe por WhatsApp, de día y de noche, con tu propio número.',
+    'Da precios, apunta el lead y avisa a tu equipo.', 'Todas las conversaciones, aquí, para leerlas o seguirlas tú.']],
+  correo: ['Correo', 'Un agente que lee y contesta el correo de tu centro', ['Lee los correos que llegan a vuestros buzones y los ordena por carpetas.',
+    'Prepara la respuesta con lo que sabe tu agente; tú la revisas o se envía sola.', 'Los interesados pasan a Leads con su conversación.']],
+  idealista: ['Portales', 'Los contactos de idealista y otros portales, en un solo sitio', ['Recoge los mensajes que llegan de idealista, Fotocasa y otros portales.',
+    'Les contesta con lo que sabe tu agente y propone la visita.', 'Cada contacto pasa a Leads, igual que los del chat y WhatsApp.']],
+  formularios: ['Formularios', 'Lo que llega por los formularios de tu web, en tu panel', ['Cada persona que rellena un formulario de tu web aparece aquí.',
+    'Ves qué preguntó y de dónde llegó, con botones para llamar o escribir.', 'Pasa a Leads con su siguiente paso.']],
+  equipo: ['Tu equipo', 'Tu equipo, cada uno con su acceso', ['Hasta 4 personas más entran en este panel con su correo.',
+    'Cada una puede editar o solo mirar.', 'Los créditos de IA son para todos.']]
+};
+const PL_MODULO_VISTA = { convs: 'whatsapp', correo: 'correo_ia', idealista: 'portales', formularios: 'formularios_web' };
+// El primer plan público que trae lo de esa pantalla (para decir «va en Individual»).
+function plPlanCon(v){
+  const m = PL_MODULO_VISTA[v], ps = (PL.info?.planes || []).filter(p => p.codigo !== PL.info?.plan);
+  const p = v === 'equipo' ? ps.find(x => x.codigo === 'red') : ps.find(x => Array.isArray(x.modulos) && x.modulos.includes(m));
+  return p?.codigo || null;
+}
+// ¿Esta pantalla queda fuera del plan público de la empresa? Las de siempre (Oficinas YA, A medida), nunca.
+function plFueraDelPlan(v){
+  if (!PL.ver || !PL.info?.plan || PL.info.plan === 'a_medida') return false;
+  if (v === 'equipo') return PL.info.plan !== 'red';
+  const m = PL_MODULO_VISTA[v]; if (!m) return false;
+  const mio = (PL.info.planes || []).find(p => p.codigo === PL.info.plan);
+  return Array.isArray(mio?.modulos) && !mio.modulos.includes(m);
+}
 function pintarNoIncluido(v){
-  const correo = v === 'correo';
-  pintaEn(`<div class="crm-cab"><h2>${correo ? 'Correo' : 'Portales'}</h2></div>
-    <div class="panel pl-noinc"><span class="pl-estado candado">${PL_CANDADO}No incluido en el plan</span>
-      <h3>${correo ? 'Un asistente que lee y contesta el correo de tu centro' : 'Los contactos de idealista y otros portales, en un solo sitio'}</h3>
-      <ul>${(correo ? ['Lee los correos que llegan a vuestros buzones y los ordena por carpetas.',
-        'Prepara la respuesta con lo que sabe tu asistente; tú la revisas o se envía sola.',
-        'Los interesados pasan a Leads con su conversación.']
-        : ['Recoge los mensajes que llegan de idealista y otros portales.',
-        'Les contesta con lo que sabe tu asistente y propone la visita.',
-        'Cada contacto pasa a Leads, igual que los del chat y WhatsApp.']).map(x => `<li>${x}</li>`).join('')}</ul>
-      <p class="pl-meta">Para añadirlo, escríbenos a <a href="mailto:info@simpliaspain.com">info@simpliaspain.com</a> y te contamos cómo.</p></div>`);
+  const [titulo, frase, lista] = PL_NOINC[v] || PL_NOINC.correo;
+  const fuera = plFueraDelPlan(v), plan = fuera ? plPlanCon(v) : null;
+  const pie = fuera && plan
+    ? `<p class="pl-noinc-plan">Va en el plan <b>${esc(PL_PLAN[plan])}</b>.</p><div class="acc"><button class="btn corto" type="button" data-pl="irplan" data-marca="${plan}">Ver el plan ${esc(PL_PLAN[plan])}</button></div>`
+    : PL.ver && !fuera && v === 'correo'
+      ? '<p class="pl-noinc-plan">Ya va en tu plan. Para empezar, conecta tu buzón en Conexiones y te avisamos cuando esté listo.</p><div class="acc"><button class="btn corto" type="button" data-pl="irconex">Ir a Conexiones</button></div>'
+      : '<p class="pl-meta">Para añadirlo, escríbenos a <a href="mailto:info@simpliaspain.com">info@simpliaspain.com</a> y te contamos cómo.</p>';
+  pintaEn(`<div class="crm-cab"><h2>${esc(titulo)}</h2></div>
+    <div class="panel pl-noinc"><span class="pl-estado">${fuera || !PL.ver ? 'No está en tu plan' : 'Sin conectar'}</span>
+      <h3>${esc(frase)}</h3><ul>${lista.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${pie}</div>`);
 }
 function coBadge(){
   // Con datos reales (modo sombra) no hay nada que revisar ni enviar: sin número.
