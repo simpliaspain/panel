@@ -4099,7 +4099,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06m · «Tu agente tiene dudas»: precios que se contradicen en la web, lo que falta en preguntas cortas y el PDF de tarifas (SQL 506); antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06m · «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -8896,9 +8896,6 @@ document.addEventListener('input', e => {
     if (c === 'titulo') e2.titulo = x.value;
     else if (c === 'bienvenida') e2.bienvenida = x.value;
     else if (c === 'sug') e2.sugeridas[Number(x.dataset.i)] = x.value;
-    else if (c === 'color'){ e2.color = x.value.toUpperCase(); $('#pl-ahex').value = e2.color; }
-    else if (c === 'hex'){ const v = x.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)){ e2.color = v.toUpperCase(); $('#pl-acolor').value = v; } }
-    if (c === 'color' || c === 'hex') document.querySelectorAll('.pl-color').forEach(y => y.classList.toggle('on', y.dataset.c === e2.color));
     return plVistaChat();
   }
 });
