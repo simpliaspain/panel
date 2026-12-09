@@ -3321,6 +3321,21 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .pp-opc .cbtn{font-size:15px;padding:10px 14px}
 .pp-otro{display:flex;gap:8px;max-width:420px;margin-bottom:6px}
 .pp-otro input{flex:1;min-width:0}
+/* 06m (SQL 507): la prueba automática y «Tu agente está listo para tu web» */
+.pp-auto{display:flex;align-items:flex-start;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.pp-auto>div{flex:1;min-width:240px}
+.pp-auto b{display:block;font-size:16px;margin-bottom:6px}
+.pp-auto small{display:block;color:var(--gris);font-size:14px;line-height:1.5}
+.pp-auto ul{list-style:none;margin:0 0 6px;padding:0}
+.pp-auto li{font-size:15px;padding:3px 0}
+.pp-auto li i{display:inline-block;width:22px;font-style:normal;font-weight:700}
+.pp-auto li.si i{color:var(--verde-oscuro,#067647)}
+.pp-auto li.no i{color:var(--rojo-texto,#B42318)}
+.pp-auto.bien{border-left:4px solid var(--verde,#12B76A)}
+.pp-auto.mal{border-left:4px solid var(--rojo,#F04438)}
+.pp-auto .pl-gira{flex:none;margin-top:2px}
+.pp-listoweb{background:var(--verde-tenue,#ECFDF3);border-radius:14px;margin-bottom:14px;flex-wrap:wrap}
+.pp-listoweb b{font-size:16px;color:var(--verde-texto,#067647)}
 .pp-listo b{font-size:14px}.pp-listo span{font-size:13px;color:var(--verde-texto);font-weight:600}
 
 /* Aviso de versión nueva (actualización automática) */
@@ -5277,7 +5292,7 @@ function plRejilla(html){
       <summary><span><b>Pruébalo</b><small id="pl-lado-txt">${plLadoTxt()}</small></span></summary>
       <div id="pl-vista" class="pl-vista"></div>
       <p class="pl-meta" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan conversaciones de tu plan.'}</p>
-      <div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div></details></aside>`
+      ${OP.activo ? '<div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div>' : ''}</details></aside>`
     : a?.error === 'sin_chat' ? '<aside class="pl-lado"><div class="panel"><div class="vacio">Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.</div></div></aside>' : '';
   return `<div class="pl-rejilla ${lado ? '' : 'solo'}"><div class="pl-principal">${html}</div>${lado}</div>`;
 }
@@ -6335,11 +6350,11 @@ function plSimPintar(){
   const barra = $('#pl-simbarra'), rejilla = $('#pl-simrejilla'), s = PL.sim;
   if (!barra || !rejilla || !s || s.slug !== PL.slug) return;
   const hechas = s.esc.filter(x => x.estado === 'hecho'), bien = hechas.filter(x => x.nota.bien).length;
-  const quedan = s.quedan > 0 ? `Te ${s.quedan === 1 ? 'queda 1 prueba' : `quedan ${s.quedan} pruebas`} hoy.` : 'Por hoy ya no quedan pruebas. Mañana puedes seguir.';
+  const quedan = !OP.activo ? '' : s.quedan > 0 ? `Te ${s.quedan === 1 ? 'queda 1 prueba' : `quedan ${s.quedan} pruebas`} hoy.` : 'Por hoy ya no quedan pruebas. Mañana puedes seguir.';
   barra.innerHTML = (s.corriendo ? '<b>Tu asistente está hablando con ellos…</b><small>Tarda menos de un minuto. Puedes cerrar esta ventana: sigue sola.</small>'
       : s.esc.length ? `<b>${hechas.length ? `${bien} de ${s.esc.length} bien` : 'Sin nota'}</b><small>${s.fecha ? 'Prueba del ' + new Date(s.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) + '. ' : ''}${quedan}</small>`
       : `<small>${quedan}</small>`)
-    + (s.corriendo ? '' : `<button type="button" class="btn corto" data-pl="simempezar" ${s.quedan > 0 ? '' : 'disabled'}>${s.esc.length ? 'Volver a probar' : 'Empezar la prueba'}</button>`);
+    + (s.corriendo || !OP.activo ? '' : `<button type="button" class="btn corto" data-pl="simempezar" ${s.quedan > 0 ? '' : 'disabled'}>${s.esc.length ? 'Volver a probar' : 'Empezar la prueba'}</button>`);   // 06m: repetir, solo el equipo de Simplia
   const arriba = [...rejilla.querySelectorAll('.pl-simconv')].map(c => c.scrollHeight - c.scrollTop - c.clientHeight < 40);
   rejilla.innerHTML = s.esc.map(plSimTarjeta).join('');
   rejilla.querySelectorAll('.pl-simconv').forEach((c, i) => { if (arriba[i] !== false) c.scrollTop = c.scrollHeight; });
@@ -8271,6 +8286,7 @@ async function plPrimeros(silencioso){
   pintaEn(cab + html, silencioso);
   plVistaChat();
   if (pp.alta?.estado === 'leyendo') plPPLeyendoReloj(turno);
+  if (['revisar', 'confirmada'].includes(pp.alta?.estado)) plAutoPrueba();   // 06m (SQL 507)
   if (PL.ppAbierto === 'whatsapp') plWaPintarFaltan();
 }
 function plPPAvance(){
@@ -8334,7 +8350,7 @@ function plPPLista(){
   }).join('');
   const listo = pp.listo_hoy && !pp.todo_hecho
     ? `<div class="pp-listo" role="status"><span>Por hoy está listo: tu agente ya sabe lo importante.${pp.pasos.some(x => x.paso === 'poner' && !x.hecho) ? ' Ponerlo en tu web puede esperar.' : ''} Lo que quede seguirá aquí.</span></div>` : '';
-  return `${plPPAvance()}${listo}${plPPWebCaja()}${['revisar', 'confirmada'].includes(pp.alta?.estado) ? plDudasHtml() : ''}<div class="panel"><ul class="pp-lista">${filas}</ul></div>`;
+  return `${plPPAvance()}${listo}${plPPWebCaja()}${['revisar', 'confirmada'].includes(pp.alta?.estado) ? plListoWebHtml() + plDudasHtml() + plAutoHtml() : ''}<div class="panel"><ul class="pp-lista">${filas}</ul></div>`;
 }
 
 /* ---------- 06m (SQL 506): lo que el agente aún no tiene claro ----------
@@ -8371,6 +8387,65 @@ async function plPrecioElegir(b){
   PL.dudas = r;
   coAviso(plGuardadoTxt('Guardado. Tu agente ya da ese precio.'));
   return VISTA === 'primeros' ? plPrimeros(true) : plAsistente(true);
+}
+
+/* ---------- 06m (SQL 507): al acabar de leer la web, la prueba con las 4 ideas para probar, sola ----------
+   La lanza el panel (como «clientes inventados», 495) y el resultado sale aquí en verde o en rojo. */
+async function plAutoPrueba(){
+  const slug = PL.slug;
+  // Se pregunta cada vez (el servidor decide si toca); no mientras esta pestaña ya la está haciendo
+  if (PL.autoEnVuelo === slug || (PL.sim?.auto && PL.sim.corriendo && PL.sim.slug === slug)) return;
+  PL.autoEnVuelo = slug;
+  let r; try { r = await plRpc('mt_chat_web_simular_auto', { p_slug: slug }); } finally { PL.autoEnVuelo = null; }
+  if (slug !== PL.slug || !r.ok) return;
+  if (!r.toca){
+    const u = r.ultima;
+    PL.autoPrueba = u ? { slug, corriendo: !u.terminada, escenarios: u.escenarios || [] } : null;
+    return plAutoRepintar();
+  }
+  const s = PL.sim = { slug, quedan: r.quedan, tope: r.tope, corriendo: true, fecha: new Date().toISOString(), clave: r.clave, auto: true,
+    esc: r.escenarios.map(x => ({ ...x, mensajes: [], nota: null, estado: 'escribe' })) };
+  const resumen = () => s.esc.map(x => ({ clave: x.clave, titulo: x.titulo, bien: x.nota ? !!x.nota.bien : null }));
+  PL.autoPrueba = { slug, corriendo: true, escenarios: resumen() };
+  plAutoRepintar();
+  await Promise.all(s.esc.map(x => plSimUna(s, x).then(() => { if (PL.autoPrueba?.slug === slug){ PL.autoPrueba.escenarios = resumen(); plAutoRepintar(); } })));
+  s.corriendo = false;
+  if (PL.sim === s) plSimPintar();
+  if (slug !== PL.slug) return;
+  PL.autoPrueba = { slug, corriendo: false, escenarios: resumen() };
+  plAutoRepintar();
+}
+function plAutoRepintar(){
+  if (VISTA !== 'primeros' || PL.ppAbierto) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = plListoWebHtml() + plAutoHtml();
+  for (const id of ['pp-auto', 'pp-listoweb']){
+    const v = document.getElementById(id), n = tmp.querySelector('#' + id);
+    if (v && n) v.replaceWith(n); else if (v) v.remove();
+    else if (n) (id === 'pp-listoweb' ? document.querySelector('.pp-avance')?.after(n) : (document.getElementById('pp-dudas') || document.querySelector('.pp-web') || document.querySelector('.pp-avance'))?.after(n));
+  }
+}
+function plAutoHtml(){
+  const a = PL.autoPrueba;
+  if (!a || a.slug !== PL.slug || !(a.escenarios || []).length) return '';
+  const es = a.escenarios, bien = es.filter(x => x.bien === true).length, con = es.filter(x => x.bien !== null).length;
+  const lista = `<ul>${es.map(x => `<li class="${x.bien === true ? 'si' : x.bien === false ? 'no' : ''}"><i aria-hidden="true">${x.bien === true ? '✓' : x.bien === false ? '✗' : '·'}</i>${esc(x.titulo || '')}${x.bien === false ? ' <span class="pl-meta">(a revisar)</span>' : ''}</li>`).join('')}</ul>`;
+  if (a.corriendo) return `<div class="panel pp-auto" id="pp-auto" role="status"><span class="pl-gira" aria-hidden="true"></span>
+    <div><b>Estamos probando tu agente</b><small>Cuatro clientes inventados le escriben con las ideas para probar y otra IA revisa qué contesta. Tarda un par de minutos.</small>${lista}</div></div>`;
+  const todo = bien === es.length;
+  const titulo = todo ? 'Tu agente ha contestado bien a las 4 pruebas' : !con ? 'La prueba de tu agente no ha terminado' : `Tu agente ha contestado bien a ${bien} de ${es.length} pruebas`;
+  return `<div class="panel pp-auto ${todo ? 'bien' : 'mal'}" id="pp-auto"><div><b>${titulo}</b>${lista}
+      ${todo ? '' : `<small>${con ? 'Mira qué ha contestado y corrígelo con «Está mal» en Pruébalo o en «Lo que sabe».' : 'Se repite sola dentro de un rato, al volver a entrar aquí.'}</small>`}</div>
+    ${con ? '<button type="button" class="cbtn" data-pl="simular">Ver las conversaciones</button>' : ''}</div>`;
+}
+// d7: una sola señal: la web leída, sin precios por aclarar y la prueba automática en verde.
+function plListoWebHtml(){
+  const pp = PL.pp, a = PL.autoPrueba, d = PL.dudas;
+  if (!pp || !['revisar', 'confirmada'].includes(pp.alta?.estado) || PL.alta?.lectura?.ok === false) return '';
+  if (!a || a.slug !== PL.slug || a.corriendo || !(a.escenarios || []).length || a.escenarios.some(x => x.bien !== true)) return '';
+  if ((d?.precios || []).length) return '';
+  const poner = pp.pasos.find(x => x.paso === 'poner');
+  return `<div class="pp-listo pp-listoweb" id="pp-listoweb" role="status"><span><b>Tu agente está listo para tu web.</b> Contesta bien y no le quedan precios por aclarar.</span>
+    ${poner && !poner.hecho ? '<button type="button" class="btn corto" data-pp="hacer" data-p="poner">Ponerlo en mi web</button>' : ''}</div>`;
 }
 
 /* ---------- «Diseña tu agente»: Cómo se ve y Cómo saluda, aquí mismo ---------- */

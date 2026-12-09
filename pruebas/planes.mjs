@@ -1176,6 +1176,11 @@ function conPrimeros(o = {}){
   c.rpc = (fn, a) => {
     switch (fn){
       case 'mt_primeros_pasos': LLAMADAS.push([fn, a]); return ppDatos();
+      // 507 (09/12): la prueba automática
+      case 'mt_chat_web_simular_auto': LLAMADAS.push([fn, a]);
+        if (o.autoToca && !pp.autoHecha){ pp.autoHecha = true; return { ok: true, toca: true, id: 's1', clave: 'cw_x', quedan: 3, tope: 3,
+          escenarios: ['puesto3', 'domiciliar', 'descuento', 'no_tiene'].map((k, i) => ({ sesion: 's' + i, clave: k, titulo: 'Idea ' + k, primera: 'Hola ' + k, criterios: [] })) }; }
+        return { ok: true, toca: false, ultima: o.autoUltima || null };
       case 'mt_primeros_marcar': LLAMADAS.push([fn, a]); a.p_hecho ? pp.hechos.add(a.p_paso) : pp.hechos.delete(a.p_paso); return ppDatos();
       case 'mt_alta_estado': if (pp.alta.estado === 'sin_web' || pp.alta.estado === 'leyendo'){ LLAMADAS.push([fn, a]); return { ok: true, autoservicio: true, slug: 'gratis-es', estado: pp.alta.estado, lectura: {} }; } break;
       case 'mt_alta_web_poner': LLAMADAS.push([fn, a]); pp.alta.estado = 'leyendo'; pp.alta.web = 'https://' + a.p_web; return { ok: true, autoservicio: true, estado: 'leyendo' };
@@ -1259,6 +1264,35 @@ await seccion('06m: «Tu agente tiene dudas» (SQL 506): precios que chocan, lo 
   comprobar('se ordenan con la IA como las 5 preguntas', pd?.tipo + '|' + pd?.respuestas.map(x => x.pregunta).join('/') + '|' + pd?.respuestas[0].respuesta, 'preguntas|Horario/Precio de los despachos/Si hay parking|De 8 a 20 h');
   await p.ev('plPrimeros(true)'); await espera(150);
   comprobar('contestadas, no vuelven a salir', /No lo hemos encontrado/.test(caja()), false);
+  p.w.close();
+});
+
+await seccion('06m: prueba automática al acabar de leer (SQL 507) y «Tu agente está listo para tu web»', async () => {
+  const bien4 = ['Equipo de 3', 'Domiciliar', 'Pide un descuento', 'Guardería'].map((t, i) => ({ clave: 'k' + i, titulo: t, bien: true }));
+  let c = conPrimeros({ estado: 'revisar', autoUltima: { id: 's0', terminada: true, escenarios: bien4 } });
+  let p = await entrar(c); await espera(200);
+  comprobar('pide la prueba al entrar con la web leída', llamo('mt_chat_web_simular_auto').length > 0, true);
+  comprobar('4 de 4 en verde', p.$('#pp-auto')?.classList.contains('bien') && /contestado bien a las 4 pruebas/.test(p.$('#pp-auto').textContent), true);
+  comprobar('d7: «Tu agente está listo para tu web», con el botón para ponerlo', /Tu agente está listo para tu web/.test(p.$('#pp-listoweb')?.textContent || '') && !!p.$('#pp-listoweb [data-p="poner"]'), true);
+  comprobar('b: sin «Probar con 4 clientes inventados» para el cliente', !!p.$('[data-pl="simular"]:not(#pp-auto *)'), false);
+  p.w.close();
+  c = conPrimeros({ estado: 'revisar', autoUltima: { id: 's0', terminada: true, escenarios: bien4.map(x => x.clave === 'k2' ? { ...x, bien: false } : x) },
+    dudas: { precios: [], faltan: [], sin_precio: 0 } });
+  p = await entrar(c); await espera(200);
+  comprobar('con el descuento mal: en rojo, 3 de 4 y cuál revisar', p.$('#pp-auto')?.classList.contains('mal') && /bien a 3 de 4/.test(p.$('#pp-auto').textContent)
+    && /Pide un descuento \(a revisar\)/.test(p.$('#pp-auto').textContent), true);
+  comprobar('y no dice que está listo', !!p.$('#pp-listoweb'), false);
+  p.w.close();
+  c = conPrimeros({ estado: 'revisar', autoUltima: { id: 's0', terminada: true, escenarios: bien4 },
+    dudas: { precios: [{ id: 1, servicio: 'Puesto', opciones: ['1 €', '2 €'], rango: 'Entre 1 y 2 €' }], faltan: [], sin_precio: 0 } });
+  p = await entrar(c); await espera(200);
+  comprobar('con un precio por aclarar, tampoco está listo', !!p.$('#pp-listoweb'), false);
+  p.w.close();
+  c = conPrimeros({ estado: 'revisar', autoToca: true });
+  p = await entrar(c); await espera(800);
+  comprobar('los 4 clientes inventados escriben al chat con su primera frase', FETCH.filter(x => /^Hola /.test(x[1]?.texto || '')).map(x => x[1].texto).sort().join('|'),
+    'Hola descuento|Hola domiciliar|Hola no_tiene|Hola puesto3');
+  comprobar('sin nota del juez: lo dice y que se repetirá sola', /no ha terminado/.test(p.$('#pp-auto')?.textContent || '') && /Se repite sola/.test(p.$('#pp-auto').textContent), true);
   p.w.close();
 });
 
