@@ -263,14 +263,13 @@ await seccion('Gratis con alta sin confirmar: entra en «Tu asistente» · 1. Tu
   comprobar('menú con los cuatro', visibles(p), 'chatweb,asistente,conexiones,plan');
   comprobar('aterriza en Tu asistente', p.$('nav button.on')?.dataset.v, 'asistente');
   comprobar('paso 1 marcado', p.$('.pl-pasos button.on')?.dataset.paso, 'web');
-  const cajas = p.$$('input[data-pl="pagina"]');
-  comprobar('tres páginas con casilla', cajas.length, 3);
-  comprobar('la portada no se puede quitar', cajas[0].disabled, true);
-  cajas[2].click(); await espera(20);
-  comprobar('al quitar una cambia el botón', p.$('[data-pl="releer"]').textContent, 'Guardar y volver a leer');
+  comprobar('06m: lo leído, plegado y sin casillas', !!p.$('details.pl-leido:not([open])') && p.$$('input[data-pl="pagina"]').length, 0);
+  comprobar('cada página con su estado', p.$$('.pl-leido .pl-est').map(x => x.textContent).join(','), 'Leída,Leída,Leída');
+  comprobar('«Pegar el texto» y «Subir PDF»', !!p.$('.pl-falta [data-pl="dar"][data-f="texto"]') && !!p.$('.pl-falta [data-pl="pdf"]'), true);
+  comprobar('06m: en Free, sin Correo ni Portales en el menú', p.$('nav button[data-v="correo"]').hidden && p.$('nav button[data-v="idealista"]').hidden, true);
   await clic(p, p.$('[data-pl="releer"]'), 120);
   const r = llamo('mt_alta_releer').pop();
-  comprobar('vuelve a leer quitando esa página', JSON.stringify(r?.[1].p_excluir), JSON.stringify(['https://gratis.es/blog/x']));
+  comprobar('«Volver a leer» sigue', JSON.stringify(r?.[1].p_excluir), '[]');
   comprobar('y enseña que está leyendo', /Estamos leyendo tu web/.test(p.$('#vista').textContent), true);
   p.w.close();
 });
@@ -323,7 +322,8 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   comprobar('sin fuente, no pinta «Sacado de»', !!p.$('.pl-fuente'), false);
   comprobar('cuenta las pruebas que quedan', /Te quedan 19 pruebas/.test(p.$('#pl-quedan').textContent), true);
   // 475: «Corregir» la respuesta y guardarla como pregunta frecuente
-  comprobar('«Corregir» debajo de la respuesta (no de la bienvenida)', p.w.document.querySelectorAll('#pl-vlista [data-pl="corregir"]').length, 1);
+  comprobar('06m: «Bien» y «Está mal» debajo de la respuesta (no de la bienvenida)', p.$$('#pl-vlista [data-pl="respbien"]').length + '|' + p.$('#pl-vlista [data-pl="corregir"]')?.textContent, '1|Está mal');
+  comprobar('06m: el color, solo los 6 círculos', !p.w.document.getElementById('pl-acolor') && !p.w.document.getElementById('pl-ahex'), true);
   await clic(p, p.$('#pl-vlista [data-pl="corregir"]'), 30);
   comprobar('el cuadro trae la pregunta del visitante', p.$('#pl-cp')?.value, '¿Cuánto cuesta un puesto fijo?');
   comprobar('y lo que contestó', /desde 350 €/.test(p.$('#mbox .pl-cita').textContent) && /desde 350 €/.test(p.$('#pl-cr').value), true);
@@ -338,6 +338,8 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   await clic(p, p.$('#pl-vlista [data-pl="repreguntar"]'), 150);
   comprobar('«Volver a preguntar»: prueba nueva con la misma pregunta', llamo('mt_chat_web_prueba_sesion').length === 2 && FETCH.at(-1)?.[1].texto === '¿Cuánto cuesta un puesto fijo?'
     && p.w.document.querySelectorAll('#pl-vlista .pl-b.v').length === 1, true);
+  await clic(p, p.$('#pl-vlista [data-pl="respbien"]'), 30);
+  comprobar('«Bien» la deja marcada', /✓ Bien/.test(p.$('#pl-vlista').textContent) && !p.$('#pl-vlista [data-pl="respbien"]'), true);
   await clic(p, p.$('[data-pl="aspguarda"]'), 80);
   const g = llamo('mt_chat_web_aspecto_guardar').pop();
   comprobar('06l: guarda solo el color (el nombre y el saludo los fija el SQL 505)', JSON.stringify(g?.[1].p), JSON.stringify({ color: '#12B76A' }));
@@ -1133,14 +1135,7 @@ await seccion('«Siguiente» en cada paso y aviso al acabar de leer (04/12, el u
   await clic(v, v.$('[data-pl="paso"][data-paso="sabe"]'), 150);
   comprobar('en marcha: Lo que sabe sigue a Cómo habla', v.$('#vista .pl-barra .pl-pri')?.dataset.paso, 'habla');
   v.w.close();
-  // Tu web: quitar una página y pulsar «Siguiente» pregunta antes de perderlo
   const w = await entrar(cliente(), { extraJs: 'window.__PL = PL;' });
-  w.$$('input[data-pl="pagina"]')[2].click(); await espera(20);
-  await clic(w, w.$('#vista .pl-barra .pl-pri[data-pl="paso"]'), 80);
-  comprobar('Tu web: páginas sin guardar, pregunta antes de seguir', /Tienes cambios sin guardar/.test(w.w.document.getElementById('crpreg')?.textContent || '')
-    && w.$('.pl-pasos button.on')?.dataset.paso, 'web');
-  await clic(w, w.w.document.querySelector('#crpreg [data-si]'), 150);
-  comprobar('y si dice que sí, sigue', w.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
   // Una carga que acaba después de cambiar de empresa no pinta en la nueva
   await w.ev("__PL.alta = null; window.__carga = plAsistente(true); __PL.slug = 'otra-empresa';");
   await espera(120);

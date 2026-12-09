@@ -3493,6 +3493,15 @@ nav button.nav-bloq .nav-ico{opacity:.5}
 .pl-paginas b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-paginas small{font-size:12px;color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-paginas input:not(:checked)+span b{color:var(--gris-claro);text-decoration:line-through}
+/* 06m: lo leído, plegado y sin casillas, con su estado */
+.pl-leido{margin:4px 0 14px}
+.pl-leido summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
+.pl-leido .pl-paginas li{display:flex;align-items:center;gap:12px;padding:10px 4px}
+.pl-leido .pl-paginas li>span:first-child{flex:1}
+.pl-est{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--verde-tenue,#ECFDF3);color:var(--verde-texto,#067647)}
+.pl-est.no{background:var(--fondo-hueco,#F2F4F7);color:var(--gris)}
+.pl-falta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 14px}
+.pl-falta p{margin:0;flex-basis:100%}
 
 /* 2. Lo que sabe */
 .pl-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px}
@@ -5034,6 +5043,8 @@ function plMenu(){
   const ver = { primeros: PL.auto && !!PL.pp && !PL.pp.todo_hecho, asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug,
     equipo: PL.ver && PL.info?.plan === 'red', plan: PL.ver && !!PL.info };
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
+  // 06m (usuario, 09/12): en Free, Correo y Portales no salen en el menú
+  if (PL.info?.plan === 'gratis' && !correoPermitido()) for (const v of ['correo', 'idealista']){ const b = document.querySelector(`nav button[data-v="${v}"]`); if (b) b.hidden = true; }
   const n = $('#navpp');
   if (n){ const q = PL.pp ? PL.pp.total - PL.pp.hechos : 0; n.hidden = !ver.primeros || q <= 0; n.textContent = q; }
   const g = document.querySelector('nav .pl-navg');
@@ -5333,10 +5344,13 @@ function plPasoWeb(){
       <p class="pl-meta">${lec.en ? esc(plLeida(lec.en)) + ' · ' : ''}<span id="pl-usadas">${nf.format(usadas)}</span> de ${nf.format(lista.length)} páginas</p></div>
       ${f.web ? `<a class="cbtn" href="${esc(f.web)}" target="_blank" rel="noopener noreferrer">Abrir la web</a>` : ''}</div>
     ${lec.ok === false && lec.motivo ? `<p class="pl-aviso ojo">${esc(lec.motivo)}</p>` : ''}
-    ${lista.length ? `<ul class="pl-paginas">${lista.map(p => `<li><label>
-        <input type="checkbox" data-pl="pagina" value="${esc(p.u)}" ${PL.excluir.has(p.u) ? '' : 'checked'} ${plEsPortada(p.u) || !puede ? 'disabled' : ''}>
-        <span><b>${esc(p.t || plRuta(p.u))}</b><small>${esc(plRuta(p.u))}</small></span></label></li>`).join('')}</ul>`
+    ${lista.length ? `<details class="pl-leido"><summary>Lo que ha leído (${nf.format(lista.length)} ${lista.length === 1 ? 'página' : 'páginas'})</summary>
+        <ul class="pl-paginas">${lista.map(p => `<li><span><b>${esc(p.t || plRuta(p.u))}</b><small>${esc(plRuta(p.u))}</small></span>
+          ${PL.excluir.has(p.u) ? '<span class="pl-est no">Quitada</span>' : '<span class="pl-est">Leída</span>'}</li>`).join('')}</ul></details>`
       : '<div class="vacio">Vuelve a leer tu web para ver aquí sus páginas.</div>'}
+    ${puede ? `<div class="pl-falta"><p class="pl-meta">¿Falta algo que no está en tu web?</p>
+      <button class="cbtn" type="button" data-pl="dar" data-f="texto">Pegar el texto</button>
+      <button class="cbtn" type="button" data-pl="pdf">Subir PDF</button></div>` : ''}
     <div class="acc">
       <button class="cbtn" type="button" data-pl="releer" ${!puede || !f.relecturas_quedan ? 'disabled' : ''}>${plExcluirCambiado() ? 'Guardar y volver a leer' : 'Volver a leer mi web'}</button>
       <span class="pl-meta" id="pl-relee">${plReleeTxt()}</span>
@@ -6120,9 +6134,7 @@ function plAspectoPoner(){
         ${logo ? '<button type="button" class="pp-enlace" data-pl="logoquita">Quitar</button>' : ''}` : ''}</div>
       <p class="pl-meta" style="margin-bottom:16px">Una imagen PNG o JPG, mejor cuadrada. La dejamos pequeña antes de guardarla y sale al momento en Pruébalo y en tu chat.</p>
       <label>Color</label>
-      <div class="pl-colores">${colores.map(c => `<button type="button" class="pl-color ${e.color.toUpperCase() === c ? 'on' : ''}" style="--c:${c}" data-pl="color" data-c="${c}" aria-label="Color ${c}" ${dis}></button>`).join('')}
-        <input type="color" id="pl-acolor" value="${esc(e.color)}" data-pl="asp" data-c="color" aria-label="Otro color" ${dis}>
-        <input type="text" id="pl-ahex" maxlength="7" value="${esc(e.color)}" data-pl="asp" data-c="hex" aria-label="Color en hexadecimal" ${dis}></div>
+      <div class="pl-colores">${colores.map(c => `<button type="button" class="pl-color ${e.color.toUpperCase() === c ? 'on' : ''}" style="--c:${c}" data-pl="color" data-c="${c}" aria-label="Color ${c}" ${dis}></button>`).join('')}</div>
       ${a.puede_cambiar ? '<div class="acc"><button class="btn corto" type="button" data-pl="aspguarda">Guardar</button></div>' : ''}
     </div>`;
 }
@@ -6199,6 +6211,12 @@ function plCorregirAcc(de, i, hecha){
   if (hecha) return `<div class="pl-bacc"><span class="ok">✓ Corregida</span>
       ${de === 'prueba' ? `<button type="button" data-pl="repreguntar" data-i="${i}">Volver a preguntar</button>` : ''}
       <button type="button" data-pl="versabe">Ver en «Lo que sabe»</button></div>`;
+  if (de === 'prueba'){   // 06m: como en Chatbase, «Bien» y «Está mal» (que abre la corrección)
+    if (!veEscritura()) return '';
+    if (PL.prueba?.bien?.has(i)) return '<div class="pl-bacc"><span class="ok">✓ Bien</span></div>';
+    return `<div class="pl-bacc"><button type="button" data-pl="respbien" data-i="${i}">Bien</button>
+      <button type="button" data-pl="corregir" data-de="${de}" data-i="${i}">Está mal</button></div>`;
+  }
   return veEscritura() ? `<div class="pl-bacc"><button type="button" data-pl="corregir" data-de="${de}" data-i="${i}">Corregir</button></div>` : '';
 }
 // La pregunta de una respuesta: el último mensaje del visitante antes de ella.
@@ -8814,7 +8832,7 @@ document.addEventListener('click', async e => {
     if (!(await crPreguntar({ titulo: `¿Quitar «${x.titulo}»?`, texto: 'Tu asistente dejará de saberlo.', si: 'Quitar', no: 'No, dejarlo' }))) return;
     return plTextoCambiar(x.id, { borrar: true }, b);
   }
-  if (a === 'color'){ PL.aspEdit.color = b.dataset.c; PL.aspSucio = true; $('#pl-acolor').value = b.dataset.c; $('#pl-ahex').value = b.dataset.c;
+  if (a === 'color'){ PL.aspEdit.color = b.dataset.c; PL.aspSucio = true;   // 06m: solo los 6 círculos
     document.querySelectorAll('.pl-color').forEach(x => x.classList.toggle('on', x === b)); return plVistaChat(); }
   if (a === 'aspguarda') return plAspGuardar(b);
   if (a === 'logoquita'){ b.disabled = true; return plLogoPoner(''); }
@@ -8825,6 +8843,7 @@ document.addEventListener('click', async e => {
   if (a === 'nuevaprueba'){ PL.prueba = PL.prueba ? { ...PL.prueba, sesion: null, msgs: [], esperando: false } : null; return plVistaChat(); }
   // 475: corregir una respuesta (Pruébalo y Chat web)
   if (a === 'corregir') return plCorregirModal(b.dataset.de, Number(b.dataset.i));
+  if (a === 'respbien' && PL.prueba){ (PL.prueba.bien ||= new Set()).add(Number(b.dataset.i)); return plVistaChat(); }
   if (a === 'corregirguarda') return plCorregirGuardar(b);
   if (a === 'repreguntar') return plRepreguntar(Number(b.dataset.i));
   if (a === 'versabe') return plVerSabe();
@@ -9295,7 +9314,7 @@ function correoAcceso(){
   const tiene = correoPermitido();
   for (const v of ['correo', 'idealista']){
     const b = document.querySelector(`nav button[data-v="${v}"]`); if (!b) continue;
-    b.hidden = false; b.classList.toggle('nav-bloq', !tiene);
+    b.hidden = !tiene && PL.info?.plan === 'gratis'; b.classList.toggle('nav-bloq', !tiene);   // 06m: en Free no salen
     const t = b.querySelector('.nav-t'); t?.querySelector('.nav-no')?.remove();
     if (!tiene && t) t.insertAdjacentHTML('beforeend', '<small class="nav-no">No incluido en el plan</small>');
   }
