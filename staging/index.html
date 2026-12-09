@@ -3365,7 +3365,7 @@ nav button[hidden]{display:none!important}
 .pl-noinc-plan{font-size:15px;margin:0 0 12px}
 .pl-estado{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;
   background:var(--fondo-hueco);color:var(--tinta-suave);white-space:nowrap}
-.pl-estado.ok{background:var(--verde-fondo);color:var(--verde-texto)}
+.pl-estado.ok{background:#EEF5FF;color:#0070E0}   /* 06q: sin verde (línea de marca) */
 .pl-estado.mal{background:var(--rojo-fondo);color:var(--rojo-texto)}
 .pl-meta{font-size:13px;color:var(--gris);line-height:1.55}
 .pl-aviso{font-size:13px;line-height:1.55;padding:12px 16px;border-radius:12px;margin:0 0 16px;background:var(--azul-suave);color:var(--azul-texto)}
@@ -3783,6 +3783,21 @@ button.pp-paso:hover .pp-empezar{background:#0070E0}
    título con todo el ancho, «Ver guía» arriba a la derecha y el estado debajo del título), tarjetas del mismo alto
    con los botones abajo, un color por canal y las que no van en el plan, apagadas y con candado. */
 .pl-cons{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:22px}
+/* 06q: Conexiones en bloques */
+.pl-conintro{margin:-4px 0 22px;font-size:15px;color:var(--tinta-suave)}
+.pl-cgrupo{margin:0 0 10px}
+.pl-cgrupo .pl-cons{grid-auto-flow:row dense}
+.pl-cgcab{margin:0 0 12px}
+.pl-cgcab h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.pl-cgn{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#EEF5FF;color:#0070E0;font-size:13px;font-variant-numeric:tabular-nums}
+.pl-cgcab p{margin:4px 0 0;font-size:14px;color:var(--tinta-suave)}
+.pl-cgrupo[data-g="ok"] .pl-con{border-color:#BFDBFE}
+.pl-cgrupo[data-g="plan"] .pl-cgn{background:var(--aire);color:var(--tinta-suave)}
+.pl-cgrupo[data-g="plan"] .pl-cons{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.pl-cgrupo[data-g="plan"] .pl-con{padding:16px 18px}
+.pl-cgrupo[data-g="plan"] .pl-con .pl-concab{margin-bottom:6px}
+.pl-cgrupo[data-g="plan"] .pl-con .pl-concab > .pl-conico{width:36px;height:36px}
+.pl-cgrupo[data-g="plan"] .pl-con:hover{box-shadow:none}
 .pl-cons > .pl-con{margin:0;display:flex;flex-direction:column;min-width:0;padding:22px;transition:box-shadow .2s var(--ease-out),border-color .2s var(--ease-out)}
 .pl-cons > .pl-con:hover{border-color:#D3DEEE;box-shadow:0 6px 20px -10px rgba(10,31,74,.18)}
 .pl-cons > .pl-con > .acc:last-child{margin-top:auto;padding-top:14px}
@@ -4180,7 +4195,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06p · «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06q · Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6765,6 +6780,7 @@ function plConexMarcar(){
     e.classList.add('candado'); e.insertAdjacentHTML('afterbegin', PL_CANDADO);
     e.closest('.pl-con')?.classList.add('bloq');
   }
+  plConexOrdenar();
 }
 // Algunas tarjetas (Correo, Meta Ads, CRM) se pintan solas un poco después: se vuelve a mirar cuando cambian.
 let plConexObs = null;
@@ -6794,7 +6810,28 @@ function plConexHtml(){
       : `<p class="pl-meta">Lo conectamos nosotros con la cuenta de WhatsApp Business de tu empresa.</p>
          ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`, 'whatsapp');
   const correo = plCorreoTarjeta({ co });   // «Conecta tu correo» (entregas/2026-12-03-correo-en-conexiones)
-  return `<div class="pl-cons">${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plMetaTarjeta()}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}</div>`;
+  // 06q (09/12, usuario: «mucho que mejorar en diseño y utilidad»): en tres bloques. Todas las tarjetas entran en
+  // «Por conectar» y plConexOrdenar() las pasa a su bloque según su estado (algunas se pintan solas un poco después).
+  const grupo = (g, t, d, html = '') => `<section class="pl-cgrupo" data-g="${g}" ${html ? '' : 'hidden'}>
+      <div class="pl-cgcab"><h3>${t} <span class="pl-cgn"></span></h3>${d ? `<p>${d}</p>` : ''}</div><div class="pl-cons">${html}</div></section>`;
+  return `<p class="pl-conintro">Por dónde te escriben tus clientes y lo que tu agente usa para atenderles.</p>
+    ${grupo('ok', 'Funcionando', '')}
+    ${grupo('falta', 'Por conectar', 'Vienen en tu plan. Conéctalas cuando quieras.', `${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plMetaTarjeta()}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}`)}
+    ${grupo('plan', 'Con otro plan', 'No vienen en tu plan. Mira en «Plan y uso» cuál las trae.')}`;
+}
+// 06q: cada tarjeta a su bloque, por el estado que enseña (verde: funcionando; «No va en tu plan»: con otro plan)
+function plConexOrdenar(){
+  const v = $('#vista'); if (!v || !v.querySelector('.pl-cgrupo')) return;
+  for (const t of v.querySelectorAll('.pl-cgrupo .pl-con')){
+    const e = t.querySelector('.pl-concab > .pl-estado');
+    const g = !e ? 'falta' : e.classList.contains('candado') || /No va en tu plan/.test(e.textContent) ? 'plan' : e.classList.contains('ok') ? 'ok' : 'falta';
+    const destino = v.querySelector(`.pl-cgrupo[data-g="${g}"] > .pl-cons`);
+    if (destino && t.parentElement !== destino) destino.append(t);
+  }
+  for (const s of v.querySelectorAll('.pl-cgrupo')){
+    const n = s.querySelectorAll('.pl-con').length; s.hidden = !n;
+    const c = s.querySelector('.pl-cgn'); if (c) c.textContent = n;
+  }
 }
 // «Conecta tu CRM» (03/12): solo Equipo y A medida. Tarjeta reservada: la monta la sesión del CRM.
 // Cuando mt_mis_conexiones traiga c.crm ({modulo, conectado, destino}), manda eso; hasta entonces, «Muy pronto».

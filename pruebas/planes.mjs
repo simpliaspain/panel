@@ -866,7 +866,7 @@ await seccion('«Ver guía» en cada pantalla (03/12)', async () => {
   const guias = () => p.$$('#vista a.pl-verguia').map(a => a.getAttribute('href').replace(/^.*\/ayuda\//, '') + (a.target === '_blank' && /noopener/.test(a.rel) ? '' : '!')).join(',');
   await clic(p, p.$('nav button[data-v="asistente"]'), 150); comprobar('Tu asistente', guias(), 'alta');
   await clic(p, p.$('nav button[data-v="chatweb"]'), 150); comprobar('Chat web', guias(), 'chat-web');
-  await clic(p, p.$('nav button[data-v="conexiones"]'), 200); comprobar('Conexiones: una por tarjeta, en pestaña nueva', guias(), 'chat-web,whatsapp,correo,agenda,excel-clientes');
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 200); comprobar('Conexiones: una por tarjeta, en pestaña nueva (06q: en bloques, el orden cambia)', guias().split(',').sort().join(), 'agenda,chat-web,correo,excel-clientes,meta-ads,whatsapp');
   await clic(p, p.$('nav button[data-v="plan"]'), 150); comprobar('Plan y uso', guias(), 'plan');
   comprobar('todas desde la misma base (la web de staging)', p.$$('#vista a.pl-verguia').every(a => a.href.startsWith('https://main.simpliaspain-web.pages.dev/ayuda/')), true);
   p.w.close();
