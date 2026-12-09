@@ -219,6 +219,14 @@ async function entrar(c, op){
   return p;
 }
 const clic = async (p, el, ms = 60) => { el.click(); await espera(ms); };
+// 09/12 (rediseño): con FOTOS=carpeta guarda la pantalla tal cual, sin scripts, para mirarla en un navegador de verdad
+const foto = (p, nombre) => {
+  const d = process.env.FOTOS; if (!d) return;
+  const doc = p.w.document.documentElement.cloneNode(true);
+  doc.querySelectorAll('script, #sinmarco').forEach(s => s.remove());
+  doc.querySelector('head')?.insertAdjacentHTML('afterbegin', '<base href="https://panel.simpliaspain.com/staging/">');
+  fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(`${d}/${nombre}.html`, '<!DOCTYPE html>' + doc.outerHTML);
+};
 const escribir = (w, el, txt) => { el.value = txt; el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); };
 const visibles = p => p.$$('nav button.pl-nav').filter(b => !b.hidden).map(b => b.dataset.v).join(',');
 const llamo = fn => LLAMADAS.filter(x => x[0] === fn);
@@ -305,8 +313,9 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   comprobar('confirmada: aterriza en el Latido', p.$('nav button.on')?.dataset.v, 'latido');
   await clic(p, p.$('nav button[data-v="asistente"]'), 120);
   comprobar('abre en Ponlo en tu web', p.$('.pl-pasos button.on')?.dataset.paso, 'poner');
-  comprobar('con Pruébalo al lado, abierto (pantalla ancha)', !!p.$('.pl-rejilla .pl-lado #pl-vista') && p.$('#pl-lado').open, true);
-  comprobar('que avisa de que contesta con lo guardado', /Contesta con lo que has guardado/.test(p.$('#pl-lado').textContent), true);
+  // 06o: Pruébalo siempre abierto, con un encabezado que dice qué hacer
+  comprobar('con Pruébalo al lado, abierto (pantalla ancha)', !!p.$('.pl-rejilla .pl-lado #pl-vista') && p.$('#pl-lado').tagName, 'SECTION');
+  comprobar('que dice qué hacer', /Pregúntale lo que te preguntaría un cliente/.test(p.$('#pl-lado-txt').textContent), true);
   comprobar('la vista previa lleva la marca (Gratis)', /Con SimpliaSpain/.test(p.$('#pl-vista').textContent), true);
   comprobar('06l: el nombre del chat es el de la empresa, sin cuadro para cambiarlo', !p.$('#pl-at') && p.$('.pl-vcab b').textContent === 'Centro Gratis'
     && /Centro Gratis · el nombre de tu empresa/.test(p.$('.pl-fijo').textContent.replace(/\s+/g, ' ')), true);
@@ -912,7 +921,7 @@ await seccion('470 · Cuatro pasos: Tu web, Lo que sabe, Cómo habla y Ponlo en 
   comprobar('con la bienvenida del chat', /Hola, ¿en qué te puedo ayudar\?/.test(p.$('#pl-vista').textContent), true);
   p.w.close();
   const m = await entrar(cliente(), { ancho: 800 });
-  comprobar('en pantalla estrecha, Pruébalo debajo y plegado', !!m.$('#pl-lado') && m.$('#pl-lado').open, false);
+  comprobar('en pantalla estrecha, Pruébalo debajo y abierto (06o)', !!m.$('#pl-lado #pl-vista .pl-ventana'), true);
   m.w.close();
   const v = await entrar(cliente({ estado: 'confirmada' }), { extraJs: "localStorage.setItem('pl_paso_gratis-es', 'prueba');" });
   await clic(v, v.$('nav button[data-v="asistente"]'), 120);
@@ -1208,21 +1217,26 @@ function conPrimeros(o = {}){
   return { ...c, pp, wa, eq };
 }
 const filasPP = p => p.$$('.pp-lista li').length;
+const VISTA_DE = p => p.w.document.body.dataset.vista;   // 06o: la lista y los pasos van con «Tu asistente» marcado en el menú
 
 await seccion('Primeros pasos (Free, sin web): se entra por la lista y «Pon tu web»', async () => {
   const c = conPrimeros({ estado: 'sin_web' });
   const p = await entrar(c); await espera(150);
-  comprobar('entra en Primeros pasos', p.$('nav button.on')?.dataset.v, 'primeros');
+  comprobar('06o: entra en Tu asistente, por su lista', p.$('nav button.on')?.dataset.v + '|' + p.$('#vista h2')?.textContent + '|' + !p.$('nav button[data-v="primeros"]:not([hidden])'), 'asistente|Tu asistente|true');
   comprobar('el menú cuenta lo que falta', p.$('#navpp')?.textContent.trim(), '5');
   comprobar('06l: «Pon tu web» arriba y no repetido en la lista (4 filas de 5 pasos)', filasPP(p) + '|' + p.$$('.pp-lista li').filter(li => /Pon tu web/.test(li.textContent)).length
     + '|' + /0 de 5/.test(p.$('.pp-avance').textContent), '4|0|true');
   comprobar('06l: el número del menú no lleva la clase de las tarjetas (tapaba «Primeros pasos»)', p.$('#navpp').className, 'navn ppn');
-  comprobar('06l: Pruébalo antes de leer la web: el chat con su saludo, apagado', !!p.$('.pp-tapado .pl-ventana') && p.$('#pl-vtxt').disabled && !p.$('#pl-ideas')
-    && /Hola, ¿en qué te puedo ayudar\?/.test(p.$('.pp-tapado').textContent), true);
+  comprobar('06l: Pruébalo antes de leer la web: el chat con su saludo, apagado', !!p.$('.pl-vista-tapada .pl-ventana') && p.$('#pl-vtxt').disabled && !p.$('#pl-ideas')
+    && /Hola, ¿en qué te puedo ayudar\?/.test(p.$('#pl-lado').textContent), true);
+  comprobar('06o: dice qué falta para preguntarle', p.$('#pl-lado-txt')?.textContent + '|' + p.$('#pl-vtxt').placeholder,
+    'Tu agente ya saluda. Pon tu web y podrás preguntarle por tus precios y horarios.|Disponible cuando leamos tu web');
+  comprobar('06o: cada paso es una fila que se pulsa entera; «Empezar» en el siguiente', p.$$('.pp-lista button.pp-paso').length + '|' + p.$$('.pp-empezar').length, '4|0');   // sin web, lo primero es la caja «Pon tu web»
   comprobar('06l: «Tu asistente» con su propio icono (no el destello de «Pregúntame»)', !!p.$('nav button[data-v="asistente"] svg rect'), true);
   comprobar('sin WhatsApp ni equipo en Free', !!p.$('[data-p="whatsapp"]') || !!p.$('[data-p="equipo"]'), false);
   comprobar('la caja grande «Pon tu web»', /Pon tu web/.test(p.$('.pp-web')?.textContent || ''), true);
-  comprobar('Pruébalo tapado hasta leer la web', !!p.$('.pp-tapado'), true);
+  comprobar('Pruébalo tapado hasta leer la web', !!p.$('.pl-vista-tapada'), true);
+  foto(p, 'asistente-sinweb');
   p.$('#pp-web').value = 'gratis';
   p.$('form[data-pp="webform"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(80);
   comprobar('una web sin dominio no se manda', llamo('mt_alta_web_poner').length, 0);
@@ -1238,7 +1252,9 @@ await seccion('06l: logo del chat (SQL 505) y «Siguiente paso»', async () => {
   const p = await entrar(c); await espera(150);
   await clic(p, p.$('[data-pp="hacer"][data-p="disena"]'), 150);
   comprobar('Diseña tu agente: «Subir tu logo» y el saludo fijo', !!p.$('#pl-logo') && /Subir tu logo/.test(p.$('.pl-logo').textContent) && /Este saludo lo ponemos nosotros/.test(p.$('#vista').textContent), true);
-  comprobar('abajo, «Atrás» y «Siguiente paso»', p.$$('#vista .pp-nav button').map(b => b.dataset.pp).join(), 'lista,siguiente');
+  comprobar('06o: arriba «Tu asistente» y «Paso 2 de 5»', p.$('.pp-pcab [data-pp="lista"]')?.textContent.trim() + '|' + p.$('.pp-pcab .pp-cuenta')?.textContent + '|' + p.$('#vista h2')?.textContent, 'Tu asistente|Paso 2 de 5|Diseña tu agente');
+  comprobar('abajo, «Ya lo he hecho» y «Siguiente paso»', p.$$('#vista .pp-pie button').map(b => b.dataset.pp).join(), 'marcar,siguiente');
+  foto(p, 'paso-disena');
   await p.ev("plLogoSubir(new Blob(['x'], { type: 'image/webp' }), 'image/webp')"); await espera(150);
   const sub = INVOCADAS.find(x => x[0] === 'storage.upload')?.[1];
   comprobar('sube a «chat-logos», en la carpeta de su empresa', sub?.b + '|' + /^gratis-es\/logo-\d{13}\.webp$/.test(sub?.ruta) + '|' + sub?.tipo, 'chat-logos|true|image/webp');
@@ -1247,11 +1263,12 @@ await seccion('06l: logo del chat (SQL 505) y «Siguiente paso»', async () => {
   await clic(p, p.$('[data-pl="logoquita"]'), 150);
   comprobar('«Quitar»: lo quita del chat y borra el archivo', llamo('mt_chat_web_logo_guardar').pop()?.[1].p_ruta === '' && INVOCADAS.find(x => x[0] === 'storage.remove')?.[1].l[0] === sub?.ruta
     && !p.$('.pl-vcab img'), true);
-  await clic(p, p.$('#vista .pp-nav [data-pp="siguiente"]'), 200);
-  comprobar('«Siguiente paso» desde Diseña lleva a Cómo habla', p.$('nav button.on')?.dataset.v + '|' + p.$('.pl-pasos button.on')?.dataset.paso, 'asistente|habla');
-  comprobar('la franja también tiene «Atrás» y «Siguiente paso»', p.$$('#ppfranja button.pp-enlace, #ppfranja .btn').map(b => b.textContent.trim()).join('|'), '← Atrás|Siguiente paso →');
-  await clic(p, p.$('#ppfranja [data-pp="siguiente"]'), 200);
-  comprobar('y de ahí a Pruébalo y lo que sabe', p.$('.pl-pasos button.on')?.dataset.paso, 'sabe');
+  await clic(p, p.$('#vista .pp-pie [data-pp="siguiente"]'), 200);
+  comprobar('«Siguiente paso» desde Diseña lleva a Cómo habla', p.$('nav button.on')?.dataset.v + '|' + p.$('.pp-pcab')?.dataset.paso, 'asistente|habla');
+  comprobar('06o: en Tu asistente, sin franja (la cabecera ya lo dice)', !!p.$('#ppfranja') + '|' + p.$('.pp-pcab .pp-cuenta')?.textContent, 'false|Paso 3 de 5');
+  foto(p, 'paso-habla');
+  await clic(p, p.$('#vista .pp-pie [data-pp="siguiente"]'), 200);
+  comprobar('y de ahí a Pruébalo y lo que sabe', p.$('.pp-pcab')?.dataset.paso, 'probar');
   p.w.close();
 });
 
@@ -1342,17 +1359,24 @@ await seccion('Primeros pasos (Individual): 8 pasos, marcar y el formulario de W
   const c = conPrimeros({ plan: 'centro' });
   const p = await entrar(c); await espera(150);
   comprobar('Individual: 8 pasos', filasPP(p), 8);
-  comprobar('con la web leída, Pruébalo ya no está tapado', !!p.$('.pp-tapado'), false);
+  comprobar('con la web leída, Pruébalo ya no está tapado', !!p.$('.pl-vista-tapada'), false);
+  foto(p, 'asistente-individual');
+  comprobar('06o: «Empezar» en el siguiente paso', p.$$('.pp-empezar').length + '|' + p.$('li.sig .pp-empezar')?.closest('button')?.dataset.p, '1|disena');
   // 06n (09/12): en los de pago sale en el menú; dentro dice que no está en el plan
   comprobar('el menú enseña Tu equipo (de pago)', visibles(p).includes('equipo'), true);
-  await clic(p, p.$('[data-pp="marcar"][data-p="correo"]'), 120);
+  // 06o: «Ya lo he hecho» va dentro del paso (aquí, en la franja de Conexiones)
+  await clic(p, p.$('[data-pp="hacer"][data-p="correo"]'), 150);
+  foto(p, 'conexiones-franja');
+  comprobar('el correo abre Conexiones con la franja', p.$('nav button.on')?.dataset.v + '|' + /Paso \d de 8 · Conecta tu correo/.test(p.$('#ppfranja')?.textContent.replace(/\s+/g, ' ') || ''), 'conexiones|true');
+  await clic(p, p.$('#ppfranja [data-pp="marcar"][data-p="correo"]'), 120);
   comprobar('«Ya lo he hecho» marca el paso', JSON.stringify(llamo('mt_primeros_marcar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_paso: 'correo', p_hecho: true }));
   comprobar('y el menú baja a 6', p.$('#navpp')?.textContent.trim(), '6');
-  await clic(p, p.$('[data-pp="hacer"][data-p="habla"]'), 150);
-  comprobar('«Hacerlo» en Cómo habla abre Tu asistente', p.$('nav button.on')?.dataset.v + '|' + p.$('.pl-pasos button.on')?.dataset.paso, 'asistente|habla');
-  comprobar('con la franja para volver', /Primeros pasos · 2 de 8/.test(p.$('#ppfranja')?.textContent.replace(/\s+/g, ' ') || ''), true);
   await clic(p, p.$('#ppfranja [data-pp="lista"]'), 150);
-  comprobar('«Volver a la lista»', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#ppfranja'), 'primeros|false');
+  await clic(p, p.$('[data-pp="hacer"][data-p="habla"]'), 150);
+  comprobar('la fila de Cómo habla abre su paso en Tu asistente', p.$('nav button.on')?.dataset.v + '|' + p.$('.pp-pcab')?.dataset.paso, 'asistente|habla');
+  comprobar('con «Tu asistente» arriba para volver', !!p.$('.pp-pcab [data-pp="lista"]'), true);
+  await clic(p, p.$('.pp-pcab [data-pp="lista"]'), 150);
+  comprobar('«Tu asistente» vuelve a la lista', VISTA_DE(p) + '|' + !!p.$('#ppfranja'), 'primeros|false');
   await clic(p, p.$('[data-pp="hacer"][data-p="whatsapp"]'), 150);
   comprobar('WhatsApp se abre aquí mismo, con el número del alta', p.$('#pp-wa-numero')?.value, '+34600111222');
   comprobar('lista de lo que falta', p.$$('#pp-wa-check li').length, 7);
@@ -1382,7 +1406,7 @@ await seccion('Conexiones con Primeros pasos: «Quiero WhatsApp» abre el formul
   await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
   await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 200);
   comprobar('no lo pide sin datos', llamo('mt_conexion_pedir').length, 0);
-  comprobar('abre el formulario', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pp-wa'), 'primeros|true');
+  comprobar('abre el formulario', VISTA_DE(p) + '|' + !!p.$('#pp-wa'), 'primeros|true');
   p.w.close();
 });
 

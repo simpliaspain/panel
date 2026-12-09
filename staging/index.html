@@ -3286,7 +3286,7 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .pp-cab{display:flex;justify-content:space-between;align-items:baseline}
 .pp-cab b{font-size:15px}.pp-cab span{font-size:12px;font-weight:700;color:var(--gris)}
 .pp-barra{height:6px;border-radius:999px;background:var(--fondo-hueco);margin:10px 0 6px;overflow:hidden}
-.pp-barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0080FF,#12B76A);transition:width 420ms var(--ease-out)}
+.pp-barra i{display:block;height:100%;border-radius:999px;background:#0080FF;transition:width 420ms var(--ease-out)}
 .pp-lista{list-style:none;margin:0;padding:0}
 .pp-fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--linea);flex-wrap:wrap}
 .pp-fila:first-child{border-top:0}
@@ -3329,14 +3329,14 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .pp-auto ul{list-style:none;margin:0 0 6px;padding:0}
 .pp-auto li{font-size:15px;padding:3px 0}
 .pp-auto li i{display:inline-block;width:22px;font-style:normal;font-weight:700}
-.pp-auto li.si i{color:var(--verde-oscuro,#067647)}
+.pp-auto li.si i{color:#0070E0}
 .pp-auto li.no i{color:var(--rojo-texto,#B42318)}
 .pp-auto.bien{border:1px solid var(--azul-borde)}
 .pp-auto.mal{border:1px solid var(--rojo-borde)}
 .pp-auto .pl-gira{flex:none;margin-top:2px}
 .pp-listoweb{background:var(--verde-tenue,#ECFDF3);border-radius:14px;margin-bottom:14px;flex-wrap:wrap}
 .pp-listoweb b{font-size:16px;color:var(--verde-texto,#067647)}
-.pp-listo b{font-size:14px}.pp-listo span{font-size:13px;color:var(--verde-texto);font-weight:600}
+.pp-listo b{font-size:14px}.pp-listo span{font-size:14px;color:var(--azul-texto)}
 
 /* Aviso de versión nueva (actualización automática) */
 .act-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;
@@ -3404,10 +3404,12 @@ nav button[hidden]{display:none!important}
 .pl-pasos button.on b{background:var(--pulso);color:#fff}
 /* Primeros pasos (06/12, SQL 501-503): la lista guiada, «Pon tu web», el paso WhatsApp y Tu equipo */
 .navn.ppn{background:var(--pulso);color:#fff}
-.pp-avance{display:flex;align-items:center;gap:14px;margin:0 0 18px}
-.pp-avance .pp-barra{flex:1;height:8px;border-radius:999px;background:var(--aire);overflow:hidden}
-.pp-avance .pp-barra i{display:block;height:100%;background:var(--pulso);border-radius:999px;transition:width .4s ease}
-.pp-avance b{font-size:13px;color:var(--tinta-suave);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pp-avance{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px;margin:0 0 18px}
+.pp-avance p{grid-column:1 / -1;margin:0;font-size:15px;color:var(--tinta-suave)}
+.pp-avance p b{color:var(--tinta)}
+.pp-avance .pp-barra{height:8px;margin:0;border-radius:999px;background:var(--aire);overflow:hidden}
+.pp-avance .pp-barra i{display:block;height:100%;background:#0080FF;border-radius:999px;transition:width .4s ease}
+.pp-avance span{font-size:13px;color:var(--tinta-suave);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pp-web{border:1.5px solid var(--azul-borde);background:linear-gradient(160deg,var(--blanco),var(--blanco-tibio))}
 .pp-web h3{font-size:19px;margin:0 0 4px}
 .pp-web .pp-fila{display:flex;gap:10px;margin:14px 0 8px;flex-wrap:wrap}
@@ -3423,30 +3425,57 @@ nav button[hidden]{display:none!important}
 .pp-fases li.ok{color:var(--tinta-suave)}
 .pp-fases li.ok::before{background:var(--verde);border-color:var(--verde)}
 .pp-lista{list-style:none;margin:0;padding:0}
-.pp-lista li{display:flex;align-items:flex-start;gap:14px;padding:16px 4px;border-top:1px solid var(--linea)}
+/* 06o: cada paso es una fila que se pulsa entera */
+.pp-listapanel{padding:6px}
+.pp-lista li{border-top:1px solid var(--linea)}
 .pp-lista li:first-child{border-top:0}
-.pp-ico{flex:none;width:26px;height:26px;border-radius:999px;border:2px solid var(--borde-fuerte);display:grid;place-items:center;margin-top:1px;box-sizing:border-box}
-.pp-lista li.hecho .pp-ico{background:var(--verde);border-color:var(--verde)}
-.pp-lista li.hecho .pp-ico::after{content:'';width:10px;height:6px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-.pp-lista li.sig .pp-ico{border-color:var(--pulso)}
+.pp-paso{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:14px 14px;background:none;border:0;border-radius:12px;font:inherit;color:inherit;text-align:left;cursor:pointer;
+  transition:background-color 160ms var(--ease-out,ease)}
+button.pp-paso:hover{background:#F2F7FF}
+button.pp-paso:focus-visible{outline:2px solid #0080FF;outline-offset:-2px}
+.pp-ico{flex:none;width:32px;height:32px;border-radius:999px;border:1.5px solid var(--borde-fuerte);display:grid;place-items:center;box-sizing:border-box;
+  font-size:14px;font-weight:700;color:var(--tinta-suave);font-variant-numeric:tabular-nums}
+.pp-ico svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pp-lista li.hecho .pp-ico{background:#0080FF;border-color:#0080FF}
+.pp-lista li.sig .pp-ico{border:2px solid #0080FF;color:#0070E0}
+.pp-ir{flex:none;display:flex;align-items:center;gap:10px;margin-left:auto}
+.pp-flecha{width:20px;height:20px;fill:none;stroke:var(--gris);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pp-empezar{background:#0080FF;color:#fff;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+button.pp-paso:hover .pp-empezar{background:#0070E0}
+.pp-hecho{color:#0070E0;font-weight:600;font-size:13.5px;white-space:nowrap}
+.pp-leyendo{color:var(--gris);font-size:13.5px;font-weight:600}
 .pp-txt{flex:1;min-width:0}
-.pp-txt b{display:block;font-size:15px;color:var(--tinta)}
+.pp-txt b{display:block;font-size:16px;color:var(--tinta)}
 .pp-lista li.hecho .pp-txt b{color:var(--tinta-suave)}
 .pp-txt small{display:block;color:var(--gris);font-size:13px;margin-top:3px;line-height:1.45}
 .pp-acc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .pp-acc .pl-estado{white-space:nowrap}
-.pp-listo{display:flex;gap:12px;align-items:center;background:var(--verde-tenue);color:var(--verde-oscuro);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px}
-.pp-tapado{padding:16px 16px 4px;color:var(--gris);font-size:13.5px}
-.pp-tapado > b{display:block;color:var(--tinta);font-size:15px;margin-bottom:2px}
-.pp-tapado > .pl-meta{margin:0 0 12px}
-.pl-vista-tapada{padding-bottom:12px}
-.pl-vista-tapada .pl-ventana{height:360px;opacity:.7}
-.pl-vista-tapada .pl-burbuja{display:none}
+.pp-listo{display:flex;gap:12px;align-items:center;background:#EEF5FF;color:var(--azul-texto);border:1px solid var(--azul-borde);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px}
+/* 06o: Pruébalo, una tarjeta con su encabezado y el chat de borde a borde */
+.pl-prueba{padding:0;overflow:hidden}
+.pl-prueba-cab{padding:16px 18px 14px}
+.pl-prueba-cab h3{margin:0;font-size:17px}
+.pl-prueba-cab p{margin:4px 0 0;color:var(--tinta-suave);font-size:14px;line-height:1.45}
+.pl-prueba .pl-vista{padding:0}
+.pl-prueba .pl-ventana{height:460px;border-radius:0;box-shadow:none;border-top:1px solid var(--linea)}
+.pl-prueba .pl-burbuja{display:none}
+.pl-prueba .pl-ideas{margin:0;padding:6px 18px 4px;border-top:1px solid var(--linea)}
+.pl-prueba-pie{margin:0;padding:10px 18px 14px}
+.pl-prueba .pl-simentrada{margin:0;padding:0 18px 16px;border-top:0}
+.pl-vista-tapada .pl-vform textarea::placeholder{color:var(--gris)}
+.pl-vista-tapada .pl-vform{background:#F7F8FA}
 .ppfranja{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--azul-suave);border:1px solid var(--azul-borde);color:var(--azul-texto);
   border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:13.5px}
 .ppfranja b{color:var(--tinta)}
-.ppfranja .pp-enlace{margin-left:auto}
-.ppfranja .pp-x{background:none;border:0;color:var(--azul-texto);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+.ppfranja .pp-fder{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+/* 06o: cabecera de un paso */
+.pp-pcab{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 6px}
+.pp-volver{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:6px 8px 6px 2px;margin-left:-2px;color:#0070E0;font:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:8px}
+.pp-volver:hover{background:#F2F7FF}
+.pp-volver svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pp-cuenta{color:var(--gris);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.pp-pie .pp-marca{margin-right:auto}
+.pl-estado.az{background:#EEF5FF;color:#0070E0}
 .pp-form{display:grid;gap:16px}
 .pp-form label.pp-et{display:block;font-weight:600;font-size:13.5px;color:var(--tinta);margin-bottom:6px}
 .pp-form input[type=text],.pp-form input[type=tel],.pp-form input[type=email],.pp-form textarea,.pp-form select{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--borde-fuerte);border-radius:10px;font:inherit;font-size:14px;box-sizing:border-box;background:var(--blanco)}
@@ -3474,7 +3503,7 @@ nav button[hidden]{display:none!important}
 .eq-acc{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .eq-inv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .eq-inv .ancho{grid-column:1/-1}
-@media (max-width:700px){ .eq-inv{grid-template-columns:1fr} .eq-tabla th:nth-child(2),.eq-tabla td:nth-child(2){display:none} .pp-lista li{flex-wrap:wrap} .pp-acc{width:100%;justify-content:flex-start;padding-left:40px} }
+@media (max-width:700px){ .eq-inv{grid-template-columns:1fr} .eq-tabla th:nth-child(2),.eq-tabla td:nth-child(2){display:none} .pp-paso{gap:12px;padding:14px 8px} .pp-empezar{padding:8px 12px} .pp-hecho{display:none} }
 .pl-leyendo{text-align:center;padding:44px 24px}
 .pl-leyendo h3{font-size:17px;margin:14px 0 6px}
 .pl-leyendo p{color:var(--gris);font-size:13.5px}
@@ -4052,8 +4081,8 @@ body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
       <button data-v="embudo"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="nav-t">Leads</span></button>
       <button data-v="agenda"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="nav-t">Agenda</span></button>
       <span class="navg pl-navg" hidden>Asistente</span>
-      <button class="pl-nav" data-v="primeros" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5"/><circle cx="5" cy="18" r="1.5"/></svg><span class="nav-t">Primeros pasos</span> <span class="navn ppn" id="navpp" hidden></span></button>
-      <button class="pl-nav" data-v="asistente" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="8" width="15" height="11" rx="3.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 12.5v1.5M14.5 12.5v1.5M2.5 12.5v3M21.5 12.5v3"/></svg><span class="nav-t">Tu asistente</span></button>
+      <button class="pl-nav" data-v="primeros" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5"/><circle cx="5" cy="18" r="1.5"/></svg><span class="nav-t">Primeros pasos</span></button>
+      <button class="pl-nav" data-v="asistente" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="8" width="15" height="11" rx="3.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 12.5v1.5M14.5 12.5v1.5M2.5 12.5v3M21.5 12.5v3"/></svg><span class="nav-t">Tu asistente</span> <span class="navn ppn" id="navpp" hidden></span></button>
       <button class="pl-nav" data-v="conexiones" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg><span class="nav-t">Conexiones</span></button>
       <button class="pl-nav" data-v="equipo" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11v6M14 14h6"/></svg><span class="nav-t">Tu equipo</span></button>
       <button class="pl-nav" data-v="plan" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="nav-t">Plan y uso</span></button>
@@ -4104,7 +4133,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06n · Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06o · «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5045,11 +5074,12 @@ document.addEventListener('click', e => {
 
 function plMenu(){
   // 03/12: «Conexiones» para todas las empresas (lleva lo que era Configuración › Integraciones).
-  const ver = { primeros: PL.auto && !!PL.pp && !PL.pp.todo_hecho, asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug,
+  // 06o (09/12, usuario): «Primeros pasos» y «Tu asistente» son una sola pantalla. La lista es la portada de Tu asistente.
+  const ver = { primeros: false, asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug,
     equipo: PL.ver && !!PL.info?.plan && PL.info.plan !== 'gratis', plan: PL.ver && !!PL.info };   // 06n: Tu equipo en todos los de pago
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
   const n = $('#navpp');
-  if (n){ const q = PL.pp ? PL.pp.total - PL.pp.hechos : 0; n.hidden = !ver.primeros || q <= 0; n.textContent = q; }
+  if (n){ const q = PL.pp ? PL.pp.total - PL.pp.hechos : 0; n.hidden = !PL.auto || !PL.pp || q <= 0; n.textContent = q; }
   const g = document.querySelector('nav .pl-navg');
   if (g) g.hidden = !(ver.asistente || ver.conexiones || ver.plan);
   plMenuPlan();
@@ -5125,7 +5155,7 @@ addEventListener('beforeunload', e => { if (VISTA === 'asistente' && plHayCambio
 
 function plPintar(v, silencioso){
   if (!PL.slug || (v === 'asistente' || v === 'primeros' ? !PL.auto : v === 'conexiones' ? false : !PL.ver)){
-    const t = { primeros: 'Primeros pasos', asistente: 'Tu asistente', chatweb: 'Chat de la web', conexiones: 'Conexiones', equipo: 'Tu equipo', plan: 'Plan y uso' }[v];
+    const t = { primeros: 'Tu asistente', asistente: 'Tu asistente', chatweb: 'Chat de la web', conexiones: 'Conexiones', equipo: 'Tu equipo', plan: 'Plan y uso' }[v];
     return pintaEn(`<div class="crm-cab"><h2>${t}</h2></div><div class="panel"><div class="vacio">Esta pantalla no está en tu cuenta.</div></div>`);
   }
   if (v === 'primeros') return plPrimeros(silencioso);
@@ -5163,7 +5193,28 @@ function plIrPaso(p){
     si: 'Cambiar sin guardar', no: 'Seguir aquí' }).then(s => { if (s) ir(); });
   ir();
 }
+// 06o: qué paso de la lista es cada pantalla de Tu asistente
+const PL_PASO_PP = { web: 'web', sabe: 'probar', habla: 'habla', poner: 'poner' };
+const plEstadoPill = () => { const conf = PL.alta?.estado === 'confirmada';
+  return PL.alta ? `<span class="pl-estado ${conf ? 'az' : ''}">${conf ? 'En marcha' : 'Sin poner en marcha'}</span>` : ''; };
+// Arriba de cada paso: volver a la lista, «Paso n de N» y el nombre del paso
+function plPPCab(pp){
+  const ps = PL.pp?.pasos || [], i = ps.findIndex(x => x.paso === pp), t = (PL_PP[pp] || [pp])[0];
+  return `<div class="pp-pcab" data-paso="${esc(pp)}"><button type="button" class="pp-volver" data-pp="lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Tu asistente</button>
+      ${i >= 0 ? `<span class="pp-cuenta">Paso ${i + 1} de ${ps.length}</span>` : ''}</div>
+    <div class="crm-cab"><h2>${esc(t)}</h2>${pp === 'web' || pp === 'probar' ? plEstadoPill() : ''}</div>`;
+}
+// Abajo de cada paso: «Ya lo he hecho» (si se marca a mano), lo propio del paso y «Siguiente paso»
+function plPPPie(html = ''){
+  const pp = PL.pp, x = pp?.pasos.find(y => y.paso === PL.ppActual), sig = plPPSiguientePaso();
+  const marca = x && pp.puede_marcar && PL_PP_MARCA.has(x.paso) && !x.auto
+    ? (x.hecho ? `<button class="cbtn pp-marca" type="button" data-pp="desmarcar" data-p="${x.paso}">Marcar como no hecho</button>`
+      : `<button class="cbtn pp-marca" type="button" data-pp="marcar" data-p="${x.paso}">Ya lo he hecho</button>`) : '';
+  return `<div class="pl-barra pp-pie">${marca}${html}${sig ? '<button class="btn corto pl-pri" type="button" data-pp="siguiente">Siguiente paso →</button>'
+    : '<button class="btn corto pl-pri" type="button" data-pp="lista">Volver a Tu asistente</button>'}</div>`;
+}
 function plCabAsistente(paso){
+  if (PL.pp && PL_PASO_PP[paso]) return plPPCab(PL_PASO_PP[paso]) + plBorrBarra();
   const conf = PL.alta?.estado === 'confirmada';
   return `<div class="crm-cab"><h2>Tu asistente</h2>${PL.alta ? `<span class="pl-estado ${conf ? 'ok' : ''}">${conf ? 'En marcha' : 'Sin poner en marcha'}</span>` : ''}${plGuia('alta')}</div>
     <ol class="pl-pasos" role="tablist" aria-label="Pasos">${PL_PASOS.map(([k, t], i) =>
@@ -5195,7 +5246,7 @@ function plBorrBarra(){
         <button class="cbtn" type="button" data-pl="descartar">Descartar cambios</button>` : ''}${ver}</span></div>`;
 }
 // Lo que dice Pruébalo encima de la conversación
-const plLadoTxt = () => plConBorrador() && PL.borr.cambios ? 'Contesta con tus cambios sin publicar.' : 'Contesta con lo que has guardado.';
+const plLadoTxt = () => plConBorrador() && PL.borr.cambios ? 'Contesta con tus cambios sin publicar.' : 'Pregúntale lo que te preguntaría un cliente.';
 function plBorrPintar(){
   const v = $('#pl-borr'); if (v) v.outerHTML = plBorrBarra();
   const s = $('#pl-lado-txt'); if (s) s.textContent = plLadoTxt();
@@ -5271,6 +5322,7 @@ async function plVolver(b){
 }
 async function plAsistente(silencioso){
   const turno = ++PL.turno, slug = PL.slug, paso = plPasoActual();
+  if (PL.pp && PL_PASO_PP[paso]) PL.ppActual = PL_PASO_PP[paso];   // 06o: para «Siguiente paso» y «Paso n de N»
   if (!silencioso) pintaEn(plCabAsistente(paso) + esqueleto());
   const e = await plRpc('mt_alta_estado', { p_slug: slug });
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
@@ -5322,14 +5374,15 @@ function plRepintar(){
   plVistaChat();
 }
 /* 470: Pruébalo, siempre al lado (≥ 1100 px) o debajo y plegado. Contesta con lo guardado. */
-function plRejilla(html){
+// 06o (09/12, usuario): siempre abierto, con un encabezado que dice qué se puede hacer y el chat de borde a borde.
+// «tapada» (texto): antes de leer la web el chat se ve con su saludo, pero aún no se puede escribir.
+function plRejilla(html, tapada){
   const a = PL.asp;
-  const abierto = PL.ladoAbierto ?? innerWidth >= 1100;
-  const lado = a?.ok ? `<aside class="pl-lado"><details class="panel" id="pl-lado" ${abierto ? 'open' : ''}>
-      <summary><span><b>Pruébalo</b><small id="pl-lado-txt">${plLadoTxt()}</small></span></summary>
-      <div id="pl-vista" class="pl-vista"></div>
-      <p class="pl-meta" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan conversaciones de tu plan.'}</p>
-      ${OP.activo ? '<div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div>' : ''}</details></aside>`
+  const lado = a?.ok ? `<aside class="pl-lado"><section class="panel pl-prueba" id="pl-lado" aria-labelledby="pl-prueba-t">
+      <div class="pl-prueba-cab"><h3 id="pl-prueba-t">Pruébalo</h3><p id="pl-lado-txt">${tapada ? esc(tapada) : plLadoTxt()}</p></div>
+      <div id="pl-vista" class="pl-vista${tapada ? ' pl-vista-tapada' : ''}"></div>
+      ${tapada ? '' : `<p class="pl-meta pl-prueba-pie" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan conversaciones de tu plan.'}</p>
+      ${OP.activo ? '<div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div>' : ''}`}</section></aside>`
     : a?.error === 'sin_chat' ? '<aside class="pl-lado"><div class="panel"><div class="vacio">Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.</div></div></aside>' : '';
   return `<div class="pl-rejilla ${lado ? '' : 'solo'}"><div class="pl-principal">${html}</div>${lado}</div>`;
 }
@@ -5376,6 +5429,7 @@ function plPasoWeb(){
 }
 // 04/12 (el usuario no sabía qué venía después de «Tu web»): «Siguiente» abajo a la derecha de cada paso.
 function plSiguiente(paso, html = ''){
+  if (PL.pp) return plPPPie(html);   // 06o: con la lista, «Siguiente paso» sigue la lista
   const t = (PL_PASOS.find(x => x[0] === paso) || [])[1];
   return `<div class="pl-barra">${html}<button class="btn corto pl-pri" type="button" data-pl="paso" data-paso="${paso}">Siguiente: ${esc(t || '')} →</button></div>`;
 }
@@ -6177,7 +6231,7 @@ function plVistaChat(){
         ${msgs.map((m, i) => `<div class="pl-b ${m.r}">${esc(m.t)}</div>${plFuenteHtml(m.f)}${m.r === 'a' ? plCorregirAcc('prueba', i, m.corregida) : ''}${m.ns && i === msgs.length - 1 && !PL.prueba?.esperando ? plContactoHtml(i) : ''}`).join('')}
         ${PL.prueba?.esperando ? '<div class="pl-b a pl-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></div>' : ''}
       </div>
-      <form class="pl-vform" data-pl="probar"><textarea id="pl-vtxt" rows="1" maxlength="1000" placeholder="${tapada ? 'Primero pon tu web' : 'Escribe una pregunta'}" aria-label="Pregunta de prueba" ${tapada ? 'disabled' : ''}></textarea>
+      <form class="pl-vform" data-pl="probar"><textarea id="pl-vtxt" rows="1" maxlength="1000" placeholder="${tapada ? 'Disponible cuando leamos tu web' : 'Escribe una pregunta'}" aria-label="Pregunta de prueba" ${tapada ? 'disabled' : ''}></textarea>
         <button type="submit" aria-label="Enviar" ${PL.prueba?.esperando || tapada ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
       ${a.marca ? '<div class="pl-vmarca">Con SimpliaSpain</div>' : ''}
     </div>${ideas}
@@ -6528,7 +6582,7 @@ function plPasoPoner(){
         `<button type="button" class="crm-vista ${k === PL.guia ? 'on' : ''}" role="tab" aria-selected="${k === PL.guia}" data-pl="guia" data-g="${k}">${n}</button>`).join('')}</div>
       <ol class="pl-guia">${g[1].map(p => `<li>${esc(p)}</li>`).join('')}</ol></div>
     ${plVistaPreviaHtml()}
-    ${plAspectoPoner()}`;
+    ${PL.pp ? plSiguiente('fin') : plAspectoPoner()}`;
 }
 /* 05/12 (ideas de Chatbase, SQL 485): enlace de vista previa para enseñar el asistente al equipo sin ponerlo en la web.
    La página es staging/vista/ (#v…); cuenta como prueba (las mismas 20 al día que Pruébalo) y no gasta del plan. */
@@ -8250,16 +8304,18 @@ async function plPPMarcar(paso){
 const plPPSiguiente = () => PL.pp?.pasos.find(x => !x.hecho)?.paso || null;
 function plPPFranja(){
   let f = document.getElementById('ppfranja');
-  const ver = PL.ppDesde && PL.pp && VISTA !== 'primeros';
+  const ver = PL.ppDesde && PL.pp && VISTA !== 'primeros' && VISTA !== 'asistente';
   if (!ver){ f?.remove(); return; }
   if (!f){
     f = document.createElement('div'); f.id = 'ppfranja'; f.className = 'ppfranja'; f.setAttribute('role', 'status');
     document.getElementById('vista')?.before(f);
   }
-  f.innerHTML = `<span><b>Primeros pasos</b> · ${PL.pp.hechos} de ${PL.pp.total}</span>
-    <button type="button" class="pp-enlace" data-pp="lista">← Atrás</button>
-    ${plPPSiguientePaso() ? '<button type="button" class="btn corto" data-pp="siguiente">Siguiente paso →</button>' : ''}
-    <button type="button" class="pp-x" data-pp="sinfranja" aria-label="Quitar este aviso">×</button>`;
+  const ps = PL.pp.pasos, i = ps.findIndex(x => x.paso === PL.ppActual), x = ps[i];
+  const marca = x && PL.pp.puede_marcar && PL_PP_MARCA.has(x.paso) && !x.auto && !x.hecho
+    ? `<button type="button" class="cbtn" data-pp="marcar" data-p="${x.paso}">Ya lo he hecho</button>` : '';
+  f.innerHTML = `<button type="button" class="pp-volver" data-pp="lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Tu asistente</button>
+    <span>${i >= 0 ? `Paso ${i + 1} de ${ps.length} · <b>${esc((PL_PP[x.paso] || [x.paso])[0])}</b>` : ''}</span>
+    <span class="pp-fder">${marca}${plPPSiguientePaso() ? '<button type="button" class="btn corto" data-pp="siguiente">Siguiente paso →</button>' : ''}</span>`;
 }
 // 06l: «Siguiente paso»: el primero sin hacer después del que se está haciendo (o el primero sin hacer).
 function plPPSiguientePaso(){
@@ -8284,7 +8340,10 @@ async function plPPIr(paso){
 
 async function plPrimeros(silencioso){
   const turno = ++PL.turno, slug = PL.slug;
-  const cab = '<div class="crm-cab"><h2>Primeros pasos</h2></div>';
+  // 06o: la lista es la portada de «Tu asistente»; Diseña y WhatsApp, con la cabecera de paso
+  const cab = PL.ppAbierto && PL.pp ? plPPCab(PL.ppAbierto)
+    : `<div class="crm-cab"><h2>Tu asistente</h2>${plEstadoPill()}${plGuia('alta')}</div>`;
+  if (PL.ppAbierto) PL.ppActual = PL.ppAbierto;
   if (!silencioso) pintaEn(cab + esqueleto());
   const pide = [plRpc('mt_primeros_pasos', { p_slug: slug }), plRpc('mt_alta_estado', { p_slug: slug }), plRpc('mt_chat_web_aspecto', { p_slug: slug }),
     plRpc('mt_alta_dudas', { p_slug: slug })];
@@ -8305,20 +8364,23 @@ async function plPrimeros(silencioso){
   if (wa){ PL.wa = wa; if (!PL.waEdit || !silencioso) PL.waEdit = wa.ok ? { ...wa.datos } : null; }
   const cuerpo = PL.ppAbierto === 'disena' ? plPPDisena() : PL.ppAbierto === 'whatsapp' ? plPPWhatsapp() : plPPLista();
   const web = pp.pasos.find(x => x.paso === 'web');
-  const html = web?.hecho || pp.alta?.estado === 'revisar' || pp.alta?.estado === 'confirmada' ? plRejilla(cuerpo)
-    : `<div class="pl-rejilla"><div class="pl-principal">${cuerpo}</div><aside class="pl-lado"><div class="panel pp-tapado">
-        <b>Pruébalo</b><p class="pl-meta">${pp.alta?.estado === 'leyendo' ? 'En cuanto acabemos de leer tu web, aquí puedes hablar con tu agente.' : 'Pon tu web y aquí podrás hablar con tu agente.'}</p>
-        <div id="pl-vista" class="pl-vista pl-vista-tapada"></div></div></aside></div>`;
-  pintaEn(cab + html, silencioso);
+  const lista = web?.hecho || pp.alta?.estado === 'revisar' || pp.alta?.estado === 'confirmada';
+  // 06o (usuario): el chat ya saluda, así que el texto dice qué falta para poder preguntarle
+  const tapada = lista ? null : pp.alta?.estado === 'leyendo' ? 'Estamos leyendo tu web. En un par de minutos podrás preguntarle.'
+    : 'Tu agente ya saluda. Pon tu web y podrás preguntarle por tus precios y horarios.';
+  const cabFinal = PL.ppAbierto ? plPPCab(PL.ppAbierto) : `<div class="crm-cab"><h2>Tu asistente</h2>${plEstadoPill()}${plGuia('alta')}</div>`;
+  pintaEn(cabFinal + plRejilla(cuerpo, tapada), silencioso);
   plVistaChat();
   if (pp.alta?.estado === 'leyendo') plPPLeyendoReloj(turno);
   if (['revisar', 'confirmada'].includes(pp.alta?.estado)) plAutoPrueba();   // 06m (SQL 507)
   if (PL.ppAbierto === 'whatsapp') plWaPintarFaltan();
 }
 function plPPAvance(){
-  const pp = PL.pp, pct = pp.total ? Math.round(100 * pp.hechos / pp.total) : 0;
-  return `<div class="pp-avance"><div class="pp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${pp.total}" aria-valuenow="${pp.hechos}" aria-label="Primeros pasos hechos"><i style="width:${pct}%"></i></div>
-    <b>${pp.hechos} de ${pp.total}</b></div>`;
+  const pp = PL.pp, pct = pp.total ? Math.round(100 * pp.hechos / pp.total) : 0, q = pp.total - pp.hechos;
+  return `<div class="pp-avance"><p>${pp.todo_hecho ? '<b>Todo hecho.</b> Puedes volver a cualquier paso para cambiarlo.'
+      : `<b>${q === 1 ? 'Te queda 1 paso' : `Te quedan ${q} pasos`}</b> para tener tu agente listo.`}</p>
+    <div class="pp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${pp.total}" aria-valuenow="${pp.hechos}" aria-label="Pasos hechos"><i style="width:${pct}%"></i></div>
+    <span>${pp.hechos} de ${pp.total}</span></div>`;
 }
 function plPPWebCaja(){
   const pp = PL.pp, a = pp.alta || {}, puede = pp.puede_marcar;
@@ -8360,23 +8422,24 @@ function plPPLeyendoReloj(turno){
 function plPPLista(){
   const pp = PL.pp, sig = plPPSiguiente(), puede = pp.puede_marcar;
   const conCaja = ['sin_web', 'leyendo'].includes(pp.alta?.estado);   // 06l: la caja de arriba ya es «Pon tu web»
-  const filas = pp.pasos.filter(x => !(conCaja && x.paso === 'web')).map(x => {
+  // 06o (09/12, usuario: «los botones son muy feos»): toda la fila se pulsa; a la derecha, «Empezar» en el siguiente.
+  // «Ya lo he hecho» está dentro de cada paso, abajo.
+  const filas = pp.pasos.map((x, i) => {
+    if (conCaja && x.paso === 'web') return '';
     const [t, d] = PL_PP[x.paso] || [x.paso, ''];
     let det = d;
     if (x.paso === 'probar' && !x.hecho && x.marcas) det += ` ${x.marcas.probado ? '✓ Has hablado con él.' : ''} ${x.marcas.sabe_visto ? '✓ Has visto «Lo que sabe».' : ''}`;
-    let acc = '';
-    if (x.hecho) acc = `<span class="pl-estado ok">Hecho</span>${puede && PL_PP_MARCA.has(x.paso) && !x.auto ? `<button type="button" class="pp-enlace" data-pp="desmarcar" data-p="${x.paso}">Deshacer</button>` : ''}`;
-    else if (x.paso === 'web') acc = pp.alta?.estado === 'leyendo' ? '<span class="pl-estado">Leyendo…</span>' : '';
-    else {
-      acc = `<button class="btn corto" type="button" data-pp="hacer" data-p="${x.paso}">${x.paso === 'probar' ? 'Ver lo que sabe' : 'Hacerlo'}</button>
-        ${puede && PL_PP_MARCA.has(x.paso) ? `<button class="cbtn" type="button" data-pp="marcar" data-p="${x.paso}">Ya lo he hecho</button>` : ''}`;
-    }
-    return `<li class="${x.hecho ? 'hecho' : ''} ${x.paso === sig ? 'sig' : ''}"><span class="pp-ico" aria-hidden="true"></span>
-      <div class="pp-txt"><b>${esc(t)}</b><small>${esc(det.trim())}</small></div><div class="pp-acc">${acc}</div></li>`;
+    const ico = `<span class="pp-ico" aria-hidden="true">${x.hecho ? '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : i + 1}</span>`;
+    const txt = `<span class="pp-txt"><b>${esc(t)}</b><small>${esc(det.trim())}</small></span>`;
+    const cls = `${x.hecho ? 'hecho' : ''} ${x.paso === sig ? 'sig' : ''}`;
+    if (x.paso === 'web' && !x.hecho && pp.alta?.estado === 'leyendo') return `<li class="${cls}"><div class="pp-paso">${ico}${txt}<span class="pp-ir"><span class="pp-leyendo">Leyendo…</span></span></div></li>`;
+    const ir = x.hecho ? '<span class="pp-hecho">Hecho</span>' : x.paso === sig ? '<span class="pp-empezar">Empezar</span>' : '';
+    return `<li class="${cls}"><button type="button" class="pp-paso" data-pp="hacer" data-p="${x.paso}">${ico}${txt}
+      <span class="pp-ir">${ir}<svg class="pp-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button></li>`;
   }).join('');
   const listo = pp.listo_hoy && !pp.todo_hecho
     ? `<div class="pp-listo" role="status"><span>Por hoy está listo: tu agente ya sabe lo importante.${pp.pasos.some(x => x.paso === 'poner' && !x.hecho) ? ' Ponerlo en tu web puede esperar.' : ''} Lo que quede seguirá aquí.</span></div>` : '';
-  return `${plPPAvance()}${listo}${plPPWebCaja()}${['revisar', 'confirmada'].includes(pp.alta?.estado) ? plListoWebHtml() + plDudasHtml() + plAutoHtml() : ''}<div class="panel"><ul class="pp-lista">${filas}</ul></div>`;
+  return `${plPPAvance()}${listo}${plPPWebCaja()}${['revisar', 'confirmada'].includes(pp.alta?.estado) ? plListoWebHtml() + plDudasHtml() + plAutoHtml() : ''}<div class="panel pp-listapanel"><ul class="pp-lista">${filas}</ul></div>`;
 }
 
 /* ---------- 06m (SQL 506): lo que el agente aún no tiene claro ----------
@@ -8488,13 +8551,12 @@ function plListoWebHtml(){
 /* ---------- «Diseña tu agente»: Cómo se ve y Cómo saluda, aquí mismo ---------- */
 function plPPDisena(){
   const a = PL.asp, e = PL.aspEdit;
-  const volver = '<button type="button" class="pp-enlace" data-pp="lista">← Volver a la lista</button>';
-  if (!a?.ok || !e) return `${volver}${plFallo(a, 'Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.')}`;
+  if (!a?.ok || !e) return plFallo(a, 'Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.');
   const saluda = `<div class="panel pl-aspecto"><div class="cabpanel"><h3>Cómo saluda</h3></div>
       <p class="pl-saludo">«${esc(a.bienvenida)}»</p>
       <p class="pl-meta">Este saludo lo ponemos nosotros y no se cambia: así quien escribe sabe desde el principio que habla con el agente de IA de tu empresa.</p></div>`;
-  return `<p>${volver}</p>${plPPAvance()}${plAspectoPoner()}${saluda}
-    <p class="pl-meta">Lo ves al momento en Pruébalo, aquí al lado. Al guardar, este paso queda hecho.</p>${plPPNav()}`;
+  return `${plAspectoPoner()}${saluda}
+    <p class="pl-meta">Lo ves al momento en Pruébalo, aquí al lado. Al guardar, este paso queda hecho.</p>${plPPPie()}`;
 }
 
 /* ---------- Paso WhatsApp (SQL 502): lo que necesitamos, con la guía para darnos acceso ---------- */
@@ -8503,7 +8565,7 @@ const PL_WA_CAMPOS = { numero: 'El número que tendrá el agente', tiene_whatsap
   acceso_dado: 'Dar acceso a SimpliaSpain como socio' };
 function plPPWhatsapp(){
   const w = PL.wa, d = PL.waEdit || {};
-  const volver = '<p><button type="button" class="pp-enlace" data-pp="lista">← Volver a la lista</button></p>';
+  const volver = '';   // 06o: «← Tu asistente» va en la cabecera
   if (!w?.ok) return volver + plFallo(w);
   if (!w.plan_ok) return volver + `<div class="panel"><div class="vacio">WhatsApp va con los planes Individual y Equipo.
     <div style="margin-top:14px"><button class="btn corto" type="button" data-pl="irplan">Ver los planes</button></div></div></div>`;
@@ -8550,7 +8612,7 @@ function plPPWhatsapp(){
       <p class="pp-err" id="pp-wa-err" role="alert"></p>
       ${w.puede_cambiar ? `<div class="acc"><button class="btn corto" type="button" data-pp="waenviar">${enviada ? 'Volver a enviar a SimpliaSpain' : 'Enviar a SimpliaSpain'}</button>
         <span class="pl-meta" id="pp-wa-est"></span></div>` : '<p class="pl-meta">Solo quien administra la cuenta puede rellenarlo.</p>'}
-    </div></div>${plPPNav()}`;
+    </div></div>${plPPPie()}`;
 }
 function plWaFaltan(d){
   const f = [], sinMeta = d.verificada === 'sin_meta';
@@ -8750,7 +8812,8 @@ document.addEventListener('click', async e => {
   if (!b || !b.closest('#vista, #ppfranja')) return;
   if (b.tagName === 'SELECT' || b.tagName === 'FORM' || b.dataset.pp === 'webform') return;
   const a = b.dataset.pp, q = b.dataset.eq;
-  if (a === 'lista'){ PL.ppAbierto = null; PL.ppDesde = false; if (VISTA === 'primeros') return plPrimeros(); return irA('primeros'); }
+  if (a === 'lista'){ if (VISTA === 'asistente' && plFrenar('primeros')) return;
+    PL.ppAbierto = null; PL.ppDesde = false; if (VISTA === 'primeros') return plPrimeros(); return irA('primeros'); }
   if (a === 'sinfranja'){ PL.ppDesde = false; return plPPFranja(); }
   if (a === 'siguiente'){ const s = plPPSiguientePaso(); PL.ppAbierto = null;
     if (!s){ PL.ppDesde = false; return VISTA === 'primeros' ? plPrimeros() : irA('primeros'); }
@@ -8761,8 +8824,9 @@ document.addEventListener('click', async e => {
     const r = await plRpc('mt_primeros_marcar', { p_slug: PL.slug, p_paso: b.dataset.p, p_hecho: a === 'marcar' });
     if (!r.ok){ b.disabled = false; return coAviso(r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede marcarlo.' : 'No se ha podido. Inténtalo de nuevo.'); }
     PL.pp = r.aplica ? r : null; plMenu();
-    if (PL.pp?.todo_hecho) coAviso('¡Primeros pasos hechos! Tu agente está listo.', false, 7000);
-    return plPrimeros(true);
+    if (PL.pp?.todo_hecho) coAviso('¡Todo hecho! Tu agente está listo.', false, 7000);
+    plPPFranja();
+    return VISTA === 'primeros' ? plPrimeros(true) : VISTA === 'asistente' ? plRepintar() : null;
   }
   if (a === 'web') return;   // lo lleva el submit del formulario
   if (a === 'sinweb') return plPPSinWeb();
@@ -8971,7 +9035,7 @@ document.addEventListener('submit', e => {
   const t = $('#pl-vtxt'); const v = t.value; t.value = ''; plProbar(v);
 });
 // 470: Pruébalo se queda abierto o plegado como lo deje la persona.
-document.addEventListener('toggle', e => { if (e.target?.id === 'pl-lado') PL.ladoAbierto = e.target.open; }, true);
+
 document.addEventListener('keydown', e => {
   if (e.target.id === 'pl-vtxt' && e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); e.target.closest('form').requestSubmit(); }
 });
@@ -8996,7 +9060,7 @@ function irA(v){
   // pestaña con la página bajada, y en el móvil se aterrizaba a mitad.
   window.scrollTo(0, 0);
   document.querySelectorAll('nav button').forEach(x =>
-    x.classList.toggle('on', x.dataset.v === v));
+    x.classList.toggle('on', x.dataset.v === (v === 'primeros' ? 'asistente' : v)));   // 06o: la lista es Tu asistente
   VISTA = v;
   document.body.dataset.vista = v;
   plPPFranja();   // 06/12: «Primeros pasos · n de N · Volver a la lista»
@@ -13742,8 +13806,12 @@ function coEnlazar(){
 }
 
 function enlazarNav(){
+  // 06o: «Tu asistente» abre su lista de pasos (si la cuenta la tiene)
   document.querySelectorAll('nav button').forEach(b =>
-    b.addEventListener('click', () => irA(b.dataset.v)));
+    b.addEventListener('click', () => {
+      if (b.dataset.v === 'asistente' && PL.pp && PL.auto){ PL.ppAbierto = null; PL.ppDesde = false; return irA('primeros'); }
+      irA(b.dataset.v);
+    }));
 }
 enlazarNav();
 
