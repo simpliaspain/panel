@@ -631,6 +631,7 @@
     .marca{order:1;padding:12px 16px;flex:1 1 auto}
     .hend{order:2;padding:12px 16px;margin-left:0;flex:0 0 auto}
     .hend .vivo span:last-child{max-width:110px}
+    .hend{flex:1 1 100%;flex-wrap:wrap;gap:6px 16px;min-width:0}   /* 06s: en 375 px «Salir» se salía */
     /* 30/11 (auditoría, fase 4): todas las pestañas a la vista, en dos filas si hace
        falta. Antes el menú se desplazaba de lado sin señal y Embudo, Agenda y
        Configuración quedaban fuera de la pantalla. */
@@ -3788,6 +3789,13 @@ button.pp-paso:hover .pp-empezar{background:#0070E0}
 body:not([data-vista="latido"]):not([data-vista="correo"]) main{
   --verde:#0080FF;--verde-tenue:#EEF5FF;--verde-oscuro:#0060C0;--verde-claro:#7DBBFF;--verde-texto:#0062C4;--verde-fondo:#EEF5FF;--verde-borde:#BFDBFE;
   --ambar:#0080FF;--ambar-tenue:#F3F8FF;--ambar-fuerte:#0070E0;--ambar-oscuro:#0060C0;--ambar-texto:#0A3D7A;--ambar-fondo:#DCEBFF;--ambar-borde:#BFDBFE}
+/* 06s (break-ui): un nombre de empresa largo o un correo sin cortes parten la línea en vez de salirse.
+   Latido y Correo, como estaban. */
+body:not([data-vista="latido"]):not([data-vista="correo"]) #vista :is(h1,h2,h3,p,li,small,b,span,dd,a,label),#ppfranja :is(span,b){overflow-wrap:anywhere}
+body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{white-space:normal;max-width:100%;text-align:left}
+#vista :is(.pl-planes,.pl-cons,.pl-rejilla,.pl-chats) > *,#vista .pl-concab > *,#vista .pp-txt,#vista .crm-cab > *,#vista .cabpanel > *{min-width:0}
+/* 06s: el punto de «conectado» de arriba, en azul de marca */
+.vivo .dot{background:#0080FF}
 /* 06q: Conexiones en bloques */
 .pl-conintro{margin:-4px 0 22px;font-size:15px;color:var(--tinta-suave)}
 .pl-cgrupo{margin:0 0 10px}
@@ -4200,7 +4208,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-06r · Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-06s · Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Pruébalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5448,7 +5456,7 @@ function plRejilla(html, tapada){
   const lado = a?.ok ? `<aside class="pl-lado"><section class="panel pl-prueba" id="pl-lado" aria-labelledby="pl-prueba-t">
       <div class="pl-prueba-cab"><h3 id="pl-prueba-t">Pruébalo</h3><p id="pl-lado-txt">${tapada ? esc(tapada) : plLadoTxt()}</p></div>
       <div id="pl-vista" class="pl-vista${tapada ? ' pl-vista-tapada' : ''}"></div>
-      ${tapada ? '' : `<p class="pl-meta pl-prueba-pie" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan conversaciones de tu plan.'}</p>
+      ${tapada ? '' : `<p class="pl-meta pl-prueba-pie" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan créditos de tu plan.'}</p>
       ${OP.activo ? '<div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div>' : ''}`}</section></aside>`
     : a?.error === 'sin_chat' ? '<aside class="pl-lado"><div class="panel"><div class="vacio">Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.</div></div></aside>' : '';
   return `<div class="pl-rejilla ${lado ? '' : 'solo'}"><div class="pl-principal">${html}</div>${lado}</div>`;
@@ -6277,7 +6285,7 @@ function plAspectoPoner(){
 }
 
 /* ---------- Pruébalo (al lado): la conversación de prueba ---------- */
-const plQuedanTxt = () => PL.prueba.quedan > 0 ? `Te quedan ${PL.prueba.quedan} ${PL.prueba.quedan === 1 ? 'prueba' : 'pruebas'} hoy. No gastan conversaciones de tu plan.` : 'Por hoy ya has hecho todas las pruebas. Mañana puedes seguir.';
+const plQuedanTxt = () => PL.prueba.quedan > 0 ? `Te quedan ${PL.prueba.quedan} ${PL.prueba.quedan === 1 ? 'prueba' : 'pruebas'} hoy. No gastan créditos de tu plan.` : 'Por hoy ya has hecho todas las pruebas. Mañana puedes seguir.';
 function plVistaChat(){
   const caja = $('#pl-vista'); if (!caja || !PL.aspEdit) return;
   const e = PL.aspEdit, a = PL.asp, msgs = PL.prueba?.msgs || [];
@@ -6658,7 +6666,7 @@ function plVistaPreviaHtml(){
   const v = PL.vista;
   if (!v?.ok) return '';
   return `<div class="panel pl-vprev" id="pl-vprev"><div class="cabpanel"><h3>Enséñaselo a tu equipo</h3></div>
-      <p class="pl-meta">Un enlace que abre tu chat tal cual, sin ponerlo en tu web. Cuenta como prueba: entra en las ${v.tope || 20} pruebas al día de Pruébalo y no gasta conversaciones de tu plan.</p>
+      <p class="pl-meta">Un enlace que abre tu chat tal cual, sin ponerlo en tu web. Cuenta como prueba: entra en las ${v.tope || 20} pruebas al día de Pruébalo y no gasta créditos de tu plan.</p>
       <div class="acc"><button class="btn corto" type="button" data-pl="vistacopiar" ${!v.activa && !v.puede_cambiar ? 'disabled' : ''}>Copiar enlace de vista previa</button>
         ${v.activa ? `<a class="cbtn" href="${esc(plVistaUrl(v.token))}" target="_blank" rel="noopener">Abrir</a>` : ''}
         ${v.activa && v.puede_cambiar ? '<button class="cbtn" type="button" data-pl="vistacambiar" data-c="regenerar">Cambiar el enlace</button><button class="cbtn" type="button" data-pl="vistacambiar" data-c="apagar">Desactivar</button>' : ''}</div>
@@ -9611,16 +9619,16 @@ function correoAcceso(){
    Dice qué hace, en qué plan va y lleva a Plan y uso con ese plan marcado. Si el plan lo trae
    pero aún falta conectarlo (el Correo de Individual), lo dice y lleva a Conexiones. */
 const PL_NOINC = {
-  convs: ['WhatsApp', 'Tu agente, contestando por WhatsApp', ['Contesta a quien os escribe por WhatsApp, de día y de noche, con tu propio número.',
-    'Da precios, apunta el lead y avisa a tu equipo.', 'Todas las conversaciones, aquí, para leerlas o seguirlas tú.']],
-  correo: ['Correo', 'Un agente que lee y contesta el correo de tu centro', ['Lee los correos que llegan a vuestros buzones y los ordena por carpetas.',
-    'Prepara la respuesta con lo que sabe tu agente; tú la revisas o se envía sola.', 'Los interesados pasan a Leads con su conversación.']],
-  idealista: ['Portales', 'Los contactos de idealista y otros portales, en un solo sitio', ['Recoge los mensajes que llegan de idealista, Fotocasa y otros portales.',
-    'Les contesta con lo que sabe tu agente y propone la visita.', 'Cada contacto pasa a Leads, igual que los del chat y WhatsApp.']],
-  formularios: ['Formularios', 'Lo que llega por los formularios de tu web, en tu panel', ['Cada persona que rellena un formulario de tu web aparece aquí.',
-    'Ves qué preguntó y de dónde llegó, con botones para llamar o escribir.', 'Pasa a Leads con su siguiente paso.']],
+  convs: ['WhatsApp', 'Tu agente, contestando por WhatsApp', ['Contesta por WhatsApp con tu propio número, también de noche y en festivos.',
+    'Da precios, apunta el lead y avisa a tu equipo. Las conversaciones quedan aquí para leerlas o seguirlas tú.']],
+  correo: ['Correo', 'Un agente que lee y contesta el correo de tu centro', ['Lee los correos de vuestros buzones, los ordena y te deja la respuesta preparada para que la revises.',
+    'Quien pregunta por un espacio pasa a Leads con su conversación.']],
+  idealista: ['Portales', 'Los contactos de idealista y otros portales, en un solo sitio', ['Recoge los mensajes de idealista, Fotocasa y otros portales y les contesta con lo que sabe tu agente.',
+    'Cada contacto pasa a Leads, igual que los del chat.']],
+  formularios: ['Formularios', 'Lo que llega por los formularios de tu web, en tu panel', ['Cada persona que rellena un formulario de tu web aparece aquí, con lo que preguntó y botones para llamar o escribirle.',
+    'Pasa a Leads con su siguiente paso.']],
   equipo: ['Tu equipo', 'Tu equipo, cada uno con su acceso', ['Hasta 4 personas más entran en este panel con su correo.',
-    'Cada una puede editar o solo mirar.', 'Los créditos de IA son para todos.']]
+    'Cada una puede editar o solo mirar. Los créditos de IA son para todo el equipo.']]
 };
 const PL_MODULO_VISTA = { convs: 'whatsapp', correo: 'correo_ia', idealista: 'portales', formularios: 'formularios_web' };
 // El primer plan público que trae lo de esa pantalla (para decir «va en Individual»).
