@@ -5682,7 +5682,8 @@ function plPasoSabe(){
   if (!r?.ok) return plFallo(r);
   const sinPrecios = c.sinPrecios !== null ? c.sinPrecios : !!r.sin_precios;
   const datos = (r.datos || []).map(d => { const id = 'pl-d-' + d.clave;
-    return `<div class="pl-dato ${d.largo > 300 ? 'ancho' : ''} ${plRevisarDato(d.clave) ? 'pl-revisar' : ''}"><label for="${id}">${esc(d.etiqueta)} ${d.falta ? '<span class="pl-etq falta">Falta</span>' : ''}${plOrigen(d.valor ? d.origen : '')}</label>
+    // 06w (SQL 537): en las cuentas del alta nada es obligatorio: sin etiquetas «Falta» en los datos
+    return `<div class="pl-dato ${d.largo > 300 ? 'ancho' : ''} ${plRevisarDato(d.clave) ? 'pl-revisar' : ''}"><label for="${id}">${esc(d.etiqueta)} ${plOrigen(d.valor ? d.origen : '')}</label>
       ${plCampo(id, c.datos[d.clave] ?? d.valor, d.largo, `data-pl="dato" data-c="${esc(d.clave)}" ${dis}`)}</div>`; }).join('');
   const lista = (t, titulo, boton) => `<div class="panel" id="pl-l-${t}">
     <div class="cabpanel"><h3>${titulo}</h3>${puede ? `<button class="cbtn" type="button" data-pl="anadir" data-t="${t}">${boton}</button>` : ''}</div>
@@ -5701,11 +5702,30 @@ function plPasoSabe(){
     ${lista('preguntas', 'Preguntas frecuentes', 'Añadir pregunta y respuesta')}
     ${plDeDondeHtml()}
     ${motivos}
-    ${!puede ? '' : PL.alta?.estado !== 'confirmada'
-      ? `<div class="pl-barra pl-barra-conf"><p class="pl-meta">Tu asistente aún no contesta a nadie. Cuando esto esté bien, pulsa «Confirmar y poner en marcha».</p>
-          <button class="btn corto" type="button" data-pl="guardar">Guardar</button>
-          <button class="btn corto pl-pri" type="button" data-pl="confirmar">Confirmar y poner en marcha</button></div>`
-      : `<div class="pl-barra"><button class="btn corto pl-pri" type="button" data-pl="guardar">Guardar</button></div>`}`;
+    ${puede ? plBarraSabe() : ''}`;
+}
+const plBarraSabe = () => PL.alta?.estado !== 'confirmada'
+  ? `<div class="pl-barra pl-barra-conf"><p class="pl-meta">Tu asistente aún no contesta a nadie. Cuando esto esté bien, pulsa «Confirmar y poner en marcha».</p>
+      <button class="btn corto" type="button" data-pl="guardar">Guardar</button>
+      <button class="btn corto pl-pri" type="button" data-pl="confirmar">Confirmar y poner en marcha</button></div>`
+  : `<div class="pl-barra"><button class="btn corto pl-pri" type="button" data-pl="guardar">Guardar</button></div>`;
+// 06w (SQL 537): un alta sin encender se enciende sola al guardar algo que sepa (al final de esa llamada, en el
+// servidor), así que lo que devuelve el guardado aún dice «sin poner en marcha». Se vuelve a mirar el estado.
+// Devuelve true si se acaba de encender.
+async function plEstadoAlDia(){
+  if (!PL.alta || ['confirmada', 'leyendo', 'sin_web'].includes(PL.alta.estado)) return false;
+  const slug = PL.slug;
+  const e = await plRpc('mt_alta_estado', { p_slug: slug });
+  if (PL.slug !== slug || !e?.ok || !e.autoservicio || e.estado !== 'confirmada') return false;
+  PL.alta = e;
+  if (PL.rev?.ok){ PL.rev.puede_confirmar = true; PL.rev.motivos_no = []; }
+  return true;
+}
+// Ya en marcha sin repintar lo que se está escribiendo: el estado de arriba, la barra de «Lo que sabe» y fuera «falta».
+function plEstadoPintar(){
+  const pill = $('#vista .crm-cab .pl-estado'); if (pill) pill.outerHTML = plEstadoPill();
+  const barra = $('#pl-sec-sabe .pl-barra'); if (barra) barra.outerHTML = plBarraSabe();
+  $('#pl-sec-sabe .pl-aviso.ojo')?.remove();
 }
 function plFilas(t){
   const r = PL.rev, c = PL.cambios, filas = r[t] || [], dis = veEscritura() ? '' : 'disabled';
@@ -5766,7 +5786,12 @@ async function plBotonGuardar(b){
   b.disabled = true;
   try {
     // 470: lo guardado deja de estar «por revisar»; se vuelve a leer qué queda en amarillo.
-    if (await plGuardarSabe()){ await plSabeDatos(); plRepintar(); coAviso(plGuardadoTxt('Guardado. Tu asistente ya lo sabe.')); }
+    if (await plGuardarSabe()){
+      await plSabeDatos();
+      const encendido = await plEstadoAlDia();   // 537: con lo guardado puede haberse puesto en marcha solo
+      plRepintar();
+      coAviso(encendido ? 'Guardado. Tu asistente ya está en marcha.' : plGuardadoTxt('Guardado. Tu asistente ya lo sabe.'));
+    }
   } finally { if (b.isConnected) b.disabled = false; }
 }
 // 05/12 (usuario): «que te lleve directamente a la primera cosa que te falta y se ponga en rojo».
@@ -5785,23 +5810,25 @@ function irAFalta(el){
   }
   if (!quieto){ el.classList.remove('sacude'); void el.offsetWidth; el.classList.add('sacude'); }
 }
-// «Lo que sabe»: todos los datos con «Falta» en rojo y la pantalla al primero; si lo que falta es un precio, a Servicios.
+// No se puede poner en marcha: la pantalla a lo que lo impide. 06w (SQL 537): ya no hay datos obligatorios; si
+// aún no sabe nada del centro, a «Dale información». Devuelve el texto del aviso.
 function plIrAFalta(){
-  const campos = [...document.querySelectorAll('#vista .pl-dato')].filter(d => d.querySelector('.pl-etq.falta'))
-    .map(d => d.querySelector('input, textarea, select')).filter(Boolean);
-  campos.slice(1).forEach(c => { c.classList.add('falta'); c.addEventListener('input', () => c.classList.remove('falta'), { once: true }); });
-  if (campos.length) return irAFalta(campos[0]);
   const motivos = (PL.rev?.motivos_no || []).join(' ').toLowerCase();
-  irAFalta(/precio|servicio/.test(motivos) && $('#pl-l-servicios') ? $('#pl-l-servicios') : $('#vista .pl-aviso.ojo'));
+  if (/no sabe nada/.test(motivos) && $('#pl-dar')){
+    irAFalta($('#pl-dar'));
+    return 'Tu asistente aún no sabe nada de tu centro. Dale la información con un texto, un archivo o 5 preguntas.';
+  }
+  irAFalta($('#vista .pl-aviso.ojo'));
+  return 'Todavía falta algo: te llevamos a lo primero.';
 }
 async function plConfirmar(b){
   b.disabled = true;
   try {
     if (!(await plGuardarSabe())) return;
-    if (!PL.rev.puede_confirmar){ plRepintar(); plIrAFalta(); return coAviso('Todavía falta algo: te llevamos a lo primero.'); }
+    if (!PL.rev.puede_confirmar){ plRepintar(); return coAviso(plIrAFalta()); }
     const r = await plRpc('mt_alta_confirmar', { p_slug: PL.slug });
     if (!r.ok){
-      if (r.error === 'faltan_datos'){ PL.rev.puede_confirmar = false; PL.rev.motivos_no = r.motivos_no || []; plRepintar(); plIrAFalta(); return coAviso('Todavía falta algo: te llevamos a lo primero.'); }
+      if (r.error === 'faltan_datos'){ PL.rev.puede_confirmar = false; PL.rev.motivos_no = r.motivos_no || []; plRepintar(); return coAviso(plIrAFalta()); }
       return coAviso(r.mensaje || 'No se ha podido poner en marcha. Inténtalo de nuevo.');
     }
     PL.alta = { ...(PL.alta || {}), estado: 'confirmada' };
@@ -6082,7 +6109,8 @@ async function plSabeDatos(){
 // Con cambios sin guardar, solo las dos tarjetas; si no, el paso entero (con lo nuevo en amarillo).
 async function plSabeRecargar(){
   if (VISTA !== 'asistente' || !$('#pl-sec-sabe')) return;
-  if (plSabeCambios()){ await plSabeDatos(); return plRepintarTarjetas(); }
+  // (plAsistente vuelve a leer el estado: si lo nuevo lo ha puesto en marcha, lo dice arriba)
+  if (plSabeCambios()){ await plSabeDatos(); const encendido = await plEstadoAlDia(); plRepintarTarjetas(); if (encendido) plEstadoPintar(); return; }
   return plAsistente(true);
 }
 

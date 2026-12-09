@@ -326,6 +326,56 @@ await seccion('2. Lo que sabe: guardar, texto, salir sin guardar y confirmar', a
   p.w.close();
 });
 
+await seccion('06w (SQL 537): al guardar se enciende solo y la pantalla lo dice', async () => {
+  // En el servidor se confirma al final de la transacción del guardado: lo que devuelve el guardado aún dice «revisar»
+  // y el siguiente mt_alta_estado ya dice «confirmada».
+  const c = cliente(), base = c.rpc;
+  let encender = false;
+  c.rpc = (fn, a) => {
+    if (fn === 'mt_alta_estado' && encender) c.st.estado = 'confirmada';
+    const r = base(fn, a);
+    if (fn === 'mt_alta_revision_guardar') encender = true;
+    return r;
+  };
+  const p = await entrar(c);
+  comprobar('antes: «Sin poner en marcha» y la barra de confirmar', p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + !!p.$('.pl-barra-conf'), 'Sin poner en marcha|true');
+  escribir(p.w, p.$('#pl-servicios-11-precio'), '350 € al mes');
+  await clic(p, p.$('[data-pl="guardar"]'), 150);
+  comprobar('después de guardar vuelve a mirar el estado', llamo('mt_alta_estado').length >= 2, true);
+  comprobar('arriba, «En marcha»', p.$('#vista .crm-cab .pl-estado')?.textContent, 'En marcha');
+  comprobar('sin «pulsa Confirmar» ni el botón de confirmar', /pulsa «Confirmar/.test(p.$('#vista').textContent) + '|' + !!p.$('[data-pl="confirmar"]'), 'false|false');
+  comprobar('y lo dice', /ya está en marcha/.test(p.$('#cotoast')?.textContent || ''), true);
+  p.w.close();
+
+  // «Dale información» acaba mientras hay algo escrito sin guardar: el estado se pone al día sin borrar lo escrito
+  const d = cliente({ estados: ['hecha'] }), base2 = d.rpc;
+  d.rpc = (fn, a) => { const r = base2(fn, a); if (fn === 'mt_conocimiento_pedido_estado' && r?.estado === 'hecha') d.st.estado = 'confirmada'; return r; };
+  const q = await entrar(d);
+  escribir(q.w, q.$('#pl-servicios-11-precio'), '200 € al mes');
+  await clic(q, q.$('[data-pl="dar"][data-f="texto"]'), 60);
+  escribir(q.w, q.$('#pl-dx'), 'Puesto flexible 120 € al mes.');
+  await clic(q, q.$('#mbox [data-pl="ordenar"]'), 120);
+  await espera(2600);
+  comprobar('al acabar de ordenar: «En marcha» arriba', q.$('#vista .crm-cab .pl-estado')?.textContent, 'En marcha');
+  comprobar('sin la barra de confirmar', !!q.$('.pl-barra-conf') + '|' + !!q.$('[data-pl="confirmar"]'), 'false|false');
+  comprobar('y lo escrito sin guardar sigue ahí', q.$('#pl-servicios-11-precio')?.value, '200 € al mes');
+  q.w.close();
+});
+
+await seccion('06w (SQL 537): nada parece obligatorio en «Lo que sabe»', async () => {
+  // El teléfono viene con falta: true (como lo devolvía mt_alta_revision antes del 537): no se pinta «Falta»
+  const c = cliente(), base = c.rpc;
+  const NADA = 'Tu asistente aún no sabe nada de tu centro. Dale la información con un texto, un archivo o 5 preguntas.';
+  c.rpc = (fn, a) => fn === 'mt_alta_confirmar' ? (LLAMADAS.push([fn, a]), { ok: false, error: 'faltan_datos', motivos_no: [NADA] }) : base(fn, a);
+  const p = await entrar(c);
+  comprobar('sin etiquetas «Falta» en los datos', p.$$('#pl-sec-sabe .pl-dato .pl-etq.falta').length + '|' + /\bFalta\b/.test(p.$('#pl-sec-sabe .pl-datos').textContent), '0|false');
+  await clic(p, p.$('[data-pl="confirmar"]'), 150);
+  comprobar('si no sabe nada, lleva a «Dale información»', p.$('#pl-dar')?.classList.contains('falta-caja'), true);
+  comprobar('y no marca el teléfono en rojo', p.$('#pl-d-telefono')?.classList.contains('falta') + '|' + p.$$('#vista input.falta, #vista textarea.falta').length, 'false|0');
+  comprobar('con un aviso que dice qué hacer', /no sabe nada de tu centro/.test(p.$('#cotoast')?.textContent || ''), true);
+  p.w.close();
+});
+
 await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', async () => {
   const c = cliente({ estado: 'confirmada' });
   const p = await entrar(c);
