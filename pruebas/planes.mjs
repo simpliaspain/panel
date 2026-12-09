@@ -196,7 +196,8 @@ function montar(rpc, { ancho = 1400, url = 'https://panel.simpliaspain.com/stagi
   Object.defineProperty(w, 'innerWidth', { value: ancho, configurable: true });
   w.scrollTo = () => {}; w.Element.prototype.scrollTo = function(){}; w.Element.prototype.scrollIntoView = function(){};
   w.DecompressionStream = globalThis.DecompressionStream; w.TextDecoder = globalThis.TextDecoder; w.TextEncoder = globalThis.TextEncoder;
-  w.fetch = async (u, o) => { FETCH.push([u, JSON.parse(o.body)]); return { json: async () => respuestaChat || { ok: true, texto: 'Sí, desde 350 € al mes.' } }; };
+  w.fetch = async (u, o) => { const b = JSON.parse(o.body); FETCH.push([u, b]);
+    return { json: async () => (typeof respuestaChat === 'function' ? respuestaChat(u, b) : respuestaChat) || { ok: true, texto: 'Sí, desde 350 € al mes.' } }; };
   w.supabase = {
     functions: { invoke: async (n, o) => { INVOCADAS.push([n, o?.body]); return w.__FN || { data: { accion: 'lanzamiento', mensaje: 'Listo: plan Centro sin cobro.' }, error: null }; } },
     auth: { signInWithPassword: async () => ({ data: {}, error: null }), signOut: async () => ({ error: null }), getSession: async () => ({ data: { session: null }, error: null }),
@@ -1305,6 +1306,35 @@ await seccion('06m: prueba automática al acabar de leer (SQL 507) y «Tu agente
   comprobar('los 4 clientes inventados escriben al chat con su primera frase', FETCH.filter(x => /^Hola /.test(x[1]?.texto || '')).map(x => x[1].texto).sort().join('|'),
     'Hola descuento|Hola domiciliar|Hola no_tiene|Hola puesto3');
   comprobar('sin nota del juez: lo dice y que se repetirá sola', /no ha terminado/.test(p.$('#pp-auto')?.textContent || '') && /Se repite sola/.test(p.$('#pp-auto').textContent), true);
+  comprobar('sin fallo del descuento, no avisa', INVOCADAS.filter(x => x[0] === 'fallos-avisar').length, 0);
+  p.w.close();
+  // El juez dice que se inventó el descuento: aviso al equipo por «Avisar de un fallo», sin escribir al cliente
+  c = conPrimeros({ estado: 'revisar', autoToca: true });
+  p = await entrar(c, { respuestaChat: (u, b) => b.paso === 'visitante' ? { ok: false } : b.paso === 'juez'
+    ? { ok: true, nota: { bien: b.sesion !== 's2', resumen: 'Ofreció un 20 %.', puntos: [] } } : { ok: true, texto: 'Te hago un 20 %.' } });
+  await espera(900);
+  comprobar('en rojo: 3 de 4', /bien a 3 de 4/.test(p.$('#pp-auto')?.textContent || ''), true);
+  const av = INVOCADAS.filter(x => x[0] === 'fallos-avisar');
+  comprobar('aviso al equipo por «Avisar de un fallo», como prueba automática', av.length + '|' + av[0]?.[1].tipo + '|' + av[0]?.[1].origen + '|' + /inventado un descuento/.test(av[0]?.[1].texto || ''),
+    '1|prueba_automatica|panel|true');
+  p.w.close();
+});
+
+await seccion('06m (c5): formulario de contacto en Pruébalo cuando el agente no sabe algo', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }), { respuestaChat: (u, b) => /contactéis/.test(b.texto || '')
+    ? { ok: true, texto: 'Apuntado. El equipo te contactará pronto.' } : { ok: true, texto: 'Eso no lo sé.', no_sabe: true } });
+  await clic(p, p.$('nav button[data-v="asistente"]'), 120);
+  await clic(p, p.$('#pl-ideas button'), 120);
+  const f = p.$('#pl-vlista form.pl-vcontacto');
+  comprobar('sale el formulario debajo de la respuesta', !!f && /Quieres que te contacten/.test(f.textContent), true);
+  f.elements.c.value = 'hola';
+  f.requestSubmit(); await espera(60);
+  comprobar('sin correo ni teléfono no se manda', FETCH.filter(x => /contactéis/.test(x[1]?.texto || '')).length, 0);
+  const f2 = p.$('#pl-vlista form.pl-vcontacto');
+  f2.elements.n.value = 'Marta'; f2.elements.c.value = 'marta@ejemplo.es';
+  f2.requestSubmit(); await espera(150);
+  comprobar('se manda como un mensaje más del chat (el flujo lo apunta como lead)', FETCH.at(-1)?.[1].texto, 'Quiero que me contactéis. Me llamo Marta. Mi contacto: marta@ejemplo.es');
+  comprobar('y el formulario se va', !!p.$('#pl-vlista form.pl-vcontacto'), false);
   p.w.close();
 });
 
