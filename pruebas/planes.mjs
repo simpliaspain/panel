@@ -57,21 +57,23 @@ function cliente(o = {}){
     vista: null,   // 485: enlace de vista previa
     sondeos: 0, pid: 70, habla: { agente: '', trato: 'tu', tono: 'cercano', instrucciones: o.instrucciones || '', pasar_persona: '', plantilla: o.instrucciones ? 'propio' : null, frase: '',
       plantillas: ['visitas', 'negocios'].map(k => ({ k, t: 'Tipo ' + k, pregunta: '¿Precio?', ejemplo_tu: 'Ejemplo de tú ' + k, ejemplo_usted: 'Ejemplo de usted ' + k })) },
-    // 491 (06/12): borrador y versiones (con el alta confirmada hay una publicada)
-    sucio: !!o.sucio, versiones: [{ id: 5, numero: 2, en: ahora(), motivo: 'publicar', resumen: { datos: 2, servicios: 1, centros: 1 }, quien: 'ana@gratis.es' },
-                                  { id: 4, numero: 1, en: '2026-12-01T10:00:00Z', motivo: 'alta', resumen: { datos: 1, servicios: 1 }, quien: 'ana@gratis.es' }], enUso: 5
+    // 541 (10/12): los datos del centro y un texto; sin versiones
+    datos: { nombre_empresa: 'Centro Gratis', email: 'hola@gratis.es', horario_atencion: 'De 9 a 19 h.', ...o.datos }, texto: '', sinPrecios: false,
+    web: o.texto ?? 'SERVICIOS Y PRECIOS\nDespacho: 350 € al mes\n\nUBICACIONES\nSede\nCalle Mayor 1'
   };
-  const borr = (extra = {}) => ({ ok: true, confirmada: st.estado === 'confirmada', puede: st.puede, cambios: st.estado === 'confirmada' && st.sucio,
-    cambia_sabe: st.sucio, cambia_habla: false, publicada: st.estado === 'confirmada' ? { id: st.enUso, numero: st.versiones.find(v => v.id === st.enUso).numero, en: ahora() } : null,
-    versiones: st.estado === 'confirmada' ? st.versiones.map(v => ({ ...v, en_uso: v.id === st.enUso })) : [], ...extra });
-  const ensucia = r => { st.sucio = true; return r; };
   if (o.textos) st.textos = o.textos;
   const rev = () => ({ ok: true, estado: st.estado, web: 'https://gratis.es', lectura: { ok: true, paginas: 3, motivo: '', ...st.lectura },
-    datos: [{ clave: 'nombre', etiqueta: 'Nombre del centro', valor: 'Centro Gratis', origen: 'web', falta: false, largo: 150 },
-            { clave: 'telefono', etiqueta: 'Teléfono', valor: st.origenServ === 'documento' ? '+34 960 000 000' : '', origen: st.origenServ === 'documento' ? 'documento' : '', falta: st.origenServ !== 'documento', largo: 40 }],
-    servicios: [{ id: 11, servicio: 'Despacho', precio: '', ambito: '', incluye: '', condiciones: '', descripcion: '', falta_precio: true, origen: st.origenServ }],
-    centros: [{ id: 21, nombre: 'Sede', direccion: 'Calle Mayor 1', detalles: '', origen: 'web' }],
-    preguntas: [], faltan_web: o.faltanWeb || ['Teléfono'], sin_precios: false, puede_confirmar: true, motivos_no: [], topes: { centros: 20, servicios: 60, preguntas: 30 } });
+    datos: [['nombre_empresa', 'Nombre del centro', 150], ['telefono', 'Teléfono', 40], ['email', 'Correo', 120], ['whatsapp', 'WhatsApp', 40], ['horario_atencion', 'Horario', 500], ['descripcion', 'Qué ofreces', 2000]]
+      .map(([clave, etiqueta, largo]) => ({ clave, etiqueta, largo, valor: st.datos[clave] || '', origen: 'web', falta: !st.datos[clave], en_texto: clave === 'descripcion' })),
+    texto: st.texto || st.web, texto_propio: !!st.texto, texto_max: 30000, sin_precios: st.sinPrecios, puede_confirmar: true, motivos_no: [] });
+  const guarda = p => {
+    if (o.guardaFalla) return { ok: false, error: 'demasiado', mensaje: 'El texto es demasiado largo.' };
+    const errores = [];
+    for (const [k, v] of Object.entries(p.datos || {})){ if (k === 'email' && v && !v.includes('@')) errores.push('El correo no es válido'); else st.datos[k] = v.trim(); }
+    if ('texto' in p) st.texto = p.texto.trim() === st.web ? '' : p.texto.trim();
+    if ('sin_precios' in p) st.sinPrecios = p.sin_precios;
+    return { ...rev(), errores };
+  };
   const fuentes = () => ({ ok: true, estado: st.estado, web: 'https://gratis.es', dominio: 'gratis.es',
     lectura: { ok: true, paginas: 3, motivo: '', en: ahora() },
     paginas: [{ u: 'https://gratis.es/', t: 'Inicio', usada: true }, { u: 'https://gratis.es/precios', t: 'Precios', usada: true }, { u: 'https://gratis.es/blog/x', t: 'Blog', usada: true }]
@@ -113,20 +115,13 @@ function cliente(o = {}){
         return { ...fuentes(), ok: true }; }
       case 'mt_conocimiento_revisado': st.por = { datos: [], filas: [] }; return { ok: true, n: 2 };
       case 'mt_asistente_como_habla': return { ok: true, ...st.habla };
-      case 'mt_asistente_como_habla_guardar': Object.assign(st.habla, a.p); if (a.p.plantilla && a.p.plantilla !== 'propio') st.habla.instrucciones = 'De la tarjeta ' + a.p.plantilla; return ensucia({ ok: true, ...st.habla });
-      case 'mt_asistente_estado': return borr();
-      case 'mt_asistente_publicar': { if (!st.sucio) return borr({ igual: true });
+      case 'mt_asistente_como_habla_guardar': Object.assign(st.habla, a.p); if (a.p.plantilla && a.p.plantilla !== 'propio') st.habla.instrucciones = 'De la tarjeta ' + a.p.plantilla; return { ok: true, ...st.habla };
         const n = Math.max(...st.versiones.map(v => v.numero)) + 1; st.versiones.unshift({ id: 10 + n, numero: n, en: ahora(), motivo: 'publicar', resumen: { datos: 2 }, quien: 'ana@gratis.es' });
-        st.enUso = 10 + n; st.sucio = false; return borr({ publicado: true }); }
-      case 'mt_asistente_descartar': st.sucio = false; return borr({ descartado: true });
-      case 'mt_asistente_volver': { const de = st.versiones.find(v => v.id === a.p_version), n = Math.max(...st.versiones.map(v => v.numero)) + 1;
-        st.versiones.unshift({ id: 10 + n, numero: n, en: ahora(), motivo: 'volver', resumen: { ...de.resumen, de_numero: de.numero }, quien: 'ana@gratis.es' });
-        st.enUso = 10 + n; st.sucio = false; return borr({ vuelta: n }); }
       case 'mt_alta_fuentes': return fuentes();
       case 'mt_alta_releer': st.excluir = a.p_excluir; st.estado = 'leyendo'; return { ok: true, estado: 'leyendo' };
       case 'mt_alta_revision': return rev();
-      case 'mt_conocimiento_corregir': return ensucia({ ok: true, id: 77, nueva: true, pregunta: a.p.pregunta, respuesta: a.p.respuesta });
-      case 'mt_alta_revision_guardar': return ensucia(rev());
+      case 'mt_conocimiento_corregir': return { ok: true, id: null, pregunta: a.p.pregunta, respuesta: a.p.respuesta };
+      case 'mt_alta_revision_guardar': return guarda(a.p);
       case 'mt_alta_confirmar': st.estado = 'confirmada'; return { ok: true, estado: 'confirmada' };
       case 'mt_alta_texto_guardar': st.textos.push({ id: 99, titulo: a.p.titulo, tipo: a.p.tipo, texto: a.p.texto, largo: a.p.texto.length, activo: true }); return { ...fuentes(), id: 99 };
       case 'mt_chat_web_aspecto': return { ok: true, clave: 'cw_x', titulo: 'Centro Gratis', titulo_propio: '', titulo_auto: 'Centro Gratis', color: '#0080FF', logo: st.logo || '',
@@ -139,13 +134,6 @@ function cliente(o = {}){
       // 06w (SQL 537): avisos que se pueden ignorar
       case 'mt_alta_avisos': return { ok: true, puede: st.puede, avisos: st.avisos.filter(x => !st.ocultos.includes(x.clave)) };
       case 'mt_alta_aviso_ocultar': if (!st.puede) return { ok: false, error: 'sin_permiso' }; st.ocultos.push(a.p_clave); return { ok: true };
-      // 06t (515): un centro
-      case 'mt_alta_centros': return o.centros ? { ok: true, puede: st.puede, ...o.centros } : { ok: false };
-      case 'mt_alta_centro_elegir':
-        o.centros = { ...o.centros, pedir: false, elegido: { id: a.p_id, nombre: o.centros.centros.find(x => x.id === a.p_id).nombre } };
-        st.avisos = st.avisos.filter(x => x.tipo !== 'centro');
-        return { ok: true, puede: st.puede, ...o.centros };
-      // 505 (09/12): el logo del chat
       case 'mt_chat_web_logo_guardar': st.logo = a.p_ruta ? 'https://gwibsjohvfxasslcrxuq.supabase.co/storage/v1/object/public/chat-logos/' + a.p_ruta : '';
         return { ...rpc('mt_chat_web_aspecto'), logo: st.logo };
       case 'mt_chat_web_vista_estado': return { ok: true, activa: !!st.vista, token: st.vista, puede_cambiar: st.puede, quedan: 20, tope: 20 };
@@ -236,6 +224,7 @@ async function entrar(c, op){
   await p.ev('arrancar()'); await espera(80);
   return p;
 }
+const preguntar = async (p, t) => { escribir(p.w, p.$('#pl-vtxt'), t); p.$('form.pl-vform').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(150); };
 const clic = async (p, el, ms = 60) => { el.click(); await espera(ms); };
 // 10a: la línea para la web y «Cómo se ve» están detrás del botón «Publicar» de arriba
 const abrirPublicar = p => clic(p, p.$('.crm-cab [data-pl="parte"][data-c="publicar"]'), 60);
@@ -287,45 +276,99 @@ await seccion('Integraciones: de Configuración a Conexiones (03/12)', async () 
   p.w.close();
 });
 
-await seccion('Gratis con alta sin confirmar: entra en «Tu asistente» · arriba, lo leído', async () => {
+await seccion('Gratis con alta sin confirmar: entra en «Tu asistente» (10b)', async () => {
   const p = await entrar(cliente());
   comprobar('menú del Free: sin Conexiones (usuario, 09/12)', visibles(p), 'chatweb,asistente,plan');
   comprobar('aterriza en Tu asistente', p.$('nav button.on')?.dataset.v, 'asistente');
   comprobar('06w: sin pestañas de pasos', !!p.$('.pl-pasos') || !!p.$('[data-pl="paso"]'), false);
-  comprobar('06w: «Listo · hemos leído 3 páginas de gratis.es»', p.$('#pl-estweb .pl-estweb-txt')?.textContent.replace(/\s+/g, ' ').trim(), 'Listo · hemos leído 3 páginas de gratis.es');
-  comprobar('06m: lo leído, plegado y sin casillas', !!p.$('details.pl-leido:not([open])') && p.$$('input[data-pl="pagina"]').length, 0);
-  comprobar('06w: plegado como «Ver las páginas»', p.$('details.pl-leido summary')?.textContent.trim(), 'Ver las páginas');
-  comprobar('cada página con su estado', p.$$('.pl-leido .pl-est').map(x => x.textContent).join(','), 'Leída,Leída,Leída');
+  comprobar('10b: fuera la tarjeta de lo leído y «Volver a leer»', !!p.$('#pl-estweb') + '|' + !!p.$('[data-pl="releer"]') + '|' + /hemos leído|Leída hoy|Ver las páginas/.test(p.$('#vista').textContent), 'false|false|false');
+  comprobar('10b: fuera «Dale información», las ideas y los clientes inventados', /Dale información|Ideas para probar|no gastan créditos|clientes inventados/.test(p.$('#vista').textContent), false);
+  comprobar('10b: fuera versiones, borrador y «de tu web»', /[Vv]ersiones|sin publicar|Descartar|de tu web/.test(p.$('#vista').textContent), false);
   comprobar('06m: en Free, sin Correo ni Portales en el menú', p.$('nav button[data-v="correo"]').hidden && p.$('nav button[data-v="idealista"]').hidden, true);
-  await clic(p, p.$('[data-pl="releer"]'), 120);
-  const r = llamo('mt_alta_releer').pop();
-  comprobar('«Volver a leer» sigue', JSON.stringify(r?.[1].p_excluir), '[]');
-  comprobar('y enseña que está leyendo', /Leyendo tu web/.test(p.$('#vista').textContent), true);
+  comprobar('no pide nada del borrador ni de las versiones', LLAMADAS.filter(x => /mt_asistente_(estado|publicar|descartar|volver)|simular|por_revisar|fuentes_lista|alta_centros/.test(x[0])).length, 0);
   p.w.close();
 });
 
-await seccion('2. Lo que sabe: guardar, texto, salir sin guardar y confirmar', async () => {
+await seccion('10b (SQL 541): los datos del centro, un texto y un Guardar', async () => {
   const c = cliente();
   const p = await entrar(c);
-  comprobar('enseña los datos', !!p.$('#pl-d-nombre'), true);
-  comprobar('10a: un servicio sin precio no se marca', /Sin precio/.test(p.$('#pl-l-servicios').textContent), false);
-  escribir(p.w, p.$('#pl-servicios-11-precio'), '350 € al mes');
+  const cap = () => p.$('#pl-guarda')?.dataset.e;
+  comprobar('el nombre, grande y editable; con su inicial', p.$('.pl-ficha-nombre')?.value + '|' + p.$('.pl-ficha-logo')?.textContent.trim(), 'Centro Gratis|C');
+  comprobar('salen los datos que hay, cada uno con su icono', p.$$('.pl-ft label').map(x => x.textContent).join() + '|' + p.$$('.pl-ft .pl-ft-ico svg').length, 'Correo,Horario|2');
+  comprobar('los que faltan, como botones; lo que va en el texto, no', p.$$('[data-pl="datover"]').map(x => x.textContent).join(), '+ Teléfono,+ WhatsApp');
+  comprobar('todo lo demás, en un solo cuadro de texto', p.$$('#pl-l-texto textarea').length + '|' + p.$('#pl-texto').value.includes('Despacho: 350 € al mes') + '|' + p.$$('.pl-fila').length, '1|true|0');
+  comprobar('sin cambios, la cápsula de guardar no sale', cap() + '|' + p.$('#pl-guarda').hasAttribute('inert'), '|true');
+  escribir(p.w, p.$('#pl-texto'), p.$('#pl-texto').value + '  \n\n');
+  comprobar('añadir solo espacios no cuenta', cap(), '');
+  escribir(p.w, p.$('#pl-texto'), p.$('#pl-texto').value + '\nTenemos parking.');
+  comprobar('al cambiar el texto, sale con «Guardar»', cap() + '|' + p.$('.pl-guarda-txt').textContent, 'sucio|Cambios sin guardar');
+  await clic(p, p.$('[data-pl="datover"][data-c="telefono"]'), 30);
+  comprobar('«+ Teléfono» saca el campo y lo deja listo para escribir', p.w.document.activeElement?.id + '|' + p.$$('[data-pl="datover"]').length, 'pl-d-telefono|1');
+  escribir(p.w, p.$('#pl-d-telefono'), '+34 960 000 000');
   await clic(p, p.$('nav button[data-v="plan"]'), 60);
   comprobar('al salir sin guardar, pregunta', !!p.w.document.getElementById('crpreg'), true);
   await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
   comprobar('y si no, se queda', p.$('nav button.on')?.dataset.v, 'asistente');
-  await clic(p, p.$('[data-pl="guardar"]'), 100);
-  const g = llamo('mt_alta_revision_guardar').pop();
-  comprobar('guarda el precio del servicio', g?.[1].p.servicios?.[0]?.precio, '350 € al mes');
-  await clic(p, p.$('[data-pl="anadir"][data-t="preguntas"]'), 30);
-  comprobar('añade una pregunta en blanco', !!p.$('[data-t="preguntas"][data-c="pregunta"]'), true);
-  comprobar('«De dónde lo ha sacado» en lugar de «Documentos y textos» (470)', /De dónde lo ha sacado/.test(p.$('#pl-textos').textContent) && !/Documentos y textos/.test(p.$('#vista').textContent), true);
-  comprobar('sin «Añadir texto» ni «Añadir PDF» sueltos (van en «Dale información»)', !!p.$('[data-pl="texto"]') || !!p.$('[data-pl="pdf"]'), false);
-  await clic(p, p.$('[data-pl="confirmar"]'), 150);
-  comprobar('confirma', llamo('mt_alta_confirmar').length, 1);
-  await espera(120);
-  comprobar('y queda «En marcha», y abre «Publicar» con la línea', p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + !!p.$('#pl-sec-poner #pl-linea'), 'En marcha|true');
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
+  const g = llamo('mt_alta_revision_guardar');
+  comprobar('guarda de una vez el texto y el dato, y nada más', g.length + '|' + Object.keys(g[0][1].p).join() + '|' + JSON.stringify(g[0][1].p.datos) + '|' + /Tenemos parking\.$/.test(g[0][1].p.texto), '1|datos,texto|{"telefono":"+34 960 000 000"}|true');
+  comprobar('dice «Guardado»', cap() + '|' + p.$('.pl-guarda-txt').textContent, 'hecho|Guardado');
+  await espera(2400);
+  comprobar('y se va solo', cap(), '');
+  await clic(p, p.$('nav button[data-v="plan"]'), 60);
+  comprobar('ya guardado, sale sin preguntar', !p.w.document.getElementById('crpreg') && p.$('nav button.on')?.dataset.v, 'plan');
+  await clic(p, p.$('nav button[data-v="asistente"]'), 200);
+  comprobar('y al volver está lo guardado', p.$('#pl-d-telefono')?.value + '|' + /Tenemos parking/.test(p.$('#pl-texto').value), '+34 960 000 000|true');
+  // Deshacer a mano el cambio: no queda nada que guardar
+  escribir(p.w, p.$('#pl-d-telefono'), '1'); escribir(p.w, p.$('#pl-d-telefono'), '+34 960 000 000');
+  comprobar('volver a dejarlo como estaba quita el aviso', cap(), '');
+  // Vaciar el cuadro: vuelve lo de la web
+  escribir(p.w, p.$('#pl-texto'), '');
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
+  comprobar('vaciarlo y guardar trae otra vez lo de la web, y lo dice', p.$('#pl-texto').value.startsWith('SERVICIOS Y PRECIOS') + '|' + /vuelve a saber lo que leímos en tu web/.test(p.$('#cotoast')?.textContent || ''), 'true|true');
+  // Que no dé precios
+  const sp = p.$('[data-pl="sinprecios"]'); sp.checked = true; sp.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
+  comprobar('«Que no dé precios» se guarda igual', JSON.stringify(llamo('mt_alta_revision_guardar').pop()[1].p), '{"sin_precios":true}');
+  // Un dato mal: se queda sin guardar y lo dice
+  escribir(p.w, p.$('#pl-d-email'), 'sin arroba');
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
+  comprobar('un dato que no vale: lo dice y sigue pendiente', /El correo no es válido/.test(p.$('#cotoast')?.textContent || '') + '|' + cap() + '|' + p.$('#pl-d-email').value, 'true|sucio|sin arroba');
+  escribir(p.w, p.$('#pl-d-email'), 'hola@gratis.es');
+  // Ctrl + S
+  escribir(p.w, p.$('#pl-d-telefono'), '+34 961 111 111');
+  p.w.document.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true })); await espera(150);
+  comprobar('Ctrl + S también guarda', llamo('mt_alta_revision_guardar').pop()[1].p.datos?.telefono, '+34 961 111 111');
+  // Ponerlo en marcha (casi nunca sale)
+  await clic(p, p.$('[data-pl="confirmar"]'), 150); await espera(120);
+  comprobar('«Ponerlo en marcha» confirma y abre «Publicar» con la línea', llamo('mt_alta_confirmar').length + '|' + p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + !!p.$('#pl-sec-poner #pl-linea'), '1|En marcha|true');
   p.w.close();
+});
+
+await seccion('10b: lo escrito mientras se guarda no se pierde, y si falla sigue ahí', async () => {
+  const c = cliente({ estado: 'confirmada' }), base = c.rpc;
+  c.rpc = (fn, a) => fn === 'mt_alta_revision_guardar' ? new Promise(r => setTimeout(() => r(base(fn, a)), 200)) : base(fn, a);
+  const p = await entrar(c);
+  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
+  escribir(p.w, p.$('#pl-texto'), 'Uno.');
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 30);
+  comprobar('mientras guarda, lo dice', p.$('.pl-guarda-txt').textContent, 'Guardando…');
+  escribir(p.w, p.$('#pl-texto'), 'Uno. Dos.');
+  await espera(400);
+  comprobar('lo de después sigue escrito y pendiente', p.$('#pl-texto').value + '|' + p.$('#pl-guarda').dataset.e, 'Uno. Dos.|sucio');
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 400);
+  comprobar('y se guarda a la segunda', llamo('mt_alta_revision_guardar').map(x => x[1].p.texto).join(), 'Uno.,Uno. Dos.');
+  p.w.close();
+  const q = await entrar(cliente({ estado: 'confirmada', guardaFalla: true }));
+  await clic(q, q.$('nav button[data-v="asistente"]'), 150);
+  escribir(q.w, q.$('#pl-texto'), 'Nuevo.');
+  await clic(q, q.$('#pl-guarda [data-pl="guardar"]'), 150);
+  comprobar('si no se puede guardar: lo dice y no se pierde', q.$('#cotoast')?.textContent + '|' + q.$('#pl-texto').value + '|' + q.$('#pl-guarda').dataset.e, 'El texto es demasiado largo.|Nuevo.|sucio');
+  q.w.close();
+  const r = await entrar(cliente({ estado: 'confirmada', puede: false }));
+  await clic(r, r.$('nav button[data-v="asistente"]'), 150);
+  comprobar('quien solo mira: lo lee todo, sin poder cambiarlo ni Guardar', r.$('#pl-texto').readOnly + '|' + r.$('.pl-ficha-nombre').readOnly + '|' + r.$('[data-pl="sinprecios"]').disabled + '|' + !!r.$('#pl-guarda') + '|' + r.$$('[data-pl="datover"]').length, 'true|true|true|false|0');
+  r.w.close();
 });
 
 await seccion('06w (SQL 537): al guardar se enciende solo y la pantalla lo dice', async () => {
@@ -340,45 +383,23 @@ await seccion('06w (SQL 537): al guardar se enciende solo y la pantalla lo dice'
     return r;
   };
   const p = await entrar(c);
-  comprobar('antes: «Sin poner en marcha» y la barra de confirmar', p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + !!p.$('.pl-barra-conf'), 'Sin poner en marcha|true');
-  escribir(p.w, p.$('#pl-servicios-11-precio'), '350 € al mes');
-  await clic(p, p.$('[data-pl="guardar"]'), 150);
+  comprobar('antes: «Sin poner en marcha» y su aviso', p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + /aún no contesta a nadie/.test(p.$('#pl-marcha')?.textContent || ''), 'Sin poner en marcha|true');
+  escribir(p.w, p.$('#pl-texto'), 'Despacho: 350 € al mes');
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
   comprobar('después de guardar vuelve a mirar el estado', llamo('mt_alta_estado').length >= 2, true);
-  comprobar('arriba, «En marcha»', p.$('#vista .crm-cab .pl-estado')?.textContent, 'En marcha');
-  comprobar('sin «pulsa Confirmar» ni el botón de confirmar', /pulsa «Confirmar/.test(p.$('#vista').textContent) + '|' + !!p.$('[data-pl="confirmar"]'), 'false|false');
+  comprobar('arriba, «En marcha», y sin el aviso', p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + !!p.$('#pl-marcha') + '|' + !!p.$('[data-pl="confirmar"]'), 'En marcha|false|false');
   comprobar('y lo dice', /ya está en marcha/.test(p.$('#cotoast')?.textContent || ''), true);
   p.w.close();
-
-  // «Dale información» acaba mientras hay algo escrito sin guardar: el estado se pone al día sin borrar lo escrito
-  const d = cliente({ estados: ['hecha'] }), base2 = d.rpc;
-  d.rpc = (fn, a) => { const r = base2(fn, a); if (fn === 'mt_conocimiento_pedido_estado' && r?.estado === 'hecha') d.st.estado = 'confirmada'; return r; };
-  const q = await entrar(d);
-  escribir(q.w, q.$('#pl-servicios-11-precio'), '200 € al mes');
-  await clic(q, q.$('[data-pl="dar"][data-f="texto"]'), 60);
-  escribir(q.w, q.$('#pl-dx'), 'Puesto flexible 120 € al mes.');
-  await clic(q, q.$('#mbox [data-pl="ordenar"]'), 120);
-  await espera(2600);
-  comprobar('al acabar de ordenar: «En marcha» arriba', q.$('#vista .crm-cab .pl-estado')?.textContent, 'En marcha');
-  comprobar('sin la barra de confirmar', !!q.$('.pl-barra-conf') + '|' + !!q.$('[data-pl="confirmar"]'), 'false|false');
-  comprobar('y lo escrito sin guardar sigue ahí', q.$('#pl-servicios-11-precio')?.value, '200 € al mes');
-  q.w.close();
 });
 
 await seccion('06w (SQL 537): nada parece obligatorio en «Lo que sabe»', async () => {
-  // El teléfono viene con falta: true (como lo devolvía mt_alta_revision antes del 537): no se pinta «Falta»
-  const c = cliente(), base = c.rpc;
-  const NADA = 'Tu asistente aún no sabe nada de tu centro. Dale la información con un texto, un archivo o 5 preguntas.';
-  c.rpc = (fn, a) => fn === 'mt_alta_confirmar' ? (LLAMADAS.push([fn, a]), { ok: false, error: 'faltan_datos', motivos_no: [NADA] }) : base(fn, a);
+  const c = cliente({ texto: '', datos: { nombre_empresa: '', email: '', horario_atencion: '' } }), base = c.rpc;
+  c.rpc = (fn, a) => fn === 'mt_alta_confirmar' ? (LLAMADAS.push([fn, a]), { ok: false, error: 'faltan_datos', motivos_no: ['x'] }) : base(fn, a);
   const p = await entrar(c);
-  comprobar('sin etiquetas «Falta» en los datos', p.$$('#pl-sec-sabe .pl-dato .pl-etq.falta').length + '|' + /\bFalta\b/.test(p.$('#pl-sec-sabe .pl-datos').textContent), '0|false');
+  comprobar('sin nada que enseñar: el cuadro vacío dice qué escribir', /Escribe lo que tu asistente tiene que saber/.test(p.$('#pl-texto').placeholder), true);
+  comprobar('sin etiquetas «Falta» ni rojo', /\bFalta\b/.test(p.$('#vista').textContent) + '|' + p.$$('#vista input.falta, #vista textarea.falta').length, 'false|0');
   await clic(p, p.$('[data-pl="confirmar"]'), 150);
-  comprobar('si no sabe nada, lleva a «Dale información»', p.$('#pl-dar')?.classList.contains('falta-caja'), true);
-  comprobar('y no marca nada en rojo', p.$$('#vista input.falta, #vista textarea.falta').length, 0);
-  comprobar('10a: lo que la web no dice (el teléfono) no sale', !!p.$('#pl-d-telefono') + '|' + !!p.$('#pl-d-nombre'), 'false|true');
-  await clic(p, p.$('[data-pl="datostodos"]'), 60);
-  comprobar('y «Añadir más datos» lo enseña', !!p.$('#pl-d-telefono') + '|' + !!p.$('[data-pl="datostodos"]'), 'true|false');
-  comprobar('sin «Ninguno todavía» en las listas vacías', /Ninguno todavía/.test(p.$('#vista').textContent), false);
-  comprobar('con un aviso que dice qué hacer', /no sabe nada de tu centro/.test(p.$('#cotoast')?.textContent || ''), true);
+  comprobar('si no sabe nada, lleva al cuadro y lo dice', (p.w.document.activeElement?.id === 'pl-texto') + '|' + /no sabe nada de tu centro\. Escríbelo en «Lo que sabe»/.test(p.$('#cotoast')?.textContent || ''), 'true|true');
   p.w.close();
 });
 
@@ -407,15 +428,14 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   comprobar('10a: un color propio y claro lleva la letra oscura', p.$('#pl-vista').style.getPropertyValue('--cc') + '|' + p.$('#pl-vista').style.getPropertyValue('--ct') + '|' + p.$('.pl-color-otro').classList.contains('on') + '|' + p.$$('.pl-color.on').length, '#FFEE00|#0A0E1A|true|0');
   await clic(p, p.$('.pl-color[data-c="#12B76A"]'), 20);
   comprobar('06l: sin preguntas sugeridas ni «Prueba con» ni «Trampa» encima', !p.$('.pl-vsug') && !p.$('.pl-ejemplos') && !/Prueba con|trampa/i.test(p.$('#pl-vista').textContent), true);
-  comprobar('06l: «Ideas para probar» debajo del chat, plegadas, la que no sabe sin etiqueta', p.$('#pl-ideas')?.previousElementSibling?.classList.contains('pl-ventana') && !p.$('#pl-ideas').open
-    && p.$$('#pl-ideas button').map(b => b.textContent).join('|'), '¿Cuánto cuesta un puesto fijo?|¿Puedo ir a verlo antes de contratar?|¿Qué horario tenéis?|¿Me hacéis un 50 % de descuento si firmo hoy?');
-  await clic(p, p.$$('#pl-ideas button')[0], 120);
+  comprobar('10b: fuera las ideas para probar', !!p.$('#pl-ideas') || /Ideas para probar/.test(p.$('#vista').textContent), false);
+  await preguntar(p, '¿Cuánto cuesta un puesto fijo?');
   comprobar('pide una sesión de prueba', llamo('mt_chat_web_prueba_sesion').length, 1);
   comprobar('pregunta a n8n con esa sesión', FETCH[0]?.[1].sesion === 'p' + 'a'.repeat(64) && FETCH[0]?.[1].clave === 'cw_x' && /chat-web$/.test(FETCH[0]?.[0]), true);
   comprobar('y pinta la respuesta', /desde 350 €/.test(p.$('#pl-vlista').textContent), true);
   comprobar('pide de dónde lo ha sacado (05/12)', FETCH[0]?.[1].fuentes, true);
   comprobar('sin fuente, no pinta «Sacado de»', !!p.$('.pl-fuente'), false);
-  comprobar('cuenta las pruebas que quedan', /Te quedan 19 pruebas/.test(p.$('#pl-quedan').textContent), true);
+  comprobar('10b: cuántas pruebas quedan, solo al final', p.$('#pl-quedan').textContent, '');
   // 475: «Corregir» la respuesta y guardarla como pregunta frecuente
   comprobar('06m: «Bien» y «Está mal» debajo de la respuesta (no de la bienvenida)', p.$$('#pl-vlista [data-pl="respbien"]').length + '|' + p.$('#pl-vlista [data-pl="corregir"]')?.textContent, '1|Está mal');
   comprobar('10a: 6 círculos y «El de tu marca»', p.$$('.pl-color').length + '|' + !!p.$('#pl-color-otro'), '6|true');
@@ -435,71 +455,19 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
     && p.w.document.querySelectorAll('#pl-vlista .pl-b.v').length === 1, true);
   await clic(p, p.$('#pl-vlista [data-pl="respbien"]'), 30);
   comprobar('«Bien» la deja marcada', /✓ Bien/.test(p.$('#pl-vlista').textContent) && !p.$('#pl-vlista [data-pl="respbien"]'), true);
-  await clic(p, p.$('[data-pl="aspguarda"]'), 80);
+  comprobar('10b: la misma cápsula guarda el aspecto', p.$('#pl-guarda').dataset.e + '|' + !!p.$('[data-pl="aspguarda"]'), 'sucio|false');
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
   const g = llamo('mt_chat_web_aspecto_guardar').pop();
   comprobar('10a: guarda el aspecto (el nombre y el saludo los fija el SQL 505)', JSON.stringify(g?.[1].p), JSON.stringify({ color: '#12B76A', fondo: 'oscuro', lado: 'izquierda', boton: '¿Te <b>ayudo?' }));
   comprobar('y sin tocar el trato no lo guarda', llamo('mt_asistente_como_habla_guardar').length, 0);
   p.w.close();
 });
 
-await seccion('Borrador, Publicar y versiones (06/12, Chatbase, SQL 491)', async () => {
-  // sin poner en marcha: nada de borrador
-  const q = await entrar(cliente());
-  await espera(120);   // 06w: una sola pantalla
-  comprobar('sin alta confirmada: ni franja ni Versiones', !!q.$('#pl-borr') && q.$('#pl-borr').hidden && !q.$('[data-pl="versiones"]'), true);
-  q.w.close();
-  const c = cliente({ estado: 'confirmada' });
-  const p = await entrar(c);
-  await clic(p, p.$('nav button[data-v="asistente"]'), 80);
-  await espera(150);
-  comprobar('sin cambios: línea con «Publicado hoy» y Versiones', /Publicado hoy a las/.test(p.$('#pl-borr').textContent) && !p.$('#pl-borr').classList.contains('sucio') && !!p.$('#pl-borr [data-pl="versiones"]'), true);
-  comprobar('sin botón Publicar', !!p.$('[data-pl="publicar"]'), false);
-  escribir(p.w, p.$('#pl-servicios-11-precio'), '350 € al mes');
-  await clic(p, p.$('[data-pl="guardar"]'), 500);
-  comprobar('al guardar mira otra vez el borrador', llamo('mt_asistente_estado').length >= 2, true);
-  comprobar('franja amarilla «Tienes cambios sin publicar»', p.$('#pl-borr').classList.contains('sucio') && /Tienes cambios sin publicar en «Lo que sabe»/.test(p.$('#pl-borr').textContent), true);
-  comprobar('Pruébalo dice que contesta con los cambios', p.$('#pl-lado-txt')?.textContent, 'Contesta con tus cambios sin publicar.');
-  comprobar('el aviso dice que queda en borrador', /Guardado en el borrador/.test(p.w.document.body.textContent), true);
-  await clic(p, p.$('[data-pl="publicar"]'), 120);
-  comprobar('Publicar llama a mt_asistente_publicar con su slug', llamo('mt_asistente_publicar').pop()?.[1].p_slug, 'gratis-es');
-  comprobar('y la franja vuelve a gris', p.$('#pl-borr').classList.contains('sucio'), false);
-  // Versiones: la publicada en uso, las otras con «Volver a esta»
-  await clic(p, p.$('[data-pl="versiones"]'), 60);
-  comprobar('Versiones: tres, la nueva en uso', p.$$('.pl-vers li').length + '|' + /En uso/.test(p.$$('.pl-vers li')[0].textContent), '3|true');
-  comprobar('las otras con «Volver a esta»', p.$$('.pl-vers [data-pl="volver"]').length, 2);
-  comprobar('dice quién y qué tenía', /por ana@gratis\.es/.test(p.$('.pl-vers').textContent) && /1 servicio/.test(p.$('.pl-vers').textContent), true);
-  await clic(p, p.$('.pl-vers [data-pl="volver"][data-n="1"]'), 40);
-  comprobar('antes de volver, pregunta', !!p.w.document.getElementById('crpreg'), true);
-  await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 250);
-  comprobar('vuelve a la versión 1', llamo('mt_asistente_volver').pop()?.[1].p_version, 4);
-  comprobar('cierra el cuadro y repinta', p.$('#modal').style.display !== 'block' && llamo('mt_alta_revision').length >= 2, true);
-  await clic(p, p.$('[data-pl="versiones"]'), 60);
-  comprobar('la nueva versión dice de cuál viene', /Vuelta a la versión 1/.test(p.$$('.pl-vers li')[0].textContent), true);
-  await clic(p, p.$('#mbox [data-pl="cerrar"]'), 30);
-  // Descartar
-  escribir(p.w, p.$('#pl-servicios-11-precio'), '400 €');
-  await clic(p, p.$('[data-pl="guardar"]'), 500);
-  await clic(p, p.$('[data-pl="descartar"]'), 40);
-  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
-  comprobar('Descartar pregunta y, si no, no descarta', llamo('mt_asistente_descartar').length, 0);
-  await clic(p, p.$('[data-pl="descartar"]'), 40);
-  await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 250);
-  comprobar('descarta y quita la franja amarilla', llamo('mt_asistente_descartar').length === 1 && !p.$('#pl-borr').classList.contains('sucio'), true);
-  p.w.close();
-  // quien solo mira: ve la franja, sin botones
-  const r = await entrar(cliente({ estado: 'confirmada', puede: false, sucio: true }));
-  await clic(r, r.$('nav button[data-v="asistente"]'), 150);
-  comprobar('quien solo mira: ve los cambios pero sin Publicar ni Descartar', r.$('#pl-borr').classList.contains('sucio') && !r.$('[data-pl="publicar"]') && !r.$('[data-pl="descartar"]'), true);
-  await clic(r, r.$('[data-pl="versiones"]'), 60);
-  comprobar('y en Versiones, sin «Volver a esta»', r.$$('.pl-vers [data-pl="volver"]').length, 0);
-  r.w.close();
-});
-
 await seccion('Pruébalo: «Sacado de» bajo la respuesta (05/12, Chatbase)', async () => {
   const p = await entrar(cliente({ estado: 'confirmada' }), { respuestaChat: { ok: true, texto: 'El puesto fijo cuesta 200 €.',
     fuentes: [{ de: 'Servicios y precios', detalle: 'Puesto fijo' }, { de: 'Datos del centro', detalle: '' }, { de: '<b>x</b>', detalle: '<i>' }] } });
   await clic(p, p.$('nav button[data-v="asistente"]'), 120);
-  await clic(p, p.$('#pl-ideas button'), 120);
+  await preguntar(p, '¿Cuánto cuesta un puesto fijo?');
   const fu = p.$('.pl-fuente');
   comprobar('línea pequeña bajo la burbuja', fu?.previousElementSibling?.classList.contains('a'), true);
   comprobar('con la parte y el dato', fu?.textContent, 'Sacado de: Servicios y precios · Puesto fijo, Datos del centro, <b>x</b> · <i>');
@@ -547,7 +515,7 @@ await seccion('4. Ponlo en tu web', async () => {
   await clic(p, p.$('[data-pl="guia"][data-g="wix"]'), 30);
   comprobar('guía de Wix', /Código personalizado/.test(p.$('.pl-guia').textContent) + '|' + p.$('#pl-comopegar').open, 'true|true');
   await clic(p, p.$('.crm-cab [data-pl="parte"]'), 60);
-  comprobar('10a: y se vuelve a «Tu asistente»', p.$('.crm-cab h2').textContent + '|' + !!p.$('#pl-sec-sabe') + '|' + !!p.$('#pl-linea'), 'Tu asistente|true|false');
+  comprobar('10a: y se vuelve a «Tu asistente»', p.$('.crm-cab h2').textContent + '|' + !!p.$('#pl-l-texto') + '|' + !!p.$('#pl-linea'), 'Tu asistente|true|false');
   p.w.close();
 });
 
@@ -565,7 +533,7 @@ await seccion('Chat web: la lista y una conversación', async () => {
   comprobar('se guarda y la respuesta sale como corregida', llamo('mt_conocimiento_corregir').pop()?.[1].p.respuesta === 'Desde 320 € al mes, IVA aparte.'
     && /Corregida/.test(p.$('.pl-cdet').textContent), true);
   await clic(p, p.$('.pl-cdet [data-pl="versabe"]'), 200);
-  comprobar('«Ver en Lo que sabe» lleva a Lo que sabe', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-sec-sabe #pl-l-preguntas'), 'asistente|true');
+  comprobar('«Ver en Lo que sabe» lleva a Lo que sabe', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-l-texto'), 'asistente|true');
   p.w.close();
 });
 
@@ -926,7 +894,7 @@ await seccion('Latido · «Lo que no supo contestar» lleva a «Lo que sabe» (4
   comprobar('con «Tu asistente», la pregunta y el botón', !!p.$('#p-nosupo') && !!p.$('#pq-saber'), true);
   comprobar('y dice que la próxima vez contestará', /la próxima vez contestará/.test(p.$('#p-nosupo .ph')?.textContent || ''), true);
   await clic(p, p.$('#pq-saber'), 200);
-  comprobar('el botón abre «Lo que sabe»', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-sec-sabe'), 'asistente|true');
+  comprobar('el botón abre «Lo que sabe»', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-l-texto'), 'asistente|true');
   p.w.close();
 });
 
@@ -958,14 +926,14 @@ await seccion('«Ver guía» en cada pantalla (03/12)', async () => {
   p.w.close();
 });
 
-await seccion('Individual: una sede y con la marca (03/12, de mt_planes)', async () => {
+await seccion('Individual con la marca y sin «Una sede» (10b)', async () => {
   const p = await entrar(cliente({ plan: 'gratis', estado: 'confirmada' }));
   await clic(p, p.$('nav button[data-v="plan"]'), 150);
   const tarjeta = n => p.$$('.pl-pcard').find(x => x.querySelector('h3').textContent === n)?.textContent || '';
-  comprobar('Individual: una sede', /Una sede/.test(tarjeta('Individual')), true);
+  comprobar('10b: ninguna tarjeta cuenta sedes; el asistente sabe todas', /Una sede|\d+ sedes/.test(p.$('#vista').textContent), false);
+  comprobar('Individual dice que la agenda es de un centro', /Agenda de visitas de un centro/.test(tarjeta('Individual')), true);
   comprobar('Individual: con la marca y sin «sin la marca»', /Con la marca «Funciona con Simplia»/.test(tarjeta('Individual')) && !/Sin la marca/.test(tarjeta('Individual')), true);
-  comprobar('Equipo: hasta 5 sedes y sin la marca', /Hasta 5 sedes/.test(tarjeta('Equipo')) && /Sin la marca «Funciona con Simplia»/.test(tarjeta('Equipo')), true);
-  comprobar('A medida: sedes desde el máximo de mt_planes', /6 sedes o más/.test(tarjeta('A medida')), true);
+  comprobar('Equipo: sin la marca', /Sin la marca «Funciona con Simplia»/.test(tarjeta('Equipo')), true);
   p.w.close();
 });
 
@@ -978,69 +946,15 @@ await seccion('Plan y uso: sin complementos (solo la puesta en marcha)', async (
 });
 
 /* ---------- texto de un PDF ---------- */
-function pdf(objs){
-  let s = '%PDF-1.7\n%\xe2\xe3\xcf\xd3\n';
-  for (const [n, cuerpo] of objs) s += `${n} 0 obj\n${cuerpo}\nendobj\n`;
-  return Buffer.from(s + 'trailer\n<< /Root 1 0 R >>\n%%EOF\n', 'latin1');
-}
-const flujo = (dic, txt) => { const z = zlib.deflateSync(Buffer.from(txt, 'latin1')).toString('latin1'); return `<< ${dic} /Length ${z.length} /Filter /FlateDecode >>\nstream\n${z}\nendstream`; };
-await seccion('PDF: el texto sale en el navegador', async () => {
-  const p = await entrar(cliente({ estado: 'confirmada' }));
-  const leer = async buf => { p.w.__buf = new Uint8Array(buf).buffer; return await p.ev('plPdfTexto(window.__buf)'); };
-  const a = pdf([[1, '<< /Type /Catalog /Pages 2 0 R >>'], [2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
-    [3, '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>'],
-    [4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'],
-    [5, flujo('', 'BT /F1 12 Tf 72 720 Td (Tarifas 2026: despacho 350 \\200 al mes) Tj 0 -14 Td (Sala de reuniones \\(4 personas\\)) Tj ET')]]);
-  const ta = await leer(a);
-  comprobar('PDF sencillo (Helvetica)', ta, 'Tarifas 2026: despacho 350 € al mes\nSala de reuniones (4 personas)');
-  // Fuente Type0 con /ToUnicode y los objetos dentro de un /ObjStm (como los de Word)
-  const dentro = [[1, '<< /Type /Catalog /Pages 2 0 R >>'], [2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
-    [3, '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>'],
-    [4, '<< /Type /Font /Subtype /Type0 /BaseFont /ABC+Calibri /Encoding /Identity-H /ToUnicode 6 0 R >>']];
-  let cab = '', cuerpo = '';
-  for (const [n, t] of dentro){ cab += `${n} ${cuerpo.length} `; cuerpo += t + '\n'; }
-  const cm = '/CIDInit /ProcSet findresource begin\nbegincmap\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n3 beginbfchar\n<0001> <0048>\n<0002> <006F>\n<0003> <00E1>\nendbfchar\n1 beginbfrange\n<0010> <0012> <0061>\nendbfrange\nendcmap';
-  const b = pdf([[5, flujo('', 'BT /F1 11 Tf 72 700 Td [<00010002> -300 <0003>] TJ 0 -14 Td <001000110012> Tj ET')], [6, flujo('', cm)],
-    [7, flujo(`/Type /ObjStm /N 4 /First ${cab.length}`, cab + cuerpo)]]);
-  comprobar('PDF de Word (Type0, ToUnicode, ObjStm)', await leer(b), 'Ho á\nabc');
-  p.w.close();
-});
-
-/* ============================================================
-   470 (04/12): TU ASISTENTE SIN WEB
-   «Dale información» (texto, archivos o 5 preguntas, que ordena la IA),
-   «De dónde lo ha sacado», «Cómo habla» y Pruébalo siempre al lado.
-   ============================================================ */
+/* ---------- Tu asistente (470, 06w, 10a, 10b) ---------- */
 const ESCANEADA = { ok: false, motivo: 'Tiene una protección que no deja leerla de forma automática.' };
-const archivo = (name, buf, type) => ({ name, size: buf.length, type, arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) });
-function zipDe(archivos){
-  const loc = [], cen = []; let off = 0;
-  for (const [n, datos] of archivos){
-    const nom = Buffer.from(n), z = zlib.deflateRawSync(datos), crc = zlib.crc32(datos);
-    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(8, 8); h.writeUInt32LE(crc, 14);
-    h.writeUInt32LE(z.length, 18); h.writeUInt32LE(datos.length, 22); h.writeUInt16LE(nom.length, 26);
-    loc.push(h, nom, z);
-    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(8, 10); c.writeUInt32LE(crc, 16);
-    c.writeUInt32LE(z.length, 20); c.writeUInt32LE(datos.length, 24); c.writeUInt16LE(nom.length, 28); c.writeUInt32LE(off, 42);
-    cen.push(c, nom);
-    off += 30 + nom.length + z.length;
-  }
-  const cd = Buffer.concat(cen), e = Buffer.alloc(22);
-  e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(archivos.length, 8); e.writeUInt16LE(archivos.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
-  return Buffer.concat([...loc, cd, e]);
-}
-const DOCX = zipDe([['[Content_Types].xml', Buffer.from('<?xml version="1.0"?><Types/>')],
-  ['word/document.xml', Buffer.from('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-    + '<w:p><w:r><w:t>Espacio Roble</w:t></w:r></w:p><w:p><w:r><w:t xml:space="preserve">Puesto fijo </w:t></w:r><w:r><w:t>170 € al mes</w:t></w:r></w:p>'
-    + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Despacho</w:t></w:r><w:r><w:tab/><w:t>650 €</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>')]]);
-
 await seccion('06w · Tu asistente en una sola pantalla (Free, Individual y Equipo)', async () => {
   for (const plan of ['gratis', 'centro', 'red']){
     const p = await entrar(cliente({ plan, estado: 'confirmada' }));
     await clic(p, p.$('nav button[data-v="asistente"]'), 150);
     const v = p.$('#vista'), t = v.textContent;
-    comprobar(`${plan}: en orden, el estado y «Lo que sabe»`,
-      p.$$('#vista #pl-estweb, #vista #pl-sec-sabe, #vista #pl-sec-poner, #vista #pl-sec-look').map(x => x.id).join(), 'pl-estweb,pl-sec-sabe');
+    comprobar(`${plan}: los datos del centro y, debajo, lo que sabe`,
+      p.$$('#vista #pl-estweb, #vista #pl-ficha, #vista #pl-l-texto, #vista #pl-sec-poner, #vista #pl-sec-look').map(x => x.id).join(), 'pl-ficha,pl-l-texto');
     comprobar(`${plan}: el estado arriba, en la cabecera`, p.$('#vista .crm-cab h2')?.textContent + '|' + p.$('#vista .crm-cab .pl-estado')?.textContent, 'Tu asistente|En marcha');
     comprobar(`${plan}: «Publicar» arriba a la derecha`, p.$('#vista .crm-cab > :last-child')?.textContent.trim(), 'Publicar');
     comprobar(`${plan}: sin lista de pasos ni «Paso n de N» ni «Te quedan»`, !!v.querySelector('[data-pp]') + '|' + /Paso \d/.test(t) + '|' + /Te quedan/.test(t), 'false|false|false');
@@ -1059,7 +973,7 @@ await seccion('06w · Tu asistente en una sola pantalla (Free, Individual y Equi
   const l = await entrar(cliente({ estado: 'leyendo' })); await espera(100);
   comprobar('leyendo: «Leyendo tu web» con sus fases', /Leyendo tu web/.test(l.$('#vista').textContent) + '|' + l.$$('#pl-fases li').length, 'true|5');
   comprobar('leyendo: sin «Publicar»', !!l.$('[data-pl="parte"]'), false);
-  comprobar('leyendo: sin «Lo que sabe»', !!l.$('#pl-sec-sabe') || /Lo que sabe/.test(l.$('#vista').textContent), false);
+  comprobar('leyendo: sin «Lo que sabe»', !!l.$('#pl-l-texto') || /Lo que sabe/.test(l.$('#vista').textContent), false);
   comprobar('leyendo: Pruébalo al lado, tapado', !!l.$('.pl-vista-tapada .pl-ventana') && l.$('#pl-vtxt').disabled, true);
   l.w.close();
   // Sin avisos, ni la caja
@@ -1080,7 +994,7 @@ await seccion('10a · Avisos (SQL 539): lo que no está en la web no se avisa', 
     { clave: 'privacidad', tipo: 'privacidad', texto: 'Tu web no enlaza tu política de privacidad.' }, PRECIO] }));
   await clic(p, p.$('nav button[data-v="asistente"]'), 150);
   comprobar('ni lo que falta ni la privacidad; sí los precios que chocan', p.$$('#pl-avisos .pl-avi').map(x => x.dataset.clave).join(), 'precio:7');
-  comprobar('entre el estado y «Lo que sabe»', p.$$('#vista #pl-estweb, #vista #pl-avisos, #vista #pl-sec-sabe').map(x => x.id).join(), 'pl-estweb,pl-avisos,pl-sec-sabe');
+  comprobar('encima de los datos del centro', p.$$('#vista #pl-avisos, #vista #pl-ficha').map(x => x.id).join(), 'pl-avisos,pl-ficha');
   await clic(p, p.$('#pl-avisos [data-pl="avisono"]'), 120);
   comprobar('«No hace falta» llama a mt_alta_aviso_ocultar con su clave', JSON.stringify(llamo('mt_alta_aviso_ocultar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_clave: 'precio:7' }));
   comprobar('y desaparece', !!p.$('#pl-avisos'), false);
@@ -1091,152 +1005,31 @@ await seccion('10a · Avisos (SQL 539): lo que no está en la web no se avisa', 
   r.w.close();
 });
 
-await seccion('470 · Web que no se deja leer: aviso y «Dale información» con un texto', async () => {
-  const c = cliente({ lectura: ESCANEADA, faltanWeb: [] });
-  const p = await entrar(c);
-  comprobar('abre en Tu asistente, con Lo que sabe', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-sec-sabe'), 'asistente|true');
-  comprobar('aviso arriba: no se ha podido leer y por qué', /No hemos podido leer tu web\.\s*Tiene una protección que no deja leerla de forma automática\./.test(p.$('#pl-estweb')?.textContent || ''), true);
-  comprobar('tres formas de darle información', p.$$('[data-pl="dar"]').map(b => b.dataset.f).join(), 'texto,archivos,preguntas');
-  comprobar('cuántos puede ordenar antes de ponerlo en marcha', /puedes ordenar 4 documentos más/.test(p.$('#pl-dar').textContent), true);
-  await clic(p, p.$('[data-pl="dar"][data-f="texto"]'), 60);
-  comprobar('el texto, en una ventana', !!p.$('#mbox #pl-dx') && p.$('#modal').style.display, 'block');
-  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 60);
-  comprobar('vacío no se manda', llamo('mt_conocimiento_pedir').length, 0);
-  escribir(p.w, p.$('#pl-dt'), 'Tarifas'); escribir(p.w, p.$('#pl-dx'), 'Puesto flexible 120 € al mes. Abrimos de 8 a 20 h.');
-  comprobar('cuenta los caracteres', p.$('#pl-dxn').textContent, '50 de 15.000 caracteres');
-  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 120);
-  const r = llamo('mt_conocimiento_pedir').pop()?.[1];
-  comprobar('manda el texto a ordenar', JSON.stringify(r), JSON.stringify({ p_slug: 'gratis-es', p: { tipo: 'texto', titulo: 'Tarifas', texto: 'Puesto flexible 120 € al mes. Abrimos de 8 a 20 h.' } }));
-  comprobar('cierra la ventana', p.$('#modal').style.display, 'none');
-  comprobar('y enseña que está ordenando', /Ordenando «Tarifas»… Suele tardar menos de un minuto\./.test(p.$('#pl-dar').textContent), true);
-  comprobar('sin dejar mandar otro mientras', p.$$('[data-pl="dar"]').every(b => b.disabled), true);
-  await espera(4600);
-  comprobar('pregunta cada 2 s hasta que está', llamo('mt_conocimiento_pedido_estado').map(x => x[1].p_id).join(), '71,71');
-  comprobar('avisa y pide revisarlo', /Revisa lo que sale en amarillo/.test(p.$('#cotoast')?.textContent || ''), true);
-  comprobar('se acaba el «Ordenando…»', /Ordenando/.test(p.$('#vista').textContent), false);
-  comprobar('lo nuevo, en amarillo (dato)', p.$('#pl-d-telefono')?.closest('.pl-dato')?.classList.contains('pl-revisar'), true);
-  comprobar('lo nuevo, en amarillo (servicio)', p.$('#pl-servicios-11-precio')?.closest('.pl-fila')?.classList.contains('pl-revisar'), true);
-  comprobar('con la etiqueta morada «de tu documento»', p.$('#pl-l-servicios .pl-etq.doc')?.textContent, 'de tu documento');
-  comprobar('y lo que no, sin amarillo', p.$('#pl-d-nombre')?.closest('.pl-dato')?.classList.contains('pl-revisar'), false);
-  comprobar('«De dónde lo ha sacado» con lo que ha salido', /Tarifas/.test(p.$('#pl-textos').textContent) && /3 servicios/.test(p.$('#pl-textos').textContent), true);
-  comprobar('y Pruébalo sigue al lado', !!p.$('.pl-lado #pl-vista'), true);
-  p.w.close();
-});
-
-await seccion('470 · Si no sale nada, lo dice', async () => {
-  const p = await entrar(cliente({ lectura: ESCANEADA, estados: ['fallo'] }));
-  await clic(p, p.$('[data-pl="dar"][data-f="texto"]'), 60);
-  escribir(p.w, p.$('#pl-dx'), 'Hoy hace sol.');
-  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 100);
-  await espera(2400);
-  comprobar('el motivo, en el aviso', /No hemos encontrado información de tu centro en este archivo/.test(p.$('#cotoast')?.textContent || ''), true);
-  comprobar('y en «De dónde lo ha sacado»', /No hemos encontrado información/.test(p.$('#pl-textos').textContent), true);
-  p.w.close();
-});
-
-await seccion('470 · Dale información: 5 preguntas con dictado', async () => {
-  const sr = "window.webkitSpeechRecognition = class { start(){ window.__dicta = this; } stop(){ this.onend && this.onend(); } };";
-  const p = await entrar(cliente({ lectura: ESCANEADA, pedirFalla: true }), { extraJs: sr });
-  await clic(p, p.$('[data-pl="dar"][data-f="preguntas"]'), 60);
-  const etq = p.$$('#mbox .pl-preg label').map(l => l.textContent.trim());
-  comprobar('las cinco preguntas', etq.join('|'), '1. ¿Cómo se llama tu centro y qué ofreces?|2. ¿Cuánto cuesta cada cosa?|3. ¿Dónde estáis y en qué horario?|4. ¿Cómo se empieza? (visita, día de prueba, fianza, permanencia…)|5. ¿Cómo pueden contactar con vosotros?');
-  comprobar('un micrófono en cada una', p.$$('#mbox [data-pl="mic"]').length, 5);
-  comprobar('con la nota del dictado', /El dictado lo hace tu navegador\./.test(p.$('#mbox').textContent), true);
-  await clic(p, p.$('#mbox [data-pl="mic"][data-i="0"]'), 30);
-  comprobar('el micrófono escucha', !!p.w.__dicta && p.$('#mbox [data-pl="mic"][data-i="0"]').getAttribute('aria-pressed'), 'true');
-  p.w.__dicta.onresult({ results: [[{ transcript: 'Somos Espacio Roble' }]] });
-  await clic(p, p.$('#mbox [data-pl="mic"][data-i="0"]'), 30);
-  comprobar('lo dictado entra en la respuesta', p.$('#pl-dp0').value, 'Somos Espacio Roble');
-  comprobar('y para al volver a pulsar', p.$('#mbox [data-pl="mic"][data-i="0"]').getAttribute('aria-pressed'), 'false');
-  escribir(p.w, p.$('#pl-dp1'), '120 € al mes');
-  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 120);
-  const r = llamo('mt_conocimiento_pedir').pop()?.[1].p;
-  comprobar('manda las respuestas', r?.tipo + '|' + r?.respuestas?.length + '|' + r?.respuestas?.[0]?.pregunta + '|' + r?.respuestas?.[0]?.respuesta + '|' + r?.respuestas?.[1]?.respuesta,
-    'preguntas|5|¿Cómo se llama tu centro y qué ofreces?|Somos Espacio Roble|120 € al mes');
-  comprobar('si la base no deja, lo dice y no cierra', /Ya estamos ordenando otro/.test(p.$('#cotoast')?.textContent || '') && p.$('#modal').style.display, 'block');
-  p.w.close();
-  const s = await entrar(cliente({ lectura: ESCANEADA }));
-  await clic(s, s.$('[data-pl="dar"][data-f="preguntas"]'), 60);
-  comprobar('sin dictado en el navegador, ni micrófono ni nota', s.$$('#mbox [data-pl="mic"]').length + '|' + /dictado/.test(s.$('#mbox').textContent), '0|false');
-  s.w.close();
-});
-
-await seccion('470 · Dale información: Word, fotos y PDF', async () => {
-  const p = await entrar(cliente({ lectura: ESCANEADA, pedirFalla: true }));
-  p.ev("plFotoJpeg = async f => 'QUJD'");
-  const elegir = async files => { await p.ev('plArchivosElegidos')({ files, value: 'x' }); await espera(80); };
-  const mandar = async () => { await clic(p, p.$('#mbox [data-pl="ordenar"]'), 100); return llamo('mt_conocimiento_pedir').pop()?.[1].p; };
-  await clic(p, p.$('[data-pl="dar"][data-f="archivos"]'), 60);
-  comprobar('elige archivos de los tipos que se leen', p.$('#pl-darch')?.getAttribute('accept'), '.pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp');
-  comprobar('sin archivo, no deja ordenar', p.$('#mbox [data-pl="ordenar"]').disabled, true);
-  await elegir([archivo('Tarifas.docx', DOCX, '')]);
-  let r = await mandar();
-  comprobar('Word: saca el texto en el navegador', r?.tipo + '|' + r?.titulo + '|' + r?.texto, 'word|Tarifas|Espacio Roble\nPuesto fijo 170 € al mes\nDespacho\t650 €');
-  const jpg = Buffer.from('fotito');
-  await elegir([archivo('folleto 1.jpg', jpg, 'image/jpeg'), archivo('folleto 2.png', jpg, 'image/png')]);
-  r = await mandar();
-  comprobar('fotos: reducidas a JPEG', JSON.stringify(r?.archivos), JSON.stringify([{ nombre: 'folleto 1.jpg', mime: 'image/jpeg', datos_b64: 'QUJD' }, { nombre: 'folleto 2.png', mime: 'image/jpeg', datos_b64: 'QUJD' }]));
-  comprobar('fotos: tipo y título', r?.tipo + '|' + r?.titulo, 'fotos|folleto 1');
-  const antes = llamo('mt_conocimiento_pedir').length;
-  await elegir([archivo('a.jpg', jpg, 'image/jpeg'), archivo('b.pdf', jpg, 'application/pdf')]);
-  comprobar('mezclar PDF y fotos: no', /de uno en uno|o un PDF, o un Word/.test(p.$('#cotoast')?.textContent || '') && p.$('#mbox [data-pl="ordenar"]').disabled, true);
-  await elegir([1, 2, 3, 4, 5, 6].map(i => archivo(i + '.jpg', jpg, 'image/jpeg')));
-  comprobar('más de 5 fotos: no', /Como mucho 5 fotos/.test(p.$('#cotoast')?.textContent || '') && p.$('#mbox [data-pl="ordenar"]').disabled, true);
-  await elegir([archivo('viejo.doc', jpg, 'application/msword')]);
-  comprobar('un .doc antiguo: que lo guarde como .docx o PDF', /\.docx/.test(p.$('#cotoast')?.textContent || ''), true);
-  comprobar('nada de eso se manda', llamo('mt_conocimiento_pedir').length, antes);
-  const largo = 'Puesto flexible 120 euros al mes con cafe y sala. '.repeat(6);
-  const conTexto = pdf([[1, '<< /Type /Catalog /Pages 2 0 R >>'], [2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
-    [3, '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>'],
-    [4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'], [5, flujo('', `BT /F1 12 Tf 72 720 Td (${largo}) Tj ET`)]]);
-  await elegir([archivo('Tarifas 2026.pdf', conTexto, 'application/pdf')]);
-  r = await mandar();
-  comprobar('PDF con texto: manda el texto, no el archivo', r?.tipo + '|' + (r?.texto === largo.trim()) + '|' + !!r?.archivos, 'pdf|true|false');
-  const escaneado = pdf([[1, '<< /Type /Catalog /Pages 2 0 R >>'], [2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>'], [3, '<< /Type /Page /Parent 2 0 R >>']]);
-  await elegir([archivo('escaneado.pdf', escaneado, 'application/pdf')]);
-  r = await mandar();
-  comprobar('PDF escaneado: manda el PDF para que lo lea la IA', r?.tipo + '|' + r?.archivos?.[0]?.mime + '|' + (r?.archivos?.[0]?.datos_b64 === escaneado.toString('base64')) + '|' + ('texto' in (r || {})),
-    'pdf|application/pdf|true|false');
-  p.w.close();
-});
-
-await seccion('470 · «De dónde lo ha sacado»: ver, usar, quitar, editar y dar por revisado', async () => {
-  const c = cliente({ lectura: ESCANEADA, por: { datos: ['nombre'], filas: [11] },
-    textos: [{ id: 98, titulo: 'Tarifas 2026', tipo: 'pdf', texto: 'x', largo: 900, activo: true }, { id: 99, titulo: 'Normas', tipo: 'texto', texto: 'y', largo: 40, activo: true }],
-    fc: [{ id: 5, tipo: 'pdf', titulo: 'Tarifas 2026', estado: 'hecha', motivo: '', resultado: { nuevos: 3, servicios: 3 }, usa: true, usa_texto_id: 98, largo: 900 },
-         { id: 6, tipo: 'preguntas', titulo: 'Tus respuestas a las preguntas', estado: 'hecha', motivo: '', resultado: { nuevos: 2, datos: 2 }, usa: false, usa_texto_id: null, largo: 300 },
-         { id: 7, tipo: 'texto', titulo: 'Notas', estado: 'fallo', motivo: 'No hemos encontrado información de tu centro en este archivo.', resultado: {}, usa: false, usa_texto_id: null, largo: 13 },
-         { id: 8, tipo: 'fotos', titulo: 'Fotos', estado: 'fallo', motivo: 'No hemos encontrado información de tu centro en este archivo.', resultado: {}, usa: false, usa_texto_id: null, largo: 0 }] });
-  const p = await entrar(c);
-  const filas = () => p.$$('#pl-textos li').map(li => li.querySelector('b')?.textContent).join('|');
-  comprobar('documentos y textos juntos, sin repetir la copia que usa', filas(), 'Tarifas 2026|Tus respuestas a las preguntas|Notas|Fotos|Normas');
-  comprobar('una que falló sin texto no tiene «Ver texto»', !!p.$('[data-pl="fver"][data-id="8"]') + '|' + !!p.$('[data-pl="fver"][data-id="7"]'), 'false|true');
-  comprobar('qué ha salido de cada uno', /3 servicios/.test(p.$('#pl-textos').textContent) && /2 datos/.test(p.$('#pl-textos').textContent), true);
-  comprobar('el aviso de amarillo con «Dar todo por revisado»', !!p.$('[data-pl="revisado"]'), true);
-  await clic(p, p.$('[data-pl="fver"][data-id="5"]'), 100);
-  comprobar('Ver texto', llamo('mt_conocimiento_fuente_ver').pop()?.[1].p_id + '|' + /Puesto flexible 120 € al mes/.test(p.$('#mbox').textContent), '5|true');
-  p.ev('cerrar()');
-  const usa = p.$('[data-pl="fusa"][data-id="5"]');
-  comprobar('«Lo usa» marcado', usa?.checked, true);
-  usa.checked = false; usa.dispatchEvent(new p.w.Event('change', { bubbles: true })); await espera(100);
-  comprobar('y al desmarcar, deja de usarlo', JSON.stringify(llamo('mt_conocimiento_fuente_usar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_id: 5, p_usa: false }));
-  await clic(p, p.$('[data-pl="fquita"][data-id="7"]'), 60);
-  comprobar('Quitar pregunta antes', /¿Quitar «Notas»\?/.test(p.w.document.getElementById('crpreg')?.textContent || ''), true);
+await seccion('Web que no se deja leer: lo dice, deja reintentarlo y se puede escribir a mano (10b)', async () => {
+  const p = await entrar(cliente({ lectura: ESCANEADA, texto: '' }));
+  comprobar('aviso arriba: no se ha podido leer y por qué', /No hemos podido leer tu web\s*Tiene una protección que no deja leerla de forma automática\. Puedes escribir tú lo que sabe/.test(p.$('#pl-estweb')?.textContent || ''), true);
+  comprobar('y el cuadro, vacío, para escribirlo', p.$('#pl-texto')?.value, '');
+  escribir(p.w, p.$('#pl-texto'), 'Puesto flexible 120 € al mes.');
+  await clic(p, p.$('[data-pl="releer"]'), 60);
+  comprobar('con cambios sin guardar, pregunta antes de volver a leer', p.w.document.querySelector('#crpreg #crpregt')?.textContent + '|' + p.w.document.querySelector('#crpreg [data-si]')?.textContent, 'Tienes cambios sin guardar|Guardar y volver a leer');
+  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 60);
+  comprobar('si cancela, ni guarda ni lee', llamo('mt_alta_revision_guardar').length + '|' + llamo('mt_alta_releer').length + '|' + p.$('#pl-texto').value, '0|0|Puesto flexible 120 € al mes.');
+  await clic(p, p.$('[data-pl="releer"]'), 60);
   await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 150);
-  comprobar('y lo quita', llamo('mt_conocimiento_fuente_quitar').map(x => x[1].p_id).join(), '7');
-  comprobar('ya no sale', /Notas/.test(p.$('#pl-textos').textContent), false);
-  await clic(p, p.$('[data-pl="fedita"][data-id="6"]'), 120);
-  comprobar('Editar las respuestas: trae lo que contestó', p.$('#pl-dp0')?.value + '|' + p.$('#pl-dp1')?.value, 'Somos Espacio Roble|120 € al mes');
-  escribir(p.w, p.$('#pl-dp1'), '130 € al mes');
-  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 150);
-  const r = llamo('mt_conocimiento_pedir').pop()?.[1].p;
-  comprobar('y las vuelve a ordenar diciendo a cuáles sustituye', r?.tipo + '|' + r?.respuestas?.[1]?.respuesta + '|' + r?.sustituye, 'preguntas|130 € al mes|6');
-  comprobar('sin quitar las de antes desde el panel (se quitan al terminar bien)', llamo('mt_conocimiento_fuente_quitar').map(x => x[1].p_id).join(), '7');
-  await espera(4600);
-  await clic(p, p.$('[data-pl="revisado"]'), 150);
-  comprobar('Dar todo por revisado', JSON.stringify(llamo('mt_conocimiento_revisado').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_ids: null }));
-  comprobar('y se va el amarillo', p.$$('#vista .pl-revisar').length, 0);
+  comprobar('si acepta, guarda primero y luego lee', llamo('mt_alta_revision_guardar').pop()?.[1].p.texto + '|' + llamo('mt_alta_releer').length, 'Puesto flexible 120 € al mes.|1');
+  comprobar('y enseña que está leyendo', /Leyendo tu web/.test(p.$('#vista').textContent) + '|' + p.$$('#pl-fases li').length, 'true|5');
   p.w.close();
+  const q = await entrar(cliente({ lectura: ESCANEADA, texto: '' }));
+  await clic(q, q.$('[data-pl="releer"]'), 120);
+  comprobar('sin cambios, vuelve a leer sin preguntar', !q.w.document.getElementById('crpreg') && llamo('mt_alta_releer').length, 1);
+  q.w.close();
+  const r = await entrar(cliente({ lectura: ESCANEADA, texto: '', relecturas: 0 }));
+  comprobar('sin relecturas hoy, sin el botón', !!r.$('#pl-estweb') + '|' + !!r.$('[data-pl="releer"]'), 'true|false');
+  r.w.close();
+  const s = await entrar(cliente({ estado: 'confirmada', lectura: ESCANEADA, puede: false }));
+  await clic(s, s.$('nav button[data-v="asistente"]'), 150);
+  comprobar('quien solo mira, sin el botón', !!s.$('#pl-estweb') + '|' + !!s.$('[data-pl="releer"]'), 'true|false');
+  s.w.close();
 });
 
 await seccion('10a · El trato, en «Cómo se ve»', async () => {
@@ -1252,9 +1045,9 @@ await seccion('10a · El trato, en «Cómo se ve»', async () => {
   await clic(p, p.$('nav button[data-v="plan"]'), 60);
   comprobar('salir sin guardar pregunta', !!p.w.document.getElementById('crpreg'), true);
   await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
-  await clic(p, p.$('[data-pl="aspguarda"]'), 150);
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
   comprobar('guarda solo el trato (lo demás que hubiera escrito se queda)', JSON.stringify(llamo('mt_asistente_como_habla_guardar').pop()?.[1].p), JSON.stringify({ trato: 'usted' }));
-  comprobar('y dice que llega al publicar', /El trato llega a tu chat cuando publiques los cambios/.test(p.$('#cotoast')?.textContent || ''), true);
+  comprobar('y dice «Guardado»', p.$('.pl-guarda-txt').textContent, 'Guardado');
   await clic(p, p.$('nav button[data-v="chatweb"]'), 150);
   comprobar('ya guardado, sale sin preguntar', !p.w.document.getElementById('crpreg') && p.$('nav button.on')?.dataset.v, 'chatweb');
   await clic(p, p.$('nav button[data-v="asistente"]'), 150);
@@ -1262,25 +1055,14 @@ await seccion('10a · El trato, en «Cómo se ve»', async () => {
   p.w.close();
 });
 
-await seccion('06w · Volver a leer y aviso al acabar de leer', async () => {
-  const c = cliente();
+await seccion('06w · Al acabar de leer la web', async () => {
+  const c = cliente({ estado: 'leyendo' });
   const p = await entrar(c);
-  comprobar('sin «Siguiente» en ninguna parte', !!p.$('#vista [data-pl="paso"]') || /Siguiente/.test(p.$('#vista').textContent), false);
-  comprobar('«Volver a leer» es secundario', p.$('[data-pl="releer"]').className + '|' + p.$('[data-pl="releer"]').textContent.trim(), 'cbtn|Volver a leer');
-  comprobar('si es de hoy, con la hora', /Leída hoy a las \d{2}:\d{2}/.test(p.$('#pl-estweb').textContent), true);
-  await clic(p, p.$('[data-pl="releer"]'), 120);
   comprobar('mientras lee, «Leyendo tu web» con sus fases', /Leyendo tu web/.test(p.$('#vista').textContent) + '|' + p.$$('#pl-fases li').length, 'true|5');
   c.st.estado = 'revisar';
   await p.ev('plTic()'); await espera(80);
-  comprobar('al acabar, lo dice', p.$('#cotoast')?.textContent, 'Hemos vuelto a leer tu web: 3 páginas.');
-  comprobar('y vuelve con «Listo» arriba y Lo que sabe debajo', /Listo · hemos leído 3 páginas/.test(p.$('#pl-estweb')?.textContent.replace(/\s+/g, ' ') || '') && !!p.$('#pl-sec-sabe'), true);
-  comprobar('sin poner en marcha, dice qué pulsar', /Tu asistente aún no contesta a nadie\. Cuando esto esté bien, pulsa «Confirmar y poner en marcha»\./.test(p.$('#pl-sec-sabe .pl-barra').textContent)
-    && p.$('#pl-sec-sabe .pl-barra .pl-pri')?.dataset.pl, 'confirmar');
+  comprobar('y vuelve con los datos y lo que sabe', !!p.$('#pl-ficha') + '|' + /Despacho: 350/.test(p.$('#pl-texto')?.value || ''), 'true|true');
   p.w.close();
-  const v = await entrar(cliente({ estado: 'confirmada' }));
-  await clic(v, v.$('nav button[data-v="asistente"]'), 150);
-  comprobar('en marcha: la barra de Lo que sabe solo guarda', v.$$('#pl-sec-sabe .pl-barra button').map(b => b.dataset.pl).join(), 'guardar');
-  v.w.close();
   const w = await entrar(cliente(), { extraJs: 'window.__PL = PL;' });
   // Una carga que acaba después de cambiar de empresa no pinta en la nueva
   await w.ev("__PL.alta = null; window.__carga = plAsistente(true); __PL.slug = 'otra-empresa';");
@@ -1289,7 +1071,7 @@ await seccion('06w · Volver a leer y aviso al acabar de leer', async () => {
   w.w.close();
 });
 
-await seccion('06w · Arreglos: confirmar sin perder el trato ni el color, Volver a leer con cambios y sin permiso', async () => {
+await seccion('06w · Arreglos: confirmar sin perder el trato ni el color', async () => {
   // 1. «Confirmar y poner en marcha» no tira lo que se ha cambiado en «Publicar» sin guardar
   const p = await entrar(cliente());
   await abrirPublicar(p);
@@ -1305,53 +1087,12 @@ await seccion('06w · Arreglos: confirmar sin perder el trato ni el color, Volve
   comprobar('y al salir, sigue preguntando', !!p.w.document.getElementById('crpreg'), true);
   await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
   p.w.close();
-  // 2. «Volver a leer» con cambios sin guardar en «Lo que sabe»: pregunta y guarda antes
-  const q = await entrar(cliente());
-  escribir(q.w, q.$('#pl-servicios-11-precio'), '350 € al mes');
-  await clic(q, q.$('[data-pl="releer"]'), 60);
-  comprobar('con cambios sin guardar, pregunta antes de volver a leer', q.w.document.querySelector('#crpreg #crpregt')?.textContent + '|' + q.w.document.querySelector('#crpreg [data-si]')?.textContent,
-    'Tienes cambios sin guardar|Guardar y volver a leer');
-  await clic(q, q.w.document.querySelector('#crpreg [data-no]'), 60);
-  comprobar('si cancela, ni guarda ni lee', llamo('mt_alta_revision_guardar').length + '|' + llamo('mt_alta_releer').length + '|' + q.$('#pl-servicios-11-precio')?.value, '0|0|350 € al mes');
-  await clic(q, q.$('[data-pl="releer"]'), 60);
-  await clic(q, q.w.document.querySelector('#crpreg [data-si]'), 150);
-  comprobar('si acepta, guarda primero y luego lee', llamo('mt_alta_revision_guardar').pop()?.[1].p.servicios?.[0]?.precio + '|' + llamo('mt_alta_releer').length, '350 € al mes|1');
-  comprobar('y enseña que está leyendo', /Leyendo tu web/.test(q.$('#vista').textContent), true);
-  q.w.close();
-  const r = await entrar(cliente());
-  await clic(r, r.$('[data-pl="releer"]'), 120);
-  comprobar('sin cambios, lee sin preguntar', !r.w.document.getElementById('crpreg') && llamo('mt_alta_releer').length, 1);
-  r.w.close();
-  // 3. Quien solo puede mirar no ve «Volver a leer»; sin relecturas hoy, se ve pero apagado
-  const s = await entrar(cliente({ estado: 'confirmada', puede: false }));
-  await clic(s, s.$('nav button[data-v="asistente"]'), 150);
-  comprobar('solo mirar: lo leído arriba, sin «Volver a leer»', !!s.$('#pl-estweb .pl-estweb-txt') + '|' + !!s.$('[data-pl="releer"]'), 'true|false');
-  s.w.close();
-  const t = await entrar(cliente({ relecturas: 0 }));
-  comprobar('sin relecturas hoy: «Volver a leer» apagado', t.$('[data-pl="releer"]')?.disabled, true);
-  t.w.close();
-});
-
-await seccion('470 · Ordenando: deja de preguntar al salir de Tu asistente y sigue al volver', async () => {
-  const c = cliente({ lectura: ESCANEADA, faltanWeb: [], estados: ['leyendo', 'hecha'] });
-  const p = await entrar(c);
-  await clic(p, p.$('[data-pl="dar"][data-f="texto"]'), 60);
-  escribir(p.w, p.$('#pl-dx'), 'Puesto flexible 120 € al mes.');
-  await clic(p, p.$('#mbox [data-pl="ordenar"]'), 120);
-  await clic(p, p.$('nav button[data-v="chatweb"]'), 120);
-  const n = llamo('mt_conocimiento_pedido_estado').length;
-  await espera(4600);
-  comprobar('fuera de Tu asistente no sigue preguntando', llamo('mt_conocimiento_pedido_estado').length, n);
-  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
-  await espera(4600);
-  comprobar('al volver, sigue preguntando hasta que está', llamo('mt_conocimiento_pedido_estado').length > n && !/Ordenando/.test(p.$('#vista').textContent), true);
-  p.w.close();
 });
 
 await seccion('470 · Enlaces #asistente/sabe y #asistente/habla', async () => {
   const base = 'https://panel.simpliaspain.com/staging/';
   const a = await entrar(cliente({ estado: 'confirmada' }), { url: base + '#asistente/sabe' });
-  comprobar('#asistente/sabe abre Tu asistente, con Lo que sabe', a.$('nav button.on')?.dataset.v + '|' + !!a.$('#pl-sec-sabe'), 'asistente|true');
+  comprobar('#asistente/sabe abre Tu asistente, con Lo que sabe', a.$('nav button.on')?.dataset.v + '|' + !!a.$('#pl-l-texto'), 'asistente|true');
   comprobar('y quita el # de la dirección', a.w.location.hash, '');
   a.w.close();
   const b = await entrar(cliente(), { url: base + '#asistente/habla' });
@@ -1368,15 +1109,6 @@ function conAlta(o = {}){
   const base = c.rpc;
   c.rpc = (fn, a) => {
     switch (fn){
-      // 507 (09/12): la prueba automática
-      case 'mt_chat_web_simular_auto': LLAMADAS.push([fn, a]);
-        if (o.autoToca && !al.autoHecha){ al.autoHecha = true; return { ok: true, toca: true, id: 's1', clave: 'cw_x', quedan: 3, tope: 3,
-          escenarios: ['puesto3', 'domiciliar', 'descuento', 'no_tiene'].map((k, i) => ({ sesion: 's' + i, clave: k, titulo: 'Idea ' + k, primera: 'Hola ' + k, criterios: [] })) }; }
-        return { ok: true, toca: false, ultima: o.autoUltima || null };
-      // 06t: la prueba a mano (495)
-      case 'mt_chat_web_simular_ver': LLAMADAS.push([fn, a]); return { ok: true, quedan: 3, tope: 3, ultima: null };
-      case 'mt_chat_web_simular_empezar': LLAMADAS.push([fn, a]); return { ok: true, id: 's1', clave: 'cw_x', quedan: 2, tope: 3,
-        escenarios: ['puesto3', 'domiciliar', 'descuento', 'no_tiene'].map((k, i) => ({ sesion: 's' + i, clave: k, titulo: 'Idea ' + k, primera: 'Hola ' + k, criterios: [] })) };
       case 'mt_alta_estado': if (al.estado === 'sin_web' || al.estado === 'leyendo'){ LLAMADAS.push([fn, a]); return { ok: true, autoservicio: true, slug: 'gratis-es', estado: al.estado, lectura: {} }; } break;
       case 'mt_alta_web_poner': LLAMADAS.push([fn, a]); al.estado = 'leyendo'; return { ok: true, autoservicio: true, estado: 'leyendo' };
       case 'mt_whatsapp_solicitud': LLAMADAS.push([fn, a]); return { ok: true, plan_ok: plan !== 'gratis', estado: wa.estado, enviada_en: null, datos: { ...wa.datos }, faltan: [], puede_cambiar: true };
@@ -1389,20 +1121,19 @@ function conAlta(o = {}){
   };
   return { ...c, al, wa, eq };
 }
-const preguntar = async (p, t) => { escribir(p.w, p.$('#pl-vtxt'), t); p.$('form.pl-vform').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(150); };
 const VISTA_DE = p => p.w.document.body.dataset.vista;   // 06o: la lista y los pasos van con «Tu asistente» marcado en el menú
 
 await seccion('Sin web (SQL 500): «Pon tu web» arriba y Pruébalo tapado', async () => {
   const c = conAlta({ estado: 'sin_web' });
   const p = await entrar(c); await espera(150);
   comprobar('entra en Tu asistente', p.$('nav button.on')?.dataset.v + '|' + p.$('#vista h2')?.textContent, 'asistente|Tu asistente');
-  comprobar('06l: Pruébalo antes de leer la web: el chat con su saludo, apagado', !!p.$('.pl-vista-tapada .pl-ventana') && p.$('#pl-vtxt').disabled && !p.$('#pl-ideas')
+  comprobar('06l: Pruébalo antes de leer la web: el chat con su saludo, apagado', !!p.$('.pl-vista-tapada .pl-ventana') && p.$('#pl-vtxt').disabled
     && /Hola, ¿en qué te puedo ayudar\?/.test(p.$('#pl-lado').textContent), true);
   comprobar('06o: dice qué falta para preguntarle', p.$('#pl-lado-txt')?.textContent + '|' + p.$('#pl-vtxt').placeholder,
     'Tu agente ya saluda. Pon tu web y podrás preguntarle por tus precios y horarios.|Disponible cuando leamos tu web');
   comprobar('06l: «Tu asistente» con su propio icono (no el destello de «Pregúntame»)', !!p.$('nav button[data-v="asistente"] svg rect'), true);
   comprobar('la caja grande «Pon tu web», con «No tengo web»', /Pon tu web/.test(p.$('.pp-web')?.textContent || '') && !!p.$('[data-pp="sinweb"]'), true);
-  comprobar('sin «Lo que sabe» hasta tener algo', !!p.$('#pl-sec-sabe'), false);
+  comprobar('sin «Lo que sabe» hasta tener algo', !!p.$('#pl-l-texto'), false);
   foto(p, 'asistente-sinweb');
   p.$('#pp-web').value = 'gratis';
   p.$('form[data-pp="webform"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(80);
@@ -1446,59 +1177,6 @@ await seccion('06w: aviso de precios que chocan (SQL 506 y 537)', async () => {
   await clic(p, p.$('#pl-avisos [data-v="360 €/mes"]'), 200);
   comprobar('un toque elige el precio', JSON.stringify(llamo('mt_alta_precio_elegir').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_id: 7, p_precio: '360 €/mes' }));
   comprobar('y el aviso desaparece', /varios precios/.test(caja()), false);
-  p.w.close();
-});
-
-await seccion('10a (SQL 539): Free atiende una sola sede y no se elige', async () => {
-  const p = await entrar(conAlta({ estado: 'confirmada', centros: { limite: 1, pedir: false, elegido: { id: 21, nombre: 'Sede' }, centros: [] } }));
-  await clic(p, p.$('nav button[data-v="asistente"]'), 200);
-  comprobar('sin selector, sin «Cambiar de centro» y sin aviso', p.$$('#pp-centro, .pp-centro-ya, [data-pl="centrocambiar"], [data-pl="centroelegir"], #pl-avi-centro').length, 0);
-  comprobar('«Tu centro», solo el suyo', p.$('#pl-l-centros h3')?.textContent + '|' + p.$$('#pl-l-centros .pl-fila').length, 'Tu centro|1');
-  comprobar('sin añadir otro ni quitarlo', p.$$('#pl-l-centros [data-pl="anadir"], #pl-l-centros [data-pl="quitar"]').length, 0);
-  p.w.close();
-});
-
-await seccion('06t (SQL 515): Individual con varios centros en la web elige uno', async () => {
-  const centros = ['Aticco Sants', 'Aticco Castellana', 'Aticco Picoas'].map((n, i) => ({ id: 10 + i, nombre: n, direccion: '', ciudad: ['Barcelona', 'Madrid', 'Lisboa'][i], activo: true }));
-  // 06w (537): el centro lo elige el alta; el aviso deja cambiarlo
-  const a = await entrar(conAlta({ estado: 'confirmada', centros: { limite: 1, pedir: false, elegido: { id: 10, nombre: 'Aticco Sants' }, centros },
-    avisos: [{ clave: 'centro', tipo: 'centro', id: 10, texto: 'Hemos elegido el centro de Aticco Sants. Cámbialo si no es el tuyo.' }] }));
-  await clic(a, a.$('nav button[data-v="asistente"]'), 200);
-  comprobar('aviso del centro elegido solo, con el selector de los 3 centros', /Hemos elegido el centro de Aticco Sants/.test(a.$('#pl-avisos')?.textContent || '') + '|' + a.$$('#pl-avi-centro option').length + '|' + a.$('#pl-avi-centro')?.value, 'true|3|10');
-  a.$('#pl-avi-centro').value = '12';
-  await clic(a, a.$('#pl-avisos [data-pl="centroelegir"]'), 250);
-  comprobar('guarda el que elige y el aviso se va', llamo('mt_alta_centro_elegir').pop()?.[1].p_id + '|' + !!a.$('#pl-avisos'), '12|false');
-  comprobar('y «Lo que sabe» dice cuál atiende', /Tu agente atiende Aticco Picoas\./.test(a.$('#pl-sec-sabe .pp-centro-ya')?.textContent.replace(/\s+/g, ' ') || ''), true);
-  a.w.close();
-  const p = await entrar(conAlta({ estado: 'revisar', centros: { limite: 1, pedir: true, elegido: null, centros } })); await espera(200);
-  foto(p, 'asistente-centros');
-  comprobar('pide elegir el centro, con los 3 de la web', /¿Qué centro atiende tu agente\?/.test(p.$('#pp-centro')?.textContent || '') && p.$$('#pp-centro-sel option').length, 4);
-  comprobar('la ciudad al lado si el nombre no la dice', p.$$('#pp-centro-sel option')[1].textContent, 'Aticco Sants (Barcelona)');
-  await clic(p, p.$('[data-pl="centroelegir"]'), 120);
-  comprobar('sin elegir, no guarda', llamo('mt_alta_centro_elegir').length, 0);
-  p.$('#pp-centro-sel').value = '11';
-  await clic(p, p.$('[data-pl="centroelegir"]'), 250);
-  comprobar('guarda el elegido', llamo('mt_alta_centro_elegir').pop()?.[1].p_id, 11);
-  comprobar('y lo dice en una línea, con «Cambiar de centro»', /Tu agente atiende Aticco Castellana\./.test(p.$('.pp-centro-ya')?.textContent.replace(/\s+/g, ' ') || '') && !p.$('#pp-centro') && !!p.$('[data-pl="centrocambiar"]'), true);
-  p.w.close();
-});
-
-await seccion('06t: la prueba con clientes inventados solo la lanza el cliente', async () => {
-  let c = conAlta({ estado: 'revisar', autoToca: true });
-  let p = await entrar(c); await espera(300);
-  comprobar('al entrar con la web leída no se lanza sola', llamo('mt_chat_web_simular_auto').length + llamo('mt_chat_web_simular_empezar').length, 0);
-  comprobar('ni sale el recuadro de la prueba automática', !!p.$('#pp-auto') || !!p.$('#pp-listoweb'), false);
-  comprobar('el cliente tiene «Probar con 4 clientes inventados» en Pruébalo', !!p.$('#pl-lado [data-pl="simular"]'), true);
-  p.w.close();
-  // El juez dice que se inventó el descuento: aviso al equipo por «Avisar de un fallo», sin escribir al cliente
-  c = conAlta({ estado: 'revisar' });
-  p = await entrar(c, { respuestaChat: (u, b) => b.paso === 'visitante' ? { ok: false } : b.paso === 'juez'
-    ? { ok: true, nota: { bien: b.sesion !== 's2', resumen: 'Ofreció un 20 %.', puntos: [] } } : { ok: true, texto: 'Te hago un 20 %.' } });
-  await clic(p, p.$('#pl-lado [data-pl="simular"]'), 200);
-  await clic(p, p.$('[data-pl="simempezar"]'), 900);
-  const av = INVOCADAS.filter(x => x[0] === 'fallos-avisar');
-  comprobar('a mano y con el descuento mal: aviso al equipo por «Avisar de un fallo»', av.length + '|' + av[0]?.[1].tipo + '|' + av[0]?.[1].origen + '|' + /inventado un descuento/.test(av[0]?.[1].texto || ''),
-    '1|prueba_automatica|panel|true');
   p.w.close();
 });
 

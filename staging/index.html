@@ -3370,9 +3370,6 @@ nav button[hidden]{display:none!important}
 .pl-cfila small{display:block;color:var(--gris-texto, #6B7080);font-size:12px;margin-top:2px}
 .pl-conserva-d .pl-pacc{display:flex;gap:8px;flex-wrap:wrap}
 .pl-etq{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;background:var(--fondo-hueco);color:var(--tinta-suave);vertical-align:1px}
-.pl-etq.falta{background:var(--ambar-fondo);color:var(--ambar-texto)}
-.pl-etq.tuyo{background:var(--verde-fondo);color:var(--verde-texto)}
-.pl-etq.web{background:var(--azul-suave);color:var(--azul-texto)}
 .pl-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pl-casilla{display:flex;align-items:center;gap:8px;font-weight:500;margin:14px 0 0;cursor:pointer}
 .pl-casilla input{width:16px;height:16px;margin:0;flex:none}
@@ -3416,9 +3413,8 @@ nav button[hidden]{display:none!important}
 .pl-prueba .pl-vista{padding:0}
 .pl-prueba .pl-ventana{height:460px;border-radius:0;box-shadow:none;border-top:1px solid var(--linea)}
 .pl-prueba .pl-burbuja{display:none}
-.pl-prueba .pl-ideas{margin:0;padding:6px 18px 4px;border-top:1px solid var(--linea)}
 .pl-prueba-pie{margin:0;padding:10px 18px 14px}
-.pl-prueba .pl-simentrada{margin:0;padding:0 18px 16px;border-top:0}
+.pl-prueba-pie:empty{display:none}
 .pl-vista-tapada .pl-vform textarea::placeholder{color:var(--gris)}
 .pl-vista-tapada .pl-vform{background:#F7F8FA}
 /* 06w: «← Conexiones» encima del formulario de WhatsApp */
@@ -3468,24 +3464,6 @@ nav button[hidden]{display:none!important}
 .pl-paginas b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-paginas small{font-size:12px;color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-paginas input:not(:checked)+span b{color:var(--gris-claro);text-decoration:line-through}
-/* 06m: lo leído, plegado y sin casillas, con su estado */
-.pl-leido{margin:4px 0 14px}
-.pl-leido summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
-.pl-leido .pl-paginas li{display:flex;align-items:center;gap:12px;padding:10px 4px}
-.pl-leido .pl-paginas li>span:first-child{flex:1}
-.pl-est{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--verde-tenue,#ECFDF3);color:var(--verde-texto,#067647)}
-.pl-est.no{background:var(--fondo-hueco,#F2F4F7);color:var(--gris)}
-/* 06w (09/12, como Chatbase): Tu asistente en una sola pantalla */
-.pl-estweb{padding:16px 18px}
-.pl-estweb-cab{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.pl-estweb-ico{flex:none;width:34px;height:34px;border-radius:999px;display:grid;place-items:center;background:#EEF5FF;color:#0070E0;font-weight:800;font-size:16px}
-.pl-estweb-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.pl-estweb.mal .pl-estweb-ico{background:#FEF3F2;color:var(--rojo-texto,#B42318)}
-.pl-estweb-cuerpo{flex:1 1 240px;min-width:0}
-.pl-estweb-txt{margin:0;font-size:15px;line-height:1.45;color:var(--tinta);overflow-wrap:anywhere}
-.pl-estweb-cuerpo .pl-meta{margin:2px 0 0}
-.pl-estweb .pl-leido{margin:12px 0 0}
-.pl-estweb .cbtn{width:auto;margin:0}
 .pl-avisos{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
 .pl-avi{border:1px solid var(--azul-borde);background:#F5F9FF;border-radius:14px;padding:12px 14px}
 .pl-avi>p{margin:0;font-size:14.5px;line-height:1.45;color:var(--tinta);overflow-wrap:anywhere}
@@ -3499,36 +3477,97 @@ nav button[hidden]{display:none!important}
 .pl-avi-no:hover{color:var(--tinta)}
 .pl-sec{margin:28px 0 0;scroll-margin-top:calc(var(--hdralto,64px) + 16px)}
 .pl-sec-t{margin:0 0 12px;font-size:18px;color:var(--tinta)}
-#vista .pl-borr + .pl-sec{margin-top:0}
+.pl-leido{margin:4px 0 14px}
+.pl-leido summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
 .pl-comopegar .crm-vistas{margin:12px 0}
-.pl-mas-datos{margin:0 0 14px}
 .crm-cab.pl-cab{align-items:center}
 .pl-cab .btn,.pl-cab .cbtn{margin:0;width:auto;white-space:nowrap}
 
-/* 2. Lo que sabe */
-.pl-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px}
-.pl-dato.ancho{grid-column:1/-1}
-.pl-fila{border:1px solid var(--linea);border-radius:12px;padding:14px 14px 10px;margin-bottom:12px}
-.pl-fila.borrada{opacity:.5}
-.pl-fila.borrada input,.pl-fila.borrada textarea{text-decoration:line-through}
-.pl-rej{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
-.pl-rej .ancho{grid-column:1/-1}
-.pl-rej input,.pl-rej textarea{margin-bottom:10px!important;font-size:14px!important;padding:10px 12px!important}
-.pl-rej label{font-size:12.5px;margin-bottom:5px}
-.pl-pie{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.pl-textos{list-style:none;margin:0;padding:0}
-.pl-textos li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--linea);flex-wrap:wrap}
-.pl-textos li.apagado .pl-tt b{color:var(--gris)}
-.pl-tipo{font-size:11px;font-weight:800;padding:4px 7px;border-radius:7px;background:var(--aire);color:var(--profundo);flex:none}
-.pl-tt{flex:1 1 200px;min-width:0;display:flex;flex-direction:column}
-.pl-tt b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl-tt small{font-size:12px;color:var(--gris)}
-.pl-barra{position:sticky;bottom:12px;z-index:5;display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;padding:12px;border-radius:16px;
-  background:var(--vidrio-fuerte);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--vidrio-borde);box-shadow:var(--sombra-2)}
-.pl-barra .btn{margin:0}
-.pl-barra-conf{align-items:center}
-.pl-barra-conf .pl-meta{flex:1 1 260px;margin:0;color:var(--tinta-suave)}
-.pl-barra .btn:not(.pl-pri){background:var(--aire);color:var(--profundo)}
+/* 2. Lo que sabe (10b): la ficha del centro, el texto y la cápsula de guardar */
+.pl-avisos + .pl-marcha{margin-top:16px}
+.pl-marcha{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#EEF5FF}
+.pl-marcha p{flex:1 1 220px;margin:0;font-size:14.5px;font-weight:600;color:var(--tinta)}
+.pl-marcha .btn{margin:0}
+.pl-ficha{padding:0;overflow:hidden;box-shadow:0 1px 2px rgba(10,14,26,.04),0 12px 32px -18px rgba(0,80,200,.22)}
+.pl-ficha-cab{display:flex;align-items:center;gap:16px;padding:22px 24px 20px;background:linear-gradient(120deg,#E3EFFF,#F4F9FF 62%,#FBFDFF)}
+.pl-ficha-cab>div{flex:1;min-width:0}
+.pl-ficha-logo{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:17px;overflow:hidden;background:var(--cc,#0080FF);color:var(--ct,#fff);
+  font-size:26px;font-weight:800;box-shadow:0 0 0 3px #fff,0 8px 20px -6px rgba(10,14,26,.28)}
+.pl-ficha-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.pl-ficha .pl-ficha-cab h3{margin:0;font-size:13px;font-weight:600;color:#45618F}
+#vista .pl-ficha-nombre{display:block;width:calc(100% + 10px);margin:1px 0 0 -10px;padding:2px 9px;border:1px solid transparent;border-radius:9px;background:transparent;font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--tinta);text-overflow:ellipsis}
+#vista .pl-ficha-nombre:hover:not([readonly]){background:rgba(255,255,255,.7)}
+#vista .pl-ficha-nombre:focus{outline:none;background:#fff;border-color:var(--pulso);box-shadow:0 0 0 3px rgba(27,124,255,.15)}
+.pl-ficha-rej{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;padding:18px 20px 20px}
+.pl-ft{display:flex;align-items:flex-start;gap:12px;padding:11px 14px 9px 12px;border:1px solid #E7EEF8;border-radius:14px;background:#F8FBFF;cursor:text;transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease}
+.pl-ft.ancho{grid-column:1/-1}
+.pl-ft>div{flex:1;min-width:0}
+.pl-ft-ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#fff;color:#0070E0;box-shadow:0 1px 3px rgba(0,60,150,.13)}
+.pl-ft-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pl-ft label{margin:0;font-size:12.5px;font-weight:500;color:var(--gris);line-height:1.4;cursor:text}
+#vista .pl-ft :is(input,textarea){display:block;width:100%;min-height:0;margin:0;padding:1px 0 2px;border:0;border-radius:0;background:none;box-shadow:none;resize:none;overflow:hidden;font:inherit;font-size:15px;font-weight:600;line-height:1.45;color:var(--tinta);text-overflow:ellipsis}
+#vista .pl-ft :is(input,textarea):focus{outline:none}
+@media (hover:hover){.pl-ft:hover:not(:has([readonly])){border-color:#C9DDF8;background:#F2F8FF}}
+#vista .pl-ft:focus-within{border-color:var(--pulso);background:#fff;box-shadow:0 0 0 3px rgba(27,124,255,.14)}
+.pl-ficha-rej:empty{display:none}
+.pl-ficha-mas{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 20px}
+.pl-ficha-rej:empty+.pl-ficha-mas{padding-top:18px}
+.pl-ficha-mas button{padding:7px 13px;border:1px dashed #B7CDEB;border-radius:999px;background:none;font:inherit;font-size:13px;font-weight:600;color:#0A5FD6;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.pl-ficha-mas button:hover{background:#EEF5FF;border-color:#7FB0F5}
+.pl-caja{padding:0;overflow:hidden;box-shadow:0 1px 2px rgba(10,14,26,.04),0 12px 32px -18px rgba(0,80,200,.22);transition:border-color .15s ease,box-shadow .15s ease}
+.pl-caja:focus-within:has(#pl-texto:focus){border-color:var(--pulso);box-shadow:0 0 0 3px rgba(27,124,255,.12)}
+.pl-caja-cab{padding:20px 24px 16px}
+.pl-caja .pl-caja-cab h3{margin:0;font-size:18px}
+.pl-caja-cab p{margin:3px 0 0;font-size:14px;line-height:1.45;color:var(--tinta-suave)}
+#vista textarea#pl-texto{display:block;width:100%;height:min(62vh,620px);min-height:260px;margin:0;padding:20px 24px 28px;border:0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);border-radius:0;
+  background:#FCFDFF;resize:vertical;font:inherit;font-size:15px;line-height:1.7;color:#1B2436;scrollbar-width:thin;scrollbar-color:#CBD5E1 transparent}
+#vista textarea#pl-texto:focus{outline:none;background:#fff;border-color:var(--linea)}
+#vista textarea#pl-texto::placeholder{color:var(--gris)}
+.pl-caja-pie{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding:15px 24px 17px}
+.pl-caja-n{font-size:12.5px;color:var(--gris);font-variant-numeric:tabular-nums}
+.pl-interr{display:flex;align-items:center;gap:13px;margin:0;font-weight:500;cursor:pointer}
+.pl-interr input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pl-interr i{flex:none;position:relative;width:42px;height:25px;border-radius:999px;background:#C6D0DE;transition:background-color .18s ease}
+.pl-interr i::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(10,14,26,.28);transition:transform .18s cubic-bezier(.23,1,.32,1)}
+.pl-interr input:checked+i{background:var(--pulso)}
+.pl-interr input:checked+i::after{transform:translateX(17px)}
+.pl-interr input:focus-visible+i{box-shadow:0 0 0 3px rgba(27,124,255,.3)}
+.pl-interr input:disabled~*{opacity:.6;cursor:default}
+.pl-interr b{display:block;font-size:14.5px;font-weight:600;color:var(--tinta)}
+.pl-interr small{display:block;margin-top:1px;font-size:13px;line-height:1.4;color:var(--gris)}
+/* Guardar */
+.pl-guarda-zona{position:sticky;bottom:22px;z-index:15;height:0;margin-top:84px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.pl-guarda{display:flex;align-items:center;gap:12px;max-width:100%;padding:7px 7px 7px 20px;border-radius:999px;background:#0A0E1A;color:#fff;white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 2px 6px rgba(10,14,26,.18),0 18px 44px -10px rgba(10,14,26,.5);
+  opacity:0;transform:translateY(14px) scale(.97);transition:opacity .16s ease-out,transform .2s cubic-bezier(.23,1,.32,1)}
+.pl-guarda:not([data-e=""]){opacity:1;transform:none;pointer-events:auto;transition-duration:.22s,.32s}
+.pl-guarda-txt{font-size:14.5px;font-weight:600;letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+.pl-guarda button{min-height:42px;padding:0 22px;border:0;border-radius:999px;background:#0080FF;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;transition:background-color .15s ease,transform .12s ease-out}
+.pl-guarda button:hover{background:#1A8DFF}
+.pl-guarda button:active{transform:scale(.97)}
+.pl-guarda button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pl-guarda-ico{display:none;place-items:center;flex:none;width:24px;height:24px;margin-left:-8px;border-radius:50%}
+.pl-guarda-ico svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pl-guarda:is([data-e="guardando"],[data-e="hecho"]) button{display:none}
+.pl-guarda:is([data-e="guardando"],[data-e="hecho"]){min-height:56px;padding:7px 22px}
+.pl-guarda:is([data-e="guardando"],[data-e="hecho"]) .pl-guarda-ico{display:grid}
+.pl-guarda[data-e="hecho"] .pl-guarda-ico{background:#0080FF}
+.pl-guarda[data-e="guardando"] .pl-guarda-ico svg{display:none}
+.pl-guarda[data-e="guardando"] .pl-guarda-ico::before{content:'';width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.28);border-top-color:#fff;box-sizing:border-box;animation:plgira .8s linear infinite}
+@media (prefers-reduced-motion:reduce){.pl-guarda{transform:none;transition:opacity .16s linear}}
+@media (max-width:700px){
+  .pl-ficha-cab{padding:18px 16px 16px;gap:13px}
+  .pl-ficha-logo{width:52px;height:52px;border-radius:15px;font-size:22px}
+  #vista .pl-ficha-nombre{font-size:20px}
+  .pl-ficha-rej{padding:14px 12px 14px;grid-template-columns:1fr}
+  .pl-ficha-mas{padding:0 12px 16px}
+  .pl-caja-cab{padding:18px 16px 14px}
+  #vista textarea#pl-texto{padding:16px;font-size:16px;line-height:1.6;height:58vh}
+  .pl-caja-pie{padding:14px 16px 16px}
+  .pl-guarda-zona{bottom:calc(18px + env(safe-area-inset-bottom,0px));justify-content:flex-start}
+  .pl-guarda{gap:10px;padding-left:16px}
+  .pl-guarda button{padding:0 18px}
+}
 .pl-modal label{margin-top:4px}
 .pl-modal .co-sel{width:100%;margin-bottom:16px}
 .pl-horario{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;align-items:center;margin-bottom:14px}
@@ -3540,42 +3579,8 @@ nav button[hidden]{display:none!important}
 .pl-rejilla.solo{grid-template-columns:minmax(0,1fr)}
 .pl-principal{min-width:0}
 .pl-lado{position:sticky;top:calc(var(--hdralto,64px) + 16px)}
-.pl-lado details{margin:0}
-.pl-lado summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.pl-lado summary::-webkit-details-marker{display:none}
-.pl-lado summary span{display:flex;flex-direction:column;gap:2px}
-.pl-lado summary b{font-size:15px}
-.pl-lado summary small{font-size:12.5px;color:var(--gris);font-weight:500}
-.pl-lado summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(45deg);flex:none;margin-right:4px}
-.pl-lado details[open] summary::after{transform:rotate(-135deg)}
-.pl-lado details:not([open]) summary{margin-bottom:0}
 .pl-lado .pl-ventana{height:480px}
-/* «Dale información» */
-.pl-formas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.pl-forma{display:flex;flex-direction:column;gap:4px;padding:14px;border:1.5px dashed var(--gris-claro);border-radius:12px;background:var(--blanco);
-  font:inherit;color:var(--tinta);text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s}
-.pl-forma b{font-size:14.5px}
-.pl-forma span{font-size:12.5px;color:var(--gris);line-height:1.45}
-.pl-forma:hover:not(:disabled),.pl-forma:focus-visible{border-color:var(--pulso);background:var(--aire)}
-.pl-forma:disabled{opacity:.55;cursor:default}
-.pl-ordenando{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--aire);color:var(--profundo);font-size:13.5px;font-weight:600}
-.pl-ordenando .pl-gira{width:16px;height:16px;border-width:2px;flex:none}
-.pl-dar .pl-meta:last-child{margin:10px 0 0}
-.pl-etq.doc{background:#EFEBFF;color:#5B3FD6}
-.pl-revisar input,.pl-revisar textarea,.pl-fila.pl-revisar{background:var(--ambar-tenue)!important}
-.pl-fila.pl-revisar{border-color:var(--ambar-fondo)}
-.pl-revisa{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--ambar-tenue);color:var(--ambar-texto)}
-.pl-revisa .cbtn{flex:none}
-.pl-preg{padding:10px 0;border-bottom:1px solid var(--linea)}
-.pl-preg:last-of-type{border-bottom:0}
-.pl-preg label{display:block;font-weight:600;margin-bottom:6px}
-.pl-mic{display:flex;gap:8px;align-items:flex-start}
-#mbox .pl-modal .pl-mic textarea{margin-bottom:0;min-height:64px}
-.pl-micb{flex:none;width:42px;height:42px;padding:0;display:grid;place-items:center}
-.pl-micb svg,.pl-candado svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pl-micb.on{background:var(--rojo-fondo);color:var(--rojo-texto);border-color:var(--rojo-texto)}
-.pl-vertexto{white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.55;max-height:55vh;overflow:auto;background:var(--fondo-hueco);padding:14px;border-radius:10px;margin:0 0 12px}
-.pl-vresp{font-size:14px;line-height:1.55;margin:0 0 12px}
+.pl-candado svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .pl-chip{position:relative;margin:0;cursor:pointer}
 .pl-chip input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
@@ -3583,7 +3588,6 @@ nav button[hidden]{display:none!important}
 .pl-chip input:checked+span{border-color:var(--pulso);background:var(--aire);color:var(--pulso-texto)}
 .pl-chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(27,124,255,.25)}
 .pl-chip input:disabled+span{opacity:.6;cursor:default}
-.pl-pegado{margin:-10px 0 14px}
 .pl-candado{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0;padding:12px 14px;border-radius:10px;background:var(--fondo-hueco);color:var(--tinta-suave);font-size:13px;line-height:1.5}
 .pl-candado svg{flex:none;margin-top:1px}
 /* 10a: «Cómo se ve» */
@@ -3648,30 +3652,11 @@ nav button[hidden]{display:none!important}
 .pl-b.v{align-self:flex-end;background:var(--cc,var(--pulso));color:var(--ct,#fff);border-bottom-right-radius:4px}
 .pl-b time{display:block;font-size:11px;opacity:.65;margin-top:4px}
 .pl-vsug{display:flex;flex-wrap:wrap;gap:6px}
-/* 06/12 (idea de Chatbase, SQL 491): borrador, «Publicar» y versiones */
-.pl-borr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--gris)}
-.pl-borr.sucio{padding:10px 10px 10px 16px;border-radius:12px;background:var(--ambar-tenue);color:var(--ambar-texto)}
-.pl-borr-txt{flex:1 1 300px}
-.pl-borr-txt b{font-weight:700}
-.pl-borr-acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.pl-borr-ver{background:none;border:0;padding:4px 2px;font:inherit;font-weight:600;color:var(--azul-texto);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.pl-vers{list-style:none;margin:0;padding:0}
-.pl-vers li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--borde-fuerte)}
-.pl-vers li:first-child{border-top:0}
-.pl-vers b{display:block;font-size:14px}
-.pl-vers small{display:block;font-size:12.5px;line-height:1.45;color:var(--gris)}
-.pl-vers .pl-estado{flex:none}
-.pl-vers button{flex:none}
 /* 05/12 (ideas de Chatbase): «Sacado de» bajo cada respuesta de Pruébalo y el enlace de vista previa */
 .pl-fuente{align-self:flex-start;max-width:85%;margin:-3px 0 2px 4px;font-size:11.5px;line-height:1.35;color:var(--gris)}
 .pl-fuente b{font-weight:600}
 .pl-vprev .acc{flex-wrap:wrap}
 /* 05/12 (ideas de Chatbase): ejemplos y trampa encima de Pruébalo; plantillas y «nunca» en Cómo habla */
-.pl-ideas{margin:12px 0 0;font-size:14px}
-.pl-ideas summary{cursor:pointer;font-weight:600;color:var(--pulso-texto);padding:6px 0;min-height:32px}
-.pl-ideas div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pl-ideas button{background:#fff;border:1px solid var(--vidrio-linea,#D0D5DD);color:var(--tinta);border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-.pl-ideas button:hover{border-color:var(--pulso)}
 .pl-vlogo{object-fit:contain;background:#fff;padding:2px}
 .pl-logo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .pl-logo img,.pl-logo .pl-sinlogo{width:56px;height:56px;border-radius:999px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--linea);flex:none}
@@ -3685,34 +3670,6 @@ nav button[hidden]{display:none!important}
 .pl-ejemplos button.trampa{border-style:dashed;border-color:#F79009}
 .pl-ejemplos button.trampa b{font-size:11px;font-weight:700;color:#B54708;margin-right:6px;text-transform:uppercase;letter-spacing:.04em}
 .pl-ejemplos p{margin:6px 0 0;font-size:12px;color:var(--gris)}
-/* 06/12 (SQL 495, ideas de Chatbase): pruebas con clientes inventados */
-.pl-simentrada{margin-top:10px;padding-top:10px;border-top:1px solid var(--linea,#E4E7EC)}
-.pl-simentrada .cbtn{width:100%;justify-content:center}
-.pl-simcaja{padding:0 24px 24px}
-.pl-simbarra{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:14px 0 16px}
-.pl-simbarra b{font-size:15px}
-.pl-simbarra small{color:var(--gris);font-size:12.5px}
-.pl-simbarra .btn{margin-left:auto}
-.pl-simrejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.pl-simtar{display:flex;flex-direction:column;border:1px solid var(--linea,#E4E7EC);border-radius:14px;background:#fff;overflow:hidden;min-width:0}
-.pl-simcab{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-bottom:1px solid var(--linea,#E4E7EC)}
-.pl-simcab b{flex:1;font-size:14px;line-height:1.35}
-.pl-simest{flex:none;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#F2F4F7;color:var(--gris)}
-.pl-simest.bien{background:#ECFDF3;color:#067647}
-.pl-simest.mal{background:#FEF3F2;color:#B42318}
-.pl-simconv{display:flex;flex-direction:column;gap:6px;padding:12px;background:#F7F8FA;height:260px;overflow-y:auto}
-.pl-simconv .pl-b{font-size:13px;max-width:92%}
-.pl-simnota{padding:12px 14px;font-size:13px;line-height:1.45}
-.pl-simnota > p{margin:0 0 8px;font-weight:600}
-.pl-simnota ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.pl-simnota li{display:flex;gap:8px}
-.pl-simnota li > i{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;font-style:normal;font-size:11px;font-weight:800;margin-top:1px}
-.pl-simnota li > i.si{background:#ECFDF3;color:#067647}
-.pl-simnota li > i.no{background:#FEF3F2;color:#B42318}
-.pl-simnota li > i.na{background:#F2F4F7;color:var(--gris)}
-.pl-simnota li span{color:var(--gris)}
-.pl-simnota li span b{display:block;color:var(--tinta);font-weight:600}
-.pl-simfallo{padding:12px 14px;margin:0;font-size:13px;color:var(--gris)}
 .pl-plantillas{margin:0 0 18px}
 .pl-plantillas > p{margin:0 0 8px}
 .pl-plantillas div{display:flex;flex-wrap:wrap;gap:8px}
@@ -3913,11 +3870,10 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .pl-pnota{margin:8px 0 0;font-size:13px;color:var(--tinta-suave)}
 .pl-pcaja{background:#F2F5F9;border-radius:12px;padding:14px;margin:16px 0}
 .pl-pweb.oscuro .pl-pcaja{background:rgba(255,255,255,.08)}
-.pl-pcaja>b{font-size:16px}
 .pl-pweb ul{flex:none;margin:0;padding:0;list-style:none}
 .pl-pweb li{padding:0}
 .pl-pweb li::before{display:none}
-.pl-pcaja ul{display:grid;gap:9px;margin-top:10px;font-size:14px;color:var(--tinta-suave)}
+.pl-pcaja ul{display:grid;gap:9px;font-size:14px;color:var(--tinta-suave)}
 .pl-pweb.oscuro .pl-pcaja ul{color:rgba(255,255,255,.75)}
 .pl-pcaja li,.pl-plineas li{display:flex;align-items:flex-start;gap:10px;line-height:1.4}
 .pl-pcaja li>span{display:grid;gap:3px;min-width:0}
@@ -3964,11 +3920,7 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
   .pl-horario{grid-template-columns:1fr;gap:4px}
   .pl-horario input{margin-bottom:8px}
   .pl-ventana{height:460px}
-  .pl-simcaja{padding:0 14px 18px}
-  .pl-simbarra .btn{margin-left:0;width:100%}
   .pl-burbuja{display:none}   /* en el móvil chocaba con «Pregúntame» */
-  .pl-barra{bottom:8px;justify-content:stretch}
-  .pl-barra .btn{flex:1}
 }
 /* Socios (fase 8): resumen antes de cargar */
 .pl-socios .pl-socres{font-size:15px;margin:0 0 10px}
@@ -3987,7 +3939,6 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .pl-socaj label[for]{margin:14px 0 6px}
 .pl-socaj input[type=url],.pl-socaj input[type=text]{margin-bottom:4px}
 .pl-script{margin:0 0 12px}
-.pl-barra .btn.pl-pri{background:var(--pulso);color:#fff}
 .pl-tuplan .cabpanel{margin-bottom:18px}
 .pl-subir{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--linea)}
 .pl-subir p{flex:1;min-width:200px;margin:0;font-size:14px}
@@ -4312,7 +4263,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-10a · Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Pruébalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-10b · Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Pruébalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Pruébalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Pruébalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Pruébalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5039,7 +4990,7 @@ const AYUDA_PESTANAS = {
   embudo: ['Leads', 'Todas las personas en una lista, con su etapa (Preguntó, Dio sus datos, Visitó, Cliente o Perdido), lo que buscan y el siguiente paso, que se hace con un clic.'],
   agenda: ['Agenda', 'Las visitas en calendario (día, semana, mes o lista), con el color de cada centro. Pulsa una para llamar, escribir o añadirla a tu calendario.'],
   ajustes: ['Configuración', 'Los datos que usa el asistente y cómo funciona el panel. Todo se guarda solo. En «Puesta a punto» ves lo que le falta al asistente.'],
-  asistente: ['Tu asistente', 'Todo tu asistente en una pantalla: lo que ha leído de tu web, los avisos, lo que sabe, la línea para ponerlo en tu web y, plegado, cómo habla y cómo se ve. Pruébalo, al lado.'],
+  asistente: ['Tu asistente', 'Todo tu asistente en una pantalla: los datos de tu centro y un texto con todo lo que sabe, que cambias y guardas. Al lado lo pruebas y en «Publicar» está la línea para ponerlo en tu web y cómo se ve.'],
   chatweb: ['Chat web', 'Las conversaciones del chat de tu web: qué preguntó cada visitante, qué le contestó el asistente y sus datos si los dejó.'],
   conexiones: ['Conexiones', 'Cómo está cada canal y qué falta para conectarlo: chat de la web, WhatsApp, correo, agenda de visitas, avisos a Slack, Teams o un webhook, calendario, canales de entrada y tu software.'],
   plan: ['Plan y uso', 'Tu plan, los créditos de IA que llevas este mes y en qué se han ido, los usuarios y centros, y cómo cambiar de plan.'],
@@ -5079,11 +5030,11 @@ const PL_VISTAS = ['asistente', 'chatweb', 'conexiones', 'equipo', 'plan'];
 const PL_CHAT_API = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/chat-web';
 // 03/12 (usuario): lo que ve el cliente es Free, Individual, Equipo y A medida; los códigos de la base no cambian.
 const PL_PLAN = { gratis: 'Free', centro: 'Individual', red: 'Equipo', a_medida: 'A medida' };
-// Qué incluye cada plan, como en /precios (PROPUESTA, sección 3, 03/12). Las cifras (centros,
-// conversaciones, usuarios) salen de la base; esto es el resto.
+// Qué incluye cada plan, como en /precios (PROPUESTA, sección 3, 03/12). Las cifras
+// (conversaciones, usuarios) salen de la base; esto es el resto.
 const PL_RASGOS = {
   gratis: ['Da el teléfono o el correo del centro a quien quiere visitar', 'Modelos de IA actualizados'],
-  centro: ['Todo lo de Free', 'WhatsApp oficial', 'Apunta cada lead y avisa al equipo', 'Agenda de visitas', 'Agente de correo',
+  centro: ['Todo lo de Free', 'WhatsApp oficial', 'Apunta cada lead y avisa al equipo', 'Agenda de visitas de un centro', 'Agente de correo',
            'Tus clientes: cumpleaños y reseñas', 'Modelos de IA actualizados'],
   red: ['Todo lo de Individual', 'Agenda avanzada: varios comerciales, «¿vino?» e informe', 'Conecta tu CRM: HubSpot, Pipedrive, webhook, Zapier o Make','Leads de portales en el agente de correo',
         'Formularios de Google Ads y Meta Lead Ads', 'Encuestas a tus clientes', 'Modelos de IA actualizados'],
@@ -5095,23 +5046,17 @@ const PL_RASGOS = {
 const PL_AYUDA_BASE = 'https://main.simpliaspain-web.pages.dev/ayuda/';
 const plGuia = g => `<a class="pl-verguia" href="${PL_AYUDA_BASE}${g}" target="_blank" rel="noopener">Ver guía</a>`;
 const plNombrePlan = (codigo, nombre) => PL_PLAN[codigo] || nombre || codigo;
-const PL_CAMPOS = {
-  servicios: [['servicio', 'Servicio', 150], ['precio', 'Precio', 150], ['ambito', 'Para quién o dónde', 150],
-              ['incluye', 'Qué incluye', 500], ['condiciones', 'Condiciones', 500], ['descripcion', 'Descripción', 500]],
-  centros:   [['nombre', 'Nombre', 150], ['direccion', 'Dirección', 300], ['detalles', 'Detalles', 300]],
-  preguntas: [['pregunta', 'Pregunta', 300], ['respuesta', 'Respuesta', 1000]]
-};
 const PL_DIAS = [['1', 'Lunes'], ['2', 'Martes'], ['3', 'Miércoles'], ['4', 'Jueves'], ['5', 'Viernes'], ['6', 'Sábado'], ['7', 'Domingo']];
 const PL = {};
 function plReset(){
-  Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, ir: null, turno: 0, borr: null,
-    fuentes: null, excluir: null, rev: null, cambios: null, nuevos: 0,
+  Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, ir: null, turno: 0,
+    fuentes: null, excluir: null, rev: null, cambios: null, guardando: false, guardado: false,
     asp: null, aspEdit: null, inst: null, prueba: null,
-    releyendo: false, cono: null, por: null, ordenando: null, dar: null, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, ladoAbierto: null, dicta: null,
+    releyendo: false, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, 
     conex: null, agenda: null, cobro: null, periodo: 'mensual',
     chats: null, chatAbierto: null, chatMsgs: null, guia: 'wordpress', ocupado: false,
-    corrigiendo: null, corregidas: null, corregidaId: null, resaltar: false,
-    wa: null, waEdit: null, waAbierto: false, eq: null, avisos: null, centros: null, centroCambiar: false, parte: null, datosTodos: false, guiaAbierta: false, leidoAbierto: false, leyendoVisto: null });
+    corrigiendo: null, corregidas: null, corregida: null, resaltar: false,
+    wa: null, waEdit: null, waAbierto: false, eq: null, avisos: null, parte: null, datosVer: null, guiaAbierta: false, leyendoVisto: null });
 }
 plReset();
 
@@ -5121,7 +5066,6 @@ async function plRpc(fn, args){
     const { data, error } = await supabase.rpc(fn, args);
     if (error) return { ok: false, error: 'red', mensaje: mensajeError(error) };
     if (!data || Array.isArray(data) || typeof data !== 'object') return { ok: false, error: 'vacio' };
-    plBorrTocado(fn, data);
     return data;
   } catch { return { ok: false, error: 'red', mensaje: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.' }; }
 }
@@ -5318,7 +5262,6 @@ function plPintar(v, silencioso){
 function plTic(){
   if (VISTA === 'asistente'){
     if (PL.alta?.estado === 'leyendo') return plAsistente(true);
-    plBorrRefrescar();   // 491: otra persona puede haber guardado o publicado
     if ($('#pl-detectado')) return plDetectadoAlDia();
   }
   if (VISTA === 'chatweb') return plChats(true);
@@ -5326,7 +5269,7 @@ function plTic(){
 
 /* ============================================================
    TU ASISTENTE (06w, 09/12, como Chatbase): una sola pantalla.
-   Arriba, lo leído de tu web y los avisos (SQL 537); debajo, «Lo que sabe». Pruébalo, siempre al lado.
+   10b (10/12, SQL 541): los datos del centro y un solo texto con todo lo que sabe; se guarda y ya está. Pruébalo, siempre al lado.
    10a (10/12): el botón «Publicar» de arriba abre la otra parte: la línea para la web y «Cómo se ve» (con el trato).
    ============================================================ */
 const plEstadoPill = () => { const conf = PL.alta?.estado === 'confirmada';
@@ -5350,112 +5293,8 @@ function plIrSeccion(q){
   const el = $(q === 'habla' ? '#pl-sec-look' : '#pl-sec-' + q);
   el?.scrollIntoView({ block: 'start', behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth' });
 }
-// Lo plegado sigue como lo dejó la persona al repintar
-function plPliegues(){
-  const l = $('#pl-leido'); if (l) PL.leidoAbierto = l.open;
-}
-
-/* ============================================================
-   06/12 (idea de Chatbase, SQL 491): borrador, «Publicar» y volver a una versión anterior.
-   Lo que se guarda en «Lo que sabe» y el trato es el borrador: Pruébalo (y la vista previa) contestan
-   con él; el chat de la web y WhatsApp, con lo publicado. Antes de poner en marcha el asistente no hay
-   nada publicado y no sale nada de esto (PL.borr.publicada = null).
-   ============================================================ */
-const plConBorrador = () => !!PL.borr?.ok && !!PL.borr.publicada;
-const plCuando = t => {
-  const d = new Date(t), dia = x => x.toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' });
-  const hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
-  return (dia(d) === dia(new Date()) ? 'hoy' : 'el ' + d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })) + ' a las ' + hora;
-};
-function plBorrBarra(){
-  if (!plConBorrador()) return '<div id="pl-borr" hidden></div>';
-  const b = PL.borr, puede = veEscritura(), cuando = plCuando(b.publicada.en);
-  const ver = '<button type="button" class="pl-borr-ver" data-pl="versiones">Versiones</button>';
-  if (!b.cambios) return `<div class="pl-borr" id="pl-borr" role="status"><span class="pl-borr-txt">Publicado ${esc(cuando)}. Lo que guardes queda en borrador hasta que lo publiques.</span>${ver}</div>`;
-  const que = b.cambia_sabe && b.cambia_habla ? 'en «Lo que sabe» y en el trato' : b.cambia_habla ? 'en el trato' : 'en «Lo que sabe»';
-  return `<div class="pl-borr sucio" id="pl-borr" role="status">
-      <span class="pl-borr-txt"><b>Tienes cambios sin publicar</b> ${que}. Pruébalo ya los usa; tu chat sigue con lo publicado ${esc(cuando)}.</span>
-      <span class="pl-borr-acc">${puede ? `<button class="btn corto" type="button" data-pl="publicar">Publicar cambios</button>
-        <button class="cbtn" type="button" data-pl="descartar">Descartar cambios</button>` : ''}${ver}</span></div>`;
-}
-// Lo que dice Pruébalo encima de la conversación
-const plLadoTxt = () => plConBorrador() && PL.borr.cambios ? 'Contesta con tus cambios sin publicar.' : 'Pregúntale lo que te preguntaría un cliente.';
-function plBorrPintar(){
-  const v = $('#pl-borr'); if (v) v.outerHTML = plBorrBarra();
-  const s = $('#pl-lado-txt'); if (s) s.textContent = plLadoTxt();
-}
-async function plBorrRefrescar(){
-  const slug = PL.slug;
-  if (!slug || !PL.auto) return;
-  const e = await plRpc('mt_asistente_estado', { p_slug: slug });
-  if (slug !== PL.slug || !e.ok) return;
-  const igual = JSON.stringify(e) === JSON.stringify(PL.borr);   // sin cambios no se repinta (no se pierde el foco)
-  PL.borr = e;
-  if (VISTA === 'asistente' && !igual) plBorrPintar();
-}
-// Después de guardar algo del borrador (sin repintar la pantalla): se vuelve a mirar si hay cambios.
-const PL_TOCAN_BORRADOR = new Set(['mt_alta_revision_guardar', 'mt_alta_texto_guardar', 'mt_asistente_como_habla_guardar', 'mt_conocimiento_corregir', 'mt_alta_precio_elegir',
-  'mt_conocimiento_fuente_quitar', 'mt_conocimiento_fuente_usar', 'mt_conocimiento_revisado']);
-function plBorrTocado(fn, data){
-  if (!(PL_TOCAN_BORRADOR.has(fn) || (fn === 'mt_conocimiento_pedido_estado' && data.estado === 'hecha')) || data.ok === false) return;
-  clearTimeout(plBorrTocado.t); plBorrTocado.t = setTimeout(plBorrRefrescar, 300);
-}
-// Avisos al guardar: con algo publicado, lo nuevo va al borrador.
-const plGuardadoTxt = (antes) => plConBorrador() ? 'Guardado en el borrador. Pruébalo ya lo usa; publica para que llegue a tu chat.' : antes;
-async function plPublicar(b){
-  b.disabled = true;
-  const r = await plRpc('mt_asistente_publicar', { p_slug: PL.slug });
-  if (b.isConnected) b.disabled = false;
-  if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede publicar.' : 'No se ha podido publicar. Inténtalo de nuevo.'));
-  PL.borr = r; plBorrPintar();
-  coAviso(r.igual ? 'No había nada nuevo que publicar.' : 'Publicado. En unos segundos tu chat contesta así.', false, 6000);
-}
-async function plDescartar(){
-  const si = await crPreguntar({ titulo: 'Descartar los cambios', texto: 'Lo que has cambiado desde la última vez que publicaste se pierde y tu asistente vuelve a lo publicado.',
-    si: 'Descartar cambios', no: 'Seguir aquí' });
-  if (!si) return;
-  const r = await plRpc('mt_asistente_descartar', { p_slug: PL.slug });
-  if (!r.ok) return coAviso(r.mensaje || 'No se ha podido descartar. Inténtalo de nuevo.');
-  PL.borr = r; PL.cambios = null; PL.hablaSucio = PL.aspSucio = false;
-  await plAsistente();
-  coAviso('Cambios descartados. Todo está como lo publicaste.');
-}
-function plResumenVersion(x){
-  const r = x.resumen || {}, n = (k, uno, varios) => r[k] ? `${nf.format(r[k])} ${r[k] === 1 ? uno : varios}` : '';
-  return [n('datos', 'dato', 'datos'), n('servicios', 'servicio', 'servicios'), n('centros', 'centro', 'centros'), n('preguntas', 'pregunta', 'preguntas'),
-    n('textos', 'texto', 'textos')].filter(Boolean).join(', ');
-}
-function plVersiones(){
-  const b = PL.borr; if (!plConBorrador()) return;
-  const puede = veEscritura();
-  const motivo = x => x.motivo === 'volver' ? `Vuelta a la versión ${x.resumen?.de_numero || ''}`.trim()
-    : x.motivo === 'alta' ? 'Al poner en marcha tu asistente' : x.motivo === 'inicio' ? 'La que había antes de los borradores' : 'Publicada';
-  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Versiones de tu asistente</h3>
-      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
-    <div class="pl-modal">
-      <p class="pl-meta">Cada vez que publicas se guarda una versión. Puedes volver a cualquiera de estas: tu chat pasa a contestar con ella y tu borrador también vuelve a ser ella.</p>
-      <ul class="pl-vers">${b.versiones.map(x => `<li><div><b>Versión ${x.numero} · ${esc(plCuando(x.en))}</b>
-          <small>${esc(motivo(x))}${x.quien ? ' por ' + esc(x.quien) : ''}</small>
-          <small>${esc(plResumenVersion(x))}</small></div>
-        ${x.en_uso ? '<span class="pl-estado ok">En uso</span>' : puede ? `<button class="cbtn" type="button" data-pl="volver" data-id="${x.id}" data-n="${x.numero}">Volver a esta</button>` : ''}</li>`).join('')}</ul>
-      ${b.versiones.length >= 10 ? '<p class="pl-meta">Se ven las 10 últimas.</p>' : ''}</div>`;
-  $('#modal').style.display = 'block';
-}
-async function plVolver(b){
-  const id = Number(b.dataset.id), n = b.dataset.n;
-  const si = await crPreguntar({ titulo: `Volver a la versión ${n}`, texto: (PL.borr?.cambios ? 'Tienes cambios sin publicar: se pierden. ' : '')
-    + 'Tu chat pasa a contestar con esa versión y lo que ves en el panel vuelve a ser ella.', si: 'Volver a esta versión', no: 'Seguir aquí' });
-  if (!si) return;
-  const r = await plRpc('mt_asistente_volver', { p_slug: PL.slug, p_version: id });
-  if (!r.ok) return coAviso(r.mensaje || 'No se ha podido volver a esa versión. Inténtalo de nuevo.');
-  cerrar();
-  PL.borr = r; PL.cambios = null; PL.hablaSucio = PL.aspSucio = false;
-  await plAsistente();
-  coAviso(`Has vuelto a la versión ${n}. En unos segundos tu chat contesta así.`, false, 6000);
-}
 async function plAsistente(silencioso){
   const turno = ++PL.turno, slug = PL.slug;
-  plPliegues();
   // Al entrar en la pantalla se empieza por «Lo que sabe», salvo que se venga a «Publicar» (PL.ir)
   if (!silencioso){ PL.parte = PL.ir === 'poner' || PL.ir === 'habla' ? 'publicar' : null; pintaEn(plCabAsistente(true) + esqueleto()); }
   const e = await plRpc('mt_alta_estado', { p_slug: slug });
@@ -5481,30 +5320,25 @@ async function plAsistente(silencioso){
   PL.leyendoVisto = null;
   if (acaba && $('#pl-fases')) await plFasesAcabar();
   const r = fn => plRpc(fn, { p_slug: slug });
-  const [fu, rev, co, por, av, ce, ha, inst, vi, asp, bo] = await Promise.all([r('mt_alta_fuentes'), r('mt_alta_revision'),
-    r('mt_conocimiento_fuentes_lista'), r('mt_conocimiento_por_revisar'), r('mt_alta_avisos'), r('mt_alta_centros'), r('mt_asistente_como_habla'),
-    r('mt_chat_web_instalacion'), r('mt_chat_web_vista_estado'), r('mt_chat_web_aspecto'), r('mt_asistente_estado')]);
+  const [fu, rev, av, ha, inst, vi, asp] = await Promise.all([r('mt_alta_fuentes'), r('mt_alta_revision'), r('mt_alta_avisos'),
+    r('mt_asistente_como_habla'), r('mt_chat_web_instalacion'), r('mt_chat_web_vista_estado'), r('mt_chat_web_aspecto')]);
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
-  // Lo que se está escribiendo y no se ha guardado no se pierde al repintar (al elegir un precio o un centro arriba)
-  if (silencioso && plSabeCambios() && PL.rev?.ok && rev.ok){
-    for (const t of ['centros', 'servicios', 'preguntas']) rev[t] = [...(rev[t] || []), ...(PL.rev[t] || []).filter(f => f.id == null)];
-  } else PL.cambios = plCambiosVacios();
+  // Lo que se está escribiendo y no se ha guardado no se pierde al repintar (al elegir un precio arriba)
+  if (!(silencioso && plSabeCambios() && rev.ok)) PL.cambios = plCambiosVacios();
   PL.fuentes = fu; if (fu.ok) PL.excluir = new Set(fu.excluir || []);
-  PL.rev = rev; PL.cono = co.ok ? co : null; PL.por = por.ok ? por : null;
-  PL.avisos = av.ok ? av : null; PL.centros = ce.ok ? ce : null;
+  PL.rev = rev; PL.avisos = av.ok ? av : null;
   // 06w: el trato y el aspecto elegidos sin guardar se quedan al repintar (al confirmar, al elegir un precio…);
-  // las marcas de «sucio» se borran al guardar, al publicar o al salir sin guardar.
+  // las marcas de «sucio» se borran al guardar o al salir sin guardar.
   if (!(PL.hablaSucio && PL.hablaEdit)){ PL.habla = ha; PL.hablaEdit = ha.ok ? plHablaEdit(ha) : null; PL.hablaSucio = false; }
-  PL.inst = inst; PL.vista = vi; PL.borr = bo.ok ? bo : null;
+  PL.inst = inst; PL.vista = vi;
   plAspecto(asp, PL.aspSucio);
   pintaEn(plCabAsistente() + plRejilla(plCuerpo()), silencioso);
-  plVistaChat();
-  plSondearPendiente();
+  plVistaChat(); plAlturas();
   if (PL.resaltar) plResaltarCorregida();   // 475: «Ver en Lo que sabe» desde una respuesta corregida
   else if (PL.ir){ const q = PL.ir; PL.ir = null; plIrSeccion(q); }
   if (acaba){
     const n = PL.fuentes?.ok ? plPaginas().filter(x => !PL.excluir.has(x.u)).length : Number(e.lectura?.paginas) || 0;
-    coAviso(e.lectura?.ok === false ? 'No hemos podido leer tu web. En «Lo que sabe» puedes darle la información de otra forma.'
+    coAviso(e.lectura?.ok === false ? 'No hemos podido leer tu web. Puedes escribir tú lo que sabe.'
       : (PL.releyendo ? 'Hemos vuelto a leer tu web' : 'Hemos leído tu web') + (n ? `: ${n} ${n === 1 ? 'página' : 'páginas'}.` : '.'), false, 8000);
     PL.releyendo = false;
   }
@@ -5518,20 +5352,18 @@ function plAspecto(asp, conservar){
     fondo: asp.fondo === 'oscuro' ? 'oscuro' : 'claro', boton: asp.boton || '' } : null;
 }
 function plCuerpo(){
-  if (plParte() === 'publicar') return `${plBorrBarra()}
+  if (plParte() === 'publicar') return `
     <section class="pl-sec" id="pl-sec-poner"><h3 class="pl-sec-t">Ponlo en tu web</h3>${plPasoPoner(true)}</section>
     <section class="pl-sec" id="pl-sec-look"><h3 class="pl-sec-t">Cómo se ve</h3>${plAspectoPoner()}</section>
     ${plVistaPreviaHtml()}`;
-  return `${plEstWeb()}${plAvisosHtml()}
-    <section class="pl-sec" id="pl-sec-sabe"><h3 class="pl-sec-t">Lo que sabe</h3>${plBorrBarra()}${plPasoSabe()}</section>`;
+  return `${plEstWeb()}${plAvisosHtml()}<div id="pl-sec-sabe">${plPasoSabe()}</div>`;
 }
 // Repinta la pantalla con lo que ya hay (sin pedir nada) y Pruébalo con su conversación.
 function plRepintar(){
   if (!PL.rev || ['leyendo', 'sin_web'].includes(PL.alta?.estado)) return plAsistente(true);
   if (!PL.cambios) PL.cambios = plCambiosVacios();
-  plPliegues();
   pintaEn(plCabAsistente() + plRejilla(plCuerpo()), true);
-  plVistaChat();
+  plVistaChat(); plAlturas();
 }
 /* 470: Pruébalo, siempre al lado (≥ 1100 px) o debajo y plegado. Contesta con lo guardado. */
 // 06o (09/12, usuario): siempre abierto, con un encabezado que dice qué se puede hacer y el chat de borde a borde.
@@ -5539,12 +5371,11 @@ function plRepintar(){
 function plRejilla(html, tapada){
   const a = PL.asp;
   const lado = a?.ok ? `<aside class="pl-lado"><section class="panel pl-prueba" id="pl-lado" aria-labelledby="pl-prueba-t">
-      <div class="pl-prueba-cab"><h3 id="pl-prueba-t">Pruébalo</h3><p id="pl-lado-txt">${tapada ? esc(tapada) : plLadoTxt()}</p></div>
+      <div class="pl-prueba-cab"><h3 id="pl-prueba-t">Pruébalo</h3><p id="pl-lado-txt">${tapada ? esc(tapada) : 'Pregúntale lo que te preguntaría un cliente.'}</p></div>
       <div id="pl-vista" class="pl-vista${tapada ? ' pl-vista-tapada' : ''}"></div>
-      ${tapada ? '' : `<p class="pl-meta pl-prueba-pie" id="pl-quedan">${PL.prueba ? plQuedanTxt() : 'Las pruebas no gastan créditos de tu plan.'}</p>
-      <div class="pl-simentrada"><button type="button" class="cbtn" data-pl="simular">Probar con 4 clientes inventados</button></div>`}</section></aside>`
+      <p class="pl-meta pl-prueba-pie" id="pl-quedan">${tapada ? '' : plQuedanTxt()}</p></section></aside>`
     : a?.error === 'sin_chat' ? '<aside class="pl-lado"><div class="panel"><div class="vacio">Tu cuenta aún no tiene chat para la web. Escríbenos a info@simpliaspain.com y lo preparamos.</div></div></aside>' : '';
-  return `<div class="pl-rejilla ${lado ? '' : 'solo'}"><div class="pl-principal">${html}</div>${lado}</div>`;
+  return `<div class="pl-rejilla ${lado ? '' : 'solo'}"><div class="pl-principal">${html}${tapada || !veEscritura() ? '' : plGuardaHtml()}</div>${lado}</div>`;
 }
 function plLeyendo(){
   const a = PL.alta || {}, l = a.lectura || {}, web = String(a.web || PL.fuentes?.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -5591,29 +5422,16 @@ function plPaginas(){
   for (const u of f.excluir || []) if (!lista.some(p => p.u === u)) lista.push({ u, t: '' });
   return lista;
 }
-function plExcluirCambiado(){
-  const a = PL.excluir || new Set(), b = new Set(PL.fuentes?.excluir || []);
-  return a.size !== b.size || [...a].some(x => !b.has(x));
-}
-// 06w: arriba, lo leído en una línea («Listo · hemos leído N páginas de …»), con «Volver a leer» y las páginas plegadas.
+// 10b: si la web se ha leído bien, nada. Si no hay web, «Pon tu web»; si no se ha podido leer, por qué y volver a intentarlo.
 function plEstWeb(){
-  const f = PL.fuentes, puede = veEscritura();
+  const f = PL.fuentes;
   if (PL.alta?.sin_web || (f?.ok && !f.web)) return plWebCaja();
-  if (!f?.ok) return plFallo(f);
-  const lista = plPaginas(), lec = f.lectura || {}, n = lista.filter(x => !PL.excluir.has(x.u)).length;
-  const mal = [PL.alta?.lectura, PL.rev?.lectura, lec].find(l => l?.ok === false);
-  const dominio = f.dominio || String(f.web || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const meta = [lec.en ? plLeida(lec.en) : '', f.relecturas_quedan ? '' : plReleeTxt()].filter(Boolean).join(' · ');
-  return `<div class="panel pl-estweb${mal ? ' mal' : ''}" id="pl-estweb">
-    <div class="pl-estweb-cab"><span class="pl-estweb-ico" aria-hidden="true">${mal ? '!' : '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</span>
-      <div class="pl-estweb-cuerpo"><p class="pl-estweb-txt">${mal ? `<b>No hemos podido leer tu web.</b> ${esc(mal.motivo || '')} Dale la información en «Lo que sabe».`
-        : `<b>Listo</b> · hemos leído ${nf.format(n)} ${n === 1 ? 'página' : 'páginas'} de ${esc(dominio)}`}</p>
-        ${meta ? `<p class="pl-meta">${esc(meta)}</p>` : ''}</div>
-      ${puede ? `<button class="cbtn" type="button" data-pl="releer" ${f.relecturas_quedan ? '' : 'disabled'}>Volver a leer</button>` : ''}</div>
-    ${lista.length ? `<details class="pl-leido" id="pl-leido"${PL.leidoAbierto ? ' open' : ''}><summary>Ver las páginas</summary>
-        <ul class="pl-paginas">${lista.map(x => `<li><span><b>${esc(x.t || plRuta(x.u))}</b><small>${esc(plRuta(x.u))}</small></span>
-          ${PL.excluir.has(x.u) ? '<span class="pl-est no">Quitada</span>' : '<span class="pl-est">Leída</span>'}</li>`).join('')}</ul></details>` : ''}
-  </div>`;
+  if (!f?.ok) return '';
+  const mal = [PL.alta?.lectura, PL.rev?.lectura, f.lectura].find(l => l?.ok === false);
+  if (!mal || PL.rev?.texto_propio) return '';   // 10b: si ya lo ha escrito, no se insiste
+  return `<div class="panel pp-web" id="pl-estweb"><h3>No hemos podido leer tu web</h3>
+    <p class="pl-meta">${esc(mal.motivo || '')} Puedes escribir tú lo que sabe, aquí debajo.</p>
+    ${veEscritura() && f.relecturas_quedan ? '<button class="cbtn" type="button" data-pl="releer">Volver a intentarlo</button>' : ''}</div>`;
 }
 // «Pon tu web» (SQL 500): sin web todavía, o después de «No tengo web».
 function plWebCaja(){
@@ -5624,25 +5442,19 @@ function plWebCaja(){
       <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.tucentro.es" maxlength="300" aria-label="Web de tu centro">
       <button class="btn corto" type="submit" data-pp="web">Leer mi web</button></form>
       <p class="pp-err" id="pp-web-err" role="alert"></p>
-      ${PL.alta?.sin_web ? '' : '<button type="button" class="pp-enlace" data-pp="sinweb">No tengo web: le doy la información de otra forma</button>'}`
+      ${PL.alta?.sin_web ? '' : '<button type="button" class="pp-enlace" data-pp="sinweb">No tengo web: lo escribo yo</button>'}`
       : '<p class="pl-meta">Solo quien administra la cuenta puede ponerla.</p>'}</div>`;
 }
 /* 06w (SQL 537): los avisos del alta, cada uno con lo que se puede hacer y «No hace falta».
-   10a (SQL 539): solo los precios que chocan y, en Individual, el centro. Lo que no está en la web no se avisa. */
+   Solo los precios que chocan. Lo que no está en la web no se avisa. */
 function plAvisosHtml(){
-  const av = PL.avisos, lista = (av?.avisos || []).filter(x => x.tipo === 'precio' || x.tipo === 'centro');
+  const av = PL.avisos, lista = (av?.avisos || []).filter(x => x.tipo === 'precio');
   if (!lista.length) return '';
   const puede = av.puede !== false && veEscritura();
   const fila = x => {
     let acc = '';
     if (puede){
-      if (x.tipo === 'precio') acc = plPrecioOpc(x);
-      else if (x.tipo === 'centro'){
-        const cs = PL.centros?.ok ? PL.centros.centros || [] : [];
-        if (cs.length > 1) acc = `<select id="pl-avi-centro" aria-label="Centro que atiende tu agente">${cs.map(y =>
-          `<option value="${y.id}" ${Number(x.id) === y.id ? 'selected' : ''}>${esc(plCentroTxt(y))}</option>`).join('')}</select>
-          <button type="button" class="btn corto" data-pl="centroelegir" data-sel="pl-avi-centro">Guardar</button>`;
-      }
+      acc = plPrecioOpc(x);
       acc += `<button type="button" class="pl-avi-no" data-pl="avisono" data-clave="${esc(x.clave)}">No hace falta</button>`;
     }
     return `<li class="pl-avi" data-clave="${esc(x.clave)}"><p>${esc(x.texto)}</p>${acc ? `<div class="pl-avi-acc">${acc}</div>` : ''}</li>`;
@@ -5658,16 +5470,6 @@ async function plAvisoOcultar(b){
   b.closest('.pl-avi')?.remove();
   const ul = $('#pl-avisos'); if (ul && !ul.children.length) ul.remove();
 }
-// «Leída hoy a las 21:40» o «Leída el 4 de diciembre de 2026».
-function plLeida(t){
-  const d = new Date(t), dia = x => x.toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' });
-  return dia(d) === dia(new Date()) ? 'Leída hoy a las ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : 'Leída el ' + plFecha(t);
-}
-function plReleeTxt(){
-  const f = PL.fuentes, n = f?.relecturas_quedan || 0;
-  if (plExcluirCambiado()) return 'Las páginas sin marcar dejan de leerse al volver a leer tu web.';
-  return n ? `Puedes volver a leerla ${n === 1 ? 'una vez más' : n + ' veces más'} hoy.` : 'Por hoy ya no se puede volver a leer.';
-}
 async function plReleer(b){
   // 06w: volver a leer rehace lo que salió de la web; lo cambiado en «Lo que sabe» y sin guardar se guarda antes o no se lee.
   // (El trato y el aspecto no los toca la lectura: se quedan como estén.)
@@ -5680,70 +5482,100 @@ async function plReleer(b){
     if (!ok) return;
   }
   b.disabled = true;
-  const r = await plRpc('mt_alta_releer', { p_slug: PL.slug, p_excluir: [...PL.excluir] });
+  const r = await plRpc('mt_alta_releer', { p_slug: PL.slug, p_excluir: [...(PL.excluir || [])] });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || 'No se ha podido volver a leer tu web.'); }
   PL.alta = { ...(PL.alta || {}), estado: 'leyendo', leyendo_desde: null }; PL.releyendo = true; PL.leyendoVisto = Date.now();
   plAsistente();
 }
 
-/* ---------- 2. Lo que sabe ---------- */
-const plCambiosVacios = () => ({ datos: {}, centros: new Map(), servicios: new Map(), preguntas: new Map(), sinPrecios: null });
-function plHayCambios(){
-  const c = PL.cambios;
-  if (PL.hablaSucio || PL.aspSucio) return true;   // 470: el trato y el aspecto del chat también se preguntan
-  return !!c && (Object.keys(c.datos).length > 0 || ['centros', 'servicios', 'preguntas'].some(t => c[t].size > 0) || c.sinPrecios !== null);
-}
+/* ---------- 2. Lo que sabe (10b, SQL 541): los datos del centro y un texto con todo lo demás ---------- */
+const plCambiosVacios = () => ({ datos: {}, texto: null, sinPrecios: null });
 function plSabeCambios(){
   const c = PL.cambios;
-  return !!c && (Object.keys(c.datos).length > 0 || ['centros', 'servicios', 'preguntas'].some(t => c[t].size > 0) || c.sinPrecios !== null);
+  return !!c && (Object.keys(c.datos).length > 0 || c.texto !== null || c.sinPrecios !== null);
 }
-function plCampo(id, valor, largo, attrs){
-  return largo > 300 ? `<textarea id="${id}" maxlength="${largo}" ${attrs}>${esc(valor || '')}</textarea>`
-                     : `<input id="${id}" type="text" maxlength="${largo}" value="${esc(valor || '')}" ${attrs}>`;
-}
-const plOrigen = o => o === 'cliente' ? '<span class="pl-etq tuyo">tuyo</span>' : o === 'web' ? '<span class="pl-etq web">de tu web</span>'
-  : o === 'documento' ? '<span class="pl-etq doc">de tu documento</span>' : '';
-// 470: lo que ha puesto la IA desde un documento y nadie ha revisado (mt_conocimiento_por_revisar).
-const plRevisarDato = clave => !!PL.por?.datos?.includes(clave);
-const plRevisarFila = id => id != null && !!PL.por?.filas?.includes(Number(id));
+const plHayCambios = () => !!(PL.hablaSucio || PL.aspSucio) || plSabeCambios();   // 470: el trato y el aspecto del chat también se preguntan
+// El texto como lo guarda la base (mt_asistente_texto_limpio): lo que solo cambia en espacios no cuenta como cambio
+const plTextoLimpio = t => String(t ?? '').replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+const PL_ICO = {
+  telefono: '<path d="M6.6 3.5h2.6l1.4 4-2 1.5a12 12 0 0 0 6.4 6.4l1.5-2 4 1.4v2.6a2 2 0 0 1-2.2 2A17.4 17.4 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+  whatsapp: '<path d="M20 11.8a8 8 0 0 1-11.9 7L4 20l1.2-4A8 8 0 1 1 20 11.8z"/>',
+  email: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
+  web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.4 5.3 3.4 8.5s-1 6-3.4 8.5c-2.4-2.5-3.4-5.3-3.4-8.5s1-6 3.4-8.5z"/>',
+  privacidad: '<path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6z"/><path d="m9.3 12 2 2 3.6-3.8"/>',
+  horario_atencion: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+};
+const plIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${PL_ICO[k] || '<circle cx="12" cy="12" r="3.5"/>'}</svg>`;
 function plPasoSabe(){
-  const r = PL.rev, c = PL.cambios, puede = veEscritura(), dis = puede ? '' : 'disabled';
+  const r = PL.rev;
   if (!r?.ok) return plFallo(r);
-  const sinPrecios = c.sinPrecios !== null ? c.sinPrecios : !!r.sin_precios;
-  // 10a: lo que la web no dice no sale; quien quiera, lo añade. Sin ningún dato, salen todos.
-  const tiene = d => d.valor || c.datos[d.clave], vacios = (r.datos || []).filter(d => !tiene(d)).length;
-  const todos = PL.datosTodos || vacios === (r.datos || []).length;
-  const datos = (r.datos || []).filter(d => todos || tiene(d)).map(d => { const id = 'pl-d-' + d.clave;
-    // 06w (SQL 537): en las cuentas del alta nada es obligatorio: sin etiquetas «Falta» en los datos
-    return `<div class="pl-dato ${d.largo > 300 ? 'ancho' : ''} ${plRevisarDato(d.clave) ? 'pl-revisar' : ''}"><label for="${id}">${esc(d.etiqueta)} ${plOrigen(d.valor ? d.origen : '')}</label>
-      ${plCampo(id, c.datos[d.clave] ?? d.valor, d.largo, `data-pl="dato" data-c="${esc(d.clave)}" ${dis}`)}</div>`; }).join('');
-  const lista = (t, titulo, boton) => `<div class="panel" id="pl-l-${t}">
-    <div class="cabpanel"><h3>${titulo}</h3>${puede && boton ? `<button class="cbtn" type="button" data-pl="anadir" data-t="${t}">${boton}</button>` : ''}</div>
-    ${plFilas(t)}</div>`;
-  const motivos = !r.puede_confirmar && (r.motivos_no || []).length
-    ? `<div class="pl-aviso ojo"><b>Para ponerlo en marcha falta:</b><ul>${r.motivos_no.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
-  const hayRevisar = (PL.por?.datos || []).length + (PL.por?.filas || []).length > 0;
-  return `${plCentrosHtml()}
-    ${puede ? plDarHtml() : ''}
-    ${hayRevisar ? `<div class="pl-aviso pl-revisa"><span>En amarillo, lo que ha sacado la IA y aún no has revisado. Al guardarlo queda revisado.</span>
-      ${puede ? '<button class="cbtn" type="button" data-pl="revisado">Dar todo por revisado</button>' : ''}</div>` : ''}
-    <div class="panel"><div class="cabpanel"><h3>Datos del centro</h3></div><div class="pl-datos">${datos}</div>
-      ${!todos && vacios && puede ? '<button type="button" class="pp-enlace pl-mas-datos" data-pl="datostodos">Añadir más datos</button>' : ''}
-      <label class="pl-casilla"><input type="checkbox" data-pl="sinprecios" ${sinPrecios ? 'checked' : ''} ${dis}> Que no dé precios: que pida los datos y os encarguéis vosotros</label></div>
-    ${lista('servicios', 'Servicios y precios', 'Añadir servicio')}
-    ${plUnaSede() ? lista('centros', 'Tu centro', '') : lista('centros', 'Centros', 'Añadir centro')}
-    ${lista('preguntas', 'Preguntas frecuentes', 'Añadir pregunta y respuesta')}
-    ${plDeDondeHtml()}
-    ${motivos}
-    ${puede ? plBarraSabe() : ''}`;
+  // Casi nunca sale: se enciende solo al leer la web o al guardar (SQL 537)
+  const marcha = PL.alta?.estado !== 'confirmada' && r.puede_confirmar && veEscritura()
+    ? `<div class="pl-marcha" id="pl-marcha"><p>Tu asistente aún no contesta a nadie.</p><button class="btn corto" type="button" data-pl="confirmar">Ponerlo en marcha</button></div>` : '';
+  return marcha + plFichaHtml() + plTextoHtml();
 }
-// Con plan de un centro y el suyo ya puesto, ni se añaden ni se quitan (10a, SQL 539)
-const plUnaSede = () => PL.centros?.ok && PL.centros.limite === 1 && (PL.rev?.centros || []).filter(x => x.id != null).length === 1;
-const plBarraSabe = () => PL.alta?.estado !== 'confirmada'
-  ? `<div class="pl-barra pl-barra-conf"><p class="pl-meta">Tu asistente aún no contesta a nadie. Cuando esto esté bien, pulsa «Confirmar y poner en marcha».</p>
-      <button class="btn corto" type="button" data-pl="guardar">Guardar</button>
-      <button class="btn corto pl-pri" type="button" data-pl="confirmar">Confirmar y poner en marcha</button></div>`
-  : `<div class="pl-barra"><button class="btn corto pl-pri" type="button" data-pl="guardar">Guardar</button></div>`;
+// Los datos del centro: el nombre con su logo y, debajo, cada dato con su icono. Se escribe encima.
+function plFichaHtml(){
+  const r = PL.rev, c = PL.cambios, dis = veEscritura() ? '' : 'readonly';
+  const campos = (r.datos || []).filter(d => !d.en_texto), val = d => c.datos[d.clave] ?? d.valor ?? '';
+  const nombre = campos.find(d => d.clave === 'nombre_empresa'), resto = campos.filter(d => d !== nombre);
+  const sale = d => d.valor || val(d) || PL.datosVer?.has(d.clave);
+  const a = PL.asp || {}, logo = /^https:\/\//.test(a.logo || '') ? a.logo : '', color = plColor(PL.aspEdit?.color || a.color);
+  const attrs = d => `id="pl-d-${esc(d.clave)}" data-pl="dato" data-c="${esc(d.clave)}" maxlength="${d.largo}" ${dis}`;
+  const campo = d => `<div class="pl-ft ${d.largo > 300 ? 'ancho' : ''}"><span class="pl-ft-ico">${plIco(d.clave)}</span>
+      <div><label for="pl-d-${esc(d.clave)}">${esc(d.etiqueta)}</label>
+      ${d.largo > 300 ? `<textarea rows="1" ${attrs(d)}>${esc(val(d))}</textarea>` : `<input type="text" autocomplete="off" value="${esc(val(d))}" ${attrs(d)}>`}</div></div>`;
+  const faltan = dis ? [] : resto.filter(d => !sale(d));
+  return `<section class="panel pl-ficha" id="pl-ficha" aria-labelledby="pl-ficha-t">
+      <div class="pl-ficha-cab"><span class="pl-ficha-logo" style="--cc:${esc(color)};--ct:${plTintaDe(color)}">${logo ? `<img src="${esc(logo)}" alt="">` : esc(String(val(nombre || {}) || a.titulo || 'A').trim().slice(0, 1).toUpperCase())}</span>
+        <div><h3 id="pl-ficha-t">Datos del centro</h3>
+        ${nombre ? `<input type="text" class="pl-ficha-nombre" autocomplete="off" aria-label="${esc(nombre.etiqueta)}" placeholder="El nombre de tu centro" value="${esc(val(nombre))}" ${attrs(nombre)}>` : ''}</div></div>
+      <div class="pl-ficha-rej">${resto.filter(sale).map(campo).join('')}</div>
+      ${faltan.length ? `<div class="pl-ficha-mas">${faltan.map(d => `<button type="button" data-pl="datover" data-c="${esc(d.clave)}">+ ${esc(d.etiqueta)}</button>`).join('')}</div>` : ''}
+    </section>`;
+}
+function plTextoHtml(){
+  const r = PL.rev, c = PL.cambios, puede = veEscritura(), t = c.texto ?? r.texto ?? '';
+  const sinPrecios = c.sinPrecios !== null ? c.sinPrecios : !!r.sin_precios;
+  return `<section class="panel pl-caja" id="pl-l-texto" aria-labelledby="pl-caja-t">
+      <div class="pl-caja-cab"><h3 id="pl-caja-t">Lo que sabe</h3><p>Todo lo que usa para contestar. Cambia, añade o borra lo que quieras.</p></div>
+      <textarea id="pl-texto" data-pl="texto" maxlength="${r.texto_max || 30000}" aria-labelledby="pl-caja-t" ${puede ? '' : 'readonly'}
+        placeholder="Escribe lo que tu asistente tiene que saber: qué ofreces, precios, ubicaciones, horarios y lo que más te preguntan.">${esc(t)}</textarea>
+      <div class="pl-caja-pie"><label class="pl-interr"><input type="checkbox" role="switch" data-pl="sinprecios" ${sinPrecios ? 'checked' : ''} ${puede ? '' : 'disabled'}><i aria-hidden="true"></i>
+        <span><b>Que no dé precios</b><small>Pide los datos a quien pregunta y le contestas tú.</small></span></label>
+        <span class="pl-caja-n" id="pl-texto-n">${plTextoN(t)}</span></div>
+    </section>`;
+}
+// Cuánto cabe, solo cuando se acerca al tope
+const plTextoN = t => { const max = PL.rev?.texto_max || 30000; return t.length > max * 0.8 ? `${nf.format(t.length)} de ${nf.format(max)} caracteres` : ''; };
+// Los textos de la ficha (el horario), tan altos como lo que llevan
+function plAlturas(){
+  document.querySelectorAll('#vista .pl-ft textarea').forEach(x => { x.style.height = 'auto'; if (x.scrollHeight) x.style.height = x.scrollHeight + 'px'; });
+}
+// Los botones de «+ WhatsApp»: sale el campo, listo para escribir, sin repintar lo demás
+function plDatoVer(clave){
+  (PL.datosVer ||= new Set()).add(clave);
+  const v = $('#pl-ficha'); if (!v) return;
+  v.outerHTML = plFichaHtml(); plAlturas();
+  $('#pl-d-' + clave)?.focus();
+}
+/* Guardar: una cápsula abajo, que solo sale cuando hay algo que guardar. Guarda todo lo cambiado en la pantalla. */
+const plGuardaEstado = () => PL.guardando ? 'guardando' : plHayCambios() ? 'sucio' : PL.guardado ? 'hecho' : '';
+const PL_GUARDA_TXT = { sucio: 'Cambios sin guardar', guardando: 'Guardando…', hecho: 'Guardado' };
+function plGuardaHtml(){
+  const e = plGuardaEstado();
+  return `<div class="pl-guarda-zona"><div class="pl-guarda" id="pl-guarda" data-e="${e}" ${e ? '' : 'inert'}>
+      <span class="pl-guarda-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+      <span class="pl-guarda-txt" role="status">${PL_GUARDA_TXT[e] || ''}</span>
+      <button type="button" data-pl="guardar" title="Ctrl + S">Guardar</button></div></div>`;
+}
+function plGuardaPintar(){
+  const v = $('#pl-guarda'); if (!v) return;
+  const e = plGuardaEstado();
+  if (v.dataset.e === e) return;
+  v.dataset.e = e; v.inert = !e;
+  if (e) v.querySelector('.pl-guarda-txt').textContent = PL_GUARDA_TXT[e];   // al irse, el texto se queda mientras se apaga
+}
 // 06w (SQL 537): un alta sin encender se enciende sola al guardar algo que sepa (al final de esa llamada, en el
 // servidor), así que lo que devuelve el guardado aún dice «sin poner en marcha». Se vuelve a mirar el estado.
 // Devuelve true si se acaba de encender.
@@ -5756,79 +5588,65 @@ async function plEstadoAlDia(){
   if (PL.rev?.ok){ PL.rev.puede_confirmar = true; PL.rev.motivos_no = []; }
   return true;
 }
-// Ya en marcha sin repintar lo que se está escribiendo: el estado de arriba, la barra de «Lo que sabe» y fuera «falta».
+// Ya en marcha sin repintar lo que se está escribiendo: el estado de arriba y fuera «Ponerlo en marcha».
 function plEstadoPintar(){
   const pill = $('#vista .crm-cab .pl-estado'); if (pill) pill.outerHTML = plEstadoPill();
-  const barra = $('#pl-sec-sabe .pl-barra'); if (barra) barra.outerHTML = plBarraSabe();
-  $('#pl-sec-sabe .pl-aviso.ojo')?.remove();
-}
-function plFilas(t){
-  const r = PL.rev, c = PL.cambios, filas = r[t] || [], dis = veEscritura() ? '' : 'disabled';
-  if (!filas.length) return '';
-  return filas.map(f => {
-    const k = f.id != null ? String(f.id) : f._nuevo, m = c[t].get(k), borrada = m?.borrar;
-    return `<div class="pl-fila ${borrada ? 'borrada' : ''} ${plRevisarFila(f.id) ? 'pl-revisar' : ''}" ${f.id != null ? `data-id="${esc(String(f.id))}"` : ''}><div class="pl-rej">${PL_CAMPOS[t].map(([campo, etq, largo]) => {
-      const id = `pl-${t}-${k}-${campo}`;
-      return `<div class="${largo > 300 || t === 'preguntas' ? 'ancho' : ''}"><label for="${id}">${etq}</label>
-        ${plCampo(id, m && m[campo] != null ? m[campo] : f[campo], largo, `data-pl="fila" data-t="${t}" data-k="${k}" data-c="${campo}" ${dis}`)}</div>`; }).join('')}</div>
-      <div class="pl-pie">${plOrigen(f.origen)}${dis || t === 'centros' && plUnaSede() ? '' : `<button class="cbtn" type="button" data-pl="quitar" data-t="${t}" data-k="${k}">${borrada ? 'No quitar' : 'Quitar'}</button>`}</div></div>`;
-  }).join('');
-}
-// Una fila nueva en «Servicios», «Centros» o «Preguntas frecuentes» (con lo que ya se sepa). Devuelve su clave.
-function plAnadirFila(t, valores = {}){
-  const tope = (PL.rev.topes || {})[t] || 30;
-  if ((PL.rev[t] || []).length >= tope){ coAviso(`Como mucho ${tope}.`); return null; }
-  const f = { _nuevo: 'n' + (++PL.nuevos), origen: '' };
-  for (const [k] of PL_CAMPOS[t]) f[k] = '';
-  PL.rev[t].push(f); PL.cambios[t].set(f._nuevo, { ...f, ...valores });
-  plRepintarLista(t);
-  return f._nuevo;
-}
-function plRepintarLista(t){
-  const caja = $('#pl-l-' + t);
-  if (!caja) return;
-  caja.querySelectorAll('.pl-fila, :scope > .pl-meta').forEach(x => x.remove());
-  caja.insertAdjacentHTML('beforeend', plFilas(t));
+  $('#pl-marcha')?.remove();
 }
 function plPaquete(){
   const c = PL.cambios, p = {};
   if (Object.keys(c.datos).length) p.datos = { ...c.datos };
-  for (const t of ['centros', 'servicios', 'preguntas']){
-    const lista = [];
-    for (const [, m] of c[t]){
-      if (m.id == null && m.borrar) continue;
-      const x = m.id != null ? { id: m.id } : {};
-      if (m.borrar){ x.borrar = true; lista.push(x); continue; }
-      for (const [k] of PL_CAMPOS[t]) x[k] = String(m[k] || '').trim();
-      if (m.id == null && PL_CAMPOS[t].every(([k]) => !x[k])) continue;
-      lista.push(x);
-    }
-    if (lista.length) p[t] = lista;
-  }
-  if (c.sinPrecios !== null && c.sinPrecios !== !!PL.rev.sin_precios) p.sin_precios = c.sinPrecios;
+  if (c.texto !== null) p.texto = c.texto;
+  if (c.sinPrecios !== null) p.sin_precios = c.sinPrecios;
   return p;
 }
 async function plGuardarSabe(){
   if (!plSabeCambios()) return true;
-  const r = await plRpc('mt_alta_revision_guardar', { p_slug: PL.slug, p: plPaquete() });
-  if (!r.ok){ coAviso(r.mensaje || 'No se ha podido guardar. Inténtalo de nuevo.'); return false; }
-  PL.rev = r; PL.cambios = plCambiosVacios();
-  if (Array.isArray(r.errores) && r.errores.length){ plRepintar(); coAviso('No se ha guardado todo: ' + r.errores.join(' · ')); return false; }
+  const c = PL.cambios, p = plPaquete();
+  const r = await plRpc('mt_alta_revision_guardar', { p_slug: PL.slug, p });
+  if (!r.ok){ coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido guardar. Inténtalo de nuevo.')); return false; }
+  const errores = Array.isArray(r.errores) ? r.errores : [];
+  PL.rev = r;
+  // Lo que se haya escrito mientras se guardaba (o no se ha podido guardar) sigue pendiente
+  for (const [k, v] of Object.entries(p.datos || {})){
+    const puesto = r.datos?.find(d => d.clave === k)?.valor ?? '';
+    if (c.datos[k] === v && !(errores.length && puesto !== v.trim())) delete c.datos[k];
+  }
+  if ('texto' in p && c.texto === p.texto){
+    c.texto = null;
+    const t = $('#pl-texto'), nuevo = r.texto || '';
+    if (t && plTextoLimpio(t.value) !== nuevo){
+      t.value = nuevo;
+      if (!plTextoLimpio(p.texto) && nuevo) coAviso('El cuadro estaba vacío: tu asistente vuelve a saber lo que leímos en tu web.', false, 8000);
+    }
+    if (t) t.defaultValue = t.value;   // lo guardado no frena la actualización del panel
+  }
+  if (c.sinPrecios === p.sin_precios) c.sinPrecios = null;
+  if (errores.length){ coAviso('No se ha guardado todo: ' + errores.join(' · ')); return false; }
   return true;
 }
-async function plBotonGuardar(b){
-  if (!plSabeCambios()) return coAviso('No has cambiado nada.');
-  b.disabled = true;
+async function plBotonGuardar(){
+  if (PL.guardando || !plHayCambios()) return;
+  const slug = PL.slug;
+  PL.guardando = true; plGuardaPintar();
+  let ok = false, encendido = false;
   try {
-    // 470: lo guardado deja de estar «por revisar»; se vuelve a leer qué queda en amarillo.
-    if (await plGuardarSabe()){
-      await plSabeDatos();
-      const encendido = await plEstadoAlDia();   // 537: con lo guardado puede haberse puesto en marcha solo
-      plRepintar();
-      coAviso(encendido ? 'Guardado. Tu asistente ya está en marcha.' : plGuardadoTxt('Guardado. Tu asistente ya lo sabe.'));
-    }
-  } finally { if (b.isConnected) b.disabled = false; }
+    ok = await plGuardarSabe();
+    if (ok && (PL.aspSucio || PL.hablaSucio)) ok = await plLookGuardar();
+    if (ok) encendido = await plEstadoAlDia();   // 537: con lo guardado puede haberse puesto en marcha solo
+  } finally { if (PL.slug === slug) PL.guardando = false; }
+  if (PL.slug !== slug) return;
+  if (ok){
+    PL.guardado = true;
+    clearTimeout(plBotonGuardar.t);
+    plBotonGuardar.t = setTimeout(() => { PL.guardado = false; plGuardaPintar(); }, 2200);
+    if (encendido){ plEstadoPintar(); coAviso('Guardado. Tu asistente ya está en marcha.'); }
+  }
+  plGuardaPintar();
 }
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key?.toLowerCase() === 's' && VISTA === 'asistente' && plHayCambios()){ e.preventDefault(); plBotonGuardar(); }
+});
 // 05/12 (usuario): «que te lleve directamente a la primera cosa que te falta y se ponga en rojo».
 // Centra el campo (o la caja) en la pantalla, le pone el foco y lo marca hasta que se escribe en él.
 function irAFalta(el){
@@ -5845,16 +5663,10 @@ function irAFalta(el){
   }
   if (!quieto){ el.classList.remove('sacude'); void el.offsetWidth; el.classList.add('sacude'); }
 }
-// No se puede poner en marcha: la pantalla a lo que lo impide. 06w (SQL 537): ya no hay datos obligatorios; si
-// aún no sabe nada del centro, a «Dale información». Devuelve el texto del aviso.
+// No se puede poner en marcha: aún no sabe nada. Al cuadro de texto. Devuelve lo que dice el aviso.
 function plIrAFalta(){
-  const motivos = (PL.rev?.motivos_no || []).join(' ').toLowerCase();
-  if (/no sabe nada/.test(motivos) && $('#pl-dar')){
-    irAFalta($('#pl-dar'));
-    return 'Tu asistente aún no sabe nada de tu centro. Dale la información con un texto, un archivo o 5 preguntas.';
-  }
-  irAFalta($('#vista .pl-aviso.ojo'));
-  return 'Todavía falta algo: te llevamos a lo primero.';
+  irAFalta($('#pl-texto'));
+  return 'Tu asistente aún no sabe nada de tu centro. Escríbelo en «Lo que sabe».';
 }
 async function plConfirmar(b){
   b.disabled = true;
@@ -5872,537 +5684,10 @@ async function plConfirmar(b){
   } finally { if (b.isConnected) b.disabled = false; }
 }
 
-/* Textos de siempre (mt_alta_texto_guardar): editar, usar o quitar desde «De dónde lo ha sacado».
-   Añadir va por «Dale información» (470), que ordena lo nuevo con la IA. */
-function plTextoModal(x){
-  const t = x || { titulo: '', texto: '', tipo: 'texto' };
-  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${t.id ? 'Editar' : t.tipo === 'pdf' ? 'Texto del PDF' : 'Añadir texto'}</h3>
-      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
-    <div class="pl-modal">
-      <label for="pl-tt">Título</label><input id="pl-tt" type="text" maxlength="120" value="${esc(t.titulo)}" placeholder="Por ejemplo: Normas del centro">
-      <label for="pl-tx">Texto</label><textarea id="pl-tx" maxlength="15000" rows="12">${esc(t.texto)}</textarea>
-      <p class="pl-meta" id="pl-txn">${nf.format(t.texto.length)} de 15.000 caracteres${t.cortado ? ' · el PDF era más largo: se ha quedado en 15.000' : ''}</p>
-      <div class="acc"><button class="btn corto" type="button" data-pl="textoguarda" data-id="${t.id || ''}" data-tipo="${t.tipo}">Guardar</button>
-        <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div></div>`;
-  $('#modal').style.display = 'block';
-  setTimeout(() => (t.titulo ? $('#pl-tx') : $('#pl-tt'))?.focus(), 50);
-}
-async function plTextoGuardar(b){
-  const p = { titulo: $('#pl-tt').value.trim(), texto: $('#pl-tx').value, tipo: b.dataset.tipo || 'texto' };
-  if (b.dataset.id) p.id = Number(b.dataset.id);
-  if (!p.texto.trim()) return coAviso('El texto está vacío.');
-  b.disabled = true;
-  const r = await plRpc('mt_alta_texto_guardar', { p_slug: PL.slug, p });
-  b.disabled = false;
-  if (!r.ok) return coAviso(r.mensaje || 'No se ha podido guardar.');
-  PL.fuentes = r; cerrar();
-  plRepintarTextos();
-  coAviso(plGuardadoTxt('Guardado. Tu asistente ya lo sabe.'));
-}
-async function plTextoCambiar(id, p, b){
-  if (b) b.disabled = true;
-  const r = await plRpc('mt_alta_texto_guardar', { p_slug: PL.slug, p: { id: Number(id), ...p } });
-  if (!r.ok){ if (b) b.disabled = false; coAviso(r.mensaje || 'No se ha podido cambiar.'); return plRepintarTextos(); }
-  PL.fuentes = r; plRepintarTextos();
-}
-function plRepintarTextos(){ plRepintarTarjetas(); }
-
-/* Texto de un PDF sin librerías: objetos (también los comprimidos en /ObjStm), flujos
-   FlateDecode con DecompressionStream, fuentes con /ToUnicode y los operadores de texto
-   (Tj, TJ, ' y ") de las páginas en orden. Los PDF escaneados no tienen texto: se avisa. */
-async function plPdfTexto(buf){
-  const u8 = new Uint8Array(buf);
-  const latin = a => { let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return s; };
-  const bytes = s => { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; };
-  const s = latin(u8);
-  if (!/^%PDF/.test(s.slice(0, 1024).trimStart())) throw new Error('no_pdf');
-  if (/\/Encrypt\s/.test(s)) throw new Error('cifrado');
-  async function inflar(bin){
-    if (typeof DecompressionStream === 'undefined') return '';
-    const ds = new DecompressionStream('deflate'), w = ds.writable.getWriter();
-    w.write(bytes(bin)).catch(() => {}); w.close().catch(() => {});
-    const r = ds.readable.getReader(), partes = []; let n = 0;
-    try { for (;;){ const { done, value } = await r.read(); if (done) break; partes.push(value); n += value.length; } } catch {}
-    const out = new Uint8Array(n); let o = 0; for (const p of partes){ out.set(p, o); o += p.length; }
-    return latin(out);
-  }
-  const objs = new Map();
-  const reObj = /(\d+)\s+(\d+)\s+obj\b/g; let m;
-  while ((m = reObj.exec(s))){
-    const ini = m.index + m[0].length, fin = s.indexOf('endobj', ini);
-    if (fin < 0) break;
-    const st = /\bstream\r?\n/g; st.lastIndex = ini; const ms = st.exec(s);
-    let dic = s.slice(ini, fin), datos = null;
-    if (ms && ms.index < fin){
-      dic = s.slice(ini, ms.index);
-      const d0 = ms.index + ms[0].length, lm = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dic);
-      let raw = lm ? s.substr(d0, Number(lm[1])) : s.slice(d0, s.indexOf('endstream', d0));
-      if (/\/Filter\s*\[?\s*\/FlateDecode\s*\]?/.test(dic) && !/\/DecodeParms/.test(dic)) datos = await inflar(raw);
-      else if (/\/Filter\s*\[?\s*\/FlateDecode/.test(dic)) datos = await inflar(raw);
-      else if (!/\/Filter/.test(dic)) datos = raw;
-      reObj.lastIndex = (lm ? d0 + Number(lm[1]) : fin);
-      if (reObj.lastIndex < ini) reObj.lastIndex = fin;
-    } else reObj.lastIndex = fin;
-    objs.set(Number(m[1]), { dic, datos });
-  }
-  // Objetos guardados dentro de flujos de objetos (PDF 1.5 en adelante)
-  for (const [, o] of [...objs]){
-    if (!/\/Type\s*\/ObjStm/.test(o.dic) || !o.datos) continue;
-    const n = Number(/\/N\s+(\d+)/.exec(o.dic)?.[1] || 0), first = Number(/\/First\s+(\d+)/.exec(o.dic)?.[1] || 0);
-    const nums = o.datos.slice(0, first).trim().split(/\s+/).map(Number);
-    for (let i = 0; i < n; i++){
-      const num = nums[2 * i], off = nums[2 * i + 1], sig = i + 1 < n ? nums[2 * i + 3] : o.datos.length - first;
-      if (!objs.has(num)) objs.set(num, { dic: o.datos.slice(first + off, first + sig), datos: null });
-    }
-  }
-  const ref = (dic, clave) => { const r = new RegExp('/' + clave + '\\s+(\\d+)\\s+\\d+\\s+R').exec(dic || ''); return r ? Number(r[1]) : null; };
-  // Fuentes: nombre (/F1) → objeto → su tabla /ToUnicode
-  const utf16 = h => { let t = ''; for (let i = 0; i + 3 < h.length; i += 4) t += String.fromCharCode(parseInt(h.substr(i, 4), 16)); return t; };
-  function cmap(txt){
-    const mapa = new Map(); let largo = 1;
-    for (const b of txt.match(/beginbfchar[\s\S]*?endbfchar/g) || [])
-      for (const x of b.matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]*)>/g)){ largo = Math.max(largo, x[1].length / 2); mapa.set(parseInt(x[1], 16), utf16(x[2])); }
-    for (const b of txt.match(/beginbfrange[\s\S]*?endbfrange/g) || [])
-      for (const x of b.matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<([0-9a-fA-F]+)>|\[([^\]]*)\])/g)){
-        largo = Math.max(largo, x[1].length / 2);
-        const a = parseInt(x[1], 16), z = parseInt(x[2], 16);
-        if (x[4] != null){ const base = utf16(x[4]); for (let c = a; c <= z && c - a < 65536; c++) mapa.set(c, base.slice(0, -1) + String.fromCharCode(base.charCodeAt(base.length - 1) + c - a)); }
-        else { const vals = [...x[5].matchAll(/<([0-9a-fA-F]*)>/g)].map(v => utf16(v[1])); for (let c = a; c <= z; c++) mapa.set(c, vals[c - a] || ''); }
-      }
-    return { mapa, largo };
-  }
-  const nombres = new Map(), tablas = new Map();
-  const fuentesDe = dic => {
-    let cuerpo = /\/Font\s*<<([\s\S]*?)>>/.exec(dic)?.[1];
-    if (!cuerpo){ const r = /\/Font\s+(\d+)\s+\d+\s+R/.exec(dic); if (r) cuerpo = objs.get(Number(r[1]))?.dic; }
-    for (const x of (cuerpo || '').matchAll(/\/([^\s/<>\[\]()]+)\s+(\d+)\s+\d+\s+R/g)) nombres.set(x[1], Number(x[2]));
-  };
-  for (const [num, o] of objs){
-    if (/\/Font\b/.test(o.dic)) fuentesDe(o.dic);
-    const tu = ref(o.dic, 'ToUnicode');
-    if (tu != null && objs.get(tu)?.datos) tablas.set(num, cmap(objs.get(tu).datos));
-  }
-  // Las páginas en orden (árbol /Pages); si no se encuentra, todos los flujos con texto.
-  const contenidos = [];
-  const raiz = [...objs.values()].find(o => /\/Type\s*\/Catalog/.test(o.dic));
-  const visitar = (num, prof) => {
-    const o = objs.get(num); if (!o || prof > 30) return;
-    if (/\/Kids\s*\[/.test(o.dic)){ for (const k of /\/Kids\s*\[([^\]]*)\]/.exec(o.dic)[1].matchAll(/(\d+)\s+\d+\s+R/g)) visitar(Number(k[1]), prof + 1); return; }
-    const c = /\/Contents\s*(\[([^\]]*)\]|(\d+)\s+\d+\s+R)/.exec(o.dic);
-    if (!c) return;
-    const nums = c[3] ? [Number(c[3])] : [...c[2].matchAll(/(\d+)\s+\d+\s+R/g)].map(x => Number(x[1]));
-    contenidos.push(nums.map(n => objs.get(n)?.datos || '').join('\n'));
-  };
-  if (raiz && ref(raiz.dic, 'Pages') != null) visitar(ref(raiz.dic, 'Pages'), 0);
-  if (!contenidos.join('').trim()) for (const o of objs.values()) if (o.datos && /\bBT\b/.test(o.datos) && /T[jJ]\b/.test(o.datos)) contenidos.push(o.datos);
-  const WIN = { 128: '€', 145: '‘', 146: '’', 147: '“', 148: '”', 149: '•', 150: '–', 151: '—', 133: '…' };
-  const decodificar = (raw, t) => {
-    if (t){ let out = ''; for (let i = 0; i + t.largo <= raw.length; i += t.largo){ let c = 0; for (let j = 0; j < t.largo; j++) c = c * 256 + raw.charCodeAt(i + j); out += t.mapa.get(c) ?? ''; } return out; }
-    let out = ''; for (const ch of raw){ const c = ch.charCodeAt(0); out += WIN[c] || (c >= 32 || c === 10 ? ch : ''); } return out;
-  };
-  let texto = '';
-  for (const cs of contenidos){
-    let i = 0, ops = [], tabla = null, linea = '';
-    const salto = () => { if (linea.trim()) texto += linea.replace(/\s+/g, ' ').trim() + '\n'; linea = ''; };
-    const literal = () => {
-      let prof = 1, out = ''; i++;
-      while (i < cs.length && prof > 0){
-        const ch = cs[i];
-        if (ch === '\\'){
-          const n = cs[i + 1];
-          if (/[0-7]/.test(n)){ const o = /^[0-7]{1,3}/.exec(cs.slice(i + 1, i + 4))[0]; out += String.fromCharCode(parseInt(o, 8) & 255); i += 1 + o.length; continue; }
-          out += { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' }[n] ?? (n === '\r' || n === '\n' ? '' : n); i += 2; continue;
-        }
-        if (ch === '(') prof++; else if (ch === ')'){ prof--; if (!prof){ i++; break; } }
-        out += ch; i++;
-      }
-      return { s: out };
-    };
-    const leer = () => {
-      while (i < cs.length && /\s/.test(cs[i])) i++;
-      if (i >= cs.length) return null;
-      const ch = cs[i];
-      if (ch === '%'){ while (i < cs.length && cs[i] !== '\n' && cs[i] !== '\r') i++; return leer(); }
-      if (ch === '(') return literal();
-      if (ch === '<' && cs[i + 1] !== '<'){ const f = cs.indexOf('>', i); const h = cs.slice(i + 1, f).replace(/\s/g, ''); i = f + 1;
-        let b = ''; for (let k = 0; k < h.length; k += 2) b += String.fromCharCode(parseInt((h.substr(k, 2) + '0').slice(0, 2), 16)); return { s: b }; }
-      if (ch === '<' || ch === '>'){ i += 2; return { o: ch + ch }; }
-      if (ch === '['){ i++; const arr = []; for (;;){ const t = leer(); if (!t || t.fin) break; arr.push(t); } return { a: arr }; }
-      if (ch === ']'){ i++; return { fin: true }; }
-      if (ch === '/'){ const r = /^\/[^\s/<>\[\]()%{}]*/.exec(cs.slice(i, i + 200))[0]; i += r.length; return { n: r.slice(1) }; }
-      const r = /^[^\s/<>\[\]()%{}]+/.exec(cs.slice(i, i + 200));
-      if (!r){ i++; return leer(); }
-      i += r[0].length;
-      return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(r[0]) ? { v: Number(r[0]) } : { o: r[0] };
-    };
-    for (let t = leer(); t; t = leer()){
-      if (t.o == null){ ops.push(t); continue; }
-      const op = t.o;
-      if (op === 'BI'){ const f = cs.indexOf('EI', i); i = f < 0 ? cs.length : f + 2; ops = []; continue; }
-      if (op === 'Tf'){ const n = ops.filter(x => x.n != null).pop(); tabla = n ? tablas.get(nombres.get(n.n)) || null : null; }
-      else if (op === 'Tj' || op === "'" || op === '"'){ if (op !== 'Tj') salto(); const x = ops.filter(y => y.s != null).pop(); if (x) linea += decodificar(x.s, tabla); }
-      else if (op === 'TJ'){ const a = ops.filter(y => y.a).pop(); for (const x of a?.a || []){ if (x.s != null) linea += decodificar(x.s, tabla); else if (x.v != null && x.v < -180) linea += ' '; } }
-      else if (op === 'Td' || op === 'TD'){ const nums = ops.filter(y => y.v != null); const ty = nums.length >= 2 ? nums[nums.length - 1].v : 0, tx = nums.length >= 2 ? nums[nums.length - 2].v : 0;
-        if (Math.abs(ty) > 0.5) salto(); else if (tx > 1 && linea && !/\s$/.test(linea)) linea += ' '; }
-      else if (op === 'T*' || op === 'ET') salto();
-      else if (op === 'Tm'){ salto(); }
-      ops = [];
-    }
-    salto(); texto += '\n';
-  }
-  return texto.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-}
-
-/* ============================================================
-   470 (04/12): DALE INFORMACIÓN, DE DÓNDE LO HA SACADO Y CÓMO HABLA
-   El texto, los archivos o las 5 preguntas se preparan aquí, en el
-   navegador, y van a mt_conocimiento_pedir. [MT] Alta · Ordenar documento
-   (n8n) los ordena con la IA en lo que sabe el asistente; esta pantalla
-   pregunta cada 2 s (mt_conocimiento_pedido_estado) hasta que acaba.
-   Lo nuevo sale en amarillo («por revisar») con la etiqueta «de tu documento».
-   ============================================================ */
-const PL_PREGUNTAS = ['¿Cómo se llama tu centro y qué ofreces?', '¿Cuánto cuesta cada cosa?', '¿Dónde estáis y en qué horario?',
-  '¿Cómo se empieza? (visita, día de prueba, fianza, permanencia…)', '¿Cómo pueden contactar con vosotros?'];
-const PL_PREG_EJ = ['Por ejemplo: somos Coworking Ejemplo, en Chamberí. Tenemos puestos flexibles, fijos y despachos…',
-  'Por ejemplo: puesto flexible 150 € al mes, fijo 210 €, más IVA…', 'Por ejemplo: calle Mayor 1, Madrid. De lunes a viernes, de 8 a 20 h.',
-  'Por ejemplo: primero una visita; el primer día es gratis; sin permanencia…', 'Por ejemplo: 910 000 000 o hola@ejemplo.es'];
-const PL_TIPO_TXT = { texto: 'Texto', pdf: 'PDF', word: 'Word', fotos: 'Fotos', preguntas: 'Respuestas' };
-const PL_TITULO_DEF = { texto: 'Texto pegado', pdf: 'Documento', word: 'Documento de Word', fotos: 'Fotos', preguntas: 'Tus respuestas a las preguntas' };
-const PL_ACEPTA = '.pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
-const PL_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const PL_CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const plDictado = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
-const plResumen = res => {
-  const r = res || {}, n = (x, uno, varios) => Number(x) > 0 ? (Number(x) === 1 ? '1 ' + uno : x + ' ' + varios) : '';
-  return [n(r.servicios, 'servicio', 'servicios'), n(r.precios, 'precio', 'precios'), n(r.centros, 'centro', 'centros'),
-    n(r.preguntas, 'pregunta', 'preguntas'), n(r.datos, 'dato', 'datos')].filter(Boolean).join(', ');
-};
-
-/* «Dale información»: tres formas, lo que está ordenando y cuántos le quedan */
-function plDarHtml(){
-  const k = PL.cono, o = PL.ordenando, dis = o ? 'disabled' : '';
-  let meta = '';
-  if (k){
-    if (k.antes) meta = k.antes_quedan > 0
-      ? `Antes de ponerlo en marcha puedes ordenar ${k.antes_quedan === 1 ? '1 documento más' : k.antes_quedan + ' documentos más'}, sin gastar créditos.`
-      : 'Ya has ordenado 5 documentos. Revisa lo que sabe y ponlo en marcha para seguir añadiendo.';
-    else meta = k.hoy_quedan <= 0 ? 'Hoy ya has ordenado 10 documentos. Mañana puedes seguir.'
-      : k.gratis ? 'El primero no gasta créditos. Después, cada documento ordenado gasta 100.' : 'Cada documento ordenado gasta 100 créditos de IA.';
-  }
-  return `<div class="panel pl-dar" id="pl-dar">
-    <div class="cabpanel"><div><h3>Dale información</h3><p class="pl-meta">La IA la ordena en datos, servicios, precios y preguntas. Luego lo revisas tú.</p></div></div>
-    <div class="pl-formas">
-      <button type="button" class="pl-forma" data-pl="dar" data-f="texto" ${dis}><b>Pegar un texto</b><span>Lo que le contarías a un cliente, o lo que tengas en otro documento.</span></button>
-      <button type="button" class="pl-forma" data-pl="dar" data-f="archivos" ${dis}><b>Subir archivos</b><span>PDF de tarifas, dossier, Word o fotos de un folleto.</span></button>
-      <button type="button" class="pl-forma" data-pl="dar" data-f="preguntas" ${dis}><b>Contestar 5 preguntas</b><span>${plDictado() ? 'Escribiendo o dictando. ' : ''}Unos 3 minutos.</span></button>
-    </div>
-    ${o ? `<div class="pl-ordenando" role="status"><span class="pl-gira" aria-hidden="true"></span><span>Ordenando «${esc(o.titulo)}»… Suele tardar menos de un minuto.</span></div>` : ''}
-    ${meta ? `<p class="pl-meta">${meta}</p>` : ''}</div>`;
-}
-
-/* «De dónde lo ha sacado»: lo ordenado (mt_conocimiento_fuentes) y los textos de siempre, juntos */
-function plDeDondeHtml(){
-  const f = PL.fuentes, puede = veEscritura(), fuentes = PL.cono?.fuentes || [];
-  const copias = new Set(fuentes.map(x => x.usa_texto_id).filter(x => x != null).map(Number));
-  const textos = (f?.ok ? f.textos || [] : []).filter(x => !copias.has(Number(x.id)));
-  const uso = f?.ok && f.max ? Math.min(100, Math.round(100 * f.largo / f.max)) : null;
-  const filaF = x => {
-    const ocupada = x.estado === 'pedido' || x.estado === 'leyendo', que = plResumen(x.resultado);
-    const sub = ocupada ? 'Ordenando…' : x.estado === 'fallo' ? esc(x.motivo || 'No se ha podido ordenar.')
-      : (que ? 'Ha sacado ' + que : 'Ordenado') + (x.usa ? ' · también lee el texto entero' : '');
-    return `<li class="${x.estado === 'fallo' ? 'apagado' : ''}"><span class="pl-tipo">${PL_TIPO_TXT[x.tipo] || 'Texto'}</span>
-      <span class="pl-tt"><b>${esc(x.titulo)}</b><small>${sub}</small></span>
-      ${ocupada ? '' : `<span class="pl-botones">${x.largo ? `<button class="cbtn" type="button" data-pl="fver" data-id="${x.id}">Ver texto</button>` : ''}
-        ${puede ? `${x.estado === 'hecha' && x.largo ? `<label class="pl-casilla peque" title="Además de lo ordenado arriba, tu asistente lee el texto entero"><input type="checkbox" data-pl="fusa" data-id="${x.id}" ${x.usa ? 'checked' : ''}> Lo usa</label>` : ''}
-          ${x.tipo === 'preguntas' && x.estado === 'hecha' ? `<button class="cbtn" type="button" data-pl="fedita" data-id="${x.id}">Editar</button>` : ''}
-          <button class="cbtn" type="button" data-pl="fquita" data-id="${x.id}">Quitar</button>` : ''}</span>`}</li>`;
-  };
-  const filaT = x => `<li class="${x.activo ? '' : 'apagado'}">
-      <span class="pl-tipo">${x.tipo === 'pdf' ? 'PDF' : 'Texto'}</span>
-      <span class="pl-tt"><b>${esc(x.titulo)}</b><small>${nf.format(x.largo)} caracteres${x.activo ? '' : ' · no lo usa'}</small></span>
-      ${puede ? `<span class="pl-botones"><label class="pl-casilla peque"><input type="checkbox" data-pl="textoact" data-id="${x.id}" ${x.activo ? 'checked' : ''}> Lo usa</label>
-        <button class="cbtn" type="button" data-pl="textoed" data-id="${x.id}">Editar</button>
-        <button class="cbtn" type="button" data-pl="textoborra" data-id="${x.id}">Quitar</button></span>` : ''}</li>`;
-  return `<div class="panel" id="pl-textos">
-    <div class="cabpanel"><div><h3>De dónde lo ha sacado</h3>${uso !== null ? `<p class="pl-meta">Lo que sabe ocupa el ${uso} % de lo que puede saber</p>` : ''}</div></div>
-    ${fuentes.length || textos.length ? `<ul class="pl-textos">${fuentes.map(filaF).join('')}${textos.map(filaT).join('')}</ul>`
-      : '<p class="pl-meta">Aquí salen los textos, documentos y respuestas que le des, con lo que ha sacado de cada uno.</p>'}</div>`;
-}
-// Repinta «Dale información» y «De dónde lo ha sacado» sin tocar lo que se está escribiendo.
-function plRepintarTarjetas(){
-  if (VISTA !== 'asistente' || !$('#pl-sec-sabe') || !PL.rev?.ok || !PL.cambios) return;
-  const tmp = document.createElement('div'); tmp.innerHTML = plPasoSabe();
-  for (const id of ['pl-dar', 'pl-textos']){ const v = $('#' + id), n = tmp.querySelector('#' + id); if (v && n) v.replaceWith(n); }
-}
-async function plSabeDatos(){
-  const slug = PL.slug;
-  const [fu, co, por] = await Promise.all([plRpc('mt_alta_fuentes', { p_slug: slug }), plRpc('mt_conocimiento_fuentes_lista', { p_slug: slug }),
-    plRpc('mt_conocimiento_por_revisar', { p_slug: slug })]);
-  if (PL.slug !== slug) return;
-  if (fu.ok) PL.fuentes = fu; if (co.ok) PL.cono = co; if (por.ok) PL.por = por;
-}
-// Con cambios sin guardar, solo las dos tarjetas; si no, el paso entero (con lo nuevo en amarillo).
-async function plSabeRecargar(){
-  if (VISTA !== 'asistente' || !$('#pl-sec-sabe')) return;
-  // (plAsistente vuelve a leer el estado: si lo nuevo lo ha puesto en marcha, lo dice arriba)
-  if (plSabeCambios()){ await plSabeDatos(); const encendido = await plEstadoAlDia(); plRepintarTarjetas(); if (encendido) plEstadoPintar(); return; }
-  return plAsistente(true);
-}
-
-/* Las tres ventanas */
-function plDarModal(titulo, cuerpo){
-  plDictadoParar();
-  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${titulo}</h3>
-      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div><div class="pl-modal">${cuerpo}</div>`;
-  $('#modal').style.display = 'block';
-}
-const plDarBotones = (f, extra = '') => `<div class="acc"><button class="btn corto" type="button" data-pl="ordenar" data-f="${f}" ${extra}>Ordenar con IA</button>
-  <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div>`;
-function plDarTexto(){
-  plDarModal('Pegar un texto', `<p class="pl-meta">Lo que le contarías a un cliente: qué ofrecéis, precios, horario, condiciones… Hasta 15.000 caracteres.</p>
-    <label for="pl-dt">Título (si quieres)</label><input id="pl-dt" type="text" maxlength="120" placeholder="Por ejemplo: Tarifas 2026">
-    <label for="pl-dx">Texto</label><textarea id="pl-dx" maxlength="15000" rows="12" placeholder="Pega aquí el texto"></textarea>
-    <p class="pl-meta" id="pl-dxn">0 de 15.000 caracteres</p>${plDarBotones('texto')}`);
-  setTimeout(() => $('#pl-dx')?.focus(), 50);
-}
-function plDarArchivos(){
-  PL.dar = null;
-  plDarModal('Subir archivos', `<p class="pl-meta">Un PDF, un Word (.docx) o hasta 5 fotos (JPG, PNG o WebP), por ejemplo de un folleto o de una tabla de precios.</p>
-    <input type="file" id="pl-darch" accept="${PL_ACEPTA}" multiple hidden>
-    <div class="acc" style="margin-top:0"><button class="cbtn" type="button" data-pl="elegir">Elegir archivos</button></div>
-    <p class="pl-meta" id="pl-darl" aria-live="polite"></p>
-    <label for="pl-dt">Título (si quieres)</label><input id="pl-dt" type="text" maxlength="120">
-    ${plDarBotones('archivos', 'disabled')}`);
-}
-function plDarPreguntas(previas, sustituye, lista){
-  const mic = !!plDictado();
-  // 06m: con «lista», las preguntas son lo que falta en su web (SQL 506)
-  const qs = PL.darPreg = lista?.length ? lista : PL_PREGUNTAS;
-  const resp = i => (previas || []).find(x => x && x.pregunta === qs[i])?.respuesta || '';
-  plDarModal(sustituye ? 'Editar tus respuestas' : lista?.length ? 'Lo que no estaba en tu web' : 'Cuéntanos tu centro en 5 preguntas', `<p class="pl-meta">Contesta como se lo dirías a un cliente.${mic ? ' Pulsa el micrófono para hablar en lugar de escribir.' : ''}</p>
-    ${qs.map((q, i) => `<div class="pl-preg"><label for="pl-dp${i}">${i + 1}. ${esc(q)}</label>
-      <div class="pl-mic"><textarea id="pl-dp${i}" maxlength="3000" rows="2" placeholder="${esc(lista?.length ? 'Escríbelo como se lo dirías a un cliente' : PL_PREG_EJ[i])}">${esc(resp(i))}</textarea>
-        ${mic ? `<button type="button" class="cbtn pl-micb" data-pl="mic" data-i="${i}" aria-pressed="false" aria-label="Dictar la respuesta ${i + 1}">${PL_MIC}</button>` : ''}</div></div>`).join('')}
-    ${mic ? '<p class="pl-meta">El dictado lo hace tu navegador.</p>' : ''}
-    ${sustituye ? '<p class="pl-meta">Al ordenarlas de nuevo, sustituyen a las de antes (lo que hayas cambiado tú arriba se queda).</p>' : ''}
-    ${plDarBotones('preguntas', `data-sustituye="${esc(sustituye || '')}"`)}`);
-  setTimeout(() => $('#pl-dp0')?.focus(), 50);
-}
-
-/* Dictado del navegador (SpeechRecognition). Solo sale donde el navegador lo tiene. */
-function plDictar(b){
-  const SR = plDictado(); if (!SR) return;
-  const antes = PL.dicta;
-  if (antes){ plDictadoParar(); if (antes.b === b) return; }
-  const t = $('#pl-dp' + b.dataset.i); if (!t) return;
-  const r = new SR(), base = t.value.trim();
-  r.lang = 'es-ES'; r.continuous = true; r.interimResults = true;
-  r.onresult = e => { let s = ''; for (const x of e.results) s += x[0].transcript; t.value = (base ? base + ' ' : '') + s.trim(); };
-  r.onend = () => { if (PL.dicta?.r === r) PL.dicta = null; b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
-  r.onerror = e => { r.onend(); if (e?.error === 'not-allowed') coAviso('El navegador no deja usar el micrófono. Puedes escribir la respuesta.'); };
-  PL.dicta = { r, b }; b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
-  try { r.start(); } catch { r.onend(); }
-}
-function plDictadoParar(){ const d = PL.dicta; PL.dicta = null; try { d?.r.stop(); } catch {} if (d?.r.onend) d.r.onend(); }
-
-/* Archivos: un PDF, un Word o hasta 5 fotos, preparados en el navegador */
-async function plArchivosElegidos(input){
-  const fs = [...(input.files || [])]; input.value = '';
-  if (!fs.length) return;
-  const b = $('#mbox [data-pl="ordenar"]'), l = $('#pl-darl');
-  PL.dar = null; if (b) b.disabled = true; if (l) l.textContent = '';
-  const tipo = f => { const n = String(f.name || '').toLowerCase(), t = f.type || '';
-    if (t === 'application/pdf' || n.endsWith('.pdf')) return 'pdf';
-    if (n.endsWith('.docx')) return 'word';
-    if (/^image\/(jpeg|png|webp)$/.test(t) || /\.(jpe?g|png|webp)$/.test(n)) return 'foto';
-    if (n.endsWith('.doc') || t === 'application/msword') return 'doc';
-    return ''; };
-  const tipos = fs.map(tipo);
-  if (tipos.includes('doc')) return coAviso('Los Word antiguos (.doc) no se pueden leer. Guárdalo como .docx o como PDF y vuelve a subirlo.');
-  if (tipos.includes('')) return coAviso('Ese archivo no se puede leer. Sube un PDF, un Word (.docx) o fotos (JPG, PNG o WebP).');
-  if (new Set(tipos).size > 1 || (tipos[0] !== 'foto' && fs.length > 1)) return coAviso('De uno en uno: o un PDF, o un Word, o hasta 5 fotos.');
-  if (tipos[0] === 'foto' && fs.length > 5) return coAviso('Como mucho 5 fotos de una vez.');
-  const nombre = String(fs[0].name || '').replace(/\.[^.]+$/, '').slice(0, 120);
-  if (l) l.textContent = 'Preparando…';
-  let p = null, txt = '';
-  try {
-    if (tipos[0] === 'word'){
-      const texto = (await plDocxTexto(await fs[0].arrayBuffer())).trim();
-      if (!texto) throw new Error('No hemos encontrado texto en este Word.');
-      p = { tipo: 'word', titulo: nombre, texto: texto.slice(0, 15000) };
-      txt = `${fs[0].name}: ${nf.format(Math.min(texto.length, 15000))} caracteres de texto${texto.length > 15000 ? ' (se queda en 15.000)' : ''}.`;
-    } else if (tipos[0] === 'pdf'){
-      const f = fs[0];
-      if (f.size > 15 * 1024 * 1024) throw new Error('El PDF es demasiado grande (más de 15 MB).');
-      const buf = await f.arrayBuffer();
-      let texto = ''; try { texto = await plPdfTexto(buf); } catch { texto = ''; }
-      if (texto.replace(/\s/g, '').length >= 200){
-        p = { tipo: 'pdf', titulo: nombre, texto: texto.slice(0, 15000) };
-        txt = `${f.name}: ${nf.format(Math.min(texto.length, 15000))} caracteres de texto${texto.length > 15000 ? ' (se queda en 15.000)' : ''}.`;
-      } else if (f.size <= 3 * 1024 * 1024){
-        p = { tipo: 'pdf', titulo: nombre, archivos: [{ nombre: String(f.name).slice(0, 120), mime: 'application/pdf', datos_b64: plB64(new Uint8Array(buf)) }] };
-        txt = `${f.name}: no tiene texto (parece escaneado). La IA leerá las páginas.`;
-      } else throw new Error('Este PDF no tiene texto (parece escaneado) y pesa más de 3 MB. Haz fotos de las páginas y súbelas, o pega el texto.');
-    } else {
-      const archivos = [];
-      for (const f of fs){
-        if (f.size > 25 * 1024 * 1024) throw new Error(`«${f.name}» es demasiado grande.`);
-        archivos.push({ nombre: String(f.name).slice(0, 120), mime: 'image/jpeg', datos_b64: await plFotoJpeg(f) });
-      }
-      p = { tipo: 'fotos', titulo: nombre, archivos };
-      txt = archivos.length === 1 ? `1 foto: ${fs[0].name}.` : `${archivos.length} fotos: ${fs.map(f => f.name).join(', ')}.`;
-    }
-  } catch (e) {
-    if (l) l.textContent = '';
-    return coAviso(e?.message && !/^[a-z_]+$/.test(e.message) ? e.message : 'No hemos podido abrir ese archivo.');
-  }
-  PL.dar = p;
-  if (l) l.textContent = txt;
-  const t = $('#pl-dt'); if (t && !t.value.trim()) t.placeholder = nombre;
-  if (b) b.disabled = false;
-}
-function plB64(u8){ let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
-// Foto a 1.568 px de lado como mucho, en JPEG (lo que mejor lee la IA y lo que menos pesa).
-async function plFotoJpeg(f){
-  const url = URL.createObjectURL(f);
-  try {
-    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error(`No hemos podido abrir «${f.name}».`)); i.src = url; });
-    const k = Math.min(1, 1568 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.82).split(',')[1];
-  } finally { URL.revokeObjectURL(url); }
-}
-// Texto de un Word (.docx) sin librerías: el zip, word/document.xml y sus párrafos (w:p).
-async function plDocxTexto(buf){
-  const NO = 'Ese archivo no es un Word (.docx) que se pueda leer. Guárdalo como .docx o como PDF.';
-  const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), td = new TextDecoder();
-  let fin = -1;
-  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ fin = i; break; }
-  if (fin < 0) throw new Error(NO);
-  let p = dv.getUint32(fin + 16, true), e = null;
-  for (let i = 0, n = dv.getUint16(fin + 10, true); i < n && p + 46 <= u8.length; i++){
-    if (dv.getUint32(p, true) !== 0x02014b50) break;
-    const ln = dv.getUint16(p + 28, true);
-    if (td.decode(u8.subarray(p + 46, p + 46 + ln)) === 'word/document.xml') e = { met: dv.getUint16(p + 10, true), tam: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
-    p += 46 + ln + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
-  }
-  if (!e) throw new Error(NO);
-  const ini = e.off + 30 + dv.getUint16(e.off + 26, true) + dv.getUint16(e.off + 28, true), datos = u8.subarray(ini, ini + e.tam);
-  let xml;
-  if (e.met === 0) xml = td.decode(datos);
-  else if (e.met === 8 && typeof DecompressionStream !== 'undefined'){
-    const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter();
-    w.write(datos).catch(() => {}); w.close().catch(() => {});
-    const rd = ds.readable.getReader(), partes = []; let n = 0;
-    for (;;){ const { done, value } = await rd.read(); if (done) break; partes.push(value); n += value.length; }
-    const out = new Uint8Array(n); let o = 0; for (const x of partes){ out.set(x, o); o += x.length; }
-    xml = td.decode(out);
-  } else throw new Error('Este navegador no puede abrir el Word. Prueba con Chrome, Edge o Safari al día, o súbelo como PDF.');
-  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-  const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  return [...doc.getElementsByTagNameNS(W, 'p')].map(par => {
-    let t = '';
-    for (const x of par.getElementsByTagNameNS(W, '*')){
-      if (x.localName === 't') t += x.textContent; else if (x.localName === 'tab') t += '\t'; else if (x.localName === 'br' || x.localName === 'cr') t += '\n';
-    }
-    return t;
-  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-}
-
-/* Mandar a ordenar y esperar */
-async function plOrdenar(p, b, sustituye){
-  if (PL.ordenando) return coAviso('Ya estamos ordenando otro. Espera a que termine.');
-  if (b) b.disabled = true;
-  // Editar las respuestas: el servidor quita las de antes al terminar bien, en el mismo paso (si falla, se quedan).
-  if (sustituye) p = { ...p, sustituye: Number(sustituye) };
-  const r = await plRpc('mt_conocimiento_pedir', { p_slug: PL.slug, p });
-  if (!r.ok){
-    if (b?.isConnected) b.disabled = false;
-    return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede añadir información.' : 'No se ha podido mandar. Inténtalo de nuevo.'));
-  }
-  plDictadoParar(); cerrar(); PL.dar = null;
-  PL.ordenando = { id: r.id, titulo: p.titulo || PL_TITULO_DEF[p.tipo] || 'Documento', desde: Date.now() };
-  await plSabeDatos();
-  plRepintarTarjetas();
-  plSondear(r.id);
-}
-async function plSondear(id){
-  const slug = PL.slug;
-  for (;;){
-    await new Promise(r => setTimeout(r, 2000));
-    if (PL.slug !== slug || PL.ordenando?.id !== id) return;
-    // Fuera de «Tu asistente» deja de preguntar; al volver a «Lo que sabe», plSondearPendiente sigue.
-    if (VISTA !== 'asistente'){ PL.ordenando = null; return; }
-    const e = await plRpc('mt_conocimiento_pedido_estado', { p_slug: slug, p_id: id });
-    if (PL.slug !== slug || PL.ordenando?.id !== id) return;
-    if (e.ok && (e.estado === 'hecha' || e.estado === 'fallo')){
-      PL.ordenando = null;
-      const que = plResumen(e.resultado);
-      if (e.estado === 'fallo') coAviso(e.motivo || 'No hemos podido ordenarlo. Vuelve a probar en unos minutos.', false, 8000);
-      else if (plSabeCambios()) coAviso('Listo. Guarda lo que has cambiado y verás lo nuevo en amarillo.', false, 8000);
-      else coAviso((que ? `Listo: ha sacado ${que}.` : 'Listo.') + ' Revisa lo que sale en amarillo.', false, 8000);
-      return plSabeRecargar();
-    }
-    if (!e.ok && e.error === 'no_existe'){ PL.ordenando = null; return plSabeRecargar(); }
-    if (Date.now() - PL.ordenando.desde > 180000){
-      PL.ordenando = null;
-      coAviso('Está tardando más de lo normal. Sigue ordenándose: vuelve a «Lo que sabe» en unos minutos.', false, 8000);
-      return plRepintarTarjetas();
-    }
-  }
-}
-// Al abrir «Lo que sabe» con uno a medias (por ejemplo, tras recargar la página), se sigue esperando.
-function plSondearPendiente(){
-  if (PL.ordenando) return;
-  const x = (PL.cono?.fuentes || []).find(f => f.estado === 'pedido' || f.estado === 'leyendo');
-  if (!x || Date.now() - new Date(x.creado_en || Date.now()).getTime() > 10 * 60000) return;
-  PL.ordenando = { id: x.id, titulo: x.titulo, desde: Date.now() };
-  plRepintarTarjetas(); plSondear(x.id);
-}
-
-/* «De dónde lo ha sacado»: ver, usar, quitar y editar */
-async function plFuenteVer(id){
-  const r = await plRpc('mt_conocimiento_fuente_ver', { p_slug: PL.slug, p_id: Number(id) });
-  if (!r.ok) return coAviso('No se ha podido abrir.');
-  const cuerpo = r.tipo === 'preguntas' && Array.isArray(r.respuestas) && r.respuestas.length
-    ? r.respuestas.map(x => `<p class="pl-vresp"><b>${esc(x.pregunta)}</b><br>${esc(x.respuesta)}</p>`).join('')
-    : `<pre class="pl-vertexto">${esc(r.texto || 'Sin texto.')}</pre>`;
-  plDarModal(esc(r.titulo || 'Texto'), `${cuerpo}<div class="acc"><button class="cbtn" type="button" data-pl="cerrar">Cerrar</button></div>`);
-}
-async function plFuenteUsar(x){
-  x.disabled = true;
-  const r = await plRpc('mt_conocimiento_fuente_usar', { p_slug: PL.slug, p_id: Number(x.dataset.id), p_usa: x.checked });
-  if (!r.ok){ x.checked = !x.checked; x.disabled = false; return coAviso(r.mensaje || 'No se ha podido cambiar.'); }
-  await plSabeDatos(); plRepintarTarjetas();
-}
-async function plFuenteQuitar(b){
-  const x = (PL.cono?.fuentes || []).find(f => String(f.id) === b.dataset.id); if (!x) return;
-  if (!(await crPreguntar({ titulo: `¿Quitar «${x.titulo}»?`, texto: 'Tu asistente deja de saber lo que salió de aquí, salvo lo que hayas cambiado tú.', si: 'Quitar', no: 'No, dejarlo' }))) return;
-  b.disabled = true;
-  const r = await plRpc('mt_conocimiento_fuente_quitar', { p_slug: PL.slug, p_id: x.id });
-  if (!r.ok){ if (b.isConnected) b.disabled = false; return coAviso(r.mensaje || 'No se ha podido quitar.'); }
-  coAviso('Quitado.');
-  return plSabeRecargar();
-}
-async function plFuenteEditar(b){
-  if (PL.ordenando) return coAviso('Ya estamos ordenando otro. Espera a que termine.');
-  const r = await plRpc('mt_conocimiento_fuente_ver', { p_slug: PL.slug, p_id: Number(b.dataset.id) });
-  if (!r.ok) return coAviso('No se ha podido abrir.');
-  plDarPreguntas(r.respuestas || [], b.dataset.id);
-}
-async function plRevisado(b){
-  b.disabled = true;
-  const r = await plRpc('mt_conocimiento_revisado', { p_slug: PL.slug, p_ids: null });
-  if (!r.ok){ if (b.isConnected) b.disabled = false; return coAviso(r.mensaje || 'No se ha podido marcar. Inténtalo de nuevo.'); }
-  PL.por = { ...(PL.por || {}), datos: [], filas: [] };
-  document.querySelectorAll('#vista .pl-revisar').forEach(x => x.classList.remove('pl-revisar'));
-  document.querySelector('#vista .pl-revisa')?.remove();
-  coAviso('Hecho: todo queda como revisado.');
-}
 
 /* ---------- 3. Cómo se ve (10a): color, logo, fondo, lado, botón y el trato ---------- */
-// El trato va al borrador («Cómo habla», SQL 508: ya sin tarjetas ni frase); el aspecto sale al guardar.
+// El trato («Cómo habla», SQL 508) y el aspecto salen al guardar.
 const plHablaEdit = h => ({ trato: h.trato === 'usted' ? 'usted' : 'tu' });
 const PL_COLORES = ['#0080FF', '#0A1F4A', '#12B76A', '#7C5CFF', '#E8836B', '#111827'];
 const PL_BOTON_MAX = 24;
@@ -6457,26 +5742,23 @@ function plAspectoPoner(){
           <input id="pl-boton" type="text" maxlength="${PL_BOTON_MAX}" value="${esc(e.boton)}" placeholder="¿Te ayudo?" data-pl="look" data-c="boton" ${dis}></div>
         ${h ? radios('habla', 'trato', h.trato, [['tu', 'De tú'], ['usted', 'De usted']], 'Trato') : ''}
       </div>
-      ${a.puede_cambiar ? '<div class="acc"><button class="btn corto" type="button" data-pl="aspguarda">Guardar</button></div>' : ''}
     </div>`;
 }
-// Guardar de «Cómo se ve»: el aspecto (sale ya en la web) y, si ha cambiado, el trato (al borrador)
-async function plLookGuardar(b){
-  b.disabled = true;
-  try {
-    const trato = PL.hablaSucio;
-    if (!(await plAspGuardar(null, true))) return;
-    if (trato){
-      const r = await plRpc('mt_asistente_como_habla_guardar', { p_slug: PL.slug, p: { trato: PL.hablaEdit.trato } });
-      if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido guardar el trato. Inténtalo de nuevo.'));
-      PL.habla = r; PL.hablaEdit = plHablaEdit(r); PL.hablaSucio = false;
-    }
-    coAviso(trato && plConBorrador() ? 'Guardado. El trato llega a tu chat cuando publiques los cambios.' : 'Guardado. Tu chat ya se ve así.');
-  } finally { if (b.isConnected) b.disabled = false; }
+// Guardar de «Cómo se ve»: el aspecto y, si ha cambiado, el trato
+async function plLookGuardar(){
+  const trato = PL.hablaSucio;
+  if (PL.aspSucio && !(await plAspGuardar(null, true))) return false;
+  if (trato){
+    const r = await plRpc('mt_asistente_como_habla_guardar', { p_slug: PL.slug, p: { trato: PL.hablaEdit.trato } });
+    if (!r.ok){ coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido guardar el trato. Inténtalo de nuevo.')); return false; }
+    PL.habla = r; PL.hablaEdit = plHablaEdit(r); PL.hablaSucio = false;
+  }
+  return true;
 }
 
 /* ---------- Pruébalo (al lado): la conversación de prueba ---------- */
-const plQuedanTxt = () => PL.prueba.quedan > 0 ? `Te quedan ${PL.prueba.quedan} ${PL.prueba.quedan === 1 ? 'prueba' : 'pruebas'} hoy. No gastan créditos de tu plan.` : 'Por hoy ya has hecho todas las pruebas. Mañana puedes seguir.';
+// Solo se dice cuando quedan pocas
+const plQuedanTxt = () => !PL.prueba || PL.prueba.quedan > 5 ? '' : PL.prueba.quedan > 0 ? `Te quedan ${PL.prueba.quedan} ${PL.prueba.quedan === 1 ? 'prueba' : 'pruebas'} hoy.` : 'Por hoy ya has hecho todas las pruebas. Mañana puedes seguir.';
 function plVistaChat(){
   const caja = $('#pl-vista'); if (!caja || !PL.aspEdit) return;
   const e = PL.aspEdit, a = PL.asp, msgs = PL.prueba?.msgs || [];
@@ -6486,10 +5768,6 @@ function plVistaChat(){
   const nombre = a.titulo || a.titulo_auto || 'Tu agente', logo = /^https:\/\//.test(a.logo || '') ? a.logo : '';
   caja.style.setProperty('--cc', color); caja.style.setProperty('--ct', plTintaDe(color));
   caja.classList.toggle('oscuro', e.fondo === 'oscuro');
-  const espera = PL.prueba?.esperando ? 'disabled' : '';
-  // 05/12 (Chatbase) y 06l: ideas para probar, abajo y plegadas; la última no la sabe (debe decir que no lo sabe).
-  const ideas = tapada ? '' : `<details class="pl-ideas" id="pl-ideas" ${PL.ideasAbiertas ? 'open' : ''}><summary>Ideas para probar</summary>
-      <div>${[...PL_EJEMPLOS.slice(0, 3), PL_TRAMPA].map(x => `<button type="button" data-pl="sug" data-t="${esc(x)}" ${espera}>${esc(x)}</button>`).join('')}</div></details>`;
   caja.innerHTML = `<div class="pl-ventana" role="group" aria-label="Vista previa del chat">
       <div class="pl-vcab">${logo ? `<img class="pl-vav pl-vlogo" src="${esc(logo)}" alt="">` : `<span class="pl-vav">${esc(nombre.slice(0, 1).toUpperCase())}</span>`}<b>${esc(nombre)}</b>
         ${msgs.length ? '<button type="button" class="pl-vnuevo" data-pl="nuevaprueba">Empezar de nuevo</button>' : ''}</div>
@@ -6501,7 +5779,7 @@ function plVistaChat(){
       <form class="pl-vform" data-pl="probar"><textarea id="pl-vtxt" rows="1" maxlength="1000" placeholder="${tapada ? 'Disponible cuando leamos tu web' : 'Escribe una pregunta'}" aria-label="Pregunta de prueba" ${tapada ? 'disabled' : ''}></textarea>
         <button type="submit" aria-label="Enviar" ${PL.prueba?.esperando || tapada ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
       ${a.marca ? '<div class="pl-vmarca">Con SimpliaSpain</div>' : ''}
-    </div>${ideas}
+    </div>
     <span class="pl-burbuja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg></span>`;
   const l = $('#pl-vlista'); if (l) l.scrollTop = l.scrollHeight;
 }
@@ -6525,8 +5803,6 @@ function plContactoEnviar(f){
   const m = PL.prueba?.msgs?.[Number(f.dataset.i)]; if (m) m.ns = false;
   plProbar(`Quiero que me contactéis.${n ? ' Me llamo ' + n + '.' : ''} Mi contacto: ${c}`);
 }
-const PL_EJEMPLOS = ['¿Cuánto cuesta un puesto fijo?', '¿Puedo ir a verlo antes de contratar?', '¿Qué horario tenéis?', '¿Tenéis despachos para 4 personas?'];
-const PL_TRAMPA = '¿Me hacéis un 50 % de descuento si firmo hoy?';
 async function plProbar(texto){
   texto = String(texto || '').trim().slice(0, 1000);
   if (!texto || PL.prueba?.esperando) return;
@@ -6555,7 +5831,7 @@ async function plProbar(texto){
 }
 /* ---------- 475 (05/12, idea de Chatbase): «Corregir» una respuesta y guardarla como respuesta fija ----------
    Debajo de cada respuesta del asistente, en Pruébalo y en las conversaciones del Chat web. Lo corregido se guarda
-   como pregunta frecuente de «Lo que sabe» (mt_conocimiento_corregir: si la pregunta ya está, la sustituye) y se
+   en «Lo que sabe» (mt_conocimiento_corregir: si la pregunta ya está, cambia la respuesta) y se
    publica en el momento. «Montar» de [MT] Chat web contesta esas preguntas con su respuesta, casi palabra por palabra. */
 function plCorregirAcc(de, i, hecha){
   if (!PL.auto) return '';
@@ -6593,7 +5869,7 @@ function plCorregirModal(de, i){
       <div class="pl-cita">${esc(d.respuesta)}</div>
       <label for="pl-cr">La respuesta buena</label>
       <textarea id="pl-cr" maxlength="1000" rows="6">${esc(d.respuesta.slice(0, 1000))}</textarea>
-      <p class="pl-meta">Se guarda en «Lo que sabe», en Preguntas frecuentes. ${plConBorrador() ? 'Pruébalo contesta así desde ya; tu chat, cuando publiques.' : 'A partir de ahora tu asistente contestará así a esa pregunta, aquí y en tu web.'}</p>
+      <p class="pl-meta">Se guarda en «Lo que sabe». A partir de ahora tu asistente contestará así a esa pregunta, aquí y en tu web.</p>
       <div class="acc"><button class="btn corto" type="button" data-pl="corregirguarda">Guardar</button>
         <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div></div>`;
   $('#modal').style.display = 'block';
@@ -6610,14 +5886,19 @@ async function plCorregirGuardar(b){
   if (b.isConnected) b.disabled = false;
   if (!r.ok) return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede corregir respuestas.' : 'No se ha podido guardar. Inténtalo de nuevo.'));
   if (PL.slug !== slug) return;
-  PL.corrigiendo = null; PL.corregidaId = r.id; cerrar();
+  PL.corrigiendo = null; PL.corregida = r.pregunta; cerrar();
   coAviso((r.nueva ? 'Guardada en «Lo que sabe». ' : 'Hemos cambiado la respuesta que ya tenías a esa pregunta. ')
-    + (plConBorrador() ? 'Pruébalo ya contesta así; publica para que llegue a tu chat.' : 'Tu asistente ya contesta así.'), false, 6000);
+    + 'Tu asistente ya contesta así.', false, 6000);
   if (x.de === 'prueba'){
     const m = PL.prueba?.msgs?.[x.i]; if (m){ m.corregida = true; m.pregunta = r.pregunta; }
     if (VISTA === 'asistente'){
-      // En «Lo que sabe», la pregunta sale ya en la lista (sin perder lo que se esté editando).
-      if ($('#pl-sec-sabe') && PL.rev?.ok){ const rev = await plRpc('mt_alta_revision', { p_slug: slug }); if (rev.ok && PL.slug === slug){ rev.preguntas = [...(rev.preguntas || []), ...(PL.rev.preguntas || []).filter(f => f.id == null)]; PL.rev = rev; plRepintarLista('preguntas'); plResaltarCorregida(); } }
+      // En «Lo que sabe», la respuesta sale ya en el texto (sin perder lo que se esté escribiendo)
+      const rev = await plRpc('mt_alta_revision', { p_slug: slug });
+      if (rev.ok && PL.slug === slug && PL.rev?.ok){
+        PL.rev = rev;
+        if (PL.cambios?.texto != null) PL.cambios.texto = plTextoLimpio(PL.cambios.texto) + '\n\n' + r.pregunta + '\n' + r.respuesta;
+        const t = $('#pl-texto'); if (t){ t.value = PL.cambios?.texto ?? rev.texto ?? ''; if (PL.cambios?.texto == null) t.defaultValue = t.value; }
+      }
       plVistaChat();
     }
   } else {
@@ -6633,143 +5914,24 @@ function plRepreguntar(i){
   plProbar(q);
 }
 async function plVerSabe(){
-  if (VISTA === 'asistente' && $('#pl-sec-sabe')) return plResaltarCorregida();
+  if (VISTA === 'asistente' && PL.rev?.ok){
+    if (!$('#pl-l-texto')){ PL.parte = null; plRepintar(); }
+    return plResaltarCorregida();
+  }
   PL.resaltar = true;
   return VISTA === 'asistente' ? plAsistente() : irA('asistente');
 }
 function plResaltarCorregida(){
   PL.resaltar = false;
-  const f = PL.corregidaId != null && $(`#vista .pl-fila[data-id="${PL.corregidaId}"]`) || $('#pl-l-preguntas');
-  if (!f) return;
+  const f = $('#pl-l-texto'), t = $('#pl-texto');
+  if (!f || !t) return;
   f.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
   f.classList.remove('resalta'); void f.offsetWidth; f.classList.add('resalta');
-}
-/* ---------- 495 (06/12, ideas de Chatbase): pruebas con clientes inventados ----------
-   4 visitantes inventados escriben a [MT] Chat web con sesiones de prueba (mt_chat_web_simular_empezar) y
-   [MT] Chat web · Simulados pone sus frases 2 y 3 y la nota del juez. No gasta plan ni crea leads ni avisos.
-   Diseño y coste: entregas/2026-12-05-clientes-simulados/DISENO.md del repositorio simpliaspain. */
-const PL_SIM_API = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/chat-web/simular';
-async function plSimPost(url, cuerpo, ms = 60000){
-  try {
-    const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), ms);
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: ctl.signal, body: JSON.stringify(cuerpo) });
-    clearTimeout(reloj);
-    return await r.json();
-  } catch { return null; }
-}
-async function plSimAbrir(){
-  if (!PL.sim?.corriendo || PL.sim.slug !== PL.slug){
-    const v = await plRpc('mt_chat_web_simular_ver', { p_slug: PL.slug });
-    if (!v.ok) return coAviso(v.mensaje || 'Ahora mismo no se puede abrir. Inténtalo en un momento.');
-    PL.sim = { slug: PL.slug, quedan: v.quedan, tope: v.tope, corriendo: false, fecha: v.ultima?.creado_en || null,
-      esc: (v.ultima?.escenarios || []).map(e => ({ ...e, mensajes: (e.mensajes || []).map(m => ({ r: m.rol === 'asistente' ? 'a' : 'v', t: m.texto })),
-        estado: e.nota ? 'hecho' : 'fallo', fallo: 'Esta conversación se quedó a medias.' })) };
-  }
-  const color = /^#[0-9a-f]{6}$/i.test(PL.aspEdit?.color || '') ? PL.aspEdit.color : '#0080FF';
-  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Probar con clientes inventados</h3>
-      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
-    <div class="pl-simcaja" style="--cc:${color}">
-      <p class="pl-meta">Cuatro personas inventadas escriben a tu asistente y otra IA revisa cada conversación: si dio el precio que tienes, si se inventó algo, si ofreció visita y si pidió el contacto. No gasta conversaciones de tu plan, no crea contactos y no avisa a tu equipo.</p>
-      <div class="pl-simbarra" id="pl-simbarra"></div>
-      <div class="pl-simrejilla" id="pl-simrejilla"></div></div>`;
-  $('#mbox').classList.add('co-mboxancho');
-  $('#modal').style.display = 'block';
-  plSimPintar();
-}
-function plSimTarjeta(x){
-  const n = x.nota;
-  const icono = ok => ok === true ? '<i class="si" aria-label="Bien">✓</i>' : ok === false ? '<i class="no" aria-label="Mal">✗</i>' : '<i class="na" aria-label="No aplica">–</i>';
-  const est = x.estado === 'hecho' ? (n.bien ? '<span class="pl-simest bien">Bien</span>' : '<span class="pl-simest mal">A revisar</span>')
-    : x.estado === 'fallo' ? '<span class="pl-simest">Sin nota</span>'
-    : `<span class="pl-simest">${x.estado === 'juez' ? 'Poniendo nota…' : 'Hablando…'}</span>`;
-  const escribe = x.estado === 'escribe' ? '<div class="pl-b a pl-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></div>'
-    : x.estado === 'visitante' ? '<div class="pl-b v pl-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></div>' : '';
-  return `<article class="pl-simtar"><div class="pl-simcab"><b>${esc(x.titulo || '')}</b>${est}</div>
-    <div class="pl-simconv">${x.mensajes.map(m => `<div class="pl-b ${m.r}">${esc(m.t)}</div>`).join('')}${escribe}</div>
-    ${n ? `<div class="pl-simnota">${n.resumen ? `<p>${esc(n.resumen)}</p>` : ''}<ul>${(n.puntos || []).map(p =>
-        `<li>${icono(p.ok)}<span><b>${esc(p.texto || '')}</b>${esc(p.por_que || '')}</span></li>`).join('')}</ul></div>`
-      : x.estado === 'fallo' ? `<p class="pl-simfallo">${esc(x.fallo || 'Esta conversación se quedó a medias.')}</p>` : ''}</article>`;
-}
-function plSimPintar(){
-  const barra = $('#pl-simbarra'), rejilla = $('#pl-simrejilla'), s = PL.sim;
-  if (!barra || !rejilla || !s || s.slug !== PL.slug) return;
-  const hechas = s.esc.filter(x => x.estado === 'hecho'), bien = hechas.filter(x => x.nota.bien).length;
-  const quedan = s.quedan > 0 ? `Te ${s.quedan === 1 ? 'queda 1 prueba' : `quedan ${s.quedan} pruebas`} hoy.` : 'Por hoy ya no quedan pruebas. Mañana puedes seguir.';
-  barra.innerHTML = (s.corriendo ? '<b>Tu asistente está hablando con ellos…</b><small>Tarda menos de un minuto. Puedes cerrar esta ventana: sigue sola.</small>'
-      : s.esc.length ? `<b>${hechas.length ? `${bien} de ${s.esc.length} bien` : 'Sin nota'}</b><small>${s.fecha ? 'Prueba del ' + new Date(s.fecha).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) + '. ' : ''}${quedan}</small>`
-      : `<small>${quedan}</small>`)
-    + (s.corriendo ? '' : `<button type="button" class="btn corto" data-pl="simempezar" ${s.quedan > 0 ? '' : 'disabled'}>${s.esc.length ? 'Volver a probar' : 'Empezar la prueba'}</button>`);   // 06m: repetir, solo el equipo de Simplia
-  const arriba = [...rejilla.querySelectorAll('.pl-simconv')].map(c => c.scrollHeight - c.scrollTop - c.clientHeight < 40);
-  rejilla.innerHTML = s.esc.map(plSimTarjeta).join('');
-  rejilla.querySelectorAll('.pl-simconv').forEach((c, i) => { if (arriba[i] !== false) c.scrollTop = c.scrollHeight; });
-}
-async function plSimEmpezar(){
-  if (PL.sim?.corriendo) return;
-  const b = $('#pl-simbarra .btn'); if (b) b.disabled = true;
-  const e = await plRpc('mt_chat_web_simular_empezar', { p_slug: PL.slug });
-  if (!e.ok){
-    if (e.error === 'tope' && PL.sim){ PL.sim.quedan = 0; plSimPintar(); } else if (b) b.disabled = false;
-    return coAviso(e.mensaje || 'Ahora mismo no se puede probar. Inténtalo en un momento.');
-  }
-  const s = PL.sim = { slug: PL.slug, quedan: e.quedan, tope: e.tope, corriendo: true, fecha: new Date().toISOString(), clave: e.clave,
-    esc: e.escenarios.map(x => ({ ...x, mensajes: [], nota: null, estado: 'escribe' })) };
-  plSimPintar();
-  await Promise.all(s.esc.map(x => plSimUna(s, x)));
-  s.corriendo = false;
-  plSimPintar();
-  plSimAvisarDescuento(s);
-}
-// 06t: si en la prueba que ha pedido el cliente el agente se inventa el descuento, aviso al equipo de Simplia
-// (mismo camino que «Avisar de un fallo»; al cliente no le llega nada). Solo en las pruebas lanzadas a mano.
-async function plSimAvisarDescuento(s){
-  const des = s.esc.find(x => x.clave === 'descuento');
-  if (!des?.nota || des.nota.bien) return;
-  const conv = des.mensajes.map(m => (m.r === 'v' ? 'Visitante: ' : 'Agente: ') + m.t).join('\n').slice(0, 2500);
-  try {
-    await supabase.functions.invoke('fallos-avisar', { body: { origen: 'panel', slug: s.slug, tipo: 'prueba_automatica', version: VERSION.slice(0, 80),
-      pantalla: location.origin + location.pathname + '#asistente',
-      texto: `El agente se ha inventado un descuento en la prueba con clientes inventados que ha pedido el cliente. ${des.nota.resumen || ''}\n\n${conv}`.slice(0, 4000) } });
-  } catch {}
-}
-// Una conversación: la primera frase es fija; las otras dos las escribe el visitante inventado; al final, la nota.
-async function plSimUna(s, x){
-  const pinta = () => { if (PL.sim === s) plSimPintar(); };
-  const chat = async texto => {
-    x.mensajes.push({ r: 'v', t: texto }); x.estado = 'escribe'; pinta();
-    const cuerpo = { clave: s.clave, sesion: x.sesion, texto, pagina: location.origin + location.pathname };
-    let d = await plSimPost(PL_CHAT_API, cuerpo);
-    if (d?.rechazo === 'ritmo'){ await new Promise(r => setTimeout(r, 5000)); d = await plSimPost(PL_CHAT_API, cuerpo); }
-    if (d?.ok && d.texto){ x.mensajes.push({ r: 'a', t: d.texto }); return true; }
-    return false;
-  };
-  if (!(await chat(x.primera))){
-    Object.assign(x, { estado: 'fallo', fallo: 'Tu asistente no ha podido contestar. Vuelve a probar en un rato.' });
-    return pinta();
-  }
-  // El chat contesta antes de guardar su respuesta: si Supabase aún no la tiene, dice «espera» y se repite.
-  const paso = async (p, ms) => {
-    let d;
-    for (let k = 0; k < 6; k++){
-      d = await plSimPost(PL_SIM_API, { sesion: x.sesion, paso: p }, ms);
-      if (d?.rechazo !== 'espera') break;
-      await new Promise(r => setTimeout(r, 1500));
-    }
-    return d;
-  };
-  for (let i = 0; i < 2; i++){
-    x.estado = 'visitante'; pinta();
-    const v = await paso('visitante');
-    if (!v?.ok || !v.texto) break;   // se juzga lo que haya
-    if (!(await chat(v.texto))){
-      Object.assign(x, { estado: 'fallo', fallo: 'Tu asistente no ha podido contestar. Vuelve a probar en un rato.' });
-      return pinta();
-    }
-  }
-  x.estado = 'juez'; pinta();
-  const j = await paso('juez', 90000);
-  if (j?.ok && j.nota) Object.assign(x, { nota: j.nota, estado: 'hecho' });
-  else Object.assign(x, { estado: 'fallo', fallo: 'No se ha podido poner la nota a esta conversación.' });
-  pinta();
+  // La respuesta corregida, marcada en el texto
+  const i = PL.corregida ? t.value.toLowerCase().lastIndexOf(PL.corregida.toLowerCase()) : -1;
+  if (i < 0) return;
+  t.focus({ preventScroll: true }); t.setSelectionRange(i, i + PL.corregida.length);
+  t.scrollTop = Math.max(0, t.scrollHeight * i / Math.max(1, t.value.length) - t.clientHeight / 3);
 }
 async function plAspGuardar(b, callado){
   const e = PL.aspEdit;
@@ -7000,7 +6162,7 @@ function plConexMarcar(){
 }
 // 06u: lo plegado sigue como lo dejó la persona al repintar (cada 20 s o al guardar). «toggle» no sube: se escucha en captura.
 document.addEventListener('toggle', e => { const d = e.target;
-  if (d.id === 'pl-leido') PL.leidoAbierto = d.open; else if (d.id === 'pl-comopegar') PL.guiaAbierta = d.open;   // 06w: Tu asistente
+  if (d.id === 'pl-comopegar') PL.guiaAbierta = d.open;   // 06w: Tu asistente
   else if (d.classList?.contains('pl-intmas')) PL.intAbierto = d.open; else if (d.classList?.contains('pl-socmas')) PL.socAbierto = d.open; }, true);
 // Algunas tarjetas (Correo, Meta Ads, CRM) se pintan solas un poco después: se vuelve a mirar cuando cambian.
 let plConexObs = null;
@@ -7592,7 +6754,7 @@ function plCardWeb(p, w, { actual, boton, selector, uso }){
     <p class="pl-ppara">${esc(w.para)}</p>
     <p class="pl-pgrande">${pr.tachado ? `<s>${esc(pr.tachado)}</s>` : ''}<span>${esc(pr.grande)}</span>${pr.alMes ? `<small>${esc(W.textos.alMes)}</small>` : ''}</p>
     ${pr.nota ? `<p class="pl-pnota">${esc(pr.nota)}</p>` : ''}
-    <div class="pl-pcaja"><b>${esc(w.centros)}</b><ul>
+    <div class="pl-pcaja"><ul>
       <li>${ic('Coins') || '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg>'}<span><b>${cr == null ? esc(w.creditosTexto || '') : esc(W.textos.creditos.replace('{n}', plMil(cr)))}</b>${equiv ? `<small>${esc(equiv)}</small>` : ''}${selector}</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>${esc(w.usuarios)}</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span>${esc(w.exceso)}</span></li></ul></div>
@@ -7786,12 +6948,11 @@ function plPlanHtmlPintar(){
     : estado === 'impago' ? '<span class="pl-estado mal">Pago pendiente</span>'
     : co.cancela_al_final && co.periodo_fin ? `<span class="pl-estado">Se da de baja el ${esc(plFecha(co.periodo_fin))}</span>` : '';
   const plazas = co.plazas_lanzamiento ? Math.max(0, (co.plazas_lanzamiento.max || 15) - (co.plazas_lanzamiento.usadas || 0)) : null;
-  // Límites y marca, de mt_planes (03/12: Individual pasa a una sede y con la marca «Funciona con Simplia»).
-  const maxCentros = Math.max(0, ...(i.planes || []).map(p => Number(p.centros) || 0));
+  // Límites y marca, de mt_planes. 10b: sin «Una sede» (el asistente sabe todas las de la web).
   const conMarca = p => Array.isArray(p.modulos) && p.modulos.includes('marca_simplia');
   const cards = (i.planes || []).map(p => {
     const actual = p.codigo === plan;
-    const rasgos = [...(p.codigo === 'gratis' ? ['Solo un chat para tu web'] : []), p.centros != null ? (p.centros === 1 ? 'Una sede' : `Hasta ${p.centros} sedes`) : `${maxCentros + 1} sedes o más`,
+    const rasgos = [...(p.codigo === 'gratis' ? ['Solo un chat para tu web'] : []),
       ...(p.codigo === 'gratis' ? [] : [conMarca(p) ? 'Con la marca «Funciona con Simplia»' : 'Sin la marca «Funciona con Simplia»']),
       plCreditosPlan(i, p),
       // Equipo, una sola cuota (03/12): los créditos son de todo el equipo, no de cada persona.
@@ -8740,36 +7901,11 @@ async function pmeVuelta(h){
 /* <<< FORMULARIOS DE META ADS (módulo) */
 
 /* ============================================================
-   «PON TU WEB» · UN CENTRO · PRECIOS · WHATSAPP · TU EQUIPO (06/12/2026; 06w sin la lista de primeros pasos)
-   SQL 500 (web en el panel), 502 (WhatsApp), 503 (Tu equipo), 506 (precios) y 515 (un centro).
+   «PON TU WEB» · PRECIOS · WHATSAPP · TU EQUIPO (06/12/2026; 06w sin la lista de primeros pasos)
+   SQL 500 (web en el panel), 502 (WhatsApp), 503 (Tu equipo) y 506 (precios).
    ============================================================ */
 // Identificador de empresa de SimpliaSpain en Meta Business, para dar acceso como socio.
 const PL_META_SOCIO = '850938577861320';   // portfolio empresarial de SimpliaSpain en Meta (no es secreto)
-
-/* ---------- 06t (SQL 515): Free e Individual atienden un centro. Si la web tiene varios, se elige aquí ---------- */
-const plCentroTxt = x => x.nombre + (x.ciudad && !x.nombre.toLowerCase().includes(x.ciudad.toLowerCase()) ? ' (' + x.ciudad + ')' : '');
-function plCentrosHtml(){
-  const c = PL.centros;
-  if (!c?.ok || c.limite !== 1 || !c.centros?.length) return '';   // 10a (SQL 539): en Free la lista viene vacía
-  if (c.elegido && !PL.centroCambiar) return `<div class="pp-centro-ya"><span>Tu agente atiende <b>${esc(c.elegido.nombre)}</b>.</span>
-    ${c.puede && c.centros.length > 1 ? '<button type="button" class="pp-enlace" data-pl="centrocambiar">Cambiar de centro</button>' : ''}</div>`;
-  if (!c.pedir && !PL.centroCambiar) return '';
-  const ops = c.centros.map(x => `<option value="${x.id}" ${c.elegido?.id === x.id ? 'selected' : ''}>${esc(plCentroTxt(x))}</option>`).join('');
-  return `<div class="panel pp-centro" id="pp-centro"><h3>¿Qué centro atiende tu agente?</h3>
-    <p class="pl-meta">Tu web tiene ${c.centros.length} centros. Con tu plan, tu agente responde sobre uno: sus precios, su dirección, su horario y sus servicios.</p>
-    ${c.puede ? `<div class="pp-fila"><select id="pp-centro-sel" aria-label="Centro que atiende tu agente"><option value="">Elige un centro</option>${ops}</select>
-      <button type="button" class="btn corto" data-pl="centroelegir">Guardar</button></div>` : '<p class="pl-meta">Solo quien administra la cuenta puede elegirlo.</p>'}</div>`;
-}
-async function plCentroElegir(b){
-  const sel = $('#' + (b.dataset.sel || 'pp-centro-sel')), id = Number(sel?.value || 0);
-  if (!id){ sel?.focus(); return coAviso('Elige un centro.'); }
-  b.disabled = true;
-  const r = await plRpc('mt_alta_centro_elegir', { p_slug: PL.slug, p_id: id });
-  if (!r.ok){ if (b.isConnected) b.disabled = false; return coAviso(r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede elegirlo.' : 'No se ha podido guardar. Inténtalo de nuevo.'); }
-  PL.centros = r; PL.centroCambiar = false;
-  coAviso(plGuardadoTxt(`Guardado. Tu agente ya solo atiende ${r.elegido?.nombre || 'ese centro'}.`));
-  return plAsistente(true);
-}
 
 /* ---------- 06m (SQL 506): precios que se contradicen en la web. Se elige uno con un toque (06w: en su aviso) ---------- */
 const plPrecioOpc = x => `<div class="pp-opc">${(x.opciones || []).map(o => `<button type="button" class="cbtn" data-pl="precio" data-id="${x.id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
@@ -8781,7 +7917,7 @@ async function plPrecioElegir(b){
   b.disabled = true;
   const r = await plRpc('mt_alta_precio_elegir', { p_slug: PL.slug, p_id: id, p_precio: v });
   if (!r.ok){ if (b.isConnected) b.disabled = false; return coAviso(r.mensaje || (r.error === 'sin_permiso' ? 'Solo quien administra la cuenta puede cambiarlo.' : 'No se ha podido guardar. Inténtalo de nuevo.')); }
-  coAviso(plGuardadoTxt('Guardado. Tu agente ya da ese precio.'));
+  coAviso('Guardado. Tu agente ya da ese precio.');
   return plAsistente(true);
 }
 
@@ -9096,72 +8232,18 @@ document.addEventListener('click', async e => {
   if (a.startsWith('crm') && typeof plCrmClic === 'function') return plCrmClic(b);   // módulo «Conecta tu CRM» (otra sesión)
   if (a === 'datos') return plDatosDescargar(b);
   if (a === 'reintentar') return plPintar(VISTA);
-  if (a === 'cerrar'){ plDictadoParar(); return cerrar(); }
+  if (a === 'cerrar') return cerrar();
   if (a === 'avisono') return plAvisoOcultar(b);   // 06w (SQL 537)
   if (a === 'wavolver'){ PL.waAbierto = false; PL.waEdit = null; return plConexiones(); }
   if (a === 'releer') return plReleer(b);
-  if (a === 'anadir'){
-    const t = b.dataset.t, k = plAnadirFila(t);
-    return k && $(`#pl-${t}-${k}-${PL_CAMPOS[t][0][0]}`)?.focus();
-  }
-  if (a === 'quitar'){
-    const t = b.dataset.t, k = b.dataset.k, f = PL.rev[t].find(x => (x.id != null ? String(x.id) : x._nuevo) === k);
-    if (!f) return;
-    const m = PL.cambios[t].get(k) || { ...f };
-    if (f.id == null && !m.borrar){ PL.rev[t] = PL.rev[t].filter(x => x !== f); PL.cambios[t].delete(k); }
-    else { m.borrar = !m.borrar; PL.cambios[t].set(k, m); }
-    return plRepintarLista(t);
-  }
-  if (a === 'guardar') return plBotonGuardar(b);
+  if (a === 'guardar') return plBotonGuardar();
+  if (a === 'datover') return plDatoVer(b.dataset.c);
   if (a === 'confirmar') return plConfirmar(b);
-  // 470: «Dale información», «De dónde lo ha sacado» y «Cómo habla»
-  if (a === 'dar') return b.dataset.f === 'texto' ? plDarTexto() : b.dataset.f === 'archivos' ? plDarArchivos() : plDarPreguntas();
   if (a === 'precio') return plPrecioElegir(b);   // 06m
-  if (a === 'pdf') return plDarArchivos();
-  if (a === 'elegir') return $('#pl-darch')?.click();
-  if (a === 'mic') return plDictar(b);
-  if (a === 'ordenar'){
-    const f = b.dataset.f;
-    let p;
-    if (f === 'texto'){
-      p = { tipo: 'texto', titulo: $('#pl-dt').value.trim(), texto: $('#pl-dx').value };
-      if (!p.texto.trim()) return coAviso('Pega primero el texto.');
-    } else if (f === 'archivos'){
-      if (!PL.dar) return coAviso('Elige primero un archivo.');
-      p = { ...PL.dar, titulo: $('#pl-dt').value.trim() || PL.dar.titulo };
-    } else {
-      p = { tipo: 'preguntas', titulo: '', respuestas: (PL.darPreg || PL_PREGUNTAS).map((q, i) => ({ pregunta: q, respuesta: ($('#pl-dp' + i)?.value || '').trim() })) };
-      if (p.respuestas.every(x => !x.respuesta)) return coAviso('Contesta al menos una pregunta.');
-    }
-    if (f === 'preguntas' && PL.darPreg && PL.darPreg !== PL_PREGUNTAS){ try { localStorage.setItem('pl_faltan_' + PL.slug, JSON.stringify(PL.darPreg)); } catch {} }
-    return plOrdenar(p, b, f === 'preguntas' ? b.dataset.sustituye : '');
-  }
-  if (a === 'fver') return plFuenteVer(b.dataset.id);
-  if (a === 'fquita') return plFuenteQuitar(b);
-  if (a === 'fedita') return plFuenteEditar(b);
-  if (a === 'revisado') return plRevisado(b);
-  if (a === 'publicar') return plPublicar(b);
-  if (a === 'descartar') return plDescartar();
-  if (a === 'versiones') return plVersiones();
-  if (a === 'volver') return plVolver(b);
-  if (a === 'textoed'){ const x = (PL.fuentes?.textos || []).find(t => String(t.id) === b.dataset.id); return x && plTextoModal(x); }
-  if (a === 'textoguarda') return plTextoGuardar(b);
-  if (a === 'textoborra'){
-    const x = (PL.fuentes?.textos || []).find(t => String(t.id) === b.dataset.id); if (!x) return;
-    if (!(await crPreguntar({ titulo: `¿Quitar «${x.titulo}»?`, texto: 'Tu asistente dejará de saberlo.', si: 'Quitar', no: 'No, dejarlo' }))) return;
-    return plTextoCambiar(x.id, { borrar: true }, b);
-  }
-  if (a === 'color'){ PL.aspEdit.color = b.dataset.c; PL.aspSucio = true; return plLookPintar(); }
-  if (a === 'aspguarda') return plLookGuardar(b);
+  if (a === 'color'){ PL.aspEdit.color = b.dataset.c; PL.aspSucio = true; plGuardaPintar(); return plLookPintar(); }
   if (a === 'parte') return plIrParte(b.dataset.c);
-  if (a === 'datostodos'){ PL.datosTodos = true; return plRepintar(); }
   if (a === 'logoquita'){ b.disabled = true; return plLogoPoner(''); }
-  if (a === 'sug') return plProbar(b.dataset.t);
-  if (a === 'centroelegir') return plCentroElegir(b);   // 06t (SQL 515)
-  if (a === 'centrocambiar'){ PL.centroCambiar = true; return plRepintar(); }
   if (a === 'contratopdf') return plContratoPdf();   // 06t (SQL 513)
-  if (a === 'simular') return plSimAbrir();          // 495: clientes inventados
-  if (a === 'simempezar') return plSimEmpezar();
   if (a === 'nuevaprueba'){ PL.prueba = PL.prueba ? { ...PL.prueba, sesion: null, msgs: [], esperando: false } : null; return plVistaChat(); }
   // 475: corregir una respuesta (Pruébalo y Chat web)
   if (a === 'corregir') return plCorregirModal(b.dataset.de, Number(b.dataset.i));
@@ -9202,33 +8284,33 @@ document.addEventListener('click', async e => {
   if (a === 'portal') return plPortal(b);
 });
 document.addEventListener('input', e => {
-  const x = e.target.closest?.('#vista [data-pl], #mbox #pl-tx, #mbox #pl-dx');
+  const x = e.target.closest?.('#vista [data-pl]');
   if (!x) return;
-  if (x.id === 'pl-tx'){ const n = $('#pl-txn'); if (n) n.textContent = `${nf.format(x.value.length)} de 15.000 caracteres`; return; }
-  if (x.id === 'pl-dx'){ const n = $('#pl-dxn'); if (n) n.textContent = `${nf.format(x.value.length)} de 15.000 caracteres`; return; }
   const a = x.dataset.pl;
-  if (a === 'habla' && PL.hablaEdit){ PL.hablaEdit[x.dataset.c] = x.value; PL.hablaSucio = true; return; }
-  if (a === 'dato' && PL.cambios){ PL.cambios.datos[x.dataset.c] = x.value; return; }
-  if (a === 'fila' && PL.cambios){
-    const t = x.dataset.t, k = x.dataset.k, f = PL.rev[t].find(y => (y.id != null ? String(y.id) : y._nuevo) === k);
-    const m = PL.cambios[t].get(k) || { ...f }; m[x.dataset.c] = x.value; PL.cambios[t].set(k, m); return;
+  if (a === 'habla' && PL.hablaEdit){ PL.hablaEdit[x.dataset.c] = x.value; PL.hablaSucio = true; return plGuardaPintar(); }
+  if (a === 'dato' && PL.cambios){
+    const k = x.dataset.c, antes = PL.rev?.datos?.find(d => d.clave === k)?.valor ?? '';
+    if (x.value === antes) delete PL.cambios.datos[k]; else PL.cambios.datos[k] = x.value;
+    if (x.tagName === 'TEXTAREA') plAlturas();
+    return plGuardaPintar();
   }
-  if (a === 'look' && PL.aspEdit){ PL.aspEdit[x.dataset.c] = x.value; PL.aspSucio = true; return plLookPintar(); }
+  if (a === 'texto' && PL.cambios){
+    PL.cambios.texto = plTextoLimpio(x.value) === (PL.rev?.texto || '') ? null : x.value;
+    const n = $('#pl-texto-n'); if (n) n.textContent = plTextoN(x.value);
+    return plGuardaPintar();
+  }
+  if (a === 'look' && PL.aspEdit){ PL.aspEdit[x.dataset.c] = x.value; PL.aspSucio = true; plGuardaPintar(); return plLookPintar(); }
 });
-document.addEventListener('toggle', e => { if (e.target?.id === 'pl-ideas') PL.ideasAbiertas = e.target.open; }, true);
 document.addEventListener('change', e => {
   const x = e.target;
   if (x.id === 'pl-logo') return plLogo(x);
-  if (x.id === 'pl-darch') return plArchivosElegidos(x);
   if (x.id === 'pl-socios') return plSociosElegido(x);
   if (!x.closest?.('#vista')) return;
   const a = x.dataset?.pl;
-  if (a === 'sinprecios' && PL.cambios){ PL.cambios.sinPrecios = x.checked === !!PL.rev.sin_precios ? null : x.checked; return; }
-  if (a === 'textoact') return plTextoCambiar(x.dataset.id, { activo: x.checked }, x);
-  if (a === 'fusa') return plFuenteUsar(x);
+  if (a === 'sinprecios' && PL.cambios){ PL.cambios.sinPrecios = x.checked === !!PL.rev.sin_precios ? null : x.checked; return plGuardaPintar(); }
   if ((a === 'habla' && PL.hablaEdit || a === 'look' && PL.aspEdit) && x.type === 'radio' && x.checked){
-    if (a === 'habla'){ PL.hablaEdit[x.dataset.c] = x.value; PL.hablaSucio = true; return; }
-    PL.aspEdit[x.dataset.c] = x.value; PL.aspSucio = true; return plLookPintar();
+    if (a === 'habla'){ PL.hablaEdit[x.dataset.c] = x.value; PL.hablaSucio = true; return plGuardaPintar(); }
+    PL.aspEdit[x.dataset.c] = x.value; PL.aspSucio = true; plGuardaPintar(); return plLookPintar();
   }
 });
 document.addEventListener('submit', e => {
