@@ -55,6 +55,11 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--c);outline-o
 .fallo{max-width:440px;margin:60px 20px;background:#fff;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 8px 30px rgba(10,14,26,.1)}
 .fallo h1{font-size:19px;margin:0 0 8px}.fallo p{margin:0;color:#4A5060;font-size:14.5px;line-height:1.5}
 main{width:100%;display:flex;flex-direction:column;align-items:center}
+/* Fondo oscuro (SQL 539) */
+.oscuro .caja,.oscuro .a,.oscuro .escribe,.oscuro .sug button,.oscuro .pie,.oscuro .marca{background:#1B2130;color:#EEF1F6}
+.oscuro .lista{background:#121722}.oscuro .a,.oscuro .escribe,.oscuro .pie{border-color:#303849}
+.oscuro textarea{background:#121722;color:#EEF1F6;border-color:#3D475B}.oscuro textarea::placeholder{color:#A6AEBD;opacity:1}
+.oscuro .aviso,.oscuro .marca a{color:#A6AEBD}.oscuro .aviso a{color:#EEF1F6}.oscuro .sug button:hover{background:#262E40}
 @media (max-width:480px){main{height:100vh;height:100dvh}.nota{padding:14px 16px 10px}.nota h1{font-size:17px}
   .caja{max-width:100vw;width:100vw;flex:1 1 auto;height:auto;min-height:0;border-radius:0;margin:0}}
 @media (prefers-reduced-motion:reduce){.escribe i{animation:none}}
@@ -111,6 +116,7 @@ main{width:100%;display:flex;flex-direction:column;align-items:center}
     var titulo = String(cfg.titulo || 'Chat').slice(0, 60);
     document.title = 'Vista previa · ' + titulo;
     document.body.style.setProperty('--c', color);
+    document.body.classList.toggle('oscuro', cfg.fondo === 'oscuro');
     document.body.style.setProperty('--t', claro(color) ? '#0A0E1A' : '#FFFFFF');
     document.body.style.setProperty('--s', claro(color) ? '#0A0E1A' : color);
     app.innerHTML = '';
