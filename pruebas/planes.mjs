@@ -650,7 +650,8 @@ await seccion('Plan y uso (Gratis, cobros apagados): plaza de lanzamiento', asyn
   comprobar('06t: sin el recuadro «Tu plan» de arriba', !!p.$('.pl-tuplan'), false);
   comprobar('Centro y Red, «Lanzamiento, sin cobro»', (t.match(/Lanzamiento, sin cobro/g) || []).length, 2);
   comprobar('06t: sin las plazas de lanzamiento', /plazas/i.test(t), false);
-  comprobar('06t: el contrato, con fecha y para descargar', /Aceptado el 9 de diciembre de 2026/.test(p.$('.pl-contrato')?.textContent || '') && !!p.$('[data-pl="contratopdf"]'), true);
+  comprobar('10d: el contrato, solo un enlace pequeño debajo', p.$('#pl-pie')?.textContent + '|' + p.$('#pl-pie [data-pl="contratopdf"]')?.tagName, 'Precios sin IVA. Contrato|BUTTON');
+  comprobar('10d: sin «Ver guía» ni nada más debajo', p.$$('.pl-verguia, .pl-contrato, .pl-garantias, .pl-cnota').length, 0);
   foto(p, 'plan-free');
   comprobar('A medida sin precio', !/290/.test(t), true);
   const nombres = p.$$('.pl-pcard h3').map(h => h.textContent).join(',');
@@ -689,46 +690,85 @@ await seccion('Plan y uso (Centro, con cobro): cambiar a Red lleva a pagar', asy
   p.w.close();
 });
 
-await seccion('06p: Plan y uso como /precios (planes.json de la web)', async () => {
+await seccion('10d: títulos en negrita, «Política de privacidad» y Configuración del Free sin WhatsApp', async () => {
+  const p = await entrar(cliente({ estado: 'confirmada' }));
+  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
+  comprobar('los títulos, en negrita (solo a la vista)', p.$$('#pl-txt-f b').map(b => b.textContent).join() + '|' + p.$('#pl-texto').value.startsWith('SERVICIOS Y PRECIOS'), 'SERVICIOS Y PRECIOS,UBICACIONES|true');
+  const x = p.$('#pl-texto'); x.value += '\n\nPREGUNTAS FRECUENTES\n¿WIFI? 350 € + IVA'; x.dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  comprobar('al escribir también, y no los precios', p.$$('#pl-txt-f b').length, 3);
+  comprobar('sin «enlace a la política…»', /nlace a la política/.test(p.$('#vista').textContent), false);
+  await clic(p, p.$('nav button[data-v="ajustes"]'), 150);
+  comprobar('Free: Configuración sin WhatsApp', p.$$('#vista [data-aj]').map(b => b.dataset.aj).includes('whatsapp'), false);
+  p.w.close();
+  const q = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
+  await clic(q, q.$('nav button[data-v="ajustes"]'), 150);
+  comprobar('Individual: con WhatsApp', q.$$('#vista [data-aj]').map(b => b.dataset.aj).includes('whatsapp'), true);
+  q.w.close();
+});
+
+await seccion('10d: Plan y uso con las tarjetas de la web (/planes-panel)', async () => {
   const ruta = new URL('../../web-repo/dist/planes.json', import.meta.url);
   if (!fs.existsSync(ruta)){ console.log('  (sin web-repo/dist/planes.json: haz npm run build en web-repo)'); return; }
   PLANES_WEB = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+  const WEB = 'https://main.simpliaspain-web.pages.dev';
+  // Lo que dice la página de los planes, y lo que le llega a ella
+  const marco = p => {
+    const f = p.$('#pl-marco'), llega = [];
+    f.contentWindow.postMessage = (m, a) => llega.push([m, a]);
+    const dice = async (m, origin = WEB, source = f.contentWindow) => { p.w.dispatchEvent(new p.w.MessageEvent('message', { data: { simpliaPlanes: 1, ...m }, origin, source })); await espera(60); };
+    return { f, llega, dice };
+  };
   try {
     const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', conCobro: true }));
     await clic(p, p.$('nav button[data-v="plan"]'), 150);
-    comprobar('lee planes.json de la web de staging', FETCH.some(([u]) => u === 'https://main.simpliaspain-web.pages.dev/planes.json'), true);
-    comprobar('cuatro tarjetas como /precios', p.$$('.pl-pcard.pl-pweb').length + '|' + p.$$('.pl-pweb h3').map(h => h.textContent).join(','), '4|Free,Individual,Equipo,A medida');
-    const ind = p.$('.pl-pweb[data-plan="centro"]'), eq = p.$('.pl-pweb[data-plan="red"]');
-    comprobar('la suya, marcada «Tu plan»', !!ind.querySelector('.pl-tuyo') && ind.classList.contains('on'), true);
-    comprobar('con los textos de la web', ind.querySelector('.pl-ppara').textContent + '|' + ind.querySelectorAll('.pl-plineas li').length, PLANES_WEB.planes[1].para + '|' + PLANES_WEB.planes[1].lineas.length);
-    comprobar('los iconos de la lista', ind.querySelectorAll('.pl-plineas li svg, .pl-plineas li img').length, PLANES_WEB.planes[1].lineas.length);
-    comprobar('el precio de Equipo sale de Stripe (89 €)', eq.querySelector('.pl-pgrande span').textContent, '89 €');
-    comprobar('Free dice lo que no incluye', p.$$('.pl-pweb[data-plan="gratis"] .pl-pno').length, PLANES_WEB.planes[0].noIncluye.length);
-    comprobar('las garantías debajo', p.$$('.pl-garantias li').length, 4);
-    foto(p, 'plan-individual');
-    await clic(p, p.$('[data-pl="periodo"][data-p="anual"]'), 60);
-    comprobar('anual: el mensual tachado y el total al año', !!p.$('.pl-pweb[data-plan="red"] .pl-pgrande s') && /al año/.test(p.$('.pl-pweb[data-plan="red"]').textContent), true);
-    comprobar('el botón de siempre (planes-mejorar)', !!eq.isConnected || !!p.$('.pl-pweb[data-plan="red"] [data-pl="mejorar"][data-q="red"]'), true);
+    comprobar('lee planes.json de la web de staging', FETCH.some(([u]) => u === WEB + '/planes.json'), true);
+    comprobar('las tarjetas las pinta la web', p.$('#pl-marco')?.getAttribute('src') + '|' + p.$$('.pl-pcard').length, WEB + '/planes-panel|0');
+    const m = marco(p);
+    await m.dice({ tipo: 'listo' }, 'https://otra.web');
+    await m.dice({ tipo: 'listo' }, WEB, p.w);
+    comprobar('no hace caso a otra web ni a otra ventana', m.llega.length, 0);
+    await m.dice({ tipo: 'listo' });
+    const e = m.llega[0]?.[0]?.estado;
+    comprobar('le dice el plan, solo a ella', m.llega[0]?.[1] + '|' + e?.actual, WEB + '|centro');
+    comprobar('el precio de Equipo sale de Stripe (89 €)', e?.precios?.red?.mensual, 89);
+    comprobar('el botón de Equipo, con el texto de /precios', e?.botones?.red?.texto, PLANES_WEB.planes[2].boton);
+    comprobar('ninguno para bajar a Free ni para el suyo', Object.keys(e?.botones || {}).join(), 'red');
+    comprobar('y lo que le queda', /^[0-9.]+ de [0-9.]+ conversaciones$/.test(e?.uso?.cifra || ''), true);
+    await m.dice({ tipo: 'alto', alto: 1234.4 });
+    comprobar('el marco mide lo que dice la página', m.f.style.height + '|' + m.f.parentElement.classList.contains('va'), '1234px|true');
+    INVOCADAS.length = 0;
+    await m.dice({ tipo: 'mejorar', plan: 'medida', periodo: 'mensual' });
+    await m.dice({ tipo: 'mejorar', plan: 'gratis', periodo: 'mensual' });
+    comprobar('un plan sin botón no se puede pedir', INVOCADAS.length + '|' + !!p.w.document.getElementById('crpreg')?.textContent, '0|false');
+    p.w.__FN = { data: { accion: 'cambiado', mensaje: 'Cambiado a Red.' }, error: null };
+    await m.dice({ tipo: 'mejorar', plan: 'red', periodo: 'anual' });
+    comprobar('avisa de que cobra el prorrateo', /días que quedan/.test(p.w.document.getElementById('crpreg')?.textContent || ''), true);
+    await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 200);
+    comprobar('y cambia por planes-mejorar, al año', INVOCADAS[0]?.[0] + '|' + INVOCADAS[0]?.[1].que + '|' + INVOCADAS[0]?.[1].periodo, 'planes-mejorar|red|anual');
+    comprobar('al acabar, los botones se pueden volver a pulsar', m.llega.length > 1, true);
     p.w.close();
     const q = await entrar(cliente({ estado: 'confirmada' }));
     q.$('#vista').insertAdjacentHTML('beforeend', '<button type="button" id="prueba-irplan" data-pl="irplan" data-marca="red">Ver el plan Equipo</button>');
     await clic(q, q.$('#prueba-irplan'), 150);   // como el botón de «No está en tu plan»
-    comprobar('«Ver el plan Equipo» lo marca', q.$('.pl-pweb[data-plan="red"]')?.classList.contains('marca'), true);
-    comprobar('06t: Free sin cobro: nada de plazas de lanzamiento, como /precios', q.$$('.pl-pweb .pl-pnota').filter(x => /plazas de lanzamiento/.test(x.textContent)).length, 0);
+    const n = marco(q);
+    await n.dice({ tipo: 'listo' });
+    comprobar('«Ver el plan Equipo» lo marca', n.llega[0]?.[0].estado.marca, 'red');
     q.w.close();
+    const s = await entrar(cliente({ estado: 'confirmada', puede: false }));
+    await clic(s, s.$('nav button[data-v="plan"]'), 150);
+    const k = marco(s);
+    await k.dice({ tipo: 'listo' });
+    comprobar('quien no administra: sin botones', JSON.stringify(k.llega[0]?.[0].estado.botones) + k.llega[0]?.[0].estado.cambiarCreditos, '{}false');
+    s.w.close();
   } finally { PLANES_WEB = null; }
 });
 
-await seccion('Plan y uso: al agotar las conversaciones, el plan siguiente', async () => {
+await seccion('10d: Plan y uso al agotar las conversaciones: sin «Pasar a…» arriba, ya está el botón del plan', async () => {
   const p = await entrar(cliente({ estado: 'confirmada', usadas: 50 }));
   await clic(p, p.$('nav button[data-v="plan"]'), 120);
-  comprobar('lo dice', /Has usado todas las conversaciones de este mes/.test(p.$('.pl-subir')?.textContent || ''), true);
-  comprobar('y propone Individual', p.$('.pl-subir [data-pl="mejorar"]')?.dataset.q + '|' + p.$('.pl-subir [data-pl="mejorar"]')?.textContent, 'centro|Pasar a Individual');
+  comprobar('sin «Pasar a»', /Pasar a /.test(p.$('#vista').textContent), false);
+  comprobar('y el botón de Individual, en su tarjeta', !!p.$('.pl-pcard [data-pl="mejorar"][data-q="centro"]'), true);
   p.w.close();
-  const e = await entrar(cliente({ plan: 'red', estado: 'confirmada', usadas: 1500 }));
-  await clic(e, e.$('nav button[data-v="plan"]'), 120);
-  comprobar('Equipo agotado: hablar del A medida', /Con A medida tienes más/.test(e.$('.pl-subir')?.textContent || '') && !!e.$('.pl-subir a[href^="mailto:"]'), true);
-  e.w.close();
 });
 
 // Créditos de IA (SQL 360, 03/12/2026): lo que devuelve mt_plan_uso con el 360 instalado.
@@ -767,7 +807,6 @@ await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desgl
   await clic(g, g.$('nav button[data-v="plan"]'), 120);
   comprobar('Free agotado: sin IA hasta el día 1, sin hablar del correo', /Se han acabado los créditos de este mes\. El asistente contesta sin IA y avisa a tu equipo hasta el día 1\./.test(g.$('.pl-puso .pl-aviso.lleno')?.textContent || ''), true);
   comprobar('06t: Free agotado: te quedan 0', /Te quedan 0 de 3\.000 créditos/.test(g.$('.pl-puso').textContent), true);
-  comprobar('y propone Individual en créditos', /Has usado todos los créditos de este mes\. Con Individual tienes más/.test(g.$('.pl-subir')?.textContent || ''), true);
   comprobar('la barra no se sale', g.$('.pl-puso .pl-barra-uso i').style.width, '100%');
   g.w.close();
   const o = await entrar(cliente({ plan: 'a_medida', estado: 'confirmada', creditos: cr(11257, null, { conversaciones: { veces: 89, creditos: 8900 }, correo: { veces: 218, clasificados: 177, creditos: 2357 } }) }));
@@ -822,19 +861,15 @@ await seccion('Plan y uso: no se baja de plan con más personas de las que caben
 await seccion('Puesta en marcha con nosotros', async () => {
   const p = await entrar(cliente({ estado: 'confirmada', conCobro: true }));
   await clic(p, p.$('nav button[data-v="plan"]'), 120);
-  comprobar('Free con cobro: la casilla', /Puesta en marcha con nosotros \(149 €, pago único\)/.test(p.$('.pl-puesta')?.textContent || ''), true);
+  comprobar('10d: sin casilla arriba', !!p.$('.pl-puesta'), false);
   comprobar('sin botones de complementos', !!p.$('[data-q="montaje"], [data-q="recarga"], [data-q="usuario_extra"], [data-q="centro_extra"]'), false);
   p.w.__FN = { data: { accion: 'nada', mensaje: '.' }, error: null };
   await clic(p, p.$('[data-pl="mejorar"][data-q="centro"]'), 80);
   comprobar('sin marcar: sin puesta', INVOCADAS.pop()?.[1].puesta, undefined);
-  p.$('#pl-puesta').checked = true;
-  await clic(p, p.$('[data-pl="mejorar"][data-q="red"]'), 80);
-  const b = INVOCADAS.pop()?.[1];
-  comprobar('marcada: Equipo con puesta: true', b?.que + '|' + b?.puesta, 'red|true');
   p.w.close();
   const c = await entrar(cliente({ plan: 'centro', estado: 'confirmada', conCobro: true }));
   await clic(c, c.$('nav button[data-v="plan"]'), 120);
-  comprobar('Individual que ya paga: sin casilla y con «Contratar»', !c.$('#pl-puesta') && c.$('[data-pl="mejorar"][data-q="montaje"]')?.textContent, 'Contratar');
+  comprobar('Individual que ya paga: un enlace pequeño debajo', c.$('#pl-pie [data-pl="mejorar"][data-q="montaje"]')?.textContent, 'Puesta en marcha con nosotros (149 €)');
   c.w.close();
 });
 
@@ -914,7 +949,7 @@ await seccion('«Ver guía» en cada pantalla (03/12)', async () => {
   await clic(p, p.$('nav button[data-v="asistente"]'), 150); comprobar('Tu asistente', guias(), 'alta');
   await clic(p, p.$('nav button[data-v="chatweb"]'), 150); comprobar('Chat web', guias(), 'chat-web');
   await clic(p, p.$('nav button[data-v="conexiones"]'), 200); comprobar('Conexiones: una por tarjeta, en pestaña nueva (06q: en bloques, el orden cambia)', guias().split(',').sort().join(), 'agenda,chat-web,correo,excel-clientes,meta-ads,whatsapp');
-  await clic(p, p.$('nav button[data-v="plan"]'), 150); comprobar('Plan y uso', guias(), 'plan');
+  await clic(p, p.$('nav button[data-v="plan"]'), 150); comprobar('Plan y uso: sin «Ver guía» (10d)', guias(), '');
   comprobar('todas desde la misma base (la web de staging)', p.$$('#vista a.pl-verguia').every(a => a.href.startsWith('https://main.simpliaspain-web.pages.dev/ayuda/')), true);
   p.w.close();
 });

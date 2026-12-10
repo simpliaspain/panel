@@ -1005,16 +1005,14 @@ await seccion('WhatsApp · la caja dice cuánto se calla el asistente', async ()
   }
 });
 
-// 01/12 (decisión del usuario, SQL 260): ticket por servicio y tasa de cierre, rellenos solos y editables.
-await seccion('Configuración · ventas estimadas, rellenas solas y se guardan solas', async () => {
-  limpiarDemo(); GUARDADO = null;
-  const rpc = (fn, a) => fn === 'mt_parametros_rellenar' ? { ticket_por_servicio: { 'Despacho privado': 900, 'Coworking': 300 }, tasa_cierre: 30 } : rpcDemo(fn, a);
-  const p = await entrarCliente(1400, rpc);
+// 10/12 (usuario): sin «Ventas estimadas»; las cuentas, solo con «Parámetros de cálculo».
+await seccion('Configuración y Latido · sin ventas estimadas', async () => {
+  limpiarDemo(); NUMEROS_SIN_PARAMS = true; const pedidas = [];
+  const p = await entrarCliente(1400, (fn, a) => { pedidas.push(fn); return rpcDemo(fn, a); });
+  comprobar('«Tus números» sin ventas estimadas', !!p.$('#p-numeros') && !/Ventas estimadas/.test(p.$('#p-numeros').textContent), true);
   await ir(p, 'ajustes'); await espera(150);
-  comprobar('sale «Ventas estimadas» ya relleno', p.$('#ve-tasa')?.value === '30' && p.w.document.querySelectorAll('[data-veserv]').length === 2, true);
-  escribir(p.w, p.$('#ve-tasa'), '35');
-  await espera(1300);   // espera de verdad: se guarda 1 s después de dejar de escribir
-  comprobar('al cambiar la tasa se guarda solo, con los tickets', JSON.stringify(GUARDADO), JSON.stringify({ tasa_cierre: 35, ticket_por_servicio: { 'Despacho privado': 900, 'Coworking': 300 } }));
+  comprobar('Configuración: «Parámetros de cálculo» sí, «Ventas estimadas» no', !!p.$('#parametros') + '|' + /Ventas estimadas/.test(p.$('#vista').textContent), 'true|false');
+  comprobar('y no se piden', pedidas.includes('mt_ventas_estimadas'), false);
   await cerrarLimpio(p);
 });
 

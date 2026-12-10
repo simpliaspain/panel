@@ -4069,8 +4069,6 @@ const CO = {
       que:'Limpieza, reparaciones, suministros y presupuestos que nos mandan otras empresas.', remitente:'', asunto:'' },
     { id:'admin', nombre:'Administración y organismos',
       que:'Hacienda, Seguridad Social, ayuntamientos y notificaciones legales. Nunca se responden solas.', remitente:'agenciatributaria', asunto:'' },
-    { id:'avisos', nombre:'Avisos automáticos',
-      que:'Mensajes automáticos de plataformas y sistemas: reservas, alertas, confirmaciones.', remitente:'no-reply', asunto:'' },
     { id:'publicidad', nombre:'Publicidad y newsletters',
       que:'Boletines, ofertas y publicidad.', remitente:'', asunto:'' },
     { id:'revisar', nombre:'Revisar', fija:true,
@@ -4216,7 +4214,7 @@ Laura` },
     { id:9, carpeta:'admin', estado:'clasificado', nuevo:false, de:'Agencia Tributaria', email:'notificaciones@correo.agenciatributaria.gob.es',
       asunto:'Tiene una notificación disponible', hora:'ayer', seguro:97,
       motivo:'Aviso de notificación de Hacienda. Nunca se responde solo.', cuerpo:'Tiene una nueva notificación disponible en la Dirección Electrónica Habilitada única (DEHú).' },
-    { id:10, carpeta:'avisos', estado:'clasificado', nuevo:false, de:'Cal.com', email:'no-reply@cal.com',
+    { id:10, carpeta:'proveedores', estado:'clasificado', nuevo:false, de:'Cal.com', email:'no-reply@cal.com',
       asunto:'Nueva reserva: Visita Castellana 120 · jueves 12 nov 10:00', hora:'hace 4 h', seguro:99,
       motivo:'Aviso automático de una reserva.', cuerpo:'Se ha reservado una visita a Castellana 120 para el jueves 12 de noviembre a las 10:00.' },
     { id:11, carpeta:'publicidad', estado:'clasificado', nuevo:false, de:'Coworking Spain News', email:'news@coworkingspain-news.com',
@@ -4407,7 +4405,7 @@ ${FIRMA_OYA}`,
     asunto:'Cambiar la reserva de la sala del viernes', hora:'hace 1 h', seguro:93,
     motivo:'Cliente de Méndez Álvaro: quiere cambiar la hora de su reserva de sala.',
     cuerpo:'Hola, ¿podemos pasar la sala del viernes de las 10:00 a las 12:00? Gracias. Pedro' },
-  { id:23, buzon:'reservas@coworkingdemo.es', carpeta:'avisos', estado:'clasificado', nuevo:false, de:'Cal.com', email:'no-reply@cal.com',
+  { id:23, buzon:'reservas@coworkingdemo.es', carpeta:'proveedores', estado:'clasificado', nuevo:false, de:'Cal.com', email:'no-reply@cal.com',
     asunto:'Reserva cancelada: Visita Las Tablas', hora:'hace 3 h', seguro:99,
     motivo:'Aviso automático: se ha cancelado una visita.', cuerpo:'Se ha cancelado la visita a Las Tablas del viernes 13 a las 12:00.' }
 );
@@ -5627,7 +5625,6 @@ const CR_CARPETAS = [
     que:'Personas o empresas que preguntan por un despacho, puesto, sala, oficina virtual o domiciliación. El asistente prepara la respuesta que daría.' },
   { id:'clientes',   nombre:'Clientes actuales', ico:'usuarios', grupo:'', que:'Quien ya trabaja en uno de vuestros centros.' },
   { id:'proveedor',  nombre:'Proveedores y facturas', ico:'documento', grupo:'Otros correos', que:'Proveedores, facturas y servicios.' },
-  { id:'avisos',     nombre:'Avisos automáticos', ico:'campana', grupo:'Otros correos', que:'Avisos de bancos, plataformas y sistemas.' },
   { id:'newsletter', nombre:'Publicidad y newsletters', ico:'libro', grupo:'Otros correos', que:'Boletines y publicidad.' },
   { id:'personal',   nombre:'Personal o interno', ico:'persona', grupo:'Otros correos', que:'Correos personales o del propio equipo.' },
   { id:'otros',      nombre:'Otros', ico:'otros', grupo:'Otros correos', que:'Lo que no encaja en las demás carpetas.' },
@@ -5656,7 +5653,7 @@ function crCarpetaIA(h){
   if (h.subtipo === 'saliente') return 'enviados';
   if (h.tipo === 'comercial') return 'nuevos';
   if (h.tipo === 'cliente_actual') return 'clientes';
-  return ['proveedor', 'avisos', 'newsletter', 'personal', 'spam'].includes(h.subtipo) ? h.subtipo
+  return ['proveedor', 'newsletter', 'personal', 'spam'].includes(h.subtipo) ? h.subtipo
        : h.subtipo === 'facturas' ? 'proveedor' : 'otros';
 }
 // «Ana Prueba <ana@x.es>» → { nombre:'Ana Prueba', email:'ana@x.es' }
