@@ -50,8 +50,6 @@ function cliente(o = {}){
   const st = {
     estado: o.estado || 'revisar', excluir: [], textos: [], conCobro: !!o.conCobro, puede: o.puede ?? true,
     centros: [], agenda: '', detectado: o.detectado || null, dudas: o.dudas || null,
-    // 06w (SQL 537): avisos que se pueden ignorar
-    avisos: o.avisos || [], ocultos: [],
     // 470 (04/12): «Dale información», «De dónde lo ha sacado» y «Cómo habla»
     lectura: o.lectura || { ok: true }, fc: o.fc || [], por: o.por || { datos: [], filas: [] }, origenServ: o.origenServ || 'web',
     vista: null,   // 485: enlace de vista previa
@@ -129,11 +127,6 @@ function cliente(o = {}){
       case 'mt_chat_web_aspecto_guardar': return { ok: true, ...a.p };
       // 506 (09/12): precios que se contradicen y lo que falta
       case 'mt_alta_dudas': return st.dudas ? { ok: true, puede: st.puede, ...st.dudas } : { ok: true, puede: st.puede, precios: [], faltan: [], sin_precio: 0 };
-      case 'mt_alta_precio_elegir': if (st.dudas) st.dudas.precios = st.dudas.precios.filter(x => x.id !== a.p_id);
-        st.avisos = st.avisos.filter(x => x.clave !== 'precio:' + a.p_id); return { ok: true, puede: st.puede, precios: [], faltan: [], sin_precio: 0, ...st.dudas };
-      // 06w (SQL 537): avisos que se pueden ignorar
-      case 'mt_alta_avisos': return { ok: true, puede: st.puede, avisos: st.avisos.filter(x => !st.ocultos.includes(x.clave)) };
-      case 'mt_alta_aviso_ocultar': if (!st.puede) return { ok: false, error: 'sin_permiso' }; st.ocultos.push(a.p_clave); return { ok: true };
       case 'mt_chat_web_logo_guardar': st.logo = a.p_ruta ? 'https://gwibsjohvfxasslcrxuq.supabase.co/storage/v1/object/public/chat-logos/' + a.p_ruta : '';
         return { ...rpc('mt_chat_web_aspecto'), logo: st.logo };
       case 'mt_chat_web_vista_estado': return { ok: true, activa: !!st.vista, token: st.vista, puede_cambiar: st.puede, quedan: 20, tope: 20 };
@@ -403,7 +396,7 @@ await seccion('06w (SQL 537): nada parece obligatorio en «Lo que sabe»', async
   p.w.close();
 });
 
-await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', async () => {
+await seccion('Ajústalo al lado y «Cómo se ve» en Ponlo en tu web (470)', async () => {
   const c = cliente({ estado: 'confirmada' });
   const p = await entrar(c);
   comprobar('confirmada: aterriza en el Latido', p.$('nav button.on')?.dataset.v, 'latido');
@@ -411,8 +404,8 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   comprobar('10a: la línea no sale hasta pulsar «Publicar»', !!p.$('#pl-linea'), false);
   await abrirPublicar(p);
   comprobar('10a: «Publicar» abre la línea y «Cómo se ve»', p.$$('#vista .pl-sec-t').map(h => h.textContent).join('|') + '|' + !!p.$('#pl-sec-poner #pl-linea'), 'Ponlo en tu web|Cómo se ve|true');
-  // 06o: Pruébalo siempre abierto, con un encabezado que dice qué hacer
-  comprobar('con Pruébalo al lado, abierto (pantalla ancha)', !!p.$('.pl-rejilla .pl-lado #pl-vista') && p.$('#pl-lado').tagName, 'SECTION');
+  // 06o: Ajústalo siempre abierto, con un encabezado que dice qué hacer
+  comprobar('con Ajústalo al lado, abierto (pantalla ancha)', !!p.$('.pl-rejilla .pl-lado #pl-vista') && p.$('#pl-lado').tagName, 'SECTION');
   comprobar('que dice qué hacer', /Pregúntale lo que te preguntaría un cliente/.test(p.$('#pl-lado-txt').textContent), true);
   comprobar('la vista previa lleva la marca (Gratis)', /Con SimpliaSpain/.test(p.$('#pl-vista').textContent), true);
   comprobar('06l: el nombre del chat es el de la empresa, sin cuadro para cambiarlo', !p.$('#pl-at') && p.$('.pl-vcab b').textContent === 'Centro Gratis', true);
@@ -421,7 +414,7 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   comprobar('10a: y en la web en pequeño', p.$('#pl-mock').style.getPropertyValue('--cc'), '#12B76A');
   const marcar = (n, v) => { const r = p.$(`input[name="pl-lk-${n}"][value="${v}"]`); r.checked = true; r.dispatchEvent(new p.w.Event('change', { bubbles: true })); };
   marcar('fondo', 'oscuro'); marcar('lado', 'izquierda');
-  comprobar('10a: fondo oscuro, en Pruébalo y en la web en pequeño', p.$('#pl-vista').classList.contains('oscuro') + '|' + p.$('#pl-mock').className.trim().replace(/\s+/g, ' '), 'true|pl-mock izq oscuro');
+  comprobar('10a: fondo oscuro, en Ajústalo y en la web en pequeño', p.$('#pl-vista').classList.contains('oscuro') + '|' + p.$('#pl-mock').className.trim().replace(/\s+/g, ' '), 'true|pl-mock izq oscuro');
   escribir(p.w, p.$('#pl-boton'), '¿Te <b>ayudo?');
   comprobar('10a: el texto del botón, sin HTML', p.$('#pl-mock .pl-mock-btn span')?.textContent, '¿Te <b>ayudo?');
   p.$('#pl-color-otro').value = '#ffee00'; p.$('#pl-color-otro').dispatchEvent(new p.w.Event('input', { bubbles: true }));
@@ -463,7 +456,7 @@ await seccion('Pruébalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   p.w.close();
 });
 
-await seccion('Pruébalo: «Sacado de» bajo la respuesta (05/12, Chatbase)', async () => {
+await seccion('Ajústalo: «Sacado de» bajo la respuesta (05/12, Chatbase)', async () => {
   const p = await entrar(cliente({ estado: 'confirmada' }), { respuestaChat: { ok: true, texto: 'El puesto fijo cuesta 200 €.',
     fuentes: [{ de: 'Servicios y precios', detalle: 'Puesto fijo' }, { de: 'Datos del centro', detalle: '' }, { de: '<b>x</b>', detalle: '<i>' }] } });
   await clic(p, p.$('nav button[data-v="asistente"]'), 120);
@@ -484,7 +477,7 @@ await seccion('Ponlo en tu web: enlace de vista previa (05/12, SQL 485)', async 
   await espera(120);
   await abrirPublicar(p);
   comprobar('lee el estado del enlace', llamo('mt_chat_web_vista_estado').length >= 1, true);
-  comprobar('explica que cuenta como prueba', /Cuenta como prueba: entra en las 20 pruebas al día de Pruébalo/.test(p.$('#pl-vprev').textContent), true);
+  comprobar('explica que cuenta como prueba', /Cuenta como prueba: entra en las 20 pruebas al día y no gasta/.test(p.$('#pl-vprev').textContent), true);
   comprobar('sin enlace: ni Abrir ni Desactivar', !!p.$('#pl-vprev a') || !!p.$('[data-pl="vistacambiar"]'), false);
   await clic(p, p.$('[data-pl="vistacopiar"]'), 80);
   comprobar('al copiar, lo crea', llamo('mt_chat_web_vista_cambiar').pop()?.[1].p_accion, 'crear');
@@ -959,14 +952,14 @@ await seccion('06w · Tu asistente en una sola pantalla (Free, Individual y Equi
     comprobar(`${plan}: «Publicar» arriba a la derecha`, p.$('#vista .crm-cab > :last-child')?.textContent.trim(), 'Publicar');
     comprobar(`${plan}: sin lista de pasos ni «Paso n de N» ni «Te quedan»`, !!v.querySelector('[data-pp]') + '|' + /Paso \d/.test(t) + '|' + /Te quedan/.test(t), 'false|false|false');
     comprobar(`${plan}: sin «Siguiente»`, /Siguiente/.test(t), false);
-    comprobar(`${plan}: Pruébalo al lado`, !!p.$('.pl-rejilla .pl-lado #pl-vista'), true);
+    comprobar(`${plan}: Ajústalo al lado`, !!p.$('.pl-rejilla .pl-lado #pl-vista'), true);
     await abrirPublicar(p);
     comprobar(`${plan}: en «Publicar», la línea, el aspecto y el trato`, p.$$('#vista .pl-sec').map(x => x.id).join() + '|' + !!p.$('#pl-sec-look .pl-colores') + '|' + !!p.$('#pl-sec-look input[name="pl-lk-trato"]'), 'pl-sec-poner,pl-sec-look|true|true');
     comprobar(`${plan}: fuera «Cómo habla», «Algo más que deba saber» y «Cómo saluda»`, /Cómo habla|Algo más que|Cómo saluda|A qué se parece/.test(v.textContent), false);
     p.w.close();
   }
   const m = await entrar(cliente(), { ancho: 800 });
-  comprobar('en pantalla estrecha, Pruébalo debajo y abierto (06o)', !!m.$('#pl-lado #pl-vista .pl-ventana'), true);
+  comprobar('en pantalla estrecha, Ajústalo debajo y abierto (06o)', !!m.$('#pl-lado #pl-vista .pl-ventana'), true);
   comprobar('con la bienvenida del chat', /Hola, ¿en qué te puedo ayudar\?/.test(m.$('#pl-vista').textContent), true);
   m.w.close();
   // Mientras lee
@@ -974,35 +967,15 @@ await seccion('06w · Tu asistente en una sola pantalla (Free, Individual y Equi
   comprobar('leyendo: «Leyendo tu web» con sus fases', /Leyendo tu web/.test(l.$('#vista').textContent) + '|' + l.$$('#pl-fases li').length, 'true|5');
   comprobar('leyendo: sin «Publicar»', !!l.$('[data-pl="parte"]'), false);
   comprobar('leyendo: sin «Lo que sabe»', !!l.$('#pl-l-texto') || /Lo que sabe/.test(l.$('#vista').textContent), false);
-  comprobar('leyendo: Pruébalo al lado, tapado', !!l.$('.pl-vista-tapada .pl-ventana') && l.$('#pl-vtxt').disabled, true);
+  comprobar('leyendo: Ajústalo al lado, tapado', !!l.$('.pl-vista-tapada .pl-ventana') && l.$('#pl-vtxt').disabled, true);
   l.w.close();
-  // Sin avisos, ni la caja
   const s = await entrar(cliente({ estado: 'confirmada' }));
   await clic(s, s.$('nav button[data-v="asistente"]'), 150);
-  comprobar('sin avisos no hay contenedor de avisos', !!s.$('#pl-avisos') || !!s.$('.pl-avi'), false);
-  comprobar('lee los avisos', llamo('mt_alta_avisos').length >= 1, true);
   // irA('primeros') y el menú
   await s.ev("irA('primeros')"); await espera(150);
   comprobar("irA('primeros') lleva a Tu asistente", s.w.document.body.dataset.vista + '|' + s.$('nav button.on')?.dataset.v, 'asistente|asistente');
   comprobar('el menú no tiene «Primeros pasos»', !!s.$('nav [data-v="primeros"]') || /Primeros pasos/.test(s.$('nav').textContent), false);
   s.w.close();
-});
-
-await seccion('10a · Avisos (SQL 539): lo que no está en la web no se avisa', async () => {
-  const PRECIO = { clave: 'precio:7', tipo: 'precio', id: 7, servicio: 'Puesto fijo', opciones: ['360 €/mes', '250 €/mes'], rango: '', texto: 'Tu web da varios precios para Puesto fijo' };
-  const p = await entrar(cliente({ estado: 'confirmada', avisos: [{ clave: 'falta:x', tipo: 'falta', texto: 'Tu web no dice los precios de las salas' },
-    { clave: 'privacidad', tipo: 'privacidad', texto: 'Tu web no enlaza tu política de privacidad.' }, PRECIO] }));
-  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
-  comprobar('ni lo que falta ni la privacidad; sí los precios que chocan', p.$$('#pl-avisos .pl-avi').map(x => x.dataset.clave).join(), 'precio:7');
-  comprobar('encima de los datos del centro', p.$$('#vista #pl-avisos, #vista #pl-ficha').map(x => x.id).join(), 'pl-avisos,pl-ficha');
-  await clic(p, p.$('#pl-avisos [data-pl="avisono"]'), 120);
-  comprobar('«No hace falta» llama a mt_alta_aviso_ocultar con su clave', JSON.stringify(llamo('mt_alta_aviso_ocultar').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_clave: 'precio:7' }));
-  comprobar('y desaparece', !!p.$('#pl-avisos'), false);
-  p.w.close();
-  const r = await entrar(cliente({ estado: 'confirmada', puede: false, avisos: [PRECIO] }));
-  await clic(r, r.$('nav button[data-v="asistente"]'), 150);
-  comprobar('quien solo mira: el aviso sin botones', !!r.$('#pl-avisos') + '|' + r.$$('#pl-avisos button').length, 'true|0');
-  r.w.close();
 });
 
 await seccion('Web que no se deja leer: lo dice, deja reintentarlo y se puede escribir a mano (10b)', async () => {
@@ -1123,11 +1096,11 @@ function conAlta(o = {}){
 }
 const VISTA_DE = p => p.w.document.body.dataset.vista;   // 06o: la lista y los pasos van con «Tu asistente» marcado en el menú
 
-await seccion('Sin web (SQL 500): «Pon tu web» arriba y Pruébalo tapado', async () => {
+await seccion('Sin web (SQL 500): «Pon tu web» arriba y Ajústalo tapado', async () => {
   const c = conAlta({ estado: 'sin_web' });
   const p = await entrar(c); await espera(150);
   comprobar('entra en Tu asistente', p.$('nav button.on')?.dataset.v + '|' + p.$('#vista h2')?.textContent, 'asistente|Tu asistente');
-  comprobar('06l: Pruébalo antes de leer la web: el chat con su saludo, apagado', !!p.$('.pl-vista-tapada .pl-ventana') && p.$('#pl-vtxt').disabled
+  comprobar('06l: Ajústalo antes de leer la web: el chat con su saludo, apagado', !!p.$('.pl-vista-tapada .pl-ventana') && p.$('#pl-vtxt').disabled
     && /Hola, ¿en qué te puedo ayudar\?/.test(p.$('#pl-lado').textContent), true);
   comprobar('06o: dice qué falta para preguntarle', p.$('#pl-lado-txt')?.textContent + '|' + p.$('#pl-vtxt').placeholder,
     'Tu agente ya saluda. Pon tu web y podrás preguntarle por tus precios y horarios.|Disponible cuando leamos tu web');
@@ -1155,7 +1128,7 @@ await seccion('06l: logo del chat (SQL 505), en «Cómo se ve»', async () => {
   const sub = INVOCADAS.find(x => x[0] === 'storage.upload')?.[1];
   comprobar('sube a «chat-logos», en la carpeta de su empresa', sub?.b + '|' + /^gratis-es\/logo-\d{13}\.webp$/.test(sub?.ruta) + '|' + sub?.tipo, 'chat-logos|true|image/webp');
   comprobar('y lo pone en el chat con esa ruta', llamo('mt_chat_web_logo_guardar').pop()?.[1].p_ruta, sub?.ruta);
-  comprobar('sale al momento en Pruébalo y en «Cómo se ve»', p.$('.pl-vcab img.pl-vlogo')?.src === c.st.logo && p.$('.pl-logo img')?.src === c.st.logo && /Cambiar el logo/.test(p.$('.pl-logo').textContent), true);
+  comprobar('sale al momento en Ajústalo y en «Cómo se ve»', p.$('.pl-vcab img.pl-vlogo')?.src === c.st.logo && p.$('.pl-logo img')?.src === c.st.logo && /Cambiar el logo/.test(p.$('.pl-logo').textContent), true);
   await clic(p, p.$('[data-pl="logoquita"]'), 150);
   comprobar('«Quitar»: lo quita del chat y borra el archivo', llamo('mt_chat_web_logo_guardar').pop()?.[1].p_ruta === '' && INVOCADAS.find(x => x[0] === 'storage.remove')?.[1].l[0] === sub?.ruta
     && !p.$('.pl-vcab img'), true);
@@ -1163,24 +1136,15 @@ await seccion('06l: logo del chat (SQL 505), en «Cómo se ve»', async () => {
   p.w.close();
 });
 
-await seccion('06w: aviso de precios que chocan (SQL 506 y 537)', async () => {
-  const precio = { clave: 'precio:7', tipo: 'precio', id: 7, servicio: 'Puesto fijo', opciones: ['360 €/mes', 'De 250 a 380 €/mes'], rango: 'Entre 250 y 380 €/mes',
-    texto: 'Tu web da varios precios para Puesto fijo (360 €/mes, De 250 a 380 €/mes). Hasta que nos digas cuál es, tu asistente da el rango.' };
-  const c = conAlta({ estado: 'confirmada', avisos: [precio] });
-  const p = await entrar(c);
+await seccion('10c (SQL 543): precios que chocan, sin avisos', async () => {
+  const p = await entrar(conAlta({ estado: 'confirmada' }));
   await clic(p, p.$('nav button[data-v="asistente"]'), 150);
-  const caja = () => p.$('#pl-avisos')?.textContent.replace(/\s+/g, ' ') || '';
-  foto(p, 'asistente-avisos');
-  comprobar('el aviso, con las dos opciones para elegir de un toque', /Tu web da varios precios para Puesto fijo/.test(caja())
-    && p.$$('#pl-avisos [data-pl="precio"][data-v]').map(b => b.dataset.v).join('|'), '360 €/mes|De 250 a 380 €/mes');
-  comprobar('y «U otro precio» y «No hace falta»', !!p.$('#pp-otro-7') && !!p.$('#pl-avisos [data-pl="avisono"][data-clave="precio:7"]'), true);
-  await clic(p, p.$('#pl-avisos [data-v="360 €/mes"]'), 200);
-  comprobar('un toque elige el precio', JSON.stringify(llamo('mt_alta_precio_elegir').pop()?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_id: 7, p_precio: '360 €/mes' }));
-  comprobar('y el aviso desaparece', /varios precios/.test(caja()), false);
+  comprobar('no pregunta qué precio vale ni lo pide al servidor', /varios precios|No hace falta|U otro precio/.test(p.$('#vista').textContent) + '|' + llamo('mt_alta_avisos').length + '|' + !!p.$('[data-pl="precio"], [data-pl="avisono"]'), 'false|0|false');
+  comprobar('la prueba se llama «Ajústalo»', p.$('#pl-prueba-t')?.textContent, 'Ajústalo');
   p.w.close();
 });
 
-await seccion('06m (c5): formulario de contacto en Pruébalo cuando el agente no sabe algo', async () => {
+await seccion('06m (c5): formulario de contacto en Ajústalo cuando el agente no sabe algo', async () => {
   const p = await entrar(cliente({ estado: 'confirmada' }), { respuestaChat: (u, b) => /contactéis/.test(b.texto || '')
     ? { ok: true, texto: 'Apuntado. El equipo te contactará pronto.' } : { ok: true, texto: 'Eso no lo sé.', no_sabe: true } });
   await clic(p, p.$('nav button[data-v="asistente"]'), 120);
