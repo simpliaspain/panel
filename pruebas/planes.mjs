@@ -40,8 +40,8 @@ let PLANES_WEB = null;   // 06p: el /planes.json que genera la web (npm run buil
 /* ---------- datos de prueba ---------- */
 const PLANES = [
   { codigo: 'gratis', nombre: 'Gratis', precio_mes_eur: 0, conversaciones: 50, centros: 1, usuarios: 1, modulos: ['chat_web', 'leads', 'marca_simplia'] },
-  { codigo: 'centro', nombre: 'Centro', precio_mes_eur: 39, conversaciones: 400, centros: 1, usuarios: 2, modulos: ['chat_web', 'whatsapp', 'agenda', 'leads', 'marca_simplia'] },
-  { codigo: 'red', nombre: 'Red', precio_mes_eur: 89, conversaciones: 1500, centros: 5, usuarios: 10, modulos: ['chat_web', 'whatsapp', 'agenda', 'correo_ia', 'leads'] },
+  { codigo: 'centro', nombre: 'Centro', precio_mes_eur: 39, conversaciones: 400, centros: 1, usuarios: 2, modulos: ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'formularios_web', 'socios', 'correo_ia', 'marca_simplia', 'resumen_mensual'] },
+  { codigo: 'red', nombre: 'Red', precio_mes_eur: 89, conversaciones: 1500, centros: 5, usuarios: 10, modulos: ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'seguimiento', 'formularios_web', 'socios', 'resumen_diario', 'agenda_equipo', 'asistencia', 'alquiler', 'informe_mensual', 'correo_ia', 'portales', 'formularios_ads', 'encuestas', 'conecta_crm'] },
   { codigo: 'a_medida', nombre: 'A medida', precio_mes_eur: 290, conversaciones: null, centros: null, usuarios: null, modulos: null }
 ];
 function cliente(o = {}){
@@ -231,6 +231,9 @@ const foto = (p, nombre) => {
 };
 const escribir = (w, el, txt) => { el.value = txt; el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); };
 const visibles = p => p.$$('nav button.pl-nav').filter(b => !b.hidden).map(b => b.dataset.v).join(',');
+// 11c: en Conexiones, abrir una fila de la lista (chat, wa, correo, formularios, agenda, clientes, crm…)
+const cx = (p, id, ms = 150) => clic(p, p.$(`#cx-lista [data-c="${id}"]`), ms);
+const filasCx = p => p.$$('#cx-lista .cx-fila').map(b => b.dataset.c).join();
 const llamo = fn => LLAMADAS.filter(x => x[0] === fn);
 
 await seccion('Oficinas YA (A medida, sin alta): nada nuevo', async () => {
@@ -254,14 +257,18 @@ await seccion('Integraciones: de Configuración a Conexiones (03/12)', async () 
   await clic(p, p.$('#aj-res [data-ajir]'), 200);
   comprobar('y abre Conexiones', p.$('nav button.on')?.dataset.v, 'conexiones');
   const t = p.$('#vista').textContent;
-  comprobar('tarjetas del plan y debajo las integraciones', !!p.$('.pl-cons') && /Cuando alguien paga o firma/.test(t), true);
-  // 06/12: los avisos a Slack y Teams, solo en A medida; Individual ve el candado y no sus avisos.
-  comprobar('Individual: avisos a Slack y Teams con «No incluido en el plan»', !!p.$('#aj-int .pl-noinc') && /Avisos a Slack, Teams y Google Chat/.test(t) && !/Canal de ventas/.test(t) && !p.$('[data-int="nueva"]'), true);
-  comprobar('sin repetir WhatsApp y correo en los canales', p.$$('#aj-int .int-grupo h4').map(h => h.textContent).includes('Mensajes'), false);
-  comprobar('sin CRM en «Tu software» (va en «Conecta tu CRM», Equipo)', /HubSpot|Pipedrive/.test(p.$('#aj-int').textContent), false);
-  await clic(p, p.$('[data-int="pedir"][data-sis="Nexudus"]'), 150);
-  comprobar('los botones siguen funcionando', llamo('mt_integracion_pedir').map(x => x[1].p_sistema).join(), 'Nexudus');
-  comprobar('y se repinta con lo pedido', /Pedida ✓/.test(p.$('#aj-int').textContent), true);
+  // 11c (usuario): lista compacta con lo del plan y nada más; a la derecha, lo que se pulsa
+  comprobar('11c: Individual, solo lo de su plan', filasCx(p), 'chat,wa,correo,formularios,agenda,clientes');
+  comprobar('11c: ni Slack, ni portales, ni Meta Ads, ni CRM, ni tu software', /Slack|[Pp]ortales|Meta Ads|CRM|[Ss]oftware|Nexudus/.test(t), false);
+  comprobar('11c: sin candados ni «No va en tu plan»', /No va en tu plan|No incluido|Con otro plan/.test(t), false);
+  await cx(p, 'formularios');
+  comprobar('11c: Formularios, solo el de la web', p.$$('#cx-det .int-q b').map(x => x.textContent).join(), 'Formulario de tu web');
+  comprobar('11c: la fila abierta se marca', p.$('#cx-lista .cx-fila.on')?.dataset.c + '|' + p.$$('#cx-lista [aria-current]').length, 'formularios|1');
+  await cx(p, 'correo');
+  comprobar('11c: Correo se conecta ahí mismo, sin ventana', !!p.$('#cx-det #pco-form #pco-clave') + '|' + (p.$('#modal').style.display !== 'block'), 'true|true');
+  comprobar('11c: solo hay un formulario de correo', p.$$('#pco-form').length, 1);
+  await clic(p, p.$('nav button[data-v="correo"]'), 150);
+  comprobar('11c: y en la pantalla Correo, igual', !!p.$('.cx-solo #pco-form') && !/Ir a Conexiones/.test(p.$('#vista').textContent), true);
   await clic(p, p.$('nav button[data-v="latido"]'), 80);
   p.ev("AJ_TAB = 'integraciones'");
   await clic(p, p.$('nav button[data-v="ajustes"]'), 120);
@@ -526,7 +533,7 @@ await seccion('4. Ponlo en tu web', async () => {
   comprobar('la línea para pegar', /data-clave="cw_x"/.test(p.$('#pl-linea').textContent), true);
   comprobar('explica que es un script que se pega', /pequeño código \(un script\)/.test(p.$('#vista').textContent), true);
   comprobar('detectado en su web', /Detectado en www\.gratis\.es/.test(p.$('#pl-detectado').textContent), true);
-  comprobar('mandárselo al informático (correo)', /^mailto:\?subject=/.test(p.$('a[href^="mailto:"]').getAttribute('href')), true);
+  comprobar('11c: «Enviar script» (correo)', /^mailto:\?subject=/.test(p.$('a[href^="mailto:"]').getAttribute('href')) + '|' + p.$('a[href^="mailto:"]').textContent, 'true|Enviar script');
   await clic(p, p.$('[data-pl="guia"][data-g="wix"]'), 30);
   comprobar('guía de Wix', /Código personalizado/.test(p.$('.pl-guia').textContent) + '|' + p.$('#pl-comopegar').open, 'true|true');
   await clic(p, p.$('.crm-cab [data-pl="parte"]'), 60);
@@ -552,23 +559,39 @@ await seccion('Chat web: la lista y una conversación', async () => {
   p.w.close();
 });
 
-await seccion('Conexiones (Gratis): WhatsApp y agenda no van en su plan', async () => {
-  const p = await entrar(cliente({ estado: 'confirmada' }));
-  await clic(p, p.$('nav button[data-v="conexiones"]'), 120);
-  const t = p.$('#vista').textContent;
-  comprobar('WhatsApp: no va en su plan', /WhatsApp va en los planes Individual y Equipo/.test(t), true);
-  comprobar('agenda: no va en su plan', /agenda de visitas va en los planes/.test(t), true);
-  comprobar('sin botón de pedir WhatsApp', !!p.$('[data-pl="pedir"][data-q="whatsapp"]'), false);
+await seccion('Conexiones (Equipo): lo suyo, también portales, Meta Ads y CRM (11c)', async () => {
+  const p = await entrar(cliente({ plan: 'red', estado: 'confirmada' }));
+  comprobar('Portales y Tu equipo, en el menú', !p.$('nav button[data-v="idealista"]').hidden && !p.$('nav button[data-v="equipo"]').hidden, true);
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
+  comprobar('sus filas', filasCx(p), 'chat,wa,correo,formularios,meta,portales,agenda,clientes,crm');
+  await cx(p, 'portales');
+  comprobar('los portales, dentro', p.$$('#cx-det .int-q b').map(x => x.textContent).join(), 'Idealista,Fotocasa,Habitaclia');
+  await clic(p, p.$('#cx-det [data-int="pedir"][data-sis="Fotocasa"]'), 200);
+  comprobar('y se pueden pedir', llamo('mt_integracion_pedir').map(x => x[1].p_sistema).join() + '|' + /Pedido ✓/.test(p.$('#cx-det').textContent) + '|' + /Pedido/.test(p.$('#cx-lista [data-c="portales"]').textContent), 'Fotocasa|true|true');
   p.w.close();
+});
+
+await seccion('11c · el menú: «Canales» y solo lo del plan', async () => {
+  const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
+  const grupos = p.$$('nav .navg').map(x => x.textContent);
+  comprobar('el grupo se llama «Canales»', grupos.includes('Canales') + '|' + grupos.includes('Conversaciones'), 'true|false');
+  comprobar('Individual: sin Tu equipo ni Portales', p.$('nav button[data-v="equipo"]').hidden && p.$('nav button[data-v="idealista"]').hidden, true);
+  comprobar('y con lo suyo', ['convs', 'chatweb', 'correo', 'formularios', 'embudo', 'agenda', 'asistente', 'conexiones', 'plan', 'ajustes'].every(v => !p.$(`nav button[data-v="${v}"]`).hidden), true);
+  p.w.close();
+  const o = await entrar(cliente({ plan: 'a_medida', auto: false }));
+  comprobar('las empresas de siempre, con Portales', o.$('nav button[data-v="idealista"]').hidden, false);
+  o.w.close();
 });
 
 await seccion('Conexiones (Centro): pedir WhatsApp y montar la agenda', async () => {
   const c = cliente({ plan: 'centro', estado: 'confirmada' });
   const p = await entrar(c);
   await clic(p, p.$('nav button[data-v="conexiones"]'), 120);
-  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 120);
+  await cx(p, 'wa');
+  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 150);
   comprobar('pide WhatsApp', llamo('mt_conexion_pedir').pop()?.[1].p_que, 'whatsapp');
   comprobar('y lo enseña pedido', /Lo pediste el/.test(p.$('#vista').textContent), true);
+  await cx(p, 'agenda');
   await clic(p, p.$('[data-pl="centro"]'), 60);
   escribir(p.w, p.$('#pl-cn'), 'Sede Málaga');
   escribir(p.w, p.$('#pl-h1'), '9-14, 16:30-19');
@@ -591,6 +614,7 @@ await seccion('Conexiones: socios con Excel (fase 8)', async () => {
   const c = cliente({ plan: 'centro', estado: 'confirmada' });
   const p = await entrar(c);
   await clic(p, p.$('nav button[data-v="conexiones"]'), 120);
+  await cx(p, 'clientes');
   comprobar('Centro: tarjeta de socios con «Subir Excel»', !!p.$('[data-pl="socios"]'), true);
   comprobar('se llama «Tus clientes», nunca socios', /Tus clientes/.test(p.$('#vista').textContent) && !/socio/i.test(p.$('#vista').textContent), true);
   comprobar('y la plantilla para descargar', p.$('a[download="plantilla-clientes.xlsx"]')?.getAttribute('href'), '/plantillas/clientes.xlsx');
@@ -622,13 +646,11 @@ await seccion('Conexiones: «Tus clientes», cumpleaños y reseñas los enciende
     pack: { contratado: false, contrato_encargo: '2026-12-01', socios_informados: null },
     felicitaciones: { activo: false, whatsapp: { activo: false, plantilla: null, aprobada: null, canal: false } }, resenas: { activo: false },
     resultados_a: ['dueno@gratis.es'], centros: [], socios: { total: 3, con_nacimiento: 2, whatsapp_posibles: 1 }, cargas: [], ...cambios });
-  const ir = async (c) => { const p = await entrar(c); await clic(p, p.$('nav button[data-v="conexiones"]'), 120); return p; };
-  // Free: las dos opciones, con «Disponible en …», sin poder tocarlas
+  const ir = async (c) => { const p = await entrar(c); await clic(p, p.$('nav button[data-v="conexiones"]'), 120); const f = p.$('#cx-lista [data-c="clientes"]'); if (f) await clic(p, f, 60); return p; };
+  // 11c: lo que no va en el plan no sale
   let p = await ir(cliente({ estado: 'confirmada', socEstado: { autoservicio: false, plan: { codigo: 'gratis', socios: false, disponible_en: disp }, socios: { total: 0 }, cargas: [] } }));
-  let t = p.$('#pl-socaj')?.textContent || '';
-  comprobar('Free: cumpleaños y reseñas con «Disponible en Individual, Equipo y A medida»',
-    /Felicitar su cumpleaños/.test(t) && /reseña en Google/.test(t) && (t.match(/Disponible en Individual, Equipo y A medida/g) || []).length === 2, true);
-  comprobar('Free: casillas apagadas, sin Guardar y con «Ver planes»', p.$$('#pl-socaj input:not([disabled])').length === 0 && !p.$('[data-pl="sociosaj"]') && !!p.$('#pl-socaj [data-pl="irplan"]'), true);
+  comprobar('Free: sin «Tus clientes»', /Tus clientes/.test(p.$('#vista').textContent), false);
+  let t;
   p.w.close();
   // Individual con el autoservicio cerrado: lo ve, no lo toca
   p = await ir(cliente({ plan: 'centro', estado: 'confirmada', socEstado: base({ autoservicio: false }) }));
@@ -845,8 +867,9 @@ await seccion('Conexiones: «Conecta tu CRM» solo en Equipo', async () => {
   c.w.close();
   const e = await entrar(cliente({ plan: 'red', estado: 'confirmada' }));
   await clic(e, e.$('nav button[data-v="conexiones"]'), 120);
+  await cx(e, 'crm');
   const t = e.$('#vista').textContent;
-  comprobar('Equipo: tarjeta reservada, «Muy pronto»', /Conecta tu CRM/.test(t) && /Muy pronto/.test(t) && /HubSpot, Pipedrive/.test(t), true);
+  comprobar('Equipo: tarjeta reservada, «Muy pronto»', /CRM/.test(t) && /Muy pronto/.test(t) && /HubSpot, Pipedrive/.test(t), true);
   e.w.close();
   // Con el módulo de la sesión del CRM (panel-crm.js): carga, pinta la tarjeta y recibe los clics data-pl="crm…".
   const extraJs = `async function plCrmCargar(slug){ return { conectado: true, destino: 'HubSpot', slug }; }
@@ -854,7 +877,8 @@ await seccion('Conexiones: «Conecta tu CRM» solo en Equipo', async () => {
     function plCrmClic(b){ window.__CRM = b.dataset.pl; }`;
   const m = await entrar(cliente({ plan: 'red', estado: 'confirmada' }), { extraJs });
   await clic(m, m.$('nav button[data-v="conexiones"]'), 120);
-  comprobar('módulo del CRM: pinta su tarjeta con sus datos', /Va a HubSpot · red/.test(m.$('#vista').textContent) && !/Muy pronto/.test(m.$('#vista').textContent), true);
+  await cx(m, 'crm');
+  comprobar('módulo del CRM: pinta su tarjeta con sus datos', /Va a HubSpot · red/.test(m.$('#cx-det').textContent) && !/Muy pronto/.test(m.$('#cx-det').textContent), true);
   await clic(m, m.$('[data-pl="crmprobar"]'), 30);
   comprobar('y recibe sus clics', m.w.__CRM, 'crmprobar');
   m.w.close();
@@ -941,7 +965,7 @@ await seccion('Vuelta de Stripe: ?pago=ok#plan', async () => {
   const rpcDe = p.w.supabase.rpc, pago = cliente({ estado: 'confirmada', plan: 'centro' });
   p.w.supabase.rpc = async (fn, a) => fn === 'mt_mi_plan' ? { data: await pago.rpc(fn, a), error: null } : rpcDe(fn, a);
   await p.ev('plPlan(true)'); await espera(60);
-  comprobar('11a2: pagado, el del plan nuevo', menu(), 'convs formularios conexiones equipo');
+  comprobar('11a2: pagado, el del plan nuevo', menu(), 'convs formularios conexiones');
   p.w.close();
 });
 
@@ -977,7 +1001,9 @@ await seccion('«Ver guía» en cada pantalla (03/12)', async () => {
   const guias = () => p.$$('#vista a.pl-verguia').map(a => a.getAttribute('href').replace(/^.*\/ayuda\//, '') + (a.target === '_blank' && /noopener/.test(a.rel) ? '' : '!')).join(',');
   await clic(p, p.$('nav button[data-v="asistente"]'), 150); comprobar('Tu asistente', guias(), 'alta');
   await clic(p, p.$('nav button[data-v="chatweb"]'), 150); comprobar('Chat web', guias(), 'chat-web');
-  await clic(p, p.$('nav button[data-v="conexiones"]'), 200); comprobar('Conexiones: una por tarjeta, en pestaña nueva (06q: en bloques, el orden cambia)', guias().split(',').sort().join(), 'agenda,chat-web,correo,excel-clientes,meta-ads,whatsapp');
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 200);
+  const deCx = []; for (const f of ['chat', 'wa', 'correo', 'agenda', 'clientes']){ await cx(p, f); deCx.push(guias()); }
+  comprobar('Conexiones: una por apartado, en pestaña nueva', deCx.join(), 'chat-web,whatsapp,correo,agenda,excel-clientes');
   await clic(p, p.$('nav button[data-v="plan"]'), 150); comprobar('Plan y uso: sin «Ver guía» (10d)', guias(), '');
   comprobar('todas desde la misma base (la web de staging)', p.$$('#vista a.pl-verguia').every(a => a.href.startsWith('https://main.simpliaspain-web.pages.dev/ayuda/')), true);
   p.w.close();
@@ -1229,16 +1255,14 @@ await seccion('06m (c5): formulario de contacto en Ajústalo cuando el agente no
 await seccion('06w · Conexiones (Individual del alta): «Quiero WhatsApp» abre su formulario', async () => {
   const c = conAlta({ plan: 'centro', estado: 'confirmada' });
   const p = await entrar(c); await espera(150);
-  // 06n (09/12): en los de pago sale en el menú; dentro dice que no está en el plan
-  comprobar('el menú enseña Tu equipo (de pago)', visibles(p).includes('equipo'), true);
+  comprobar('11c: Individual, sin Tu equipo en el menú', visibles(p).includes('equipo'), false);
   await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
-  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 200);
+  await cx(p, 'wa', 200);
   comprobar('no lo pide sin datos', llamo('mt_conexion_pedir').length, 0);
   comprobar('el formulario se abre en Conexiones', VISTA_DE(p) + '|' + p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pp-wa'), 'conexiones|conexiones|true');
-  comprobar('con «← Conexiones» para volver y sin pasos', !!p.$('#vista [data-pl="wavolver"]') + '|' + !!p.$('#vista [data-pp="marcar"], #vista [data-pp="siguiente"]'), 'true|false');
+  comprobar('11c: al lado de la lista, sin pasos', !!p.$('#cx-lista') + '|' + !!p.$('#vista [data-pp="marcar"], #vista [data-pp="siguiente"]'), 'true|false');
   foto(p, 'conexiones-whatsapp');
   comprobar('WhatsApp, con el número del alta', p.$('#pp-wa-numero')?.value, '+34600111222');
-  comprobar('lista de lo que falta', p.$$('#pp-wa-check li').length, 7);
   escribir(p.w, p.$('#pp-wa-nombre'), 'Centro Sol');
   await espera(1000);
   comprobar('se guarda solo al dejar de escribir', JSON.stringify(llamo('mt_whatsapp_solicitud_guardar').pop()?.[1].p), JSON.stringify({ nombre_visible: 'Centro Sol' }));
@@ -1256,14 +1280,13 @@ await seccion('06w · Conexiones (Individual del alta): «Quiero WhatsApp» abre
   await clic(p, p.$('[data-pp="waenviar"]'), 200);
   const env = llamo('mt_whatsapp_solicitud_guardar').pop()?.[1];
   comprobar('envía a SimpliaSpain', env?.p_enviar, true);
-  comprobar('y vuelve a las tarjetas de Conexiones', !!p.$('#pp-wa') + '|' + !!p.$('.pl-cons'), 'false|true');
-  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 200);
-  await clic(p, p.$('#vista [data-pl="wavolver"]'), 150);
-  comprobar('«← Conexiones» vuelve sin enviar', !!p.$('#pp-wa') + '|' + !!p.$('.pl-cons'), 'false|true');
-  await clic(p, p.$('[data-pl="pedir"][data-q="whatsapp"]'), 200);
+  comprobar('y lo enseña enviado', /Enviado/.test(p.$('#cx-det .pl-estado')?.textContent || ''), true);
+  await cx(p, 'chat');
+  comprobar('otra fila cambia lo de la derecha', !!p.$('#pp-wa') + '|' + p.$('#cx-det h3')?.textContent, 'false|Chat web');
+  await cx(p, 'wa', 200);
   await clic(p, p.$('nav button[data-v="latido"]'), 100);
   await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
-  comprobar('al salir y volver, Conexiones abre con sus tarjetas', !!p.$('#pp-wa') + '|' + !!p.$('.pl-cons'), 'false|true');
+  comprobar('al salir y volver, Conexiones abre con su lista', !!p.$('#pp-wa') + '|' + !!p.$('#cx-lista'), 'false|true');
   p.w.close();
 });
 

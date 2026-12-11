@@ -3362,11 +3362,6 @@ nav .pl-nav[hidden],nav .pl-navg[hidden]{display:none!important}
    salían a todas las empresas y, al pulsarlos sin acceso, se quedaba el esqueleto gris para siempre. */
 nav button[hidden]{display:none!important}
 /* 05/12 (usuario): Correo y Portales se ven siempre; sin acceso, en gris y con «No incluido en el plan» debajo. */
-.pl-noinc{max-width:560px}
-.pl-noinc .pl-estado{margin-bottom:10px}
-.pl-noinc ul{margin:10px 0 16px;padding-left:20px;color:var(--tinta-suave)}
-.pl-noinc li{margin:4px 0}
-.pl-noinc-plan{font-size:15px;margin:0 0 12px}
 .pl-estado{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;
   background:var(--fondo-hueco);color:var(--tinta-suave);white-space:nowrap}
 .pl-estado.ok{background:#EEF5FF;color:#0070E0}   /* 06q: sin verde (línea de marca) */
@@ -3773,21 +3768,6 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 #vista :is(.pl-planes,.pl-cons,.pl-rejilla,.pl-chats) > *,#vista .pl-concab > *,#vista .crm-cab > *,#vista .cabpanel > *{min-width:0}
 /* 06s: el punto de «conectado» de arriba, en azul de marca */
 .vivo .dot{background:#0080FF}
-/* 06q: Conexiones en bloques */
-.pl-conintro{margin:-4px 0 22px;font-size:15px;color:var(--tinta-suave)}
-.pl-cgrupo{margin:0 0 10px}
-.pl-cgrupo .pl-cons{grid-auto-flow:row dense}
-.pl-cgcab{margin:0 0 12px}
-.pl-cgcab h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
-.pl-cgn{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#EEF5FF;color:#0070E0;font-size:13px;font-variant-numeric:tabular-nums}
-.pl-cgcab p{margin:4px 0 0;font-size:14px;color:var(--tinta-suave)}
-.pl-cgrupo[data-g="ok"] .pl-con{border-color:#BFDBFE}
-.pl-cgrupo[data-g="plan"] .pl-cgn{background:var(--aire);color:var(--tinta-suave)}
-.pl-cgrupo[data-g="plan"] .pl-cons{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.pl-cgrupo[data-g="plan"] .pl-con{padding:16px 18px}
-.pl-cgrupo[data-g="plan"] .pl-con .pl-concab{margin-bottom:6px}
-.pl-cgrupo[data-g="plan"] .pl-con .pl-concab > .pl-conico{width:36px;height:36px}
-.pl-cgrupo[data-g="plan"] .pl-con:hover{box-shadow:none}
 .pl-cons > .pl-con{margin:0;display:flex;flex-direction:column;min-width:0;padding:22px;transition:box-shadow .2s var(--ease-out),border-color .2s var(--ease-out)}
 .pl-cons > .pl-con:hover{border-color:#D3DEEE;box-shadow:0 6px 20px -10px rgba(10,31,74,.18)}
 .pl-cons > .pl-con > .acc:last-child{margin-top:auto;padding-top:14px}
@@ -3799,17 +3779,6 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .pl-concab > .pl-verguia{grid-area:guia;align-self:start;padding-top:2px}
 .pl-concab:not(:has(> .pl-estado)) > h3{grid-row:1/3}
 .pl-con .pl-meta{overflow-wrap:anywhere}
-.pl-con[data-canal="wa"] .pl-conico{background:#E7F8EE;color:#0B7A3E}
-.pl-con[data-canal="crm"] .pl-conico,.pl-con.ccr .pl-conico{background:#F3EAFE;color:#7E22CE}
-.pl-con.pco .pl-conico{background:#EEF0FF;color:#4338CA}
-.pl-con.pme .pl-conico{background:#E8F0FE;color:#1458C8}
-.pl-con[data-canal="agenda"] .pl-conico{background:#FFF1E6;color:#B45309}
-.pl-con[data-canal="socios"] .pl-conico{background:#E3F7F3;color:#0F766E}
-.pl-con.bloq{background:#FAFBFD}
-.pl-con.bloq .pl-conico{background:#EEF1F5;color:#7A8699}
-.pl-con.bloq h3{color:var(--tinta-suave)}
-.pl-estado.candado{gap:5px;background:#EEF1F5;color:#5B6B82}
-.pl-estado.candado svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pl-centros{list-style:none;margin:12px 0 0;padding:0}
 .pl-centros li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--linea)}
 .pl-centros li span{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -4091,27 +4060,8 @@ body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 
 /* --- Conexiones: tarjetas iguales, iconos en un solo azul, lo avanzado plegado --- */
 body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{background:#EEF5FF;color:#0070E0}
-body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con.bloq .pl-conico{background:#F1F4F8;color:#8A94A6}
 .pl-cons > .pl-con{border:1px solid var(--pu-linea);border-radius:18px;box-shadow:none}
 .pl-cons > .pl-con:hover{box-shadow:none;border-color:#D6DEEA}
-.pl-cgcab h3{font-size:17px}
-.pl-cgrupo:not([data-g="plan"]) > .pl-cons{grid-template-columns:minmax(0,1fr);gap:12px}
-.pl-cgrupo:not([data-g="plan"]) .pl-con{padding:20px 22px}
-.pl-cgrupo:not([data-g="plan"]) .pl-con .pl-concab{margin-bottom:8px}
-.pl-cgrupo:not([data-g="plan"]) .pl-con > .pl-meta{max-width:640px}
-.pl-cgrupo:not([data-g="plan"]) .pl-con > .acc:last-child{padding-top:12px}
-.pl-intmas{margin:22px 0 0;padding:4px 22px;border:1px solid var(--pu-linea);border-radius:18px;background:var(--blanco)}
-.pl-intmas[open]{padding-bottom:18px}
-.pl-intmas>summary{display:flex;width:100%;justify-content:space-between;min-height:64px;color:var(--tinta)}
-.pl-intmas>summary>span{display:grid;gap:2px}
-.pl-intmas>summary b{font-size:16px}
-.pl-intmas>summary small{font-size:13.5px;font-weight:500;color:var(--gris)}
-.pl-intmas>summary::after{color:var(--gris)}
-.pl-intmas .int{margin-top:6px}
-.pl-intmas .panel{box-shadow:none;border:1px solid var(--pu-linea);border-radius:14px}
-.pl-socmas{margin-top:14px;border-top:1px solid var(--pu-linea)}
-.pl-socmas .pl-socaj{margin-top:0;padding-top:0;border-top:0}
-.pl-socmas .pl-socaj>h4{display:none}
 /* --- Opciones de elegir una (WhatsApp, Tu equipo…): el círculo a su tamaño, junto a su texto, y la fila entera se pulsa --- */
 #vista .pp-opc input:is([type=radio],[type=checkbox]){width:18px;height:18px;flex:none;margin:1px 0 0;padding:0;accent-color:#0080FF}
 #vista .pp-form .pp-opc{display:grid;gap:8px}
@@ -4146,21 +4096,144 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con.bloq .pl-coni
   body.lateral:not(.fija) .vivo::before{content:attr(data-ini);display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;background:#EAF4FF;color:var(--pulso-texto);font-size:12.5px;font-weight:700}
 }
 @media (max-width:1023px){ .nav-cred{display:none!important} }
-/* 06u: en pantallas bajas (portátiles) el menú entero cabe sin barra: filas y títulos un poco más juntos,
-   y si aun así no cabe, un degradado abajo avisa de que hay más. */
+/* 11c (usuario): el menú cabe siempre entero. Las filas y los títulos encogen solos hasta caber (igual abierto y cerrado);
+   en pantallas muy bajas, los títulos son la raya. Solo si ni así cabe (zoom muy alto), un degradado avisa de que hay más. */
+@media (min-width:1024px){
+  body.lateral nav{min-height:0;gap:1px}
+  body.lateral nav button{flex:0 1 38px;min-height:24px;padding-top:0;padding-bottom:0}
+  body.lateral nav .navg{flex:0 2 30px;height:auto;min-height:17px;padding:0 12px 3px;display:flex;align-items:flex-end;line-height:1.1}
+}
+@media (min-width:1024px) and (max-height:760px){
+  body.lateral header{padding-top:10px;padding-bottom:6px}
+  body.lateral header .marca{padding-bottom:4px;min-height:32px}
+  body.lateral nav .navg{min-height:9px;color:transparent!important;font-size:0}
+  body.lateral .navg::after{content:'';position:absolute;left:12px;right:12px;top:calc(50% + 1px);height:1px;background:rgba(10,31,74,.16)}
+  body.lateral nav .navg:first-child{display:none}
+}
 @media (min-width:1024px) and (max-height:940px){
-  body.lateral nav button{min-height:31px;padding-top:5px;padding-bottom:5px}
-  body.lateral .navg{height:25px;padding-top:7px;padding-bottom:2px}   /* igual abierto y cerrado: si no, al abrirlo se mueve todo */
   body.lateral .hend{gap:0;margin-top:4px;padding-top:6px}
   body.lateral .hend .salir{min-height:32px;padding-top:6px;padding-bottom:6px}
   body.lateral .hend .vivo{padding-top:4px;padding-bottom:4px}
   .nav-cred{padding-top:7px;padding-bottom:6px;margin-bottom:2px}
+}
+@media (min-width:1024px) and (max-height:760px){
+  body.lateral .hend .salir{min-height:27px;padding-top:3px;padding-bottom:3px}
+  .nav-cred{padding-top:4px;padding-bottom:4px;margin-bottom:0}
+}
+/* y en las muy bajas (ventana a media pantalla), «Pregúntame», el fallo y «Salir» en una fila de iconos */
+@media (min-width:1024px) and (max-height:610px){
+  body.lateral nav button{min-height:20px;font-size:13.5px}
+  body.lateral .hend{flex-direction:row;flex-wrap:wrap;justify-content:space-between}
+  body.lateral .hend .vivo{display:none}
+  body.lateral .hend .nav-cred{flex:1 1 100%}
+  body.lateral .hend .salir{flex:0 0 40px;width:40px;padding:0;font-size:0}
 }
 @media (min-width:1024px){
   body.lateral nav{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
   body.lateral nav.sin-mas{-webkit-mask-image:none;mask-image:none}
 }
 
+/* ============================================================
+   11c · CONEXIONES: lista a la izquierda, detalle a la derecha. Y el Correo antes de conectarlo (.cx-solo).
+   ============================================================ */
+.cx{display:grid;grid-template-columns:288px minmax(0,1fr);gap:16px;align-items:start}
+#vista .cx-lista{margin:0;padding:8px;border-radius:18px}
+.cx-lista h4{margin:14px 10px 4px;font-size:12px;font-weight:600;color:var(--gris)}
+.cx-lista h4:first-child{margin-top:8px}
+.cx-fila{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;align-items:center;width:100%;padding:8px 10px;border:0;border-radius:12px;background:none;text-align:left;font:inherit;color:var(--tinta);cursor:pointer}
+.cx-fila .pl-conico{grid-row:1/3;width:34px;height:34px;border-radius:10px;background:#EEF5FF;color:#0070E0}
+.cx-fila .pl-conico svg{width:18px;height:18px}
+.cx-fila b{align-self:end;font-size:14.5px;font-weight:600;line-height:1.3}
+.cx-fila small{align-self:start;font-size:12.5px;line-height:1.35;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-fila small.ok{color:#0070E0}.cx-fila small.mal{color:var(--rojo-texto)}
+.cx-fila.on{background:#EEF5FF}
+.cx-fila.on .pl-conico{background:#fff}
+.cx-fila:focus-visible{outline:2px solid var(--pulso);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.cx-fila:not(.on):hover{background:#F5F8FC}}
+.cx-lado{min-width:0}
+.cx-volver{display:none!important}
+:is(#cx-det,.cx-solo) .panel{margin:0 0 12px;padding:22px 24px;border-radius:18px}
+:is(#cx-det,.cx-solo) .pl-concab{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+:is(#cx-det,.cx-solo) .pl-concab > h3,#cx-det .panel h3{flex:none;margin:0;font-size:17px;line-height:1.3}
+:is(#cx-det,.cx-solo) .pl-concab > .pl-conico{display:none}
+:is(#cx-det,.cx-solo) .pl-concab > .pl-verguia{margin-left:auto;padding:0}
+:is(#cx-det,.cx-solo) .pl-concab > .cx-sw{margin-left:auto}
+:is(#cx-det,.cx-solo) .pl-concab > .cx-sw + .pl-verguia{margin-left:4px;order:-0}
+:is(#cx-det,.cx-solo) .pl-meta{font-size:14px;max-width:640px}
+:is(#cx-det,.cx-solo) .acc{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+:is(#cx-det,.cx-solo) .btn.corto{margin:0;padding:11px 20px;font-size:14px}
+:is(#cx-det,.cx-solo) .cbtn{padding:10px 14px;font-size:13.5px}
+:is(#cx-det,.cx-solo) .pl-centros li .cbtn,#cx-det .int-fila .cbtn{padding:7px 12px;font-size:13px}
+:is(#cx-det,.cx-solo) .pl-centros{margin-top:14px}
+:is(#cx-det,.cx-solo) .pl-centros li:last-child{border-bottom:0}
+#cx-det .int-lista{margin-top:10px}
+#cx-det .int-lista .int-fila:first-child{border-top:0}
+#cx-det .int-logo{width:32px;height:32px}
+.cx-solo{max-width:640px;--verde-fondo:#EEF5FF;--verde-texto:#0062C4}
+/* dos campos por fila, y los formularios sin estirarse */
+.cx-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.cx-2 > div{min-width:0}
+:is(#cx-det,.cx-solo) :is(.pl-modal,.cx-form){max-width:680px;margin-top:14px}
+:is(#cx-det,.cx-solo,#mbox) .pl-modal input:not([type=checkbox]):not([type=radio]),#cx-det .cx-form input:not([type=checkbox]):not([type=radio]){width:100%;min-height:42px;padding:9px 13px;margin-bottom:12px;border:1px solid var(--borde-fuerte);border-radius:12px;font-size:15px}
+:is(#cx-det,.cx-solo,#mbox) .pl-modal .co-sel{min-height:42px;margin-bottom:12px}
+:is(#cx-det,.cx-solo,#mbox) :is(.pl-modal,.cx-form) input:focus{outline:none;border-color:#0080FF;box-shadow:0 0 0 3px rgba(0,128,255,.12)}
+:is(#cx-det,.cx-solo,#mbox) .pl-modal label:not(.pl-casilla){margin:0 0 6px;font-size:13.5px}
+.pl-modal > .pl-meta{margin:0 0 4px}
+.pco-serv,.pco-modal .pco-serv{border:0;padding:0;margin:0}
+.pco-serv[open] summary{margin-bottom:6px}
+#cx-det .cx-form{display:grid;gap:14px}
+#cx-det .cx-form .cx-2{gap:14px}
+#cx-det .cx-form input:not([type=checkbox]):not([type=radio]){margin-bottom:0}
+#cx-det .cx-form .pp-ayuda{margin:-6px 0 0;font-size:13px}
+#cx-det .cx-form .pu-mas .cx-form{margin:6px 0 0}
+#cx-det .cx-form .pl-casilla{margin:0}
+#cx-det .cx-form .acc{margin-top:2px}
+#cx-det .pp-err:empty{display:none}
+#cx-det .pp-guia ol{margin:0}
+/* elegir una: pastillas en una fila */
+#vista .pp-form .cx-chips{display:flex;flex-wrap:wrap;gap:8px}
+#vista .pp-form .cx-chips label{position:relative;padding:9px 15px;border-radius:999px;font-size:14px}
+#vista .pp-form .cx-chips label input{position:absolute;opacity:0;pointer-events:none}
+#vista .pp-form .cx-chips label:has(input:checked){background:#EEF5FF;color:#0062C4;box-shadow:none}
+#vista .pp-form .cx-chips label:has(input:focus-visible){outline:2px solid var(--pulso);outline-offset:2px}
+/* interruptor: la agenda y, en Tus clientes, las casillas */
+.cx-sw,#cx-det .pl-socaj .pl-casilla input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:42px;height:25px;margin:0;padding:0;border:0;border-radius:999px;background:#D5DCE6;cursor:pointer;transition:background .18s ease}
+.cx-sw i,#cx-det .pl-socaj .pl-casilla input[type=checkbox]::before{content:'';position:absolute;left:2px;top:2px;width:21px;height:21px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(10,14,26,.25);transition:transform .18s var(--ease-out)}
+.cx-sw[aria-checked=true],#cx-det .pl-socaj .pl-casilla input[type=checkbox]:checked{background:#0080FF}
+.cx-sw[aria-checked=true] i,#cx-det .pl-socaj .pl-casilla input[type=checkbox]:checked::before{transform:translateX(17px)}
+.cx-sw:disabled,#cx-det .pl-socaj .pl-casilla input[type=checkbox]:disabled{opacity:.5;cursor:default}
+.cx-sw:focus-visible,#cx-det .pl-socaj input[type=checkbox]:focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
+/* Tus clientes: cada cosa, con su interruptor; lo de dentro, solo al encenderla */
+#cx-det .pl-socaj{max-width:640px;margin-top:20px;padding-top:4px}
+#cx-det .pl-socaj > .pl-casilla{gap:12px;margin-top:16px;font-size:15px;font-weight:600}
+#cx-det .pl-socaj :is(.pl-socexp,.pl-socsub){margin:4px 0 0 54px}
+#cx-det .pl-socaj .pl-socsub.pl-casilla{margin-top:12px;gap:12px;font-size:14.5px}
+#cx-det .pl-socaj .pl-meta{font-size:13.5px}
+#cx-det .pl-socaj input:is([type=url],[type=text]){min-height:42px;padding:9px 13px;border:1px solid var(--borde-fuerte);border-radius:12px}
+#cx-det .pl-socaj:has([data-soc="felicitaciones"]) .pl-socfel{display:none}
+#cx-det .pl-socaj:has([data-soc="felicitaciones"]:checked) .pl-socfel{display:block}
+#cx-det .pl-socaj :is(.pl-socre,.pl-socpara){display:none}
+#cx-det .pl-socaj:has(:is([data-soc="felicitaciones"],[data-soc="resenas"]):checked) .pl-socpara{display:block}
+#cx-det .pl-socaj .pl-aviso{margin:0;padding:0;border:0;background:none;color:var(--gris);font-size:14px}
+#cx-det .pl-socaj:has([data-soc="resenas"]:checked) .pl-socre{display:block}
+#cx-det .pme-sub{margin:18px 0 4px;font-size:14.5px}
+/* las ventanas de Conexiones, más recogidas */
+.modal .box:has(> .pl-modal){max-width:600px;padding:24px 26px}
+.modal .box:has(> .pl-modal) .cab{align-items:center;margin-bottom:16px}
+.modal .box:has(> .pl-modal) .cab h3{font-size:18px!important}
+#mbox > .pl-modal .acc{margin-top:16px;gap:10px}
+#mbox > .pl-modal .btn.corto{margin:0;padding:11px 20px;font-size:14px}
+#mbox > .pl-modal .cbtn{padding:10px 14px;font-size:13.5px}
+.modal #mbox.box > .pl-modal .pl-horario input:not([type=checkbox]):not([type=radio]){min-height:34px;margin:0;padding:5px 12px;font-size:14px}
+.modal #mbox.box > .pl-modal .pl-horario label:not(.pl-casilla){margin:0}
+#mbox > .pl-modal .pl-horario{grid-template-columns:90px minmax(0,1fr);gap:5px 12px}
+@media (max-width:899px){
+  .cx{grid-template-columns:minmax(0,1fr)}
+  .cx:not(.abierto) .cx-lado{display:none}
+  .cx.abierto .cx-lista{display:none}
+  .cx.abierto .cx-volver{display:inline-flex!important;margin:0 0 8px}
+  :is(#cx-det,.cx-solo) .panel{padding:18px}
+}
 </style>
 </head>
 <body>
@@ -4217,7 +4290,7 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con.bloq .pl-coni
     <nav>
       <span class="navg">Inicio</span>
       <button class="on" data-v="latido"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span class="nav-t">Latido</span></button>
-      <span class="navg">Conversaciones</span>
+      <span class="navg">Canales</span>
       <button data-v="convs"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg><span class="nav-t">WhatsApp</span></button>
       <button class="pl-nav" data-v="chatweb" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M8 13h8M8 16.5h5"/></svg><span class="nav-t">Chat web</span></button>
       <button data-v="correo" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="nav-t">Correo</span> <span class="navn" id="navcorreo" hidden></span></button>
@@ -4278,7 +4351,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-11b · Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-11c · Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5070,7 +5143,7 @@ function plReset(){
     conex: null, agenda: null, cobro: null, periodo: 'mensual',
     chats: null, chatAbierto: null, chatMsgs: null, guia: 'wordpress', ocupado: false,
     corrigiendo: null, corregidas: null, corregida: null, resaltar: false,
-    wa: null, waEdit: null, waAbierto: false, eq: null, avisos: null, parte: null, datosVer: null, guiaAbierta: false, leyendoVisto: null });
+    wa: null, waEdit: null, waAbierto: false, waPleg: null, cx: null, cxDet: false, eq: null, avisos: null, parte: null, datosVer: null, guiaAbierta: false, leyendoVisto: null });
 }
 plReset();
 
@@ -5178,7 +5251,7 @@ document.addEventListener('click', e => {
 function plMenu(){
   // 03/12: «Conexiones» para todas las empresas (lleva lo que era Configuración › Integraciones).
   const ver = { asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug && PL.info?.plan !== 'gratis',   // 09/12 (usuario): Conexiones no sale en Free
-    equipo: PL.ver && !!PL.info?.plan && PL.info.plan !== 'gratis', plan: PL.ver && !!PL.info };   // 06n: Tu equipo en todos los de pago
+    equipo: PL.ver && ['red', 'a_medida'].includes(PL.info?.plan), plan: PL.ver && !!PL.info };   // 11c (usuario): Tu equipo, solo en los planes que lo traen
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
   const g = document.querySelector('nav .pl-navg');
   if (g) g.hidden = !(ver.asistente || ver.conexiones || ver.plan);
@@ -5202,16 +5275,16 @@ document.addEventListener('click', e => { if (e.target.closest?.('#navcred')) ir
 function navMas(){ const n = document.querySelector('header nav'); if (n) n.classList.toggle('sin-mas', n.scrollTop + n.clientHeight >= n.scrollHeight - 4); }
 addEventListener('resize', navMas); document.querySelector('header nav')?.addEventListener('scroll', navMas, { passive: true });
 new MutationObserver(navMas).observe(document.querySelector('header nav') || document.body, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
-/* 09/12 (06n, usuario): el menú del Free solo lleva Latido, Chat web, Leads, Agenda y lo del asistente
-   (Tu asistente, Conexiones, Plan y uso y Configuración). Los planes de pago lo ven todo, sin etiqueta,
-   y lo que no traen se explica al entrar. Las empresas de siempre (sin plan público), como estaban. */
+/* 11c (11/12, usuario: «si no está en el plan no lo pongas»): en los planes públicos el menú solo lleva lo que trae el plan.
+   Las empresas de siempre (sin plan público), como estaban. */
 const PL_SOLO_PAGO = ['convs', 'correo', 'idealista', 'formularios'];
 function plMenuPlan(){
   const plan = PL.ver ? PL.info?.plan : null;
   for (const v of PL_SOLO_PAGO){
     const b = document.querySelector(`nav button[data-v="${v}"]`); if (!b) continue;
-    if (v === 'correo' || v === 'idealista') b.hidden = plan === 'gratis' ? !correoPermitido() : !TENANT;
-    else b.hidden = plan === 'gratis';
+    const fuera = plan === 'gratis' || plFueraDelPlan(v);
+    if (v === 'correo' || v === 'idealista') b.hidden = plan ? fuera && !correoPermitido() : !TENANT;
+    else b.hidden = fuera;
   }
 }
 // Vuelta de la página de pago de Stripe: …/?pago=ok#plan o ?pago=cancelado#plan.
@@ -5680,7 +5753,6 @@ async function plConfirmar(b){
   } finally { if (b.isConnected) b.disabled = false; }
 }
 
-const PL_CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
 /* ---------- 3. Cómo se ve (10a): color, logo, fondo, lado, botón y el trato ---------- */
 // El trato («Cómo habla», SQL 508) y el aspecto salen al guardar.
@@ -6040,7 +6112,7 @@ function plPasoPoner(sinPrevia){
       <p class="pl-meta pl-script">Es un pequeño código (un script). Cópialo y pégalo en tu web, como se pone Google Analytics, y el chat sale en todas tus páginas.</p>
       <pre class="pl-codigo" id="pl-linea">${esc(x.linea)}</pre>
       <div class="acc"><button class="btn corto" type="button" data-pl="copiar">Copiar la línea</button>
-        <a class="cbtn" href="mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}">Mandárselo a mi informático</a></div>
+        <a class="cbtn" href="mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}">Enviar script</a></div>
       ${(x.origenes || []).length ? `<p class="pl-meta" style="margin-top:14px">Funciona en ${x.origenes.map(o => esc(String(o).replace(/^https?:\/\//, ''))).join(', ')}.</p>` : ''}
       <details class="pl-leido pl-comopegar" id="pl-comopegar"${PL.guiaAbierta ? ' open' : ''}><summary>Cómo pegarla en WordPress, Wix, Webflow u otra web</summary>
         <div class="crm-vistas" role="tablist" aria-label="Tu web está hecha con">${Object.entries(PL_GUIAS).map(([k, [n]]) =>
@@ -6145,108 +6217,168 @@ async function plIntCargar(){
   await intCargar();
 }
 // Llevar a un apartado de Conexiones (buscador de ajustes, Puesta a punto, Formularios).
+const CX_IR = { 'Canales de entrada': 'formularios', 'Calendario de visitas': 'agenda', 'Tu software': 'software', Avisos: 'avisos' };
 async function plIrConexiones(sel){
   await irA('conexiones');
   if (!sel) return;
+  if (PL.ver) return cxElegir(CX_IR[sel] || sel);
   const el = [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === sel);
   const p = el?.closest('.panel'); if (!p) return;
-  const d = p.closest('details'); if (d && !d.open){ d.open = true; PL.intAbierto = true; }   // 06u: «Más conexiones» va plegado
   p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
   p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
 }
+/* 11c (11/12, usuario: «desfasado, quítale ruido, más compacto, también por dentro»): a la izquierda, la lista de lo que
+   trae el plan y cómo está; a la derecha, lo que se pulsa. Lo que no va en el plan no sale. */
 async function plConexiones(silencioso){
-  if (PL.waAbierto && PL.auto) return plWaPintar(silencioso);   // 06w: «Quiero WhatsApp» abre su formulario aquí
-  const turno = ++PL.turno;
+  const turno = ++PL.turno, slug = PL.slug, cab = '<div class="crm-cab"><h2>Conexiones</h2></div>';
   // Empresas sin plan público (A medida): solo las integraciones, como estaban en Configuración.
   if (!PL.ver){
-    pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div><div class="pl-cons">' + plCorreoTarjeta().replace('id="pco"', 'id="pco" data-am="1"') + plMetaTarjeta({ am: true }) + '</div>' + PL_INT_CAJA, silencioso);   // + «Conecta tu correo»
+    pintaEn(cab + '<div class="pl-cons">' + plCorreoTarjeta().replace('id="pco"', 'id="pco" data-am="1"') + plMetaTarjeta({ am: true }) + '</div>' + PL_INT_CAJA, silencioso);   // + «Conecta tu correo»
     plSociosAm();   // 430: «Tus clientes» si su plan trae el pack y la lista no va por hoja (OficinasYA)
     return plIntCargar();
   }
-  if (!silencioso) pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + esqueleto());
-  // Socios (fase 8, SQL 340-341): solo si su plan los trae (Centro y Red).
-  const [c, so, crm] = await Promise.all([plRpc('mt_mis_conexiones', { p_slug: PL.slug }), plRpc('mt_panel_socios_estado', { p_slug: PL.slug }),
-    typeof plCrmCargar === 'function' ? plCrmCargar(PL.slug).catch(() => null) : null]);
-  PL.crm = crm;
+  if (!silencioso) pintaEn(cab + esqueleto());
+  PCO.turno++; PME.turno++;   // lo que estuviera leyendo el detalle de antes, se tira
+  const [c, so, crm, co, me] = await Promise.all([plRpc('mt_mis_conexiones', { p_slug: slug }), plRpc('mt_panel_socios_estado', { p_slug: slug }),
+    cxMod('conecta_crm') && typeof plCrmCargar === 'function' ? plCrmCargar(slug).catch(() => null) : null,
+    cxMod('correo_ia') ? plRpc('mt_panel_correo_estado', { p_slug: slug }) : null,
+    cxMod('formularios_ads') ? plRpc('mt_panel_meta_estado', { p_slug: slug }) : null, intLeer()]);
   let ag = null;
-  if (c.ok && c.agenda?.modulo && !c.agenda?.usa_calcom) ag = await plRpc('mt_agenda_config', { p_slug: PL.slug });
-  if (turno !== PL.turno || VISTA !== 'conexiones') return;
-  if (!c.ok) return pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plFallo(c), silencioso);
-  PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok ? so : null;   // 430: sin el plan, «Disponible en …»
-  // 06u (usuario: «quita el ruido»): portales, formularios, tu programa de gestión, el calendario y la dirección de entrada
-  // son para quien los busca: plegados en «Más conexiones».
-  pintaEn('<div class="crm-cab"><h2>Conexiones</h2></div>' + plConexHtml()
-    + `<details class="pu-mas pl-intmas"${PL.intAbierto ? ' open' : ''}><summary><span><b>Más conexiones</b><small>Portales, formularios, tu programa de gestión y el calendario</small></span></summary>${PL_INT_CAJA}</details>`, silencioso);
-  plConexMarcar(); plConexVigilar();
-  await plIntCargar();
+  if (c.ok && c.agenda?.modulo && !c.agenda?.usa_calcom) ag = await plRpc('mt_agenda_config', { p_slug: slug });
+  if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'conexiones') return;
+  if (!c.ok) return pintaEn(cab + plFallo(c), silencioso);
+  PL.conex = c; PL.agenda = ag?.ok ? ag : null; PL.socios = so.ok && so.plan?.socios === true ? so : null; PL.crm = crm;
+  PCO.slug = slug; PCO.datos = co; PME.slug = slug; PME.datos = me;
+  const filas = cxFilas();
+  if (!filas.some(f => f.id === PL.cx)) PL.cx = (filas.find(f => f.cl !== 'ok') || filas[0])?.id || null;
+  pintaEn(`${cab}<div class="cx${PL.cxDet ? ' abierto' : ''}" id="cx"><div class="panel cx-lista" id="cx-lista">${cxListaHtml(filas)}</div>
+    <div class="cx-lado"><button type="button" class="pp-volver cx-volver" data-pl="cxvolver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Conexiones</button><div id="cx-det"></div></div></div>`, silencioso);
+  return cxDetPintar(silencioso);
 }
-// 05/12: las tarjetas que no van en el plan se apagan y su estado lleva un candado (solo aspecto).
-function plConexMarcar(){
-  for (const e of document.querySelectorAll('#vista .pl-con .pl-concab > .pl-estado')){
-    if (e.textContent.trim() !== 'No va en tu plan' || e.classList.contains('candado')) continue;
-    e.classList.add('candado'); e.insertAdjacentHTML('afterbegin', PL_CANDADO);
-    e.closest('.pl-con')?.classList.add('bloq');
+// ¿Lo trae el plan de la empresa? (los módulos de mt_planes)
+function cxMod(m){
+  const l = Array.isArray(PL.info?.modulos) ? PL.info.modulos : (PL.info?.planes || []).find(p => p.codigo === PL.info?.plan)?.modulos;
+  return !Array.isArray(l) || l.includes(m);
+}
+const CX_ICO = {
+  chat: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M8 13h8M8 16.5h5"/>',
+  wa: '<path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/>',
+  correo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  formularios: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/>',
+  meta: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8z"/>',
+  portales: '<path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
+  agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  clientes: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/>',
+  crm: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.9 15.7 7.1M8.3 13.1l7.4 3.8"/>',
+  avisos: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10.5 20a2 2 0 0 0 3 0"/>',
+  software: '<path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>'
+};
+const cxIco = id => `<svg viewBox="0 0 24 24">${CX_ICO[id] || ''}</svg>`;
+// Una fila por conexión del plan: { id, g (grupo), t (nombre), est (cómo está), cl ('ok' | 'mal' | '') }
+function cxFilas(){
+  const c = PL.conex, f = [];
+  const pon = (id, g, t, [est, cl = '']) => f.push({ id, g, t, est, cl });
+  const ch = c.chat || {}, wa = c.whatsapp || {}, ag = c.agenda || {}, C = 'Canales', H = 'Herramientas';
+  const act = new Set(INT.datos?.entradas || []);
+  const pedidas = new Set((INT.datos?.integraciones || []).filter(i => i.tipo === 'solicitud').map(i => String(i.nombre || '').toLowerCase()));
+  const entradas = items => items.some(([k]) => act.has(k)) ? ['Activo', 'ok'] : items.some(([, n]) => pedidas.has(n.toLowerCase())) ? ['Pedido'] : ['Sin activar'];
+  if (ch.modulo) pon('chat', C, 'Chat web', !ch.hay ? ['Sin preparar'] : ch.interruptor === 'todos' ? (ch.detectado ? ['En tu web', 'ok'] : ['Falta ponerlo en tu web']) : ch.interruptor === 'pruebas' ? ['En pruebas'] : ['Apagado']);
+  if (wa.modulo) pon('wa', C, 'WhatsApp', wa.conectado ? [wa.numero ? telVer(wa.numero) : 'Conectado', 'ok'] : wa.pedido_en ? ['Pedido'] : ['Sin conectar']);
+  if (c.correo?.modulo) pon('correo', C, 'Correo', cxCorreoEst());
+  if (cxMod('formularios_web')) pon('formularios', C, 'Formularios', entradas(intFormularios()));
+  if (cxMod('formularios_ads') && PME.datos?.modulo !== false) pon('meta', C, 'Meta Ads', cxMetaEst());
+  if (cxMod('portales')) pon('portales', C, 'Portales', entradas(intGrupo('Portales')));
+  if (ag.modulo) pon('agenda', H, 'Agenda de visitas', ag.usa_calcom ? ['Con Cal.com', 'ok'] : ag.modo === 'todos' ? ['Encendida', 'ok'] : ag.modo === 'pruebas' ? ['En pruebas'] : ['Apagada']);
+  if (PL.socios){ const n = Number(PL.socios.socios?.total || 0); pon('clientes', H, 'Tus clientes', n ? [nf.format(n) + (n === 1 ? ' cliente' : ' clientes'), 'ok'] : ['Sin clientes']); }
+  if (plCrmHtml(c, c.puede_cambiar)) pon('crm', H, 'CRM', PL.crm?.conexion || c.crm?.conectado ? ['Conectado', 'ok'] : PL.crm?.disponible ? ['Sin conectar'] : ['Muy pronto']);
+  if (cxMod('integraciones')){
+    const n = (INT.datos?.integraciones || []).filter(i => INT_TIPOS[i.tipo] && i.activo).length;
+    pon('avisos', H, 'Avisos', n ? [n === 1 ? '1 aviso' : n + ' avisos', 'ok'] : ['Sin avisos']);
+    pon('software', H, 'Tu software', ['Pedir conexión']);
   }
-  plConexOrdenar();
+  return f;
 }
-// 06u: lo plegado sigue como lo dejó la persona al repintar (cada 20 s o al guardar). «toggle» no sube: se escucha en captura.
-document.addEventListener('toggle', e => { const d = e.target;
-  if (d.id === 'pl-comopegar') PL.guiaAbierta = d.open;   // 06w: Tu asistente
-  else if (d.classList?.contains('pl-intmas')) PL.intAbierto = d.open; else if (d.classList?.contains('pl-socmas')) PL.socAbierto = d.open; }, true);
-// Algunas tarjetas (Correo, Meta Ads, CRM) se pintan solas un poco después: se vuelve a mirar cuando cambian.
-let plConexObs = null;
-function plConexVigilar(){
-  if (plConexObs || !$('#vista')) return;
-  let t = 0;
-  plConexObs = new MutationObserver(() => { if (VISTA !== 'conexiones') return; clearTimeout(t); t = setTimeout(plConexMarcar, 30); });
-  plConexObs.observe($('#vista'), { childList: true, subtree: true });
+function cxCorreoEst(){
+  const d = PCO.datos, bs = (d?.buzones || []).filter(b => b.tiene_clave);
+  if (!d?.ok) return PL.conex?.correo?.conectado ? ['Conectado', 'ok'] : ['Sin conectar'];
+  return !bs.length ? ['Sin conectar'] : bs.some(b => b.estado === 'error' || b.estado === 'bloqueado') ? ['Revisa la conexión', 'mal']
+    : bs.some(b => b.estado === 'comprobando') ? ['Comprobando…'] : [bs.length === 1 ? bs[0].email : bs.length + ' buzones', 'ok'];
 }
-const plPlanQue = m => `<p class="pl-meta">${m}</p><div class="acc"><button class="cbtn" type="button" data-pl="irplan">Ver planes</button></div>`;
-function plConexHtml(){
-  const c = PL.conex, puede = c.puede_cambiar;
-  const tarjeta = (ico, titulo, estado, cuerpo, guia) => `<div class="panel pl-con" data-canal="${{ 'Chat de la web': 'chat', 'WhatsApp': 'wa', 'Conecta tu CRM': 'crm' }[titulo] || ''}"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>${titulo}</h3>${estado}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
-  const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
-  const ch = c.chat, wa = c.whatsapp, co = c.correo, ag = c.agenda;
-  const chat = tarjeta('<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M8 13h8M8 16.5h5"/></svg>', 'Chat de la web',
-    !ch.modulo ? est('No va en tu plan') : !ch.hay ? est('Sin preparar') : ch.interruptor === 'todos' ? (ch.detectado ? est('Encendido', 'ok') : est('Falta ponerlo en tu web')) : ch.interruptor === 'pruebas' ? est('En pruebas') : est('Apagado'),
-    !ch.modulo ? plPlanQue('El chat para tu web va en otro plan.')
-      : !ch.hay ? '<p class="pl-meta">Escríbenos a info@simpliaspain.com y lo preparamos.</p>'
-      : `<p class="pl-meta">${ch.detectado ? `Detectado en ${esc(String(ch.detectado.origen).replace(/^https?:\/\//, ''))} ${esc(desdeEntonces(ch.detectado.visto_en).txt)}.` : 'Aún no lo hemos visto en tu web.'}</p>
-         <div class="acc"><button class="cbtn" type="button" data-pl="irponer">${ch.detectado ? 'Ver la línea' : 'Ponlo en tu web'}</button></div>`, 'chat-web');
-  const whatsapp = tarjeta('<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg>', 'WhatsApp',
-    !wa.modulo ? est('No va en tu plan') : wa.conectado ? est('Conectado', 'ok') : wa.pedido_en ? est('Pedido') : est('Sin conectar'),
-    !wa.modulo ? plPlanQue('WhatsApp va en los planes Individual y Equipo.')
-      : wa.conectado ? `<p class="pl-meta">${wa.numero ? 'Número ' + esc(telVer(wa.numero)) + '.' : 'Tu asistente contesta por WhatsApp.'}</p>`
-      : wa.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(wa.pedido_en))}. Te escribimos para conectarlo con la cuenta de WhatsApp Business de tu empresa.</p>`
+function cxMetaEst(){
+  const ps = PME.datos?.paginas || [], ks = PME.datos?.claves || [];
+  return ps.some(p => p.estado === 'token_malo' || p.estado === 'sin_suscribir') ? ['Revisa la conexión', 'mal']
+    : ps.some(p => p.estado === 'ok') || ks.length ? ['Conectado', 'ok'] : ['Sin conectar'];
+}
+function cxListaHtml(filas){
+  return ['Canales', 'Herramientas'].map(g => { const x = filas.filter(f => f.g === g);
+    return x.length ? `<h4>${g}</h4>` + x.map(f => `<button type="button" class="cx-fila${f.id === PL.cx ? ' on' : ''}" data-pl="cx" data-c="${f.id}"${f.id === PL.cx ? ' aria-current="true"' : ''}>
+      <span class="pl-conico" aria-hidden="true">${cxIco(f.id)}</span><b>${f.t}</b><small class="${f.cl}">${esc(f.est)}</small></button>`).join('') : ''; }).join('');
+}
+function cxListaPintar(){ const l = $('#cx-lista'); if (l && VISTA === 'conexiones' && PL.conex) l.innerHTML = cxListaHtml(cxFilas()); }
+function cxElegir(id){
+  if (!$('#cx') || !PL.conex) return;
+  if (!cxFilas().some(f => f.id === id)) return;
+  PL.cx = id; PL.cxDet = true; PL.waAbierto = false; PL.waEdit = null;
+  $('#cx').classList.add('abierto');
+  cxListaPintar();
+  document.querySelector(`#cx-lista [data-c="${id}"]`)?.focus({ preventScroll: true });
+  if (innerWidth < 900) window.scrollTo(0, 0);
+  return cxDetPintar();
+}
+function cxVolver(){
+  PL.cxDet = false; $('#cx')?.classList.remove('abierto');
+  document.querySelector(`#cx-lista [data-c="${PL.cx}"]`)?.focus();
+}
+// Lo de la derecha: un recuadro por apartado, con su nombre, su estado y lo justo para usarlo.
+function cxDetPintar(silencioso){
+  const el = $('#cx-det'); if (!el) return;
+  const wa = PL.conex?.whatsapp || {};
+  // WhatsApp sin conectar: el formulario, sin pasos de más (las altas de la web)
+  if (PL.cx === 'wa' && PL.auto && !wa.conectado && (!wa.pedido_en || PL.waAbierto)) return plWaPintar(silencioso);
+  el.innerHTML = cxDetHtml();
+  if ($('#cx-det #aj-int')) intPintar();
+  if (PL.cx === 'correo' && (PCO.datos?.buzones || []).some(b => b.estado === 'comprobando')) pcoCargar();
+}
+const cxPanel = (t, est, cuerpo, guia) => `<div class="panel pl-con"><div class="pl-concab"><h3>${t}</h3>${est}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
+const cxEst = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
+const cxInt = partes => `<div id="aj-int" class="int" data-partes="${partes}"></div>`;
+function cxDetHtml(){
+  const c = PL.conex, puede = c.puede_cambiar, ch = c.chat || {};
+  switch (PL.cx){
+    case 'chat': return cxPanel('Chat web', ch.detectado && ch.interruptor === 'todos' ? cxEst('En tu web', 'ok') : '',
+      !ch.hay ? '<p class="pl-meta">Escríbenos a info@simpliaspain.com y lo preparamos.</p>'
+      : `<p class="pl-meta">${ch.detectado ? `Lo hemos visto en ${esc(String(ch.detectado.origen).replace(/^https?:\/\//, ''))} ${esc(desdeEntonces(ch.detectado.visto_en).txt)}.` : 'Pega una línea en tu web y tu asistente empieza a contestar.'}</p>
+         <div class="acc"><button class="${ch.detectado ? 'cbtn' : 'btn corto'}" type="button" data-pl="irponer">${ch.detectado ? 'Ver la línea' : 'Ponlo en tu web'}</button></div>`, 'chat-web');
+    case 'wa': return cxWaHtml();
+    case 'correo': return pcoCaja(PCO.datos, c.correo);
+    case 'formularios': return cxInt('formularios');
+    case 'portales': return cxInt('portales');
+    case 'meta': return pmeCaja(PME.datos);
+    case 'agenda': return plAgendaHtml(c.agenda, puede) + (c.agenda?.usa_calcom || (PL.agenda?.centros || []).length ? cxInt('calendario') : '');
+    case 'clientes': return plSociosHtml(puede);
+    case 'crm': return plCrmHtml(c, puede);
+    case 'avisos': return cxInt('avisos');
+    case 'software': return cxInt('software,cobros');
+  }
+  return '';
+}
+function cxWaHtml(){
+  const wa = PL.conex.whatsapp, puede = PL.conex.puede_cambiar;
+  return cxPanel('WhatsApp', wa.conectado ? cxEst('Conectado', 'ok') : wa.pedido_en ? cxEst('Pedido') : '',
+    wa.conectado ? `<p class="pl-meta">Tu asistente contesta${wa.numero ? ' desde el ' + esc(telVer(wa.numero)) : ' por WhatsApp'}.</p>`
+      : wa.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(wa.pedido_en))}. Te escribimos para conectarlo.</p>
+          ${PL.auto ? '<div class="acc"><button class="cbtn" type="button" data-pl="waver">Ver lo que enviaste</button></div>' : ''}`
       : `<p class="pl-meta">Lo conectamos nosotros con la cuenta de WhatsApp Business de tu empresa.</p>
          ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`, 'whatsapp');
-  const correo = plCorreoTarjeta({ co });   // «Conecta tu correo» (entregas/2026-12-03-correo-en-conexiones)
-  // 06q (09/12, usuario: «mucho que mejorar en diseño y utilidad»): en tres bloques. Todas las tarjetas entran en
-  // «Por conectar» y plConexOrdenar() las pasa a su bloque según su estado (algunas se pintan solas un poco después).
-  const grupo = (g, t, d, html = '') => `<section class="pl-cgrupo" data-g="${g}" ${html ? '' : 'hidden'}>
-      <div class="pl-cgcab"><h3>${t} <span class="pl-cgn"></span></h3>${d ? `<p>${d}</p>` : ''}</div><div class="pl-cons">${html}</div></section>`;
-  return `<p class="pl-conintro">Por dónde te escriben tus clientes y lo que tu agente usa para atenderles.</p>
-    ${grupo('ok', 'Funcionando', '')}
-    ${grupo('falta', 'Por conectar', '', `${chat}${whatsapp}${correo}${plAgendaHtml(ag, puede)}${plMetaTarjeta()}${plCrmHtml(c, puede, tarjeta, est)}${plSociosHtml(puede)}`)}
-    ${grupo('plan', 'Con otro plan', '')}`;
 }
-// 06q: cada tarjeta a su bloque, por el estado que enseña (verde: funcionando; «No va en tu plan»: con otro plan)
-function plConexOrdenar(){
-  const v = $('#vista'); if (!v || !v.querySelector('.pl-cgrupo')) return;
-  for (const t of v.querySelectorAll('.pl-cgrupo .pl-con')){
-    const e = t.querySelector('.pl-concab > .pl-estado');
-    const g = !e ? 'falta' : e.classList.contains('candado') || /No va en tu plan/.test(e.textContent) ? 'plan' : e.classList.contains('ok') ? 'ok' : 'falta';
-    const destino = v.querySelector(`.pl-cgrupo[data-g="${g}"] > .pl-cons`);
-    if (destino && t.parentElement !== destino) destino.append(t);
-  }
-  for (const s of v.querySelectorAll('.pl-cgrupo')){
-    const n = s.querySelectorAll('.pl-con').length; s.hidden = !n;
-    const c = s.querySelector('.pl-cgn'); if (c && c.textContent !== String(n)) c.textContent = n;   // si no, el observador vuelve a llamar sin fin
-  }
-}
+// 06w: lo plegado sigue como lo dejó la persona al repintar. «toggle» no sube: se escucha en captura.
+document.addEventListener('toggle', e => { const d = e.target;
+  if (d.id === 'pl-comopegar') PL.guiaAbierta = d.open;   // Tu asistente
+  else if (d.dataset?.waplegado) (PL.waPleg ||= {})[d.dataset.waplegado] = d.open; }, true);
 // «Conecta tu CRM» (03/12): solo Equipo y A medida. Tarjeta reservada: la monta la sesión del CRM.
 // Cuando mt_mis_conexiones traiga c.crm ({modulo, conectado, destino}), manda eso; hasta entonces, «Muy pronto».
-function plCrmHtml(c, puede, tarjeta, est){
+function plCrmHtml(c, puede){
+  const tarjeta = (ico, titulo, estado, cuerpo, guia) => cxPanel(titulo, estado, cuerpo, guia), est = cxEst;
   const crm = c.crm, plan = PL.info?.plan;
   if (crm ? !crm.modulo : !['red', 'a_medida'].includes(plan)) return '';
   // Si está el módulo «Conecta tu CRM» (panel-crm.js, otra sesión), la tarjeta la pinta él.
@@ -6258,21 +6390,16 @@ function plCrmHtml(c, puede, tarjeta, est){
       : '<p class="pl-meta">Cada lead nuevo irá a tu CRM: HubSpot, Pipedrive, un webhook, Zapier o Make.</p>');
 }
 function plAgendaHtml(ag, puede){
-  const ico = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-  const cab = e => `<div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Agenda de visitas</h3>${e}${plGuia('agenda')}</div>`;
-  if (!ag?.modulo) return `<div class="panel pl-con" data-canal="agenda">${cab('<span class="pl-estado">No va en tu plan</span>')}${plPlanQue('La agenda de visitas va en los planes Individual y Equipo.')}</div>`;
-  if (ag.usa_calcom) return `<div class="panel pl-con" data-canal="agenda">${cab('<span class="pl-estado ok">Con Cal.com</span>')}<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p></div>`;
-  const cfg = PL.agenda, centros = cfg?.centros || [], activos = centros.filter(x => x.activo).length;
+  if (ag.usa_calcom) return cxPanel('Agenda de visitas', cxEst('Con Cal.com', 'ok'), '<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p>', 'agenda');
+  const centros = PL.agenda?.centros || [], activos = centros.filter(x => x.activo).length;
   const tope = ag.tope_centros, lleno = tope != null && activos >= tope, encendida = ag.modo === 'todos';
-  return `<div class="panel pl-con pl-conancha" data-canal="agenda">${cab(`<span class="pl-estado ${encendida ? 'ok' : ''}">${encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada'}</span>`)}
-    <p class="pl-meta">Tu asistente da cita para visitar el centro en tus horas libres y te avisa.</p>
+  const estado = !puede || !activos ? cxEst(encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada', encendida ? 'ok' : '')
+    : `<button class="cx-sw" type="button" role="switch" aria-checked="${encendida}" aria-label="${encendida ? 'Apagar' : 'Encender'} la agenda" data-pl="agenda" data-on="${encendida ? '0' : '1'}"><i></i></button>`;
+  return cxPanel('Agenda de visitas', estado, `<p class="pl-meta">Tu asistente da cita en tus horas libres y te avisa.</p>
     ${centros.length ? `<ul class="pl-centros">${centros.map(x => `<li class="${x.activo ? '' : 'apagado'}"><span><b>${esc(x.nombre)}</b>
-        <small>${esc(x.direccion || 'Sin dirección')} · ${esc(plHorarioResumen(x.horario))}${x.calendario ? ' · calendario conectado' : ''}${x.activo ? '' : ' · no da citas'}</small></span>
-        ${puede ? `<button class="cbtn" type="button" data-pl="centro" data-c="${esc(x.clave)}">Editar</button>` : ''}</li>`).join('')}</ul>` : ''}
-    ${puede ? `<div class="acc">
-      <button class="cbtn" type="button" data-pl="centro" ${lleno ? 'disabled' : ''}>Añadir centro</button>
-      ${centros.some(x => x.activo) ? `<button class="btn corto" type="button" data-pl="agenda" data-on="${encendida ? '0' : '1'}">${encendida ? 'Apagar la agenda' : 'Encender la agenda'}</button>` : ''}
-      ${lleno ? `<span class="pl-meta">Tu plan permite ${tope} ${tope === 1 ? 'centro' : 'centros'}.</span>` : ''}</div>` : ''}</div>`;
+        <small>${esc([x.direccion, plHorarioResumen(x.horario), x.calendario ? 'calendario conectado' : '', x.activo ? '' : 'no da citas'].filter(Boolean).join(' · '))}</small></span>
+        ${puede ? `<button class="cbtn sec" type="button" data-pl="centro" data-c="${esc(x.clave)}">Editar</button>` : ''}</li>`).join('')}</ul>` : ''}
+    ${puede && !lleno ? `<div class="acc"><button class="${centros.length ? 'cbtn' : 'btn corto'}" type="button" data-pl="centro">Añadir centro</button></div>` : ''}`, 'agenda');
 }
 function plHorarioResumen(h){
   if (!h || typeof h !== 'object') return 'sin horario';
@@ -6289,12 +6416,12 @@ function plCentroModal(clave){
   $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${x.clave ? esc(x.nombre) : 'Añadir centro'}</h3>
       <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
     <div class="pl-modal">
-      <label for="pl-cn">Nombre</label><input id="pl-cn" type="text" maxlength="80" value="${esc(x.nombre)}">
-      <label for="pl-cd">Dirección</label><input id="pl-cd" type="text" maxlength="200" value="${esc(x.direccion)}">
-      <label for="pl-cc">Correo para los avisos de visita</label><input id="pl-cc" type="email" maxlength="120" value="${esc(x.correo)}">
-      <label for="pl-cdur">Cuánto dura una visita</label>
-      <select id="pl-cdur" class="co-sel">${[15, 20, 30, 45, 60].map(n => `<option value="${n}" ${Number(x.duracion_min) === n ? 'selected' : ''}>${n} minutos</option>`).join('')}</select>
-      <label>Horas de visita <small class="pl-meta">(vacío = cerrado; varios tramos separados por comas)</small></label>
+      <div class="cx-2"><div><label for="pl-cn">Nombre</label><input id="pl-cn" type="text" maxlength="80" value="${esc(x.nombre)}"></div>
+        <div><label for="pl-cd">Dirección</label><input id="pl-cd" type="text" maxlength="200" value="${esc(x.direccion)}"></div></div>
+      <div class="cx-2"><div><label for="pl-cc">Correo para los avisos</label><input id="pl-cc" type="email" maxlength="120" value="${esc(x.correo)}"></div>
+        <div><label for="pl-cdur">Cuánto dura una visita</label>
+          <select id="pl-cdur" class="co-sel">${[15, 20, 30, 45, 60].map(n => `<option value="${n}" ${Number(x.duracion_min) === n ? 'selected' : ''}>${n} minutos</option>`).join('')}</select></div></div>
+      <label>Horas de visita <small class="pl-meta">vacío = cerrado</small></label>
       <div class="pl-horario">${PL_DIAS.map(([k, n]) => `<label for="pl-h${k}">${n}</label><input id="pl-h${k}" type="text" placeholder="Cerrado" value="${esc((x.horario?.[k] || []).map(r => r.join('-')).join(', '))}">`).join('')}</div>
       <label for="pl-cical">Tu calendario (opcional)</label>
       <input id="pl-cical" type="url" maxlength="2000" placeholder="${x.calendario ? 'Conectado. Pega otra dirección para cambiarla' : 'Dirección secreta iCal de Google, Outlook o iCloud'}">
@@ -6362,12 +6489,7 @@ async function plAgendaEncender(b){
   coAviso(on ? 'Agenda encendida: tu asistente ya da citas.' : 'Agenda apagada.'); plConexiones(true);
 }
 async function plPedir(b){
-  // 502 (06w: ahora desde Conexiones): las altas de la web piden WhatsApp con su formulario (número, Meta Business…)
   b.disabled = true;
-  if (b.dataset.q === 'whatsapp' && PL.auto){
-    const w = await plRpc('mt_whatsapp_solicitud', { p_slug: PL.slug });
-    if (w.ok && w.plan_ok){ PL.waAbierto = true; PL.waEdit = null; return plConexiones(); }
-  }
   const r = await plRpc('mt_conexion_pedir', { p_slug: PL.slug, p_que: b.dataset.q, p_nota: '' });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || 'No se ha podido pedir.'); }
   coAviso('Pedido. Te escribimos para conectarlo.'); plConexiones(true);
@@ -6459,19 +6581,15 @@ const PL_SOCIOS_MAX = 5000;
 const PL_ERR_SOCIOS = { sin_acceso: 'No tienes acceso a este cliente.', sin_permiso: 'Con esta cuenta no se pueden subir clientes.',
   plan_sin_socios: 'Tu plan no incluye «Tus clientes».', sin_filas: 'El archivo no tiene ningún cliente.' };
 function plSociosHtml(puede){
-  const s = PL.socios; if (!s) return '';
-  const ico = '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>';
-  const conPlan = s.plan?.socios === true;
+  const s = PL.socios; if (!s || s.plan?.socios !== true) return '';
   const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
-  const estado = !conPlan ? '<span class="pl-estado">No va en tu plan</span>'
-    : `<span class="pl-estado ${n ? 'ok' : ''}">${n ? nf.format(n) + (n === 1 ? ' cliente' : ' clientes') : 'Sin clientes'}</span>`;
-  return `<div class="panel pl-con pl-conancha" data-canal="socios"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ico}</span><h3>Tus clientes</h3>
-      ${estado}${plGuia('excel-clientes')}</div>
-    <p class="pl-meta">${ult && conPlan ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel: felicitamos sus cumpleaños y les pedimos una reseña.'}</p>
-    ${conPlan ? `<div class="acc"><a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a>
-      ${puede ? `<button class="btn corto" type="button" data-pl="socios">Subir Excel</button>
-      <input type="file" id="pl-socios" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>` : ''}</div>` : ''}
-    <details class="pu-mas pl-socmas"${PL.socAbierto ? ' open' : ''}><summary>Cumpleaños y reseñas</summary>${plSociosAjHtml(s, puede)}</details></div>`;
+  return `<div class="panel pl-con pl-conancha" data-canal="socios"><div class="pl-concab"><h3>Tus clientes</h3>
+      ${n ? cxEst(nf.format(n) + (n === 1 ? ' cliente' : ' clientes'), 'ok') : ''}${plGuia('excel-clientes')}</div>
+    <p class="pl-meta">${ult ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel para felicitarles y pedirles una reseña.'}</p>
+    <div class="acc">${puede ? `<button class="btn corto" type="button" data-pl="socios">Subir Excel</button>
+      <input type="file" id="pl-socios" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>` : ''}
+      <a class="cbtn" href="${PL_SOCIOS_PLANTILLA}" download="plantilla-clientes.xlsx">Descargar plantilla</a></div>
+    ${plSociosAjHtml(s, puede)}</div>`;
 }
 /* ---------- Tus clientes (SQL 430, 04/12/2026): el centro enciende él solo cumpleaños y reseñas ----------
    mt_panel_socios_estado dice qué está encendido, qué falta y en qué planes va (plan.disponible_en);
@@ -6481,18 +6599,12 @@ function plSociosHtml(puede){
    algo, lo dice y les llega por correo. De cara al cliente nunca «socios»: «tus clientes». */
 const plListaY = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : (l[0] || '');
 function plSociosAjHtml(s, puede){
-  const conPlan = s.plan?.socios === true, abierto = conPlan && s.autoservicio === true, edita = abierto && puede;
+  const abierto = s.autoservicio === true, edita = abierto && puede;
   const dis = edita ? '' : 'disabled';
   const fel = s.felicitaciones || {}, wa = fel.whatsapp || {}, re = s.resenas || {}, so = s.socios || {};
-  const planes = (s.plan?.disponible_en?.socios || []).map(c => plNombrePlan(c));
-  const disp = conPlan ? '' : ` <span class="pl-etq">${planes.length ? 'Disponible en ' + esc(plListaY(planes)) : 'No va en tu plan'}</span>`;
   const casilla = (k, on, txt, extra = '') => `<label class="pl-casilla ${extra}"><input type="checkbox" data-soc="${k}" ${on ? 'checked' : ''} ${dis}> ${txt}</label>`;
-  const nota = !conPlan ? `<p class="pl-meta">Para encenderlo, cambia de plan.</p><div class="acc"><button class="cbtn" type="button" data-pl="irplan">Ver planes</button></div>`
-    : !abierto ? '<p class="pl-aviso">De momento lo encendemos nosotros contigo: escríbenos a info@simpliaspain.com.</p>'
+  const nota = !abierto ? '<p class="pl-aviso">De momento lo encendemos nosotros contigo: escríbenos a info@simpliaspain.com.</p>'
     : !puede ? '<p class="pl-meta">Solo quien administra la cuenta puede cambiar esto.</p>' : '';
-  if (!conPlan) return `<div class="pl-socaj" id="pl-socaj"><h4>Qué hacemos con ellos</h4>
-      ${casilla('felicitaciones', false, 'Felicitar su cumpleaños' + disp)}
-      ${casilla('resenas', false, 'Pedirles una reseña en Google' + disp)}${nota}</div>`;
   // WhatsApp: qué falta (si falta algo, solo correo)
   const waFalta = [!wa.canal && 'conectar tu WhatsApp (en esta misma página)',
     !(wa.plantilla && wa.aprobada) && 'que Meta apruebe el mensaje de cumpleaños (escríbenos y lo pedimos)'].filter(Boolean);
@@ -6508,19 +6620,19 @@ function plSociosAjHtml(s, puede){
       <input id="pl-socr-${i}" type="url" maxlength="500" data-soc="url" data-slug="${esc(c.slug || '')}" data-nombre="${esc(c.nombre || '')}"
         data-antes="${esc(c.google_resena_url || '')}" value="${esc(c.google_resena_url || '')}" placeholder="https://g.page/r/…/review" ${dis}>`).join('');
   const conNac = Number(so.con_nacimiento || 0), total = Number(so.total || 0);
-  return `<div class="pl-socaj" id="pl-socaj"><h4>Qué hacemos con ellos</h4>${nota}
+  return `<div class="pl-socaj" id="pl-socaj">${nota}
     ${casilla('felicitaciones', fel.activo, 'Felicitar su cumpleaños')}
     <p class="pl-meta pl-socexp">Por correo, el día de su cumpleaños, a quien tiene fecha de nacimiento${total ? ` (${nf.format(conNac)} de ${nf.format(total)})` : ''}.</p>
-    ${whatsapp}
+    <div class="pl-socfel">${whatsapp}</div>
     ${casilla('resenas', re.activo, 'Pedirles una reseña en Google')}
     <p class="pl-meta pl-socexp">A los 60 días de su alta, de lunes a viernes, con un recordatorio a los 7 días si no abren el enlace.</p>
-    <div class="pl-socsub">${enlaces}
+    <div class="pl-socsub pl-socre">${enlaces}
       <p class="pl-meta">Lo copias de tu ficha de Google: «Pedir reseñas».</p>
       ${s.pack?.socios_informados ? '' : casilla('informados', false, 'He informado a mis clientes de que les escribiremos')}
       ${s.pack?.contrato_encargo ? '' : '<p class="pl-aviso ojo">Para pedir reseñas falta el contrato de encargo. Escríbenos a info@simpliaspain.com.</p>'}</div>
-    <label for="pl-socpara">Los resultados te llegan a</label>
+    <div class="pl-socpara"><label for="pl-socpara">Los resultados te llegan a</label>
     <input id="pl-socpara" type="text" maxlength="400" data-soc="para" value="${esc((s.resultados_a || []).join(', '))}" placeholder="tu@correo.es" ${dis}>
-    <p class="pl-meta">Varios correos, separados por comas.</p>
+    <p class="pl-meta">Varios correos, separados por comas.</p></div>
     ${edita ? '<div class="acc"><button class="btn corto" type="button" data-pl="sociosaj">Guardar</button></div>' : ''}</div>`;
 }
 async function plSociosGuardar(b){
@@ -6566,7 +6678,7 @@ async function plSociosAm(){
   if (PL.slug !== slug || VISTA !== 'conexiones' || PL.ver) return;
   PL.socios = so.ok && so.plan?.socios === true && so.fuente !== 'hoja' ? so : null;
   if (!PL.socios || $('#pl-socaj')) return;
-  let cons = $('#vista .pl-cgrupo[data-g="falta"] > .pl-cons') || $('#vista .pl-cons');
+  let cons = $('#vista .pl-cons');
   if (!cons){ cons = document.createElement('div'); cons.className = 'pl-cons'; $('#vista .crm-cab')?.after(cons); }
   cons?.insertAdjacentHTML('beforeend', plSociosHtml(veEscritura()));
 }
@@ -7159,9 +7271,9 @@ async function plCrmCargar(slug){
 
 function plCrmTarjeta({ puede, datos, est }){
   const d = datos, c = d?.conexion;
-  const caja = (estado, cuerpo) => `<div class="panel pl-con pl-conancha ccr" id="ccr"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ccrIco}</span><h3>Conecta tu CRM</h3>${estado}</div>${cuerpo}</div>`;
+  const caja = (estado, cuerpo) => `<div class="panel pl-con pl-conancha ccr" id="ccr"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ccrIco}</span><h3>CRM</h3>${estado}</div>${cuerpo}</div>`;
   if (!d) return caja(est('Sin datos'), '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
-  if (!d.modulo) return caja(est('No va en tu plan'), plPlanQue('Conectar tu CRM va en el plan Equipo.'));
+  if (!d.modulo) return '';
   if (!d.disponible) return caja(est('Muy pronto'), '<p class="pl-meta">Cada lead nuevo irá solo a tu CRM: HubSpot, Pipedrive, Zapier o Make.</p>');
   if (!c) return caja(est('Sin conectar'), `<p class="pl-meta">Cada lead que apunta tu asistente entra solo en tu CRM, con el resumen de la conversación, lo que busca y el centro.</p>
     ${puede ? `<div class="acc ccr-elige">
@@ -7302,10 +7414,11 @@ async function ccrEsperar(listo, fallo, bienTxt){
 function ccrRepintar(){
   if (VISTA !== 'conexiones') return;
   const el = $('#ccr');
-  if (!el) return plConexiones(true);
+  if (!el) return cxListaPintar();
   const tmp = document.createElement('div');
-  tmp.innerHTML = plCrmTarjeta({ puede: PL.conex?.puede_cambiar, datos: PL.crm, est: (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>` });
-  el.replaceWith(tmp.firstElementChild);
+  tmp.innerHTML = plCrmTarjeta({ puede: PL.conex?.puede_cambiar, datos: PL.crm, est: cxEst });
+  if (tmp.firstElementChild) el.replaceWith(tmp.firstElementChild);
+  cxListaPintar();
 }
 
 async function plCrmClic(b){
@@ -7405,31 +7518,33 @@ async function pcoCargar(vuelta = 0){
 function pcoRepintar(){
   const el = $('#pco');
   if (!el) return;
+  if (PCO.ocupado && el.querySelector('#pco-form')) return cxListaPintar();   // se está conectando desde el propio recuadro: que no se borre lo escrito
   const d = PCO.datos;
   if (d?.ok && !d.modulo && el.dataset.am) return el.remove();   // A medida sin el agente de correo: no se enseña
   const tmp = document.createElement('div');
   tmp.innerHTML = pcoCaja(d);
   if (el.dataset.am) tmp.firstElementChild.dataset.am = '1';
   el.replaceWith(tmp.firstElementChild);
+  cxListaPintar();
 }
 function pcoCaja(d, co){
   const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
   const guia = typeof plGuia === 'function' ? plGuia('correo') : '';
-  const caja = (estado, cuerpo) => `<div class="panel pl-con pco" id="pco"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${pcoIco}</span><h3>Correo</h3>${estado}${guia}</div>${cuerpo}</div>`;
+  const caja = (estado, cuerpo, titulo = 'Correo') => `<div class="panel pl-con pco" id="pco"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${pcoIco}</span><h3>${titulo}</h3>${estado}${guia}</div>${cuerpo}</div>`;
   if (!d){
-    if (co && !co.modulo) return caja(est('No va en tu plan'), plPlanQue('El agente de correo va en los planes Individual y Equipo.'));
     return caja('', '<p class="pl-meta">Cargando…</p>');
   }
   if (!d.ok) return caja(est('Sin datos'), `<p class="pl-meta">${esc(d.mensaje || PCO_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
-  if (!d.modulo) return caja(est('No va en tu plan'), plPlanQue('El agente de correo va en los planes Individual y Equipo.'));
+  if (!d.modulo) return caja('', '<p class="pl-meta">El agente de correo va en los planes Individual y Equipo.</p>');
   const bs = d.buzones || [], puede = d.puede;
   const conClave = bs.filter(b => b.tiene_clave);
   const estado = !conClave.length ? est('Sin conectar')
     : conClave.some(b => b.estado === 'error' || b.estado === 'bloqueado') ? est('Revisa la conexión', 'mal')
     : conClave.some(b => b.estado === 'comprobando') ? est('Comprobando…')
     : est('Conectado', 'ok');
-  if (!bs.length) return caja(estado, `<p class="pl-meta">Tu asistente lee el buzón y deja preparada la respuesta a cada cliente. Al principio solo observa: no mueve nada del buzón ni envía correos.</p>
-    ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pco="abrir">Conectar mi correo</button></div>' : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>'}`);
+  // 11c (usuario): sin conectar, se conecta aquí mismo (en Conexiones y en la pantalla de Correo), sin ventana.
+  if (!bs.length) return caja('', `<p class="pl-meta">Tu asistente lee tu buzón y te deja escrita la respuesta. No mueve ni envía nada.</p>
+    ${puede ? pcoFormHtml() : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>'}`, 'Conecta tu correo');
   const filas = bs.map(b => {
     const e = b.estado;
     const pill = e === 'conectado' ? '<span class="pco-pill ok">Conectado</span>'
@@ -7460,33 +7575,32 @@ function pcoCaja(d, co){
 }
 
 /* ---------- la ventana para conectar ---------- */
-function pcoVentana(id){
-  const b = id ? (PCO.datos?.buzones || []).find(x => x.id === id) : null;
+function pcoFormHtml(b, ventana){
   const prov = Object.entries(PCO_PROV).map(([k, p]) => `<option value="${k}">${esc(p.t)}</option>`).join('');
-  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${b ? (b.tiene_clave ? 'Cambiar la contraseña' : 'Volver a conectar') : 'Conectar tu correo'}</h3>
-      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
-    <form class="pl-modal pco-modal" id="pco-form" novalidate data-id="${esc(b?.id || '')}">
-      <label for="pco-email">Correo</label>
-      <input id="pco-email" type="email" maxlength="254" autocomplete="off" spellcheck="false" placeholder="hola@tuempresa.es" value="${esc(b?.email || '')}" ${b ? 'readonly' : ''}>
+  return `<form class="pl-modal pco-modal" id="pco-form" novalidate data-id="${esc(b?.id || '')}">
+      <div class="cx-2"><div><label for="pco-email">Correo</label>
+        <input id="pco-email" type="email" maxlength="254" autocomplete="off" spellcheck="false" placeholder="hola@tuempresa.es" value="${esc(b?.email || '')}" ${b ? 'readonly' : ''}></div>
+      <div><label for="pco-clave">Contraseña del correo</label>
+        <input id="pco-clave" type="password" maxlength="256" autocomplete="new-password" spellcheck="false"></div></div>
       <p class="pco-nota" id="pco-nota" hidden></p>
-      <label for="pco-clave">Contraseña del buzón</label>
-      <input id="pco-clave" type="password" maxlength="256" autocomplete="new-password" spellcheck="false">
-      <p class="pl-meta">Se guarda cifrada y no se vuelve a enseñar, ni a ti ni a nadie del equipo de SimpliaSpain.</p>
-      <details class="pco-serv" id="pco-serv" ${b ? 'open' : ''}><summary>Datos del servidor</summary>
-        <label for="pco-prov">Dónde tienes el correo</label>
-        <select id="pco-prov">${prov}</select>
-        <div class="pco-fila"><div><label for="pco-ih">Servidor de entrada (IMAP)</label><input id="pco-ih" maxlength="253" spellcheck="false" autocomplete="off" value="${esc(b?.imap_host || '')}"></div>
+      <p class="pl-meta">Se guarda cifrada y no se vuelve a enseñar.</p>
+      <details class="pu-mas pco-serv" id="pco-serv" ${b ? 'open' : ''}><summary>Datos del servidor</summary>
+        <div class="cx-2"><div><label for="pco-prov">Dónde tienes el correo</label><select id="pco-prov" class="co-sel">${prov}</select></div>
+          <div><label for="pco-us">Usuario, si no es el correo</label><input id="pco-us" maxlength="254" spellcheck="false" autocomplete="off" value="${esc(b && b.usuario !== b.email ? b.usuario : '')}"></div></div>
+        <div class="cx-2"><div class="pco-fila"><div><label for="pco-ih">Entrada (IMAP)</label><input id="pco-ih" maxlength="253" spellcheck="false" autocomplete="off" value="${esc(b?.imap_host || '')}"></div>
           <div><label for="pco-ip">Puerto</label><input id="pco-ip" type="number" inputmode="numeric" min="1" max="65535" value="${esc(b?.imap_puerto || 993)}"></div></div>
-        <div class="pco-fila"><div><label for="pco-sh">Servidor de salida (SMTP)</label><input id="pco-sh" maxlength="253" spellcheck="false" autocomplete="off" value="${esc(b?.smtp_host || '')}"></div>
-          <div><label for="pco-sp">Puerto</label><input id="pco-sp" type="number" inputmode="numeric" min="1" max="65535" value="${esc(b?.smtp_puerto || 465)}"></div></div>
-        <label for="pco-us">Usuario, si no es el correo</label>
-        <input id="pco-us" maxlength="254" spellcheck="false" autocomplete="off" value="${esc(b && b.usuario !== b.email ? b.usuario : '')}">
-        <p class="pl-meta">Están en el panel de tu proveedor de correo o en la configuración de tu programa de correo (Outlook, Thunderbird…).</p>
+        <div class="pco-fila"><div><label for="pco-sh">Salida (SMTP)</label><input id="pco-sh" maxlength="253" spellcheck="false" autocomplete="off" value="${esc(b?.smtp_host || '')}"></div>
+          <div><label for="pco-sp">Puerto</label><input id="pco-sp" type="number" inputmode="numeric" min="1" max="65535" value="${esc(b?.smtp_puerto || 465)}"></div></div></div>
       </details>
       <p class="pco-res" id="pco-res" role="status" aria-live="polite" hidden></p>
-      <div class="acc"><button class="btn corto" type="submit" id="pco-ok">Guardar y comprobar</button>
-        <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div>
+      <div class="acc"><button class="btn corto" type="submit" id="pco-ok">${b ? 'Guardar y comprobar' : 'Conectar'}</button>
+        ${ventana ? '<button class="cbtn sec" type="button" data-pl="cerrar">Cancelar</button>' : ''}</div>
     </form>`;
+}
+function pcoVentana(id){
+  const b = id ? (PCO.datos?.buzones || []).find(x => x.id === id) : null;
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${b ? (b.tiene_clave ? 'Cambiar la contraseña' : 'Volver a conectar') : 'Conectar tu correo'}</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>${pcoFormHtml(b, true)}`;
   $('#modal').style.display = 'block';
   if (b){
     $('#pco-prov').value = 'otro'; pcoNota();
@@ -7552,7 +7666,8 @@ async function pcoGuardar(){
     const p = await pcoProbar(r.buzon);
     await pcoCargar();
     if (p.ok){
-      cerrar();
+      if (f.closest('#mbox')) cerrar();
+      PCO.ocupado = false; pcoRepintar();
       return coAviso('Correo conectado. Tu asistente empieza observando: lee y prepara respuestas, sin tocar el buzón ni enviar nada.');
     }
     if (p.codigo === 'servidor' || p.codigo === 'smtp_servidor') $('#pco-serv').open = true;
@@ -7862,14 +7977,15 @@ function pmeRepintar(){
   tmp.innerHTML = pmeCaja(d);
   if (el.dataset.am) tmp.firstElementChild.dataset.am = '1';
   el.replaceWith(tmp.firstElementChild);
+  cxListaPintar();
 }
 function pmeCaja(d){
   const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
   const guia = typeof plGuia === 'function' ? plGuia('meta-ads') : '';
-  const caja = (estado, cuerpo) => `<div class="panel pl-con pme" id="pme"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${pmeIco}</span><h3>Formularios de Meta Ads</h3>${estado}${guia}</div>${cuerpo}</div>`;
+  const caja = (estado, cuerpo) => `<div class="panel pl-con pme" id="pme"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${pmeIco}</span><h3>Meta Ads</h3>${estado}${guia}</div>${cuerpo}</div>`;
   if (!d) return caja('', '<p class="pl-meta">Cargando…</p>');
   if (!d.ok) return caja(est('Sin datos'), `<p class="pl-meta">${esc(d.mensaje || PME_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
-  if (!d.modulo) return caja(est('No va en tu plan'), plPlanQue(PME_PLAN));
+  if (!d.modulo) return caja('', `<p class="pl-meta">${PME_PLAN}</p>`);
   const ps = d.paginas || [], ks = d.claves || [], puede = d.puede;
   const mal = ps.some(p => p.estado === 'token_malo' || p.estado === 'sin_suscribir');
   const hay = ps.some(p => p.estado === 'ok') || ks.length;
@@ -7900,7 +8016,7 @@ function pmeCaja(d){
   const mk = `<h4 class="pme-sub">Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
     ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
   const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento el aviso de cada lead nos llega a nosotros. Te escribimos en cuanto te lleguen a ti.</p>' : '';
-  return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran como los demás: en Conversaciones › Formularios y con aviso a tu equipo.</p>${pruebas}${fb}${mk}
+  return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran en Canales › Formularios y avisan a tu equipo.</p>${pruebas}${fb}${mk}
     ${!puede ? '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>' : ''}`);
 }
 
@@ -7962,7 +8078,7 @@ document.addEventListener('click', async e => {
 async function pmeVuelta(h){
   history.replaceState(null, '', location.pathname + location.search);
   if (!PL.slug) return false;
-  await irA('conexiones');
+  await plIrConexiones(PL.ver ? 'meta' : '');
   coAviso(h === 'conexiones-meta-ok' ? 'Página conectada. Los leads nuevos de tus formularios entran solos.'
     : h === 'conexiones-meta-sin-paginas' ? 'Facebook no nos ha dado ninguna página. Vuelve a conectar y marca la página de tus anuncios.'
     : 'Has cancelado la conexión con Facebook. No se ha cambiado nada.');
@@ -7983,65 +8099,51 @@ const PL_WA_CAMPOS = { numero: 'El número que tendrá el agente', tiene_whatsap
   acceso_dado: 'Dar acceso a SimpliaSpain como socio' };
 function plWaHtml(){
   const w = PL.wa, d = PL.waEdit || {};
-  if (!w?.ok) return plFallo(w);
-  if (!w.plan_ok) return `<div class="panel"><div class="vacio">WhatsApp va con los planes Individual y Equipo.
-    <div style="margin-top:14px"><button class="btn corto" type="button" data-pl="irplan">Ver los planes</button></div></div></div>`;
-  const dis = w.puede_cambiar ? '' : 'disabled', sinMeta = d.verificada === 'sin_meta';
-  const radio = (c, ops) => `<div class="pp-opc" role="radiogroup">${ops.map(([k, t]) =>
-    `<label><input type="radio" name="pp-${c}" value="${k}" data-wa="${c}" ${d[c] === k ? 'checked' : ''} ${dis}><span>${t}</span></label>`).join('')}</div>`;
+  const dis = w.puede_cambiar ? '' : 'disabled', sinMeta = d.verificada === 'sin_meta', pleg = PL.waPleg || {};
+  const radio = (c, t, ops) => `<div><span class="pp-et" id="pp-et-${c}">${t}</span><div class="pp-opc cx-chips" role="radiogroup" aria-labelledby="pp-et-${c}">${ops.map(([k, x]) =>
+    `<label><input type="radio" name="pp-${c}" value="${k}" data-wa="${c}" ${d[c] === k ? 'checked' : ''} ${dis}><span>${x}</span></label>`).join('')}</div></div>`;
+  const campo = (id, c, t, extra, ayuda = '') => `<div><label class="pp-et" for="pp-wa-${id}">${t}</label><input id="pp-wa-${id}" data-wa="${c}" value="${esc(d[c] || '')}" ${extra} ${dis}>${ayuda ? `<p class="pp-ayuda">${ayuda}</p>` : ''}</div>`;
   const enviada = w.estado !== 'borrador';
-  const socio = PL_META_SOCIO ? `<code>${esc(PL_META_SOCIO)}</code> <button type="button" class="cbtn" data-pp="copiasocio">Copiar</button>` : 'el de SimpliaSpain (te lo mandamos por correo en cuanto envíes esto)';
-  return `<div class="panel"><div class="cabpanel"><div><p class="pl-meta">Usamos la API oficial de WhatsApp. Con esto lo conectamos nosotros y te avisamos. Se guarda solo mientras escribes.</p></div>
-      ${enviada ? `<span class="pl-estado ok">Enviado ${esc(plFecha(w.enviada_en))}</span>` : ''}</div>
-    <div class="pp-form" id="pp-wa">
-      <div><label class="pp-et" for="pp-wa-numero">${PL_WA_CAMPOS.numero}</label>
-        <input id="pp-wa-numero" type="tel" maxlength="20" value="${esc(d.numero || '')}" data-wa="numero" placeholder="+34 600 000 000" ${dis}>
-        <p class="pp-ayuda">Un número que no uséis para nada más, o el del centro.</p></div>
-      <div><span class="pp-et">${PL_WA_CAMPOS.tiene_whatsapp}</span>${radio('tiene_whatsapp', [['business', 'Sí, en WhatsApp Business'], ['normal', 'Sí, en WhatsApp normal'], ['nuevo', 'No, es un número nuevo']])}
-        ${d.tiene_whatsapp && d.tiene_whatsapp !== 'nuevo' ? '<p class="pp-ayuda">Al conectarlo, ese número deja de funcionar en la app del móvil: los mensajes los lleváis desde el panel. Si lo prefieres, usa otro número.</p>' : ''}</div>
-      <div><label class="pp-et" for="pp-wa-nombre">${PL_WA_CAMPOS.nombre_visible}</label>
-        <input id="pp-wa-nombre" type="text" maxlength="75" value="${esc(d.nombre_visible || '')}" data-wa="nombre_visible" placeholder="Centro Sol" ${dis}></div>
-      <div><span class="pp-et">Foto de perfil <span class="pl-meta">(opcional)</span></span>
+  return cxPanel('WhatsApp', enviada ? cxEst('Enviado ' + esc(plFecha(w.enviada_en)), 'ok') : '', `<p class="pl-meta">Rellénalo y lo conectamos nosotros. Se guarda solo.</p>
+    <div class="pp-form cx-form" id="pp-wa">
+      <div class="cx-2">${campo('numero', 'numero', 'Número', 'type="tel" maxlength="20" placeholder="+34 600 000 000"')}
+        ${campo('nombre', 'nombre_visible', 'Nombre que verán tus clientes', 'type="text" maxlength="75" placeholder="Centro Sol"')}</div>
+      ${radio('tiene_whatsapp', '¿Ese número ya tiene WhatsApp?', [['business', 'Sí, Business'], ['normal', 'Sí, normal'], ['nuevo', 'No, es nuevo']])}
+      ${d.tiene_whatsapp && d.tiene_whatsapp !== 'nuevo' ? '<p class="pp-ayuda">Al conectarlo dejará de funcionar en la app del móvil: los mensajes los llevarás desde el panel. Si lo prefieres, usa otro número.</p>' : ''}
+      ${radio('verificada', '¿Tu empresa está verificada en Meta?', [['si', 'Sí'], ['no', 'No'], ['no_se', 'No lo sé'], ['sin_meta', 'No tengo Meta Business']])}
+      ${sinMeta ? '<p class="pp-ayuda">Te ayudamos a crearlo: envíalo así y te escribimos.</p>' : `<div class="cx-2">${campo('me', 'meta_empresa', 'Tu empresa en Meta Business', 'type="text" maxlength="120"')}
+        ${campo('mid', 'meta_id', 'Identificador del negocio', 'type="text" inputmode="numeric" maxlength="30" placeholder="1234567890123456"')}</div>
+      <details class="pu-mas" data-waplegado="guia"${pleg.guia ? ' open' : ''}><summary>Dónde está el identificador y cómo darnos acceso</summary><div class="pp-guia"><ol>
+        <li>Entra en business.facebook.com. El identificador está en Configuración del negocio › Información del negocio.</li>
+        <li>Ve a Usuarios › Socios › Añadir › «Dar acceso a un socio a tus activos».</li>
+        <li>Escribe nuestro identificador: <code>${esc(PL_META_SOCIO)}</code> <button type="button" class="pl-enlace" data-pp="copiasocio">Copiar</button></li>
+        <li>Marca tu cuenta de WhatsApp con control total y guarda.</li></ol></div></details>
+      <label class="pl-casilla"><input type="checkbox" data-wa="acceso_dado" ${d.acceso_dado ? 'checked' : ''} ${dis}> Ya he dado acceso a SimpliaSpain</label>`}
+      <details class="pu-mas" data-waplegado="mas"${pleg.mas ? ' open' : ''}><summary>Foto, horario y notas (opcional)</summary><div class="cx-form">
         <div class="pp-foto">${d.foto ? `<img src="${esc(d.foto)}" alt="Foto de perfil">` : '<span class="pp-sinfoto" aria-hidden="true"></span>'}
           <label class="cbtn" for="pp-wa-foto">${d.foto ? 'Cambiar' : 'Elegir'} foto</label><input id="pp-wa-foto" type="file" accept="image/png,image/jpeg" hidden ${dis}>
-          ${d.foto && !dis ? '<button type="button" class="pp-enlace" data-pp="waquitafoto">Quitar</button>' : ''}</div>
-        <p class="pp-ayuda">Cuadrada, con vuestro logo. La reducimos aquí antes de guardarla.</p></div>
-      <div><label class="pp-et" for="pp-wa-horario">Horario de atención <span class="pl-meta">(opcional)</span></label>
-        <input id="pp-wa-horario" type="text" maxlength="200" value="${esc(d.horario || '')}" data-wa="horario" placeholder="L-V de 9:00 a 19:00" ${dis}></div>
-      <div><span class="pp-et">${PL_WA_CAMPOS.verificada}</span>${radio('verificada', [['si', 'Sí, está verificada'], ['no', 'No'], ['no_se', 'No lo sé'], ['sin_meta', 'No tengo Meta Business']])}
-        ${sinMeta ? '<p class="pp-ayuda">No pasa nada: te ayudamos a crearlo. Envíanos lo demás y te escribimos.</p>' : ''}</div>
-      ${sinMeta ? '' : `<div><label class="pp-et" for="pp-wa-me">${PL_WA_CAMPOS.meta_empresa}</label>
-        <input id="pp-wa-me" type="text" maxlength="120" value="${esc(d.meta_empresa || '')}" data-wa="meta_empresa" ${dis}></div>
-      <div><label class="pp-et" for="pp-wa-mid">${PL_WA_CAMPOS.meta_id}</label>
-        <input id="pp-wa-mid" type="text" inputmode="numeric" maxlength="30" value="${esc(d.meta_id || '')}" data-wa="meta_id" placeholder="1234567890123456" ${dis}>
-        <p class="pp-ayuda">Está en business.facebook.com › Configuración del negocio › Información del negocio.</p></div>
-      <div class="pp-guia"><b>Cómo dar acceso a SimpliaSpain como socio</b><ol>
-        <li>Entra en business.facebook.com con la cuenta que administra tu empresa.</li>
-        <li>Ve a Configuración del negocio › Usuarios › Socios.</li>
-        <li>Pulsa «Añadir» y elige «Dar acceso a un socio a tus activos».</li>
-        <li>Escribe el identificador de empresa del socio: ${socio}.</li>
-        <li>Marca tu cuenta de WhatsApp con control total y guarda.</li></ol></div>
-      <div class="pp-opc"><label><input type="checkbox" data-wa="acceso_dado" ${d.acceso_dado ? 'checked' : ''} ${dis}><span>Ya he dado acceso a SimpliaSpain como socio${PL_META_SOCIO ? '' : ' (o lo haré cuando me mandéis el identificador)'}</span></label></div>`}
-      <div><label class="pp-et" for="pp-wa-nota">Algo más que debamos saber <span class="pl-meta">(opcional)</span></label>
-        <textarea id="pp-wa-nota" maxlength="500" data-wa="nota" ${dis}>${esc(d.nota || '')}</textarea></div>
-      <div class="pp-guia"><b>Lo que tenemos y lo que falta</b><ul class="pp-check" id="pp-wa-check"></ul></div>
+          ${d.foto && !dis ? '<button type="button" class="pl-enlace" data-pp="waquitafoto">Quitar</button>' : ''}</div>
+        ${campo('horario', 'horario', 'Horario de atención', 'type="text" maxlength="200" placeholder="L-V de 9:00 a 19:00"')}
+        <div><label class="pp-et" for="pp-wa-nota">Algo más que debamos saber</label>
+          <textarea id="pp-wa-nota" maxlength="500" data-wa="nota" ${dis}>${esc(d.nota || '')}</textarea></div></div></details>
       <p class="pp-err" id="pp-wa-err" role="alert"></p>
-      ${w.puede_cambiar ? `<div class="acc"><button class="btn corto" type="button" data-pp="waenviar">${enviada ? 'Volver a enviar a SimpliaSpain' : 'Enviar a SimpliaSpain'}</button>
+      ${w.puede_cambiar ? `<div class="acc"><button class="btn corto" type="button" data-pp="waenviar">${enviada ? 'Volver a enviar' : 'Enviar'}</button>
         <span class="pl-meta" id="pp-wa-est"></span></div>` : '<p class="pl-meta">Solo quien administra la cuenta puede rellenarlo.</p>'}
-    </div></div>`;
+    </div>`, 'whatsapp');
 }
-// 06w: el formulario se abre dentro de Conexiones («Quiero WhatsApp»), con «Conexiones» arriba para volver.
+// 11c: el formulario, a la derecha en Conexiones (WhatsApp sin conectar).
 async function plWaPintar(silencioso){
-  const turno = ++PL.turno, slug = PL.slug;
-  const cab = `<div class="pp-pcab"><button type="button" class="pp-volver" data-pl="wavolver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Conexiones</button></div>
-    <div class="crm-cab"><h2>Conecta tu WhatsApp</h2></div>`;
-  if (!silencioso) pintaEn(cab + esqueleto());
+  const slug = PL.slug, sigue = () => slug === PL.slug && VISTA === 'conexiones' && PL.cx === 'wa' && $('#cx-det');
+  const el = sigue(); if (!el) return;
+  if (!silencioso) el.innerHTML = '<div class="esq esq-panel"></div>';
   const wa = await plRpc('mt_whatsapp_solicitud', { p_slug: slug });
-  if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'conexiones' || !PL.waAbierto) return;
+  if (!sigue()) return;
   PL.wa = wa;
-  if (!PL.waEdit || !silencioso) PL.waEdit = wa.ok ? { ...wa.datos } : null;
-  pintaEn(cab + plWaHtml(), silencioso);
-  plWaPintarFaltan();
+  if (!wa.ok || !wa.plan_ok){ $('#cx-det').innerHTML = cxWaHtml(); return; }
+  if (!PL.waEdit || !silencioso) PL.waEdit = { ...wa.datos };
+  const foco = $('#cx-det').contains(document.activeElement) ? document.activeElement : null, n = foco?.name, v = foco?.value;
+  $('#cx-det').innerHTML = plWaHtml();
+  if (n) document.querySelector(`#pp-wa input[name="${n}"][value="${v}"]`)?.focus({ preventScroll: true });
 }
 function plWaFaltan(d){
   const f = [], sinMeta = d.verificada === 'sin_meta';
@@ -8049,18 +8151,11 @@ function plWaFaltan(d){
   if (!sinMeta){ for (const k of ['meta_empresa', 'meta_id']) if (!String(d[k] || '').trim()) f.push(k); if (!d.acceso_dado) f.push('acceso_dado'); }
   return f;
 }
-function plWaPintarFaltan(){
-  const ul = document.getElementById('pp-wa-check'); if (!ul || !PL.waEdit) return;
-  const d = PL.waEdit, f = new Set(plWaFaltan(d)), sinMeta = d.verificada === 'sin_meta';
-  ul.innerHTML = Object.entries(PL_WA_CAMPOS).filter(([k]) => !(sinMeta && ['meta_empresa', 'meta_id', 'acceso_dado'].includes(k)))
-    .map(([k, t]) => `<li class="${f.has(k) ? '' : 'ok'}">${esc(t)}${f.has(k) ? '' : ' · listo'}</li>`).join('');
-}
 // Se guarda solo, 0,8 s después de dejar de escribir
 let plWaReloj = null;
 function plWaCambio(campo, valor){
   if (!PL.waEdit) return;
   PL.waEdit[campo] = valor;
-  plWaPintarFaltan();
   const est = document.getElementById('pp-wa-est'); if (est) est.textContent = '';
   clearTimeout(plWaReloj);
   plWaReloj = setTimeout(() => plWaGuardar({ [campo]: valor }), 800);
@@ -8271,8 +8366,8 @@ document.addEventListener('change', async e => {
   const c = x.dataset?.wa;
   if (!c || !x.closest('#pp-wa')) return;
   if (x.type === 'radio'){ if (!x.checked) return; PL.waEdit[c] = x.value; clearTimeout(plWaReloj); await plWaGuardar({ [c]: x.value });
-    if (c === 'verificada' || c === 'tiene_whatsapp') return plWaPintar(true); return plWaPintarFaltan(); }
-  if (x.type === 'checkbox'){ PL.waEdit[c] = x.checked; clearTimeout(plWaReloj); await plWaGuardar({ [c]: x.checked }); return plWaPintarFaltan(); }
+    if (c === 'verificada' || c === 'tiene_whatsapp') return plWaPintar(true); return; }
+  if (x.type === 'checkbox'){ PL.waEdit[c] = x.checked; clearTimeout(plWaReloj); await plWaGuardar({ [c]: x.checked }); return; }
 });
 document.addEventListener('input', e => {
   const x = e.target, c = x.dataset?.wa;
@@ -8289,7 +8384,9 @@ document.addEventListener('click', async e => {
   if (a === 'datos') return plDatosDescargar(b);
   if (a === 'reintentar') return plPintar(VISTA);
   if (a === 'cerrar') return cerrar();
-  if (a === 'wavolver'){ PL.waAbierto = false; PL.waEdit = null; return plConexiones(); }
+  if (a === 'cx') return cxElegir(b.dataset.c);   // 11c: Conexiones
+  if (a === 'cxvolver') return cxVolver();
+  if (a === 'waver'){ PL.waAbierto = true; return cxDetPintar(); }
   if (a === 'releer') return plReleer(b);
   if (a === 'guardar') return plBotonGuardar();
   if (a === 'datover') return plDatoVer(b.dataset.c);
@@ -8405,7 +8502,7 @@ function irA(v){
     x.classList.toggle('on', x.dataset.v === v));
   VISTA = v;
   document.body.dataset.vista = v;
-  PL.waAbierto = false;   // 06w: el formulario de WhatsApp se cierra al cambiar de pantalla
+  PL.waAbierto = false; PL.cx = null; PL.cxDet = false;   // 11c: Conexiones empieza siempre por su lista
   if (cambiaVista) ph('$pageview', { vista: v, $current_url: location.origin + location.pathname + '#' + v });   // 30/11: para los estilos que solo van en algunas pestañas
   if (cambiaVista) animarVista(dirVista);
   // Al salir del Latido se tira el mapa, y con él su observador:
@@ -8763,20 +8860,13 @@ function correoAcceso(){
   coLeerVista();
   coBadge();
 }
-/* 09/12 (06n, usuario): «No incluido en el plan» ya no sale en el menú, sino aquí, al entrar.
-   Dice qué hace, en qué plan va y lleva a Plan y uso con ese plan marcado. Si el plan lo trae
-   pero aún falta conectarlo (el Correo de Individual), lo dice y lleva a Conexiones. */
+/* Lo que no va en el plan no sale en el menú (11c); si se llega por un enlace, se dice en qué plan va. */
 const PL_NOINC = {
-  convs: ['WhatsApp', 'Tu agente, contestando por WhatsApp', ['Contesta por WhatsApp con tu propio número, también de noche y en festivos.',
-    'Da precios, apunta el lead y avisa a tu equipo. Las conversaciones quedan aquí para leerlas o seguirlas tú.']],
-  correo: ['Correo', 'Un agente que lee y contesta el correo de tu centro', ['Lee los correos de vuestros buzones, los ordena y te deja la respuesta preparada para que la revises.',
-    'Quien pregunta por un espacio pasa a Leads con su conversación.']],
-  idealista: ['Portales', 'Los contactos de idealista y otros portales, en un solo sitio', ['Recoge los mensajes de idealista, Fotocasa y otros portales y les contesta con lo que sabe tu agente.',
-    'Cada contacto pasa a Leads, igual que los del chat.']],
-  formularios: ['Formularios', 'Lo que llega por los formularios de tu web, en tu panel', ['Cada persona que rellena un formulario de tu web aparece aquí, con lo que preguntó y botones para llamar o escribirle.',
-    'Pasa a Leads con su siguiente paso.']],
-  equipo: ['Tu equipo', 'Tu equipo, cada uno con su acceso', ['Hasta 4 personas más entran en este panel con su correo.',
-    'Cada una puede editar o solo mirar. Los créditos de IA son para todo el equipo.']]
+  convs: ['WhatsApp', 'Tu asistente, también por WhatsApp'],
+  correo: ['Correo', 'Tu asistente lee el correo y te deja escrita la respuesta'],
+  idealista: ['Portales', 'Los mensajes de idealista y otros portales, en tu panel'],
+  formularios: ['Formularios', 'Lo que llega por los formularios de tu web, en tu panel'],
+  equipo: ['Tu equipo', 'Hasta 4 personas más, cada una con su acceso']
 };
 const PL_MODULO_VISTA = { convs: 'whatsapp', correo: 'correo_ia', idealista: 'portales', formularios: 'formularios_web' };
 // El primer plan público que trae lo de esa pantalla (para decir «va en Individual»).
@@ -8794,16 +8884,20 @@ function plFueraDelPlan(v){
   return Array.isArray(mio?.modulos) && !mio.modulos.includes(m);
 }
 function pintarNoIncluido(v){
-  const [titulo, frase, lista] = PL_NOINC[v] || PL_NOINC.correo;
+  const [titulo, frase] = PL_NOINC[v] || PL_NOINC.correo;
   const fuera = plFueraDelPlan(v), plan = fuera ? plPlanCon(v) : null;
+  if (v === 'correo' && PL.ver && !fuera) return pintarCorreoSinConectar();
   const pie = fuera && plan
-    ? `<p class="pl-noinc-plan">Va en el plan <b>${esc(PL_PLAN[plan])}</b>.</p><div class="acc"><button class="btn corto" type="button" data-pl="irplan" data-marca="${plan}">Ver el plan ${esc(PL_PLAN[plan])}</button></div>`
-    : PL.ver && !fuera && v === 'correo'
-      ? '<p class="pl-noinc-plan">Ya va en tu plan. Para empezar, conecta tu buzón en Conexiones y te avisamos cuando esté listo.</p><div class="acc"><button class="btn corto" type="button" data-pl="irconex">Ir a Conexiones</button></div>'
-      : '<p class="pl-meta">Para añadirlo, escríbenos a <a href="mailto:info@simpliaspain.com">info@simpliaspain.com</a> y te contamos cómo.</p>';
-  pintaEn(`<div class="crm-cab"><h2>${esc(titulo)}</h2></div>
-    <div class="panel pl-noinc"><span class="pl-estado">${fuera || !PL.ver ? 'No está en tu plan' : 'Sin conectar'}</span>
-      <h3>${esc(frase)}</h3><ul>${lista.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${pie}</div>`);
+    ? `<p class="pl-meta">Va en el plan ${esc(PL_PLAN[plan])}.</p><div class="acc"><button class="btn corto" type="button" data-pl="irplan" data-marca="${plan}">Ver el plan ${esc(PL_PLAN[plan])}</button></div>`
+    : '<p class="pl-meta">Para añadirlo, escríbenos a <a href="mailto:info@simpliaspain.com">info@simpliaspain.com</a>.</p>';
+  pintaEn(`<div class="crm-cab"><h2>${esc(titulo)}</h2></div><div class="cx-solo"><div class="panel pl-con"><div class="pl-concab"><h3>${esc(frase)}</h3></div>${pie}</div></div>`);
+}
+// 11c (usuario): el Correo antes de conectarlo. El mismo recuadro que en Conexiones, para conectarlo sin salir de aquí.
+async function pintarCorreoSinConectar(){
+  if (PCO.slug !== PL.slug) PCO.datos = null;
+  PCO.slug = PL.slug;
+  pintaEn(`<div class="crm-cab"><h2>Correo</h2></div><div class="cx-solo">${pcoCaja(PCO.datos)}</div>`);
+  await pcoCargar();
 }
 function coBadge(){
   // Con datos reales (modo sombra) no hay nada que revisar ni enviar: sin número.
@@ -19050,14 +19144,14 @@ const ASIS_SITIOS = [
   { re: /documento|pdf|adjunt/, v: 'ajustes', aj: 'correo', sel: 'Documentos', txt: 'Los documentos que adjunta el asistente están en Configuración › Correo › «Documentos».' },
   { re: /foto/, v: 'ajustes', aj: 'correo', sel: 'Fotos de los espacios', txt: 'Las fotos de los espacios están en Configuración › Correo › «Fotos de los espacios».' },
   { re: /buz[oó]n|conectar.*correo/, v: 'ajustes', aj: 'correo', sel: 'Buzones', txt: 'Los buzones conectados están en Configuración › Correo › «Buzones».' },
-  { re: /canal(es)? de entrada|conectar|activar/, v: 'conexiones', sel: 'Canales de entrada', txt: 'Los canales (formularios, Meta Ads, Facebook, portales) se activan en Conexiones › «Canales de entrada».' },
-  { re: /formulario|meta ads|facebook|instagram|google ads|anuncio/, v: 'formularios', txt: 'Lo que llega por los formularios (web, Google Ads, Meta Ads y Facebook) está en Conversaciones › Formularios.' },
+  { re: /canal(es)? de entrada|conectar|activar/, v: 'conexiones', sel: 'Canales de entrada', txt: 'Los canales (WhatsApp, correo, formularios…) se conectan en Conexiones.' },
+  { re: /formulario|meta ads|facebook|instagram|google ads|anuncio/, v: 'formularios', txt: 'Lo que llega por los formularios (web, Google Ads, Meta Ads y Facebook) está en Canales › Formularios.' },
   { re: /pausa|parar|apagar.*asistente|intervenir/, v: 'convs', txt: 'Para parar al asistente con una persona, abre su conversación en WhatsApp y pulsa «Parar al asistente». Vuelve a responder cuando la reactives.' },
   { re: /agenda|cita|visita|calendario/, v: 'agenda', txt: 'Las visitas están en Agenda: por día, semana, mes o en lista. Pulsa una para llamar, escribir o añadirla a tu calendario.' },
   { re: /lead|embudo|cliente(s)? potencial|seguimiento/, v: 'embudo', txt: 'Todos los leads están en Leads. Arriba, el embudo por etapas (pulsa una para filtrar) y vistas como «Para hoy».' },
   { re: /whatsapp|conversaci/, v: 'convs', txt: 'Las conversaciones de WhatsApp están en la pestaña WhatsApp, con buscador y filtros.' },
-  { re: /idealista|fotocasa|habitaclia|portal/, v: 'idealista', txt: 'Los mensajes de los portales (idealista, Fotocasa…) están en Conversaciones › Portales.' },
-  { re: /correo|email|mail/, v: 'correo', txt: 'El correo está en Conversaciones › Correo: el asistente propone la respuesta y siempre la envía una persona.' },
+  { re: /idealista|fotocasa|habitaclia|portal/, v: 'idealista', txt: 'Los mensajes de los portales (idealista, Fotocasa…) están en Canales › Portales.' },
+  { re: /correo|email|mail/, v: 'correo', txt: 'El correo está en Canales › Correo: el asistente propone la respuesta y siempre la envía una persona.' },
   { re: /cifra|latido|resumen|estad[ií]stica|n[uú]mero/, v: 'latido', txt: 'El resumen está en Latido: personas atendidas, mensajes, respuestas de la IA y tiempo de respuesta.' },
   { re: /contrase[nñ]a|clave|google|entrar|sesi[oó]n/, txt: 'Para cambiar la contraseña, sal del panel y pulsa «¿Has olvidado la contraseña?» en la entrada: te llega un enlace por correo.' }
 ];
@@ -19357,24 +19451,26 @@ const intLogo = (c, l) => `<span class="int-logo" style="--c:${c}" aria-hidden="
 const intHace = d => d ? desdeEntonces(d).txt : '';
 // Ya no hace falta despertar a nadie: la base envía cada aviso en el momento en que se crea (SQL 257).
 function intDespertar(){}
-async function intCargar(){
-  const caja = $('#aj-int'); if (!caja) return;
-  INT.estado = 'cargando';
+// Lo que hay conectado (sin pintar nada): lo usa también la lista de Conexiones.
+async function intLeer(){
   const { data, error } = await supabase.rpc('mt_integraciones_leer', { p_slug: crSlug() });
-  if (VISTA !== 'conexiones' || !$('#aj-int')) return;
   if (error){
     INT.estado = /PGRST202|Could not find|does not exist/i.test(String(error.message || '') + (error.code || '')) ? 'sin' : 'error';
     INT.datos = null;
   } else { INT.estado = 'ok'; INT.datos = data || { puede_editar: false, integraciones: [] }; AJ_INT = INT.datos.integraciones || []; AJ_INT_SLUG = crSlug(); }
-  intPintar();
 }
+async function intCargar(){
+  if (!$('#aj-int')) return;
+  await intLeer();
+  if (VISTA !== 'conexiones' || !$('#aj-int')) return;
+  intPintar(); cxListaPintar();
+}
+const intGrupo = g => INT_ENTRADAS.find(([n]) => n === g)?.[1] || [];
+// Los formularios del plan: el de la web y, con los de anuncios, los de Google y la página de Facebook (Meta Ads va aparte)
+const intFormularios = () => intGrupo('Formularios').filter(([k]) => k === 'web' || (k !== 'meta' && cxMod('formularios_ads')));
+// Con data-partes (Conexiones, 11c), solo esas; sin él (A medida), todas.
 function intPintar(){
   const caja = $('#aj-int'); if (!caja) return;
-  // 06/12 (usuario): los avisos a Slack, Teams, Google Chat y webhook, solo en A medida (módulo «integraciones» de mt_planes).
-  const miPlan = (PL.info?.planes || []).find(p => p.codigo === PL.info?.plan);
-  const sinAvisos = !!PL.ver && !(miPlan?.modulos || []).includes('integraciones');
-  // Sin el SQL 252 instalado, quien no tiene A medida ve el candado y no «aún no están activas».
-  if (sinAvisos && INT.estado === 'sin'){ caja.innerHTML = INT_SIN_AVISOS(); return; }
   if (INT.estado === 'sin' || INT.estado === 'error'){
     caja.innerHTML = `<div class="panel"><h3>Integraciones</h3><div class="vacio">${INT.estado === 'sin'
       ? 'Las integraciones aún no están activas. Avisa a SimpliaSpain para activarlas.'
@@ -19393,9 +19489,15 @@ function intPintar(){
   const evs = i => !i.eventos?.length ? 'Todos los avisos' : i.eventos.map(e => INT_EVENTOS.find(([k]) => k === e)?.[1] || e).join(', ');
   const icalUrl = clave('ical') ? FUNCIONES + 'agenda-ical/' + clave('ical') + '.ics' : '';
   const entradaUrl = clave('entrada') ? FUNCIONES + 'entrada-cliente/' + clave('entrada') : '';
-  caja.innerHTML = `
-    ${sinAvisos ? INT_SIN_AVISOS() : `
-    <div class="panel">
+  const act = new Set(Array.isArray(d.entradas) ? d.entradas : ['whatsapp', ...(correoPermitido() ? ['correo', 'idealista', 'fotocasa', 'habitaclia'] : [])]);
+  const fila = ([k, n, c, l, q]) => `<li class="int-fila" data-tip="${esc(q)}">${intLogo(c, l)}
+          <div class="int-q"><b>${esc(n)}</b></div>
+          ${act.has(k) ? '<span class="int-est bien">Activo</span>' : pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedido ✓</span>' : ed ? `<button class="cbtn sec" type="button" data-int="pedir" data-sis="${esc(n)}">Activar</button>` : '<span class="int-est espera">No activo</span>'}</li>`;
+  const canal = (t, frase, items) => cxPanel(t, '', `<p class="pl-meta">${frase}</p><ul class="int-lista">${items.map(fila).join('')}</ul>`);
+  const partes = {
+    formularios: () => canal('Formularios', 'Quien rellena un formulario entra como lead y avisa a tu equipo.', intFormularios()),
+    portales: () => canal('Portales', 'Los mensajes de los portales llegan a tu panel con la respuesta preparada.', intGrupo('Portales')),
+    avisos: () => `<div class="panel">
       <div class="int-cab"><div><h3>Avisos</h3></div>
         ${ed && !INT.form ? '<button class="btn corto" type="button" data-int="nueva">Añadir</button>' : ''}</div>
       ${INT.form ? intFormHtml() : ''}
@@ -19407,17 +19509,12 @@ function intPintar(){
             <button class="cbtn sec" type="button" data-int="borrar" data-id="${esc(i.id)}">Quitar</button></div>` : ''}
           ${i.tipo === 'webhook' && i.secreto ? `<div style="flex-basis:100%"><div class="int-copia"><input readonly value="${esc(i.secreto)}" aria-label="Clave para comprobar la firma"><button class="cbtn sec" type="button" data-intcopia>Copiar clave</button></div></div>` : ''}
         </li>`).join('')}</ul>` : (!INT.form ? '<p class="hint" style="margin-top:12px">Todavía no hay ninguno.</p>' : '')}
-    </div>`}
-
-    <div class="panel">
+    </div>`,
+    entradas: () => `<div class="panel">
       <h3>Canales de entrada</h3>
-      ${(() => { const act = new Set(Array.isArray(d.entradas) ? d.entradas : ['whatsapp', ...(correoPermitido() ? ['correo', 'idealista', 'fotocasa', 'habitaclia'] : [])]);
-        return INT_ENTRADAS.filter(([g]) => !(PL.ver && g === 'Mensajes')).map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><ul class="int-lista" style="margin:0">${items.map(([k, n, c, l, q]) => `<li class="int-fila" data-tip="${esc(q)}">${intLogo(c, l)}
-          <div class="int-q"><b>${esc(n)}</b></div>
-          ${act.has(k) ? '<span class="int-est bien">Activo</span>' : pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedido ✓</span>' : ed ? `<button class="cbtn sec" type="button" data-int="pedir" data-sis="${esc(n)}">Activar</button>` : '<span class="int-est espera">No activo</span>'}</li>`).join('')}</ul></div>`).join(''); })()}
-    </div>
-
-    <div class="panel">
+      ${INT_ENTRADAS.map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><ul class="int-lista" style="margin:0">${items.map(fila).join('')}</ul></div>`).join('')}
+    </div>`,
+    calendario: () => `<div class="panel">
       <h3>Calendario de visitas</h3>
       ${icalUrl ? `<div class="int-copia"><input readonly value="${esc(icalUrl)}" aria-label="Dirección del calendario" data-tip="Quien tenga este enlace ve las visitas: compártelo solo con tu equipo"><button class="cbtn sec" type="button" data-intcopia>Copiar</button></div>
         <div class="int-btns">
@@ -19426,9 +19523,8 @@ function intPintar(){
           <a class="cbtn" href="${esc(icalUrl.replace(/^https:/, 'webcal:'))}">Apple Calendar</a>
           ${ed ? '<button class="cbtn sec" type="button" data-int="nueva-clave" data-tipo="ical" data-tip="Si alguien que no debe tiene el enlace">Cambiar el enlace</button>' : ''}</div>`
       : ed ? '<button class="btn corto" type="button" data-int="clave" data-tipo="ical">Crear el enlace del calendario</button>' : '<p class="hint">Aún no se ha creado.</p>'}
-    </div>
-
-    <div class="panel">
+    </div>`,
+    cobros: () => `<div class="panel">
       <h3>Cuando alguien paga o firma</h3>
       ${entradaUrl ? `<div class="int-copia"><input readonly value="${esc(entradaUrl)}" aria-label="Dirección de entrada"><button class="cbtn sec" type="button" data-intcopia>Copiar</button></div>
         <div class="int-cod">POST ${esc(entradaUrl.replace(/[0-9a-f]{40,}$/, '…'))}
@@ -19439,23 +19535,17 @@ Content-Type: application/json
   "que": "Despacho" }</div>
         ${ed ? '<div class="int-btns"><button class="cbtn sec" type="button" data-int="nueva-clave" data-tipo="entrada">Cambiar la clave</button></div>' : ''}`
       : ed ? '<button class="btn corto" type="button" data-int="clave" data-tipo="entrada">Crear la dirección de entrada</button>' : '<p class="hint">Aún no se ha creado.</p>'}
-    </div>
-
-    <div class="panel">
+    </div>`,
+    software: () => `<div class="panel">
       <h3>Tu software</h3>
       ${INT_SOFTWARE.filter(([g]) => !(PL.ver && g === 'CRM')).map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><div class="int-rejilla">${items.map(([n, c, q]) =>
         `<div class="int-sw" data-tip="${esc(q)}"><div class="t">${intLogo(c, n[0])}<b>${esc(n)}</b></div>
           ${pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedida ✓ · os escribimos</span>' : ed ? `<button class="cbtn sec" type="button" data-int="pedir" data-sis="${esc(n)}">Pedir conexión</button>` : ''}</div>`).join('')}</div></div>`).join('')}
       ${ed ? `<div class="int-copia" style="margin-top:14px"><input type="text" id="int-otro" maxlength="60" placeholder="Otro software"><button class="cbtn sec" type="button" data-int="pedir-otro">Pedir</button></div>` : ''}
-    </div>`;
+    </div>`
+  };
+  caja.innerHTML = (caja.dataset.partes || 'avisos,entradas,calendario,cobros,software').split(',').map(k => partes[k]()).join('');
 }
-const INT_SIN_AVISOS = () =>
-  `<div class="panel pl-noinc"><span class="pl-estado candado">${PL_CANDADO}No incluido en el plan</span>
-      <h3>Avisos a Slack, Teams y Google Chat</h3>
-      <ul><li>Un mensaje en el canal de tu equipo con cada lead nuevo.</li>
-        <li>También cuando se reserva o se cancela una visita, o cuando alguien se hace cliente.</li>
-        <li>Eliges qué avisos van a cada canal.</li></ul>
-      <p class="pl-meta">Está en el plan A medida. Escríbenos a <a href="mailto:info@simpliaspain.com">info@simpliaspain.com</a> y te contamos cómo.</p></div>`;
 function intFormHtml(){
   const f = INT.form;
   return `<div class="int-form" role="group" aria-label="${f.id ? 'Cambiar aviso' : 'Nuevo aviso'}">
