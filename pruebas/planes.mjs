@@ -935,6 +935,13 @@ await seccion('Vuelta de Stripe: ?pago=ok#plan', async () => {
   comprobar('aterriza en Plan y uso', p.$('nav button.on')?.dataset.v, 'plan');
   comprobar('quita el ?pago de la dirección', p.w.location.search + p.w.location.hash, '');
   comprobar('y avisa', /Pago hecho/.test(p.$('#cotoast')?.textContent || ''), true);
+  // 11a2: el aviso de Stripe llega después de abrir el panel: el menú del Free se pone al día sin recargar
+  const menu = () => ['convs', 'formularios', 'conexiones', 'equipo'].filter(v => { const b = p.$(`nav button[data-v="${v}"]`); return b && !b.hidden; }).join(' ');
+  comprobar('11a2: antes, el menú del Free', menu(), '');
+  const rpcDe = p.w.supabase.rpc, pago = cliente({ estado: 'confirmada', plan: 'centro' });
+  p.w.supabase.rpc = async (fn, a) => fn === 'mt_mi_plan' ? { data: await pago.rpc(fn, a), error: null } : rpcDe(fn, a);
+  await p.ev('plPlan(true)'); await espera(60);
+  comprobar('11a2: pagado, el del plan nuevo', menu(), 'convs formularios conexiones equipo');
   p.w.close();
 });
 
