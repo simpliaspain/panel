@@ -2324,6 +2324,26 @@
   .cr-cifbtn b{font-size:15px;color:var(--verde-oscuro);margin-right:4px}
   .co-ej.cr-sombra{background:#E5EFFE;color:var(--azul-texto);cursor:help}
   .co-real .co-fila{cursor:pointer}
+  /* 11/12: el correo y su respuesta, juntos (como en la Oficina): el número con la flecha despliega sus mensajes. */
+  .cr-hnum{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:36px;height:28px;padding:0 8px;
+    border:1px solid var(--linea);border-radius:8px;background:var(--blanco);color:var(--tinta-suave);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .cr-hnum:hover{background:var(--fondo-hueco);color:var(--tinta)}
+  .cr-hnum:focus-visible,.cr-hmsg:focus-visible{outline:2px solid var(--pulso);outline-offset:-2px}
+  .cr-hnum svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;transition:transform 180ms var(--ease-out)}
+  .cr-hnum[aria-expanded="true"]{border-color:var(--azul-borde);color:var(--azul-texto)}
+  .cr-hnum[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .cr-hlista{padding:0 16px 8px 48px}
+  .cr-hmsg{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border-left:2px solid var(--linea);font-size:12.5px;cursor:pointer;min-width:0}
+  .cr-hmsg:hover{background:var(--fondo)}
+  .cr-hmsg.on{background:var(--aire);border-left-color:var(--pulso)}
+  .cr-hquien{flex:none;display:inline-flex;align-items:center;gap:5px;max-width:38%;font-weight:600;min-width:0}
+  .cr-hquien > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cr-hquien .cr-ico{width:12px;height:12px;flex:none;color:var(--azul-texto)}
+  .cr-hque{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gris)}
+  .cr-hmsg > .cr-ico{width:12px;height:12px;flex:none;color:var(--gris)}
+  .cr-hfecha{flex:none;font-size:11.5px;color:var(--gris)}
+  @media (max-width:520px){ .cr-hlista{padding-left:24px} }
+  @media (pointer:coarse){ .cr-hnum{min-width:44px;height:40px} .cr-hmsg{height:40px} }
   /* 23/11: leído / no leído, seleccionar y mover, y fotos de quien escribe (solo en el panel). */
   .co-real .co-fila .co-de{font-weight:600}
   .co-real .co-fila.nuevo .co-de,.co-real .co-fila.nuevo .co-asunto{font-weight:800;color:var(--tinta)}
@@ -4258,7 +4278,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-11a2 · Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-11b · Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6729,7 +6749,7 @@ async function plPlan(silencioso){
   if (turno !== PL.turno || VISTA !== 'plan') return;
   if (!pl.ok) return pintaEn(PL_PLAN_CAB + plFallo(pl), silencioso);
   PL.info = pl; PL.cobro = co.plan !== undefined || co.precios ? co : null;
-  plMenu();   // al pagar, el menú enseña lo del plan nuevo sin recargar
+  plNavCred();
   plPlanPintar(silencioso);
 }
 const PL_PLAN_CAB = '<div class="crm-cab"><h2>Plan y uso</h2></div>';
@@ -9780,7 +9800,7 @@ function crTextoCopiar(bo, conFirma = true){
      se contesta en su chat y no pasa por el buzón.
    · Solo: si después del último correo de la persona hay uno del equipo en Enviados. */
 function crRespondido(h){
-  const ms = h.mensajes || [];
+  const ms = crMensajes(h);
   const ult = ms.filter(m => m.sentido === 'recibido').pop();
   // 24/11: si la persona ha vuelto a escribir después, deja de estar respondido.
   const vale = en => !ult || new Date(en) >= new Date(ult.fecha);
@@ -9977,6 +9997,7 @@ async function coCargarReal(){
     // que no se guarda el texto (avisos, boletines, proveedores, spam, los que
     // empezó el equipo…). Solo se ocultan aquí: el buzón y Supabase no cambian.
     CO.real.hilos = crLimpiar(CO.real.hilos);
+    crJuntarSueltos();
     crVistoBase(slug);
     CO.realEstado = 'ok';
     coBadge();
@@ -10029,6 +10050,7 @@ const CR_ICO = {
   papelera: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
   noleido: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6',
   leido: 'M20 6L9 17l-5-5',
+  clip: 'M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48',
   mover: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20'
 };
 const crIco = n => `<svg class="cr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CR_ICO[n] || CR_ICO.bandeja}"/></svg>`;
@@ -10118,11 +10140,34 @@ function crHora(f){
 const CR_PORTALES_VISTA = new Set(CR_PORTALES.map(([, n]) => n));
 const crEsIdealista = h => CR_PORTALES_VISTA.has(crPersona(h).via);
 const crEnIdealista = () => VISTA === 'idealista';
+/* 11/12 (pedido del usuario): cada correo con su respuesta. Si el equipo contestó a esa
+   persona en un correo nuevo (sin «Responder»), se enseña dentro de su conversación. Se
+   calcula aquí con lo cargado: h._sueltos son los mensajes que se le juntan y h._en dice
+   en qué conversación se ve ahora ese envío. El buzón y Supabase no cambian. */
+const crCorreosDe = s => String(s || '').toLowerCase().match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/g) || [];
+const crMensajes = h => h._sueltos ? [...(h.mensajes || []), ...h._sueltos].sort((a, b) => new Date(a.fecha || 0) - new Date(b.fecha || 0)) : h.mensajes || [];
+function crJuntarSueltos(){
+  const hs = CO.real?.hilos || [];
+  for (const h of hs){ delete h._sueltos; delete h._en; }
+  const t = h => +new Date(crPrimero(h).fecha || 0);
+  const clientes = hs.filter(h => ['comercial', 'cliente_actual'].includes(h.tipo) && (h.mensajes || []).some(m => m.sentido === 'recibido'));
+  for (const s of hs){
+    if (s.subtipo !== 'saliente' || (s.mensajes || []).some(m => m.sentido !== 'enviado')) continue;
+    const casa = crDominio(s.buzon), a = new Set(s.mensajes.flatMap(m => crCorreosDe(m.para)).filter(e => crDominio(e) !== casa));
+    if (!a.size) continue;
+    const dst = clientes.filter(h => {
+      const m = crPrimero(h);
+      return t(h) <= t(s) && (!CR_FUERA.includes(crMano(h)) || CR_FUERA.includes(crMano(s)))
+        && crCorreosDe([m.de, m.reply_to, h.tipo === 'comercial' ? m.texto : ''].join(' ')).some(e => a.has(e));
+    }).sort((x, y) => t(y) - t(x))[0];
+    if (dst){ (dst._sueltos = dst._sueltos || []).push(...s.mensajes); s._en = dst.id; }
+  }
+}
 const crVistaReal = () => VISTA === 'correo' || VISTA === 'idealista';
 // En la lista de correos (no en Configuración): Correo › Bandeja o Idealista.
 const crEnLista = () => crEnIdealista() || (VISTA === 'correo' && CO.realTab === 'bandeja');
-const crHilos = () => (CO.real?.hilos || []).filter(h => crEsIdealista(h) === crEnIdealista());
-const crEnCarpeta = id => (CO.real?.hilos || []).filter(h => !crEsIdealista(h) && (id === 'todos' ? !['archivados', 'papelera', 'spam'].includes(crCarpetaDe(h)) : crCarpetaDe(h) === id));
+const crHilos = () => (CO.real?.hilos || []).filter(h => !h._en && crEsIdealista(h) === crEnIdealista());
+const crEnCarpeta = id => (CO.real?.hilos || []).filter(h => !h._en && !crEsIdealista(h) && (id === 'todos' ? !['archivados', 'papelera', 'spam'].includes(crCarpetaDe(h)) : crCarpetaDe(h) === id));
 function crBuscar(lista){
   const q = coNorm(CO.realBusca || '').trim();
   if (!q) return lista;
@@ -10379,6 +10424,22 @@ function crAccionesHTML(h){
     </div>${manoTxt}`;
 }
 
+// Conversaciones desplegadas en la lista (mientras no se cierre la pestaña).
+CO.crHilosAb = new Set();
+function crHiloLista(h){
+  return `<div class="cr-hlista" role="group" aria-label="Correos de esta conversación">${[...crMensajes(h)].reverse().map(m => {
+    const nuestro = m.sentido === 'enviado', quien = nuestro && m.agente ? 'Agente' : crRemite(m.de).nombre;
+    const on = CO.realAbierto === h.id && CO.realMsg === m.id;
+    return `<div class="cr-hmsg ${on ? 'on' : ''}" role="button" tabindex="0" data-cr="abrirmsg" data-id="${esc(h.id)}" data-m="${esc(m.id)}" title="${nuestro ? 'Respuesta' : 'Correo recibido'} · ${esc(crFecha(m.fecha))}">
+      <span class="cr-hquien">${nuestro ? crIco('enviar') : ''}<span>${esc(quien)}</span></span>
+      <span class="cr-hque">${esc(String(crTextoDe(m) || '').replace(/\s+/g, ' ').trim().slice(0, 160) || m.asunto || h.asunto || '(sin asunto)')}</span>
+      ${(m.adjuntos || []).length ? crIco('clip') : ''}<span class="cr-hfecha">${esc(crHora(m.fecha))}</span></div>`; }).join('')}</div>`;
+}
+// Abre la conversación y baja hasta ese mensaje.
+function crIrAMensaje(id){
+  const ir = () => document.querySelector(`${$('#modal').style.display === 'block' ? '#mbox' : '#cocuerpo'} [data-msg="${CSS.escape(id)}"]`)?.scrollIntoView({ block:'start' });
+  requestAnimationFrame(ir);
+}
 function crFila(h){
   const p = crPersona(h);
   const eti = [];
@@ -10408,6 +10469,7 @@ function crFila(h){
   const asunto = ideal ? ((di.pregunta || di.texto).replace(/\s+/g, ' ').trim().slice(0, 200) || 'Mensaje en ' + (p.via || 'el portal')) : h.asunto || '(sin asunto)';
   // 23/11: «nuevo» = sin leer por esta persona (SQL 120); casilla para seleccionar; se puede arrastrar a una carpeta.
   const sel = CO.crSel.has(h.id), nl = crNoLeido(h);
+  const cuantos = crMensajes(h).length, abierta = cuantos > 1 && CO.crHilosAb.has(h.id);
   return `<div class="co-fila ${CO.realAbierto === h.id && coLector() ? 'on' : ''} ${nl ? 'nuevo' : ''} ${sel ? 'sel' : ''}" tabindex="0" role="option" aria-selected="${CO.realAbierto === h.id}"
       data-cr="abrir" data-id="${esc(h.id)}" ${!ideal && crMarcas() ? `draggable="true" data-crdrag="${esc(h.id)}"` : ''}>
       ${crMarcas() ? `<input type="checkbox" class="cr-fsel" data-cr="sel" data-id="${esc(h.id)}" ${sel ? 'checked' : ''} aria-label="Seleccionar el correo de ${esc(p.nombre)}">` : ''}
@@ -10415,7 +10477,7 @@ function crFila(h){
       <div class="co-fcuerpo">
         <div class="co-l1"><span class="co-de" title="${esc(p.email || p.responder || '')}">${esc(p.nombre)}${p.via && !ideal ? `<span class="cr-via"> · vía ${esc(p.via)}</span>` : ''}</span><span class="co-hora">${esc(crHora(h.ultimo_en))}</span></div>
         <div class="co-l2"><span class="co-asunto">${esc(asunto)}</span>${eti.length ? `<span class="co-etis">${eti.join('')}</span>` : ''}</div>
-      </div></div>`;
+      </div>${cuantos > 1 ? `<button type="button" class="cr-hnum" data-cr="hilo" data-id="${esc(h.id)}" aria-expanded="${abierta}" aria-label="${abierta ? 'Recoger' : 'Ver'} los ${cuantos} correos de esta conversación" title="${cuantos} correos en esta conversación">${cuantos}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>` : ''}</div>${abierta ? crHiloLista(h) : ''}`;
 }
 function crListaCab(){
   const buscando = !!CO.realBusca?.trim();
@@ -10532,7 +10594,7 @@ function crDetalleIdealista(h, enVentana){
 
 function crDetalle(h, enVentana){
   if (crEnIdealista()) return crDetalleIdealista(h, enVentana);
-  const msgs = h.mensajes || [];
+  const msgs = crMensajes(h);
   const bo = h.borrador;
   const p = crPersona(h);
   const lado = !!bo && CO.vista === 'lado' && coLadoCabe(enVentana);
@@ -10559,7 +10621,7 @@ function crDetalle(h, enVentana){
       </div>
       <div class="co-par">
         <div class="cr-hilo">
-          ${msgs.map(m => `<section class="co-msg ${m.sentido === 'enviado' ? 'cr-env' : ''}" aria-label="${m.sentido === 'enviado' ? (m.agente ? 'Respuesta del agente' : 'Respuesta del equipo') : 'Correo recibido'}">
+          ${msgs.map(m => `<section class="co-msg ${m.sentido === 'enviado' ? 'cr-env' : ''}" data-msg="${esc(m.id)}" aria-label="${m.sentido === 'enviado' ? (m.agente ? 'Respuesta del agente' : 'Respuesta del equipo') : 'Correo recibido'}">
             ${msgs.length > 1 || m.sentido === 'enviado' ? `<div class="co-msgt">${m.sentido === 'enviado' ? (m.agente ? 'Respondido por el agente' : 'Respondió el equipo') : 'Recibido'}
               <span class="co-msgq">${esc(crRemite(m.de).nombre)} · ${esc(crFecha(m.fecha))}</span></div>` : ''}
             ${crTextoMsg(m)}
@@ -11328,6 +11390,7 @@ async function crSondear(){
     }
     if (!cambio) return;
     CO.real.hilos = [...porId.values()].sort((a, b) => new Date(b.ultimo_en || b.primer_recibido_en || 0) - new Date(a.ultimo_en || a.primer_recibido_en || 0));
+    crJuntarSueltos();
     if (crEnLista() && !escribiendo() && $('#modal').style.display !== 'block') coPintarReal();
     crAvisar(avisos);
   } catch { /* la siguiente vuelta */ }
@@ -11683,8 +11746,16 @@ if (!window.__crOyentes){
     if (que === 'm-archivar') return crMover(crIdsAccion(el), 'archivados');
     if (que === 'm-papelera') return crMover(crIdsAccion(el), 'papelera');
     if (que === 'm-devolver') return crMover(crIdsAccion(el), '');
+    if (que === 'hilo'){ const id = el.dataset.id;
+      CO.crHilosAb[CO.crHilosAb.has(id) ? 'delete' : 'add'](id); coPintarReal();
+      $(`#cocuerpo .cr-hnum[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); return; }
+    if (que === 'abrirmsg'){
+      CO.realAbierto = el.dataset.id; CO.realMsg = el.dataset.m; crMarcarVisto(el.dataset.id);
+      if (coLector()) coPintarReal(); else crAbrirVentana(el.dataset.id);
+      return crIrAMensaje(el.dataset.m);
+    }
     if (que === 'abrir'){
-      CO.realAbierto = el.dataset.id; crMarcarVisto(el.dataset.id);
+      CO.realAbierto = el.dataset.id; CO.realMsg = null; crMarcarVisto(el.dataset.id);
       if (!coLector()) return crAbrirVentana(el.dataset.id);
       return coPintarReal();
     }
@@ -11771,12 +11842,14 @@ if (!window.__crOyentes){
   });
   // Teclado en la lista: Intro abre; ↑ y ↓ pasan al anterior o al siguiente.
   document.addEventListener('keydown', e => {
+    const ms = e.target?.closest?.('.co-real .cr-hmsg');
+    if (ms && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); ms.click(); return; }
     const f = e.target?.closest?.('.co-real .co-fila[data-cr="abrir"]');
-    if (!f || !crVistaReal() || !CO.real) return;
+    if (!f || !crVistaReal() || !CO.real || (e.key === 'Enter' && e.target.closest('button'))) return;
     if (e.key === 'Enter'){ e.preventDefault(); f.click(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault(); e.stopPropagation();
-    const otra = e.key === 'ArrowDown' ? f.nextElementSibling : f.previousElementSibling;
+    let otra = f; do { otra = e.key === 'ArrowDown' ? otra.nextElementSibling : otra.previousElementSibling; } while (otra?.matches('.cr-hlista'));
     if (!otra?.matches?.('.co-fila')) return;
     const id = otra.dataset.id;
     if (coLector()){ CO.realAbierto = id; crMarcarVisto(id); coPintarReal(); $(`#cocuerpo .co-fila[data-id="${CSS.escape(id)}"]`)?.focus(); }
