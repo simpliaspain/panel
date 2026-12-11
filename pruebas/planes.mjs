@@ -456,6 +456,28 @@ await seccion('Ajústalo al lado y «Cómo se ve» en Ponlo en tu web (470)', as
   p.w.close();
 });
 
+await seccion('11a: la conversación de Ajústalo no se pierde al cerrar la pestaña', async () => {
+  const abrir = async guardado => { const p = await entrar(cliente({ estado: 'confirmada' }), guardado ? { extraJs: `;localStorage.setItem(${JSON.stringify(guardado[0])}, ${JSON.stringify(guardado[1])});` } : {});
+    await clic(p, p.$('nav button[data-v="asistente"]'), 120); return p; };
+  const claveDe = p => Object.keys(p.w.localStorage).find(k => k.startsWith('simplia:prueba:'));
+  const p = await abrir();
+  comprobar('sin preguntar nada no guarda', claveDe(p), undefined);
+  await preguntar(p, '¿Cuánto cuesta un despacho?'); await clic(p, p.$('#pl-vlista [data-pl="respbien"]'), 30);
+  const k = claveDe(p), v = p.w.localStorage.getItem(k); p.w.close();
+  const q = await abrir([k, v]);
+  comprobar('al volver, la pregunta, la respuesta y el «Bien»', q.$$('#pl-vlista .pl-b').length + '|' + /desde 350 €/.test(q.$('#pl-vlista').textContent) + '|' + /✓ Bien/.test(q.$('#pl-vlista').textContent), '3|true|true');
+  await preguntar(q, '¿Y una sala?');
+  comprobar('sigue con la misma sesión: el asistente se acuerda', llamo('mt_chat_web_prueba_sesion').length + '|' + FETCH.at(-1)?.[1].sesion, '0|' + JSON.parse(v).sesion);
+  await clic(q, q.$('[data-pl="nuevaprueba"]'), 30);
+  comprobar('«Empezar de nuevo» la borra', claveDe(q), undefined); q.w.close();
+  const r = await abrir([k, JSON.stringify({ ...JSON.parse(v), desde: Date.now() - 12 * 3600e3 })]);
+  comprobar('a las 12 horas, desde cero', r.$$('#pl-vlista .pl-b').length + '|' + claveDe(r), '1|undefined'); r.w.close();
+  const s = await abrir([k.replace(/[^:]+$/, 'otra'), v]);
+  comprobar('la de otra empresa no sale', s.$$('#pl-vlista .pl-b').length, 1); s.w.close();
+  const m = await abrir([k, JSON.stringify({ ...JSON.parse(v), msgs: [{ r: 'v', t: 'hola' }, { r: 'a"><img src=x>', t: '<b>x</b>' }, null] })]);
+  comprobar('lo guardado que no cuadra no se pinta', m.$$('#pl-vlista .pl-b').length + '|' + !!m.$('#pl-vlista img'), '1|false'); m.w.close();
+});
+
 await seccion('Ajústalo: «Sacado de» bajo la respuesta (05/12, Chatbase)', async () => {
   const p = await entrar(cliente({ estado: 'confirmada' }), { respuestaChat: { ok: true, texto: 'El puesto fijo cuesta 200 €.',
     fuentes: [{ de: 'Servicios y precios', detalle: 'Puesto fijo' }, { de: 'Datos del centro', detalle: '' }, { de: '<b>x</b>', detalle: '<i>' }] } });
