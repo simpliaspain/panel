@@ -3842,6 +3842,135 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .pl-pie{margin:10px 0 0;font-size:12px;color:var(--gris)}
 .pl-pie button{display:inline;margin:0 0 0 6px;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .pl-pie button:hover{color:var(--tinta)}
+/* ---------- El pago del plan (11/12, SQL 555): la franja de arriba, lo pendiente en Plan y uso y la ventana ---------- */
+.pv-franja{display:flex;align-items:center;gap:14px;margin:0 0 20px;padding:12px 14px 12px 16px;border-radius:16px;background:var(--rojo-fondo);border:1px solid #FECDCA}
+.pv-franja.az{background:#EEF5FF;border-color:var(--azul-borde)}
+.pv-franja > svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--rojo-texto);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-franja.az > svg{stroke:#0070E0}
+.pv-franja p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.45;color:#7A271A;text-wrap:pretty}
+.pv-franja.az p{color:var(--azul-texto)}
+.pv-franja p b{font-weight:700}
+.pv-franja .btn{flex:none;margin:0;padding:10px 18px;font-size:14px}
+.pv-situ{padding:4px 22px;margin:0 0 20px;border-radius:18px}
+.pv-fila{display:flex;align-items:center;gap:16px;padding:16px 0}
+.pv-fila + .pv-fila{border-top:1px solid var(--linea)}
+.pv-fico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:#EEF5FF;color:#0070E0}
+:is(.pv-fila,.pl-web-f).mal .pv-fico{background:var(--rojo-fondo);color:var(--rojo-texto)}
+.pv-fico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-ftx{flex:1;min-width:0}
+.pv-ftx b{display:block;font-size:15px;line-height:1.35}
+.pv-ftx p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--tinta-suave);text-wrap:pretty}
+.pv-fila :is(.btn,.cbtn){flex:none;margin:0;padding:10px 16px;font-size:13.5px}
+.pv{box-sizing:border-box;margin:auto;width:min(460px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:20px;background:var(--blanco);color:var(--tinta);
+  box-shadow:0 0 0 1px rgba(10,14,26,.06),0 24px 64px rgba(10,14,26,.22);overflow:auto;overscroll-behavior:contain}
+.pv-cab{display:flex;align-items:flex-start;gap:12px;padding:24px 20px 0 24px}
+.pv-cab h3{flex:1;min-width:0;margin:3px 0 0;font-size:20px;line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
+.pv-x{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:999px;background:none;color:var(--gris);cursor:pointer;transition:background-color .15s ease}
+.pv-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (hover:hover) and (pointer:fine){.pv-x:hover{background:var(--fondo-hueco);color:var(--tinta)}}
+.pv-cuerpo{padding:10px 24px 0;font-size:14.5px;line-height:1.55;color:var(--tinta-suave)}
+.pv-cuerpo > p{margin:0 0 10px;text-wrap:pretty}
+.pv-cuerpo > p:last-child{margin-bottom:0}
+.pv-cuerpo b{color:var(--tinta);font-weight:600}
+.pv-pie{display:flex;justify-content:flex-end;gap:10px;padding:22px 24px 24px}
+.pv-pie :is(.btn,.cbtn){display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;margin:0;padding:10px 18px;border-radius:12px;font-size:14.5px;font-weight:700;text-decoration:none;transition:transform .14s var(--ease-out),filter .15s ease,background-color .15s ease}
+.pv-pie :is(.btn,.cbtn):active{transform:scale(.98)}
+.pv-pie .pv-roja{color:var(--rojo-texto)}
+@media (hover:hover) and (pointer:fine){.pv-pie .pv-roja:hover{background:var(--rojo-fondo)}}
+.pv-pie .pv-roja:hover{color:var(--rojo-texto)}
+/* de un plan a otro */
+.pv-de{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:14.5px}
+.pv-cuerpo > .pv-de{margin:0 0 16px}
+.pv-de svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--gris-claro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-cta{margin:0 0 14px;border-radius:14px;background:var(--fondo);box-shadow:inset 0 0 0 1px var(--linea)}
+.pv-cta > div{display:flex;align-items:baseline;justify-content:space-between;gap:18px;margin:0 16px;padding:11px 0}
+.pv-cta > div + div{border-top:1px solid var(--linea)}
+.pv-cta dt{flex:none;margin:0;font-size:14px;color:var(--tinta-suave)}
+.pv-cta dd{margin:0;font-size:14px;font-weight:600;color:var(--tinta);text-align:right;font-variant-numeric:tabular-nums}
+.pv-cta .hoy{align-items:center;padding:14px 0}
+.pv-cta .hoy dt{color:var(--tinta);font-weight:600}
+.pv-cta .hoy dd{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.pv-cta .hoy dd small{display:block;margin-top:3px;font-size:12px;font-weight:500;letter-spacing:0;color:var(--gris)}
+.pv-cuerpo > .pv-nota{display:flex;gap:9px;font-size:13.5px;line-height:1.5}
+.pv-nota svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:#0070E0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-pierde{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.pv-pierde li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
+.pv-pierde svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--gris-claro);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-pierde .si svg{stroke:#0070E0}
+/* cargando y hecho */
+.pv-esq{display:grid;gap:10px;padding:4px 0 2px}
+.pv-esq i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#EEF2F7 25%,#F7F9FC 50%,#EEF2F7 75%);background-size:200% 100%;animation:pvbrillo 1.3s linear infinite}
+.pv-esq i:first-child{height:64px;border-radius:14px}
+@keyframes pvbrillo{to{background-position:-200% 0}}
+.pv-gira{display:inline-block;flex:none;width:16px;height:16px;border-radius:999px;border:2px solid currentColor;border-right-color:transparent;animation:plgira .7s linear infinite}
+.pv-fin{padding:32px 28px 4px;text-align:center}
+.pv-fin .pv-sello{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 16px;border-radius:999px;background:#0080FF;animation:pvpop 260ms var(--ease-out)}
+.pv-fin .pv-sello.mal{background:var(--rojo-fondo)}
+.pv-fin .pv-sello.az{background:#EEF5FF;color:#0070E0}
+.pv-fin .pv-sello svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pv-fin .pv-sello.mal svg{stroke:var(--rojo-texto)}
+.pv-fin .pv-sello.az svg{stroke:#0070E0}
+.pv-fin .pv-sello.az .pv-gira{width:24px;height:24px}
+.pv-fin .pv-sello.ok path{stroke-dasharray:24;stroke-dashoffset:24;animation:pvtraza 320ms 120ms var(--ease-out) forwards}
+.pv-fin h3{margin:0 0 6px;font-size:20px;line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
+.pv-fin p{margin:0;font-size:14.5px;line-height:1.55;color:var(--tinta-suave);text-wrap:pretty}
+.pv-fin + .pv-pie{justify-content:center}
+.pv-fin + .pv-pie:empty{padding:0 0 28px}
+@keyframes pvpop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes pvtraza{to{stroke-dashoffset:0}}
+@media (max-width:640px){
+  .pv{width:100%;max-height:calc(100dvh - 24px);margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .pv-pie{flex-direction:column-reverse}
+  .pv-pie :is(.btn,.cbtn){width:100%}
+  .pv-franja,.pv-fila{flex-wrap:wrap}
+  .pv-franja p{flex:1 1 calc(100% - 40px)}
+  .pv-ftx{flex:1 1 calc(100% - 60px)}
+  .pv-franja .btn,.pv-fila :is(.btn,.cbtn){width:100%;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){.pv-esq i,.pv-fin .pv-sello{animation:none}.pv-fin .pv-sello.ok path{animation:none;stroke-dashoffset:0}}
+/* Tu web, en Tu asistente: la que hemos leído, volver a leerla o cambiarla (SQL 556) */
+.pl-web{padding:16px 20px;margin-bottom:16px}
+.pl-web-f{display:flex;align-items:center;gap:14px}
+.pl-web-f .pv-ftx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-web-b{flex:none;display:flex;gap:8px}
+.pl-web-b .cbtn{padding:9px 14px;font-size:13px}
+.pl-web-form{margin-top:14px;padding-top:14px;border-top:1px solid var(--linea)}
+.pl-web-form .pp-fila{gap:8px;margin:0;padding:0;border:0}
+#vista :is(.pl-web-form,.pl-cont) input{flex:1 1 240px;margin:0;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--borde-fuerte);border-radius:12px;font:inherit;font-size:15px;background:var(--blanco)}
+.pl-web-form input:focus,.pl-cont input:focus{outline:none;border-color:#0080FF;box-shadow:0 0 0 3px rgba(0,128,255,.14)}
+.pl-web-form .btn{flex:none;margin:0;min-height:44px;padding:10px 18px;font-size:14px}
+.pl-web-form .cbtn{min-height:44px;padding:10px 16px;font-size:14px}
+.pl-web-form .pl-meta{margin:10px 0 0}
+:is(.pl-web-form,.pl-cont) .pp-err{margin:8px 0 0;color:var(--rojo-texto);font-size:13.5px}
+:is(.pl-web-form,.pl-cont) .pp-err:empty{display:none}
+.pl-cont h3{margin:0 0 4px;font-size:17px}
+.pl-cont form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:14px}
+.pl-cont label{display:grid;gap:6px;margin:0;font-size:13.5px;font-weight:600;min-width:0}
+.pl-cont label input{width:100%;margin:0;box-sizing:border-box}
+.pl-cont .btn{margin:0;min-height:44px;padding:10px 18px;font-size:14px}
+@media (max-width:640px){
+  .pl-web-f{flex-wrap:wrap}
+  .pl-web-f .pv-ftx{flex:1 1 calc(100% - 60px)}
+  .pl-web-b{width:100%}
+  .pl-web-b .cbtn,.pl-web-form :is(.btn,.cbtn){flex:1;min-height:44px}
+  .pl-estado{white-space:nowrap}
+  .pl-cont form{grid-template-columns:minmax(0,1fr)}
+}
+/* Formularios, en Conexiones (SQL 556) */
+.fw-paso{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px 12px;margin-top:18px}
+.fw-paso > i{grid-row:1/3;display:grid;place-items:center;width:26px;height:26px;border-radius:999px;background:#EEF5FF;color:#0062C4;font-style:normal;font-size:13px;font-weight:700}
+.fw-paso > b{font-size:14.5px;line-height:26px}
+.fw-paso > div{min-width:0}
+.fw-cod{margin:0;max-height:160px;overflow:auto;padding:14px 16px;border-radius:12px;background:#0A0E1A;color:#E2E8F0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.55;white-space:pre;tab-size:2}
+.fw-dato + .fw-dato{margin-top:12px}
+.fw-dato span{display:block;margin-bottom:5px;font-size:13px;font-weight:600}
+.fw-dato div{display:flex;gap:8px}
+#cx-det .fw-dato input{flex:1;min-width:0;min-height:42px;margin:0;padding:0 13px;border:1px solid var(--linea);border-radius:12px;background:var(--fondo);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--tinta)}
+.fw-lista{list-style:none;margin:14px 0 0;padding:0}
+.fw-lista li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--linea)}
+.fw-lista li > span{flex:1;min-width:0}
+.fw-lista b{display:block;font-size:14px}
+.fw-lista small{color:var(--gris);font-size:13px}
 .nav-cred{display:grid;gap:4px;width:100%;margin-top:auto;padding:10px 12px;border:0;background:none;text-align:left;font:inherit;font-size:12px;line-height:1.35;color:var(--gris,#667085);cursor:pointer;flex:1 1 100%}
 .nav-cred b{color:var(--tinta,#0A0E1A);font-weight:600}
 .nav-cred:hover span{text-decoration:underline}
@@ -4343,7 +4472,8 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 <script type="module">
 const { createClient } = window.supabase;   // /lib/supabase-js-2.117.3.js
 
-const URL = 'https://gwibsjohvfxasslcrxuq.supabase.co';
+// 11/12: antes se llamaba URL y tapaba a la del navegador: fallaban el contrato en PDF, las fotos y la captura de «Avisar de un fallo».
+const SUPA_URL = 'https://gwibsjohvfxasslcrxuq.supabase.co';
 const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 
 // Qué versión de este archivo está cargada. Sale en la franja de
@@ -4396,7 +4526,7 @@ const ALMACEN_SESION = {
 // comprueba (ver arrancarConSesionGuardada, al final).
 if (ALMACEN_SESION.getItem(CLAVE_SESION)) document.body.classList.add('comprobando');
 
-const supabase = createClient(URL, KEY, {
+const supabase = createClient(SUPA_URL, KEY, {
   auth: {
     persistSession: true, autoRefreshToken: true, detectSessionInUrl: false,
     storageKey: CLAVE_SESION, storage: ALMACEN_SESION
@@ -5143,6 +5273,7 @@ function plReset(){
     conex: null, agenda: null, cobro: null, periodo: 'mensual',
     chats: null, chatAbierto: null, chatMsgs: null, guia: 'wordpress', ocupado: false,
     corrigiendo: null, corregidas: null, corregida: null, resaltar: false,
+    webForm: false, form: null, formNueva: null, irAnual: false,
     wa: null, waEdit: null, waAbierto: false, waPleg: null, cx: null, cxDet: false, eq: null, avisos: null, parte: null, datosVer: null, guiaAbierta: false, leyendoVisto: null });
 }
 plReset();
@@ -5167,6 +5298,7 @@ const plFallo = (r, txt) => `<div class="panel"><div class="vacio">${esc(r?.mens
 /* ---------- al entrar en una empresa: qué se ve ---------- */
 async function plPreparar(){
   plReset();
+  document.getElementById('plFranja')?.remove();
   const slug = PL.slug = TENANT?.slug || null;
   plMenu();
   if (!slug) return;
@@ -5179,6 +5311,7 @@ async function plPreparar(){
     PL.auto = !!PL.alta;
     PL.ver = PL.auto || ['gratis', 'centro', 'red'].includes(PL.info?.plan);
     plMenu();
+    if (PL.ver && ['impago', 'lanzamiento'].includes(PL.info?.estado)) plCobroMirar();   // 555: la franja de «No hemos podido cobrarte»
   });
   // El panel no se queda esperando: si tarda, el menú se completa al llegar.
   await Promise.race([pide, new Promise(r => setTimeout(r, 3000))]);
@@ -5283,13 +5416,20 @@ function plMenuPlan(){
   for (const v of PL_SOLO_PAGO){
     const b = document.querySelector(`nav button[data-v="${v}"]`); if (!b) continue;
     const fuera = plan === 'gratis' || plFueraDelPlan(v);
-    if (v === 'correo' || v === 'idealista') b.hidden = plan ? fuera && !correoPermitido() : !TENANT;
+    if (v === 'correo' || v === 'idealista') b.hidden = plan ? fuera && !(correoPermitido() && !plCorreoDelPlan()) : !TENANT;
     else b.hidden = fuera;
   }
 }
-// Vuelta de la página de pago de Stripe: …/?pago=ok#plan o ?pago=cancelado#plan.
+// Vuelta de la página de pago de Stripe: …/?pago=ok#plan, ?pago=cancelado#plan o ?pago=tarjeta#plan.
+// 555: los correos de renovación e impago enlazan con #plan/pagar, #plan/seguir, #plan/tarjeta y #plan/anual. Si hay que
+// entrar antes (con Google se pierde lo de detrás del #), se apunta aquí y se usa al llegar.
+const PL_IR = 'simplia-ir-plan';
+if (/^#plan(\/|$)/.test(location.hash)) try { sessionStorage.setItem(PL_IR, JSON.stringify({ h: location.hash.slice(1), t: Date.now() })); } catch {}
+function plIrApuntado(){
+  try { const v = JSON.parse(sessionStorage.getItem(PL_IR) || 'null'); sessionStorage.removeItem(PL_IR); return v && Date.now() - v.t < 30 * 60e3 ? v.h : ''; } catch { return ''; }
+}
 async function plVueltaPago(){
-  const q = new URLSearchParams(location.search), pago = q.get('pago');
+  const q = new URLSearchParams(location.search), pago = q.get('pago'), apuntado = plIrApuntado();
   // Enlaces directos (03/12, para las guías): …/#conexiones y …/#asistente, como #plan.
   const h = location.hash.slice(1);
   if (!pago && h.startsWith('conexiones-meta-') && typeof pmeVuelta === 'function') return pmeVuelta(h);   // vuelta de Facebook (Meta Lead Ads)
@@ -5308,17 +5448,40 @@ async function plVueltaPago(){
     await irA(h);
     return true;
   }
-  if (!pago && location.hash !== '#plan') return false;
+  const hpl = /^plan(?:\/(seguir|pagar|tarjeta|anual))?$/.exec(h || apuntado);
+  if (!pago && !hpl) return false;
   q.delete('pago');
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
   if (pago) ph('plan_pago_vuelta', { pago });   // PostHog (03/12): vuelve de Stripe, ok o cancelado
   if (!PL.ver) return false;
   await irA('plan');
-  if (pago === 'ok'){
-    coAviso('Pago hecho. Tu plan se pone al día en unos segundos.');
-    setTimeout(() => { if (VISTA === 'plan') plPlan(true); }, 5000);
-  } else if (pago === 'cancelado') coAviso('Has cancelado el pago. No se ha cobrado nada.');
+  if (pago === 'ok') plPagoEsperar();
+  else if (pago === 'cancelado') coAviso('Has cancelado el pago. No se ha cobrado nada.');
+  else if (pago === 'tarjeta') coAviso('Tarjeta guardada. Ya puedes elegir tu plan.', false, 6000);
+  else if (hpl?.[1]) plDesdeCorreo(hpl[1]);
   return true;
+}
+// Al volver de pagar no se dice que está hasta verlo confirmado (el aviso de Stripe tarda unos segundos).
+async function plPagoEsperar(){
+  const slug = PL.slug;
+  coAviso('Comprobando el pago…', false, 25000);
+  for (let k = 0; k < 10; k++){
+    const c = await plCobroMirar();
+    if (PL.slug !== slug) return;
+    if (c?.pago_en_camino?.estado === 'en_camino'){ await plPlanAlDia(); return coAviso('Tu banco está confirmando el pago.', false, 6000); }
+    if (c?.con_suscripcion && c.estado === 'activo'){ await plPlanAlDia(); return coAviso(`Pago confirmado. Tienes el plan ${PL_PLAN[c.plan] || ''}.`, false, 6000); }
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  await plPlanAlDia();
+  coAviso('El pago puede tardar unos minutos en verse aquí. No hace falta que pagues otra vez.', false, 9000);
+}
+async function plDesdeCorreo(que){
+  const c = PL.cobro || {};
+  if (!plManda()) return coAviso('El plan lo cambia quien administra la cuenta.', false, 6000);
+  if (que === 'pagar') return plPagoPendiente() ? plPagar() : coAviso('No tienes ningún pago pendiente.', false, 6000);
+  if (que === 'tarjeta') return c.tiene_portal ? plPortal() : null;
+  if (que === 'anual'){ PL.irAnual = true; PL.escalon = plEscalonYa() || PL.escalon; plMarcoEnviar(); return plMarcoEstado().pasarAnual ? plCambio(c.plan, 'anual') : null; }
+  if (que === 'seguir' && c.cancela_al_final && await pvPregunta({ titulo: 'Seguir con tu plan', si: 'Seguir con mi plan', texto: [`Pediste la baja para el ${plDia(c.periodo_fin)}. Si sigues, se anula y no cambia nada.`] })) return plHacer('seguir');
 }
 // Primera vez: un alta de la web sin poner en marcha empieza en «Tu asistente».
 async function plPrimeraVez(){
@@ -5360,8 +5523,10 @@ function plTic(){
    10b (10/12, SQL 541): los datos del centro y un solo texto con todo lo que sabe; se guarda y ya está. Ajústalo, siempre al lado.
    10a (10/12): el botón «Publicar» de arriba abre la otra parte: la línea para la web y «Cómo se ve» (con el trato).
    ============================================================ */
-const plEstadoPill = () => { const conf = PL.alta?.estado === 'confirmada';
-  return PL.alta ? `<span class="pl-estado ${conf ? 'az' : ''}">${conf ? 'En marcha' : 'Sin poner en marcha'}</span>` : ''; };
+// 556: «En marcha» solo si el chat contesta de verdad
+const plEstadoPill = () => { const conf = PL.alta?.estado === 'confirmada', si = conf && PL.alta.chat?.en_marcha !== false;
+  if (PL.alta?.estado === 'leyendo') return '';
+  return PL.alta ? `<span class="pl-estado ${si ? 'az' : ''}">${si ? 'En marcha' : conf ? (PL.alta.chat?.interruptor === 'pruebas' ? 'En pruebas' : 'Apagado') : 'Sin poner en marcha'}</span>` : ''; };
 // «Publicar» abre su parte sin tener que bajar; allí, «Volver». Sin él mientras lee la web o aún no la hay.
 const plCabAsistente = sinBoton => `<div class="crm-cab pl-cab"><h2>${plParte() === 'publicar' && !sinBoton ? 'Publicar' : 'Tu asistente'}</h2>${plEstadoPill()}${plGuia('alta')}
     ${sinBoton ? '' : plParte() === 'publicar' ? '<button class="cbtn" type="button" data-pl="parte" data-c="">← Tu asistente</button>'
@@ -5384,6 +5549,7 @@ function plIrSeccion(q){
 async function plAsistente(silencioso){
   const turno = ++PL.turno, slug = PL.slug;
   // Al entrar en la pantalla se empieza por «Lo que sabe», salvo que se venga a «Publicar» (PL.ir)
+  if (!silencioso) PL.webForm = false;
   if (!silencioso){ PL.parte = PL.ir === 'poner' || PL.ir === 'habla' ? 'publicar' : null; pintaEn(plCabAsistente(true) + esqueleto()); }
   const e = await plRpc('mt_alta_estado', { p_slug: slug });
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'asistente') return;
@@ -5440,11 +5606,33 @@ function plAspecto(asp, conservar){
     fondo: asp.fondo === 'oscuro' ? 'oscuro' : 'claro', boton: asp.boton || '' } : null;
 }
 function plCuerpo(){
-  if (plParte() === 'publicar') return `
+  if (plParte() === 'publicar') return `${plContactoCaja()}
     <section class="pl-sec" id="pl-sec-poner"><h3 class="pl-sec-t">Ponlo en tu web</h3>${plPasoPoner(true)}</section>
     <section class="pl-sec" id="pl-sec-look"><h3 class="pl-sec-t">Cómo se ve</h3>${plAspectoPoner()}</section>
     ${plVistaPreviaHtml()}`;
   return `${plEstWeb()}<div id="pl-sec-sabe">${plPasoSabe()}</div>`;
+}
+// 556: sin teléfono ni correo, el asistente no tiene qué dar a quien quiere hablar con una persona. No frena la publicación.
+function plContactoCaja(){
+  const val = k => String(PL.rev?.datos?.find(d => d.clave === k)?.valor || ''), c = PL.alta?.contacto;
+  if (!veEscritura() || !c || !PL.rev?.ok || val('telefono') || val('email')) return '';
+  return `<section class="panel pl-cont" id="pl-cont"><h3>¿Cómo contactan contigo?</h3>
+    <p class="pl-meta">Tu asistente lo da a quien quiere hablar con una persona. Con uno de los dos basta.</p>
+    <form data-pl="contactoguarda" novalidate><label>Teléfono<input name="telefono" type="tel" autocomplete="tel" maxlength="30" value="${esc(c.registro_telefono || '')}"></label>
+      <label>Correo<input name="email" type="email" autocomplete="email" maxlength="120" value="${esc(c.registro_email || '')}"></label>
+      <button class="btn corto" type="submit">Guardar</button></form><p class="pp-err" role="alert"></p></section>`;
+}
+async function plContactoGuardar(f){
+  const datos = {}, err = f.parentElement.querySelector('.pp-err'), b = f.querySelector('button');
+  for (const k of ['telefono', 'email']) if (f.elements[k].value.trim()) datos[k] = f.elements[k].value.trim();
+  err.textContent = !Object.keys(datos).length ? 'Escribe un teléfono o un correo.' : datos.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email) ? 'Revisa el correo.' : '';
+  if (err.textContent) return;
+  b.disabled = true;
+  const r = await plRpc('mt_alta_revision_guardar', { p_slug: PL.slug, p: { datos } });
+  if (b.isConnected) b.disabled = false;
+  if (!r.ok || (r.errores || []).length){ err.textContent = r.mensaje || (r.errores || []).join(' ') || 'No se ha podido guardar. Inténtalo de nuevo.'; return; }
+  PL.rev = r; $('#pl-cont')?.remove();
+  coAviso('Guardado. Tu asistente ya lo da.');
 }
 // Repinta la pantalla con lo que ya hay (sin pedir nada) y Ajústalo con su conversación.
 function plRepintar(){
@@ -5514,12 +5702,35 @@ function plPaginas(){
 function plEstWeb(){
   const f = PL.fuentes;
   if (PL.alta?.sin_web || (f?.ok && !f.web)) return plWebCaja();
-  if (!f?.ok) return '';
-  const mal = [PL.alta?.lectura, PL.rev?.lectura, f.lectura].find(l => l?.ok === false);
-  if (!mal || PL.rev?.texto_propio) return '';   // 10b: si ya lo ha escrito, no se insiste
-  return `<div class="panel pp-web" id="pl-estweb"><h3>No hemos podido leer tu web</h3>
-    <p class="pl-meta">${esc(mal.motivo || '')} Puedes escribir tú lo que sabe, aquí debajo.</p>
-    ${veEscritura() && f.relecturas_quedan ? '<button class="cbtn" type="button" data-pl="releer">Volver a intentarlo</button>' : ''}</div>`;
+  if (!f?.ok || !PL.alta?.web) return '';
+  return plWebFila([PL.alta.lectura, PL.rev?.lectura, f.lectura].find(l => l?.ok === false));
+}
+// 556: la web que lee el asistente, con «Volver a leer» y «Cambiar mi web». Si no se ha podido leer, por qué.
+const plWebCorta = w => String(w || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+function plWebFila(mal){
+  const a = PL.alta, l = a.lectura || {}, n = Number(l.paginas) || 0, puede = veEscritura();
+  const dice = mal ? (PL.rev?.texto_propio ? 'No hemos podido leerla. Tu asistente usa lo que has escrito tú.' : `No hemos podido leerla. ${mal.motivo || ''} ${String(PL.rev?.texto || '').trim() ? 'Tu asistente sigue con lo que ya sabía.' : 'Puedes escribir tú lo que sabe, aquí debajo.'}`)
+    : n ? `Hemos leído ${n === 1 ? '1 página' : n + ' páginas'}.` : 'La web que lee tu asistente.';
+  return `<section class="panel pl-web" id="pl-estweb" aria-label="Tu web"><div class="pl-web-f ${mal && !PL.rev?.texto_propio ? 'mal' : ''}"><span class="pv-fico">${PV_ICO.web}</span>
+      <div class="pv-ftx"><b>${esc(plWebCorta(a.web))}</b><p>${esc(dice)}</p></div>
+      ${puede && !PL.webForm ? '<div class="pl-web-b"><button class="cbtn sec" type="button" data-pl="releer">Volver a leer</button><button class="cbtn sec" type="button" data-pl="webcambiar">Cambiar mi web</button></div>' : ''}</div>
+    ${puede && PL.webForm ? `<div class="pl-web-form"><form class="pp-fila" data-pp="webform" novalidate>
+        <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.tucentro.es" maxlength="300" aria-label="Tu web nueva">
+        <button class="cbtn sec" type="button" data-pl="webno">Cancelar</button><button class="btn corto" type="submit" data-pp="web">Leer esta web</button></form>
+      <p class="pp-err" id="pp-web-err" role="alert"></p>
+      <p class="pl-meta">El chat pasará a funcionar solo en la web nueva. Lo que has escrito tú se queda. ${a.web_cambio_gratis ? 'Este primer cambio no gasta créditos.' : `Gasta ${plMil(a.lectura_creditos || 100)} créditos, solo si podemos leerla.`}</p></div>` : ''}</section>`;
+}
+function plWebPintar(){ const v = $('#pl-estweb'); if (v) v.outerHTML = plEstWeb(); }
+async function plWebCambiar(abre){
+  if (abre && !(await plGuardarAntes('cambiar de web'))) return;
+  PL.webForm = abre; plWebPintar();
+  if (abre) $('#pp-web')?.focus(); else document.querySelector('[data-pl="webcambiar"]')?.focus();
+}
+// Lo cambiado en «Lo que sabe» y sin guardar se guarda antes de leer, o no se lee.
+async function plGuardarAntes(que){
+  if (!plSabeCambios()) return true;
+  if (!(await pvPregunta({ titulo: 'Tienes cambios sin guardar', texto: [`Has cambiado «Lo que sabe» y no lo has guardado. Lo guardamos antes de ${que}.`], si: 'Guardar y seguir' }))) return false;
+  return plGuardarSabe();
 }
 // «Pon tu web» (SQL 500): sin web todavía, o después de «No tengo web».
 function plWebCaja(){
@@ -5536,14 +5747,9 @@ function plWebCaja(){
 async function plReleer(b){
   // 06w: volver a leer rehace lo que salió de la web; lo cambiado en «Lo que sabe» y sin guardar se guarda antes o no se lee.
   // (El trato y el aspecto no los toca la lectura: se quedan como estén.)
-  if (plSabeCambios()){
-    if (!(await crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado «Lo que sabe» y no lo has guardado. Lo guardamos antes de volver a leer tu web.',
-      si: 'Guardar y volver a leer', no: 'Cancelar' }))) return;
-    b.disabled = true;
-    const ok = await plGuardarSabe();
-    if (b.isConnected) b.disabled = false;
-    if (!ok) return;
-  }
+  if (!(await plGuardarAntes('volver a leer tu web'))) return;
+  if (Number(PL.alta?.lecturas_quedan ?? 1) <= 0) return coAviso('Hoy ya hemos leído tu web 5 veces. Mañana puedes otra vez.', false, 6000);
+  if (!(await pvPregunta({ titulo: 'Volver a leer tu web', si: 'Volver a leer', texto: [`Gasta ${plMil(PL.alta?.lectura_creditos || 100)} créditos, solo si podemos leerla. Tarda un par de minutos.`, 'Lo que has cambiado a mano se queda.'] }))) return;
   b.disabled = true;
   const r = await plRpc('mt_alta_releer', { p_slug: PL.slug, p_excluir: [...(PL.excluir || [])] });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || 'No se ha podido volver a leer tu web.'); }
@@ -6242,7 +6448,7 @@ async function plConexiones(silencioso){
   const [c, so, crm, co, me] = await Promise.all([plRpc('mt_mis_conexiones', { p_slug: slug }), plRpc('mt_panel_socios_estado', { p_slug: slug }),
     cxMod('conecta_crm') && typeof plCrmCargar === 'function' ? plCrmCargar(slug).catch(() => null) : null,
     cxMod('correo_ia') ? plRpc('mt_panel_correo_estado', { p_slug: slug }) : null,
-    cxMod('formularios_ads') ? plRpc('mt_panel_meta_estado', { p_slug: slug }) : null, intLeer()]);
+    cxMod('formularios_ads') ? plRpc('mt_panel_meta_estado', { p_slug: slug }) : null, intLeer(), cxMod('formularios_web') ? fwCargar() : null]);
   let ag = null;
   if (c.ok && c.agenda?.modulo && !c.agenda?.usa_calcom) ag = await plRpc('mt_agenda_config', { p_slug: slug });
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'conexiones') return;
@@ -6285,7 +6491,7 @@ function cxFilas(){
   if (ch.modulo) pon('chat', C, 'Chat web', !ch.hay ? ['Sin preparar'] : ch.interruptor === 'todos' ? (ch.detectado ? ['En tu web', 'ok'] : ['Falta ponerlo en tu web']) : ch.interruptor === 'pruebas' ? ['En pruebas'] : ['Apagado']);
   if (wa.modulo) pon('wa', C, 'WhatsApp', wa.conectado ? [wa.numero ? telVer(wa.numero) : 'Conectado', 'ok'] : wa.pedido_en ? ['Pedido'] : ['Sin conectar']);
   if (c.correo?.modulo) pon('correo', C, 'Correo', cxCorreoEst());
-  if (cxMod('formularios_web')) pon('formularios', C, 'Formularios', entradas(intFormularios()));
+  if (cxMod('formularios_web')) pon('formularios', C, 'Formularios', !PL.form?.claves?.length ? ['Sin conectar'] : PL.form.claves.some(x => x.leads) ? ['Conectado', 'ok'] : ['Falta probarlo']);
   if (cxMod('formularios_ads') && PME.datos?.modulo !== false) pon('meta', C, 'Meta Ads', cxMetaEst());
   if (cxMod('portales')) pon('portales', C, 'Portales', entradas(intGrupo('Portales')));
   if (ag.modulo) pon('agenda', H, 'Agenda de visitas', ag.usa_calcom ? ['Con Cal.com', 'ok'] : ag.modo === 'todos' ? ['Encendida', 'ok'] : ag.modo === 'pruebas' ? ['En pruebas'] : ['Apagada']);
@@ -6318,6 +6524,7 @@ function cxListaPintar(){ const l = $('#cx-lista'); if (l && VISTA === 'conexion
 function cxElegir(id){
   if (!$('#cx') || !PL.conex) return;
   if (!cxFilas().some(f => f.id === id)) return;
+  PL.formNueva = null;
   PL.cx = id; PL.cxDet = true; PL.waAbierto = false; PL.waEdit = null;
   $('#cx').classList.add('abierto');
   cxListaPintar();
@@ -6351,7 +6558,7 @@ function cxDetHtml(){
          <div class="acc"><button class="${ch.detectado ? 'cbtn' : 'btn corto'}" type="button" data-pl="irponer">${ch.detectado ? 'Ver la línea' : 'Ponlo en tu web'}</button></div>`, 'chat-web');
     case 'wa': return cxWaHtml();
     case 'correo': return pcoCaja(PCO.datos, c.correo);
-    case 'formularios': return cxInt('formularios');
+    case 'formularios': return fwHtml();
     case 'portales': return cxInt('portales');
     case 'meta': return pmeCaja(PME.datos);
     case 'agenda': return plAgendaHtml(c.agenda, puede) + (c.agenda?.usa_calcom || (PL.agenda?.centros || []).length ? cxInt('calendario') : '');
@@ -6401,6 +6608,77 @@ function plAgendaHtml(ag, puede){
         ${puede ? `<button class="cbtn sec" type="button" data-pl="centro" data-c="${esc(x.clave)}">Editar</button>` : ''}</li>`).join('')}</ul>` : ''}
     ${puede && !lleno ? `<div class="acc"><button class="${centros.length ? 'cbtn' : 'btn corto'}" type="button" data-pl="centro">Añadir centro</button></div>` : ''}`, 'agenda');
 }
+/* ---------- Formularios de la web y de Google Ads (SQL 556): el cliente crea la clave y la pone él ----------
+   La clave entera solo se enseña al crearla (en la base queda su huella). */
+const fwCodigo = r => `<script>
+document.addEventListener('submit', function (e) {
+  var f = e.target, d = new URLSearchParams({ clave: '${r.clave}' });
+  function v(s) { var c = f.querySelector(s); return c ? c.value.trim() : ''; }
+  var mail = v('input[type=email], input[name*="mail" i]'),
+      tel = v('input[type=tel], input[name*="tel" i], input[name*="phone" i]');
+  if ((!mail && !tel) || f.querySelector('input[type=password]')) return;
+  d.set('nombre', v('input[name*="nombre" i], input[name*="name" i]'));
+  d.set('email', mail); d.set('telefono', tel); d.set('mensaje', v('textarea'));
+  navigator.sendBeacon('${r.url}', d);
+}, true);
+<\/script>`;
+function fwCaja(k){
+  const d = PL.form, web = k === 'web', t = web ? 'Formulario de tu web' : 'Google Ads';
+  const ks = (d.claves || []).filter(x => (x.fuente || 'web') === k), n = PL.formNueva?.fuente === k ? PL.formNueva : null;
+  const paso = (i, tit, cuerpo = '') => `<div class="fw-paso"><i>${i}</i><b>${tit}</b>${cuerpo ? `<div>${cuerpo}</div>` : ''}</div>`;
+  const dato = (id, et, val) => `<div class="fw-dato"><span>${et}</span><div><input id="${id}" readonly value="${esc(val)}" aria-label="${et}"><button class="cbtn" type="button" data-fw="copiar" data-c="${id}">Copiar</button></div></div>`;
+  const pasos = !n ? '' : web
+    ? paso(1, 'Copia este código', `<pre class="fw-cod">${esc(fwCodigo(n))}</pre>
+        <div class="acc"><button class="btn corto" type="button" data-fw="copiar">Copiar el código</button>
+          <a class="cbtn" href="mailto:?subject=${encodeURIComponent('Conectar los formularios de nuestra web')}&body=${encodeURIComponent('Hola:\n\n¿Puedes pegar este código en nuestra web, justo antes de </body>, en todas las páginas? Con él, los formularios de contacto llegan también a nuestro panel.\n\n' + fwCodigo(n) + '\n\nGracias.')}">Enviárselo a quien lleva mi web</a></div>`)
+      + paso(2, 'Pégalo en tu web, justo antes de &lt;/body&gt;', '<p class="pl-meta">Como la línea del chat. Vale para todos los formularios que ya tienes.</p>')
+      + paso(3, 'Rellena un formulario para probar', '<p class="pl-meta">En unos segundos te llega el aviso y sale en «Formularios».</p>')
+    : paso(1, 'En Google Ads, abre tu anuncio con formulario', '<p class="pl-meta">Busca «Exportar clientes potenciales» y, dentro, «Integración con webhook».</p>')
+      + paso(2, 'Pega estos dos datos', dato('fw-url', 'URL del webhook', n.url) + dato('fw-clave', 'Clave', n.clave))
+      + paso(3, 'Pulsa «Enviar datos de prueba»', '<p class="pl-meta">Si Google dice que ha ido bien, ya está.</p>');
+  const lista = !ks.length ? '' : `<ul class="fw-lista">${ks.map(x => `<li><span><b>Clave acabada en ${esc(x.acaba_en || '…')}</b><small>${x.leads ? (x.leads === 1 ? '1 lead' : plMil(x.leads) + ' leads') + ', el último ' + esc(desdeEntonces(x.ultimo_lead_en).txt) : 'Aún no ha llegado ningún lead'}</small></span>
+      ${d.puede ? `<button class="cbtn sec" type="button" data-fw="quitar" data-id="${esc(x.canal_id)}">Quitar</button>` : ''}</li>`).join('')}</ul>`;
+  const boton = !d.puede ? (ks.length ? '' : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>') : n || ks.length >= 3 ? ''
+    : `<div class="acc"><button class="${ks.length ? 'cbtn' : 'btn corto'}" type="button" data-fw="crear" data-k="${k}">${ks.length ? 'Conectar otro' : 'Conectar'}</button></div>`;
+  return cxPanel(t, !ks.length ? '' : ks.some(x => x.leads) ? cxEst('Conectado', 'ok') : cxEst('Falta probarlo'), `<p class="pl-meta">${web ? 'Quien rellena un formulario en tu web entra como lead y tu equipo recibe el aviso.' : 'Los formularios de tus anuncios de Google entran como leads y tu equipo recibe el aviso.'}</p>${pasos}${
+    n ? '<p class="pv-nota" style="display:flex;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--tinta-suave)">' + PV_ICO.info + '<span>Cópialo ahora: por seguridad no lo volvemos a enseñar. Si lo pierdes, quita esta clave y crea otra.</span></p>' : ''}${lista}${boton}`, web ? 'formularios' : '');
+}
+function fwHtml(){
+  if (!PL.form?.ok) return cxPanel('Formularios', '', '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
+  return (cxMod('formularios_web') ? fwCaja('web') : '') + (cxMod('formularios_ads') ? fwCaja('google_ads') : '');
+}
+async function fwCargar(){
+  const slug = PL.slug, r = await plRpc('mt_panel_formulario_estado', { p_slug: slug });
+  if (slug !== PL.slug) return;
+  PL.form = r; cxListaPintar();
+  if (VISTA === 'conexiones' && PL.cx === 'formularios') cxDetPintar();
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest?.('[data-fw]'); if (!b || b.disabled) return;
+  const a = b.dataset.fw;
+  if (a === 'copiar'){
+    const i = b.dataset.c && document.getElementById(b.dataset.c), t = b.textContent;
+    try { await navigator.clipboard.writeText(i ? i.value : fwCodigo(PL.formNueva)); b.textContent = 'Copiado'; setTimeout(() => { if (b.isConnected) b.textContent = t; }, 1800); }
+    catch { if (i) i.select(); coAviso('Selecciónalo y cópialo con Ctrl+C.'); }
+    return;
+  }
+  if (a === 'crear'){
+    b.disabled = true;
+    const r = await plRpc('mt_panel_formulario_clave', { p_slug: PL.slug, p_fuente: b.dataset.k });
+    if (b.isConnected) b.disabled = false;
+    if (!r.ok) return coAviso(r.mensaje || 'No se ha podido conectar. Inténtalo en un momento.');
+    ph('formulario_conectado', { fuente: b.dataset.k });
+    PL.formNueva = { fuente: b.dataset.k, clave: r.clave, url: r.url };
+    return fwCargar();
+  }
+  if (a === 'quitar'){
+    if (!await pvPregunta({ titulo: 'Quitar este formulario', texto: ['Lo que llegue por él dejará de entrar en tu panel. Los leads que ya tienes se quedan.'], si: 'Quitar' })) return;
+    const r = await plRpc('mt_panel_formulario_quitar', { p_slug: PL.slug, p_canal: b.dataset.id });
+    if (!r.ok) return coAviso(r.mensaje || 'No se ha podido quitar.');
+    PL.formNueva = null; coAviso('Quitado.');
+    return fwCargar();
+  }
+});
 function plHorarioResumen(h){
   if (!h || typeof h !== 'object') return 'sin horario';
   const dias = PL_DIAS.filter(([k]) => (h[k] || []).length);
@@ -6861,6 +7139,7 @@ async function plPlan(silencioso){
   if (turno !== PL.turno || VISTA !== 'plan') return;
   if (!pl.ok) return pintaEn(PL_PLAN_CAB + plFallo(pl), silencioso);
   PL.info = pl; PL.cobro = co.plan !== undefined || co.precios ? co : null;
+  plFranjaPago();
   plMenu();   // al pagar, el menú enseña lo del plan nuevo sin recargar
   plPlanPintar(silencioso);
 }
@@ -6874,11 +7153,11 @@ const PL_MARCO_ID = { gratis: 'gratis', centro: 'centro', red: 'red', a_medida: 
 const plMarcoVa = () => !!PL_WEB && !(PL.marcoFallo && Date.now() - PL.marcoFallo < 5 * 60e3);
 function plPlanPintar(silencioso){
   if (silencioso && PL.marcoListo && plMarcoVa() && $('#pl-marco')){   // ya está a la vista: solo se le dice lo nuevo
-    plMarcoEnviar(); $('#pl-pie').outerHTML = plPlanPie(); return;
+    plMarcoEnviar(); $('#pl-situ').outerHTML = plSituHtml(); $('#pl-pie').outerHTML = plPlanPie(); return;
   }
   const marco = plMarcoVa();
   PL.marcoListo = false; clearTimeout(PL.marcoReloj);
-  pintaEn(PL_PLAN_CAB + (marco ? `<div class="pl-marco"><div class="pl-marco-esp">${esqueleto()}</div><iframe id="pl-marco" src="${PL_MARCO_URL}" title="Planes"></iframe></div>` : plPlanHtml()) + plPlanPie(), silencioso);
+  pintaEn(PL_PLAN_CAB + plSituHtml() + (marco ? `<div class="pl-marco"><div class="pl-marco-esp">${esqueleto()}</div><iframe id="pl-marco" src="${PL_MARCO_URL}" title="Planes"></iframe></div>` : plPlanHtml()) + plPlanPie(), silencioso);
   if (marco){
     PL.marcoReloj = setTimeout(() => { if ($(".pl-marco.va") || VISTA !== 'plan' || !$('#pl-marco')) return; PL.marcoFallo = Date.now(); plPlanPintar(true); }, 8000);
     return;
@@ -6902,9 +7181,13 @@ function plMarcoEstado(){
   }
   return { actual: PL_MARCO_ID[plan] || null, botones, precios,
     uso: { cifra: u.lim == null ? `${plMil(u.us)} ${u.que}` : `${plMil(u.quedan)} de ${plMil(u.lim)} ${u.que}`, sinLimite: u.lim == null, pct: u.pct, aviso: u.aviso,
-      sello: estado === 'impago' ? 'Pago pendiente' : co.cancela_al_final && co.periodo_fin ? `Se da de baja el ${plFecha(co.periodo_fin)}` : '',
+      sello: estado === 'impago' ? 'Pago pendiente' : '',
+      detalle: !co.con_suscripcion || estado !== 'activo' || !co.periodo_fin || co.cancela_al_final ? '' : co.periodo === 'anual' ? `Pagado hasta el ${plDia(co.periodo_fin)}.` : `Siguiente cobro: ${plDia(co.periodo_fin)}.`,
       portal: !!(co.tiene_portal && puede) },
-    creditosHoy: plEscalonYa(), cambiarCreditos: puede && (!!co.con_cobro || estado === 'lanzamiento'), creditos: plEscalon() || null,
+    periodo: co.con_suscripcion && estado === 'activo' ? (co.periodo === 'anual' ? 'anual' : 'mensual') : null, anual: !!PL.irAnual || (plan === 'gratis' && !!plElegido()?.anual),
+    pasarAnual: puede && !!co.con_cobro && !!co.con_suscripcion && estado === 'activo' && co.periodo === 'mensual' && !plPagoPendiente(),
+    fijoAnual: plPagaAnual(), noBaja: plPagaAnual() ? `Tu plan anual está pagado hasta el ${plDia(co.periodo_fin)}. Hasta entonces puedes subir, pero no bajar.` : '',
+    creditosHoy: plEscalonYa(), cambiarCreditos: puede && !plPagoPendiente() && (!!co.con_cobro || estado === 'lanzamiento'), creditos: plEscalon() || null,
     marca: PL_MARCO_ID[PL.planMarca] || null };
 }
 function plMarcoEnviar(){
@@ -6926,7 +7209,8 @@ window.addEventListener('message', async e => {
   if (m.tipo === 'mejorar' && ['centro', 'red'].includes(m.plan)){
     const es = plMarcoEstado(), bt = es.botones[m.plan];
     if (m.plan === 'centro' && (PL.info.escalones || []).some(x => Number(x.creditos) === m.creditos)) PL.escalon = m.creditos;
-    if (bt ? bt.texto && !bt.off : es.actual === 'centro' && m.plan === 'centro' && es.cambiarCreditos && plEscalon() !== plEscalonYa()){
+    const pasaAnual = es.actual === m.plan && es.pasarAnual && m.periodo === 'anual';   // 555: el mismo plan, por años
+    if (bt ? bt.texto && !bt.off : pasaAnual || es.actual === 'centro' && m.plan === 'centro' && es.cambiarCreditos && plEscalon() !== plEscalonYa()){
       PL.periodo = m.periodo === 'anual' ? 'anual' : 'mensual';
       b.dataset.q = m.plan;
       await plMejorar(b);
@@ -6939,10 +7223,12 @@ function plPlanPie(){
   const i = PL.info, co = PL.cobro || {}, plan = i.plan || co.plan || 'gratis', puede = !!(co.puede_cambiar ?? i.puede_cambiar);
   const pm = (co.precios || []).find(x => x.tipo === 'montaje');
   const montaje = puede && co.con_cobro && co.estado !== 'lanzamiento' && ['centro', 'red'].includes(plan);
+  const baja = puede && co.con_suscripcion && co.estado === 'activo' && !co.cancela_al_final;   // 555
   return `<p class="pl-pie" id="pl-pie">${[
     puede ? '' : 'El plan y los pagos los cambia solo quien administra la cuenta (la persona que la creó).', 'Precios sin IVA.',
-    montaje ? `<button type="button" data-pl="mejorar" data-q="montaje">Puesta en marcha con nosotros (${esc(pm ? plEur(pm.importe_eur) : '149 €')})</button>` : '',
-    PL.contrato?.hay ? '<button type="button" data-pl="contratopdf">Contrato</button>' : ''].filter(Boolean).join(' ')}</p>`;
+    montaje && co.puesta_pagada ? 'Puesta en marcha: pagada.' : montaje ? `<button type="button" data-pl="mejorar" data-q="montaje">Puesta en marcha con nosotros (${esc(pm ? plEur(pm.importe_eur) : '149 €')})</button>` : '',
+    PL.contrato?.hay ? '<button type="button" data-pl="contratopdf">Contrato</button>' : '',
+    baja ? `<button type="button" data-pg="baja">${plPagaAnual() ? 'No renovar' : 'Darme de baja'}</button>` : ''].filter(Boolean).join(' ')}</p>`;
 }
 // La tarjeta de un plan como en /precios: nombre, para quién, precio, la caja con las cifras, el botón y lo que incluye.
 const plEurN = n => `${plMil(Math.round(n))} €`;
@@ -6996,7 +7282,7 @@ function plUsoDatos(i, plan){
   const us = Number((conCr ? i.creditos_usados : i.usadas) || 0), que = conCr ? 'créditos' : 'conversaciones';
   const pct = lim ? Math.min(100, Math.round(100 * us / lim)) : 0, quedan = lim == null ? null : Math.max(0, lim - us);
   const aviso = lim == null ? '' : pct >= 100
-    ? `Se han acabado ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes. El asistente contesta sin IA y avisa a tu equipo${plan === 'gratis' ? '' : ', y el agente de correo para'} hasta el día 1.`
+    ? `Se han acabado ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes. ${plan === 'gratis' ? 'Hasta el día 1, el chat da tu teléfono y tu correo.' : 'El asistente contesta sin IA y avisa a tu equipo, y el agente de correo para hasta el día 1.'}`
     : pct >= 80 ? `Llevas el ${pct} % de ${que === 'créditos' ? 'los' : 'las'} ${que} de este mes.` : '';
   if (conCr && lim != null && pct >= 80) phUnaVez('creditos' + (pct >= 100 ? 100 : 80), 'creditos_aviso', { nivel: pct >= 100 ? 100 : 80, pct, plan });   // PostHog (03/12)
   return { lim, us, que, pct, quedan, aviso };
@@ -7012,7 +7298,13 @@ function plUsoTarjeta(i, plan, sello, portal){
 // El botón de un plan que no es el tuyo: su texto (o por qué no se puede). Lo usan las tarjetas de la web y las de reserva.
 function plBotonPlan(p, plan, puede){
   const i = PL.info, co = PL.cobro || {};
-  if (!puede || plan === 'a_medida' || (plan === 'red' && p.codigo === 'centro' && !co.con_cobro)) return null;
+  if (!puede || plan === 'a_medida' || plPagoPendiente() || (plan === 'red' && p.codigo === 'centro' && !co.con_cobro)) return null;
+  // 555: con un plan pagado se puede subir (pagando la diferencia) o bajar al acabar el mes; con el año pagado, solo subir.
+  if (co.con_cobro && co.con_suscripcion && co.estado === 'activo'){
+    const baja = plan === 'red' && p.codigo === 'centro';
+    if (baja && plPagaAnual()) return { aviso: `Tu plan anual está pagado hasta el ${plDia(co.periodo_fin)}. Hasta entonces no se puede bajar.` };
+    return { texto: `${baja ? 'Bajar' : 'Pasar'} a ${plNombrePlan(p.codigo, p.nombre)}` };
+  }
   // 504: no se baja con más personas de las que caben.
   const sobran = p.usuarios != null ? Number(i.usuarios_usados || 0) - Number(p.usuarios) : 0;
   if (sobran > 0) return { aviso: `Tu plan nuevo incluye ${p.usuarios} ${Number(p.usuarios) === 1 ? 'usuario' : 'usuarios'}: quita a ${sobran} ${sobran === 1 ? 'persona' : 'personas'} antes de cambiar.` };
@@ -7102,7 +7394,7 @@ function plCreditos(i, plan){
   const equiv = lim == null ? '' : `<p class="pl-equiv">Te quedan ${plMil(quedan)} créditos, ${plEquiv(quedan, soloChat)}.</p>`;
   if (lim != null && pct >= 80) phUnaVez('creditos' + (pct >= 100 ? 100 : 80), 'creditos_aviso', { nivel: pct >= 100 ? 100 : 80, pct, plan });   // PostHog (03/12)
   const aviso = lim == null ? '' : pct >= 100
-    ? `<p class="pl-meta pl-aviso lleno">Se han acabado los créditos de este mes. El asistente contesta sin IA y avisa a tu equipo${soloChat ? '' : ', y el agente de correo para'} hasta el día 1.</p>`
+    ? `<p class="pl-meta pl-aviso lleno">Se han acabado los créditos de este mes. ${soloChat ? 'Hasta el día 1, el chat da tu teléfono y tu correo.' : 'El asistente contesta sin IA y avisa a tu equipo, y el agente de correo para hasta el día 1.'}</p>`
     : pct >= 80 ? `<p class="pl-meta pl-aviso">Llevas el ${pct} % de los créditos de este mes.</p>` : '';
   const lista = grupos.length ? `<ul class="pl-desglose">${grupos.map(([t, x, c, det]) =>
     `<li><i class="${c}"></i><span>${t} <b>${plMil(x.creditos)}</b> · ${esc(det(x))}</span></li>`).join('')}</ul>` : '';
@@ -7121,13 +7413,14 @@ function plCreditosPlan(i, p){
    de serie, el que ya tiene el cliente o el más pequeño. Con él van el precio, el botón y planes-mejorar. */
 /* El escalón que eligió en /precios (?plan=individual&creditos=10000) y que el alta guardó en este navegador
    (localStorage «simplia-plan-elegido», 7 días). Se lee una vez por carga y deja el selector de Individual ahí. */
-function plEscalonElegido(){
+function plElegido(){
   try {
     const v = JSON.parse(localStorage.getItem('simplia-plan-elegido') || 'null');
-    if (v && v.plan === 'individual' && Date.now() - (v.t || 0) < 7 * 864e5) return Number(v.creditos) || null;
+    if (v && Date.now() - (v.t || 0) < 7 * 864e5) return v;
   } catch {}
   return null;
 }
+function plEscalonElegido(){ const v = plElegido(); return v?.plan === 'individual' ? Number(v.creditos) || null : null; }
 function plEscalon(){
   const es = (PL.info?.escalones || []).map(e => Number(e.creditos));
   if (es.length && !PL.escalonLeido){
@@ -7204,13 +7497,14 @@ async function plCuerpoError(r){
 async function plMejorar(b){
   if (PL.ocupado) return;
   const que = b.dataset.q, co = PL.cobro || {};
-  if (co.con_cobro && ['centro', 'red'].includes(que) && ['centro', 'red'].includes(co.plan) && co.estado !== 'lanzamiento'){
-    const si = await crPreguntar({ titulo: que === 'centro' && co.plan === 'centro' ? `¿Cambiar a ${plMil(plEscalon())} créditos al mes?` : `¿Cambiar al plan ${PL_PLAN[que]}?`, texto: 'Se cobra ahora la parte de los días que quedan hasta tu próxima factura.', si: 'Cambiar de plan', no: 'No, dejarlo' });
-    if (!si) return;
-  }
+  // 555: con un plan ya pagado, primero se enseña lo que se paga hoy (o cuándo cambia)
+  if (co.con_cobro && ['centro', 'red'].includes(que) && co.con_suscripcion) return plCambio(que, PL.periodo);
+  // Antes de pagar un año por primera vez: que se sepa que no hay vuelta atrás
+  if (co.con_cobro && ['centro', 'red'].includes(que) && PL.periodo === 'anual' && !(await pvPregunta({ titulo: `${PL_PLAN[que]}, pago anual`, si: 'Ir al pago',
+    texto: ['Pagas el año entero por adelantado y te sale más barato.', 'Durante ese año puedes subir de plan, pero no cancelar ni bajar.'] }))) return;
   PL.ocupado = true; b.disabled = true;
   ph('plan_mejorar', { que, de: co.plan || PL.info?.plan || '', periodo: PL.periodo, ...(que === 'centro' && plEscalon() ? { creditos: plEscalon() } : {}) });
-  if (que === 'centro') { try { localStorage.removeItem('simplia-plan-elegido'); } catch {} }
+  if (que !== 'montaje') { try { localStorage.removeItem('simplia-plan-elegido'); } catch {} }
   try {
     const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...(que === 'centro' && plEscalon() ? { creditos: plEscalon() } : {}), ...(location.pathname.startsWith('/staging/') ? { entorno: 'staging' } : {}) } });
     const d = await plCuerpoError(r);
@@ -7218,6 +7512,7 @@ async function plMejorar(b){
     if (!d?.accion) return coAviso(d?.error || 'No se ha podido hacer el cambio. Inténtalo de nuevo en un momento.');
     if ((d.accion === 'pago' || d.accion === 'portal') && d.url){ location.href = d.url; return; }
     if (d.accion === 'portal') return plPortal();
+    if (!['lanzamiento', 'cambiado', 'extra_anadido'].includes(d.accion)) return plCobroDicho(plVent(), d, que);
     coAviso(d.accion === 'lanzamiento' ? `Listo: tienes el plan ${PL_PLAN[que] || ''} sin cobro mientras dure el lanzamiento.` : d.mensaje || 'Hecho.');
     if (['cambiado', 'extra_anadido', 'lanzamiento'].includes(d.accion)) setTimeout(() => { if (VISTA === 'plan') plPlan(true); }, d.accion === 'lanzamiento' ? 300 : 3000);
   } catch { coAviso('No se ha podido conectar. Inténtalo de nuevo en un momento.'); }
@@ -7234,6 +7529,262 @@ async function plPortal(b){
   } catch { coAviso('No se ha podido conectar. Inténtalo de nuevo en un momento.'); }
   finally { if (b?.isConnected) b.disabled = false; }
 }
+
+/* >>> EL PAGO DEL PLAN (11/12/2026, SQL 555)
+   ============================================================
+   · Cambiar de plan (o pasar a anual) enseña antes lo que se paga hoy y no da nada hasta que el banco lo acepta.
+   · Anual pagado: no se cancela ni se baja hasta que acaba.
+   · Impago: 3 días laborables. La franja de arriba (plFranjaPago) sale en todo el panel.
+   · Lo pendiente (baja pedida, cambio a fin de mes, fin del lanzamiento…) va encima de las tarjetas (plSituHtml).
+   ============================================================ */
+const PV_ICO = {
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  flecha: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  ojo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>',
+  info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg>',
+  tarjeta: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg>',
+  dia: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  cambio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>',
+  banco: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
+  gente: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 11l4 4M21 11l-4 4"/></svg>',
+  menos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',
+  web: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.4 5.3 3.4 8.5s-1 6-3.4 8.5c-2.4-2.5-3.4-5.3-3.4-8.5s1-6 3.4-8.5z"/></svg>'
+};
+// «11 de enero»; con el año si queda lejos (un plan anual)
+const plDia = t => { if (!t) return ''; const d = new Date(t), lejos = Math.abs(d - Date.now()) > 300 * 864e5;
+  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', ...(lejos ? { year: 'numeric' } : {}), timeZone: 'Europe/Madrid' }); };
+const plDiaSem = t => t ? new Date(t).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).replace(',', '') : '';
+const plHoyMadrid = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
+const plEur2 = n => { const [e, c] = Number(n).toFixed(2).split('.'); return plMil(e) + (c === '00' ? '' : ',' + c) + ' €'; };
+// Las fechas que dice el servidor (10/01/2027), como en el resto del panel (10 de enero)
+const plSinBarras = t => String(t || '').replace(/(\d{2})\/(\d{2})\/(\d{4})/g, (_, d, m, a) => plDia(`${a}-${m}-${d}T12:00:00`));
+const plPlanLargo = (plan, cr) => (PL_PLAN[plan] || '') + (plan === 'centro' && cr ? `, ${plMil(cr)} créditos` : '');
+const plManda = () => !!(PL.cobro?.puede_cambiar ?? PL.info?.puede_cambiar);
+const plPagaAnual = () => !!(PL.cobro?.con_suscripcion && PL.cobro.periodo === 'anual' && PL.cobro.estado !== 'gratis');
+// Mientras hay un pago a medias no se cambia de plan: primero eso.
+const plPagoPendiente = () => { const c = PL.cobro || {}; return c.estado === 'impago' || !!c.deuda || !!c.pago_en_camino; };
+
+async function plCobroMirar(){
+  const slug = PL.slug, c = await plRpc('mt_cobro_info', { p_slug: slug });
+  if (slug !== PL.slug || (c.plan === undefined && !c.precios)) return null;
+  PL.cobro = c; plFranjaPago();
+  return c;
+}
+
+/* ---------- la franja de arriba ---------- */
+function plFranjaPago(){
+  document.getElementById('plFranja')?.remove();
+  const c = PL.cobro, main = document.querySelector('#app main');
+  if (!main || !PL.ver || !c) return;
+  let f = null;
+  if (c.estado === 'impago' && c.impago?.free){
+    const ultimo = plHoyMadrid() >= c.impago.ultimo;
+    f = { ico: 'ojo', t: 'No hemos podido cobrarte.',
+      x: ultimo ? `Hoy es el último día. El ${plDiaSem(c.impago.free)} tu cuenta pasa a Free.` : `Si no pagas antes del ${plDiaSem(c.impago.free)}, tu cuenta pasa a Free.`,
+      b: plManda() ? ['pagar', 'Pagar ahora'] : null };
+    if (!f.b) f.x += ' Avisa a quien administra la cuenta.';
+  } else if (c.estado === 'lanzamiento' && c.lanzamiento_fin && c.con_cobro && (new Date(c.lanzamiento_fin) - Date.now()) < 6 * 864e5){
+    f = { az: true, ico: 'dia', t: `Tu plan es gratis hasta el ${plDia(c.lanzamiento_fin)}.`, x: 'Después, tu cuenta pasa a Free.', b: plManda() ? ['plan', 'Seguir con mi plan'] : null };
+  }
+  if (!f) return;
+  const d = document.createElement('div');
+  d.id = 'plFranja'; d.className = 'pv-franja' + (f.az ? ' az' : ''); d.setAttribute('role', 'status');
+  d.innerHTML = `${PV_ICO[f.ico]}<p><b>${esc(f.t)}</b> ${esc(f.x)}</p>${f.b ? `<button class="btn corto" type="button" data-pg="${f.b[0]}">${f.b[1]}</button>` : ''}`;
+  main.prepend(d);
+}
+
+/* ---------- lo pendiente, encima de las tarjetas de Plan y uso ---------- */
+function plSituHtml(){
+  const c = PL.cobro || {}, manda = plManda(), f = [];
+  const fila = (ico, t, x, boton, mal) => f.push(`<div class="pv-fila${mal ? ' mal' : ''}"><span class="pv-fico">${PV_ICO[ico]}</span><div class="pv-ftx"><b>${esc(t)}</b><p>${esc(x)}</p></div>${
+    boton && manda ? `<button class="${boton[2] ? 'cbtn sec' : 'btn corto'}" type="button" data-pg="${boton[0]}">${boton[1]}</button>` : ''}</div>`);
+  const pago = c.pago_en_camino?.estado;
+  if (pago === 'fallido') fila('tarjeta', 'El banco no ha aceptado tu pago', 'No se te ha cobrado nada. Puedes probar con otra tarjeta.', ['pagar', 'Pagar ahora'], true);
+  else if (pago) fila('banco', 'Tu banco está confirmando el pago', 'Puede tardar unos días. En cuanto llegue, tu plan se activa solo.');
+  else if (c.deuda) fila('tarjeta', 'Tienes un cobro sin pagar', 'Por eso tu cuenta está en Free. Al pagarlo vuelves a tu plan, con todo como estaba.', ['pagar', 'Pagar ahora'], true);
+  if (c.estado === 'activo' && c.cancela_al_final && c.periodo_fin)
+    fila('dia', `Tu plan acaba el ${plDia(c.periodo_fin)}`, 'Ese día tu cuenta pasa a Free. No se borra nada.', ['seguir', 'Seguir con mi plan']);
+  if (c.estado === 'activo' && c.cambio_programado?.plan){
+    const k = c.cambio_programado;
+    fila('cambio', `El ${plDia(k.desde)} pasas a ${k.nombre || plPlanLargo(k.plan, k.creditos)}`, `Hasta entonces sigues con ${plPlanLargo(c.plan, c.creditos_escalon) || 'tu plan'}.`, ['deshacer', 'No cambiar', true]);
+  }
+  if (c.estado === 'lanzamiento' && c.lanzamiento_fin && c.con_cobro && !document.getElementById('plFranja'))
+    fila('dia', `Tu plan es gratis hasta el ${plDia(c.lanzamiento_fin)}`, 'Para seguir con él después, elige cómo pagarlo. Si no, ese día pasas a Free.', ['plan', 'Seguir con mi plan']);
+  const n = Number(c.personas_en_espera || 0);
+  if (n) fila('gente', n === 1 ? 'Hay 1 persona que ya no puede entrar' : `Hay ${n} personas que ya no pueden entrar`, 'Tu plan no las incluye. Si vuelves a Equipo, entran otra vez.');
+  return f.length ? `<section class="panel pv-situ" id="pl-situ" aria-label="Lo pendiente de tu plan">${f.join('')}</section>` : '<div id="pl-situ" hidden></div>';
+}
+
+/* ---------- la ventana ---------- */
+function plVent(){
+  document.getElementById('plVent')?.close();
+  const d = document.createElement('dialog');
+  d.id = 'plVent'; d.className = 'pv'; d.setAttribute('aria-labelledby', 'pv-t');
+  d.addEventListener('cancel', e => { if (d.dataset.ocupado) e.preventDefault(); });
+  d.addEventListener('close', () => { d.id = ''; d.remove(); });
+  d.addEventListener('click', e => { if (!d.dataset.ocupado && (e.target === d || e.target.closest('[data-pv="cerrar"]'))) d.close(); });
+  document.body.append(d);
+  d.showModal();
+  return d;
+}
+const pvCab = t => `<div class="pv-cab"><h3 id="pv-t">${esc(t)}</h3><button class="pv-x" type="button" data-pv="cerrar" aria-label="Cerrar">${PV_ICO.x}</button></div>`;
+const pvPie = b => `<div class="pv-pie">${b}</div>`;
+const pvVolver = (t = 'Volver') => `<button class="cbtn sec" type="button" data-pv="cerrar">${t}</button>`;
+function pvCarga(v, t){ v.innerHTML = pvCab(t) + '<div class="pv-cuerpo"><div class="pv-esq" role="status" aria-label="Cargando"><i></i><i></i><i style="width:70%"></i></div></div>' + pvPie(pvVolver()); }
+// El final de una ventana: un sello, qué ha pasado y un botón. tono: ok | mal | az
+function pvFin(v, { tono = 'ok', ico, titulo, texto = '', boton, url }){
+  if (!v.isConnected) return;
+  delete v.dataset.ocupado;
+  v.innerHTML = `<div class="pv-fin" role="status"><span class="pv-sello ${tono}">${PV_ICO[ico || (tono === 'ok' ? 'ok' : tono === 'mal' ? 'ojo' : 'info')]}</span><h3 id="pv-t">${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}</div>`
+    + pvPie(url ? `${pvVolver('Ahora no')}<a class="btn" href="${esc(url)}">${esc(boton || 'Seguir')}</a>` : `<button class="btn" type="button" data-pv="cerrar">${esc(boton || 'Entendido')}</button>`);
+  v.querySelector('.pv-pie .btn')?.focus();
+}
+function pvOcupada(v, b, txt){ v.dataset.ocupado = '1'; v.querySelectorAll('button').forEach(x => { x.disabled = true; }); b.innerHTML = `<span class="pv-gira" aria-hidden="true"></span>${esc(txt)}`; }
+// Una pregunta corta. Devuelve true si se pulsa el botón azul.
+function pvPregunta({ titulo, texto, si }){
+  return new Promise(fin => {
+    const v = plVent(); let r = false;
+    v.innerHTML = pvCab(titulo) + `<div class="pv-cuerpo">${texto.map(t => `<p>${esc(t)}</p>`).join('')}</div>` + pvPie(pvVolver() + `<button class="btn" type="button" data-pv="si">${esc(si)}</button>`);
+    v.addEventListener('close', () => fin(r));
+    const b = v.querySelector('[data-pv="si"]');
+    b.addEventListener('click', () => { r = true; v.close(); });
+    b.focus();
+  });
+}
+async function plCobroLlama(que, mas = {}){
+  try {
+    const r = await supabase.functions.invoke('planes-mejorar', { body: { slug: PL.slug, que, periodo: PL.periodo, peticion: plId(), ...mas,
+      ...(location.pathname.startsWith('/staging/') ? { entorno: 'staging' } : {}) } });
+    const d = await plCuerpoError(r);
+    return d?.accion ? d : { error: d?.error || 'No se ha podido completar. Inténtalo de nuevo en un momento.' };
+  } catch { return { error: 'No se ha podido conectar. Inténtalo de nuevo en un momento.' }; }
+}
+// Lo que contesta planes-mejorar, dicho en la ventana.
+function plCobroDicho(v, d, que){
+  if (d.error) return pvFin(v, { tono: 'mal', titulo: 'No se ha podido', texto: d.error });
+  if (d.accion === 'pago' && d.url){ v.dataset.ocupado = '1'; location.href = d.url; return; }
+  if (d.accion === 'tarjeta') return pvFin(v, { tono: 'az', ico: 'tarjeta', titulo: 'Hace falta una tarjeta', texto: d.mensaje, url: d.url, boton: 'Añadir tarjeta' });
+  if (d.accion === 'confirmar'){
+    const firma = /confirmes/.test(d.mensaje || '');
+    return pvFin(v, { tono: firma ? 'az' : 'mal', ico: firma ? 'banco' : 'tarjeta', titulo: firma ? 'Confirma el pago con tu banco' : 'El banco no ha aceptado el pago', texto: d.mensaje, url: d.url, boton: firma ? 'Confirmar el pago' : 'Pagar con otra tarjeta' });
+  }
+  if (d.accion === 'cambiado') return plCambioEsperar(v, d);
+  if (['programado', 'hecho'].includes(d.accion)){ pvFin(v, { titulo: 'Hecho', texto: plSinBarras(d.mensaje).replace(/^Hecho:\s*/, '').replace(/^./, x => x.toUpperCase()) }); return plPlanAlDia(); }
+  if (d.accion === 'en_camino'){ pvFin(v, { tono: 'az', ico: 'banco', titulo: 'Tu banco está confirmando el pago', texto: 'Puede tardar unos días. En cuanto llegue, tu plan se activa solo.' }); return plPlanAlDia(); }
+  if (d.accion === 'lanzamiento'){ pvFin(v, { titulo: `Ya tienes el plan ${PL_PLAN[que] || ''}`, texto: 'Sin cobro mientras dure el lanzamiento.' }); return plPlanAlDia(); }
+  pvFin(v, { tono: 'az', titulo: d.accion === 'no_se_puede' ? 'Ahora mismo no se puede' : 'Un momento', texto: plSinBarras(d.mensaje) || 'No se ha podido hacer el cambio.' });
+}
+async function plPlanAlDia(){ if (VISTA === 'plan') await plPlan(true); else await plCobroMirar(); }
+// Pagado: el plan llega por el aviso de Stripe en unos segundos. Hasta verlo puesto no se dice que está.
+async function plCambioEsperar(v, d){
+  v.dataset.ocupado = '1';
+  v.innerHTML = '<div class="pv-fin" role="status"><span class="pv-sello az"><span class="pv-gira"></span></span><h3 id="pv-t">Pago confirmado</h3><p>Estamos activando tu plan.</p></div>' + pvPie('');
+  const slug = PL.slug;
+  for (let k = 0; k < 15; k++){
+    await new Promise(r => setTimeout(r, k ? 2000 : 1200));
+    if (PL.slug !== slug || !v.isConnected) return;
+    const c = await plCobroMirar();
+    if (c && c.plan === d.plan && c.estado === 'activo' && (!d.periodo || c.periodo === d.periodo) && (!d.creditos || Number(c.creditos_escalon) === Number(d.creditos))){
+      await plPlanAlDia();
+      return pvFin(v, { titulo: `Ya tienes ${plPlanLargo(d.plan, d.creditos)}`, texto: d.periodo === 'anual' ? `Pagado hasta el ${plDia(c.periodo_fin)}.` : '' });
+    }
+  }
+  pvFin(v, { tono: 'az', ico: 'banco', titulo: 'Pago confirmado', texto: 'Tu plan se activa en unos minutos. No hace falta que pagues otra vez.' });
+}
+
+/* ---------- cambiar de plan con uno ya pagado ---------- */
+async function plCambio(que, periodo){
+  const creditos = que === 'centro' ? plEscalon() : null, co = PL.cobro || {}, anual = periodo === 'anual';
+  const largo = plPlanLargo(que, creditos);
+  const soloAnual = que === co.plan && anual && co.periodo !== 'anual' && (que !== 'centro' || creditos === plEscalonYa());
+  const titulo = soloAnual ? 'Pasar a pago anual' : `Cambiar a ${largo}`;
+  const v = plVent(); pvCarga(v, titulo);
+  const mas = { periodo, ...(creditos ? { creditos } : {}) };
+  const d = await plCobroLlama(que, { ...mas, previa: true });
+  if (!v.isConnected) return;
+  if (d.accion !== 'previa') return plCobroDicho(v, d, que);
+  const antes = plPlanLargo(co.plan, co.creditos_escalon), nota = t => `<p class="pv-nota">${PV_ICO.info}<span>${esc(t)}</span></p>`;
+  const pr = (co.precios || []).find(x => x.tipo === 'plan' && x.plan === que && x.periodo === periodo && (que !== 'centro' || x.creditos == null || Number(x.creditos) === creditos));
+  const cuota = pr ? `${plEur2(pr.importe_eur)} al ${anual ? 'año' : 'mes'} + IVA` : '';
+  const de = `<p class="pv-de"><span>${esc(soloAnual ? 'Pago mensual' : antes)}</span>${PV_ICO.flecha}<b>${esc(soloAnual ? 'Pago anual' : largo)}</b></p>`;
+  let ocupado;
+  if (d.tipo === 'programar'){
+    const s = Number(d.sobran || 0);
+    v.innerHTML = pvCab(titulo) + `<div class="pv-cuerpo"><dl class="pv-cta"><div><dt>Hasta el ${esc(plDia(d.desde))}</dt><dd>Sigues con ${esc(antes)}</dd></div><div><dt>Desde ese día</dt><dd>${esc(cuota || largo)}</dd></div></dl>
+      ${s ? nota(s === 1 ? 'Ese día 1 persona de tu equipo dejará de poder entrar. Si vuelves a Equipo, entra otra vez.' : `Ese día ${s} personas de tu equipo dejarán de poder entrar. Si vuelves a Equipo, entran otra vez.`) : ''}
+      ${d.quita_baja ? nota('Habías pedido la baja: si cambias de plan, se anula.') : ''}</div>`
+      + pvPie(pvVolver() + `<button class="btn" type="button" data-pv="si">Cambiar el ${esc(plDia(d.desde))}</button>`);
+    ocupado = 'Guardando…';
+  } else if (d.sepa || !d.tarjeta){
+    v.innerHTML = pvCab(titulo) + `<div class="pv-cuerpo"><p>Para cambiar de plan al momento hace falta una tarjeta.${d.sepa ? ' Un adeudo en cuenta tarda días en confirmarse, y hasta entonces no podríamos darte el plan.' : ''}</p><p>Añádela y vuelve a elegir el plan. No se te cobra nada por añadirla.</p></div>`
+      + pvPie(pvVolver() + '<button class="btn" type="button" data-pv="si">Añadir tarjeta</button>');
+    ocupado = 'Abriendo…';
+  } else {
+    const marca = String(d.tarjeta.marca || 'tarjeta').replace(/^./, x => x.toUpperCase());
+    v.innerHTML = pvCab(titulo) + `<div class="pv-cuerpo">${de}<dl class="pv-cta"><div class="hoy"><dt>Pagas hoy</dt><dd>${esc(plEur2(d.hoy_eur))}<small>IVA incluido</small></dd></div>
+        ${cuota ? `<div><dt>Desde el ${esc(plDia(d.siguiente))}</dt><dd>${esc(cuota)}</dd></div>` : ''}<div><dt>Con tu tarjeta</dt><dd>${esc(marca)} acabada en ${esc(d.tarjeta.ultimos)}</dd></div></dl>
+      ${anual ? nota(`El pago anual dura hasta el ${plDia(d.siguiente)}. Hasta entonces no se puede cancelar ni bajar de plan.`) : ''}
+      ${d.quita_baja ? nota('Habías pedido la baja: si cambias de plan, se anula.') : ''}
+      ${d.quita_cambio ? nota('Se anula el cambio de plan que tenías para fin de mes.') : ''}</div>`
+      + pvPie(pvVolver() + `<button class="btn" type="button" data-pv="si">Pagar ${esc(plEur2(d.hoy_eur))}</button>`);
+    ocupado = 'Confirmando el pago…';
+  }
+  const hace = v.querySelector('[data-pv="si"]');
+  hace.addEventListener('click', async () => {
+    pvOcupada(v, hace, ocupado);
+    ph('plan_mejorar', { que, de: co.plan || '', periodo, ...(creditos ? { creditos } : {}) });
+    const r = await plCobroLlama(que, mas);
+    ph('plan_mejorar_resultado', { que, accion: r.accion || 'error' });
+    delete v.dataset.ocupado;
+    if (r.accion === 'tarjeta' && r.url){ location.href = r.url; return; }
+    plCobroDicho(v, r, que);
+  });
+  hace.focus();
+}
+
+/* ---------- la baja, pagar lo pendiente y echarse atrás ---------- */
+function plBaja(){
+  const c = PL.cobro || {}, anual = plPagaAnual(), v = plVent();
+  const li = (t, si) => `<li${si ? ' class="si"' : ''}>${PV_ICO[si ? 'ok' : 'menos']}<span>${esc(t)}</span></li>`;
+  v.innerHTML = pvCab(anual ? 'No renovar tu plan' : 'Darte de baja') + `<div class="pv-cuerpo"><p>Sigues con <b>${esc(PL_PLAN[c.plan] || 'tu plan')}</b> hasta el <b>${esc(plDia(c.periodo_fin))}</b> y no te cobramos más. Ese día tu cuenta pasa a Free:</p>
+      <ul class="pv-pierde">${li('Tu agente sigue en el chat de tu web, pero ya no contesta por WhatsApp ni por correo.')}${li('Dejamos de leer tu buzón y borramos la contraseña que guardamos.')}${li('Tus leads y tus conversaciones se quedan.', true)}</ul></div>`
+    + pvPie(`<button class="cbtn sec pv-roja" type="button" data-pv="si">${anual ? 'No renovar' : 'Darme de baja'}</button><button class="btn" type="button" data-pv="cerrar">Seguir con mi plan</button>`);
+  const b = v.querySelector('[data-pv="si"]');
+  b.addEventListener('click', async () => {
+    pvOcupada(v, b, 'Un momento…'); ph('plan_baja', { plan: c.plan || '', periodo: c.periodo || '' });
+    const r = await plCobroLlama('baja'); delete v.dataset.ocupado; plCobroDicho(v, r, 'baja');
+  });
+  v.querySelector('.pv-pie .btn').focus();
+}
+async function plPagar(){
+  const v = plVent(); pvCarga(v, 'Abriendo el pago');
+  const r = await plCobroLlama('pagar');
+  if (v.isConnected) plCobroDicho(v, r, 'pagar');
+}
+async function plHacer(que, b){
+  const t = b?.innerHTML;
+  if (b){ b.disabled = true; b.innerHTML = '<span class="pv-gira" style="vertical-align:-3px"></span>'; }
+  const r = await plCobroLlama(que);
+  if (b?.isConnected){ b.disabled = false; b.innerHTML = t; }
+  if (r.error || r.accion !== 'hecho') return plCobroDicho(plVent(), r, que);
+  coAviso(r.mensaje || 'Hecho.', false, 5000);
+  await plPlanAlDia();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-pg]'); if (!b || b.disabled) return;
+  const a = b.dataset.pg;
+  if (a === 'pagar') return plPagar();
+  if (a === 'baja') return plBaja();
+  if (a === 'seguir' || a === 'deshacer') return plHacer(a, b);
+  if (a === 'plan'){   // fin del lanzamiento: pagar el plan que ya tiene
+    const c = PL.cobro || {};
+    if (c.plan === 'centro' && c.creditos_escalon) PL.escalon = Number(c.creditos_escalon);
+    PL.periodo = c.periodo === 'anual' ? 'anual' : 'mensual';
+    b.dataset.q = c.plan; return plMejorar(b);
+  }
+});
+/* <<< EL PAGO DEL PLAN */
 
 /* >>> CONECTA TU CRM (módulo) */
 /* ============================================================
@@ -8314,6 +8865,7 @@ async function plWebPoner(b){
     return;
   }
   ph('alta_web_puesta', { desde: 'asistente' });
+  PL.releyendo = PL.webForm = false;
   PL.alta = r; PL.leyendoVisto = Date.now();
   await plAsistente(true);
 }
@@ -8388,6 +8940,7 @@ document.addEventListener('click', async e => {
   if (a === 'cxvolver') return cxVolver();
   if (a === 'waver'){ PL.waAbierto = true; return cxDetPintar(); }
   if (a === 'releer') return plReleer(b);
+  if (a === 'webcambiar' || a === 'webno') return plWebCambiar(a === 'webcambiar');
   if (a === 'guardar') return plBotonGuardar();
   if (a === 'datover') return plDatoVer(b.dataset.c);
   if (a === 'confirmar') return plConfirmar(b);
@@ -8466,6 +9019,8 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('submit', e => {
+  const fg = e.target.closest?.('form[data-pl="contactoguarda"]');
+  if (fg){ e.preventDefault(); return plContactoGuardar(fg); }
   const fc = e.target.closest?.('form[data-pl="contacto"]');
   if (fc){ e.preventDefault(); return plContactoEnviar(fc); }
   const f = e.target.closest?.('form[data-pl="probar"]'); if (!f) return;
@@ -8520,7 +9075,7 @@ function irA(v){
   // Al pasar de Correo a Idealista (o al revés) la búsqueda empieza de cero.
   if ((v === 'correo' || v === 'idealista') && CO.realVista !== v){ CO.realBusca = ''; CO.realVista = v; }
   if (v === 'correo' && correoPermitido()) return pintarCorreo();
-  if (v === 'idealista' && correoPermitido()) return pintarIdealista();
+  if (v === 'idealista' && correoPermitido() && !(plCorreoDelPlan() && plFueraDelPlan(v))) return pintarIdealista();
   // 05/12: sin acceso al correo, una pantalla que lo explica; antes caía en Configuración,
   // que no pinta si la vista no es «ajustes», y se quedaba el esqueleto gris.
   if (v === 'correo' || v === 'idealista') return pintarNoIncluido(v);
@@ -8825,9 +9380,12 @@ const CO_EN_PRODUCCION = location.hostname === 'panel.simpliaspain.com' && !loca
 const CO_MAQUETA = false;
 function correoPermitido(){
   if (!TENANT) return false;
+  if (plCorreoDelPlan()) return true;
   if (CO_EN_PRODUCCION) return CO_EMPRESAS_CON_ACCESO.includes(TENANT.slug);
   return esSimplia() || CO_EMPRESAS_EN_PRUEBAS.includes(TENANT.slug);
 }
+// 556: quien paga un plan con el agente de correo entra en su Correo. Su buzón lo conecta en Conexiones.
+function plCorreoDelPlan(){ return PL.slug === TENANT?.slug && ['centro', 'red'].includes(PL.info?.plan) && !plFueraDelPlan('correo'); }
 // Añadir y quitar usuarios: el administrador de la empresa (o el equipo de Simplia).
 const esAdminCorreo = () => esSimplia() || TENANT?.rol === 'admin';
 // Clientes que puede elegir el equipo de Simplia (en la versión real, mt_tenants).
@@ -9614,7 +10172,7 @@ function pintarCorreo(){
   // Datos reales (modo sombra) si el cliente tiene un buzón conectado. La
   // primera vez se piden y, mientras llegan, «Cargando…».
   if (CO.real && CO.real.slug === crSlug()) return coPintarReal();
-  if (CO.realPedidoPara !== crSlug()){
+  if (CO.realPedidoPara !== crSlug() || (CO.realEstado !== 'cargando' && plCorreoDelPlan())){   // 556: si acaba de conectar el buzón, se vuelve a mirar
     CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
     coCargarReal().then(ok => { if (VISTA === 'correo') ok ? coPintarReal() : coPintarSinBuzon(); });
   }
@@ -10102,6 +10660,7 @@ async function coCargarReal(){
 // Sin buzón real (o cargando, o con error): un aviso, sin datos de ejemplo.
 function coPintarSinBuzon(){
   const e = CO.realEstado;
+  if (e === 'sin' && plCorreoDelPlan()) return pintarCorreoSinConectar();   // 556: lo conecta el cliente, aquí mismo
   const texto = e === 'cargando' ? 'Cargando el correo…'
     : e === 'error' ? '<strong>No se ha podido cargar el correo.</strong><br>Vuelve a entrar en la pestaña en un momento.'
     : '<strong>Esta empresa aún no tiene un buzón de correo conectado.</strong><br>El asistente de correo lo conecta el equipo de Simplia. Cuando esté conectado, aquí verás cómo clasifica y cómo respondería cada correo, sin enviar nada.';
@@ -11458,7 +12017,7 @@ async function crSondear(){
   try {
     // Aún no se ha cargado (no se ha entrado en Correo): se carga una vez, sin avisar de lo que ya había.
     if (!CO.real || CO.real.slug !== slug){
-      if (CO.realPedidoPara === slug && CO.realEstado === 'cargando') return;
+      if (CO.realPedidoPara === slug && (CO.realEstado === 'cargando' || CO.realEstado === 'sin' && plCorreoDelPlan())) return;   // sin buzón aún: se mira al entrar
       CO.realPedidoPara = slug; CO.realEstado = 'cargando';
       await coCargarReal();
       if (VISTA === 'correo') pintarCorreo(); else if (VISTA === 'idealista') pintarIdealista();
@@ -13626,6 +14185,15 @@ async function arrancar(){
       Si quieres poner un asistente en tu centro, <a href="empezar/">empieza aquí</a>.
       <div style="margin-top:16px"><button class="btn corto" id="sincli-salir" type="button">Salir</button></div></div></div>`;
     $('#sincli-salir')?.addEventListener('click', () => $('#salir').click());
+    // 555: al bajar de plan, las personas que sobran dejan de entrar (y vuelven al subir).
+    supabase.rpc('mt_mi_espera').then(({ data }) => {
+      if (!Array.isArray(data) || !data.length || TENANT) return;
+      const c = $('#vista .vacio'); if (!c) return;
+      c.innerHTML = `<strong>El plan de ${esc(data[0].empresa || 'tu centro')} ya no incluye tu acceso.</strong><br>
+        Habla con quien administra la cuenta. Si vuelve al plan Equipo, entras otra vez con este mismo correo.
+        <div style="margin-top:16px"><button class="btn corto" id="sincli-salir" type="button">Salir</button></div>`;
+      $('#sincli-salir')?.addEventListener('click', () => $('#salir').click());
+    }, () => {});
     return;
   }
   TENANT = t;
@@ -15842,7 +16410,7 @@ async function pintarAjustes(silencioso){
   // solo lectura: ya están en el Latido) y «Tratamiento de datos» (texto
   // legal, no un ajuste). Lo de Correo sale de la pestaña Correo y viene
   // aquí; Idealista tiene su aviso propio.
-  const conCorreo = correoPermitido();
+  const conCorreo = correoPermitido() && !plCorreoDelPlan();   // 556: en los planes, el correo se lleva desde Conexiones
   const pestanas = [['general', 'General'], ...(PL.ver && PL.info?.plan === 'gratis' ? [] : [['whatsapp', 'WhatsApp']]),   // 10d: en Free no hay WhatsApp
    
     ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ['datos', 'Tus datos']];   // CRM 2026 · 03/12: «Integraciones» pasa a Conexiones; «Tus datos»: fase 6
@@ -19411,7 +19979,7 @@ async function asisLocal(q, original){
    Si el SQL 252 no está instalado, se dice y no se rompe nada.
    ===================================================================== */
 // Sin n8n (01/12, paso 3): el calendario y la entrada son funciones de Supabase; los avisos salen de la propia base (SQL 257).
-const FUNCIONES = URL + '/functions/v1/';
+const FUNCIONES = SUPA_URL + '/functions/v1/';
 const INT = { datos: null, estado: 'nada', form: null, claves: {} };
 const INT_TIPOS = {
   slack:       { t: 'Slack', c: '#4A154B', l: 'S', ayuda: 'En Slack: Aplicaciones › «Incoming Webhooks» › Añadir a un canal. Copia la dirección que empieza por https://hooks.slack.com/.' },
@@ -19819,7 +20387,7 @@ function ajPuestaPintar(){
   const a = CFG.ajustes || AJ_ULT.a || {}, ed = AJ_ULT.puede;
   const mails = (Array.isArray(a.email_avisos) ? a.email_avisos : a.email_avisos ? [a.email_avisos] : []).map(String).filter(Boolean);
   const pars = ['ticket_medio_eur', 'minutos_por_conversacion', 'coste_hora_eur'].every(k => a[k] != null && a[k] !== '');
-  const conCorreo = correoPermitido(), listo = conCorreo && CO.real && CO.real.slug === crSlug();
+  const conCorreo = correoPermitido() && !plCorreoDelPlan(), listo = conCorreo && CO.real && CO.real.slug === crSlug();
   const preg = listo ? cqPendientes() : [];
   if (AJ_INT_SLUG !== crSlug()){ AJ_INT = null; AJ_INT_SLUG = crSlug(); }   // otra empresa: se vuelve a mirar
   if (AJ_INT === null && ed){

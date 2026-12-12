@@ -510,7 +510,7 @@
       <div class="botones"><button class="btn ancho" id="bPagar" type="submit">Pagar y entrar en mi panel</button></div>
       <div class="botones"><button class="btn claro ancho" id="bAhoraNo" type="button">Ahora no, seguir con el plan Free</button></div>
     </form>
-    <p class="nota centro">El pago lo hace Stripe. Puedes cambiar de plan o darte de baja cuando quieras desde tu panel.</p>
+    <p class="nota centro" id="planLetra">El pago lo hace Stripe. Puedes cambiar de plan o darte de baja cuando quieras desde tu panel.</p>
   </section>
 
   <!-- 2b. Altas de antes del 500: la web y el asistente (ya con la cuenta) -->
@@ -816,7 +816,7 @@ const WEB_LEGAL = STAGING ? 'https://main.simpliaspain-web.pages.dev' : 'https:/
 document.querySelectorAll('a[data-web]').forEach((a) => { a.href = WEB_LEGAL + a.dataset.web; });
 document.querySelectorAll('[data-ver]').forEach((b) => { b.innerHTML = ICONO.ojo; });
 
-// ---------- El plan que eligió en /precios (?plan=individual&creditos=10000) ----------
+// ---------- El plan que eligió en /precios (?plan=individual&creditos=10000&periodo=anual) ----------
 // Se guarda en este navegador (el enlace del correo se abre en el mismo) y el panel lo lee en «Plan y uso»:
 // el selector de Individual sale con ese escalón y el pago (planes-mejorar) lo recibe en `creditos`.
 const ESCALONES = [5000, 10000, 15000];
@@ -826,7 +826,7 @@ let ELEGIDO = null;
   const plan = String(q.get('plan') || '').toLowerCase();
   const cr = parseInt(q.get('creditos') || '', 10);
   if (['free', 'individual', 'equipo'].includes(plan)){
-    ELEGIDO = { plan, creditos: plan === 'individual' && ESCALONES.includes(cr) ? cr : null, t: Date.now() };
+    ELEGIDO = { plan, creditos: plan === 'individual' && ESCALONES.includes(cr) ? cr : null, anual: plan !== 'free' && q.get('periodo') === 'anual', t: Date.now() };
     try { localStorage.setItem('simplia-plan-elegido', JSON.stringify(ELEGIDO)); } catch {}
   } else {
     try {
@@ -903,7 +903,7 @@ function ph(evento, props){
 }
 // Una vez por carga, y solo cuenta como hecha si había permiso (al aceptar se mira la pantalla en la que está).
 function phUnaVez(evento, props){ if (PH.vistos.has(evento) || phDecision() !== 'si') return; PH.vistos.add(evento); ph(evento, props); }
-const PH_PARAMS = ['plan', 'creditos', 'o', 'utm_source', 'utm_medium', 'utm_campaign'];
+const PH_PARAMS = ['plan', 'creditos', 'periodo', 'o', 'utm_source', 'utm_medium', 'utm_campaign'];
 function phUrl(v){
   try { const u = new URL(v), q = new URLSearchParams();
     PH_PARAMS.forEach(k => { const x = u.searchParams.get(k); if (x) q.set(k, x.slice(0, 60)); });
@@ -2399,7 +2399,7 @@ function irAlPanel(){
 }
 
 // ---------- 2. «Tu plan»: el pago de Individual o Equipo (planes-mejorar, como «Plan y uso» del panel) ----------
-const PLAN = { info: null, periodo: 'mensual', escalon: null, ocupado: false };
+const PLAN = { info: null, periodo: ELEGIDO && ELEGIDO.anual ? 'anual' : 'mensual', escalon: null, ocupado: false };
 const QUE_ELEGIDO = () => (ELEGIDO && ELEGIDO.plan === 'equipo' ? 'red' : 'centro');
 const eur = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
 function planPrecio(){
@@ -2436,6 +2436,10 @@ function planPintar(){
     $('bPagar').disabled = !libres;
   }
   const pm = (co.precios || []).find((x) => x.tipo === 'montaje');
+  // Antes de pagar por años se dice lo que eso supone (usuario, 11/12): no se cancela ni se baja hasta que acaba.
+  $('planLetra').textContent = !conCobro ? 'Puedes cambiar de plan o dejarlo cuando quieras desde tu panel.'
+    : PLAN.periodo === 'anual' ? 'El pago lo hace Stripe. Pagas el año entero: hasta que acabe puedes subir de plan, pero no cancelarlo ni bajar.'
+    : 'El pago lo hace Stripe. Puedes cambiar de plan o darte de baja cuando quieras desde tu panel.';
   $('planPuestaCaja').classList.toggle('oculto', !conCobro);
   $('planPuestaTexto').textContent = `Puesta en marcha con nosotros (${pm ? eur(pm.importe_eur) : '149 €'} + IVA, pago único). Lo dejamos todo listo contigo. Se suma al primer pago y no se devuelve.`;
 }
