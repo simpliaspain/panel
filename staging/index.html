@@ -10918,15 +10918,33 @@ async function crMarcarLeido(ids, leido, { silencio = false } = {}){
   return true;
 }
 // Guarda en el servidor un mapa { hilo: carpeta | '' } ('' = la del asistente).
-async function crEnviarCarpetas(mapa){
+// 14/12 (auditoría 2.5, SQL 563): al apartar (papelera, spam, archivo) se manda qué correos de cada conversación tenía
+// delante la persona (lo último que se pintó). Si ha llegado uno que no ha visto, el servidor no la aparta y la
+// devuelve en «con_nuevo». Una conversación que no se ha pintado no se manda (el servidor no mira nada, como antes).
+const CR_APARTAR = ['papelera', 'spam', 'archivados'];
+const CR_VISTO = new Map();
+function crVisto(h){
+  if (h && h.id) CR_VISTO.set(h.id, [...(h.mensajes || []), ...(h._sueltos || [])].map(m => m.id).filter(Boolean));
+}
+function crVistos(ids){
+  const v = {};
+  for (const id of ids) if (CR_VISTO.has(id)) v[id] = CR_VISTO.get(id);
+  return v;
+}
+async function crEnviarCarpetas(mapa, fuera){
   const grupos = {};
   for (const [id, c] of Object.entries(mapa)) (grupos[c] ||= []).push(id);
   for (const [c, l] of Object.entries(grupos)){
-    const { error } = await supabase.rpc('mt_correo_mover', { p_slug: CO.real.slug, p_hilos: l, p_carpeta: c || null });
+    const datos = { p_slug: CO.real.slug, p_hilos: l, p_carpeta: c || null };
+    if (CR_APARTAR.includes(c)) datos.p_vistos = crVistos(l);
+    const { data, error } = await supabase.rpc('mt_correo_mover', datos);
     if (error) return error;
+    if (fuera && Array.isArray(data?.con_nuevo)) fuera.conNuevo.push(...data.con_nuevo);
   }
   return null;
 }
+const crAvisoNuevo = k => k > 1 ? `Ha llegado un correo nuevo en ${k} de estas conversaciones: no se han movido, míralos antes.`
+  : 'Ha llegado un correo nuevo en esta conversación: no se ha movido, míralo antes.';
 function crPonerCarpetas(mapa){
   const mk = crMarcas(); if (!mk) return;
   for (const [id, c] of Object.entries(mapa)){
@@ -10961,23 +10979,41 @@ async function crMover(ids, destino){
   CO.crSel.clear();
   if ($('#modal').style.display === 'block' && $('#mbox .co-det')) cerrar();
   crRepintar();
-  const error = await crEnviarCarpetas(nuevo);
+  const fuera = { conNuevo: [] };
+  const error = await crEnviarCarpetas(nuevo, fuera);
   if (error){
     crPonerCarpetas(viejo); crRepintar(); crSonar('error');
     return coAviso(/No puedes cambiar/.test(error.message || '') ? 'No tienes permiso para mover correos en esta empresa.' : 'No se ha podido mover: ' + (error.message || 'error'));
   }
-  const n = hs.length, que = n > 1 ? `${n} correos` : '';
+  // 14/12 (auditoría 2.5, SQL 563): lo que tiene un correo nuevo sin ver vuelve a su sitio y se recarga para verlo.
+  let avisoNuevo = '';
+  if (fuera.conNuevo.length){
+    const vuelta = {};
+    for (const id of fuera.conNuevo) if (id in nuevo){ vuelta[id] = viejo[id]; delete nuevo[id]; delete viejo[id]; }
+    crPonerCarpetas(vuelta); crRepintar();
+    avisoNuevo = crAvisoNuevo(fuera.conNuevo.length);
+    coRefrescar();
+    if (!Object.keys(nuevo).length){ crSonar('error'); return coAviso(avisoNuevo, false, 6000); }
+  }
+  const n = Object.keys(nuevo).length, que = n > 1 ? `${n} correos` : '';
   const texto = destino === 'archivados' ? `Archivado${n > 1 ? 's ' + que : ''}`
     : destino === 'papelera' ? `En la papelera${n > 1 ? ' (' + que + ')' : ''}`
     : `Movido${n > 1 ? 's ' + que : ''} a ${crNombreCarpeta(destino, ideal)}`;
   crSonar('hecho');
   CO.historial.push({ texto, deshecho: 'Deshecho: vuelve a donde estaba.', deshacer: async () => {
     crPonerCarpetas(viejo); crRepintar();
-    const e2 = await crEnviarCarpetas(viejo);
+    const f2 = { conNuevo: [] };
+    const e2 = await crEnviarCarpetas(viejo, f2);
     if (e2){ crPonerCarpetas(nuevo); crRepintar(); coAviso('No se ha podido deshacer: ' + (e2.message || 'error')); }
+    else if (f2.conNuevo.length){
+      // Deshacer que volvía a apartarla, con un correo nuevo entre medias: se queda fuera y se avisa.
+      const quedan = {}; for (const id of f2.conNuevo) if (id in nuevo) quedan[id] = nuevo[id];
+      crPonerCarpetas(quedan); crRepintar(); coRefrescar(); coAviso(crAvisoNuevo(f2.conNuevo.length), false, 6000);
+    }
   } });
   if (CO.historial.length > 30) CO.historial.shift();
-  coAviso(texto + (hs.some(h => h.activo) ? '. En vuestro buzón se mueve en un par de minutos.' : '. Solo en el panel: vuestro buzón no cambia.'), true);
+  coAviso(texto + (hs.some(h => h.id in nuevo && h.activo) ? '. En vuestro buzón se mueve en un par de minutos.' : '. Solo en el panel: vuestro buzón no cambia.')
+    + (avisoNuevo ? ' ' + avisoNuevo : ''), true);
 }
 
 /* ---------- 23/11: fotos de quien escribe (versión directa, sin guardar nada).
@@ -11094,6 +11130,7 @@ function crIrAMensaje(id){
   requestAnimationFrame(ir);
 }
 function crFila(h){
+  crVisto(h);   // 14/12 (auditoría 2.5, SQL 563)
   const p = crPersona(h);
   const eti = [];
   // 18/11 noche: una sola etiqueta de estado, «Para el equipo» (fuera
@@ -11248,6 +11285,7 @@ function crDetalleIdealista(h, enVentana){
 function crDetalle(h, enVentana){
   if (crEnIdealista()) return crDetalleIdealista(h, enVentana);
   const msgs = crMensajes(h);
+  crVisto(h);   // 14/12 (auditoría 2.5, SQL 563)
   const bo = h.borrador;
   const p = crPersona(h);
   const lado = !!bo && CO.vista === 'lado' && coLadoCabe(enVentana);
