@@ -69,7 +69,8 @@ jobs:
           node herramientas/version.mjs ci-decidir | tee -a "$GITHUB_OUTPUT"
       - name: ¿Es lo último de main?
         if: steps.d.outputs.ultimo != 'si'
-        run: echo "::notice::Hay un commit más nuevo en main (o es una ejecución vieja): lo publica su propia ejecución. Aquí no se toca nada."
+        run: |
+          echo "::notice::Hay un commit más nuevo en main (o es una ejecución vieja): lo publica su propia ejecución. Aquí no se toca nada."
 
   pruebas:
     # Sin secretos: aquí se instala jsdom de npm.
