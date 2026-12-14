@@ -8,7 +8,7 @@ name: Pruebas del panel
 on:
   push:
     branches: [main]
-    paths: ['index.html', '404.html', 'staging/**', 'maestro.html', 'pruebas/**', '.github/workflows/pruebas.yml']
+    paths: ['index.html', '404.html', 'staging/**', 'maestro.html', 'pruebas/**', 'herramientas/**', '.github/workflows/pruebas.yml']
   pull_request:
   workflow_dispatch:
 
@@ -37,3 +37,5 @@ jobs:
         run: node pruebas/produccion/navegador.mjs index.html maestro.html
       - name: Producción · refresco
         run: node pruebas/produccion/refresco.mjs index.html
+      - name: Herramientas de versiones (montar y version)
+        run: node --test herramientas/pruebas/*.test.mjs
