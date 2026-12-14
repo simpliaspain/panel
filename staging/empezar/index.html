@@ -2401,7 +2401,8 @@ function irAlPanel(){
 // ---------- 2. «Tu plan»: el pago de Individual o Equipo (planes-mejorar, como «Plan y uso» del panel) ----------
 const PLAN = { info: null, periodo: ELEGIDO && ELEGIDO.anual ? 'anual' : 'mensual', escalon: null, ocupado: false };
 const QUE_ELEGIDO = () => (ELEGIDO && ELEGIDO.plan === 'equipo' ? 'red' : 'centro');
-const eur = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
+// 14/12: «useGrouping: always» para que salga «1.320 €» (en español Intl no pone el punto con 4 cifras).
+const eur = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always', maximumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n) || 0);
 function planPrecio(){
   const co = PLAN.info || {}, que = QUE_ELEGIDO();
   return (co.precios || []).find((x) => x.tipo === 'plan' && x.plan === que && x.periodo === PLAN.periodo
