@@ -67,7 +67,7 @@ function archivosDe(repo, commit) {
  * Monta la web en «salida» (se vacía antes). Devuelve [{ ruta, sha256, bytes }] ordenado.
  * raíz: la etiqueta (sin staging/); staging/: el commit «desde» (HEAD).
  */
-export function montar(repo, { etiqueta, salida, desde = 'HEAD', fecha = new Date().toISOString() }) {
+export function montar(repo, { etiqueta, salida, desde = 'HEAD', fecha = new Date().toISOString(), publicadas = [] }) {
   if (!existeEtiqueta(repo, etiqueta)) throw new Error(`La etiqueta ${etiqueta} no existe: no se publica nada`);
   const commitRaiz = gitTexto(repo, ['rev-parse', `refs/tags/${etiqueta}^{commit}`]);
   const commitStaging = gitTexto(repo, ['rev-parse', `${desde}^{commit}`]);
@@ -79,10 +79,19 @@ export function montar(repo, { etiqueta, salida, desde = 'HEAD', fecha = new Dat
     fs.writeFileSync(destino, datos);
   };
   const copiar = (commit, ruta) => escribir(ruta, git(repo, ['show', `${commit}:${ruta}`]));
-  for (const r of archivosDe(repo, commitRaiz)) if (!r.startsWith('staging/') && sePublica(r)) copiar(commitRaiz, r);
-  for (const r of archivosDe(repo, commitStaging)) if (r.startsWith('staging/') && sePublica(r)) copiar(commitStaging, r);
+  const deLaRaiz = new Set();
+  for (const r of archivosDe(repo, commitRaiz)) if (!r.startsWith('staging/') && sePublica(r)) { copiar(commitRaiz, r); deLaRaiz.add(r); }
+  for (const r of archivosDe(repo, commitStaging)) {
+    if (!sePublica(r)) continue;
+    if (r.startsWith('staging/')) copiar(commitStaging, r);
+    // staging usa /lib/ y /plantillas/ de la raíz: lo nuevo de main (con otro nombre, versionado)
+    // se añade para que staging no se rompa; lo que ya tiene la etiqueta nunca se pisa.
+    else if (/^(lib|plantillas)\//.test(r) && !deLaRaiz.has(r)) copiar(commitStaging, r);
+  }
   const json = (o) => JSON.stringify(o, null, 2) + '\n';
   escribir('version.json', json({ proyecto: PROYECTO, version: numeroDeEtiqueta(etiqueta), etiqueta, commit: commitRaiz, fecha }));
+  const todas = [...new Set([...publicadas, etiqueta])].filter((e) => numeroDeEtiqueta(e) !== null).sort((a, b) => numeroDeEtiqueta(a) - numeroDeEtiqueta(b));
+  escribir('publicadas.json', json({ proyecto: PROYECTO, publicadas: todas }));
   escribir('staging/version.json', json({ proyecto: PROYECTO, entorno: 'staging', commit: commitStaging, fecha }));
   return lista(salida);
 }
@@ -111,7 +120,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const etiqueta = valor('--etiqueta', null) || etiquetaEnProduccion(repo);
     const salida = path.resolve(valor('--salida', path.join(repo, 'dist')));
-    const archivos = montar(repo, { etiqueta, salida });
+    const publicadas = (valor('--publicadas', '') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const archivos = montar(repo, { etiqueta, salida, publicadas });
     if (args.includes('--lista')) for (const a of archivos) console.log(`${a.sha256}  ${a.ruta}`);
     console.log(`Montado ${etiqueta} + staging de HEAD en ${salida}: ${archivos.length} archivos.`);
   } catch (e) {

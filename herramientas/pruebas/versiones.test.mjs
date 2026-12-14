@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { sePublica, montar, numeroDeEtiqueta } from '../montar.mjs';
-import { decidirRaiz, hacenFaltaPruebas, publicar, volver, historial, anterior, siguienteNumero } from '../version.mjs';
+import { decidirRaiz, hacenFaltaPruebas, publicar, volver, historial, anterior, siguienteNumero, leerMensaje } from '../version.mjs';
 
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim();
 
@@ -90,16 +90,19 @@ test('publicar: nueva etiqueta, produccion.txt, VERSIONES.md y todo subido a la 
 
 test('volver: a la anterior, a una concreta, y nunca a lo que no existe', () => {
   const { repo, origen } = repoDeJuguete();
-  assert.throws(() => volver(repo), /No hay ninguna versión antes/);
+  assert.throws(() => volver(repo), /No se sabe qué versiones/, 'sin saber cuáles estuvieron publicadas, hay que decir a cuál');
+  assert.throws(() => volver(repo, null, { publicadas: new Set(['panel-v1']) }), /No hay ninguna versión publicada antes/);
   escribir(repo, 'index.html', 'raiz v2'); commit(repo, 'c2'); publicar(repo, 'Versión dos', sin);
   escribir(repo, 'index.html', 'raiz v3'); commit(repo, 'c3'); publicar(repo, 'Versión tres', sin);
-  assert.equal(anterior(repo), 'panel-v2');
-  const r = volver(repo, null, { motivo: 'Falla el alta' });
+  const publicadas = new Set(['panel-v1', 'panel-v2', 'panel-v3']);
+  assert.equal(anterior(repo, publicadas), 'panel-v2');
+  assert.equal(anterior(repo, new Set(['panel-v1', 'panel-v3'])), 'panel-v1', 'se salta la que se quedó frenada');
+  const r = volver(repo, null, { motivo: 'Falla el alta', publicadas });
   assert.deepEqual(r, { etiqueta: 'panel-v2', desde: 'panel-v3' });
   assert.equal(git(origen, 'show', 'main:produccion.txt'), 'panel-v2');
   assert.match(leer(repo, 'VERSIONES.md'), /## Vuelta a Panel 2 \(desde Panel 3\) · .*\nFalla el alta/);
   assert.deepEqual(historial(repo), ['panel-v1', 'panel-v2', 'panel-v3', 'panel-v2']);
-  assert.equal(anterior(repo), 'panel-v3', 'después de volver, «volver» deshace la vuelta');
+  assert.equal(anterior(repo, publicadas), 'panel-v3', 'después de volver, «volver» deshace la vuelta');
   volver(repo, 'panel-v1');
   assert.equal(leer(repo, 'produccion.txt'), 'panel-v1\n');
   assert.throws(() => volver(repo, 'panel-v1'), /ya es la que está/);
@@ -134,18 +137,41 @@ test('si GitHub no acepta la subida, no queda nada a medias', () => {
   assert.equal(git(repo, 'status', '--porcelain'), '');
 });
 
-test('decidirRaiz: las pruebas solo frenan una versión nueva; volver nunca se frena', () => {
-  assert.equal(hacenFaltaPruebas('panel-v2', 'panel-v2'), false);
-  assert.equal(hacenFaltaPruebas('panel-v3', 'panel-v2'), true);
-  assert.equal(hacenFaltaPruebas('panel-v1', null), true);
+test('decidirRaiz: volver solo sin freno a lo que de verdad estuvo publicado', () => {
+  assert.equal(hacenFaltaPruebas(true), false);
+  assert.equal(hacenFaltaPruebas(false), true);
   const d = (o) => { const r = decidirRaiz(o); return [r.raiz, r.rojo]; };
-  assert.deepEqual(d({ etiqueta: 'panel-v2', viva: 'panel-v2' }), ['panel-v2', false]);
-  assert.deepEqual(d({ etiqueta: 'panel-v3', viva: 'panel-v2', pruebas: 'ok' }), ['panel-v3', false]);
-  assert.deepEqual(d({ etiqueta: 'panel-v3', viva: 'panel-v2', pruebas: 'mal' }), ['panel-v2', true], 'nueva en rojo: se queda la viva');
-  assert.deepEqual(d({ etiqueta: 'panel-v1', viva: 'panel-v2', pruebas: 'mal' }), ['panel-v1', false], 'volver nunca se frena');
+  assert.deepEqual(d({ etiqueta: 'panel-v2', viva: 'panel-v2', yaEstuvo: true }), ['panel-v2', false]);
+  assert.deepEqual(d({ etiqueta: 'panel-v3', viva: 'panel-v2', vivaIntacta: true, pruebas: 'ok' }), ['panel-v3', false]);
+  assert.deepEqual(d({ etiqueta: 'panel-v3', viva: 'panel-v2', vivaIntacta: true, pruebas: 'mal' }), ['panel-v2', true], 'nueva en rojo: se queda la viva');
+  assert.deepEqual(d({ etiqueta: 'panel-v1', viva: 'panel-v2', yaEstuvo: true, pruebas: 'no' }), ['panel-v1', false], 'volver nunca se frena');
+  assert.deepEqual(d({ etiqueta: 'panel-v3', viva: 'panel-v4', vivaIntacta: true, yaEstuvo: false, pruebas: 'mal' }), ['panel-v4', true],
+    'una que se quedó frenada no pasa por ser «anterior»');
+  assert.deepEqual(d({ etiqueta: 'panel-v2', viva: 'panel-v2', yaEstuvo: false, vivaIntacta: false, pruebas: 'mal' }), [null, true],
+    'etiqueta movida: no se publica lo movido ni se rehace la viva');
+  assert.deepEqual(d({ etiqueta: 'panel-v3', viva: 'panel-v2', vivaIntacta: false, pruebas: 'mal' }), [null, true]);
   assert.deepEqual(d({ etiqueta: 'panel-v3', viva: 'panel-v2', pruebas: 'mal', sinPruebas: true }), ['panel-v3', false]);
   assert.deepEqual(d({ etiqueta: 'panel-v1', viva: null, pruebas: 'ok' }), ['panel-v1', false]);
   assert.deepEqual(d({ etiqueta: 'panel-v1', viva: null, pruebas: 'mal' }), [null, true], 'sin viva no se publica nada roto');
   assert.equal(numeroDeEtiqueta('panel-v12'), 12);
   assert.equal(numeroDeEtiqueta('v12'), null);
+  const c = 'a'.repeat(40);
+  assert.deepEqual(leerMensaje(`panel-v3 @${c} + staging de main`), { etiqueta: 'panel-v3', commit: c });
+  assert.equal(leerMensaje('panel-v1 + staging (prueba)'), null);
+});
+
+test('publicar para si siguen las pruebas de la versión anterior (pruebas/produccion/)', () => {
+  const { repo } = repoDeJuguete();
+  escribir(repo, 'pruebas/produccion/navegador.mjs', 'x'); escribir(repo, 'index.html', 'raiz v2'); commit(repo, 'c2');
+  assert.throws(() => publicar(repo, 'Con las pruebas viejas', sin), /pruebas\/produccion/);
+});
+
+test('montar: staging no se rompe con una librería nueva; publicadas.json', () => {
+  const { base, repo } = repoDeJuguete();
+  escribir(repo, 'lib/b-2.0.js', 'nueva'); escribir(repo, 'lib/a.js', 'cambiada en main'); commit(repo, 'lib nueva');
+  const dist = path.join(base, 'dist');
+  montar(repo, { etiqueta: 'panel-v1', salida: dist, publicadas: ['panel-v1', 'basura'] });
+  assert.equal(leer(dist, 'lib/b-2.0.js'), 'nueva', 'lo nuevo de lib/ llega para staging');
+  assert.equal(leer(dist, 'lib/a.js'), 'lib', 'lo que tiene la etiqueta no se pisa');
+  assert.deepEqual(JSON.parse(leer(dist, 'publicadas.json')).publicadas, ['panel-v1']);
 });

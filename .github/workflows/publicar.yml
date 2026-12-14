@@ -5,9 +5,13 @@
 #    - la raíz sale de la etiqueta de produccion.txt (panel-vN);
 #    - staging/ sale de main, como siempre.
 #  Publicar o volver atrás: node herramientas/version.mjs publicar|volver.
-#  Las pruebas solo frenan una versión NUEVA: si fallan, se queda la que
-#  estaba y solo cambia staging (el flujo sale en rojo). Volver a una
-#  anterior nunca se frena. «sin_pruebas» es el freno de emergencia.
+#  Qué ha estado publicado lo dice Cloudflare (cada subida lleva en su
+#  mensaje «panel-vN @commit»). Volver a una versión que ya estuvo
+#  publicada nunca se frena. Una que nunca lo estuvo pasa las pruebas; si
+#  fallan, se queda la viva, solo cambia staging y el flujo sale en rojo.
+#  Solo publica el último commit de main: volver a lanzar una ejecución
+#  vieja, o lanzarla desde otra rama, no toca nada.
+#  «sin_pruebas» es el freno de emergencia.
 #  Secretos (los pone un administrador): CLOUDFLARE_API_TOKEN y
 #  CLOUDFLARE_ACCOUNT_ID.
 # =====================================================================
@@ -22,7 +26,7 @@ on:
         type: boolean
         default: false
       url:
-        description: 'Dónde mirar qué hay publicado (vacío = https://panel.simpliaspain.com)'
+        description: 'Dónde comprobar lo publicado (vacío = https://panel.simpliaspain.com)'
         required: false
         default: ''
 
@@ -34,9 +38,66 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  decidir:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      etiqueta: ${{ steps.d.outputs.etiqueta }}
+      commit: ${{ steps.d.outputs.commit }}
+      viva: ${{ steps.d.outputs.viva }}
+      viva_intacta: ${{ steps.d.outputs.viva_intacta }}
+      ya_estuvo: ${{ steps.d.outputs.ya_estuvo }}
+      pruebas: ${{ steps.d.outputs.pruebas }}
+      ultimo: ${{ steps.d.outputs.ultimo }}
+      publicadas: ${{ steps.d.outputs.publicadas }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: ¿Qué se publica? (Cloudflare, solo lectura)
+        id: d
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          node herramientas/version.mjs ci-decidir | tee -a "$GITHUB_OUTPUT"
+      - name: ¿Es lo último de main?
+        if: steps.d.outputs.ultimo != 'si'
+        run: echo "::notice::Hay un commit más nuevo en main (o es una ejecución vieja): lo publica su propia ejecución. Aquí no se toca nada."
+
+  pruebas:
+    # Sin secretos: aquí se instala jsdom de npm.
+    needs: decidir
+    if: needs.decidir.outputs.ultimo == 'si' && needs.decidir.outputs.pruebas == 'si' && !inputs.sin_pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.decidir.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pruebas de ${{ needs.decidir.outputs.etiqueta }}
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --ignore-scripts jsdom@24.1.3 > /dev/null
+          D=pruebas; [ -d pruebas/produccion ] && D=pruebas/produccion
+          node "$D/navegador.mjs" index.html maestro.html
+          node "$D/refresco.mjs" index.html
+
+  publicar:
+    needs: [decidir, pruebas]
+    if: always() && needs.decidir.result == 'success' && needs.decidir.outputs.ultimo == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       URL_PANEL: ${{ inputs.url || 'https://panel.simpliaspain.com' }}
       PROYECTO_CF: simplia-panel
@@ -46,50 +107,45 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: ¿Qué se publica?
-        id: decidir
-        run: |
-          set -euo pipefail
-          node herramientas/version.mjs ci-decidir | tee -a "$GITHUB_OUTPUT"
-      - name: Pruebas de la candidata
-        id: pruebas
-        if: steps.decidir.outputs.pruebas == 'si'
-        run: |
-          set +e
-          git worktree add -q "$RUNNER_TEMP/candidata" "refs/tags/${{ steps.decidir.outputs.etiqueta }}" || { echo "resultado=mal" >> "$GITHUB_OUTPUT"; exit 0; }
-          cd "$RUNNER_TEMP/candidata"
-          npm install --no-save --no-package-lock jsdom@24 > /dev/null 2>&1
-          D=pruebas; [ -d pruebas/produccion ] && D=pruebas/produccion
-          node "$D/navegador.mjs" index.html maestro.html && node "$D/refresco.mjs" index.html
-          if [ $? -eq 0 ]; then echo "resultado=ok" >> "$GITHUB_OUTPUT"; else echo "resultado=mal" >> "$GITHUB_OUTPUT"; fi
       - name: Qué raíz sale
         id: raiz
         env:
-          ETIQUETA: ${{ steps.decidir.outputs.etiqueta }}
-          VIVA: ${{ steps.decidir.outputs.viva }}
-          PRUEBAS: ${{ steps.pruebas.outputs.resultado || 'no' }}
+          ETIQUETA: ${{ needs.decidir.outputs.etiqueta }}
+          VIVA: ${{ needs.decidir.outputs.viva }}
+          YA_ESTUVO: ${{ needs.decidir.outputs.ya_estuvo }}
+          VIVA_INTACTA: ${{ needs.decidir.outputs.viva_intacta }}
+          PRUEBAS: ${{ needs.pruebas.result == 'success' && 'ok' || needs.pruebas.result == 'skipped' && 'no' || 'mal' }}
           SIN_PRUEBAS: ${{ inputs.sin_pruebas && 'si' || 'no' }}
         run: |
           set -euo pipefail
           EXTRA=""; [ "$SIN_PRUEBAS" = "si" ] && EXTRA="--sin-pruebas"
-          node herramientas/version.mjs ci-raiz --etiqueta "$ETIQUETA" --viva "$VIVA" --pruebas "$PRUEBAS" $EXTRA | tee -a "$GITHUB_OUTPUT"
+          node herramientas/version.mjs ci-raiz --etiqueta "$ETIQUETA" --viva "$VIVA" --ya-estuvo "$YA_ESTUVO" \
+            --viva-intacta "$VIVA_INTACTA" --pruebas "$PRUEBAS" $EXTRA | tee -a "$GITHUB_OUTPUT"
       - name: Montar
         if: steps.raiz.outputs.raiz != ''
-        run: node herramientas/montar.mjs --etiqueta "${{ steps.raiz.outputs.raiz }}" --salida "$RUNNER_TEMP/dist"
+        env:
+          RAIZ: ${{ steps.raiz.outputs.raiz }}
+          PUBLICADAS: ${{ needs.decidir.outputs.publicadas }}
+        run: |
+          set -euo pipefail
+          node herramientas/montar.mjs --etiqueta "$RAIZ" --publicadas "$PUBLICADAS" --salida "$RUNNER_TEMP/dist"
+          echo "COMMIT_RAIZ=$(git rev-parse "refs/tags/$RAIZ^{commit}")" >> "$GITHUB_ENV"
       - name: Subir a Cloudflare
         if: steps.raiz.outputs.raiz != ''
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
+          RAIZ: ${{ steps.raiz.outputs.raiz }}
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          # El mensaje «panel-vN @commit» es lo que luego dice qué ha estado publicado: no cambiarlo.
           npx --yes "$WRANGLER" pages deploy "$RUNNER_TEMP/dist" --project-name "$PROYECTO_CF" --branch main \
-            --commit-hash "$GITHUB_SHA" --commit-message "${{ steps.raiz.outputs.raiz }} + staging de main"
+            --commit-hash "$GITHUB_SHA" --commit-message "$RAIZ @$COMMIT_RAIZ + staging de main"
       - name: Comprobar lo publicado
         if: steps.raiz.outputs.raiz != ''
         env:
@@ -98,7 +154,7 @@ jobs:
           for i in $(seq 1 12); do
             R=$(curl -fsS -H 'Cache-Control: no-cache' "$URL_PANEL/version.json?t=$(date +%s)" || true)
             S=$(curl -fsS -H 'Cache-Control: no-cache' "$URL_PANEL/staging/version.json?t=$(date +%s)" || true)
-            if echo "$R" | grep -q "\"etiqueta\": \"$RAIZ\"" && echo "$S" | grep -q "$GITHUB_SHA"; then
+            if echo "$R" | grep -q "\"commit\": \"$COMMIT_RAIZ\"" && echo "$S" | grep -q "\"commit\": \"$GITHUB_SHA\""; then
               echo "OK   $URL_PANEL sirve $RAIZ y staging de $GITHUB_SHA"; exit 0
             fi
             sleep 10
@@ -106,15 +162,22 @@ jobs:
           echo "MAL  $URL_PANEL no sirve $RAIZ (o staging no es $GITHUB_SHA) dos minutos después de subirla"; exit 1
       - name: Resumen
         if: always()
+        env:
+          ETIQUETA: ${{ needs.decidir.outputs.etiqueta }}
+          VIVA: ${{ needs.decidir.outputs.viva }}
+          PRUEBAS: ${{ needs.pruebas.result }}
+          MOTIVO: ${{ steps.raiz.outputs.motivo }}
         run: |
           {
             echo "## Publicar el panel"
-            echo "- produccion.txt: ${{ steps.decidir.outputs.etiqueta }} · publicada antes: ${{ steps.decidir.outputs.viva || 'no se sabe' }}"
-            echo "- Pruebas: ${{ steps.pruebas.outputs.resultado || 'no hacían falta' }}"
-            echo "- ${{ steps.raiz.outputs.motivo }}"
+            echo "- produccion.txt: $ETIQUETA · viva antes: ${VIVA:-no se sabe}"
+            echo "- Pruebas: $PRUEBAS"
+            echo "- $MOTIVO"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Freno
         if: steps.raiz.outputs.rojo == 'true'
+        env:
+          MOTIVO: ${{ steps.raiz.outputs.motivo }}
         run: |
-          echo "MAL  ${{ steps.raiz.outputs.motivo }}"
+          echo "MAL  $MOTIVO"
           exit 1
