@@ -10451,7 +10451,33 @@ function crTextoCopiar(bo, conFirma = true){
    · A mano, con el botón «Marcar como respondido» (SQL 107): lo de idealista
      se contesta en su chat y no pasa por el buzón.
    · Solo: si después del último correo de la persona hay uno del equipo en Enviados. */
+/* 14/12 (auditoría 2.9 y 2.7, SQL 564): correos devueltos.
+   · Cuenta el último de cada conversación, si llegó después del último correo de la persona y después no se le ha
+     vuelto a escribir (otra dirección, o lo arreglaron).
+   · Una conversación con la respuesta devuelta no está respondida. */
+function crDevueltosDe(l){ const o = {}; for (const d of Array.isArray(l) ? l : []) if (d?.hilo_id && !o[d.hilo_id]) o[d.hilo_id] = d; return o; }
+function crDevuelto(h){
+  const d = CO.real?.devueltos?.[h.id]; if (!d) return null;
+  const ms = crMensajes(h), ult = ms.filter(m => m.sentido === 'recibido').pop(), en = new Date(d.en);
+  if (ult && new Date(ult.fecha) > en) return null;
+  if (ms.some(m => m.sentido === 'enviado' && new Date(m.fecha) > en)) return null;
+  if (h.borrador?.estado === 'enviado' && h.borrador.enviado_en && new Date(h.borrador.enviado_en) > en) return null;
+  return d;
+}
+async function crCargarDevueltos(slug){
+  try {
+    const { data, error } = await supabase.rpc('mt_correo_devueltos', { p_slug: slug });
+    if (error || !CO.real || CO.real.slug !== slug) return false;
+    const antes = JSON.stringify(CO.real.devueltos || {});
+    CO.real.devueltos = crDevueltosDe(data);
+    return JSON.stringify(CO.real.devueltos) !== antes;
+  } catch { return false; }
+}
 function crRespondido(h){
+  const r = crRespondidoSinDevolver(h), dv = r && r.como === 'correo' ? crDevuelto(h) : null;
+  return dv && new Date(dv.en) >= new Date(r.en) ? null : r;
+}
+function crRespondidoSinDevolver(h){
   const ms = crMensajes(h);
   const ult = ms.filter(m => m.sentido === 'recibido').pop();
   // 24/11: si la persona ha vuelto a escribir después, deja de estar respondido.
@@ -10630,19 +10656,21 @@ async function crCargarTextos(){
 async function coCargarReal(){
   const slug = crSlug();
   try {
-    const [b, d, f, mk] = await Promise.all([
+    const [b, d, f, mk, dv] = await Promise.all([
       supabase.rpc('mt_correo_panel_buzones', { p_slug: slug }),
       supabase.rpc('mt_correo_panel', { p_slug: slug, p_desde: null }),
       // Lo que falta en la hoja (SQL 87). Si falla, la bandeja sale igual.
       supabase.rpc('mt_correo_faltan', { p_slug: slug }),
       // 23/11: leídos de esta persona y carpetas a mano (SQL 120). Si falla, sin esos botones.
-      supabase.rpc('mt_correo_marcas', { p_slug: slug })
+      supabase.rpc('mt_correo_marcas', { p_slug: slug }),
+      // 14/12 (auditoría 2.9 y 2.7, SQL 564): correos que no han llegado. Si falla, sin la marca «Devuelto».
+      Promise.resolve(supabase.rpc('mt_correo_devueltos', { p_slug: slug })).catch(() => ({ error: true }))
     ]);
     if (b.error){ CO.real = null; CO.realEstado = 'error'; coBadge(); return false; }
     if (!b.data?.buzones?.length){ CO.real = null; CO.realEstado = 'sin'; coBadge(); return false; }
     if (d.error){ CO.real = null; CO.realEstado = 'error'; coBadge(); return false; }
     CO.real = { slug, ...b.data, ...d.data, mejorar: f.error ? null : f.data,
-      marcas: mk.error || !mk.data ? null : crMarcasDe(mk.data) };
+      marcas: mk.error || !mk.data ? null : crMarcasDe(mk.data), devueltos: crDevueltosDe(dv?.error ? null : dv?.data) };
     setTimeout(crConfVer, 0);
     CO.crSel.clear();
     // 16/11 noche (pedido del usuario): fuera de la pantalla los correos de los
@@ -11141,6 +11169,7 @@ function crFila(h){
   else if (crRedactando(h)) eti.push('<span class="pill nt">Redactando la respuesta…</span>');
   const resp = crRespondido(h);
   if (resp) eti.push(`<span class="pill ${resp.como === 'no_hace_falta' ? 'nt' : 'vd'}">${resp.como === 'no_hace_falta' ? 'No hace falta responder' : 'Respondido'}</span>`);
+  else if (crDevuelto(h)) eti.push('<span class="pill rj">Devuelto</span>');   // 14/12 (auditoría 2.9 y 2.7, SQL 564)
   else if (crConf(h)) eti.push(`<span class="pill ${crConfTarde(crConf(h)) ? 'rj' : 'am'}">${crConfTarde(crConf(h)) ? 'Sin confirmar' : 'Por confirmar'}</span>`);
   else if (h.activo && ['propuesto', 'editado'].includes(h.borrador?.estado) && /^No se ha enviado/.test(h.borrador.error || '')) eti.push('<span class="pill rj">No enviado</span>');
   else if (h.activo && h.borrador?.estado === 'dudoso') eti.push('<span class="pill rj">Revisar envío</span>');
@@ -11390,12 +11419,17 @@ function crRespuestaHTML(h){
   const ver = `<div class="co-orig">${coParrafos(crTextoEdit(bo))}</div>${crFirmaHTML()}${crFotos(bo)}`;
   const caja = x => `<section class="co-msg co-msgresp cr-hoja" aria-label="Respuesta propuesta">${x}</section>`;
   const nuevoCorreo = bo.mensaje_id && crUltimoDe(h).id && bo.mensaje_id !== crUltimoDe(h).id;
+  // 14/12 (auditoría 2.9 y 2.7, SQL 564): devuelto. Volver a enviarlo a la misma dirección no sirve: sin botón de Enviar.
+  const dv = !resp && bo.estado === 'enviado' ? crDevuelto(h) : null;
+  if (dv) return caja(cab('no ha llegado') + `<div class="co-alerta">El servidor de ${esc(dv.para || 'la persona')} lo ha devuelto${dv.motivo ? ': ' + esc(dv.motivo) : ''}. Comprueba la dirección y escríbele desde vuestro programa de correo, o llámale. Cuando esté resuelto, pulsa «Marcar como respondido».</div>` + ver);
   if (resp) return caja(cab(bo.auto === 'enviar' && bo.estado === 'enviado' ? 'salió sola' : 'ya está respondido') + (bo.estado === 'enviado' && bo.error ? `<div class="co-alerta">${esc(bo.error)}</div>` : '') + ver + crSegHTML(h));
   const deshacer = bo.envio && puede ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="bo-deshacer" data-id="${id}" data-v="${esc(bo.envio)}">No enviar</button></div>` : '';
   if (bo.estado === 'enviando' && bo.reintento) return caja(cab('se vuelve a intentar sola') + `<div class="co-alerta">El servidor de correo no la ha aceptado todavía. ${esc(bo.error || '')}</div>` + ver + deshacer);
   if (!env && bo.estado === 'enviando' && bo.auto === 'enviar' && !bo.quien) return caja(cab(bo.enviar_a ? 'sale sola a las ' + pcaHM(bo.enviar_a) : 'saliendo sola…') + ver + deshacer);   // 390
   if (env || bo.estado === 'enviando') return caja(cab(env || bo.quien === USUARIO_EMAIL ? 'enviando…' : 'la está enviando ' + esc((bo.quien || 'otra persona').split('@')[0])) + ver + deshacer);
-  if (bo.estado === 'dudoso') return caja(cab('comprobar el envío') + `<div class="co-alerta">${esc(bo.error || 'No sabemos si este correo ha salido. Mirad en Enviados.')} Si salió, pulsa «Marcar como respondido».</div>` + ver);
+  if (bo.estado === 'dudoso') return caja(cab('comprobar el envío') + `<div class="co-alerta">${esc(bo.error || 'No sabemos si este correo ha salido.')} Si sabes que le ha llegado (está en Enviados o la persona lo ha visto), pulsa «Sí ha salido». Si no, «Volver a enviar»: va con el mismo identificador y, si el primero sí llegó, Gmail y Outlook suelen juntar los dos. Ojo: algunos servidores no guardan copia en Enviados, así que no estar ahí no prueba que no saliera.</div>` + ver
+    + (puede ? `<div class="cr-acc2"><button class="cbtn" type="button" data-cr="bo-sisalio" data-id="${id}">Sí ha salido</button>
+        <button class="cbtn sec" type="button" data-cr="bo-reenviar" data-id="${id}">Volver a enviar</button></div>` : ''));   // 14/12 (auditoría 2.9 y 2.7, SQL 564)
   if (nuevoCorreo || bo.estado === 'sustituido') return caja(cab('la persona ha vuelto a escribir') + '<p class="co-para">El asistente está preparando otra respuesta.</p>');
   if (bo.estado === 'descartado') return caja(cab('descartada') + ver + (puede ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="bo-descartar" data-id="${id}" data-v="">Recuperar</button></div>` : ''));
   return caja(cab(bo.auto === 'revisar' ? 'por revisar' : bo.en_buzon ? 'también en Borradores del buzón' : 'la envía una persona') + crAutoNota(bo)
@@ -11600,6 +11634,41 @@ async function crEnviarPedir(id){
   crEnvioAviso(id, `Se envía a ${crPersona(h).nombre} en 10 segundos`, true);
   setTimeout(() => { if (CO.crEnvios[id]?.envio === j.envio){ crEnvioAviso(id, 'Enviando…'); crEnvioSeguir(id, j.envio); } }, Number(j.ms) || 10000);
 }
+// 14/12 (auditoría 2.9 y 2.7, SQL 564): un envío que no sabemos si salió.
+async function crEnvioSiSalio(id, el){
+  const h = crHiloDe(id), bo = h?.borrador; if (!bo || bo.estado !== 'dudoso') return;
+  if (!crPuede()) return coAviso(crSoloMirar() ? SOLO_MIRAR_AVISO : 'No puedes cambiar esto en esta empresa.');
+  if (el) el.disabled = true;
+  const { error } = await supabase.rpc('mt_correo_envio_si_salio', { p_borrador: bo.id });
+  if (el) el.disabled = false;
+  if (error){ crSonar('error'); return coAviso('No se ha podido guardar: ' + (error.message || 'error')); }
+  Object.assign(bo, { estado:'enviado', enviado_en: new Date().toISOString(), enviado_como:'panel', error:null });
+  crSonar('hecho'); coAviso('Apuntado como enviado.');
+  crRepintar(); crSondear();
+}
+// Mismo texto y misma versión: el segundo envío lleva el mismo identificador (Message-ID) que el primero, y si el
+// primero sí llegó, Gmail y Outlook los juntan en uno. El servidor lo deja saliendo en la misma llamada (SQL 564);
+// lo recoge el barrido de cada minuto de Envío rápido, así que se sigue hasta 2 minutos. «Deshacer» lo deja «dudoso».
+async function crEnvioReenviar(id, el){
+  const h = crHiloDe(id), bo = h?.borrador; if (!bo || bo.estado !== 'dudoso' || CO.crEnvios[id]) return;
+  if (!crPuede()) return coAviso(crSoloMirar() ? SOLO_MIRAR_AVISO : 'No puedes enviar en esta empresa.');
+  if (!confirm('Si el primero llegó, la persona lo recibirá dos veces (Gmail y Outlook suelen juntarlos en uno).\n\n¿Lo vuelves a enviar?')) return;
+  if (el) el.disabled = true;
+  const { data, error } = await supabase.rpc('mt_correo_envio_reenviar', { p_borrador: bo.id });
+  if (el) el.disabled = false;
+  if (error){ crSonar('error'); return coAviso('No se ha vuelto a enviar. ' + (error.message || '')); }
+  if (data?.ya_salio){
+    Object.assign(bo, { estado:'enviado', enviado_en: new Date().toISOString(), enviado_como:'panel', error:null });
+    crSonar('hecho'); crRepintar(); return coAviso('Ya está en Enviados: sí había salido. No se vuelve a enviar.');
+  }
+  if (!data?.envio){ crSonar('error'); return coAviso('No ha contestado el servidor. Vuelve a abrir el correo antes de repetirlo.'); }
+  crEditOlvidar(bo.id);
+  CO.crEnvios[id] = { envio: data.envio, slug: CO.real.slug, previo: 'dudoso' };
+  Object.assign(bo, { estado:'enviando', envio: data.envio, reintento:false, error:null, quien: USUARIO_EMAIL });
+  crRepintar();
+  crEnvioAviso(id, `Se vuelve a enviar a ${crPersona(h).nombre} en unos segundos`, true);
+  setTimeout(() => { if (CO.crEnvios[id]?.envio === data.envio){ crEnvioAviso(id, 'Enviando…'); crEnvioSeguir(id, data.envio, 120); } }, Number(data.ms) || 10000);
+}
 async function crEnvioDeshacer(id, envio){
   const { data, error } = await supabase.rpc('mt_correo_enviar_cancelar', { p_envio: envio });
   if (error || !data?.ok){ crSonar('error'); return coAviso(error ? 'No se ha podido deshacer: ' + error.message : 'Ya no se puede deshacer: está saliendo.'); }
@@ -11608,9 +11677,9 @@ async function crEnvioDeshacer(id, envio){
   delete CO.crEnvios[id]; crEnvioAviso(id, ''); crRepintar(); coAviso('No se ha enviado.');
 }
 // Cómo va, cada segundo. Si se cierra la pestaña, el envío sigue en el servidor.
-async function crEnvioSeguir(id, envio){
+async function crEnvioSeguir(id, envio, vueltas){   // 14/12 (auditoría 2.9 y 2.7, SQL 564): «Volver a enviar» espera al barrido
   let e = null;
-  for (let n = 0; n < 45; n++){
+  for (let n = 0; n < (vueltas || 45); n++){
     const { data } = await supabase.rpc('mt_correo_envio_estado', { p_envio: envio });
     e = data; if (e && e.que !== 'enviando') break;
     await new Promise(ok => setTimeout(ok, 1000));
@@ -12063,12 +12132,13 @@ async function crSondear(){
     }
     // 23/11: también lo que hayan movido los compañeros y los leídos de otro aparato.
     const marcasAntes = JSON.stringify(CO.real.marcas || null);
-    const [{ data, error }] = await Promise.all([
+    const [{ data, error }, , dvCambia] = await Promise.all([
       supabase.rpc('mt_correo_panel', { p_slug: slug, p_desde: new Date(Date.now() - 3 * 3600e3).toISOString() }),
-      crCargarMarcas(slug)
+      crCargarMarcas(slug),
+      crCargarDevueltos(slug)   // 14/12 (auditoría 2.9 y 2.7, SQL 564)
     ]);
     if (error || !CO.real || CO.real.slug !== slug) return;
-    if (JSON.stringify(CO.real.marcas || null) !== marcasAntes && crEnLista() && !escribiendo() && $('#modal').style.display !== 'block') coPintarReal();
+    if ((dvCambia || JSON.stringify(CO.real.marcas || null) !== marcasAntes) && crEnLista() && !escribiendo() && $('#modal').style.display !== 'block') coPintarReal();
     const porId = new Map(CO.real.hilos.map(h => [h.id, h]));
     const avisos = []; let cambio = false;
     for (const h of crLimpiar(data?.hilos)){
@@ -12414,7 +12484,7 @@ document.addEventListener('keydown', e => {
 // Clics y cambios de la vista real (un solo oyente, se pone una vez).
 // Botones del correo que cambian algo: con el candado cerrado se ven, pero no hacen nada.
 const CR_CAMBIAN = new Set(['m-archivar','m-papelera','m-devolver','copiaryabrir','confresp',
-  'bo-enviar','bo-deshacer','bo-guardar','bo-descartar','bo-quitarfoto','bo-fotosvolver',
+  'bo-enviar','bo-deshacer','bo-sisalio','bo-reenviar','bo-guardar','bo-descartar','bo-quitarfoto','bo-fotosvolver',
   'pegar','pegar-ir','respondido','tope','clave']);
 if (!window.__crOyentes){
   window.__crOyentes = true;
@@ -12470,6 +12540,8 @@ if (!window.__crOyentes){
     if (que === 'confresp') return crConfResponder(el.dataset.id, el.dataset.v, el);
     if (que === 'bo-enviar') return crEnviarPedir(el.dataset.id);
     if (que === 'bo-deshacer') return crEnvioDeshacer(el.dataset.id, el.dataset.v);
+    if (que === 'bo-sisalio') return crEnvioSiSalio(el.dataset.id, el);   // 14/12 (auditoría 2.9 y 2.7, SQL 564)
+    if (que === 'bo-reenviar') return crEnvioReenviar(el.dataset.id, el);
     if (que === 'bo-guardar') return crBorradorGuardar(el.dataset.id, el);
     if (que === 'bo-descartar') return crBorradorDescartar(el.dataset.id, el.dataset.v === '1', el);
     if (que === 'ver-imgs'){   // 30/11: las imágenes de fuera de este correo, a la vista
