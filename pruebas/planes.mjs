@@ -277,6 +277,76 @@ await seccion('Integraciones: de Configuración a Conexiones (03/12)', async () 
   p.w.close();
 });
 
+/* ---------- 15/12 (parte C, SQL 580): probar desde cada pantalla ---------- */
+await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)', async () => {
+  const c = cliente({ plan: 'centro', estado: 'confirmada' }), base = c.rpc;
+  const fw = { ok: true, puede: true, claves: [{ canal_id: 'k1', fuente: 'web', acaba_en: 'x9', leads: 0 }] };
+  c.rpc = (fn, a) => {
+    if (fn === 'mt_panel_formulario_estado'){ LLAMADAS.push([fn, a]); return fw; }
+    if (fn === 'mt_whatsapp_solicitud'){ LLAMADAS.push([fn, a]); return { ok: true, plan_ok: true, estado: 'borrador', enviada_en: null, datos: {}, faltan: [], puede_cambiar: true }; }
+    if (fn === 'mt_panel_formulario_probar'){ LLAMADAS.push([fn, a]); return { ok: true, avisar: true, repetido: false, prueba: true }; }
+    return base(fn, a);
+  };
+  const p = await entrar(c, { respuestaChat: (u, b) => b.prueba ? (/Despacho/.test(b.asunto)
+      ? { ok: true, prueba: true, clasificacion: { tipo: 'comercial', subtipo: 'generico', a_persona: true, motivo: '<img src=x onerror=alert(1)>', por: 'ia' }, respuesta: 'Hola <img src=x>', equipo: 'no es lista', faltan: [1, '<b>Precio</b>'] }
+      : { ok: true, prueba: true, clasificacion: { tipo: 'no_comercial', subtipo: 'proveedor', a_persona: false, motivo: 'Es una factura de un proveedor.', por: 'ia' }, respuesta: '' })
+    : b.canal === 'whatsapp' ? (/img/.test(b.texto) ? { ok: true, texto: '<img src=x onerror=alert(1)>' } : { ok: true, texto: 'Hola, soy *Laura* 👋 [Aquí iría el enlace para reservar la visita]' }) : { ok: true, texto: 'Sí.' } });
+  // Correo sin conectar: «Pruébalo con un correo»
+  await clic(p, p.$('nav button[data-v="correo"]'), 150);
+  comprobar('Correo sin conectar: enlace para probarlo con un correo', !!p.$('.cx-solo [data-pc="abrir"]'), true);
+  await clic(p, p.$('.cx-solo [data-pc="abrir"]'), 60);
+  comprobar('abre la ventana con tres ejemplos', p.$('#modal').style.display + '|' + p.$$('#mbox [data-pc="ejemplo"]').length, 'block|3');
+  await clic(p, p.$('#mbox [data-pc="ir"]'), 60);
+  comprobar('sin texto no se manda', !!p.$('#mbox .co-alerta') && !FETCH.some(x => x[1]?.prueba), true);
+  await clic(p, p.$$('#mbox [data-pc="ejemplo"]')[1], 60);
+  await clic(p, p.$('#mbox [data-pc="ir"]'), 200);
+  const env = FETCH.find(x => x[1]?.prueba);
+  comprobar('manda el correo de prueba con prueba: true', !!env && /mt\/correo\/pegar/.test(env[0]) && env[1].slug === 'gratis-es' && /F-2026-1184/.test(env[1].texto), true);
+  comprobar('dice en qué carpeta lo pondría y que no prepara respuesta', /Lo pondría en Proveedores y facturas/.test(p.$('#mbox').textContent) && !!p.$('#mbox .pc-nada'), true);
+  await clic(p, p.$('#mbox [data-pc="otro"]'), 60);
+  comprobar('«Probar otro» vuelve a escribir con el correo de antes', /F-2026-1184/.test(p.$('#pc-texto')?.value || ''), true);
+  // revisión 15d: un posible cliente, con su respuesta; nada se cuela como HTML y las listas raras no rompen
+  await clic(p, p.$$('#mbox [data-pc="ejemplo"]')[0], 60);
+  await clic(p, p.$('#mbox [data-pc="ir"]'), 200);
+  comprobar('posible cliente: Nuevos clientes, «Lo revisa una persona» y la respuesta', /Lo pondría en Nuevos clientes/.test(p.$('#mbox').textContent) && !!p.$('#mbox .pc-tag') && !!p.$('#mbox .pc-resp'), true);
+  comprobar('sin HTML de fuera y solo los textos de las listas', p.$$('#mbox img').length + '|' + p.$$('#mbox .crp-avisos li').length, '0|1');
+  p.ev('cerrar()');
+  // WhatsApp: «Pruébalo como en WhatsApp»
+  await clic(p, p.$('nav button[data-v="convs"]'), 200);
+  const bw = p.$('#vista [data-pw="abrir"]');
+  comprobar('WhatsApp: botón para probarlo', !!bw, true);
+  if (bw){
+    await clic(p, bw, 60);
+    comprobar('abre el chat con aspecto de WhatsApp', !!p.$('#mbox .pw-caja #pw-txt'), true);
+    p.$('#pw-txt').value = '¿Tenéis despachos?';
+    p.$('form[data-pw="enviar"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(200);
+    const wa = FETCH.find(x => x[1]?.canal === 'whatsapp');
+    comprobar('pide sesión de prueba y manda canal whatsapp', llamo('mt_chat_web_prueba_sesion').length + '|' + (wa?.[1].texto || ''), '1|¿Tenéis despachos?');
+    comprobar('la respuesta con su negrita y sus corchetes', p.$$('#mbox .pw-b.a b').map(b => b.textContent).join() + '|' + /\[Aquí iría el enlace/.test(p.$('#mbox').textContent), 'Laura|true');
+    comprobar('lo que escribe la persona va como texto', p.$$('#mbox .pw-b.v').map(b => b.innerHTML).join(), '¿Tenéis despachos?');
+    // revisión 15d: dos Intro seguidos no abren dos sesiones (cada una gasta créditos) y nada se cuela como HTML
+    await clic(p, p.$('#mbox [data-pw="nueva"]'), 60);
+    const envia = t => { p.$('#pw-txt').value = t; p.$('form[data-pw="enviar"]').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); };
+    envia('<img src=x onerror=alert(1)> *<b>x</b>*'); envia('<img src=x onerror=alert(1)> *<b>x</b>*'); await espera(250);
+    comprobar('dos envíos seguidos: una sola sesión nueva', llamo('mt_chat_web_prueba_sesion').length, 2);
+    comprobar('ni lo que escribe ni la respuesta meten HTML', p.$$('#mbox img').length + '|' + p.$$('#mbox .pw-b.v b').length, '0|0');
+    p.ev('cerrar()');
+    p.$('#modal').style.display = 'block'; p.$('#mbox').innerHTML = '<div class="pw-caja"></div><div class="cr-pegar pc-ventana"></div>';
+    comprobar('al cerrar, una respuesta que llegue tarde ya no pinta', String(p.ev('pwPintar()')), 'false');
+    p.ev('cerrar()');
+  }
+  // Formularios: «Mandar un lead de prueba»
+  await cx(p, 'formularios');
+  const bf = p.$('[data-fw="probar"]');
+  comprobar('Formularios: «Mandar un lead de prueba» en cada clave', !!bf, true);
+  if (bf){
+    await clic(p, bf, 150);
+    comprobar('llama a mt_panel_formulario_probar con su canal', llamo('mt_panel_formulario_probar').map(x => x[1].p_canal).join(), 'k1');
+    comprobar('y avisa de que llega a Leads y al equipo', /Ya está en Leads y el aviso le llegará/.test(p.w.document.body.textContent), true);
+  }
+  p.w.close();
+});
+
 await seccion('Gratis con alta sin confirmar: entra en «Tu asistente» (10b)', async () => {
   const p = await entrar(cliente());
   comprobar('menú del Free: sin Conexiones (usuario, 09/12)', visibles(p), 'chatweb,asistente,plan');
