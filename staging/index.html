@@ -4314,6 +4314,10 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 .cx-tit h2{margin:0!important}
 .cx-ir{white-space:nowrap}
 .ag-barra .cx-ir{margin-left:auto}
+.pl-solo-ical,.pl-solo-horas{display:grid;gap:6px}
+.pl-modal[data-modo="ical"] .pl-solo-horas,.pl-modal[data-modo="horas"] .pl-solo-ical{display:none}
+.ag-eq{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:0 0 12px;border:1px solid #E4E9F0;border-radius:12px}
+.ag-eq span{display:grid;gap:2px;min-width:0}.ag-eq small{color:var(--gris,#667085)}
 .cx-en .pl-con+.pl-con{margin-top:16px}
 .cx-solo{max-width:640px;--verde-fondo:#EEF5FF;--verde-texto:#0062C4}
 /* dos campos por fila, y los formularios sin estirarse */
@@ -4491,7 +4495,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-15a · Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-15b · Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5161,7 +5165,7 @@ const AYUDA_COMO = [
   ['Encontrar un correo archivado o en la papelera', ['En Correo, abre «Más» en la lista de carpetas.', 'Ahí están Enviados, Archivados, Spam y Papelera.']],
   ['Quitar una foto de una respuesta', ['Pulsa la ✕ de la foto, o pulsa la foto y después la tecla Supr.', 'Si te equivocas, pulsa «Deshacer» en el aviso de abajo.']],
   ['Responder lo que le falta al asistente', ['Entra en Configuración › General › «Puesta a punto».', 'Contesta cada pregunta con «Responder aquí».', 'La respuesta se guarda y el asistente la tendrá en cuenta.']],
-  ['Cambiar el horario de tu equipo', ['Entra en Configuración › General.', 'Cambia las horas en «Horario de tu equipo». Se guarda solo.']],
+  ['Cambiar el horario de tu equipo', ['Con Agenda (Individual y Equipo): entra en Agenda › «Horarios y calendario» y pulsa «Cambiar».', 'Sin Agenda: Configuración › General › «Horario de tu equipo». Se guarda solo.']],
   ['Añadir una visita a tu calendario', ['Entra en Agenda y pulsa la visita.', 'Pulsa «Añadir a mi calendario».']],
   ['Fijar o soltar el menú de la izquierda', ['Pulsa la chincheta junto al logotipo.', 'Suelto, el menú solo enseña los iconos y se abre al pasar el ratón.']],
   ['He olvidado la contraseña', ['Pulsa «Salir».', 'En la pantalla de entrada, pulsa «¿Has olvidado la contraseña?» y escribe tu correo.', 'Te llegará un enlace para poner una nueva.']]
@@ -5344,6 +5348,18 @@ function plNavCred(){
   b.setAttribute('aria-label', `Te quedan ${plMil(quedan)} de ${plMil(lim)} créditos este mes. Ver Plan y uso`);
 }
 document.addEventListener('click', e => { if (e.target.closest?.('#navcred')) irA('plan'); });
+// 15/12 (usuario): al gastar (probar, volver a leer la web…), los créditos del menú bajan al momento, sin cambiar de pantalla
+let PL_CRED_T = 0;
+async function plCreditosAlDia(){
+  const slug = PL.slug, t = ++PL_CRED_T;
+  if (!slug || !PL.ver) return;
+  const pl = await plRpc('mt_mi_plan', { p_slug: slug });
+  if (t !== PL_CRED_T || slug !== PL.slug || !pl?.ok) return;
+  const otroPlan = pl.plan !== PL.info?.plan;
+  PL.info = pl; plNavCred();
+  if (otroPlan) plMenu();
+  if (VISTA === 'plan') plPlan(true);
+}
 // 06u: el degradado de abajo del menú solo cuando queda algo por ver
 function navMas(){ const n = document.querySelector('header nav'); if (n) n.classList.toggle('sin-mas', n.scrollTop + n.clientHeight >= n.scrollHeight - 4); }
 addEventListener('resize', navMas); document.querySelector('header nav')?.addEventListener('scroll', navMas, { passive: true });
@@ -5512,6 +5528,7 @@ async function plAsistente(silencioso){
   }
   PL.leyendoVisto = null;
   if (acaba && $('#pl-fases')) await plFasesAcabar();
+  if (acaba) plCreditosAlDia();   // 15/12: volver a leer gasta 100 al acabar bien
   const r = fn => plRpc(fn, { p_slug: slug });
   const [fu, rev, ha, inst, vi, asp] = await Promise.all([r('mt_alta_fuentes'), r('mt_alta_revision'),
     r('mt_asistente_como_habla'), r('mt_chat_web_instalacion'), r('mt_chat_web_vista_estado'), r('mt_chat_web_aspecto')]);
@@ -6094,7 +6111,8 @@ async function plProbar(texto){
   if (PL.prueba !== pr) return;
   pr.esperando = false;
   if (d?.ok && d.texto){ pr.msgs.push({ r: 'a', t: d.texto, f: Array.isArray(d.fuentes) ? d.fuentes.slice(0, 3) : [], ns: d.no_sabe === true }); pr.quedan = Math.max(0, pr.quedan - 1);
-    if (d.sin_ia) coAviso('Ha contestado sin IA. Si te has quedado sin créditos este mes, mira «Plan y uso».'); }
+    if (d.sin_ia) coAviso('Ha contestado sin IA. Si te has quedado sin créditos este mes, mira «Plan y uso».');
+    plCreditosAlDia(); }
   else if (d?.rechazo === 'ritmo') coAviso('Vas muy rápido. Espera unos segundos y vuelve a probar.');
   else { pr.sesion = null; coAviso(d ? 'El chat no ha podido contestar. Vuelve a probar en un momento.' : 'No se ha podido enviar la pregunta. Revisa la conexión.'); }
   plPruebaGuardar();
@@ -6638,12 +6656,14 @@ function plAgendaHtml(ag, puede){
   const estado = !puede || !activos ? cxEst(encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada', encendida ? 'ok' : '')
     : `<button class="cx-sw" type="button" role="switch" aria-checked="${encendida}" aria-label="${encendida ? 'Apagar' : 'Encender'} la agenda" data-pl="agenda" data-on="${encendida ? '0' : '1'}"><i></i></button>`;
   return cxPanel('Agenda de visitas', estado, `<p class="pl-meta">Tu asistente da cita en tus horas libres y te avisa.</p>
+    ${plHorarioEnAgenda() ? `<div class="ag-eq"><span><b>Horario de tu equipo</b><small>${esc(horarioTexto(plHorEq()))}</small></span>
+      ${puede ? '<button class="cbtn sec" type="button" data-pl="eqhor">Cambiar</button>' : ''}</div>` : ''}
     ${centros.length ? `<ul class="pl-centros">${centros.map(x => `<li class="${x.activo ? '' : 'apagado'}"><span><b>${esc(x.nombre)}</b>
         <small>${esc([x.direccion, plHorarioResumen(x.horario), x.calendario ? 'calendario conectado' : '', x.activo ? '' : 'no da citas'].filter(Boolean).join(' · '))}</small></span>
         ${puede ? `<button class="cbtn sec" type="button" data-pl="centro" data-c="${esc(x.clave)}">Editar</button>` : ''}</li>`).join('')}</ul>` : ''}
     ${puede && !lleno && centros.length ? '<div class="acc"><button class="cbtn" type="button" data-pl="centro">Añadir centro</button></div>' : ''}
     ${puede && !lleno && !centros.length ? `<div class="ag-preg"><b>¿Ya usas un calendario para tus visitas?</b>
-      <p class="pl-meta">Google Calendar, Outlook o el de Apple. Si lo tienes, lo conectas y tu asistente solo da citas en tus huecos libres.</p>
+      <p class="pl-meta">Google Calendar, Outlook o el de Apple. Si lo tienes, lo conectas y tu asistente da citas en tus huecos libres dentro del horario de tu equipo. Si no, pones tus horas de visita.</p>
       <div class="acc"><button class="btn corto" type="button" data-pl="centro" data-modo="ical">Sí, conectar mi calendario</button>
         <button class="cbtn" type="button" data-pl="centro" data-modo="horas">No, poner mis horarios</button></div></div>` : ''}`, 'agenda');
 }
@@ -6727,27 +6747,79 @@ function plHorarioResumen(h){
   return iguales ? `${dias.length === 5 && dias[0][0] === '1' && dias[4][0] === '5' ? 'lunes a viernes' : dias.map(d => d[1].toLowerCase()).join(', ')}, ${t(h[dias[0][0]])}`
                  : dias.map(([k, n]) => `${n.slice(0, 3).toLowerCase()} ${t(h[k])}`).join(' · ');
 }
+/* 15/12 (usuario): un solo horario. En Individual y Equipo, «Horario de tu equipo» vive en Agenda (sale de Configuración › General).
+   Con calendario conectado no se piden horas de visita: da citas en los huecos libres del calendario dentro de ese horario
+   (así no se pisan). Sin calendario, las horas de visita de cada centro, que empiezan con ese horario. */
+const plHorarioEnAgenda = () => cxEnPantallas() && cxMod('agenda') && !PL.conex?.agenda?.usa_calcom;
+const plHorEq = () => { const h = CFG.horario || CFG.ajustes?.horario || {};
+  return { inicio: Number(h.inicio ?? 9), fin: Number(h.fin ?? 19), dias: (h.dias ?? [1, 2, 3, 4, 5]).map(Number) }; };
+const plHh = n => String(n).padStart(2, '0') + ':00';
+const plHorarioDeEquipo = () => { const H = plHorEq(), h = {};
+  for (const [k] of PL_DIAS) h[k] = H.dias.includes(Number(k)) ? [[plHh(H.inicio), plHh(H.fin)]] : [];
+  return h; };
+function plEqHorModal(){
+  const H = plHorEq();
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Horario de tu equipo</h3>
+      <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
+    <div class="pl-modal"><p class="pl-meta">Tu asistente da citas dentro de este horario y el Latido cuenta lo que entra fuera de él.</p>
+      <label id="pl-eqdias-t">Días que trabaja tu equipo</label>
+      <div class="dias" id="pl-eqdias" role="group" aria-labelledby="pl-eqdias-t">${DIAS_CORTOS.map(([n, et, largo]) =>
+        `<button type="button" data-d="${n}" aria-pressed="${H.dias.includes(n)}" title="${largo}" aria-label="${largo}">${et}</button>`).join('')}</div>
+      <div class="cx-2"><div><label for="pl-eqi">Empieza (hora)</label><input id="pl-eqi" type="number" min="0" max="23" step="1" inputmode="numeric" value="${H.inicio}"></div>
+        <div><label for="pl-eqf">Termina (hora)</label><input id="pl-eqf" type="number" min="1" max="24" step="1" inputmode="numeric" value="${H.fin}"></div></div>
+      <div class="acc"><button class="btn corto" type="button" data-pl="eqhorguarda">Guardar</button>
+        <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div></div>`;
+  $('#modal').style.display = 'block';
+  $('#pl-eqdias').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+  setTimeout(() => $('#pl-eqdias button')?.focus(), 50);
+}
+async function plEqHorGuardar(b){
+  const slug = PL.slug;
+  const dias = [...document.querySelectorAll('#pl-eqdias button[aria-pressed="true"]')].map(x => Number(x.dataset.d)).sort((x, y) => x - y);
+  const vi = $('#pl-eqi').value.trim(), vf = $('#pl-eqf').value.trim(), inicio = Number(vi), fin = Number(vf);
+  if (!dias.length) return coAviso('Marca al menos un día.');
+  if (vi === '' || !Number.isInteger(inicio) || inicio < 0 || inicio > 23){ irAFalta($('#pl-eqi')); return coAviso('Pon la hora a la que empieza tu equipo (de 0 a 23).'); }
+  if (vf === '' || !Number.isInteger(fin) || fin > 24 || inicio >= fin){ irAFalta($('#pl-eqf')); return coAviso('Revisa las horas: la de fin tiene que ser después de la de inicio.'); }
+  b.disabled = true;
+  // La base copia este horario a los centros con calendario (SQL 576)
+  const { data, error } = await supabase.rpc('mt_guardar_ajustes', { p_ajustes: { horario: { inicio, fin, dias } } });
+  if (PL.slug !== slug) return;
+  if (error){ b.disabled = false; return coAviso('No se ha podido guardar: ' + (mensajeError(error) || 'error')); }
+  if (data) CFG.ajustes = data;
+  CFG.horario = CFG.ajustes?.horario || { inicio, fin, dias };
+  if ($('#pl-eqdias')) cerrar();
+  coAviso('Horario guardado.');
+  PL.conexEn = null; cxRefrescar();
+}
+async function plIrHorario(){
+  await irA('agenda');
+  if (VISTA !== 'agenda' || !PL.conex?.puede_cambiar) return;
+  plEqHorModal();
+}
 function plCentroModal(clave, modo = ''){
   const x = (PL.agenda?.centros || []).find(c => c.clave === clave) || { clave: '', nombre: '', direccion: '', correo: '', duracion_min: 30, activo: true,
-    horario: { 1: [['10:00', '14:00'], ['16:00', '19:00']], 2: [['10:00', '14:00'], ['16:00', '19:00']], 3: [['10:00', '14:00'], ['16:00', '19:00']], 4: [['10:00', '14:00'], ['16:00', '19:00']], 5: [['10:00', '14:00']], 6: [], 7: [] } };
-  const ical = modo === 'ical', otros = (PL.agenda?.centros || []).filter(c => c.clave !== x.clave && c.horario);
-  const campoIcal = `<label for="pl-cical">${ical ? 'Dirección de tu calendario' : 'Tu calendario (opcional)'}</label>
+    horario: plHorarioDeEquipo() };
+  modo = modo || (x.clave ? (x.calendario ? 'ical' : 'horas') : (PL.agenda?.centros || []).some(c => c.calendario) ? 'ical' : 'horas');
+  const ical = modo === 'ical', otros = (PL.agenda?.centros || []).filter(c => c.clave !== x.clave && c.horario && !c.calendario);
+  const campoIcal = `<label for="pl-cical">Dirección de tu calendario</label>
       <input id="pl-cical" type="url" maxlength="2000" placeholder="${x.calendario ? 'Conectado. Pega otra dirección para cambiarla' : 'Dirección secreta iCal de Google, Outlook o iCloud'}">
-      <details class="pl-icalguia"${ical ? ' open' : ''}><summary>Dónde la encuentro</summary><ul>
+      <details class="pl-icalguia"${x.calendario ? '' : ' open'}><summary>Dónde la encuentro</summary><ul>
         <li><b>Google Calendar:</b> en el ordenador, Configuración › tu calendario › «Integrar el calendario» › «Dirección secreta en formato iCal».</li>
         <li><b>Outlook:</b> Configuración › Calendario › Calendarios compartidos › «Publicar un calendario» › copia el enlace ICS.</li>
         <li><b>iCloud (Apple):</b> en icloud.com, Calendario › compartir el calendario › «Calendario público» › copia el enlace.</li></ul></details>
-      <p class="pl-meta">Tu asistente mira tu calendario cada 15 minutos y no da citas cuando estás ocupado.${x.calendario ? ' <button type="button" class="pl-enlace" data-pl="icalquitar">Desconectar el calendario</button>' : ''}</p>`;
-  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${x.clave ? esc(x.nombre) : ical ? 'Conecta tu calendario' : modo === 'horas' ? 'Tus horas de visita' : 'Añadir centro'}</h3>
+      <p class="pl-meta">Tu asistente mira tu calendario cada 15 minutos y da citas en tus huecos libres dentro del horario de tu equipo (${esc(horarioTexto(plHorEq()))}).
+        ${x.calendario ? '<button type="button" class="pl-enlace" data-pl="icalquitar">Desconectar el calendario</button>' : '<button type="button" class="pl-enlace" data-pl="cmodo" data-m="horas">No uso calendario: poner mis horas</button>'}</p>`;
+  $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">${x.clave ? esc(x.nombre) : ical ? 'Conecta tu calendario' : 'Tus horas de visita'}</h3>
       <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
-    <div class="pl-modal"${ical ? ' data-ical="1"' : ''}>
-      ${ical ? campoIcal : ''}
+    <div class="pl-modal" data-modo="${modo}">
+      <div class="pl-solo-ical">${campoIcal}</div>
       <div class="cx-2"><div><label for="pl-cn">Nombre del centro</label><input id="pl-cn" type="text" maxlength="80" value="${esc(x.nombre)}"></div>
         <div><label for="pl-cd">Dirección</label><input id="pl-cd" type="text" maxlength="200" value="${esc(x.direccion)}"></div></div>
       <div class="cx-2"><div><label for="pl-cc">Correo para los avisos</label><input id="pl-cc" type="email" maxlength="120" value="${esc(x.correo)}"></div>
         <div><label for="pl-cdur">Cuánto dura una visita</label>
           <select id="pl-cdur" class="co-sel">${[15, 20, 30, 45, 60].map(n => `<option value="${n}" ${Number(x.duracion_min) === n ? 'selected' : ''}>${n} minutos</option>`).join('')}</select></div></div>
-      <label>Horas de visita <small class="pl-meta">${ical ? 'tu asistente solo ofrece los huecos libres de tu calendario dentro de estas horas' : 'vacío = cerrado'}</small></label>
+      <div class="pl-solo-horas">
+      <label>Horas de visita <small class="pl-meta">vacío = cerrado</small></label>
       <div class="pl-hrap"><span>Rellenar:</span>
         <button type="button" class="pl-enlace" data-pl="hpres" data-h="09:00-14:00">Mañanas</button>
         <button type="button" class="pl-enlace" data-pl="hpres" data-h="09:00-14:00, 16:00-19:00">Jornada partida</button>
@@ -6755,7 +6827,7 @@ function plCentroModal(clave, modo = ''){
         <button type="button" class="pl-enlace" data-pl="hcopiar">Copiar el lunes de martes a viernes</button>
         ${otros.length ? `<select id="pl-hotro" class="co-sel" aria-label="Copiar el horario de otro centro"><option value="">Copiar de otro centro…</option>${otros.map(c => `<option value="${esc(c.clave)}">${esc(c.nombre)}</option>`).join('')}</select>` : ''}</div>
       <div class="pl-horario">${PL_DIAS.map(([k, n]) => `<label for="pl-h${k}">${n}</label><input id="pl-h${k}" type="text" placeholder="Cerrado" value="${esc((x.horario?.[k] || []).map(r => r.join('-')).join(', '))}">`).join('')}</div>
-      ${ical ? '' : campoIcal}
+      <p class="pl-meta"><button type="button" class="pl-enlace" data-pl="cmodo" data-m="ical">¿Usas Google Calendar, Outlook o el de Apple? Conéctalo</button></p></div>
       ${x.clave ? `<label class="pl-casilla"><input type="checkbox" id="pl-cact" ${x.activo ? 'checked' : ''}> Da citas en este centro</label>` : ''}
       <div class="acc"><button class="btn corto" type="button" data-pl="centroguarda" data-c="${esc(x.clave)}">Guardar</button>
         <button class="cbtn" type="button" data-pl="cerrar">Cancelar</button></div></div>`;
@@ -6786,15 +6858,20 @@ const plClave = (nombre, usadas) => {
   let k = base, i = 2; while (usadas.includes(k)) k = `${base}-${i++}`;
   return k;
 };
+const PL_ICAL_OK = /^https:\/\/(calendar\.google\.com\/calendar\/ical\/|outlook\.(office365|live)\.com\/owa\/calendar\/|outlook\.office\.com\/owa\/calendar\/|p[0-9]+-caldav\.icloud\.com\/published\/)/i;
 const PL_ERR_AGENDA = { horario_no_valido: 'Revisa el horario: cada tramo como 10:00-14:00.', correo_no_valido: 'El correo no es válido.',
   clave_no_valida: 'Ese nombre no vale. Prueba con otro.', datos_no_validos: 'Revisa los datos.', direccion_no_valida: 'Esa dirección de calendario no vale: tiene que ser la dirección secreta iCal de Google Calendar, Outlook o iCloud.',
   sin_permiso: 'Con esta cuenta no se puede hacer este cambio.' };
 async function plCentroGuardar(b){
   const nombre = $('#pl-cn').value.trim();
   if (!nombre){ irAFalta($('#pl-cn')); return coAviso('Escribe el nombre del centro.'); }
-  // 15/12: si eligió «Sí, conectar mi calendario», la dirección es lo que falta
-  if (!b.dataset.c && $('.pl-modal[data-ical]') && !$('#pl-cical').value.trim()){ irAFalta($('#pl-cical')); return coAviso('Pega la dirección de tu calendario. Si aún no la tienes, mira «Dónde la encuentro».'); }
-  let horario; try { horario = plLeerHorario(); } catch (e) { return coAviso(e.message); }
+  const modo = $('.pl-modal')?.dataset.modo || 'horas', antes = (PL.agenda?.centros || []).find(c => c.clave === b.dataset.c);
+  const ical = $('#pl-cical').value.trim();
+  // Con calendario: la dirección es lo que falta (si aún no está conectado) y las horas son las de tu equipo
+  if (modo === 'ical' && !ical && !antes?.calendario){ irAFalta($('#pl-cical')); return coAviso('Pega la dirección de tu calendario. Si aún no la tienes, mira «Dónde la encuentro».'); }
+  // La misma regla que mt_agenda_calendario_guardar, antes de crear el centro (así no queda un centro sin calendario)
+  if (modo === 'ical' && ical && (ical.length > 2000 || !PL_ICAL_OK.test(ical))){ irAFalta($('#pl-cical')); return coAviso(PL_ERR_AGENDA.direccion_no_valida); }
+  let horario; if (modo === 'ical') horario = plHorarioDeEquipo(); else { try { horario = plLeerHorario(); } catch (e) { return coAviso(e.message); } }
   const usadas = (PL.agenda?.centros || []).map(c => c.clave);
   const clave = b.dataset.c || plClave(nombre, usadas);
   const d = { clave, nombre, direccion: $('#pl-cd').value.trim(), correo: $('#pl-cc').value.trim(), duracion_min: Number($('#pl-cdur').value), horario };
@@ -6802,8 +6879,8 @@ async function plCentroGuardar(b){
   b.disabled = true;
   const r = await plRpc('mt_agenda_centro_guardar', { p_slug: PL.slug, p_datos: d });
   if (!r.ok){ b.disabled = false; return coAviso(r.error === 'limite_centros' ? `Tu plan permite ${r.tope} ${r.tope === 1 ? 'centro' : 'centros'}.` : PL_ERR_AGENDA[r.error] || r.mensaje || 'No se ha podido guardar.'); }
-  const ical = $('#pl-cical').value.trim();
-  if (ical){
+  // Con calendario, el horario del centro lo pone la base: el de tu equipo (SQL 576). Para usar sus horas, primero «Desconectar el calendario».
+  if (modo === 'ical' && ical && ical !== antes?.calendario?.url){
     const k = await plRpc('mt_agenda_calendario_guardar', { p_slug: PL.slug, p_clave: clave, p_url: ical });
     if (!k.ok){ b.disabled = false; return coAviso(PL_ERR_AGENDA[k.error] || 'El centro se ha guardado, pero el calendario no.'); }
   }
@@ -8702,11 +8779,12 @@ const PL_META_SOCIO = '850938577861320';   // portfolio empresarial de SimpliaSp
 
 /* ---------- Paso WhatsApp (SQL 502): lo que necesitamos, con la guía para darnos acceso ---------- */
 const PL_WA_CAMPOS = { numero: 'El número que tendrá el agente', tiene_whatsapp: 'Si ese número ya tiene WhatsApp', nombre_visible: 'El nombre que verán tus clientes',
-  verificada: 'Si tu empresa está verificada en Meta', meta_empresa: 'El nombre de tu empresa en Meta Business', meta_id: 'El identificador de tu Meta Business',
+  tiene_meta: 'Si tienes Meta Business', verificada: 'Si tu Meta Business está verificado', meta_empresa: 'El nombre de tu empresa en Meta Business', meta_id: 'El identificador de tu Meta Business',
   acceso_dado: 'Dar acceso a SimpliaSpain como socio' };
 function plWaHtml(){
   const w = PL.wa, d = PL.waEdit || {};
-  const dis = w.puede_cambiar ? '' : 'disabled', sinMeta = d.verificada === 'sin_meta', pleg = PL.waPleg || {};
+  const dis = w.puede_cambiar ? '' : 'disabled', pleg = PL.waPleg || {};
+  d.tiene_meta = plWaTieneMeta(d);   // 15/12 (usuario): lo de Meta Business, solo si dice que lo tiene
   const radio = (c, t, ops) => `<div><span class="pp-et" id="pp-et-${c}">${t}</span><div class="pp-opc cx-chips" role="radiogroup" aria-labelledby="pp-et-${c}">${ops.map(([k, x]) =>
     `<label><input type="radio" name="pp-${c}" value="${k}" data-wa="${c}" ${d[c] === k ? 'checked' : ''} ${dis}><span>${x}</span></label>`).join('')}</div></div>`;
   const campo = (id, c, t, extra, ayuda = '') => `<div><label class="pp-et" for="pp-wa-${id}">${t}</label><input id="pp-wa-${id}" data-wa="${c}" value="${esc(d[c] || '')}" ${extra} ${dis}>${ayuda ? `<p class="pp-ayuda">${ayuda}</p>` : ''}</div>`;
@@ -8717,8 +8795,10 @@ function plWaHtml(){
         ${campo('nombre', 'nombre_visible', 'Nombre que verán tus clientes', 'type="text" maxlength="75" placeholder="Centro Sol"')}</div>
       ${radio('tiene_whatsapp', '¿Ese número ya tiene WhatsApp?', [['business', 'Sí, Business'], ['normal', 'Sí, normal'], ['nuevo', 'No, es nuevo']])}
       ${d.tiene_whatsapp && d.tiene_whatsapp !== 'nuevo' ? '<p class="pp-ayuda">Al conectarlo dejará de funcionar en la app del móvil: los mensajes los llevarás desde el panel. Si lo prefieres, usa otro número.</p>' : ''}
-      ${radio('verificada', '¿Tu empresa está verificada en Meta?', [['si', 'Sí'], ['no', 'No'], ['no_se', 'No lo sé'], ['sin_meta', 'No tengo Meta Business']])}
-      ${sinMeta ? '<p class="pp-ayuda">Te ayudamos a crearlo: envíalo así y te escribimos.</p>' : `<div class="cx-2">${campo('me', 'meta_empresa', 'Tu empresa en Meta Business', 'type="text" maxlength="120"')}
+      ${radio('tiene_meta', '¿Tienes Meta Business?', [['si', 'Sí'], ['no', 'No']])}
+      ${d.tiene_meta !== 'si' ? (d.tiene_meta === 'no' ? '<p class="pp-ayuda">Te ayudamos a crearlo: envíalo así y te escribimos. Si no sabes si lo tienes, marca «No» y lo miramos contigo.</p>' : '')
+        : `${radio('verificada', '¿Está verificado?', [['si', 'Sí'], ['no', 'No'], ['no_se', 'No lo sé']])}
+      <div class="cx-2">${campo('me', 'meta_empresa', 'Tu empresa en Meta Business', 'type="text" maxlength="120"')}
         ${campo('mid', 'meta_id', 'Identificador del negocio', 'type="text" inputmode="numeric" maxlength="30" placeholder="1234567890123456"')}</div>
       <details class="pu-mas" data-waplegado="guia"${pleg.guia ? ' open' : ''}><summary>Dónde está el identificador y cómo darnos acceso</summary><div class="pp-guia"><ol>
         <li>Entra en business.facebook.com. El identificador está en Configuración del negocio › Información del negocio.</li>
@@ -8752,20 +8832,26 @@ async function plWaPintar(silencioso){
   $('#cx-det').innerHTML = plWaHtml();
   if (n) document.querySelector(`#pp-wa input[name="${n}"][value="${v}"]`)?.focus({ preventScroll: true });
 }
+// ¿Tiene Meta Business? Lo que eligió en la pantalla o, si no, lo que dice lo guardado (sin_meta = no; si, no o no_se = sí)
+const plWaTieneMeta = d => d.tiene_meta || (d.verificada === 'sin_meta' ? 'no' : d.verificada ? 'si' : '');
 function plWaFaltan(d){
-  const f = [], sinMeta = d.verificada === 'sin_meta';
-  for (const k of ['numero', 'tiene_whatsapp', 'nombre_visible', 'verificada']) if (!String(d[k] || '').trim()) f.push(k);
-  if (!sinMeta){ for (const k of ['meta_empresa', 'meta_id']) if (!String(d[k] || '').trim()) f.push(k); if (!d.acceso_dado) f.push('acceso_dado'); }
+  const f = [], tm = plWaTieneMeta(d);
+  for (const k of ['numero', 'tiene_whatsapp', 'nombre_visible']) if (!String(d[k] || '').trim()) f.push(k);
+  if (!tm) f.push('tiene_meta');
+  else if (tm === 'si'){ for (const k of ['verificada', 'meta_empresa', 'meta_id']) if (!String(d[k] || '').trim()) f.push(k); if (!d.acceso_dado) f.push('acceso_dado'); }
   return f;
 }
 // Se guarda solo, 0,8 s después de dejar de escribir
-let plWaReloj = null;
+let plWaReloj = null, plWaPend = {};
+// Lo escrito que aún no se ha guardado (se guarda solo a los 800 ms): al pulsar un botón va con él
+const plWaPendiente = () => { clearTimeout(plWaReloj); const p = plWaPend; plWaPend = {}; return p; };
 function plWaCambio(campo, valor){
   if (!PL.waEdit) return;
   PL.waEdit[campo] = valor;
   const est = document.getElementById('pp-wa-est'); if (est) est.textContent = '';
   clearTimeout(plWaReloj);
-  plWaReloj = setTimeout(() => plWaGuardar({ [campo]: valor }), 800);
+  plWaPend[campo] = valor;
+  plWaReloj = setTimeout(() => plWaGuardar(plWaPendiente()), 800);
 }
 async function plWaGuardar(p, enviar){
   const slug = PL.slug;
@@ -8789,7 +8875,7 @@ async function plWaGuardar(p, enviar){
   return r;
 }
 async function plWaEnviar(b){
-  clearTimeout(plWaReloj);
+  plWaPendiente();   // se envía todo PL.waEdit
   const d = PL.waEdit || {}, f = plWaFaltan(d);
   if (f.length){
     const err = document.getElementById('pp-wa-err');
@@ -8977,9 +9063,17 @@ document.addEventListener('change', async e => {
   }
   const c = x.dataset?.wa;
   if (!c || !x.closest('#pp-wa')) return;
-  if (x.type === 'radio'){ if (!x.checked) return; PL.waEdit[c] = x.value; clearTimeout(plWaReloj); await plWaGuardar({ [c]: x.value });
+  if (x.type === 'radio' && c === 'tiene_meta'){   // 15/12: solo en la pantalla; en la base va como verificada = sin_meta
+    if (!x.checked) return;
+    PL.waEdit.tiene_meta = x.value;
+    const v = x.value === 'no' ? 'sin_meta' : PL.waEdit.verificada === 'sin_meta' ? '' : null;
+    if (v !== null){ PL.waEdit.verificada = v; await plWaGuardar({ ...plWaPendiente(), verificada: v }); }
+    else { const p = plWaPendiente(); if (Object.keys(p).length) await plWaGuardar(p); }
+    return plWaPintar(true);
+  }
+  if (x.type === 'radio'){ if (!x.checked) return; PL.waEdit[c] = x.value; await plWaGuardar({ ...plWaPendiente(), [c]: x.value });
     if (c === 'verificada' || c === 'tiene_whatsapp') return plWaPintar(true); return; }
-  if (x.type === 'checkbox'){ PL.waEdit[c] = x.checked; clearTimeout(plWaReloj); await plWaGuardar({ [c]: x.checked }); return; }
+  if (x.type === 'checkbox'){ PL.waEdit[c] = x.checked; await plWaGuardar({ ...plWaPendiente(), [c]: x.checked }); return; }
 });
 document.addEventListener('input', e => {
   const x = e.target, c = x.dataset?.wa;
@@ -9043,6 +9137,14 @@ document.addEventListener('click', async e => {
   if (a === 'hcopiar'){ const l = $('#pl-h1')?.value || ''; PL_DIAS.forEach(([k]) => { if (!['1', '6', '0', '7'].includes(String(k))){ const i = $('#pl-h' + k); if (i) i.value = l; } }); return; }
   if (a === 'centroguarda') return plCentroGuardar(b);
   if (a === 'icalquitar') return plIcalQuitar();
+  if (a === 'eqhor') return plEqHorModal();
+  if (a === 'eqhorguarda') return plEqHorGuardar(b);
+  if (a === 'cmodo'){   // con calendario o con sus horas, en la misma ventana (lo escrito se queda)
+    const m = $('.pl-modal'); if (!m) return;
+    m.dataset.modo = b.dataset.m;
+    const h = $('#mbox .cab h3'); if (h && !$('[data-pl="centroguarda"]')?.dataset.c) h.textContent = b.dataset.m === 'ical' ? 'Conecta tu calendario' : 'Tus horas de visita';
+    return setTimeout(() => $(b.dataset.m === 'ical' ? '#pl-cical' : '#pl-h1')?.focus(), 30);
+  }
   if (a === 'agenda') return plAgendaEncender(b);
   if (a === 'socios') return $('#pl-socios')?.click();
   if (a === 'socioscarga') return plSociosCargar(b);
@@ -16688,7 +16790,7 @@ async function pintarAjustes(silencioso){
 
     <div id="aj-resumen"></div>
 
-    <div class="panel">
+    ${plHorarioEnAgenda() ? '' : `<div class="panel">
       <h3>Horario de tu equipo</h3>
       <p class="ph">Para contar lo que entra fuera de horario.</p>
       ${puedeEsc ? `
@@ -16718,7 +16820,7 @@ async function pintarAjustes(silencioso){
           <dt>Franja de referencia</dt><dd>${esc(horarioTexto())}</dd>
         </dl>
         <p class="hint">Si no es correcta, pídenoslo y la cambiamos.</p>`}
-    </div>
+    </div>`}
 
     <div class="panel" id="parametros">
       <h3>Parámetros de cálculo</h3>
@@ -17026,8 +17128,7 @@ const DIAS_LARGOS = Object.fromEntries(DIAS_CORTOS.map(d => [d[0], d[2]]));
 // "lunes a viernes" solo si los días son seguidos. Con [1,3,5] decir
 // "lunes a viernes" sería mentira, y era lo que hacía antes: cogía el
 // primero y el último de la lista sin mirar si había huecos.
-function horarioTexto(){
-  const H = CFG.horario || {};
+function horarioTexto(H = CFG.horario || {}){
   const d = [...new Set((H.dias || []).map(Number))].sort((x,y) => x - y);
   if (!d.length) return '—';
   const seguidos = d.every((n, i) => i === 0 || n === d[i-1] + 1);
@@ -19924,7 +20025,7 @@ const ASIS_IA = false;   // 01/12: apagado en staging hasta instalar el SQL 258 
 const ASIS = { abierto: false, hist: [], props: new Map(), n: 0 };
 const ASIS_SITIOS = [
   { re: /lista de espera|en espera|esperando hueco|despacho libre/, v: 'embudo', vista: 'espera', txt: 'Quien espera un despacho libre está en Leads › «En espera». El asistente le avisa solo cuando queda uno.' },
-  { re: /horario|hora(s)? de(l)? equipo|fuera de horario/, v: 'ajustes', aj: 'general', sel: 'Horario de tu equipo', txt: 'El horario de tu equipo está en Configuración › General › «Horario de tu equipo». Sirve para contar lo que entra cuando no hay nadie.' },
+  { re: /horario|hora(s)? de(l)? equipo|fuera de horario/, v: 'ajustes', aj: 'general', sel: 'Horario de tu equipo', get txt(){ return plHorarioEnAgenda() ? 'El horario de tu equipo está en Agenda › «Horarios y calendario». Tu asistente da citas dentro de él y el Latido cuenta lo que entra cuando no hay nadie.' : 'El horario de tu equipo está en Configuración › General › «Horario de tu equipo». Sirve para contar lo que entra cuando no hay nadie.'; } },
   { re: /par[aá]metro|ticket|coste.*hora|minutos por/, v: 'ajustes', aj: 'general', sel: '#parametros', txt: 'Los parámetros de cálculo (cuota media, minutos por conversación y coste por hora) están en Configuración › General › «Parámetros».' },
   { re: /aviso|notifica|correos? para/, v: 'ajustes', aj: 'general', sel: 'Avisos del servicio', txt: 'Las direcciones a las que os avisamos están en Configuración › General › «Avisos del servicio».' },
   { re: /falta|no sab(e|ía)|pregunta(s)? (que|sin)|informaci[oó]n/, v: 'ajustes', aj: 'general', sel: '#aj-puesta', txt: 'Lo que le falta al asistente sale en Configuración › General. Puedes contestarlo pregunta a pregunta con «Responder aquí».', accion: 'cuestionario' },
@@ -20081,6 +20182,7 @@ function asisCerrarAnimado(){
 async function asisHacer(h){
   if (h.guia !== undefined){ window.open(PL_AYUDA_BASE + h.guia, '_blank', 'noopener'); return; }
   if (h.cookies){ asisAbrir(false); phGuardar(null); phAviso(); return; }
+  if (h.ir && h.sel === 'Horario de tu equipo' && plHorarioEnAgenda()){ asisCerrarAnimado(); return plIrHorario(); }
   if (h.ir){
     asisCerrarAnimado();
     if (h.aj){ AJ_TAB = h.aj; }
@@ -20724,6 +20826,7 @@ const AJ_INDICE = [
   ['Calendario de visitas (Google, Outlook)', 'conexiones', 'Calendario de visitas'], ['Clientes cerrados desde la facturación o el CRM', 'conexiones', 'Cuando alguien paga o firma']
 ];
 function ajIrA(tab, sel){
+  if (sel === 'Horario de tu equipo' && plHorarioEnAgenda()) return plIrHorario();   // 15/12: está en Agenda
   if (tab === 'conexiones') return plIrConexiones(sel);   // 03/12: las integraciones están en Conexiones
   if (AJ_TAB !== tab){ AJ_TAB = tab; pintarAjustes(true); }
   setTimeout(() => {
@@ -20739,7 +20842,7 @@ function ajBuscarEnlazar(){
   const hay = new Set([...document.querySelectorAll('.aj2-menu [data-aj]')].map(b => b.dataset.aj).concat('conexiones'));
   // 15/12: en los planes, de lo que estaba en Conexiones solo sale lo que trae el plan, y se dice dónde está
   const cxId = sel => CX_IR[sel] || sel, cxVa = sel => !cxEnPantallas() || !!PL.conex && cxFilas().some(f => f.id === cxId(sel));
-  const donde = (tab, sel) => tab !== 'conexiones' || !cxEnPantallas() ? ({ general: 'General', whatsapp: 'WhatsApp', correo: 'Correo', idealista: 'Idealista', conexiones: 'Conexiones' })[tab]
+  const donde = (tab, sel) => sel === 'Horario de tu equipo' && plHorarioEnAgenda() ? 'Agenda' : tab !== 'conexiones' || !cxEnPantallas() ? ({ general: 'General', whatsapp: 'WhatsApp', correo: 'Correo', idealista: 'Idealista', conexiones: 'Conexiones' })[tab]
     : ({ formularios: 'Formularios', meta: 'Formularios', agenda: 'Agenda', wa: 'WhatsApp', portales: 'Portales' })[cxId(sel)] || CX_AJ[cxId(sel)] || 'Configuración';
   const pintar = () => {
     const q = crmNorm(inp.value.trim());
