@@ -10895,6 +10895,25 @@ function crPonerCarpetas(mapa){
     else delete mk.carpetas[id];
   }
 }
+// 15/12 (auditoría 2.2, SQL 569): lo que el servidor de correo dejó en su Spam lo recoge [MT] Correo · Cotejo y entra
+// aquí en Spam sin pasar por el asistente. «No es spam» lo devuelve a la bandeja y el asistente lo clasifica; en el
+// buzón sigue en su carpeta de spam. El texto tiene que ser el mismo que pone mt_correo_guardar_uno (569).
+const CR_SPAM_SERVIDOR = 'Lo apartó como spam vuestro servidor de correo.';
+const crSpamServidor = h => !!h && h.subtipo === 'spam' && h.motivo === CR_SPAM_SERVIDOR;
+async function crNoEsSpam(ids){
+  if (crSoloMirar()) return coAviso('Estás en «Solo mirar»: no se cambia nada.');
+  const hs = ids.map(id => (CO.real.hilos || []).find(h => h.id === id)).filter(h => crSpamServidor(h) && !crMano(h));
+  if (!hs.length) return coAviso('Solo se puede con lo que apartó como spam vuestro servidor y nadie ha movido a mano.');
+  const mapa = Object.fromEntries(hs.map(h => [h.id, '']));
+  const error = await crEnviarCarpetas(mapa);
+  if (error) return coAviso('No se ha podido sacar de Spam. Vuelve a probar en un momento.');
+  for (const h of hs) Object.assign(h, { tipo: null, subtipo: null, estado: 'nuevo', motivo: null, clasificado_por: null });
+  CO.crSel.clear();
+  if ($('#modal').style.display === 'block' && $('#mbox .co-det')) cerrar();
+  crRepintar();
+  coAviso(hs.length > 1 ? `${hs.length} correos vuelven a la bandeja. El asistente los clasifica en unos minutos; en vuestro buzón siguen en Spam.`
+    : 'Vuelve a la bandeja. El asistente lo clasifica en unos minutos; en vuestro buzón sigue en Spam.');
+}
 async function crMover(ids, destino){
   const mk = crMarcas();
   if (!mk){ coAviso('No se ha podido cargar el estado de las carpetas. Vuelve a entrar en un momento.'); return; }
@@ -11048,6 +11067,7 @@ function crAccionesHTML(h){
   return `<div class="cr-accs" role="toolbar" aria-label="Acciones del panel">
       <button class="cr-acc cr-ctl" data-cr="${nl ? 'm-leido' : 'm-noleido'}" data-id="${id}" title="Tecla U">${crIco(nl ? 'leido' : 'noleido')}${nl ? 'Marcar como leído' : 'Marcar como no leído'}</button>
       ${opciones}
+      ${!mano && crSpamServidor(h) ? `<button class="cr-acc cr-ctl" data-cr="m-noespam" data-id="${id}" title="Vuelve a la bandeja y lo clasifica el asistente">${crIco('bandeja')}No es spam</button>` : ''}
       ${fuera ? `<button class="cr-acc cr-ctl" data-cr="m-devolver" data-id="${id}">${crIco('bandeja')}Sacar de ${esc(crNombreCarpeta(mano))}</button>`
         : `<button class="cr-acc cr-ctl" data-cr="m-archivar" data-id="${id}" title="Tecla E">${crIco('archivo')}Archivar</button>
            <button class="cr-acc cr-ctl" data-cr="m-papelera" data-id="${id}" title="Tecla Supr">${crIco('papelera')}Papelera</button>`}
@@ -11081,6 +11101,7 @@ function crFila(h){
   // Respondido manda: si ya se contestó, no hace falta avisar de nada más.
   if (CO.crEnvios[h.id] || h.borrador?.estado === 'enviando') eti.push(`<span class="pill nt">${h.borrador?.reintento ? 'Reintentando el envío…' : h.borrador?.auto === 'enviar' && h.borrador?.enviar_a && !CO.crEnvios[h.id] ? 'Sale sola a las ' + pcaHM(h.borrador.enviar_a) : 'Enviando…'}</span>`);
   else if (!h.tipo) eti.push('<span class="pill nt">Clasificando…</span>');
+  else if (crSpamServidor(h)) eti.push('<span class="pill nt">Spam del servidor</span>');
   else if (crRedactando(h)) eti.push('<span class="pill nt">Redactando la respuesta…</span>');
   const resp = crRespondido(h);
   if (resp) eti.push(`<span class="pill ${resp.como === 'no_hace_falta' ? 'nt' : 'vd'}">${resp.como === 'no_hace_falta' ? 'No hace falta responder' : 'Respondido'}</span>`);
@@ -12422,6 +12443,7 @@ if (!window.__crOyentes){
     if (que === 'm-archivar') return crMover(crIdsAccion(el), 'archivados');
     if (que === 'm-papelera') return crMover(crIdsAccion(el), 'papelera');
     if (que === 'm-devolver') return crMover(crIdsAccion(el), '');
+    if (que === 'm-noespam') return crNoEsSpam(crIdsAccion(el));
     if (que === 'hilo'){ const id = el.dataset.id;
       CO.crHilosAb[CO.crHilosAb.has(id) ? 'delete' : 'add'](id); coPintarReal();
       $(`#cocuerpo .cr-hnum[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); return; }
