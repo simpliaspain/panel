@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- Alta automática (fase 5 de los planes, 02/12/2026). Un centro se da de alta solo.
-     Desde el 04/12 (SQL 451) en dos pasos: 1) la cuenta: correo + contraseña + teléfono + ciudad, con un código
-     por correo (o Google y luego teléfono y ciudad); 2) la web: la lee, revisa lo que sabe su asistente y lo confirma.
-     04e (04/12): acabado profesional: prefijo de país con banderas y buscador, ciudad con buscador, código en 6 casillas
+     Desde el 04/12 (SQL 451) en dos pasos: 1) la cuenta: correo + contraseña + teléfono (la ciudad se quitó el 15/12), con un código
+     por correo (o Google y luego el teléfono); 2) la web: la lee, revisa lo que sabe su asistente y lo confirma.
+     04e (04/12): acabado profesional: prefijo de país con banderas y buscador, código en 6 casillas
      que se envía solo y con cuenta atrás para pedir otro, espera viva mientras se lee la web y pantalla para cuando no se puede.
      Vista de prueba sin guardar nada: ?demo=cuenta|codigo|web|leyendo|fallo|revisar|listo (solo en staging o en local).
      Guía: entregas/2026-12-02-alta-automatica/GUIA.md y entregas/2026-12-04-alta-profesional/ del repositorio simpliaspain.
@@ -129,7 +129,7 @@
   .bandera.emoji{box-shadow:none;font-size:18px;line-height:1;width:22px;overflow:visible;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
   .bandera.iso{background:var(--hueco);color:var(--suave);font-size:9px;font-weight:700;letter-spacing:.02em}
 
-  /* Desplegables con buscador (país y ciudad) */
+  /* Desplegable con buscador (país) */
   .pop{position:absolute;left:-1px;right:-1px;top:calc(100% + 6px);z-index:40;background:var(--blanco);border:1px solid var(--linea);border-radius:12px;box-shadow:var(--sombra-pop);
     overflow:hidden;transform-origin:top center;animation:aparece .16s var(--ease)}
   @keyframes aparece{from{opacity:0;transform:translateY(-4px) scale(.99)}to{opacity:1;transform:none}}
@@ -425,11 +425,9 @@
             <button type="button" data-ver="clave" aria-label="Ver la contraseña"></button></div></div>
         <div class="campo"><label for="telefono">Teléfono</label>
           <div class="tel" data-tel="telefono"></div></div>
-        <div class="campo"><label for="ciudad">Ciudad</label>
-          <div class="combo" data-ciudad="ciudad" data-de="telefono"></div></div>
       </div>
       <div class="trampa" aria-hidden="true"><label for="sitio">No rellenar</label><input id="sitio" name="sitio" type="text" tabindex="-1" autocomplete="off"></div>
-      <label class="check"><input id="acepto" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>: tú decides sobre los datos de tus clientes y nosotros los tratamos solo para darte el servicio. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+      <label class="check"><input id="acepto" type="checkbox"> <span>Acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones</a>, el <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">uso aceptable</a>, el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado</a> y la <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">privacidad</a>.</span></label>
       <div class="aviso-sitio" data-aviso></div>
       <div class="botones"><button class="btn ancho" id="bPedir" type="submit">Crear mi cuenta</button></div>
     </form>
@@ -474,10 +472,8 @@
       <div class="rejilla alta-rejilla">
         <div class="campo"><label for="telefono2">Teléfono</label>
           <div class="tel" data-tel="telefono2"></div></div>
-        <div class="campo"><label for="ciudad2">Ciudad</label>
-          <div class="combo" data-ciudad="ciudad2" data-de="telefono2"></div></div>
       </div>
-      <label class="check"><input id="acepto3" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+      <label class="check"><input id="acepto3" type="checkbox"> <span>Acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones</a>, el <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">uso aceptable</a>, el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado</a> y la <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">privacidad</a>.</span></label>
       <div class="aviso-sitio" data-aviso></div>
       <div class="botones"><button class="btn ancho" id="bDatos" type="submit">Seguir</button></div>
     </form>
@@ -526,7 +522,7 @@
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Direcciones, horarios y forma de contacto</li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Las preguntas que más te hacen</li>
       </ul>
-      <label class="check oculto" id="acepto2Caja"><input id="acepto2" type="checkbox"> <span>He leído y acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones del servicio</a>, la <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">política de uso aceptable</a> y el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado del tratamiento</a>. Cómo tratamos tus datos: <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+      <label class="check oculto" id="acepto2Caja"><input id="acepto2" type="checkbox"> <span>Acepto las <a href="https://www.simpliaspain.com/condiciones" data-web="/condiciones" target="_blank" rel="noopener">condiciones</a>, el <a href="https://www.simpliaspain.com/uso-aceptable" data-web="/uso-aceptable" target="_blank" rel="noopener">uso aceptable</a>, el <a href="contrato/" target="_blank" rel="noopener">contrato de encargado</a> y la <a href="https://www.simpliaspain.com/politica-privacidad" data-web="/politica-privacidad" target="_blank" rel="noopener">privacidad</a>.</span></label>
       <div class="aviso-sitio" data-aviso></div>
       <div class="botones"><button class="btn ancho" id="bWeb" type="submit">Crear mi asistente</button></div>
     </form>
@@ -651,7 +647,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-06f · Fases de la lectura que no vuelven atrás y acaban una a una; azul de marca en vez de verde; antes 06e: Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-15a · Sin ciudad y condiciones en una línea; antes 06f: Fases de la lectura que no vuelven atrás y acaban una a una; azul de marca en vez de verde; antes 06e: Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -1321,476 +1317,7 @@ function banderaHtml(iso){
   return svg ? `<span class="bandera" aria-hidden="true">${svg}</span>` : `<span class="bandera iso" aria-hidden="true">${iso}</span>`;
 }
 
-// ---------- Municipios de España (capitales y los de más de unos 20.000 habitantes, de más a menos) ----------
-// Nombre|Provincia|otros nombres para buscar. Se puede escribir cualquier otro: la lista solo ayuda.
-const CIUDADES_TXT = `Madrid|Madrid
-Barcelona|Barcelona
-Valencia|Valencia|valència
-Zaragoza|Zaragoza
-Sevilla|Sevilla
-Málaga|Málaga
-Murcia|Murcia
-Palma|Baleares|palma de mallorca
-Las Palmas de Gran Canaria|Las Palmas|gran canaria
-Bilbao|Bizkaia|bilbo
-Alicante|Alicante|alacant
-Córdoba|Córdoba
-Valladolid|Valladolid
-Vigo|Pontevedra
-Gijón|Asturias|xixon
-L'Hospitalet de Llobregat|Barcelona|hospitalet
-Vitoria-Gasteiz|Álava|vitoria gasteiz
-A Coruña|A Coruña|la coruña coruña
-Elche|Alicante|elx
-Granada|Granada
-Terrassa|Barcelona|tarrasa
-Badalona|Barcelona
-Sabadell|Barcelona
-Oviedo|Asturias|uviéu
-Cartagena|Murcia
-Móstoles|Madrid
-Jerez de la Frontera|Cádiz
-Santa Cruz de Tenerife|Santa Cruz de Tenerife|tenerife
-Pamplona|Navarra|iruña
-Almería|Almería
-Alcalá de Henares|Madrid
-Leganés|Madrid
-Getafe|Madrid
-Fuenlabrada|Madrid
-San Sebastián|Gipuzkoa|donostia donosti
-Castellón de la Plana|Castellón|castelló castellon
-Burgos|Burgos
-Alcorcón|Madrid
-Santander|Cantabria
-Albacete|Albacete
-San Cristóbal de La Laguna|Santa Cruz de Tenerife|la laguna
-Marbella|Málaga
-Logroño|La Rioja
-Badajoz|Badajoz
-Lleida|Lleida|lérida
-Salamanca|Salamanca
-Tarragona|Tarragona
-Torrejón de Ardoz|Madrid
-Huelva|Huelva
-Dos Hermanas|Sevilla
-Parla|Madrid
-Mataró|Barcelona
-Algeciras|Cádiz
-Santa Coloma de Gramenet|Barcelona
-León|León
-Alcobendas|Madrid
-Jaén|Jaén
-Reus|Tarragona
-Roquetas de Mar|Almería
-Cádiz|Cádiz
-Girona|Girona|gerona
-Ourense|Ourense|orense
-Telde|Las Palmas
-Rivas-Vaciamadrid|Madrid|rivas
-Barakaldo|Bizkaia|baracaldo
-Santiago de Compostela|A Coruña
-Lugo|Lugo
-Las Rozas de Madrid|Madrid|las rozas
-Lorca|Murcia
-Torrevieja|Alicante
-Sant Cugat del Vallès|Barcelona|san cugat
-San Sebastián de los Reyes|Madrid|sanse
-Cáceres|Cáceres
-Mijas|Málaga
-San Fernando|Cádiz
-Guadalajara|Guadalajara
-Cornellà de Llobregat|Barcelona|cornella
-El Ejido|Almería
-Torrent|Valencia|torrente
-Chiclana de la Frontera|Cádiz
-El Puerto de Santa María|Cádiz
-Pozuelo de Alarcón|Madrid|pozuelo
-Arona|Santa Cruz de Tenerife
-Toledo|Toledo
-Melilla|Melilla
-Vélez-Málaga|Málaga
-Valdemoro|Madrid
-Sant Boi de Llobregat|Barcelona|san baudilio
-Fuengirola|Málaga
-Orihuela|Alicante
-Talavera de la Reina|Toledo
-Ceuta|Ceuta
-Pontevedra|Pontevedra
-Gandia|Valencia|gandía
-Rubí|Barcelona
-Manresa|Barcelona
-Coslada|Madrid
-Estepona|Málaga
-Santa Lucía de Tirajana|Las Palmas
-Molina de Segura|Murcia
-Benalmádena|Málaga
-Alcalá de Guadaíra|Sevilla
-Palencia|Palencia
-Benidorm|Alicante
-Ciudad Real|Ciudad Real
-Paterna|Valencia
-Getxo|Bizkaia|guecho
-Avilés|Asturias
-Majadahonda|Madrid
-Sagunto|Valencia|sagunt
-Vilanova i la Geltrú|Barcelona|villanueva y geltrú
-Torremolinos|Málaga
-Arrecife|Las Palmas|lanzarote
-Castelldefels|Barcelona
-Sanlúcar de Barrameda|Cádiz
-Viladecans|Barcelona
-Collado Villalba|Madrid
-Boadilla del Monte|Madrid
-El Prat de Llobregat|Barcelona
-Granollers|Barcelona
-La Línea de la Concepción|Cádiz
-Ferrol|A Coruña
-Irun|Gipuzkoa|irún
-Ponferrada|León
-Aranjuez|Madrid
-Alcoy|Alicante|alcoi
-Arganda del Rey|Madrid
-San Vicente del Raspeig|Alicante|sant vicent del raspeig
-Mérida|Badajoz
-Motril|Granada
-Zamora|Zamora
-Ávila|Ávila
-Granadilla de Abona|Santa Cruz de Tenerife
-Colmenar Viejo|Madrid
-Cerdanyola del Vallès|Barcelona|sardañola
-Pinto|Madrid
-Linares|Jaén
-Huesca|Huesca
-Ibiza|Baleares|eivissa
-Elda|Alicante
-Tres Cantos|Madrid
-San Bartolomé de Tirajana|Las Palmas|maspalomas playa del ingles
-Calvià|Baleares|calvia
-Vila-real|Castellón|villarreal
-Cuenca|Cuenca
-Siero|Asturias
-Mollet del Vallès|Barcelona
-Rincón de la Victoria|Málaga
-Utrera|Sevilla
-Segovia|Segovia
-Torrelavega|Cantabria
-Vic|Barcelona
-Adeje|Santa Cruz de Tenerife|costa adeje
-Figueres|Girona|figueras
-Manacor|Baleares
-Gavà|Barcelona
-Alzira|Valencia
-Esplugues de Llobregat|Barcelona
-Mairena del Aljarafe|Sevilla
-Dénia|Alicante|denia
-Mislata|Valencia
-Sant Feliu de Llobregat|Barcelona
-Santurtzi|Bizkaia|santurce
-Puerto del Rosario|Las Palmas|fuerteventura
-Puertollano|Ciudad Real
-Alhaurín de la Torre|Málaga
-Portugalete|Bizkaia
-Alcantarilla|Murcia
-Lucena|Córdoba
-Lloret de Mar|Girona
-Blanes|Girona
-Vilafranca del Penedès|Barcelona
-Puerto Real|Cádiz
-La Orotava|Santa Cruz de Tenerife
-Santa Eulària des Riu|Baleares|santa eulalia
-Igualada|Barcelona
-Antequera|Málaga
-Torre-Pacheco|Murcia
-Burjassot|Valencia
-El Vendrell|Tarragona
-Soria|Soria
-La Rinconada|Sevilla
-Llucmajor|Baleares
-Marratxí|Baleares
-Basauri|Bizkaia
-Plasencia|Cáceres
-Narón|A Coruña
-Ripollet|Barcelona
-Santa Pola|Alicante
-Écija|Sevilla
-Olot|Girona
-Errenteria|Gipuzkoa|rentería
-Sant Adrià de Besòs|Barcelona
-Arucas|Las Palmas
-San Fernando de Henares|Madrid
-Tudela|Navarra
-Oleiros|A Coruña
-Los Palacios y Villafranca|Sevilla
-Langreo|Asturias
-Arroyomolinos|Madrid
-Don Benito|Badajoz
-Burriana|Castellón
-Vilagarcía de Arousa|Pontevedra|villagarcía
-Los Realejos|Santa Cruz de Tenerife
-Águilas|Murcia
-Montcada i Reixac|Barcelona
-Villajoyosa|Alicante|la vila joiosa
-Tomelloso|Ciudad Real
-Cambrils|Tarragona
-Ontinyent|Valencia|onteniente
-Galapagar|Madrid
-Teruel|Teruel
-Miranda de Ebro|Burgos
-San Javier|Murcia
-Yecla|Murcia
-Conil de la Frontera|Cádiz
-Alhama de Murcia|Murcia
-Moguer|Huelva
-Teguise|Las Palmas
-Villanueva de la Cañada|Madrid
-Marín|Pontevedra
-San Miguel de Abona|Santa Cruz de Tenerife
-Vila-seca|Tarragona
-Las Gabias|Granada
-Zarautz|Gipuzkoa|zarauz
-San Juan de Aznalfarache|Sevilla
-Ponteareas|Pontevedra
-Picassent|Valencia
-Sant Feliu de Guíxols|Girona
-Amposta|Tarragona
-Bormujos|Sevilla
-Almoradí|Alicante
-Laguna de Duero|Valladolid
-Valle de Egüés|Navarra
-Arroyo de la Encomienda|Valladolid
-Aljaraque|Huelva
-Sant Joan Despí|Barcelona
-Sant Vicenç dels Horts|Barcelona
-Molins de Rei|Barcelona
-Martorell|Barcelona
-Sitges|Barcelona
-Premià de Mar|Barcelona
-El Masnou|Barcelona
-Pineda de Mar|Barcelona
-Calella|Barcelona
-Sant Andreu de la Barca|Barcelona
-Esparreguera|Barcelona
-Salou|Tarragona
-Valls|Tarragona
-Tortosa|Tarragona
-Calafell|Tarragona
-Salt|Girona
-Torrelodones|Madrid
-Villaviciosa de Odón|Madrid
-Navalcarnero|Madrid
-Ciempozuelos|Madrid
-Humanes de Madrid|Madrid
-Mejorada del Campo|Madrid
-San Lorenzo de El Escorial|Madrid|el escorial
-Algete|Madrid
-Paracuellos de Jarama|Madrid
-Alcalá la Real|Jaén
-Úbeda|Jaén
-Andújar|Jaén
-Baza|Granada
-Guadix|Granada
-Armilla|Granada
-Maracena|Granada
-Almuñécar|Granada
-Ronda|Málaga
-Nerja|Málaga
-Manilva|Málaga
-Coín|Málaga
-Cártama|Málaga
-Alhaurín el Grande|Málaga
-Carmona|Sevilla
-Lebrija|Sevilla
-Morón de la Frontera|Sevilla
-Camas|Sevilla
-Tomares|Sevilla
-Arcos de la Frontera|Cádiz
-Rota|Cádiz
-Barbate|Cádiz
-San Roque|Cádiz
-Lepe|Huelva
-Isla Cristina|Huelva
-Ayamonte|Huelva
-Almonte|Huelva
-Puente Genil|Córdoba
-Montilla|Córdoba
-Priego de Córdoba|Córdoba
-Palma del Río|Córdoba
-Níjar|Almería
-Vícar|Almería
-Adra|Almería
-Huércal-Overa|Almería
-Mazarrón|Murcia
-Totana|Murcia
-Caravaca de la Cruz|Murcia
-Cieza|Murcia
-Jumilla|Murcia
-Torres de Cotillas|Murcia|las torres de cotillas
-San Pedro del Pinatar|Murcia
-Crevillent|Alicante|crevillente
-Novelda|Alicante
-Villena|Alicante
-Petrer|Alicante
-Ibi|Alicante
-Xàbia|Alicante|jávea javea
-Calp|Alicante|calpe
-L'Alfàs del Pi|Alicante|alfaz del pi
-El Campello|Alicante
-Mutxamel|Alicante|muchamiel
-San Juan de Alicante|Alicante|sant joan d'alacant
-Pilar de la Horadada|Alicante
-Guardamar del Segura|Alicante
-Rojales|Alicante
-Xàtiva|Valencia|játiva
-Sueca|Valencia
-Cullera|Valencia
-Catarroja|Valencia
-Aldaia|Valencia
-Manises|Valencia
-Quart de Poblet|Valencia
-Alaquàs|Valencia
-Xirivella|Valencia
-Alboraia|Valencia|alboraya
-Paiporta|Valencia
-Requena|Valencia
-Oliva|Valencia
-Lliria|Valencia|liria
-Alfafar|Valencia
-Bétera|Valencia
-Riba-roja de Túria|Valencia
-L'Eliana|Valencia
-Benicarló|Castellón
-Vinaròs|Castellón|vinaroz
-La Vall d'Uixó|Castellón|vall de uxó
-Onda|Castellón
-Almassora|Castellón|almazora
-Benicàssim|Castellón|benicasim
-Inca|Baleares
-Maó|Baleares|mahón mahon
-Ciutadella de Menorca|Baleares|ciudadela
-Sant Josep de sa Talaia|Baleares|san josé
-Sant Antoni de Portmany|Baleares|san antonio
-Puerto de la Cruz|Santa Cruz de Tenerife
-Los Llanos de Aridane|Santa Cruz de Tenerife|la palma
-Santa Cruz de La Palma|Santa Cruz de Tenerife
-Candelaria|Santa Cruz de Tenerife
-Icod de los Vinos|Santa Cruz de Tenerife
-Tacoronte|Santa Cruz de Tenerife
-Güímar|Santa Cruz de Tenerife
-Ingenio|Las Palmas
-Agüimes|Las Palmas
-Gáldar|Las Palmas
-Mogán|Las Palmas
-Tías|Las Palmas
-Yaiza|Las Palmas
-Pájara|Las Palmas
-La Oliva|Las Palmas|corralejo
-Santa María de Guía|Las Palmas
-Mieres|Asturias
-Castrillón|Asturias
-Llanes|Asturias
-Camargo|Cantabria
-Castro Urdiales|Cantabria
-Piélagos|Cantabria
-Laredo|Cantabria
-Calahorra|La Rioja
-Arnedo|La Rioja
-Haro|La Rioja
-Estella-Lizarra|Navarra|estella
-Barañáin|Navarra
-Burlada|Navarra
-Zizur Mayor|Navarra
-Durango|Bizkaia
-Erandio|Bizkaia
-Leioa|Bizkaia|lejona
-Sestao|Bizkaia
-Galdakao|Bizkaia
-Bermeo|Bizkaia
-Eibar|Gipuzkoa
-Hernani|Gipuzkoa
-Arrasate|Gipuzkoa|mondragón
-Tolosa|Gipuzkoa
-Lasarte-Oria|Gipuzkoa
-Llodio|Álava|laudio
-Calatayud|Zaragoza
-Utebo|Zaragoza
-Ejea de los Caballeros|Zaragoza
-Monzón|Huesca
-Barbastro|Huesca
-Jaca|Huesca
-Fraga|Huesca
-Alcañiz|Teruel
-Aranda de Duero|Burgos
-Medina del Campo|Valladolid
-San Andrés del Rabanedo|León
-Astorga|León
-Benavente|Zamora
-Béjar|Salamanca
-Ciudad Rodrigo|Salamanca
-Santa Marta de Tormes|Salamanca
-El Espinar|Segovia
-Valdepeñas|Ciudad Real
-Alcázar de San Juan|Ciudad Real
-Manzanares|Ciudad Real
-Villarrobledo|Albacete
-Hellín|Albacete
-Almansa|Albacete
-Azuqueca de Henares|Guadalajara
-Illescas|Toledo
-Seseña|Toledo
-Torrijos|Toledo
-Tarancón|Cuenca
-Almendralejo|Badajoz
-Villanueva de la Serena|Badajoz
-Zafra|Badajoz
-Navalmoral de la Mata|Cáceres
-Coria|Cáceres
-Carballo|A Coruña
-Arteixo|A Coruña
-Ames|A Coruña
-Culleredo|A Coruña
-Ribeira|A Coruña
-Cambre|A Coruña
-Redondela|Pontevedra
-Cangas|Pontevedra
-Lalín|Pontevedra
-O Porriño|Pontevedra|porriño
-Monforte de Lemos|Lugo
-Viveiro|Lugo
-O Barco de Valdeorras|Ourense
-Verín|Ourense
-Banyoles|Girona
-Palafrugell|Girona
-Roses|Girona|rosas
-Palamós|Girona
-Tàrrega|Lleida
-Balaguer|Lleida
-La Seu d'Urgell|Lleida
-Mollerussa|Lleida
-Ripoll|Girona
-Berga|Barcelona
-Manlleu|Barcelona
-Sant Sadurní d'Anoia|Barcelona
-Vilassar de Mar|Barcelona
-Arenys de Mar|Barcelona
-Sant Pere de Ribes|Barcelona
-Cubelles|Barcelona
-Badia del Vallès|Barcelona
-Barberà del Vallès|Barcelona
-Santa Perpètua de Mogoda|Barcelona
-Parets del Vallès|Barcelona
-Caldes de Montbui|Barcelona
-Canovelles|Barcelona
-Les Franqueses del Vallès|Barcelona
-Sant Celoni|Barcelona
-Cardedeu|Barcelona
-Teià|Barcelona
-Alella|Barcelona`;
-const CIUDADES = CIUDADES_TXT.split('\n').map((l, i) => {
-  const [nombre, provincia, otros] = l.split('|');
-  return { nombre, provincia, orden: i, buscar: quitarAcentos(nombre), otros: quitarAcentos(otros || '') };
-});
-
-// ---------- Listas desplegables con teclado (país y ciudad) ----------
+// ---------- Lista desplegable con teclado (país) ----------
 // Cada lista: un <ul role="listbox"> con sus opciones; el campo que escribe lleva aria-activedescendant.
 function listaPintar(st){
   const ul = st.ul; ul.replaceChildren();
@@ -1890,9 +1417,9 @@ function montarTelefono(caja){
     // El país de la empresa sigue al prefijo mientras no se haya elegido a mano
     const sp = caja.dataset.pais && $(caja.dataset.pais);
     if (sp && !sp.dataset.tocado && PAIS[st.pais]) sp.value = st.pais;
-    pintarBoton(); st.cerrar(false); input.focus(); errorCampo(id, ''); ciudadesRefrescar(); };
+    pintarBoton(); st.cerrar(false); input.focus(); errorCampo(id, ''); };
   // Al elegir el país de la empresa, el prefijo cambia con él si aún no hay número escrito
-  st.cambiarPais = (iso) => { if (!PAIS[iso] || input.value.trim()) return; st.pais = iso; pintarBoton(); ciudadesRefrescar(); };
+  st.cambiarPais = (iso) => { if (!PAIS[iso] || input.value.trim()) return; st.pais = iso; pintarBoton(); };
   st.poner = (valor) => {   // '+34600000000' → España y 600 000 000
     const t = String(valor || '').replace(/[^\d+]/g, '');
     const d = detectarPrefijo(t, st.pais);
@@ -1909,7 +1436,7 @@ function montarTelefono(caja){
     const v = input.value.trim();
     if (/^(\+|00)\d{4,}/.test(v.replace(/[\s.()-]/g, ''))){
       const d = detectarPrefijo(v.replace(/[^\d+]/g, ''), st.pais);
-      if (d){ st.pais = d.iso; input.value = d.resto; pintarBoton(); ciudadesRefrescar(); }
+      if (d){ st.pais = d.iso; input.value = d.resto; pintarBoton(); }
     }
     if (input.getAttribute('aria-invalid')) errorCampo(id, '');
   });
@@ -1954,71 +1481,10 @@ function errorTelefono(id){
   return p.iso === 'ES' ? 'Revisa el teléfono: son 9 cifras y empieza por 6, 7, 8 o 9.' : `Revisa el teléfono: escribe el número de ${p.nombre} sin el +${p.prefijo}.`;
 }
 
-// ---------- Ciudad con buscador ----------
-// Municipios de España si el teléfono es de España; fuera, se escribe a mano. Siempre se puede escribir otra.
-const CIUDAD = {};
-function montarCiudad(caja){
-  const id = caja.dataset.ciudad, de = caja.dataset.de;
-  const input = el('input', { class: 'entrada', id, type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false',
-    'aria-controls': id + '-lista', autocomplete: 'off', spellcheck: 'false', maxlength: '80', required: true });
-  const ul = el('ul', { class: 'lista', role: 'listbox', id: id + '-lista', 'aria-label': 'Ciudades' });
-  const pop = el('div', { class: 'pop oculto' }, ul);
-  caja.append(input, pop);
-  const st = { abierta: false, activo: 0, items: [], ul, campo: input };
-  CIUDAD[id] = st;
-  // 06/12: la lista de municipios va con el país de la empresa (antes, con el prefijo del teléfono)
-  const enEspana = () => { const s = $(de); if (s && s.tagName === 'SELECT') return s.value === 'ES'; return !TEL[de] || TEL[de].pais === 'ES'; };
-  st.placeholder = () => { input.placeholder = enEspana() ? 'Busca tu ciudad' : 'Ciudad'; };
-  st.filtrar = () => {
-    if (!enEspana()){ st.items = []; return; }
-    const crudo = input.value.trim(), q = quitarAcentos(crudo);
-    let lista;
-    if (!q) lista = CIUDADES.slice(0, 8);
-    else {
-      const empieza = [], palabra = [], dentro = [];
-      for (const c of CIUDADES){
-        if (c.buscar.startsWith(q) || c.otros.split(' ').some((w) => w && (q.length > 2 ? w.startsWith(q) : w === q))) empieza.push(c);
-        else if (c.buscar.split(/[\s'-]+/).some((w) => w.startsWith(q))) palabra.push(c);
-        else if (q.length > 2 && c.buscar.includes(q)) dentro.push(c);
-      }
-      lista = [...empieza, ...palabra, ...dentro].slice(0, 8);
-    }
-    st.items = lista.map((c) => ({ valor: c.nombre, elegida: quitarAcentos(crudo) === c.buscar, pintar: (li) => {
-      // 09/12 (usuario): «Madrid Madrid» no; la provincia solo cuando no es el mismo nombre (sirve en pueblos y nombres repetidos)
-      li.append(el('span', { class: 'op-nombre' }, ...resaltado(c.nombre, q)));
-      if (c.provincia && quitarAcentos(c.provincia) !== c.buscar) li.append(el('span', { class: 'op-extra', text: c.provincia }));
-    } }));
-    if (crudo.length >= 2 && !lista.some((c) => c.buscar === q))
-      st.items.push({ valor: crudo, pintar: (li) => { li.append(el('span', { class: 'op-nombre op-usar', text: `Usar «${crudo}»` })); } });
-    st.activo = 0;
-    st.vacio = '';
-  };
-  st.abrir = () => {
-    st.filtrar();
-    if (!st.items.length){ st.cerrar(); return; }
-    st.abierta = true; pop.classList.remove('oculto'); input.setAttribute('aria-expanded', 'true'); listaPintar(st);
-  };
-  st.cerrar = () => { st.abierta = false; pop.classList.add('oculto'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
-  st.elegir = (it) => { input.value = it.valor; st.cerrar(); errorCampo(id, ''); };
-  input.addEventListener('focus', () => st.abrir());
-  input.addEventListener('click', () => { if (!st.abierta) st.abrir(); });
-  input.addEventListener('input', () => { st.abrir(); if (input.getAttribute('aria-invalid')) errorCampo(id, ''); });
-  input.addEventListener('keydown', (e) => listaTeclas(e, st));
-  input.addEventListener('blur', () => setTimeout(st.cerrar, 120));
-  st.placeholder();
-}
-// Nombre de la persona o de la empresa (SQL 500: de 2 a 120 letras, sin símbolos de código)
 function limpioNombre(v){ return String(v || '').replace(/\s+/g, ' ').trim(); }
 function errorNombre(v, que){
   if (!v) return 'Escribe ' + que + '.';
   if (v.length < 2 || !/[A-Za-zÀ-ÿ]/.test(v) || /[<>{}\[\]`|]/.test(v)) return 'Revisa ' + que + ': solo letras, números y signos normales.';
-  return '';
-}
-function ciudadesRefrescar(){ for (const st of Object.values(CIUDAD)){ st.placeholder(); if (st.abierta) st.abrir(); } }
-function errorCiudad(v){
-  const c = String(v || '').trim();
-  if (!c) return 'Escribe la ciudad de tu centro.';
-  if (c.length < 2 || !/[A-Za-zÀ-ÿ]/.test(c) || /[0-9<>{}\[\]@#$%^*=+|\\~`"_]/.test(c)) return 'Escribe solo el nombre de la ciudad, sin números ni símbolos.';
   return '';
 }
 document.querySelectorAll('[data-tel]').forEach(montarTelefono);
@@ -2029,10 +1495,9 @@ function montarPais(sel){
   sel.append(el('optgroup', { label: 'Más habituales' }, ...PAISES_TOP.map((x) => op(PAIS[x.iso] || x))),
     el('optgroup', { label: 'Todos' }, ...PAISES.map(op)));
   sel.value = (TEL[de] && TEL[de].pais) || 'ES';
-  sel.addEventListener('change', () => { sel.dataset.tocado = '1'; if (TEL[de]) TEL[de].cambiarPais(sel.value); ciudadesRefrescar(); errorCampo(sel.id, ''); });
+  sel.addEventListener('change', () => { sel.dataset.tocado = '1'; if (TEL[de]) TEL[de].cambiarPais(sel.value); errorCampo(sel.id, ''); });
 }
 document.querySelectorAll('[data-pais-de]').forEach(montarPais);
-document.querySelectorAll('[data-ciudad]').forEach(montarCiudad);
 
 // ---------- Código de 6 cifras ----------
 // Una casilla por cifra; pegar el código entero (o que el móvil lo rellene) lo reparte, y al completarlo se envía solo.
@@ -2117,9 +1582,9 @@ function reenvioPintar(){
 // ---------- 1. Paso 1: la cuenta (SQL 451, 04/12) ----------
 // Con correo: la página pide a n8n un código (Turnstile y topes; nunca se le manda la contraseña). La persona lo
 // escribe aquí mismo: con él se abre la sesión y la contraseña se pone directamente en Supabase (updateUser).
-// Después, ya con sesión, mt_alta_cuenta_guardar apunta el teléfono, la ciudad y el contrato aceptado.
-// Con Google: vuelve con sesión y se le piden el teléfono, la ciudad y el contrato (pDatos).
-const ACEPTAR = 'Para seguir tienes que aceptar las condiciones, la política de uso aceptable y el contrato de encargado del tratamiento.';
+// Después, ya con sesión, mt_alta_cuenta_guardar apunta el teléfono y el contrato aceptado (SQL 570: sin ciudad).
+// Con Google: vuelve con sesión y se le piden el teléfono y el contrato (pDatos).
+const ACEPTAR = 'Para seguir, acepta las condiciones.';
 // Lo del formulario del paso 1, solo en memoria y solo hasta crear la cuenta (la contraseña nunca se guarda en el navegador).
 let CUENTA = null;
 document.addEventListener('click', (e) => {
@@ -2150,7 +1615,7 @@ function verCodigo(){
 $('fPedir').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso(''); limpiarErrores($('fPedir'));
   const email = $('email').value.trim().toLowerCase(), clave = $('clave').value;
-  const telefono = valorTelefono('telefono'), ciudad = $('ciudad').value.trim(), pais = (TEL.telefono && TEL.telefono.pais) || 'ES';   // 06l: sin campo País
+  const telefono = valorTelefono('telefono'), ciudad = '', pais = (TEL.telefono && TEL.telefono.pais) || 'ES';   // 06l: sin campo País
   const nombre = limpioNombre($('nombre').value), empresa = limpioNombre($('empresa').value);
   const malos = [];
   const mn = errorNombre(nombre, 'tu nombre'); if (mn) malos.push(['nombre', mn]);
@@ -2159,7 +1624,6 @@ $('fPedir').addEventListener('submit', async (ev) => {
   else if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) malos.push(['email', 'Revisa el correo: no parece una dirección válida.']);
   if (clave.length < 8) malos.push(['clave', clave ? 'La contraseña tiene que tener al menos 8 caracteres.' : 'Elige una contraseña.']);
   if (!telefono) malos.push(['telefono', errorTelefono('telefono')]);
-  const mc = errorCiudad(ciudad); if (mc) malos.push(['ciudad', mc]);
   if (!$('acepto').checked) malos.push(['acepto', ACEPTAR]);
   if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); irAlFallo(malos[0][0]); return; }
   const b = $('bPedir'); ocupado(b, true, 'Mandando el código…');
@@ -2236,8 +1700,7 @@ function mostrarDatos(o = {}){
   DATOS_CLAVE = !!o.clave;
   $('datosClave').classList.toggle('oculto', !DATOS_CLAVE);
   $('datosSub').textContent = DATOS_CLAVE ? 'Pon tu contraseña y revisa tus datos.' : 'Solo nos faltan unos datos de tu empresa.';
-  if (o.telefono) { TEL.telefono2.poner(o.telefono); ciudadesRefrescar(); }
-  if (o.ciudad) $('ciudad2').value = o.ciudad;
+  if (o.telefono) TEL.telefono2.poner(o.telefono);
   if (o.pais && PAIS[o.pais] && TEL.telefono2) TEL.telefono2.cambiarPais(o.pais);
   if (o.empresa) $('empresa2').value = o.empresa;
   // Con Google, el nombre suele venir de la cuenta: si lo tenemos, no se pregunta
@@ -2249,14 +1712,13 @@ function mostrarDatos(o = {}){
 }
 $('fDatos').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso(''); limpiarErrores($('fDatos'));
-  const telefono = valorTelefono('telefono2'), ciudad = $('ciudad2').value.trim(), clave = $('clave2').value, pais = (TEL.telefono2 && TEL.telefono2.pais) || 'ES';
+  const telefono = valorTelefono('telefono2'), ciudad = '', clave = $('clave2').value, pais = (TEL.telefono2 && TEL.telefono2.pais) || 'ES';
   const nombre = limpioNombre($('nombre2').value), empresa = limpioNombre($('empresa2').value);
   const malos = [];
   const mn = errorNombre(nombre, 'tu nombre'); if (mn){ $('datosNombre').classList.remove('oculto'); malos.push(['nombre2', mn]); }
   const me = errorNombre(empresa, 'el nombre de tu empresa'); if (me) malos.push(['empresa2', me]);
   if (DATOS_CLAVE && clave.length < 8) malos.push(['clave2', 'La contraseña tiene que tener al menos 8 caracteres.']);
   if (!telefono) malos.push(['telefono2', errorTelefono('telefono2')]);
-  const mc = errorCiudad(ciudad); if (mc) malos.push(['ciudad2', mc]);
   if (!$('acepto3').checked) malos.push(['acepto3', ACEPTAR]);
   if (malos.length){ malos.forEach(([id, t]) => errorCampo(id, t)); irAlFallo(malos[0][0]); return; }
   const c = await cargarContrato();
@@ -2272,7 +1734,6 @@ $('fDatos').addEventListener('submit', async (ev) => {
     const g = await rpc('mt_alta_cuenta_guardar', { p_telefono: telefono, p_ciudad: ciudad, p_acepto: c.version, p_nombre: nombre, p_empresa: empresa, p_pais: pais });
     if (!g.ok){
       if (g.error === 'telefono' || g.error === 'telefono_usado') return errorCampo('telefono2', g.mensaje);   // 512: un teléfono, una cuenta
-      if (g.error === 'ciudad') return errorCampo('ciudad2', g.mensaje);
       if (g.error === 'nombre'){ $('datosNombre').classList.remove('oculto'); return errorCampo('nombre2', g.mensaje); }
       if (g.error === 'empresa') return errorCampo('empresa2', g.mensaje);
       if (g.error === 'pais') return errorCampo('telefono2', g.mensaje);
