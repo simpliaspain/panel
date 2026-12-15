@@ -561,7 +561,7 @@ await seccion('Chat web: la lista y una conversación', async () => {
 
 await seccion('Conexiones (Equipo): lo suyo, también portales, Meta Ads y CRM (11c)', async () => {
   const p = await entrar(cliente({ plan: 'red', estado: 'confirmada' }));
-  comprobar('Portales y Tu equipo, en el menú', !p.$('nav button[data-v="idealista"]').hidden && !p.$('nav button[data-v="equipo"]').hidden, true);
+  comprobar('Portales en el menú; Tu equipo ya no (15/12: va en Configuración)', !p.$('nav button[data-v="idealista"]').hidden && !p.$('nav button[data-v="equipo"]'), true);
   await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
   comprobar('sus filas', filasCx(p), 'chat,wa,correo,formularios,meta,portales,agenda,clientes,crm');
   await cx(p, 'portales');
@@ -575,7 +575,7 @@ await seccion('11c · el menú: «Canales» y solo lo del plan', async () => {
   const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
   const grupos = p.$$('nav .navg').map(x => x.textContent);
   comprobar('el grupo se llama «Canales»', grupos.includes('Canales') + '|' + grupos.includes('Conversaciones'), 'true|false');
-  comprobar('Individual: sin Tu equipo ni Portales', p.$('nav button[data-v="equipo"]').hidden && p.$('nav button[data-v="idealista"]').hidden, true);
+  comprobar('Individual: sin Tu equipo ni Portales', !p.$('nav button[data-v="equipo"]') && p.$('nav button[data-v="idealista"]').hidden, true);
   comprobar('y con lo suyo', ['convs', 'chatweb', 'correo', 'formularios', 'embudo', 'agenda', 'asistente', 'conexiones', 'plan', 'ajustes'].every(v => !p.$(`nav button[data-v="${v}"]`).hidden), true);
   p.w.close();
   const o = await entrar(cliente({ plan: 'a_medida', auto: false }));
@@ -1256,6 +1256,8 @@ await seccion('06w · Conexiones (Individual del alta): «Quiero WhatsApp» abre
   const c = conAlta({ plan: 'centro', estado: 'confirmada' });
   const p = await entrar(c); await espera(150);
   comprobar('11c: Individual, sin Tu equipo en el menú', visibles(p).includes('equipo'), false);
+  await clic(p, p.$('nav button[data-v="ajustes"]'), 200);
+  comprobar('15/12: ni en Configuración', !!p.$('[data-aj="equipo"]'), false);
   await clic(p, p.$('nav button[data-v="conexiones"]'), 150);
   await cx(p, 'wa', 200);
   comprobar('no lo pide sin datos', llamo('mt_conexion_pedir').length, 0);
@@ -1294,8 +1296,12 @@ await seccion('Tu equipo (Equipo): ver, cambiar acceso e invitar', async () => {
   const c = conAlta({ plan: 'red' });
   c.eq.personas.push({ user_id: 'u2', nombre: 'Luis', email: 'luis@gratis.es', rol: 'mirar', yo: false, principal: false, entro: false });
   const p = await entrar(c); await espera(150);
-  comprobar('el menú enseña Tu equipo', visibles(p).includes('equipo'), true);
-  await clic(p, p.$('nav button[data-v="equipo"]'), 200);
+  comprobar('15/12: ya no está en el menú', !p.$('nav button[data-v="equipo"]'), true);
+  p.ev('irA("equipo")'); await espera(200);   // los enlaces viejos a #equipo
+  comprobar('15/12: #equipo lleva a Configuración › Tu equipo', p.$('nav button.on')?.dataset.v + '|' + p.$('[data-aj="equipo"]')?.classList.contains('on'), 'ajustes|true');
+  await clic(p, p.$('[data-aj="general"]'), 150);
+  await clic(p, p.$('[data-aj="equipo"]'), 200);
+  comprobar('15/12: el apartado se abre desde el menú de Configuración', !!p.$('#aj-equipo .eq-tabla'), true);
   comprobar('lista las personas', p.$$('.eq-tabla tbody tr').length, 2);
   comprobar('06w: ya no marca ningún paso', llamo('mt_primeros_marcar').length + llamo('mt_primeros_pasos').length, 0);
   comprobar('quien no ha entrado tiene Reenviar', !!p.$('[data-eq="reenviar"][data-u="u2"]'), true);
@@ -1314,6 +1320,9 @@ await seccion('Tu equipo (Equipo): ver, cambiar acceso e invitar', async () => {
   comprobar('invita por n8n', enviados[0]?.[0], 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/equipo');
   comprobar('con nombre, correo, acceso y la dirección de staging', JSON.stringify(enviados[0]?.[1]), JSON.stringify({ accion: 'invitar', nombre: 'Eva', email: 'eva@gratis.es', rol: 'mirar', slug: 'gratis-es', base: 'https://panel.simpliaspain.com/staging/' }));
   comprobar('y con la sesión', enviados[0]?.[2]?.Authorization, 'Bearer tok');
+  p.$('#eq-nombre').value = 'Otra'; p.$('#eq-nombre').dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  await clic(p, p.$('nav button[data-v="latido"]'), 200);
+  comprobar('15/12: escribir una invitación no cuenta como ajuste sin guardar (sale sin preguntar)', p.$('nav button.on')?.dataset.v, 'latido');
   p.w.close();
 });
 

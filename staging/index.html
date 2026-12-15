@@ -4416,7 +4416,6 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
       <span class="navg pl-navg" hidden>Asistente</span>
       <button class="pl-nav" data-v="asistente" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="8" width="15" height="11" rx="3.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 12.5v1.5M14.5 12.5v1.5M2.5 12.5v3M21.5 12.5v3"/></svg><span class="nav-t">Tu asistente</span></button>
       <button class="pl-nav" data-v="conexiones" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg><span class="nav-t">Conexiones</span></button>
-      <button class="pl-nav" data-v="equipo" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11v6M14 14h6"/></svg><span class="nav-t">Tu equipo</span></button>
       <button class="pl-nav" data-v="plan" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="nav-t">Plan y uso</span></button>
       <span class="navg">Ajustes</span>
       <button data-v="ajustes"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nav-t">Configuración</span></button>
@@ -5101,8 +5100,8 @@ async function volverAlSitio(){
    guardado al pulsar uno de sus botones de guardar. */
 let AJ_SUCIO = false;
 const ajGuardarIds = ['guardar', 'guardarhor', 'guardarpar'];
-document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo]') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
-document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
+document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo], #aj-equipo') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
+document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('#aj-equipo') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
 document.addEventListener('click', e => { const b = e.target.closest?.('#vista button'); if (VISTA === 'ajustes' && b && (ajGuardarIds.includes(b.id) || /^\s*Guardar/.test(b.textContent))) AJ_SUCIO = false; }, true);
 addEventListener('beforeunload', e => { if (VISTA === 'ajustes' && AJ_SUCIO){ e.preventDefault(); e.returnValue = ''; } });
 // 30/11 (auditoría, fase 4, decisión del usuario): un botón «Ayuda» en vez de un
@@ -5153,7 +5152,7 @@ const AYUDA_COMO = [
    Mejorar el plan va SOLO por las funciones planes-mejorar y
    planes-portal (fase 7). Nunca mt_alta_pedir_plan.
    ============================================================ */
-const PL_VISTAS = ['asistente', 'chatweb', 'conexiones', 'equipo', 'plan'];
+const PL_VISTAS = ['asistente', 'chatweb', 'conexiones', 'plan'];
 const PL_CHAT_API = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/chat-web';
 // 03/12 (usuario): lo que ve el cliente es Free, Individual, Equipo y A medida; los códigos de la base no cambian.
 const PL_PLAN = { gratis: 'Free', centro: 'Individual', red: 'Equipo', a_medida: 'A medida' };
@@ -5178,7 +5177,7 @@ const PL = {};
 function plReset(){
   Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, ir: null, turno: 0,
     fuentes: null, excluir: null, rev: null, cambios: null, guardando: false, guardado: false,
-    asp: null, aspEdit: null, inst: null, prueba: null,
+    asp: null, aspEdit: null, inst: null, prueba: null, eqTurno: 0,
     releyendo: false, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, 
     conex: null, agenda: null, cobro: null, periodo: 'mensual',
     chats: null, chatAbierto: null, chatMsgs: null, guia: 'wordpress', ocupado: false,
@@ -5222,6 +5221,7 @@ async function plPreparar(){
     PL.auto = !!PL.alta;
     PL.ver = PL.auto || ['gratis', 'centro', 'red'].includes(PL.info?.plan);
     plMenu();
+    if (VISTA === 'ajustes' && !AJ_SUCIO) pintarAjustes(true);   // 15/12: «Tu equipo» de Configuración depende del plan, que llega ahora
     if (PL.ver && ['impago', 'lanzamiento'].includes(PL.info?.estado)) plCobroMirar();   // 555: la franja de «No hemos podido cobrarte»
   });
   // El panel no se queda esperando: si tarda, el menú se completa al llegar.
@@ -5295,7 +5295,7 @@ document.addEventListener('click', e => {
 function plMenu(){
   // 03/12: «Conexiones» para todas las empresas (lleva lo que era Configuración › Integraciones).
   const ver = { asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug && PL.info?.plan !== 'gratis',   // 09/12 (usuario): Conexiones no sale en Free
-    equipo: PL.ver && ['red', 'a_medida'].includes(PL.info?.plan), plan: PL.ver && !!PL.info };   // 11c (usuario): Tu equipo, solo en los planes que lo traen
+    plan: PL.ver && !!PL.info };   // 15/12 (usuario): «Tu equipo» va en Configuración (plEquipoSale)
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
   const g = document.querySelector('nav .pl-navg');
   if (g) g.hidden = !(ver.asistente || ver.conexiones || ver.plan);
@@ -5414,7 +5414,6 @@ function plPintar(v, silencioso){
     const t = { asistente: 'Tu asistente', chatweb: 'Chat de la web', conexiones: 'Conexiones', equipo: 'Tu equipo', plan: 'Plan y uso' }[v];
     return pintaEn(`<div class="crm-cab"><h2>${t}</h2></div><div class="panel"><div class="vacio">Esta pantalla no está en tu cuenta.</div></div>`);
   }
-  if (v === 'equipo') return plEquipo(silencioso);
   if (v === 'asistente') return plAsistente(silencioso);
   if (v === 'chatweb') return plChats(silencioso);
   if (v === 'conexiones') return plConexiones(silencioso);
@@ -8684,15 +8683,19 @@ function plWaFoto(input){
 
 /* ---------- Tu equipo (SQL 503; plan Equipo): invitar hasta 4 personas ---------- */
 const N8N_EQUIPO = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/equipo';
-async function plEquipo(silencioso){
-  const turno = ++PL.turno, slug = PL.slug;
-  const cab = '<div class="crm-cab"><h2>Tu equipo</h2></div>';
-  if (!silencioso) pintaEn(cab + esqueleto());
+// 15/12 (usuario): ya no es una pantalla del menú; es el apartado «Tu equipo» de Configuración (#aj-equipo).
+// Sale en los planes que lo traen (Equipo y A medida), igual que antes el botón del menú.
+const plEquipoSale = () => !!PL.slug && PL.ver && ['red', 'a_medida'].includes(PL.info?.plan);
+const plEquipoAqui = () => VISTA === 'ajustes' && AJ_TAB === 'equipo' ? document.getElementById('aj-equipo') : null;
+function plEquipoPintar(){ const el = plEquipoAqui(); if (el && PL.eq) el.innerHTML = plEquipoHtml(); }
+async function plEquipo(){
+  const slug = PL.slug, t = PL.eqTurno = (PL.eqTurno || 0) + 1;   // una lectura vieja no pisa un cambio recién hecho
   const q = await plRpc('mt_equipo', { p_slug: slug });
-  if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'equipo') return;
-  if (!q.ok) return pintaEn(cab + plFallo(q), silencioso);
+  const el = plEquipoAqui();
+  if (t !== PL.eqTurno || slug !== PL.slug || !el) return;
+  if (!q.ok){ el.innerHTML = plFallo(q); return; }
   PL.eq = q;
-  pintaEn(cab + plEquipoHtml(), silencioso);
+  plEquipoPintar();
 }
 function plEquipoHtml(){
   const q = PL.eq, prin = q.personas.find(x => x.principal);
@@ -8812,8 +8815,8 @@ document.addEventListener('click', async e => {
     if (!(await crPreguntar({ titulo: `¿Quitar a ${b.dataset.n}?`, texto: 'Deja de entrar en este panel. Su cuenta no se borra: si la vuelves a invitar, escríbenos.', si: 'Quitar', no: 'No, dejarla' }))) return;
     const r = await plRpc('mt_equipo_quitar', { p_slug: PL.slug, p_user: b.dataset.u });
     if (!r.ok) return coAviso(r.mensaje || 'No se ha podido quitar.');
-    PL.eq = r; coAviso('Quitada del equipo.');
-    return pintaEn('<div class="crm-cab"><h2>Tu equipo</h2></div>' + plEquipoHtml(), true);
+    PL.eqTurno++; PL.eq = r; coAviso('Quitada del equipo.');
+    return plEquipoPintar();
   }
 });
 document.addEventListener('change', async e => {
@@ -8824,7 +8827,7 @@ document.addEventListener('change', async e => {
     const r = await plRpc('mt_equipo_rol', { p_slug: PL.slug, p_user: x.dataset.u, p_rol: x.value });
     x.disabled = false;
     if (!r.ok){ coAviso(r.mensaje || 'No se ha podido cambiar.'); return plEquipo(true); }
-    PL.eq = r; return coAviso(x.value === 'editar' ? 'Ahora puede editar.' : 'Ahora solo puede mirar.');
+    PL.eqTurno++; PL.eq = r; return coAviso(x.value === 'editar' ? 'Ahora puede editar.' : 'Ahora solo puede mirar.');
   }
   const c = x.dataset?.wa;
   if (!c || !x.closest('#pp-wa')) return;
@@ -8845,7 +8848,7 @@ document.addEventListener('click', async e => {
   const a = b.dataset.pl;
   if (a.startsWith('crm') && typeof plCrmClic === 'function') return plCrmClic(b);   // módulo «Conecta tu CRM» (otra sesión)
   if (a === 'datos') return plDatosDescargar(b);
-  if (a === 'reintentar') return plPintar(VISTA);
+  if (a === 'reintentar') return VISTA === 'ajustes' && AJ_TAB === 'equipo' ? plEquipo() : plPintar(VISTA);   // 15/12: Tu equipo está en Configuración
   if (a === 'cerrar') return cerrar();
   if (a === 'cx') return cxElegir(b.dataset.c);   // 11c: Conexiones
   if (a === 'cxvolver') return cxVolver();
@@ -8946,6 +8949,7 @@ document.addEventListener('keydown', e => {
 
 function irA(v){
   if (v === 'primeros') v = 'asistente';   // 06w: «Primeros pasos» ya no existe; los enlaces viejos van a Tu asistente
+  if (v === 'equipo'){ v = 'ajustes'; AJ_TAB = 'equipo'; }   // 15/12: «Tu equipo» está en Configuración
   if (plFrenar(v)) return;   // fase 6: «Lo que sabe» con cambios sin guardar
   if (VISTA === 'ajustes' && v !== 'ajustes' && AJ_SUCIO && !ajVaciar()){
     crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado algo en Configuración y no lo has guardado. Si sales ahora, se pierde.',
@@ -16434,7 +16438,7 @@ async function pintarAjustes(silencioso){
   const conCorreo = correoPermitido() && !plCorreoDelPlan();   // 556: en los planes, el correo se lleva desde Conexiones
   const pestanas = [['general', 'General'], ...(PL.ver && PL.info?.plan === 'gratis' ? [] : [['whatsapp', 'WhatsApp']]),   // 10d: en Free no hay WhatsApp
    
-    ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ['datos', 'Tus datos']];   // CRM 2026 · 03/12: «Integraciones» pasa a Conexiones; «Tus datos»: fase 6
+    ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ...(plEquipoSale() ? [['equipo', 'Tu equipo']] : []), ['datos', 'Tus datos']];   // 15/12: Tu equipo, aquí   // CRM 2026 · 03/12: «Integraciones» pasa a Conexiones; «Tus datos»: fase 6
   if (!pestanas.some(([k]) => k === AJ_TAB)) AJ_TAB = 'general';
   const ver = k => AJ_TAB === k;
   const correoListo = conCorreo && CO.real && CO.real.slug === crSlug();
@@ -16463,6 +16467,7 @@ async function pintarAjustes(silencioso){
     </nav>
     <div class="aj2-cont">
     <div class="vcab"><h2 class="tit">Configuración</h2></div>
+    ${ver('equipo') ? `<div id="aj-equipo">${PL.eq && PL.eq.ok ? plEquipoHtml() : esqueleto()}</div>` : ''}
 
     ${ver('correo') ? `<div class="co-real aj-correo">${correoListo ? crConfiguracion()
         : `<div class="vacio">${CO.realEstado === 'error' ? 'No se ha podido cargar. Vuelve a entrar en este apartado en un momento.'
@@ -16625,6 +16630,7 @@ async function pintarAjustes(silencioso){
   // más que lo de siempre, y sin esqueleto.
   document.querySelectorAll('[data-aj]').forEach(b =>
     b.addEventListener('click', () => { AJ_TAB = b.dataset.aj; pintarAjustes(true); }));
+  if (ver('equipo')) plEquipo();   // 15/12: Tu equipo se trae al abrir su apartado
 
   // Dos guardados separados: el email es del cliente y los
   // parámetros de cálculo son de SimpliaSpain. Un solo botón
@@ -20331,6 +20337,7 @@ const AJ_ICO = {
   correo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   idealista: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>',
   integraciones: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>',
+  equipo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11v6M14 14h6"/></svg>',
   datos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>'
 };
 let AJ_ULT = { a: {}, puede: false }, AJ_INT = null, AJ_INT_SLUG = null;
