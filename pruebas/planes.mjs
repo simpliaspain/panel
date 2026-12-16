@@ -278,6 +278,7 @@ await seccion('Integraciones: de Configuración a Conexiones (03/12)', async () 
 });
 
 /* ---------- 15/12 (parte C, SQL 580): probar desde cada pantalla ---------- */
+let COMO_WA = true;
 await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)', async () => {
   const c = cliente({ plan: 'centro', estado: 'confirmada' }), base = c.rpc;
   const fw = { ok: true, puede: true, claves: [{ canal_id: 'k1', fuente: 'web', acaba_en: 'x9', leads: 0 }] };
@@ -290,7 +291,7 @@ await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)'
   const p = await entrar(c, { respuestaChat: (u, b) => b.prueba ? (/Despacho/.test(b.asunto)
       ? { ok: true, prueba: true, clasificacion: { tipo: 'comercial', subtipo: 'generico', a_persona: true, motivo: '<img src=x onerror=alert(1)>', por: 'ia' }, respuesta: 'Hola <img src=x>', equipo: 'no es lista', faltan: [1, '<b>Precio</b>'] }
       : { ok: true, prueba: true, clasificacion: { tipo: 'no_comercial', subtipo: 'proveedor', a_persona: false, motivo: 'Es una factura de un proveedor.', por: 'ia' }, respuesta: '' })
-    : b.canal === 'whatsapp' ? (/img/.test(b.texto) ? { ok: true, texto: '<img src=x onerror=alert(1)>' } : { ok: true, texto: 'Hola, soy *Laura* 👋 [Aquí iría el enlace para reservar la visita]' }) : { ok: true, texto: 'Sí.' } });
+    : b.canal === 'whatsapp' ? (/img/.test(b.texto) ? { ok: true, texto: '<img src=x onerror=alert(1)>', como_wa: true } : { ok: true, texto: 'Hola, soy *Laura* 👋 [Aquí iría el enlace para reservar la visita]', como_wa: COMO_WA }) : { ok: true, texto: 'Sí.' } });
   // Correo sin conectar: «Pruébalo con un correo»
   await clic(p, p.$('nav button[data-v="correo"]'), 150);
   comprobar('Correo sin conectar: enlace para probarlo con un correo', !!p.$('.cx-solo [data-pc="abrir"]'), true);
@@ -303,6 +304,7 @@ await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)'
   const env = FETCH.find(x => x[1]?.prueba);
   comprobar('manda el correo de prueba con prueba: true', !!env && /mt\/correo\/pegar/.test(env[0]) && env[1].slug === 'gratis-es' && /F-2026-1184/.test(env[1].texto), true);
   comprobar('dice en qué carpeta lo pondría y que no prepara respuesta', /Lo pondría en Proveedores y facturas/.test(p.$('#mbox').textContent) && !!p.$('#mbox .pc-nada'), true);
+  comprobar('16/12: y que en el buzón puede salir distinto', /En tu buzón puede salir distinto/.test(p.$('#mbox').textContent), true);
   await clic(p, p.$('#mbox [data-pc="otro"]'), 60);
   comprobar('«Probar otro» vuelve a escribir con el correo de antes', /F-2026-1184/.test(p.$('#pc-texto')?.value || ''), true);
   // revisión 15d: un posible cliente, con su respuesta; nada se cuela como HTML y las listas raras no rompen
@@ -330,6 +332,10 @@ await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)'
     envia('<img src=x onerror=alert(1)> *<b>x</b>*'); envia('<img src=x onerror=alert(1)> *<b>x</b>*'); await espera(250);
     comprobar('dos envíos seguidos: una sola sesión nueva', llamo('mt_chat_web_prueba_sesion').length, 2);
     comprobar('ni lo que escribe ni la respuesta meten HTML', p.$$('#mbox img').length + '|' + p.$$('#mbox .pw-b.v b').length, '0|0');
+    // 16/12: si no ha podido contestar como en WhatsApp, lo dice
+    comprobar('16/12: si ha contestado como en WhatsApp, no avisa', /no ha podido contestar como en WhatsApp/.test(p.w.document.body.textContent), false);
+    COMO_WA = false; envia('¿Y para tres?'); await espera(250); COMO_WA = true;
+    comprobar('16/12: avisa si ha contestado como la web', /no ha podido contestar como en WhatsApp/.test(p.w.document.body.textContent), true);
     p.ev('cerrar()');
     p.$('#modal').style.display = 'block'; p.$('#mbox').innerHTML = '<div class="pw-caja"></div><div class="cr-pegar pc-ventana"></div>';
     comprobar('al cerrar, una respuesta que llegue tarde ya no pinta', String(p.ev('pwPintar()')), 'false');
@@ -344,6 +350,10 @@ await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)'
     comprobar('llama a mt_panel_formulario_probar con su canal', llamo('mt_panel_formulario_probar').map(x => x[1].p_canal).join(), 'k1');
     comprobar('y avisa de que llega a Leads y al equipo', /Ya está en Leads y el aviso le llegará/.test(p.w.document.body.textContent), true);
   }
+  // 16/12: Pruébalo del chat web, dos Intro seguidos: una sola sesión
+  const antes = llamo('mt_chat_web_prueba_sesion').length;
+  p.ev("plProbar('¿Precio?'); plProbar('¿Precio?')"); await espera(250);
+  comprobar('16/12: Pruébalo con dos Intro seguidos abre una sola sesión', llamo('mt_chat_web_prueba_sesion').length - antes, 1);
   p.w.close();
 });
 
