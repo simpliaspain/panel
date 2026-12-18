@@ -305,6 +305,10 @@ await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)'
   comprobar('manda el correo de prueba con prueba: true', !!env && /mt\/correo\/pegar/.test(env[0]) && env[1].slug === 'gratis-es' && /F-2026-1184/.test(env[1].texto), true);
   comprobar('dice en qué carpeta lo pondría y que no prepara respuesta', /Lo pondría en Proveedores y facturas/.test(p.$('#mbox').textContent) && !!p.$('#mbox .pc-nada'), true);
   comprobar('16/12: y que en el buzón puede salir distinto', /En tu buzón puede salir distinto/.test(p.$('#mbox').textContent), true);
+  // 18/12 (SQL 583): «Pegar un correo» dice lo que gasta cada respuesta; A medida (0) no dice nada
+  comprobar('18/12: pegar un correo dice que cada respuesta gasta 10 créditos', /3 de 20<\/b> hoy · cada respuesta gasta 10 créditos/.test(String(p.ev('crPegarUso({ cuota: { usados: 3, tope: 20, creditos: 10 } })'))), true);
+  comprobar('18/12: con el tope del día lleno no habla de créditos', /créditos/.test(String(p.ev('crPegarUso({ cuota: { usados: 20, tope: 20, creditos: 10 } })'))), false);
+  comprobar('18/12: en A medida no habla de créditos', /créditos/.test(String(p.ev('crPegarUso({ cuota: { usados: 3, tope: 20, creditos: 0 } })'))), false);
   await clic(p, p.$('#mbox [data-pc="otro"]'), 60);
   comprobar('«Probar otro» vuelve a escribir con el correo de antes', /F-2026-1184/.test(p.$('#pc-texto')?.value || ''), true);
   // revisión 15d: un posible cliente, con su respuesta; nada se cuela como HTML y las listas raras no rompen
