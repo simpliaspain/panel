@@ -5,6 +5,7 @@
 //                                       los planes: demo/planes/demo-planes.js). La demo de producción no se toca.
 // El panel es el mismo; solo cambia de dónde salen los datos (demo-datos.js).
 import fs from 'fs';
+import crypto from 'crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -89,5 +90,8 @@ if (esStaging) {
   poner(/rpc: async \(fn, args\) => \{ await espera\(fn\); return respuesta\(fn, args\); \},/, 'rpc: async (fn, args) => { await espera(fn); return respuesta(fn, args); },\n      functions: { invoke: demoInvocar },');
   antes(/if \(\/\\\/correo\\\/envio\$\/\.test\(u\.pathname\)\) \{/, "if (/\\/correo\\/probar$/.test(u.pathname)) return json({ ok: true });\n    ");
   fs.writeFileSync(path.join(destino, 'demo-datos.js'), d);
+  // 18/12: con su huella en la dirección, para que el navegador no siga con el de antes (se guarda hasta 4 h)
+  const v = crypto.createHash('sha1').update(d).digest('hex').slice(0, 10);
+  fs.writeFileSync(path.join(destino, 'index.html'), h.replace('<script src="demo-datos.js">', `<script src="demo-datos.js?v=${v}">`));
 }
 console.log((esStaging ? 'staging/demo/' : 'demo/') + 'index.html generado desde', path.relative(process.cwd(), origen), '·', Math.round(h.length / 1024), 'KB');
