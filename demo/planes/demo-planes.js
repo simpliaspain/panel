@@ -3,10 +3,13 @@
      «Coworking Demo» en Individual (10.000 créditos, 62 % gastado) o, con ?plan=equipo, en Equipo (30.000).
      Todo inventado y solo en esta pestaña: nada se guarda, nada se cobra y nada sale.
      Pantallas: Plan y uso (créditos, escalones, facturas), Conexiones (chat, WhatsApp, correo, agenda, Meta Ads,
-     Conecta tu CRM, Tus clientes), Chat de la web, Avisar de un fallo y la entrada con Google (?entrada=1). */
+     Conecta tu CRM, Tus clientes), Chat de la web, Avisar de un fallo y la entrada con Google (?entrada=1).
+     18/12: ?plan=a_medida enseña Conexiones como un cliente A medida (la galería de integraciones). Individual, con
+     los formularios sin conectar (la entrada nueva); Equipo, con el de la web y el de Google Ads ya funcionando. */
   const PQ = new URLSearchParams(location.search);
-  const PEQUIPO = PQ.get('plan') === 'equipo';
-  const PPLAN = PEQUIPO ? 'red' : 'centro';
+  const PAMEDIDA = PQ.get('plan') === 'a_medida';
+  const PEQUIPO = PQ.get('plan') === 'equipo' || PAMEDIDA;   // A medida lleva todo lo de Equipo
+  const PPLAN = PAMEDIDA ? 'a_medida' : PEQUIPO ? 'red' : 'centro';
 
   const PMOD_IND = ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'formularios_web', 'socios', 'resumen_diario', 'correo_ia', 'marca_simplia'];
   const PMOD_EQ = ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'formularios_web', 'socios', 'resumen_diario', 'correo_ia',
@@ -27,6 +30,9 @@
     agenda: '', socios: 86, sociosCarga: { id: 1, en: iso(AHORA - 3 * DIA), archivo: 'clientes-coworking-demo.xlsx' },
     pedidas: 0, nCrm: 0, nClave: 0,
     claves: [], paginas: [],
+    // 18/12: los formularios de la web y de Google Ads (SQL 556). Individual, sin conectar; Equipo, funcionando.
+    form: PEQUIPO ? [{ canal_id: 'fw1', fuente: 'web', acaba_en: '7c2e', leads: 23, ultimo_lead_en: iso(AHORA - 5 * HORA) },
+      { canal_id: 'fw2', fuente: 'google_ads', acaba_en: 'b91a', leads: 11, ultimo_lead_en: iso(AHORA - 14 * HORA) }] : [], nForm: 2,
     crm: PEQUIPO ? { tipo: 'hubspot', estado: 'sin_probar', activo: false, cuenta: null, token_pista: '4f2a', url: null, secreto: null, detalle: null,
       opciones: { negocio: false }, catalogo: { pipelines: [] } } : null,
     envios: [],
@@ -58,8 +64,8 @@
   function pPlan() {
     const c = PCRED, esc = PEQUIPO ? null : 10000;
     const usuarios = PEQUIPO ? { max: 5, usados: 3 } : { max: 2, usados: 2 };
-    return { ok: true, slug: SLUG, plan: PPLAN, nombre: PEQUIPO ? 'Equipo' : 'Individual', estado: 'activo', conversaciones: c.limite / 100, centros: PEQUIPO ? 10 : 1,
-      usuarios: usuarios.max, modulos: PEQUIPO ? PMOD_EQ : PMOD_IND, usadas: c.d.conversaciones.veces, sin_ia: 0, recargas: 0, quedan: (c.limite - c.usados) / 100,
+    return { ok: true, slug: SLUG, plan: PPLAN, nombre: PAMEDIDA ? 'A medida' : PEQUIPO ? 'Equipo' : 'Individual', estado: 'activo', conversaciones: c.limite / 100, centros: PEQUIPO ? 10 : 1,
+      usuarios: usuarios.max, modulos: PAMEDIDA ? null : PEQUIPO ? PMOD_EQ : PMOD_IND, usadas: c.d.conversaciones.veces, sin_ia: 0, recargas: 0, quedan: (c.limite - c.usados) / 100,
       usuarios_usados: usuarios.usados, centros_usados: PEQUIPO ? CENTROS.length : 1, autoservicio: false, puede_cambiar: true, planes: PPLANES,
       mes: iso(AHORA).slice(0, 8) + '01', creditos: c.limite, creditos_usados: c.usados, creditos_quedan: c.limite - c.usados, desglose: c.d,
       tarifa: { conversacion: 100, correo_borrador: 10, correo_clasificar: 1 }, escalones: PESC, creditos_planes: PCRED_PLANES, creditos_escalon: esc };
@@ -137,6 +143,20 @@
       correo: { modulo: true, conectado: true, email: BUZON_EMAIL, estado: 'ok', leido_en: iso(AHORA - 90000), pedido_en: null },
       agenda: { centros: PX.centros.length, tope_centros: PEQUIPO ? 10 : 1, usa_calcom: false, modulo: true, modo: PX.agenda } }),
     mt_conexion_pedir: () => ({ ok: true, ya: false, pedido_en: iso(Date.now()) }),
+    // 18/12: unos canales activos y otros no, para que se vea «Pedir activación» (la demo de siempre los da todos activos)
+    mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
+      entradas: ['whatsapp', 'correo', 'idealista', 'web', ...(PEQUIPO ? ['google', 'meta'] : [])] }),
+    // 18/12: formularios de la web y de Google Ads. La clave es de mentira: no recibe nada.
+    mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: PX.form.map(k => ({ ...k })) }),
+    mt_panel_formulario_clave: a => {
+      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', acaba_en: pHex(4), leads: 0, ultimo_lead_en: null });
+      return { ok: true, clave: 'demo_' + pHex(32), url: 'https://panel.simpliaspain.com/demo/sin-envio' };
+    },
+    mt_panel_formulario_probar: a => {
+      const k = PX.form.find(x => x.canal_id === a?.p_canal); if (k){ k.leads++; k.ultimo_lead_en = iso(Date.now()); }
+      return { ok: true, avisar: true };
+    },
+    mt_panel_formulario_quitar: a => { PX.form = PX.form.filter(x => x.canal_id !== a?.p_canal); return { ok: true }; },
 
     // Agenda de visitas: encendida o apagada, centros y calendario
     mt_agenda_config: () => ({ ok: true, modo: PX.agenda, usa_calcom: false, centros: PX.centros.map(c => ({ ...c })) }),
@@ -274,7 +294,7 @@
   function pBarra() {
     if (document.querySelector('.demo-plan')) return;
     const b = document.createElement('span'); b.className = 'demo-plan';
-    b.innerHTML = `Ver como <a href="?plan=individual" class="${PEQUIPO || PENTRADA ? '' : 'on'}">Individual</a><a href="?plan=equipo" class="${PEQUIPO && !PENTRADA ? 'on' : ''}">Equipo</a><i>·</i><a href="?entrada=1${PEQUIPO ? '&plan=equipo' : ''}" class="${PENTRADA ? 'on' : ''}">Entrada con Google</a>`;
+    b.innerHTML = `Ver como <a href="?plan=individual" class="${PEQUIPO || PENTRADA ? '' : 'on'}">Individual</a><a href="?plan=equipo" class="${PEQUIPO && !PAMEDIDA && !PENTRADA ? 'on' : ''}">Equipo</a><a href="?plan=a_medida" class="${PAMEDIDA && !PENTRADA ? 'on' : ''}">A medida</a><i>·</i><a href="?entrada=1${PEQUIPO && !PAMEDIDA ? '&plan=equipo' : ''}" class="${PENTRADA ? 'on' : ''}">Entrada con Google</a>`;
     document.body.appendChild(b);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pBarra); else pBarra();
