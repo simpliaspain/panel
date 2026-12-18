@@ -3238,13 +3238,118 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .int-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .int-btns a{text-decoration:none}
 .int-cod{background:#0A0E1A;color:#E2E8F0;border-radius:12px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;margin-top:10px;overflow-x:auto}
-.int-grupo{margin-top:16px}.int-grupo h4{font-size:12px;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
-.int-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.int-sw{display:flex;flex-direction:column;gap:6px;background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:14px}
-.int-sw .t{display:flex;align-items:center;gap:10px}.int-sw .t b{font-size:14px}
-.int-sw p{font-size:12px;color:var(--tinta-suave);line-height:1.45;flex:1}
-.int-sw .int-logo{width:30px;height:30px;font-size:12px}
-.int-pedida{font-size:12px;font-weight:700;color:var(--verde-texto)}
+
+.int-pedida{font-size:12px;font-weight:700;color:#0062C4}   /* 18/12: sin verde (línea de marca) */
+
+/* ================= 18/12 · INTEGRACIONES CON LOGOS, GALERÍA (A medida) Y FORMULARIOS SIN CONECTAR =================
+   Usuario: «súper feo, muchas opciones, difícil de encontrarlas, muy plano; los formularios sin conectar, cutres». */
+.int-logo em{font-style:normal}
+.int-logo.img{background:#fff;box-shadow:inset 0 0 0 1px var(--linea);overflow:hidden}
+.int-logo.img img{display:block;width:100%;height:100%;object-fit:contain}
+.int-logo.img em{display:none}
+.int-logo.pad img{padding:17%}
+.int-logo.ico{background:#EEF5FF;color:#0070E0}
+.int-logo.ico svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.int-logo.duo{position:relative;background:none}
+.int-logo.duo .int-logo{position:absolute;width:66%;height:66%;border-radius:28%;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px var(--linea)}
+.int-logo.duo .int-logo:first-child{left:0;top:0}
+.int-logo.duo .int-logo:last-child{right:0;bottom:0}
+/* la galería */
+.intg-cab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+.intg-cab h3{margin:0;font-size:20px;letter-spacing:-.01em}
+.intg-cab .pl-meta{margin:0}
+.intg-barra{display:flex;flex-direction:column;gap:12px;margin:0 0 22px}
+.intg-busca{position:relative;display:block;max-width:520px;margin:0}
+.intg-busca svg{position:absolute;left:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--gris);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.intg-busca input{width:100%;height:48px;margin:0;padding:0 16px 0 44px;border:1px solid var(--linea);border-radius:14px;background:var(--blanco);font:inherit;font-size:15px;color:var(--tinta);box-shadow:0 1px 2px rgba(10,31,74,.04);transition:border-color .15s ease,box-shadow .15s ease}
+.intg-busca input:focus{outline:none;border-color:#0080FF;box-shadow:0 0 0 4px rgba(0,128,255,.12)}
+.intg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.intg-chip{padding:8px 15px;border:1px solid var(--linea);border-radius:999px;background:var(--blanco);font-size:13.5px;font-weight:600;color:var(--tinta-suave);transition:background .15s ease,color .15s ease,border-color .15s ease}
+.intg-chip.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.intg-grupo{margin:0 0 26px}
+.intg-grupo h4{margin:0 0 10px;font-size:12px;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.06em}
+.intg-rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.intg-t{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;align-items:start;width:100%;padding:16px;border:1px solid var(--linea);border-radius:18px;background:var(--blanco);text-align:left;color:var(--tinta);box-shadow:0 1px 2px rgba(10,31,74,.04);transition:border-color .18s var(--ease-out),box-shadow .18s var(--ease-out),transform .18s var(--ease-out)}
+.intg-t > .int-logo{grid-row:1/3;width:48px;height:48px;border-radius:13px}
+.intg-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.intg-tx b{font-size:15px;font-weight:700;line-height:1.3}
+.intg-tx small{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.45;color:var(--tinta-suave)}
+.intg-t > .intg-est{grid-column:2;justify-self:start;margin-top:10px}
+.intg-t.on{border-color:var(--azul-borde)}
+button.intg-t:active{transform:scale(.99)}
+:is(button.intg-t,.intg-chip):focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){
+  button.intg-t:hover{border-color:#9CC6FF;box-shadow:0 8px 24px rgba(10,31,74,.08);transform:translateY(-1px)}
+  .intg-chip:not(.on):hover{border-color:var(--borde-fuerte);color:var(--tinta)}
+}
+.intg-otro{border-style:dashed;background:var(--fondo);box-shadow:none}
+.intg-otro .int-copia{grid-column:1/-1;margin-top:12px}
+.intg-otro .int-copia input{font-family:inherit;font-size:14px}
+.intg-est{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--gris);white-space:nowrap}
+.intg-est::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--borde-fuerte)}
+.intg-est.ok{color:#0062C4}
+.intg-est.ok::before{background:#0080FF;box-shadow:0 0 0 3px rgba(0,128,255,.16)}
+.intg-est.mal{color:var(--rojo-texto)}
+.intg-est.mal::before{background:var(--rojo)}
+.intg-est.pedido{color:var(--azul-texto)}
+.intg-est.pedido::before{background:#7FB5FF}
+.intg-nada{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 20px;border:1px dashed var(--borde-fuerte);border-radius:18px;text-align:center;font-size:14px;color:var(--tinta-suave)}
+.intg-nada b{font-size:15px;color:var(--tinta)}
+.intg-nada .intg-rej{width:100%;max-width:420px;margin-top:14px;text-align:left}
+/* el detalle de una */
+#vista .intg-det{padding:22px 26px}
+.intg-volver{margin:0 0 16px}
+.intg-volver svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.intg-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.intg-hero > .int-logo{width:64px;height:64px;border-radius:17px}
+.intg-tit{flex:1;min-width:0}
+.intg-tit small{display:block;font-size:12px;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.06em}
+.intg-tit h3{margin:2px 0 0;font-size:22px;letter-spacing:-.01em}
+.intg-q{max-width:62ch;margin:14px 0 4px;font-size:15px;line-height:1.55;color:var(--tinta-suave)}
+.intg-det .int-btns{margin-top:16px}
+.intg-det .btn.corto{margin:0}
+/* Portales en su pantalla: tarjetas con su logo */
+.int-tjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.int-tj{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border:1px solid var(--linea);border-radius:16px;background:var(--blanco)}
+.int-tj > .int-logo{width:44px;height:44px;border-radius:12px}
+.int-tj-tx{min-width:0}
+.int-tj-tx b{display:block;font-size:15px}
+.int-tj-tx span{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--tinta-suave)}
+.int-tj > :is(.int-pedir,.int-pedida,.intg-est){grid-column:1/-1}
+.int-tj > .int-pedida{text-align:center}
+.int-pedir{width:100%;padding:10px 14px;border:0;border-radius:11px;background:#EEF5FF;font-size:13.5px;font-weight:700;color:#0062C4;transition:background .15s ease,transform .15s var(--ease-out)}
+.int-pedir:active{transform:scale(.98)}
+.int-pedir:disabled{opacity:.55}
+@media (hover:hover) and (pointer:fine){.int-pedir:hover{background:#DCEBFF;color:#0050A8}}
+/* Formularios: sin nada conectado, una entrada clara; cada tarjeta con su logo */
+.fw-hero{margin:0 0 16px;padding:26px 28px;border:1px solid var(--azul-borde);border-radius:20px;background:linear-gradient(135deg,#F3F8FF 0%,#E2EDFF 100%)}
+.fw-hero-logos{display:flex;margin:0 0 16px}
+.fw-hero-logos .int-logo{width:48px;height:48px;border-radius:14px;box-shadow:0 0 0 3px #F3F8FF,0 6px 16px rgba(10,31,74,.10)}
+.fw-hero-logos .int-logo + .int-logo{margin-left:-8px}
+.fw-hero h3{margin:0;font-size:20px;line-height:1.3;letter-spacing:-.01em;color:var(--tinta)}
+.fw-hero p{max-width:56ch;margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--tinta-suave)}
+.pl-concab > .int-logo{grid-area:ico;width:44px;height:44px;border-radius:12px}
+:is(#cx-det,.cx-solo) .pl-concab > .int-logo{width:40px;height:40px;border-radius:11px}
+.pl-estado.nada{gap:7px;padding:0;background:none;font-weight:600;color:var(--gris)}
+.pl-estado.nada::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--borde-fuerte)}
+.fw-con{display:inline-flex!important;align-items:center;gap:8px}
+.fw-con svg,.fb-btn svg{width:17px;height:17px;flex:none}
+.fw-con svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.fw-con:hover svg{transform:translateX(2px)}}
+.fw-cuanto{font-size:13px;font-weight:500;color:var(--gris)}
+button.btn.fb-btn{display:inline-flex;align-items:center;gap:9px;background:#1877F2}
+.fb-btn svg{fill:#fff;stroke:none}
+.pme-sub{display:flex;align-items:center;gap:10px}
+.pme-sub .int-logo{width:26px;height:26px;border-radius:8px}
+.pme-duo{display:flex}
+.pme-duo .int-logo + .int-logo{margin-left:-7px;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px var(--linea)}
+@media (max-width:640px){
+  .intg-rej,.int-tjs{grid-template-columns:1fr}
+  .intg-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
+  .intg-chip{flex:none}
+  #vista .intg-det{padding:18px}
+  .fw-hero{padding:20px}
+}
 
 /* ================= WHATSAPP · escribir desde el panel ================= */
 .wa-comp{position:sticky;bottom:0;z-index:3;margin:12px -4px 0;padding:10px 12px 8px;border:1px solid var(--vidrio-linea);border-radius:16px;
@@ -4301,7 +4406,7 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 :is(#cx-det,.cx-solo) .pl-centros li:last-child{border-bottom:0}
 #cx-det .int-lista{margin-top:10px}
 #cx-det .int-lista .int-fila:first-child{border-top:0}
-#cx-det .int-logo{width:32px;height:32px}
+#cx-det .int-fila > .int-logo{width:32px;height:32px}
 .ag-preg{margin-top:14px;padding:16px 18px;border:1px solid var(--azul-borde,#CFE2FF);border-radius:14px;background:#F6FAFF}
 .ag-preg b{font-size:15px}
 .ag-preg .pl-meta{margin:4px 0 0}
@@ -4516,7 +4621,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-18a · «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-18b · Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6459,12 +6564,16 @@ async function plIrConexiones(sel){
     AJ_TAB = CX_AJ[id] ? 'cx-' + id : 'general';
     return irA('ajustes');
   }
+  // 18/12: en A medida las integraciones son una galería: se abre ya en lo pedido (su filtro o su detalle) y se lleva hasta ella
+  const ir = !PL.ver && INT_IR[sel];
+  if (ir) Object.assign(INT, { slug: crSlug(), busca: '', form: null, ver: ir[0] === 'ver' ? ir[1] : null, filtro: ir[0] === 'filtro' ? ir[1] : INT.filtro });
   await irA('conexiones');
   if (!sel) return;
   if (PL.ver) return cxElegir(CX_IR[sel] || sel);
-  const el = [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === sel);
-  const p = el?.closest('.panel'); if (!p) return;
-  p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
+  if (ir && INT.estado === 'ok') intPintar();
+  const p = ir ? $('#aj-int') : [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === sel)?.closest('.panel');
+  if (!p) return;
+  p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: ir ? 'start' : 'center' });
   p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
 }
 /* 11c (11/12, usuario: «desfasado, quítale ruido, más compacto, también por dentro»): a la izquierda, la lista de lo que
@@ -6646,7 +6755,7 @@ function cxDetPintar(silencioso){
   if ($('#cx-det #aj-int')) intPintar();
   if (cxTiene('correo') && (PCO.datos?.buzones || []).some(b => b.estado === 'comprobando')) pcoCargar();
 }
-const cxPanel = (t, est, cuerpo, guia) => `<div class="panel pl-con"><div class="pl-concab"><h3>${t}</h3>${est}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
+const cxPanel = (t, est, cuerpo, guia, logo = '') => `<div class="panel pl-con"><div class="pl-concab">${logo}<h3>${t}</h3>${est}${guia ? plGuia(guia) : ''}</div>${cuerpo}</div>`;
 const cxEst = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
 const cxInt = partes => `<div id="aj-int" class="int" data-partes="${partes}"></div>`;
 function cxDetHtml(id = PL.cx){
@@ -6745,13 +6854,20 @@ function fwCaja(k){
       ${d.puede ? `<div class="fw-acc"><button class="cbtn" type="button" data-fw="probar" data-id="${esc(x.canal_id)}">Mandar un lead de prueba</button>
         <button class="cbtn sec" type="button" data-fw="quitar" data-id="${esc(x.canal_id)}">Quitar</button></div>` : ''}</li>`).join('')}</ul>`;
   const boton = !d.puede ? (ks.length ? '' : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>') : n || ks.length >= 3 ? ''
-    : `<div class="acc"><button class="${ks.length ? 'cbtn' : 'btn corto'}" type="button" data-fw="crear" data-k="${k}">${ks.length ? 'Conectar otro' : 'Conectar'}</button></div>`;
-  return cxPanel(t, !ks.length ? '' : ks.some(x => x.leads) ? cxEst('Conectado', 'ok') : cxEst('Falta probarlo'), `<p class="pl-meta">${web ? 'Quien rellena un formulario en tu web entra como lead y tu equipo recibe el aviso.' : 'Los formularios de tus anuncios de Google entran como leads y tu equipo recibe el aviso.'}</p>${pasos}${
-    n ? '<p class="pv-nota" style="display:flex;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--tinta-suave)">' + PV_ICO.info + '<span>Cópialo ahora: por seguridad no lo volvemos a enseñar. Si lo pierdes, quita esta clave y crea otra.</span></p>' : ''}${lista}${boton}`, web ? 'formularios' : '');
+    : ks.length ? `<div class="acc"><button class="cbtn" type="button" data-fw="crear" data-k="${k}">Conectar otro</button></div>`
+    : `<div class="acc"><button class="btn corto fw-con" type="button" data-fw="crear" data-k="${k}">Conectar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="fw-cuanto">3 pasos · unos 2 minutos</span></div>`;
+  return cxPanel(t, !ks.length ? (n ? '' : cxEst('Aún no conectado', 'nada')) : ks.some(x => x.leads) ? cxEst('Conectado', 'ok') : cxEst('Falta probarlo'), `<p class="pl-meta">${web ? 'Quien rellena un formulario en tu web entra como lead y tu equipo recibe el aviso.' : 'Los formularios de tus anuncios de Google entran como leads y tu equipo recibe el aviso.'}</p>${pasos}${
+    n ? '<p class="pv-nota" style="display:flex;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--tinta-suave)">' + PV_ICO.info + '<span>Cópialo ahora: por seguridad no lo volvemos a enseñar. Si lo pierdes, quita esta clave y crea otra.</span></p>' : ''}${lista}${boton}`, web ? 'formularios' : '', web ? intLogo('', 'W', 'web') : intLogo('#4285F4', 'G', 'google'));
 }
 function fwHtml(){
   if (!PL.form?.ok) return cxPanel('Formularios', '', '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
-  return (cxMod('formularios_web') ? fwCaja('web') : '') + (cxMod('formularios_ads') ? fwCaja('google_ads') : '');
+  // 18/12: sin nada conectado, una entrada clara arriba (qué se consigue) en vez de tres cajas iguales
+  const ads = cxMod('formularios_ads'), pm = PME.datos || {};
+  const nada = !(PL.form.claves || []).length && !PL.formNueva && !(pm.paginas || []).some(p => p.estado === 'ok') && !(pm.claves || []).length;
+  const hero = !nada ? '' : `<div class="fw-hero"><div class="fw-hero-logos" aria-hidden="true">${intLogo('', 'W', 'web')}${ads ? intLogo('#4285F4', 'G', 'google') + intLogo('#0866FF', 'M', 'meta') : ''}</div>
+    <h3>Recibe aquí todos tus formularios</h3>
+    <p>Cada persona que rellena un formulario de tu web${ads ? ' o de tus anuncios' : ''} entra en tu panel como lead, y tu equipo recibe el aviso al momento.</p></div>`;
+  return hero + (cxMod('formularios_web') ? fwCaja('web') : '') + (ads ? fwCaja('google_ads') : '');
 }
 async function fwCargar(){
   const slug = PL.slug, r = await plRpc('mt_panel_formulario_estado', { p_slug: slug });
@@ -8725,14 +8841,14 @@ function pmeRepintar(){
 function pmeCaja(d){
   const est = (t, cl = '') => `<span class="pl-estado ${cl}">${t}</span>`;
   const guia = typeof plGuia === 'function' ? plGuia('meta-ads') : '';
-  const caja = (estado, cuerpo) => `<div class="panel pl-con pme" id="pme"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${pmeIco}</span><h3>Meta Ads</h3>${estado}${guia}</div>${cuerpo}</div>`;
+  const caja = (estado, cuerpo) => `<div class="panel pl-con pme" id="pme"><div class="pl-concab">${intLogo('#0866FF', 'M', 'meta')}<h3>Meta Ads</h3>${estado}${guia}</div>${cuerpo}</div>`;
   if (!d) return caja('', '<p class="pl-meta">Cargando…</p>');
   if (!d.ok) return caja(est('Sin datos'), `<p class="pl-meta">${esc(d.mensaje || PME_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
   if (!d.modulo) return caja('', `<p class="pl-meta">${PME_PLAN}</p>`);
   const ps = d.paginas || [], ks = d.claves || [], puede = d.puede;
   const mal = ps.some(p => p.estado === 'token_malo' || p.estado === 'sin_suscribir');
   const hay = ps.some(p => p.estado === 'ok') || ks.length;
-  const estado = mal ? est('Revisa la conexión', 'mal') : !hay ? est('Sin conectar') : d.modo === 'pruebas' ? est('En pruebas') : est('Conectado', 'ok');
+  const estado = mal ? est('Revisa la conexión', 'mal') : !hay ? est('Aún no conectado', 'nada') : d.modo === 'pruebas' ? est('En pruebas') : est('Conectado', 'ok');
   const ultimo = (t, n) => n ? `${n === 1 ? '1 lead' : n + ' leads'}, el último ${esc(desdeEntonces(t).txt)}.` : 'Aún no ha llegado ningún lead.';
 
   // Facebook: páginas conectadas y el botón (o «Muy pronto» mientras Meta no aprueba la app)
@@ -8748,15 +8864,15 @@ function pmeCaja(d){
       ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarpag" data-id="${esc(p.id)}">Quitar</button></div>` : ''}</div>`;
   }).join('');
   const boton = !puede ? '' : d.facebook
-    ? `<div class="acc"><button class="btn corto" type="button" data-pme="facebook">${ps.length ? (mal ? 'Volver a conectar con Facebook' : 'Conectar otra página') : 'Conectar con Facebook'}</button></div>`
+    ? `<div class="acc"><button class="btn corto fb-btn" type="button" data-pme="facebook">${pmeIco}${ps.length ? (mal ? 'Volver a conectar con Facebook' : 'Conectar otra página') : 'Conectar con Facebook'}</button></div>`
     : '<p class="pl-meta">Conectar con Facebook en un clic llega muy pronto. Mientras, conéctalo con Make o Zapier.</p>';
-  const fb = `<h4 class="pme-sub">Con Facebook</h4>${paginas || '<p class="pl-meta">Entras con tu Facebook, eliges la página de tus anuncios y los leads llegan solos. Nunca vemos tu contraseña.</p>'}${boton}`;
+  const fb = `<h4 class="pme-sub">${intLogo('#1877F2', 'f', 'facebook')}Con Facebook</h4>${paginas || '<p class="pl-meta">Entras con tu Facebook, eliges la página de tus anuncios y los leads llegan solos. Nunca vemos tu contraseña.</p>'}${boton}`;
 
   // Make o Zapier: claves (se enseñan una vez)
   const claves = ks.map(k => `<div class="pco-buzon"><div class="pco-cab"><b>Clave que acaba en ${esc(k.acaba_en || '…')}</b></div>
       <p class="pl-meta">${k.creada_en ? `Creada el ${esc(pmeFecha(k.creada_en))}. ` : ''}${ultimo(k.ultimo_lead_en, k.leads)}</p>
       ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
-  const mk = `<h4 class="pme-sub">Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
+  const mk = `<h4 class="pme-sub"><span class="pme-duo">${intLogo('', 'M', 'make')}${intLogo('', 'Z', 'zapier')}</span>Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
     ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
   const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento el aviso de cada lead nos llega a nosotros. Te escribimos en cuanto te lleguen a ti.</p>' : '';
   return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran en Canales › Formularios y avisan a tu equipo.</p>${pruebas}${fb}${mk}
@@ -20540,7 +20656,11 @@ async function asisLocal(q, original){
    ===================================================================== */
 // Sin n8n (01/12, paso 3): el calendario y la entrada son funciones de Supabase; los avisos salen de la propia base (SQL 257).
 const FUNCIONES = SUPA_URL + '/functions/v1/';
-const INT = { datos: null, estado: 'nada', form: null, claves: {} };
+// 18/12: lo de la galería (ver, filtro, busca) y las claves recién creadas son de UNA empresa (slug): al cambiar de empresa, de cero.
+const INT = { datos: null, estado: 'nada', form: null, claves: {}, slug: null, ver: null, filtro: null, busca: '' };
+// Desde el buscador de ajustes, la Puesta a punto y Formularios: dónde se abre la galería
+const INT_IR = { Avisos: ['filtro', 'Avisos'], 'Canales de entrada': ['filtro', 'Formularios'],
+  'Calendario de visitas': ['ver', 'calendario'], 'Cuando alguien paga o firma': ['ver', 'cobros'] };
 const INT_TIPOS = {
   slack:       { t: 'Slack', c: '#4A154B', l: 'S', ayuda: 'En Slack: Aplicaciones › «Incoming Webhooks» › Añadir a un canal. Copia la dirección que empieza por https://hooks.slack.com/.' },
   teams:       { t: 'Microsoft Teams', c: '#5059C9', l: 'T', ayuda: 'En el canal de Teams: ⋯ › Flujos de trabajo › «Publicar en un canal cuando se recibe una solicitud de webhook». Copia la dirección que te da.' },
@@ -20575,13 +20695,36 @@ const INT_ENTRADAS = [
     ['meta', 'Meta Ads (Facebook e Instagram)', '#0866FF', 'M', 'Los formularios de los anuncios de Meta entran en el embudo.'],
     ['facebook', 'Página de Facebook', '#1877F2', 'f', 'Los formularios de tu página de Facebook.']]]
 ];
-const intLogo = (c, l) => `<span class="int-logo" style="--c:${c}" aria-hidden="true">${esc(l)}</span>`;
+/* 18/12 (usuario: «súper feo, muchas opciones, difícil de encontrarlas y muy plano»): el logo de verdad de cada marca.
+   Están en logos/ del propio panel (se bajaron una vez de la web de cada marca): al abrir el panel no se pide nada fuera.
+   Si una imagen no carga, sale la letra de antes. Lo nuestro (formulario, correo, calendario, cobros) lleva un icono azul. */
+const INT_LOGOS = (location.pathname.startsWith('/staging/') ? '/staging' : '') + '/logos/';
+const INT_LOGO_ARCH = { whatsapp: 'whatsapp.svg', idealista: 'idealista.png', fotocasa: 'fotocasa.png', habitaclia: 'habitaclia.png', google: 'googleads.svg',
+  meta: 'meta.svg', facebook: 'facebook.png', slack: 'slack.svg', teams: 'teams.png', google_chat: 'googlechat.svg', zapier: 'zapier.png', make: 'make.png',
+  nexudus: 'nexudus.png', officernd: 'officernd.png', cobot: 'cobot.png', optix: 'optix.png', spacebring: 'spacebring.png', stripe: 'stripe.png',
+  holded: 'holded.png', gocardless: 'gocardless.png', hubspot: 'hubspot.png', pipedrive: 'pipedrive.png' };
+const INT_ICO = { web: 'formularios', correo: 'correo', calendario: 'agenda', otro: 'software' };
+const INT_ICO_COBROS = '<svg viewBox="0 0 24 24"><path d="M17.5 6.6a7 7 0 1 0 0 10.8"/><path d="M4.5 10.5h9M4.5 13.5h9"/></svg>';
+// Para casar nombres con logos: sin mayúsculas, tildes ni espacios
+const intK = n => String(n || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+// Para buscar, con las palabras separadas (si no, «sla» casa con «visitas las»)
+const intBusca = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function intLogo(c, l, k){
+  if (k === 'webhook') return `<span class="int-logo duo" aria-hidden="true">${intLogo('', 'Z', 'zapier')}${intLogo('', 'M', 'make')}</span>`;
+  if (k === 'cobros') return `<span class="int-logo ico" aria-hidden="true">${INT_ICO_COBROS}</span>`;
+  if (INT_ICO[k]) return `<span class="int-logo ico" aria-hidden="true">${cxIco(INT_ICO[k])}</span>`;
+  const f = k ? INT_LOGO_ARCH[k] || INT_LOGO_ARCH[intK(k)] : '';
+  if (!f) return `<span class="int-logo" style="--c:${c || '#64748B'}" aria-hidden="true"><em>${esc(l)}</em></span>`;
+  return `<span class="int-logo img${f.endsWith('.svg') ? ' pad' : ''}" style="--c:${c || '#64748B'}" aria-hidden="true"><img src="${INT_LOGOS + f}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('img','pad');this.remove()"><em>${esc(l)}</em></span>`;
+}
 const intHace = d => d ? desdeEntonces(d).txt : '';
 // Ya no hace falta despertar a nadie: la base envía cada aviso en el momento en que se crea (SQL 257).
 function intDespertar(){}
 // Lo que hay conectado (sin pintar nada): lo usa también la lista de Conexiones.
 async function intLeer(){
-  const { data, error } = await supabase.rpc('mt_integraciones_leer', { p_slug: crSlug() });
+  const slug = crSlug();
+  if (INT.slug !== slug) Object.assign(INT, { slug, ver: null, filtro: null, busca: '', form: null, claves: {} });
+  const { data, error } = await supabase.rpc('mt_integraciones_leer', { p_slug: slug });
   if (error){
     INT.estado = /PGRST202|Could not find|does not exist/i.test(String(error.message || '') + (error.code || '')) ? 'sin' : 'error';
     INT.datos = null;
@@ -20594,9 +20737,21 @@ async function intCargar(){
   intPintar(); cxListaPintar();
 }
 const intGrupo = g => INT_ENTRADAS.find(([n]) => n === g)?.[1] || [];
-// Los formularios del plan: el de la web y, con los de anuncios, los de Google y la página de Facebook (Meta Ads va aparte)
-const intFormularios = () => intGrupo('Formularios').filter(([k]) => k === 'web' || (k !== 'meta' && cxMod('formularios_ads')));
-// Con data-partes (Conexiones, 11c), solo esas; sin él (A medida), todas.
+// 18/12: la galería (A medida). Para qué sirve cada aviso y en qué grupos se ordena todo.
+const INT_AV_Q = { slack: 'Un mensaje en el canal de tu equipo con cada lead, visita o cliente nuevo.', teams: 'Los avisos de leads y visitas, en un canal de Teams.',
+  google_chat: 'Los avisos de leads y visitas, en un espacio de Google Chat.', webhook: 'Cada aviso, firmado, a Zapier, Make o tu propio sistema.' };
+const INT_CATS = ['Canales', 'Portales', 'Formularios', 'Avisos', 'Calendario y cobros', 'Tu software'];
+function intCatalogo(){
+  const r = [];
+  INT_ENTRADAS.forEach(([g, xs]) => xs.forEach(([k, n, c, l, q]) => r.push({ id: 'e-' + k, k, n, c, l, q, logo: k, cat: g === 'Mensajes' ? 'Canales' : g, tipo: 'entrada' })));
+  Object.entries(INT_TIPOS).forEach(([k, v]) => r.push({ id: 'a-' + k, k, n: v.t, c: v.c, l: v.l, q: INT_AV_Q[k] || '', logo: k, cat: 'Avisos', tipo: 'aviso' }));
+  r.push({ id: 'calendario', n: 'Calendario de visitas', q: 'Las visitas, en el Google Calendar, Outlook o calendario de Apple de tu equipo.', logo: 'calendario', cat: 'Calendario y cobros', tipo: 'calendario' });
+  r.push({ id: 'cobros', n: 'Cuando alguien paga o firma', q: 'Tu facturación o tu CRM nos avisan y el lead pasa solo a «Cliente» con su cuota.', logo: 'cobros', cat: 'Calendario y cobros', tipo: 'cobros' });
+  INT_SOFTWARE.forEach(([g, xs]) => xs.forEach(([n, c, q]) =>   // solo A medida (con CRM)
+    r.push({ id: 's-' + intK(n), n, c, l: n[0], q, logo: intK(n), cat: 'Tu software', sub: g, tipo: 'software' })));
+  return r;
+}
+// Con data-partes (Conexiones, 11c: portales, avisos o calendario), solo esas; sin él (A medida), la galería.
 function intPintar(){
   const caja = $('#aj-int'); if (!caja) return;
   if (INT.estado === 'sin' || INT.estado === 'error'){
@@ -20610,51 +20765,36 @@ function intPintar(){
   const salida = lista.filter(i => INT_TIPOS[i.tipo]);
   const pedidas = new Set(lista.filter(i => i.tipo === 'solicitud').map(i => String(i.nombre || '').toLowerCase()));
   const clave = t => INT.claves[t] || lista.find(i => i.tipo === t)?.secreto || '';
+  const falla = i => i.ultimo_error && (!i.ultimo_ok || new Date(i.ultimo_error_en) > new Date(i.ultimo_ok));
   const estado = i => !i.activo ? '<span class="int-est espera">Apagada</span>'
-    : i.ultimo_error && (!i.ultimo_ok || new Date(i.ultimo_error_en) > new Date(i.ultimo_ok)) ? `<span class="int-est mal" data-tip="${esc(i.ultimo_error)}">Falla</span>`
+    : falla(i) ? `<span class="int-est mal" data-tip="${esc(i.ultimo_error)}">Falla</span>`
     : i.ultimo_ok ? `<span class="int-est bien" data-tip="Último envío ${esc(intHace(i.ultimo_ok))}">Funciona</span>`
     : '<span class="int-est espera">Sin envíos aún</span>';
   const evs = i => !i.eventos?.length ? 'Todos los avisos' : i.eventos.map(e => INT_EVENTOS.find(([k]) => k === e)?.[1] || e).join(', ');
   const icalUrl = clave('ical') ? FUNCIONES + 'agenda-ical/' + clave('ical') + '.ics' : '';
   const entradaUrl = clave('entrada') ? FUNCIONES + 'entrada-cliente/' + clave('entrada') : '';
   const act = new Set(Array.isArray(d.entradas) ? d.entradas : ['whatsapp', ...(correoPermitido() ? ['correo', 'idealista', 'fotocasa', 'habitaclia'] : [])]);
-  const fila = ([k, n, c, l, q]) => `<li class="int-fila" data-tip="${esc(q)}">${intLogo(c, l)}
-          <div class="int-q"><b>${esc(n)}</b></div>
-          ${act.has(k) ? '<span class="int-est bien">Activo</span>' : pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedido ✓</span>' : ed ? `<button class="cbtn sec" type="button" data-int="pedir" data-sis="${esc(n)}">Activar</button>` : '<span class="int-est espera">No activo</span>'}</li>`;
-  const canal = (t, frase, items) => cxPanel(t, '', `<p class="pl-meta">${frase}</p><ul class="int-lista">${items.map(fila).join('')}</ul>`);
-  const partes = {
-    formularios: () => canal('Formularios', 'Quien rellena un formulario entra como lead y avisa a tu equipo.', intFormularios()),
-    portales: () => canal('Portales', 'Los mensajes de los portales llegan a tu panel con la respuesta preparada.', intGrupo('Portales')),
-    avisos: () => `<div class="panel">
-      <div class="int-cab"><div><h3>Avisos</h3></div>
-        ${ed && !INT.form ? '<button class="btn corto" type="button" data-int="nueva">Añadir</button>' : ''}</div>
-      ${INT.form ? intFormHtml() : ''}
-      ${salida.length ? `<ul class="int-lista">${salida.map(i => `<li class="int-fila">${intLogo(INT_TIPOS[i.tipo].c, INT_TIPOS[i.tipo].l)}
+  // Pedírnoslo: «Pedido» si ya lo hizo; el botón grande en el detalle, el suave en las tarjetas
+  const pedirBtn = (n, txt = 'Pedir activación', grande) => pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedido ✓ · te escribimos</span>'
+    : ed ? `<button class="${grande ? 'btn corto' : 'int-pedir'}" type="button" data-int="pedir" data-sis="${esc(n)}">${txt}</button>` : '<span class="intg-est">Sin activar</span>';
+  const avisoFila = i => `<li class="int-fila">${intLogo(INT_TIPOS[i.tipo].c, INT_TIPOS[i.tipo].l, i.tipo)}
           <div class="int-q"><b>${esc(i.nombre || INT_TIPOS[i.tipo].t)}</b><span>${esc(evs(i))} · ${esc(i.url || '')}</span></div>
           ${estado(i)}${i.pendientes ? `<span class="int-est espera">${nf.format(i.pendientes)} en cola</span>` : ''}
           ${ed ? `<div class="int-acc"><button class="cbtn sec" type="button" data-int="probar" data-id="${esc(i.id)}">Enviar prueba</button>
             <button class="cbtn sec" type="button" data-int="editar" data-id="${esc(i.id)}">Cambiar</button>
             <button class="cbtn sec" type="button" data-int="borrar" data-id="${esc(i.id)}">Quitar</button></div>` : ''}
           ${i.tipo === 'webhook' && i.secreto ? `<div style="flex-basis:100%"><div class="int-copia"><input readonly value="${esc(i.secreto)}" aria-label="Clave para comprobar la firma"><button class="cbtn sec" type="button" data-intcopia>Copiar clave</button></div></div>` : ''}
-        </li>`).join('')}</ul>` : (!INT.form ? '<p class="hint" style="margin-top:12px">Todavía no hay ninguno.</p>' : '')}
-    </div>`,
-    entradas: () => `<div class="panel">
-      <h3>Canales de entrada</h3>
-      ${INT_ENTRADAS.map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><ul class="int-lista" style="margin:0">${items.map(fila).join('')}</ul></div>`).join('')}
-    </div>`,
-    calendario: () => `<div class="panel">
-      <h3>Calendario de visitas</h3>
-      ${icalUrl ? `<div class="int-copia"><input readonly value="${esc(icalUrl)}" aria-label="Dirección del calendario" data-tip="Quien tenga este enlace ve las visitas: compártelo solo con tu equipo"><button class="cbtn sec" type="button" data-intcopia>Copiar</button></div>
+        </li>`;
+  const avisosCuerpo = t => { const xs = salida.filter(i => !t || i.tipo === t);
+    return `${INT.form ? intFormHtml() : ''}${xs.length ? `<ul class="int-lista">${xs.map(avisoFila).join('')}</ul>` : (!INT.form && !t ? '<p class="hint" style="margin-top:12px">Todavía no hay ninguno.</p>' : '')}`; };
+  const calCuerpo = () => icalUrl ? `<div class="int-copia"><input readonly value="${esc(icalUrl)}" aria-label="Dirección del calendario" data-tip="Quien tenga este enlace ve las visitas: compártelo solo con tu equipo"><button class="cbtn sec" type="button" data-intcopia>Copiar</button></div>
         <div class="int-btns">
           <a class="cbtn" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(icalUrl.replace(/^https:/, 'webcal:'))}">Google Calendar</a>
           <a class="cbtn" target="_blank" rel="noopener noreferrer" href="https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(icalUrl)}&name=${encodeURIComponent('Visitas')}">Outlook</a>
           <a class="cbtn" href="${esc(icalUrl.replace(/^https:/, 'webcal:'))}">Apple Calendar</a>
           ${ed ? '<button class="cbtn sec" type="button" data-int="nueva-clave" data-tipo="ical" data-tip="Si alguien que no debe tiene el enlace">Cambiar el enlace</button>' : ''}</div>`
-      : ed ? '<button class="btn corto" type="button" data-int="clave" data-tipo="ical">Crear el enlace del calendario</button>' : '<p class="hint">Aún no se ha creado.</p>'}
-    </div>`,
-    cobros: () => `<div class="panel">
-      <h3>Cuando alguien paga o firma</h3>
-      ${entradaUrl ? `<div class="int-copia"><input readonly value="${esc(entradaUrl)}" aria-label="Dirección de entrada"><button class="cbtn sec" type="button" data-intcopia>Copiar</button></div>
+      : ed ? '<div class="int-btns"><button class="btn corto" type="button" data-int="clave" data-tipo="ical">Crear el enlace del calendario</button></div>' : '<p class="hint">Aún no se ha creado.</p>';
+  const cobCuerpo = () => entradaUrl ? `<div class="int-copia"><input readonly value="${esc(entradaUrl)}" aria-label="Dirección de entrada"><button class="cbtn sec" type="button" data-intcopia>Copiar</button></div>
         <div class="int-cod">POST ${esc(entradaUrl.replace(/[0-9a-f]{40,}$/, '…'))}
 Content-Type: application/json
 
@@ -20662,22 +20802,83 @@ Content-Type: application/json
   "cuota_mes": 450, "meses": 12,       (opcionales)
   "que": "Despacho" }</div>
         ${ed ? '<div class="int-btns"><button class="cbtn sec" type="button" data-int="nueva-clave" data-tipo="entrada">Cambiar la clave</button></div>' : ''}`
-      : ed ? '<button class="btn corto" type="button" data-int="clave" data-tipo="entrada">Crear la dirección de entrada</button>' : '<p class="hint">Aún no se ha creado.</p>'}
-    </div>`,
-    software: () => `<div class="panel">
-      <h3>Tu software</h3>
-      ${INT_SOFTWARE.filter(([g]) => !(PL.ver && g === 'CRM')).map(([g, items]) => `<div class="int-grupo"><h4>${esc(g)}</h4><div class="int-rejilla">${items.map(([n, c, q]) =>
-        `<div class="int-sw" data-tip="${esc(q)}"><div class="t">${intLogo(c, n[0])}<b>${esc(n)}</b></div>
-          ${pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedida ✓ · os escribimos</span>' : ed ? `<button class="cbtn sec" type="button" data-int="pedir" data-sis="${esc(n)}">Pedir conexión</button>` : ''}</div>`).join('')}</div></div>`).join('')}
-      ${ed ? `<div class="int-copia" style="margin-top:14px"><input type="text" id="int-otro" maxlength="60" placeholder="Otro software"><button class="cbtn sec" type="button" data-int="pedir-otro">Pedir</button></div>` : ''}
-    </div>`
+      : ed ? '<div class="int-btns"><button class="btn corto" type="button" data-int="clave" data-tipo="entrada">Crear la dirección de entrada</button></div>' : '<p class="hint">Aún no se ha creado.</p>';
+
+  // En la pantalla de cada cosa (planes): solo lo que se pide, con tarjetas
+  if (caja.dataset.partes){
+    const tarjeta = ([k, n, c, l, q]) => `<div class="int-tj">${intLogo(c, l, k)}<div class="int-tj-tx"><b>${esc(n)}</b><span>${esc(q)}</span></div>
+      ${act.has(k) ? '<span class="intg-est ok">Activo</span>' : pedirBtn(n)}</div>`;
+    const partes = {
+      portales: () => cxPanel('Portales', '', `<p class="pl-meta">Los mensajes de los portales llegan a tu panel con la respuesta preparada.</p><div class="int-tjs">${intGrupo('Portales').map(tarjeta).join('')}</div>`),
+      avisos: () => `<div class="panel">
+        <div class="int-cab"><div><h3>Avisos</h3></div>
+          ${ed && !INT.form ? '<button class="btn corto" type="button" data-int="nueva">Añadir</button>' : ''}</div>${avisosCuerpo()}</div>`,
+      calendario: () => `<div class="panel"><h3>Calendario de visitas</h3>${calCuerpo()}</div>`
+    };
+    caja.innerHTML = caja.dataset.partes.split(',').map(k => partes[k]?.() || '').join('');
+    return;
+  }
+
+  // A medida: la galería. Arriba buscar y filtrar; cada tarjeta abre su detalle en el mismo sitio.
+  const cat = intCatalogo();
+  const est = it => {
+    if (it.tipo === 'entrada') return act.has(it.k) ? ['Activo', 'ok'] : pedidas.has(it.n.toLowerCase()) ? ['Pedido', 'pedido'] : ['Sin activar', ''];
+    if (it.tipo === 'aviso'){ const todos = salida.filter(i => i.tipo === it.k), xs = todos.filter(i => i.activo);
+      return !todos.length ? ['Sin conectar', ''] : !xs.length ? ['Apagado', ''] : xs.some(falla) ? ['Falla', 'mal'] : [xs.length === 1 ? 'Conectado' : xs.length + ' canales', 'ok']; }
+    if (it.tipo === 'calendario') return icalUrl ? ['Conectado', 'ok'] : ['Sin conectar', ''];
+    if (it.tipo === 'cobros') return entradaUrl ? ['Conectado', 'ok'] : ['Sin conectar', ''];
+    return pedidas.has(it.n.toLowerCase()) ? ['Pedida', 'pedido'] : ['Disponible', ''];
   };
-  caja.innerHTML = (caja.dataset.partes || 'avisos,entradas,calendario,cobros,software').split(',').map(k => partes[k]()).join('');
+  const funciona = it => ['ok', 'mal'].includes(est(it)[1]);
+  const on = cat.filter(funciona);
+  if (INT.ver){
+    const it = cat.find(x => x.id === INT.ver);
+    if (it){
+      const [t, cl] = est(it);
+      const cuerpo = it.tipo === 'entrada' ? (act.has(it.k) ? `<p class="pl-meta">Está funcionando: lo que llega por ${esc(it.n)} entra en tu panel.</p>`
+          : `<p class="pl-meta">Lo activamos nosotros con tu cuenta. Pídelo y te escribimos para dejarlo listo.</p><div class="int-btns">${pedirBtn(it.n, 'Pedir activación', true)}</div>`)
+        : it.tipo === 'aviso' ? `${ed && !INT.form ? `<div class="int-btns"><button class="btn corto" type="button" data-int="nueva" data-tipo="${esc(it.k)}">${salida.some(i => i.tipo === it.k) ? 'Añadir otro canal' : 'Conectar ' + esc(it.n.replace(/ \(.*\)$/, ''))}</button></div>` : ''}${avisosCuerpo(it.k)}`
+        : it.tipo === 'calendario' ? calCuerpo()
+        : it.tipo === 'cobros' ? cobCuerpo()
+        : `<p class="pl-meta">Lo conectamos nosotros con tu cuenta de ${esc(it.n)}. Pídelo y te escribimos para ver juntos qué datos se pasan.</p><div class="int-btns">${pedirBtn(it.n, 'Pedir conexión', true)}</div>`;
+      caja.innerHTML = `<div class="panel intg-det">
+        <button type="button" class="pp-volver intg-volver" data-int="volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Todas las integraciones</button>
+        <div class="intg-hero">${intLogo(it.c, it.l, it.logo)}<div class="intg-tit"><small>${esc(it.sub || it.cat)}</small><h3>${esc(it.n)}</h3></div><span class="intg-est ${cl}">${esc(t)}</span></div>
+        <p class="intg-q">${esc(it.q)}</p>${cuerpo}</div>`;
+      return;
+    }
+    INT.ver = null;
+  }
+  const f = INT_CATS.includes(INT.filtro) || INT.filtro === 'conectadas' ? INT.filtro : 'todas';
+  const tarjeta = it => { const [t, cl] = est(it); return `<button type="button" class="intg-t${cl === 'ok' ? ' on' : ''}" data-int="ver" data-k="${esc(it.id)}">
+      ${intLogo(it.c, it.l, it.logo)}<span class="intg-tx"><b>${esc(it.n)}</b><small>${esc(it.q)}</small></span><span class="intg-est ${cl}">${esc(t)}</span></button>`; };
+  const otro = ed ? `<div class="intg-t intg-otro">${intLogo('', '', 'otro')}<span class="intg-tx"><b>¿Usáis otro programa?</b><small>Dinos cuál y te contamos si lo podemos conectar.</small></span>
+      <div class="int-copia"><input type="text" id="int-otro" maxlength="60" placeholder="Nombre del programa" aria-label="Otro programa"><button class="cbtn" type="button" data-int="pedir-otro">Pedir</button></div></div>` : '';
+  // Lo que funciona, primero
+  const rej = (xs, mas = '') => `<div class="intg-rej">${[...xs.filter(funciona), ...xs.filter(x => !funciona(x))].map(tarjeta).join('')}${mas}</div>`;
+  const cuerpo = () => {
+    const q = intBusca(INT.busca);
+    if (q){
+      const xs = cat.filter(it => intBusca([it.n, it.q, it.cat, it.sub].join(' ')).includes(q));
+      return xs.length ? rej(xs) : `<div class="intg-nada"><b>Ninguna integración con «${esc(String(INT.busca).trim())}»</b><span>Pídenosla y te decimos si la podemos conectar.</span>${otro ? rej([], otro) : ''}</div>`;
+    }
+    if (f === 'conectadas') return on.length ? rej(on) : '<div class="intg-nada"><b>Todavía no hay nada conectado</b><span>Elige una integración y en unos minutos está funcionando.</span></div>';
+    return (f === 'todas' ? INT_CATS : [f]).map(c => { const xs = cat.filter(it => it.cat === c);
+      return xs.length ? `<section class="intg-grupo"><h4>${esc(c)}</h4>${rej(xs, c === 'Tu software' ? otro : '')}</section>` : ''; }).join('');
+  };
+  INT.pintaCuerpo = () => { const el = $('#intg-cuerpo'); if (el) el.innerHTML = cuerpo(); };
+  const chips = [['todas', 'Todas'], ['conectadas', on.length ? `Conectadas · ${on.length}` : 'Conectadas'], ...INT_CATS.filter(c => cat.some(it => it.cat === c)).map(c => [c, c])];
+  caja.innerHTML = `<div class="intg">
+    <div class="intg-cab"><h3>Integraciones</h3><span class="pl-meta">${on.length ? `${on.length} conectadas de ${cat.length}` : `${cat.length} para elegir`}</span></div>
+    <div class="intg-barra"><label class="intg-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="intg-q" placeholder="Busca idealista, Slack, Stripe…" aria-label="Buscar una integración" autocomplete="off" value="${esc(INT.busca || '')}"></label>
+      <div class="intg-chips" role="group" aria-label="Filtrar las integraciones">${chips.map(([k, t]) => `<button type="button" class="intg-chip${f === k ? ' on' : ''}" data-int="filtro" data-f="${esc(k)}"${f === k ? ' data-on="1"' : ''} aria-pressed="${f === k}">${esc(t)}</button>`).join('')}</div></div>
+    <div id="intg-cuerpo">${cuerpo()}</div></div>`;
 }
 function intFormHtml(){
   const f = INT.form;
   return `<div class="int-form" role="group" aria-label="${f.id ? 'Cambiar aviso' : 'Nuevo aviso'}">
-    ${f.id ? '' : `<label>Dónde</label><div class="int-tipos">${Object.entries(INT_TIPOS).map(([k, v]) =>
+    ${f.id || f.fijo ? '' : `<label>Dónde</label><div class="int-tipos">${Object.entries(INT_TIPOS).map(([k, v]) =>
       `<button type="button" class="int-tipo ${f.tipo === k ? 'on' : ''}" data-int="tipo" data-tipo="${k}" aria-pressed="${f.tipo === k}"><i style="--c:${v.c}"></i>${esc(v.t)}</button>`).join('')}</div>`}
     <p class="int-ayuda">${esc(INT_TIPOS[f.tipo].ayuda)}</p>
     <label for="int-url">Dirección ${f.id ? '(vuelve a pegarla para cambiarla)' : ''}</label>
@@ -20690,6 +20891,14 @@ function intFormHtml(){
     <div class="int-btns"><button class="btn corto" type="button" data-int="guardar">Guardar</button><button class="cbtn sec" type="button" data-int="cancelar">Cancelar</button></div>
   </div>`;
 }
+// 18/12: buscar en la galería sin repintar el buscador (no se pierde lo escrito ni el cursor)
+document.addEventListener('input', e => {
+  if (e.target.id !== 'intg-q') return;
+  INT.busca = e.target.value; INT.pintaCuerpo?.();
+  // Mientras se busca, se busca en todo: ningún filtro marcado
+  const hay = !!intBusca(INT.busca);
+  document.querySelectorAll('#aj-int .intg-chip').forEach(c => { const on = !hay && c.dataset.on === '1'; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+});
 document.addEventListener('click', async e => {
   const cp = e.target.closest?.('[data-intcopia]');
   if (cp){ const i = cp.parentElement.querySelector('input'); try { await navigator.clipboard.writeText(i.value); coAviso('Copiado.'); } catch { i.select(); } return; }
@@ -20704,7 +20913,17 @@ document.addEventListener('click', async e => {
     if (okTxt) coAviso(okTxt);
     return true;
   };
-  if (a === 'nueva'){ INT.form = { id: null, tipo: 'slack', eventos: [], nombre: '' }; intPintar(); return $('#int-url')?.focus(); }
+  // 18/12: la galería. «ver» abre el detalle en el mismo sitio; «volver» deja el foco en la tarjeta de la que se vino.
+  if (a === 'ver'){
+    INT.ver = b.dataset.k; INT.form = null; intPintar();
+    const c = $('#aj-int'); c?.scrollIntoView({ block: 'start', behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth' });
+    return c?.querySelector('.intg-volver')?.focus({ preventScroll: true });
+  }
+  const enCaja = (d, v) => [...document.querySelectorAll(`#aj-int [data-${d}]`)].find(x => x.dataset[d] === v);
+  if (a === 'volver'){ const k = INT.ver; INT.ver = null; INT.form = null; intPintar(); return enCaja('k', k)?.focus(); }
+  if (a === 'filtro'){ INT.filtro = b.dataset.f; INT.busca = ''; intPintar(); return enCaja('f', INT.filtro)?.focus(); }
+  // Desde el detalle de Slack, Teams…: ya se sabe dónde va (sin elegirlo otra vez)
+  if (a === 'nueva'){ INT.form = { id: null, tipo: INT_TIPOS[b.dataset.tipo] ? b.dataset.tipo : 'slack', fijo: !!INT_TIPOS[b.dataset.tipo], eventos: [], nombre: '' }; intPintar(); return $('#int-url')?.focus(); }
   if (a === 'tipo'){ INT.form.tipo = b.dataset.tipo; const u = $('#int-url')?.value; intPintar(); if ($('#int-url')) $('#int-url').value = u || ''; return; }
   if (a === 'cancelar'){ INT.form = null; return intPintar(); }
   if (a === 'editar'){ const i = lista.find(x => x.id === b.dataset.id); if (!i) return; INT.form = { id: i.id, tipo: i.tipo, eventos: i.eventos || [], nombre: i.nombre || '' }; intPintar(); return $('#int-url')?.focus(); }
@@ -20739,7 +20958,10 @@ document.addEventListener('click', async e => {
   if (a === 'pedir' || a === 'pedir-otro'){
     const sis = a === 'pedir' ? b.dataset.sis : ($('#int-otro')?.value || '').trim();
     if (!sis) return mal('Escribe qué software usáis.');
-    if (await rpc('mt_integracion_pedir', { p_slug: crSlug(), p_sistema: sis, p_nota: null }, `Pedido: os escribimos para conectar ${sis}.`)) await intCargar();
+    if (await rpc('mt_integracion_pedir', { p_slug: crSlug(), p_sistema: sis, p_nota: null }, `Pedido: os escribimos para conectar ${sis}.`)){
+      await intCargar();
+      if (INT.ver) $('#aj-int .intg-volver')?.focus({ preventScroll: true });   // el botón ya no está: que el foco no caiga al principio
+    }
   }
 });
 
