@@ -342,6 +342,29 @@ await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)'
   comprobar('18/12: pegar un correo dice que cada respuesta gasta 10 créditos', /3 de 20<\/b> hoy · cada respuesta gasta 10 créditos/.test(String(p.ev('crPegarUso({ cuota: { usados: 3, tope: 20, creditos: 10 } })'))), true);
   comprobar('18/12: con el tope del día lleno no habla de créditos', /créditos/.test(String(p.ev('crPegarUso({ cuota: { usados: 20, tope: 20, creditos: 10 } })'))), false);
   comprobar('18/12: en A medida no habla de créditos', /créditos/.test(String(p.ev('crPegarUso({ cuota: { usados: 3, tope: 20, creditos: 0 } })'))), false);
+  // 18/12 (SQL 585): si se corta la conexión, la respuesta se anula y lo dice (o no, si ya se había cobrado a tiempo)
+  {
+    const p = await entrar(cliente({ estado: 'confirmada' }), { extraJs: 'window.__CO = CO;' });
+    const rpc0 = p.w.supabase.rpc, f0 = p.w.fetch, cort = [];
+    let resp = { ok: true, gastado: false };
+    p.w.supabase.rpc = async (fn, a = {}) => fn === 'mt_correo_pegar_cortado' ? (cort.push(a), { data: resp, error: null }) : rpc0(fn, a);
+    p.w.fetch = async (u, o) => { if (/mt\/correo\/pegar/.test(u)) throw new Error('cortado'); return f0(u, o); };
+    const pegar = async () => { p.ev("__CO.real = { ...(__CO.real || {}), slug: 'corte-es' }; Object.assign(crPegarEstado(), { texto: 'Hola, quería saber el precio de un despacho para tres personas.', fase: 'escribir', error: '', cuota: { usados: 1, tope: 20, creditos: 10 } })"); await p.ev('crPegarPedir()'); await espera(30); return p.ev("__CO.crPegarPor['corte-es']"); };
+    let st = await pegar();
+    comprobar('18/12: si se corta, lo anula y dice que no ha gastado nada', cort.map(x => x.p_slug).join() + '|' + st.fase + '|' + st.error, 'corte-es|escribir|Se ha cortado la conexión. No se ha gastado nada. Prueba otra vez.');
+    resp = { ok: false, motivo: 'a_tiempo' };
+    st = await pegar();
+    comprobar('18/12: y si no se ha podido anular, avisa de que puede haber gastado', st.error, 'Se ha cortado la conexión. Si la respuesta llegó a prepararse, ya ha gastado sus créditos. Prueba otra vez.');
+    // con un motivo del flujo (p. ej. «Ya se está preparando otra respuesta tuya»), no anula nada
+    p.w.fetch = async (u, o) => /mt\/correo\/pegar/.test(u) ? { ok: false, json: async () => ({ error: 'Ya se está preparando otra respuesta tuya. Espera a que termine.' }) } : f0(u, o);
+    const n0 = cort.length; st = await pegar();
+    comprobar('18/12: con un motivo del flujo no anula nada y enseña el motivo', (cort.length - n0) + '|' + st.error, '0|Ya se está preparando otra respuesta tuya. Espera a que termine.');
+    // un 502 sin motivo (Traefik) también se anula
+    p.w.fetch = async (u, o) => /mt\/correo\/pegar/.test(u) ? { ok: false, json: async () => { throw new Error('no es JSON'); } } : f0(u, o);
+    resp = { ok: true, gastado: false }; st = await pegar();
+    comprobar('18/12: un 502 sin motivo también se anula', (cort.length - n0) + '|' + st.error, '1|No se ha podido preparar la respuesta. No se ha gastado nada. Prueba otra vez.');
+    p.w.close();
+  }
   await clic(p, p.$('#mbox [data-pc="otro"]'), 60);
   comprobar('«Probar otro» vuelve a escribir con el correo de antes', /F-2026-1184/.test(p.$('#pc-texto')?.value || ''), true);
   // revisión 15d: un posible cliente, con su respuesta; nada se cuela como HTML y las listas raras no rompen
