@@ -3288,6 +3288,41 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .g-o{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--gris);margin:0 0 16px}
 .g-o::before,.g-o::after{content:'';flex:1;height:1px;background:var(--linea)}
 #login .card{background:var(--vidrio-fuerte);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid var(--vidrio-borde)}
+/* ================= 18/12 · DE LA OFICINA: avisos de lo nuevo, cambios nuevos, sin conexión y sesión caducada ================= */
+.av-pila{position:fixed;right:20px;bottom:20px;z-index:1200;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 32px));pointer-events:none}
+.av-tarjeta{pointer-events:auto;display:flex;align-items:center;background:var(--blanco);border:1px solid var(--linea);border-radius:14px;
+  box-shadow:0 12px 32px rgba(10,14,26,.16),0 2px 6px rgba(10,14,26,.06);opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}
+.av-tarjeta.on{opacity:1;transform:none}
+.av-abrir{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 4px 12px 14px;background:none;border:0;text-align:left;cursor:pointer;color:var(--tinta);font:inherit}
+.av-abrir svg{flex:none;width:34px;height:34px;padding:8px;border-radius:10px;background:var(--azul-suave);color:var(--pulso-texto);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.av-txt{display:flex;flex-direction:column;min-width:0}
+.av-txt b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av-txt small{font-size:12.5px;color:var(--tinta-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av-mas .av-txt{flex:1;padding:10px 14px}
+.av-mas .av-txt b{font-size:13px;font-weight:600;color:var(--tinta-suave)}
+.av-x{flex:none;width:36px;height:36px;margin-right:6px;border:0;border-radius:999px;background:none;color:var(--tinta-suave);font-size:20px;line-height:1;cursor:pointer}
+.av-x:hover,.av-abrir:hover b{color:var(--tinta)}
+.av-abrir:focus-visible,.av-x:focus-visible,.av-cambios:focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
+.av-cambios{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:8px;
+  padding:8px 16px 8px 12px;border:0;border-radius:999px;background:var(--tinta);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(10,14,26,.22)}
+.av-cambios svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.av-red{position:fixed;left:0;right:0;top:0;z-index:1400;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:var(--tinta);color:#fff;font-size:13.5px;font-weight:600;text-align:center}
+.av-red[hidden]{display:none}
+.ses-velo{position:fixed;inset:0;z-index:1500;background:rgba(10,14,26,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.ses-caja{width:min(400px,100%);background:var(--blanco);border-radius:18px;padding:26px 24px 20px;box-shadow:0 24px 60px rgba(10,14,26,.3);display:flex;flex-direction:column}
+.ses-caja h2{margin:0 0 6px;font-size:20px;color:var(--tinta)}
+.ses-caja p{margin:0 0 16px;color:var(--tinta-suave);font-size:14px;line-height:1.45}
+.ses-caja label{font-size:13px;font-weight:600;color:var(--tinta);margin:0 0 6px}
+.ses-caja input{height:44px;border:1px solid var(--linea);border-radius:10px;padding:0 12px;font:inherit;margin:0 0 12px;background:var(--blanco);color:var(--tinta)}
+.ses-caja input[readonly]{background:var(--fondo-hueco);color:var(--tinta-suave)}
+.ses-caja .ses-err{min-height:0;margin:0 0 10px;color:#B42318;font-size:13px}
+.ses-caja .ses-err:empty{display:none}
+.ses-prim{height:46px;border:0;border-radius:12px;background:var(--pulso);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ses-prim:disabled{opacity:.6;cursor:default}
+.ses-caja .ses-g{margin-top:10px}
+.ses-salir{margin-top:12px;align-self:center;border:0;background:none;color:var(--tinta-suave);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+@media (max-width:640px){.av-pila{right:16px;left:16px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}}
+@media (prefers-reduced-motion:reduce){.av-tarjeta{transition:none}}
 </style>
 </head>
 <body>
@@ -3388,7 +3423,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-10p · Correo sin la carpeta «Avisos automáticos»; antes 06a: Correo y Portales ya no salen a quien no los tiene; antes 02d: Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-19a · De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 10p: Correo sin la carpeta «Avisos automáticos»; antes 06a: Correo y Portales ya no salen a quien no los tiene; antes 02d: Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -3546,7 +3581,7 @@ window.addEventListener('unhandledrejection', e => {
 // `veces`, y sin tiempo máximo se acumularían envíos colgados.
 const ESPERA_MAX = 18000;   // 20/11: el refresco pasa a 20 s
 const ESCRITURAS = new Set(['mt_apuntar_toque','mt_deshacer_evento','mt_editar_evento',
-  'mt_guardar_lead','mt_mover_lead','mt_guardar_ajustes','mt_pausar','mt_reanudar',
+  'mt_guardar_lead','mt_guardar_lead_notas','mt_mover_lead','mt_guardar_ajustes','mt_pausar','mt_reanudar',
   'mt_excluir','mt_incluir','mt_guardar_parametros','mt_embudo_marcar']);
 // La librería no lanza cuando falla la red: devuelve status 0 y un
 // mensaje del navegador («Load failed» en el iPhone, «Failed to fetch»
@@ -3670,8 +3705,14 @@ const E = k => CFG.etiquetas[k] || '';
    diría que «con esta cuenta no se puede»: se vuelve a la entrada. */
 // 30/11 (auditoría, fase 3): el refresco al volver lo hace alVolver (más abajo), con su
 // pausa de 5 s; aquí había otro que lo disparaba a la vez y repetía todas las lecturas.
-supabase.auth.onAuthStateChange?.(ev => {
-  if (ev === 'SIGNED_OUT' && $('#app').style.display === 'block') location.reload();
+// 18/12 (de la Oficina): si la sesión se cae con algo a medio escribir, no se recarga: sale
+// «Tu sesión ha caducado» encima (sesCaducada) y se entra otra vez sin perderlo.
+supabase.auth.onAuthStateChange?.((ev, s) => {
+  if (s?.user) sesRecordar(s.user);
+  if (ev === 'SIGNED_OUT' && $('#app').style.display === 'block'){
+    if (!SIN_SITIO && sesCaducada()) return;   // SIN_SITIO: ha pulsado «Salir» él mismo
+    location.reload();
+  }
 });
 
 /* ---------- login ---------- */
@@ -3822,6 +3863,283 @@ document.addEventListener('click', e => {
   else if (window.posthog?.opt_out_capturing) window.posthog.opt_out_capturing();
 });
 
+/* =====================================================================
+   DE LA OFICINA AL PANEL (18/12/2026, usuario). Lo mismo que en equipo.simpliaspain.com:
+   · Tarjetas de aviso (avLlega): cuando escribe una persona o entra un lead, en cualquier
+     pantalla, abajo a la derecha y con campanilla. Al pulsarla se abre. Se va sola a los 8 s
+     (con el ratón encima se queda); como mucho 3, y una cuarta dice cuántas más hay. Una sola
+     por persona aunque mande varios mensajes. No sale si ya se está viendo esa conversación
+     ni con las respuestas a las pruebas del propio panel (avPrueba).
+   · «Hay cambios nuevos: actualizar» (avCambios): llega algo mientras se escribe.
+   · Sin conexión (avRed): franja arriba en todo el panel; al volver, «Conexión recuperada».
+   · Sesión caducada (sesCaducada): con algo a medias sale una ventana encima para entrar otra
+     vez. Con Google, lo escrito se guarda en esta pestaña y se recoloca al volver (sesRestaurar).
+   ===================================================================== */
+const AV = { pila: null, tarjetas: new Map(), mas: 0, pruebaHasta: 0, nombres: {} };
+let NOTAS_SIN_JUNTAR = false;   // notas del lead (más abajo): true si la base no tiene mt_guardar_lead_notas (SQL 582 deshecho)
+const AV_MAX = 3, AV_MS = 8000;
+const AV_VISTAS_CAMBIOS = ['convs', 'latido', 'embudo', 'formularios'];   // las que enseñan mensajes o leads
+const AV_CANAL = { whatsapp_directo: 'WhatsApp', web: 'Formulario web', google: 'Google Ads', meta: 'Meta Ads', portal: 'Portal',
+  referido: 'Recomendación', walkin: 'En persona', broker: 'Broker', evento: 'Evento', otro: 'Otro' };
+const AV_ICO = {
+  msg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  lead: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/><path d="M19 3v4M17 5h4"/></svg>',
+  recarga: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>'
+};
+// Lo que manda la base (realtime.send) llega en m.payload; según la versión de supabase-js, un nivel más dentro.
+function avDatos(m){ const p = m?.payload; return p && typeof p.payload === 'object' && p.payload ? p.payload : (p || {}); }
+// El panel manda un mensaje de prueba (Pruébalo, «como en WhatsApp»): lo que llegue del chat web en 2 min no avisa.
+function avPrueba(){ AV.pruebaHasta = Date.now() + 120000; }
+const avHay = v => !!document.querySelector(`nav button[data-v="${v}"]`);
+function avLlega(tipo, m){
+  try {
+    if (!TENANT?.slug) return;
+    const d = avDatos(m);
+    if (tipo === 'mensaje'){
+      const ref = String(d.user_ref || '');
+      if (!ref || d.papel !== 'human') return;
+      const web = ref.startsWith('web:');
+      if (web && (Date.now() < AV.pruebaHasta || VISTA === 'chatweb' || VISTA === 'asistente' || !avHay('chatweb'))) return;
+      if (!web && (!avHay('convs') || (ABIERTO === ref && (VISTA === 'convs' || $('#modal').style.display === 'block')))) return;   // ya la está viendo
+      avTarjeta('m:' + ref, { tipo, ref, web });
+    } else if (tipo === 'lead'){
+      const id = Number(d.id);
+      if (!id || !avHay('embudo') || (VISTA === 'embudo' && CRM_ABIERTO === 'w' + id)) return;
+      avTarjeta('l:' + id, { tipo, id, canal: String(d.canal || '') });
+    }
+  } catch (e) { console.warn('Aviso de algo nuevo:', e); }
+}
+function avPila(){
+  if (AV.pila?.isConnected) return AV.pila;
+  AV.pila = document.createElement('div'); AV.pila.className = 'av-pila'; AV.pila.setAttribute('aria-live', 'polite');
+  document.body.append(AV.pila);
+  return AV.pila;
+}
+function avTarjeta(k, x){
+  const ya = AV.tarjetas.get(k);
+  if (ya){ ya.n++; avTexto(ya); if (!ya.encima) avTemporizar(ya); return; }
+  if (AV.tarjetas.size >= AV_MAX){ AV.mas++; avMas(); return; }
+  const t = { k, x, n: 1, el: document.createElement('div') };
+  t.el.className = 'av-tarjeta';
+  t.el.innerHTML = `<button type="button" class="av-abrir">${AV_ICO[x.tipo === 'lead' ? 'lead' : 'msg']}<span class="av-txt"><b></b><small></small></span></button>`
+    + '<button type="button" class="av-x" aria-label="Cerrar el aviso">×</button>';
+  t.el.querySelector('.av-abrir').addEventListener('click', () => { avQuitar(k); avIr(x); });
+  t.el.querySelector('.av-x').addEventListener('click', () => avQuitar(k));
+  t.el.addEventListener('mouseenter', () => { t.encima = true; clearTimeout(t.t); });
+  t.el.addEventListener('mouseleave', () => { t.encima = false; avTemporizar(t); });
+  t.el.addEventListener('focusin', () => { t.encima = true; clearTimeout(t.t); });
+  t.el.addEventListener('focusout', () => { t.encima = false; avTemporizar(t); });
+  AV.tarjetas.set(k, t);
+  const pila = avPila(); pila.insertBefore(t.el, pila.querySelector('.av-mas'));
+  avTexto(t); avTemporizar(t);
+  void t.el.offsetWidth; t.el.classList.add('on');   // sin rAF: en una pestaña de fondo no corre y la tarjeta no se vería
+  try { crSonar('correo'); } catch {}
+  avBuscarNombre(t);
+}
+function avTemporizar(t){ clearTimeout(t.t); t.t = setTimeout(() => avQuitar(t.k), AV_MS); }
+function avTexto(t){
+  const x = t.x, n = AV.nombres[t.k];
+  let nombre = n, que;
+  if (x.tipo === 'lead'){
+    // Sin nombre todavía: «Lead nuevo» arriba y debajo solo de dónde viene (sin repetirlo).
+    que = nombre ? 'Lead nuevo' + (AV_CANAL[x.canal] ? ' · ' + AV_CANAL[x.canal] : '') : (AV_CANAL[x.canal] || 'Sin nombre todavía');
+    nombre ||= 'Lead nuevo';
+  } else {
+    nombre ||= x.web ? 'Alguien en tu web' : ofusca(x.ref.split('@')[0]);
+    que = (t.n > 1 ? t.n + ' mensajes nuevos' : 'Mensaje nuevo') + (x.web ? ' · Chat web' : ' · WhatsApp');
+  }
+  t.el.querySelector('.av-txt b').textContent = nombre;
+  t.el.querySelector('.av-txt small').textContent = que;
+  t.el.querySelector('.av-abrir').setAttribute('aria-label', `${que}: ${nombre}. Abrir`);
+}
+function avMas(){
+  const pila = avPila();
+  let m = pila.querySelector('.av-mas');
+  if (!AV.mas){ m?.remove(); return; }
+  if (!m){
+    m = document.createElement('div'); m.className = 'av-tarjeta av-mas on';
+    m.innerHTML = '<span class="av-txt"><b></b></span><button type="button" class="av-x" aria-label="Cerrar todos los avisos">×</button>';
+    m.querySelector('.av-x').addEventListener('click', () => [...AV.tarjetas.keys()].forEach(avQuitar));
+    pila.append(m);
+  }
+  m.querySelector('b').textContent = AV.mas === 1 ? 'Y 1 aviso más' : `Y ${AV.mas} avisos más`;
+}
+function avQuitar(k){
+  const t = AV.tarjetas.get(k); if (!t) return;
+  clearTimeout(t.t); AV.tarjetas.delete(k);
+  t.el.classList.remove('on'); setTimeout(() => t.el.remove(), 220);
+  if (!AV.tarjetas.size){ AV.mas = 0; avMas(); }
+}
+// El nombre: de lo que ya tiene el panel o, si no está, una sola lectura (como mucho una cada 15 s).
+async function avBuscarNombre(t){
+  const x = t.x;
+  const conocido = () => x.tipo === 'lead'
+    ? (LEADS.find(l => Number(l.id) === x.id)?.nombre || null)
+    : ([...CONTACTOS, ...CONVS].find(c => c.user_ref === x.ref)?.nombre || null);
+  let n = conocido();
+  if (!n){
+    const k = x.tipo === 'lead' ? 'mt_mis_leads' : 'mt_mis_contactos';
+    const c = AV[k];
+    if (!c || Date.now() - c.en > 15000) AV[k] = { en: Date.now(), p: supabase.rpc(k).then(r => r.data || []).catch(() => []) };
+    const filas = await AV[k].p;
+    const f = x.tipo === 'lead' ? filas.find(l => Number(l.id) === x.id) : filas.find(c2 => c2.user_ref === x.ref);
+    n = f?.nombre || (x.tipo === 'lead' && f?.telefono ? ofusca(String(f.telefono)) : null);
+  }
+  if (!n) return;
+  AV.nombres[t.k] = String(n).slice(0, 80);
+  if (AV.tarjetas.get(t.k) === t) avTexto(t);
+}
+async function avIr(x){
+  if (x.tipo === 'lead'){
+    if (VISTA !== 'embudo'){ EMB_PENDIENTE = x.id; await irA('embudo'); return; }
+    if (!LEADS.some(l => Number(l.id) === x.id)) await refrescarEmbudo().catch(() => {});
+    crmAbrir('w' + x.id);
+    if (CRM_ABIERTO !== 'w' + x.id) coAviso('Ese lead no sale con los filtros que tienes puestos: quítalos para verlo.', false, 5000);
+    return;
+  }
+  if (x.web) return;   // producción no tiene pantalla de Chat web (y avLlega no saca esas tarjetas)
+  await irA('convs');
+  if (VISTA === 'convs') await abrir(x.ref);
+}
+
+// «Hay cambios nuevos: actualizar». Si al pulsarlo hay algo a medias, se pregunta antes.
+function avCambios(on){
+  const b = $('#av-cambios');
+  if (!on || !AV_VISTAS_CAMBIOS.includes(VISTA) || !TENANT){ b?.remove(); return; }
+  if (b) return;
+  document.body.insertAdjacentHTML('beforeend', `<button type="button" class="av-cambios" id="av-cambios">${AV_ICO.recarga}<span>Hay cambios nuevos: actualizar</span></button>`);
+  $('#av-cambios').addEventListener('click', async () => {
+    if (actOcupado() && !await crPreguntar({ titulo: 'Tienes algo a medias', texto: 'Si actualizas ahora la pantalla, puede perderse lo que estés escribiendo en ella.', si: 'Actualizar', no: 'Esperar' })) return;
+    rtPonerAlDia();
+  });
+}
+
+// Sin conexión: franja arriba en todo el panel (el Latido sigue con su mensaje propio).
+// La franja se crea la primera vez que hace falta (sin red al cargar o al perderla).
+function avRed(){
+  const sin = navigator.onLine === false;
+  let b = document.getElementById('av-red');
+  if (!b && sin){
+    document.body.insertAdjacentHTML('beforeend', '<div class="av-red" id="av-red" role="alert" hidden>Sin conexión a internet. Lo que hagas ahora no se guardará hasta que vuelva.</div>');
+    b = document.getElementById('av-red');
+  }
+  if (b) b.hidden = !sin;
+}
+addEventListener('offline', avRed);
+addEventListener('online', () => {
+  const estaba = document.getElementById('av-red')?.hidden === false; avRed();
+  if (estaba && $('#app').style.display === 'block'){ coAviso('Conexión recuperada.'); if (TENANT) tic30(); }
+});
+avRed();
+
+// ---- Sesión caducada ----
+// Quién está dentro y cómo entra (correo y contraseña, Google o los dos): al caducar ya no hay sesión que mirar.
+function sesRecordar(u){
+  const pr = Array.isArray(u.app_metadata?.providers) ? u.app_metadata.providers : [u.app_metadata?.provider].filter(Boolean);
+  sesRecordar.yo = { email: String(u.email || '').trim().toLowerCase(), google: pr.includes('google'), clave: pr.includes('email') || !pr.length };
+}
+const SES_VUELTA = 'sx-sesion-vuelta';
+// Devuelve true si se queda (hay algo a medias y sale la ventana); false para recargar como siempre.
+function sesCaducada(){
+  const yo = sesRecordar.yo;
+  if (!yo?.email || !TENANT) return false;
+  if ($('#ses-velo')) return true;
+  let medias = false; try { medias = actOcupado(); } catch {}
+  if (!medias) return false;
+  try { clearInterval(TIMER); } catch {}
+  sesCaducada.foco = document.activeElement;
+  const g = yo.google && GOOGLE_ACTIVO, cl = yo.clave || !g;
+  document.body.insertAdjacentHTML('beforeend', `<div class="ses-velo" id="ses-velo">
+    <form class="ses-caja" id="ses-form" role="alertdialog" aria-modal="true" aria-labelledby="ses-tit" aria-describedby="ses-txt" novalidate>
+      <h2 id="ses-tit">Tu sesión ha caducado</h2>
+      <p id="ses-txt">Lo que estabas escribiendo sigue debajo. Vuelve a entrar para guardarlo.</p>
+      <label for="ses-em">Correo</label><input id="ses-em" type="email" value="${esc(yo.email)}" readonly autocomplete="username">
+      ${cl ? `<label for="ses-pw">Contraseña</label><input id="ses-pw" type="password" autocomplete="current-password" required>` : ''}
+      <p class="ses-err" id="ses-err" role="alert"></p>
+      ${cl ? '<button type="submit" class="ses-prim" id="ses-ok">Entrar y seguir</button>' : ''}
+      ${g ? `<button type="button" class="g-btn ses-g" id="ses-g">${$('#g-entrar svg')?.outerHTML || ''}Entrar con Google y seguir</button>` : ''}
+      <button type="button" class="ses-salir" id="ses-salir">Salir sin guardar</button>
+    </form></div>`);
+  const err = t => { const e = $('#ses-err'); if (e) e.textContent = t; };
+  $('#ses-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('#ses-pw'), b = $('#ses-ok'); if (!pw || !b) return;
+    if (!pw.value){ err('Escribe tu contraseña.'); return pw.focus(); }
+    b.disabled = true; b.textContent = 'Comprobando…'; err('');
+    const { data, error } = await supabase.auth.signInWithPassword({ email: yo.email, password: pw.value });
+    b.disabled = false; b.textContent = 'Entrar y seguir';
+    if (error){
+      const m = String(error.message || '');
+      err(/Invalid login/i.test(m) ? 'Contraseña incorrecta. Revísala e inténtalo otra vez.'
+        : /Failed to fetch|Load failed|NetworkError|fetch/i.test(m) ? 'No se ha podido contactar con el servidor. Revisa la conexión.' : (m || 'No se ha podido entrar.'));
+      return pw.select();
+    }
+    if (String(data?.user?.email || '').toLowerCase() !== yo.email){ err('Esa no es la cuenta con la que estabas.'); return; }
+    $('#ses-velo')?.remove();
+    RT_SLUG = null; rtConectar(); autoRefresco();
+    // Lo que intentó guardarse sin sesión (al salir la ventana el campo pierde el foco) se vuelve a mandar.
+    document.querySelectorAll('#f_notas, .fdatos input').forEach(x => x.dispatchEvent(new Event('input', { bubbles: true })));
+    const f = sesCaducada.foco; sesCaducada.foco = null;
+    if (f?.isConnected && f !== document.body) try { f.focus(); } catch {}
+    coAviso('Sigue donde estabas. Lo que tenías a medias se guarda ahora.', false, 4000);
+  });
+  $('#ses-g')?.addEventListener('click', async () => {
+    sesGuardarLoEscrito(yo.email);
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname,
+      queryParams: { prompt: 'select_account', login_hint: yo.email } } });
+    if (error){ try { sessionStorage.removeItem(SES_VUELTA); } catch {} err('No se ha podido abrir Google. Inténtalo otra vez en un momento.'); }
+  });
+  $('#ses-salir').addEventListener('click', async () => {
+    if (!await crPreguntar({ titulo: '¿Salir sin guardar?', texto: 'Se pierde lo que estabas escribiendo.', si: 'Salir', no: 'Volver' })) return;
+    location.reload();
+  });
+  setTimeout(() => ($('#ses-pw') || $('#ses-g'))?.focus(), 50);
+  return true;
+}
+// Antes de ir a Google: lo escrito de la pantalla abierta y de la ficha del lead, y los mensajes a medias de WhatsApp.
+// En esta pestaña (sessionStorage), que es la que vuelve de Google; el correo ya se guarda solo (cr-edit).
+function sesGuardarLoEscrito(email){
+  const campos = [];
+  document.querySelectorAll('#vista textarea, #vista input, #crm-cajon textarea, #crm-cajon input, #mbox textarea, #mbox input').forEach(x => {
+    if (x.closest('#mbox .cr-pegar, #mbox [data-crbo], #mbox .cr-resp')) return;   // el correo ya se guarda solo
+    if (!x.id || x.readOnly || x.disabled || /^(checkbox|radio|button|submit|password|file|hidden|range|color)$/i.test(x.type || '')) return;
+    if (x.value === x.defaultValue || !x.value.trim()) return;
+    campos.push({ id: x.id, v: x.value.slice(0, 20000) });
+  });
+  const wa = [...WA_BORR].filter(([k, v]) => k && String(v || '').trim()).slice(0, 20);
+  try { sessionStorage.setItem(SES_VUELTA, JSON.stringify({ t: Date.now(), email, slug: TENANT?.slug, vista: VISTA, aj: AJ_TAB,
+    crm: CRM_ABIERTO, conv: ABIERTO, y: scrollY, campos, wa })); } catch {}
+}
+const sesEsperar = ms => new Promise(r => setTimeout(r, ms));
+async function sesRestaurar(){
+  let e = null;
+  try { e = JSON.parse(sessionStorage.getItem(SES_VUELTA) || 'null'); sessionStorage.removeItem(SES_VUELTA); } catch {}
+  if (!e || Date.now() - e.t > 30 * 60000) return;
+  if (e.email !== USUARIO_EMAIL){ coAviso('Has entrado con otra cuenta: lo que tenías a medias se ha descartado.', false, 6000); return; }
+  if (e.slug !== TENANT?.slug){ coAviso('Lo que tenías a medias era de otra empresa: elígela otra vez y vuelve a escribirlo.', false, 6000); return; }
+  (e.wa || []).forEach(([k, v]) => { if (!String(WA_BORR.get(k) || '').trim()) WA_BORR.set(k, v); });
+  if (e.aj) AJ_TAB = e.aj;
+  const lead = e.vista === 'embudo' && /^w\d+$/.test(e.crm || '') ? Number(e.crm.slice(1)) : null;
+  if (e.vista && e.vista !== VISTA){ if (lead) EMB_PENDIENTE = lead; await irA(e.vista); }
+  else if (lead){ for (let i = 0; i < 20 && !$('#emb-tablero'); i++) await sesEsperar(200); crmAbrir(e.crm); }
+  if (e.vista === 'convs' && e.conv && VISTA === 'convs') await abrir(e.conv);
+  let quedan = e.campos || [];
+  for (let i = 0; i < 15 && quedan.length; i++){
+    await sesEsperar(300);
+    quedan = quedan.filter(c => {
+      const x = document.getElementById(c.id); if (!x) return true;
+      if (x.value === x.defaultValue || !x.value.trim()){ x.value = c.v; x.dispatchEvent(new Event('input', { bubbles: true })); }
+      return x.value.trim() !== c.v.trim();   // ya tenía otra cosa: se enseña para copiarlo, no se pisa
+    });
+  }
+  setTimeout(() => scrollTo({ top: e.y || 0, behavior: 'instant' }), 300);
+  if (!quedan.length){ coAviso('Has vuelto a entrar. Lo que estabas escribiendo sigue aquí.', false, 5000); return; }
+  // Lo que no tiene dónde ir no se pierde en silencio: se enseña para copiarlo.
+  const texto = quedan.map(c => c.v).join('\n\n');
+  if (await crPreguntar({ titulo: 'Esto no se ha podido recolocar', texto: texto.slice(0, 1500) + (texto.length > 1500 ? '…' : ''), si: 'Copiar el texto', no: 'Cerrar' }))
+    navigator.clipboard?.writeText(texto).then(() => coAviso('Copiado.'), () => coAviso('No se ha podido copiar: selecciónalo a mano.'));
+}
+
 // 02/12 (usuario, SQL 261): los mensajes nuevos llegan al momento por websocket (Supabase Realtime,
 // canal privado «panel:<slug>»). El aviso solo dice que hay algo nuevo: la pantalla se pone al día
 // como en el refresco de siempre (sin tocar lo que se esté escribiendo). El refresco periódico sigue
@@ -3834,14 +4152,23 @@ async function rtConectar(){
     if (RT){ try { supabase.removeChannel(RT); } catch {} RT = null; }
     RT_SLUG = TENANT.slug;
     try { await supabase.realtime?.setAuth?.(); } catch {}
+    // 18/12 (SQL 582): también «lead» al entrar un lead. Los dos sacan la tarjeta de aviso (avLlega).
     RT = supabase.channel('panel:' + TENANT.slug, { config: { private: true } })
-      .on('broadcast', { event: 'mensaje' }, () => { clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
+      .on('broadcast', { event: 'mensaje' }, m => { avLlega('mensaje', m); clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
+      .on('broadcast', { event: 'lead' }, m => { avLlega('lead', m); clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
       .subscribe();
   } catch (e) { RT = null; RT_SLUG = null; }
 }
 function rtLlega(){
   if (document.hidden) return;
-  if ($('#modal').style.display === 'block' || escribiendo()) return;
+  // 18/12: si se está escribiendo o hay una ventana abierta no se repinta nada, pero ya no se
+  // calla: sale «Hay cambios nuevos: actualizar» (avCambios) para ponerse al día cuando se quiera.
+  if ($('#modal').style.display === 'block' || escribiendo()) return avCambios(true);
+  rtPonerAlDia();
+}
+function rtPonerAlDia(){
+  avCambios(false);
+  if (VISTA === 'formularios') return pintarFormularios(true);
   if (VISTA === 'convs' && !$('#buscar')?.value) return refrescarConvs();
   if (VISTA === 'latido' && !LATIDO_EN_VUELO) return pintarLatido(true);
   if (VISTA === 'embudo') return refrescarEmbudoVista();
@@ -3855,6 +4182,7 @@ function tic30(){
   if (TENANT && correoPermitido() && !CO.real) coRefrescar(false);
   if ($('#modal').style.display === 'block') return;
   if (escribiendo()) return;
+  avCambios(false);   // 18/12: la pantalla se pone al día ahora: el aviso de cambios sobra
   // Si la carga anterior del Latido aún no ha vuelto, no se empieza
   // otra: la nueva le quitaría el turno y, si cada carga tardara más que
   // el intervalo, la pantalla no se pondría al día nunca.
@@ -3889,7 +4217,7 @@ $('#salir').addEventListener('click', async () => {
   clearInterval(TIMER);
   SIN_SITIO = true;
   // 30/11 (auditoría): al salir no queda nada del correo en este navegador (ordenadores compartidos).
-  try { Object.keys(sessionStorage).filter(k => k.startsWith('cr-edit:')).forEach(k => sessionStorage.removeItem(k)); } catch {}
+  try { Object.keys(sessionStorage).filter(k => /^(cr-edit:|simplia:correo:)/.test(k)).forEach(k => sessionStorage.removeItem(k)); } catch {}
   try { Object.keys(localStorage).filter(k => /^(simplia:correo:|cr-visto:)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
   await supabase.auth.signOut();
   location.reload();
@@ -6196,7 +6524,7 @@ const crUltimoDe = h => (h.mensajes || []).filter(m => m.sentido === 'recibido')
 CO.crEdit = {};      // borrador → texto que se está editando aquí
 CO.crEditV = {};     // borrador → versión sobre la que se empezó a escribir (30/11)
 CO.crEnvios = {};    // hilo → { envio, slug, previo } mientras sale el que se ha pedido aquí
-const crTextoEdit = bo => CO.crEdit[bo.id] ?? crTextoCopiar(bo, false);
+const crTextoEdit = bo => (crEditDeLocal(), CO.crEdit[bo.id] ?? crTextoCopiar(bo, false));
 /* 30/11 (auditoría): lo escrito sin guardar no se pierde al recargar (se guarda en
    esta pestaña, sessionStorage, y se borra al guardar, enviar o descartar). Si se
    cierra la pestaña con cambios, el navegador pregunta. */
@@ -6211,6 +6539,29 @@ try {
 function crEditGuardarLocal(bid){
   try { if (CO.crEdit[bid] == null) sessionStorage.removeItem(CR_EDIT_K + bid);
         else sessionStorage.setItem(CR_EDIT_K + bid, JSON.stringify({ t: CO.crEdit[bid], v: CO.crEditV[bid] })); } catch {}
+  // 18/12 (de la Oficina): con «Recordar sesión», también 7 días en este navegador, por persona: así no se
+  // pierde al cerrar la pestaña. Sin «Recordar sesión», solo en la pestaña (ordenadores compartidos, 30/11).
+  // «Salir» borra las claves «simplia:correo:…» de todos.
+  const k = crEditClaveLocal(bid); if (!k) return;
+  try { if (CO.crEdit[bid] == null || !recordarSesion() || !ALMACEN_SESION.getItem(CLAVE_SESION)) localStorage.removeItem(k);
+        else localStorage.setItem(k, JSON.stringify({ t: CO.crEdit[bid], v: CO.crEditV[bid], f: Date.now() })); } catch {}
+}
+const CR_EDIT_DIAS = 7;
+const crEditClaveLocal = bid => USUARIO_EMAIL ? `simplia:correo:edit:${USUARIO_EMAIL}:${bid}` : null;
+// Una vez por persona: trae lo guardado en este navegador (lo de la pestaña manda) y quita lo de más de 7 días.
+function crEditDeLocal(){
+  if (!USUARIO_EMAIL || crEditDeLocal.quien === USUARIO_EMAIL) return;
+  crEditDeLocal.quien = USUARIO_EMAIL;
+  try {
+    const pref = `simplia:correo:edit:${USUARIO_EMAIL}:`, viejo = Date.now() - CR_EDIT_DIAS * 864e5;
+    Object.keys(localStorage).filter(k => k.startsWith('simplia:correo:edit:')).forEach(k => {
+      const x = JSON.parse(localStorage.getItem(k) || 'null');
+      if (!x || typeof x.t !== 'string' || !(x.f > viejo)) return localStorage.removeItem(k);
+      if (!k.startsWith(pref) || !recordarSesion()) return;
+      const bid = k.slice(pref.length);
+      if (CO.crEdit[bid] == null){ CO.crEdit[bid] = x.t; CO.crEditV[bid] = x.v; }
+    });
+  } catch {}
 }
 function crEditOlvidar(bid){ delete CO.crEdit[bid]; delete CO.crEditV[bid]; crEditGuardarLocal(bid); }
 // Versión que se manda al guardar o enviar: la de cuando se empezó a escribir. Si otra
@@ -6970,8 +7321,41 @@ CO.crPegarPor = {};   // slug → { slug, de, asunto, texto, fase:'escribir'|'es
 const crPegarYa = () => CO.crPegarPor[CO.real?.slug] || null;
 function crPegarEstado(){
   const slug = CO.real?.slug;
-  return (CO.crPegarPor[slug] ||= { slug, de:'', asunto:'', texto:'', fase:'escribir', res:null, editado:null, error:'', cuota:null });
+  return (CO.crPegarPor[slug] ||= { slug, de:'', asunto:'', texto:'', fase:'escribir', res:null, editado:null, error:'', cuota:null, ...crPegarRecuperar(slug) });
 }
+/* 18/12 (de la Oficina): lo de «Pegar un correo» (el correo pegado y la respuesta) no se pierde al recargar:
+   se guarda en la pestaña y, con «Recordar sesión», 7 días en este navegador, por persona y empresa.
+   Se borra con «Pegar otro» y al salir del panel (las claves «simplia:correo:…»). */
+const crPegarClave = slug => USUARIO_EMAIL && slug ? `simplia:correo:pegar:${USUARIO_EMAIL}:${slug}` : null;
+function crPegarRecuperar(slug){
+  const k = crPegarClave(slug); if (!k) return {};
+  try {
+    const x = JSON.parse(sessionStorage.getItem(k) || (recordarSesion() ? localStorage.getItem(k) : null) || 'null');
+    if (!x || !(x.f > Date.now() - CR_EDIT_DIAS * 864e5)){ localStorage.removeItem(k); return {}; }
+    // Si se recargó mientras se preparaba, la respuesta no llegó a esta pestaña: se vuelve a «escribir».
+    const fase = x.fase === 'hecho' && x.res ? 'hecho' : 'escribir';
+    return { de: String(x.de || ''), asunto: String(x.asunto || ''), texto: String(x.texto || ''), fase, res: fase === 'hecho' ? x.res : null,
+      editado: x.editado == null ? null : String(x.editado),
+      error: x.fase === 'esperando' ? 'Se recargó la página mientras se preparaba la respuesta y no ha llegado. Si la pides otra vez, puede que gaste créditos de nuevo.' : '' };
+  } catch { return {}; }
+}
+function crPegarGuardarLocal(p){
+  const k = crPegarClave(p?.slug); if (!k) return;
+  const vacio = !p.texto.trim() && !p.de.trim() && !p.asunto.trim() && !p.res;
+  try {
+    if (vacio){ sessionStorage.removeItem(k); localStorage.removeItem(k); return; }
+    const v = JSON.stringify({ de: p.de, asunto: p.asunto, texto: p.texto, fase: p.fase, res: p.res, editado: p.editado, f: Date.now() });
+    sessionStorage.setItem(k, v);
+    // Sin sesión (otra pestaña ha salido) no se vuelve a escribir lo que «Salir» acaba de borrar.
+    if (recordarSesion() && ALMACEN_SESION.getItem(CLAVE_SESION)) localStorage.setItem(k, v); else localStorage.removeItem(k);
+  } catch {}
+}
+function crPegarOlvidar(slug){ const k = crPegarClave(slug); if (k) try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch {} }
+document.addEventListener('input', e => {
+  if (!e.target.closest?.('#mbox .cr-pegar [data-crp]')) return;
+  const p = crPegarYa(); if (p){ clearTimeout(crPegarGuardarLocal.t); crPegarGuardarLocal.t = setTimeout(() => crPegarGuardarLocal(p), 400); }
+});
+addEventListener('pagehide', () => { if (!SIN_SITIO) Object.values(CO.crPegarPor || {}).forEach(crPegarGuardarLocal); });
 const crPegarRespuesta = p => String(p.editado ?? crTextoCopiar({ texto: p.res?.respuesta || '' }, false));
 const crPegarTexto = () => crPegarYa()?.res ? crPegarRespuesta(crPegarYa()).trim() + '\n\n' + crFirma() : '';
 function crPegarCorreoUrl(){
@@ -7318,7 +7702,7 @@ if (!window.__crOyentes){
     if (que === 'atajos') return crAyudaAtajos();
     if (que === 'pegar') return crPegarAbrir();
     if (que === 'pegar-ir') return crPegarPedir();
-    if (que === 'pegar-otro'){ delete CO.crPegarPor[CO.real.slug]; return crPegarAbrir(); }
+    if (que === 'pegar-otro'){ delete CO.crPegarPor[CO.real.slug]; crPegarOlvidar(CO.real.slug); return crPegarAbrir(); }
     if (que === 'pegar-copiar'){
       const ok = await crCopiar(crPegarTexto());
       crSonar(ok ? 'hecho' : 'error');
@@ -13212,7 +13596,10 @@ function enlazarFicha(l, caja = '#mbox'){
   };
   const fallo = (error) => aviso('No se ha podido guardar. ' + mensajeError(error), false);
   // ¿Sigue abierta ESTA ficha? Después de esperar al servidor puede haberse abierto otro lead.
-  const viva = () => LABIERTO === l.id && box.isConnected && box.contains($('#f_notas'));
+  // Se mira el campo de notas de esta ficha (no el de la caja): si se cierra y se vuelve a abrir el mismo lead,
+  // la ficha vieja ya no se da por viva y su guardado pendiente va con lo que tenía apuntado.
+  const misNotas = box.querySelector('#f_notas');
+  const viva = () => LABIERTO === l.id && !!misNotas?.isConnected;
 
   // ---- Llamar, WhatsApp y Correo se apuntan solos en el historial ----
   box.querySelectorAll('[data-ftoque]').forEach(a => a.addEventListener('click', () => leadToque(l.id, a.dataset.ftoque)));
@@ -13237,32 +13624,96 @@ function enlazarFicha(l, caja = '#mbox'){
   $('#t_fecha')?.addEventListener('change', e => ponerProx(e.target.value));
 
   // ---- guardado solo: notas y «Corregir» (1 s después de dejar de escribir, o al salir del campo) ----
-  const leer = () => ({
+  // 18/12 (SQL 582, de la Oficina): las notas van aparte y con lo que había al abrir la ficha (notasBase).
+  // Si otra persona las cambió entretanto, la base junta las dos versiones (mt_guardar_lead_notas) en vez
+  // de pisar una, y aquí se ve lo juntado. Sin el SQL 582 (deshecho) se guardan como antes.
+  const leerDatos = () => ({
     personas:         $('#f_personas')?.value.trim() || null,
     cuando_necesita:  $('#f_cuando')?.value.trim()   || null,
     permanencia:      $('#f_perma')?.value.trim()    || null,
     situacion_actual: $('#f_situacion')?.value.trim()|| null,
-    quien_decide:     $('#f_decide')?.value.trim()   || null,
-    notas:            $('#f_notas')?.value.trim()    || ''
+    quien_decide:     $('#f_decide')?.value.trim()   || null
   });
-  let ultimo = JSON.stringify(leer()), t = 0;
+  const leerNotas = () => $('#f_notas')?.value.trim() || '';
+  let ultimo = JSON.stringify(leerDatos()), ultimoNotas = leerNotas(), notasBase = l.notas ?? '', t = 0, enVuelo = false, pendiente = null, foto = null;
   const est = txt => { const e = $('#fnotas-est'); if (e) e.textContent = txt; };
-  const guardar = async () => {
-    clearTimeout(t);
-    if (!veEscritura() || !viva()) return;
-    const ahora = leer(), js = JSON.stringify(ahora);
-    if (js === ultimo) return;
-    est('Guardando…');
-    const { error } = await supabase.rpc('mt_guardar_lead', { p_id: l.id, p_campos: ahora });
-    if (!viva()) return;
-    if (error){ est(''); return fallo(error); }
-    ultimo = js; est('Guardado');
-    setTimeout(() => { if ($('#fnotas-est')?.textContent === 'Guardado') est(''); }, 2500);
-    refrescarEmbudo();
+  // Lo que ha escrito mientras se guardaba (ahora), puesto encima de lo juntado (final): si solo ha seguido
+  // escribiendo detrás, lo suyo va al final; si ha cambiado algo de en medio, se queda su texto y se añaden
+  // las líneas de la otra persona que no tenga. Así el siguiente guardado ya lleva la base al día y no repite.
+  const encima = (notas, final, ahora) => {
+    const v = ahora.replace(/^\s+/, '');
+    if (v.startsWith(notas)) return final + v.slice(notas.length);
+    const tengo = new Set(v.split('\n').map(x => x.trim())), mias = new Set(notas.split('\n').map(x => x.trim()));
+    const suyas = final.split('\n').filter(x => x.trim() && !mias.has(x.trim()) && !tengo.has(x.trim()));
+    return suyas.length ? v.replace(/\n+$/, '') + '\n' + suyas.join('\n') : v;
   };
+  const guardarNotas = async notas => {
+    if (!NOTAS_SIN_JUNTAR){
+      const { data, error } = await supabase.rpc('mt_guardar_lead_notas', { p_id: l.id, p_notas: notas, p_base: notasBase });
+      if (error && /PGRST202|Could not find the function/i.test(`${error.code || ''} ${error.message || ''}`)) NOTAS_SIN_JUNTAR = true;
+      else if (error) throw error;
+      else {
+        const final = String(data?.notas ?? notas), ta = $('#f_notas');
+        l.notas = notasBase = final;
+        if (!data?.juntadas){ ultimoNotas = notas; return false; }
+        // Lo que espera para guardarse (ficha cerrada o temporizador) se copió antes de juntar: también va encima,
+        // o al mandarlo con la base nueva se borraría lo de la otra persona.
+        if (pendiente) pendiente.notas = encima(notas, final, pendiente.notas).trim();
+        if (foto) foto.notas = encima(notas, final, foto.notas).trim();
+        if (ta && viva()){
+          const ahora = ta.value, desdeFin = ahora.length - ta.selectionEnd;
+          const nuevo = ahora.trim() === notas ? final : encima(notas, final, ahora);
+          ta.value = nuevo;
+          if (document.activeElement === ta){ const p = Math.max(0, nuevo.length - desdeFin); ta.setSelectionRange(p, p); }
+        }
+        // Lo guardado es «final»; si en pantalla hay más (ha seguido escribiendo), el siguiente guardado lo manda.
+        ultimoNotas = final.trim();
+        return true;
+      }
+    }
+    const { error } = await supabase.rpc('mt_guardar_lead', { p_id: l.id, p_campos: { notas } });
+    if (error) throw error;
+    l.notas = notasBase = notas; ultimoNotas = notas;
+    return false;
+  };
+  // foto: lo que había en la ficha al pedir el guardado. Si llega mientras otro está en marcha, se guarda
+  // al acabar aunque la ficha ya se haya cerrado (cerrar la ficha o pulsar otro lead no pierde lo último).
+  const guardar = async (foto) => {
+    clearTimeout(t);
+    if (!veEscritura()) return;
+    if (!foto){ if (!viva()) return; foto = { datos: leerDatos(), notas: leerNotas() }; }
+    if (enVuelo){ pendiente = foto; return; }
+    const datos = foto.datos, js = JSON.stringify(datos), notas = foto.notas;
+    if (js === ultimo && notas === ultimoNotas) return;
+    if (viva()) est('Guardando…');
+    enVuelo = true;
+    try {
+      if (js !== ultimo){
+        const { error } = await supabase.rpc('mt_guardar_lead', { p_id: l.id, p_campos: datos });
+        if (error) throw error;
+        ultimo = js;
+      }
+      const juntadas = notas !== ultimoNotas ? await guardarNotas(notas) : false;
+      if (viva()){
+        est(juntadas ? 'Guardado y juntado con lo que ha escrito otra persona' : 'Guardado');
+        setTimeout(() => { if (/^Guardado/.test($('#fnotas-est')?.textContent || '')) est(''); }, juntadas ? 6000 : 2500);
+        if (juntadas && leerNotas() !== ultimoNotas){ clearTimeout(t); t = setTimeout(guardar, 1000); }
+      }
+      refrescarEmbudo();
+    } catch (error) {
+      if (viva()){ est(''); fallo(error); }
+      else coAviso('No se han podido guardar los últimos cambios de ' + (l.nombre || 'este lead') + '. Ábrelo y revísalos.', false, 9000);
+    }
+    finally { enVuelo = false; if (pendiente){ const p = pendiente; pendiente = null; guardar(viva() ? undefined : p); } }
+  };
+  // Con cada tecla se apunta lo escrito: si la ficha se cierra o se cambia antes del segundo de espera
+  // (sin que el campo pierda el foco, como en Safari al pulsar un botón), se guarda igual.
   box.querySelectorAll('#f_notas, .fdatos input').forEach(i => {
-    i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(guardar, 1000); });
-    i.addEventListener('blur', guardar);
+    i.addEventListener('input', () => {
+      foto = { datos: leerDatos(), notas: leerNotas() };
+      clearTimeout(t); t = setTimeout(() => guardar(viva() ? undefined : foto), 1000);
+    });
+    i.addEventListener('blur', () => guardar());
   });
   $('#fcorregir')?.addEventListener('click', e => {
     const d = $('#fdatos'), abre = d.hidden;
@@ -15316,6 +15767,7 @@ async function googleVuelta(){
   $('#app').style.display = 'block';
   await arrancar();
   actRestaurar();   // CRM 2026: si se recargó por una versión nueva, vuelve a donde estaba
+  sesRestaurar().catch(e => console.warn('Vuelta tras la sesión caducada:', e));   // 18/12: vuelve de Google con lo que tenía a medias
 })();
 </script>
 </body>

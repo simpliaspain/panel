@@ -103,14 +103,22 @@ function montar(archivo, ancho, rpc, antes){
     // la prueba entra a mano (entrarCliente → arrancar()), y
     // arrancarConSesionGuardada no arranca nada por su cuenta.
     auth:{
-      signInWithPassword: async () => ({ data:{ session:{ user:{ email:'prueba@simpliaspain.com' } } }, error:null }),
+      signInWithPassword: async (o) => { w.__entradas = (w.__entradas || 0) + 1;
+        if (o?.password === 'mal') return { data:{ user:null, session:null }, error:{ message:'Invalid login credentials' } };
+        return { data:{ user:{ email:'prueba@simpliaspain.com' }, session:{ user:{ email:'prueba@simpliaspain.com' } } }, error:null }; },
+      signInWithOAuth: async (o) => { w.__oauth = o; return { data:{}, error:null }; },
       signOut: async () => ({ error:null }),
       getSession: async () => ({ data:{ session:null }, error:null }),
-      onAuthStateChange: () => ({ data:{ subscription:{ unsubscribe(){} } } }),
+      // 18/12: se guarda el oyente para provocar «la sesión ha caducado» (w.__auth('SIGNED_OUT')).
+      onAuthStateChange: (cb) => { w.__auth = cb; return { data:{ subscription:{ unsubscribe(){} } } }; },
       verifyOtp: async () => ({ data:{}, error:null }),
       updateUser: async () => ({ data:{}, error:null })
     },
+    // 18/12: canal de tiempo real simulado; w.__canal.mensaje / .lead(m) hace como si llegara un aviso.
+    channel: () => { const c = { on(t, f, cb){ (w.__canal ||= {})[f.event] = cb; return c; }, subscribe(){ return c; } }; return c; },
+    removeChannel(){}, realtime: { setAuth: async () => {} },
     rpc: async (fn, args = {}) => {
+      if (fn === 'mt_guardar_lead_notas' && NOTAS_RETRASO) await espera(NOTAS_RETRASO);
       const r = await rpc(fn, args);
       // Una lectura puede fallar de dos maneras: la base contesta con
       // un error, o la red ni siquiera deja llegar (la llamada lanza).
@@ -152,6 +160,16 @@ let DEMANDA = [
 ];
 const LLAMADAS = [];
 const GUARDA_LEAD = [], TOQUES = [];
+// 18/12 (SQL 582): notas del lead en la base simulada y la misma regla de juntar que of_unir_textos.
+const GUARDA_NOTAS = [], NOTAS_LEAD = new Map(); let NOTAS_RETRASO = 0;
+function unirTextos(b, s, m){
+  b = String(b || '').replace(/\r/g, ''); s = String(s || '').replace(/\r/g, ''); m = String(m || '').replace(/\r/g, '');
+  if (s === b || s === m) return m;
+  if (m === b) return s;
+  if (m.startsWith(b) && s.startsWith(b)) return s + (s.endsWith('\n') || m.slice(b.length).startsWith('\n') || s === '' ? '' : '\n') + m.slice(b.length);
+  const sl = s.split('\n'), bl = b.split('\n'), extra = m.split('\n').filter(l => l.trim() && !sl.includes(l) && !bl.includes(l));
+  return extra.length ? s.replace(/\n+$/, '') + '\n' + extra.join('\n') : s;
+}
 
 function rpcCliente(fn, a){
   LLAMADAS.push(fn);
@@ -171,6 +189,11 @@ function rpcCliente(fn, a){
     case 'mt_demanda': return DEMANDA.map(d => ({ ...d, generico:false }));
     case 'mt_mis_numeros': return null;
     case 'mt_guardar_lead': GUARDA_LEAD.push(a); return true;
+    case 'mt_guardar_lead_notas': { GUARDA_NOTAS.push(a);
+      const hay = NOTAS_LEAD.has(a.p_id) ? NOTAS_LEAD.get(a.p_id) : String(a.p_base ?? '');
+      const final = a.p_base == null || a.p_notas.startsWith(hay) ? a.p_notas : unirTextos(a.p_base, hay, a.p_notas);   // como el SQL 587
+      NOTAS_LEAD.set(a.p_id, final);
+      return { ok:true, notas:final, juntadas: final !== a.p_notas }; }
     case 'mt_apuntar_toque': TOQUES.push(a); return true;
     case 'mt_mover_lead': return true;
   }
@@ -263,7 +286,7 @@ await seccion('Cliente · Embudo (pantalla ancha)', async () => {
   comprobar('la fila del lead sigue marcada',
     p.$('.crm-fila[data-crmk="w8"]')?.classList.contains('abierta'), true);
   await espera(1100);   // espera de verdad: las notas se guardan 1 s después de dejar de escribir
-  comprobar('las notas se guardan solas', GUARDA_LEAD.at(-1)?.p_campos?.notas, 'Llamar el lunes por la mañana');
+  comprobar('las notas se guardan solas', GUARDA_NOTAS.at(-1)?.p_notas, 'Llamar el lunes por la mañana');
   comprobar('y lo dice', leerTexto(p, '#fnotas-est'), 'Guardado');
 
   p.$('#pficha [data-fprox="3"]').click(); await espera(60);
@@ -298,6 +321,134 @@ await seccion('Cliente · Embudo (móvil, ficha en el cajón)', async () => {
 
 // (textoDe se define más abajo; aquí hace falta antes).
 function leerTexto(p, sel){ return (p.$(sel)?.textContent || '').replace(/\s+/g, ' ').trim(); }
+// ---------- 18/12 · De la Oficina al panel ----------
+await seccion('Cliente · notas de un lead que escriben dos personas a la vez (SQL 582)', async () => {
+  GUARDA_LEAD.length = 0; GUARDA_NOTAS.length = 0; NOTAS_LEAD.clear();
+  const p = await entrarCliente(1400);
+  await ir(p, 'embudo');
+  p.$('.crm-fila[data-crmk="w7"]').click(); await espera(40);
+  const base = p.$('#f_notas').value;
+  const otra = (base ? base + '\n' : '') + 'Prefiere Chamberí', mia = (base ? base + '\n' : '') + 'Llamar el lunes';
+  NOTAS_LEAD.set(7, otra);   // otra persona lo ha guardado desde otro ordenador mientras tanto
+  escribir(p.w, p.$('#f_notas'), mia);
+  await espera(1100);
+  comprobar('manda lo que había al abrir la ficha', GUARDA_NOTAS.at(-1)?.p_base, base);
+  comprobar('lo de las dos personas sale junto en la ficha', p.$('#f_notas').value, unirTextos(base, otra, mia));
+  comprobar('y lo dice', /juntado con lo que ha escrito otra persona/.test(leerTexto(p, '#fnotas-est')), true);
+  comprobar('las notas ya no van por mt_guardar_lead', GUARDA_LEAD.some(x => 'notas' in (x.p_campos || {})), false);
+  escribir(p.w, p.$('#f_notas'), p.$('#f_notas').value + '\nYa tiene presupuesto');
+  await espera(1100);
+  comprobar('seguir escribiendo no borra lo de la otra persona',
+    /Prefiere Chamberí/.test(NOTAS_LEAD.get(7)) && /Llamar el lunes/.test(NOTAS_LEAD.get(7)) && /Ya tiene presupuesto/.test(NOTAS_LEAD.get(7)), true);
+  p.w.close();
+
+});
+
+await seccion('Cliente · tarjetas de aviso de lo nuevo, en cualquier pantalla', async () => {
+  const p = await entrarCliente(1400);
+  await espera(TIC);   // el canal se conecta en el primer refresco
+  comprobar('escucha mensajes y leads', typeof p.w.__canal?.mensaje === 'function' && typeof p.w.__canal?.lead === 'function', true);
+  await ir(p, 'agenda');
+  p.w.__canal.lead({ payload: { id: 8, canal: 'web' } });
+  await espera(60);
+  const t1 = leerTexto(p, '.av-pila');
+  comprobar('un lead nuevo saca su tarjeta, con el nombre y de dónde viene', /Persona 8/.test(t1) && /Lead nuevo · Formulario web/.test(t1), true);
+  p.w.__canal.mensaje({ payload: { user_ref: PERSONAS[0].user_ref, papel: 'human' } });
+  p.w.__canal.mensaje({ payload: { user_ref: PERSONAS[0].user_ref, papel: 'human' } });
+  await espera(60);
+  comprobar('varios mensajes de la misma persona: una sola tarjeta', p.w.document.querySelectorAll('.av-tarjeta:not(.av-mas)').length, 2);
+  comprobar('que dice cuántos son', /2 mensajes nuevos · WhatsApp/.test(leerTexto(p, '.av-pila')) && /Persona 7/.test(leerTexto(p, '.av-pila')), true);
+  p.w.__canal.mensaje({ payload: { user_ref: PERSONAS[2].user_ref, papel: 'ai' } });
+  await espera(30);
+  comprobar('lo que contesta el asistente no avisa', p.w.document.querySelectorAll('.av-tarjeta:not(.av-mas)').length, 2);
+  p.w.__canal.lead({ payload: { id: 9, canal: 'google' } });
+  p.w.__canal.lead({ payload: { id: 7, canal: 'meta' } });
+  await espera(60);
+  comprobar('como mucho 3 a la vez', p.w.document.querySelectorAll('.av-tarjeta:not(.av-mas)').length, 3);
+  comprobar('y una cuarta dice cuántas más hay', leerTexto(p, '.av-mas b'), 'Y 1 aviso más');
+  p.$('.av-tarjeta .av-abrir').click();   // la primera: el lead 8
+  await espera(350);
+  comprobar('al pulsarla se abre el lead en Leads', p.$('nav button[data-v="embudo"]')?.classList.contains('on') && !!p.$('#crm-cajon.on #f_notas'), true);
+  comprobar('y esa tarjeta se va', /Persona 8/.test(leerTexto(p, '.av-pila')), false);
+  p.$('.av-mas .av-x').click(); await espera(300);
+  comprobar('la X de la cuarta cierra todas', p.w.document.querySelectorAll('.av-tarjeta').length, 0);
+  // Viendo esa conversación no sale tarjeta
+  await ir(p, 'convs');
+  p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click(); await espera(40);
+  p.w.__canal.mensaje({ payload: { user_ref: PERSONAS[0].user_ref, papel: 'human' } });
+  await espera(40);
+  comprobar('si ya está viendo esa conversación, no sale', p.w.document.querySelectorAll('.av-tarjeta').length, 0);
+  p.w.close();
+});
+
+await seccion('Cliente · «Hay cambios nuevos» mientras se escribe', async () => {
+  const p = await entrarCliente(1400);
+  await espera(TIC);
+  await ir(p, 'convs');
+  const b = p.$('#buscar'); b.focus();
+  p.w.__canal.mensaje({ payload: { user_ref: PERSONAS[1].user_ref, papel: 'human' } });
+  await espera(500);
+  comprobar('escribiendo, no se repinta pero sale «Hay cambios nuevos: actualizar»', leerTexto(p, '#av-cambios'), 'Hay cambios nuevos: actualizar');
+  b.blur(); p.$('#av-cambios').click(); await espera(60);
+  comprobar('al pulsarlo se pone al día y se va', !p.$('#av-cambios'), true);
+  p.w.close();
+});
+
+await seccion('Cliente · sin conexión', async () => {
+  const p = await entrarCliente(1400);
+  let enLinea = false;
+  Object.defineProperty(p.w.navigator, 'onLine', { get: () => enLinea, configurable: true });
+  p.w.dispatchEvent(new p.w.Event('offline'));
+  comprobar('sin red sale la franja arriba', !p.$('.av-red').hidden && /Sin conexión a internet/.test(leerTexto(p, '.av-red')), true);
+  enLinea = true; p.w.dispatchEvent(new p.w.Event('online')); await espera(20);
+  comprobar('al volver se quita', p.$('.av-red').hidden, true);
+  comprobar('y dice «Conexión recuperada»', /Conexión recuperada/.test(leerTexto(p, '#cotoast')), true);
+  p.w.close();
+});
+
+await seccion('Cliente · la sesión caduca con algo a medio escribir', async () => {
+  const p = await entrarCliente(1400);
+  p.w.__auth('SIGNED_IN', { user: { email: 'prueba@simpliaspain.com', app_metadata: { providers: ['email', 'google'] } } });
+  await ir(p, 'embudo');
+  p.$('.crm-fila[data-crmk="w7"]').click(); await espera(40);
+  p.$('#f_notas').value = 'Esto no se puede perder';   // a medio escribir: aún sin guardar
+  p.w.__auth('SIGNED_OUT', null);
+  await espera(80);
+  comprobar('no recarga: sale «Tu sesión ha caducado» encima', !!p.$('#ses-velo') && /Tu sesión ha caducado/.test(leerTexto(p, '#ses-velo')), true);
+  // En producción Google está apagado (GOOGLE_ACTIVO = false): solo contraseña.
+  comprobar('con contraseña y sin Google (apagado en producción)', !!p.$('#ses-pw') && !p.$('#ses-g'), true);
+  comprobar('lo escrito sigue debajo', p.$('#f_notas')?.value, 'Esto no se puede perder');
+  p.$('#ses-pw').value = 'mal'; p.$('#ses-form').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(40);
+  comprobar('con la contraseña mal lo dice y no se cierra', !!p.$('#ses-velo') && /Contraseña incorrecta/.test(leerTexto(p, '#ses-err')), true);
+  p.$('#ses-pw').value = 'buena'; p.$('#ses-form').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(60);
+  comprobar('con la buena se cierra y sigue donde estaba', !p.$('#ses-velo') && p.$('#f_notas')?.value === 'Esto no se puede perder', true);
+
+  // Lo que se guarda antes de ir a Google (en producción no se llega a usar, pero la vuelta sí se prueba)
+  await p.ev("sesGuardarLoEscrito('prueba@simpliaspain.com')");
+  const v = JSON.parse(p.w.sessionStorage.getItem('sx-sesion-vuelta') || 'null');
+  comprobar('guarda lo escrito, la pantalla y el lead abierto',
+    v?.vista === 'embudo' && v?.crm === 'w7' && v?.campos?.some(c => c.id === 'f_notas' && c.v === 'Esto no se puede perder'), true);
+  p.w.close();
+
+  // La vuelta de Google: otra carga del panel en la misma pestaña
+  const q = await entrarCliente(1400, rpcCliente);
+  q.w.sessionStorage.setItem('sx-sesion-vuelta', JSON.stringify({ ...v, email: '', t: Date.now() }));   // en la prueba USUARIO_EMAIL va vacío
+  GUARDA_NOTAS.length = 0; NOTAS_LEAD.clear();   // lo de la sección de antes no cuenta
+  await q.ev('sesRestaurar()'); await espera(1300);
+  comprobar('al volver, en Leads con el mismo lead abierto', q.$('nav button[data-v="embudo"]')?.classList.contains('on') && !!q.$('#crm-cajon.on #f_notas'), true);
+  comprobar('y lo escrito, otra vez en su sitio', q.$('#f_notas')?.value, 'Esto no se puede perder');
+  comprobar('y se guarda', GUARDA_NOTAS.at(-1)?.p_notas, 'Esto no se puede perder');
+  q.w.close();
+
+  // Sin nada a medias: como siempre (no sale la ventana)
+  const r = await entrarCliente(1400);
+  r.w.__auth('SIGNED_IN', { user: { email: 'prueba@simpliaspain.com', app_metadata: { providers: ['email'] } } });
+  try { r.w.__auth('SIGNED_OUT', null); } catch {}
+  await espera(30);
+  comprobar('sin nada a medias no sale la ventana (recarga como siempre)', !r.$('#ses-velo'), true);
+  r.w.close();
+});
+
 // 01/12 (usuario): Leads es una sola lista. Sin selector de modos, aunque
 // quede guardada una elección de antes, ni en el ordenador ni en el móvil.
 await seccion('Leads · una sola lista, sin Tablero ni «Cola y espera»', async () => {
@@ -1392,6 +1543,59 @@ await seccion('Maestro · sin red al entrar no es «no eres operador»', async (
   comprobar('y no que la cuenta no tiene permiso', /permiso de operador/.test(textoDe(p, '#err')), false);
   comprobar('el botón vuelve a estar disponible', p.$('#entrar').disabled, false);
   FALLO_M.clear(); p.w.close();
+});
+
+await seccion('Cliente · notas del lead sin el SQL 582 (deshecho): como antes', async () => {
+  sinFallos(); FALLO.tipo = 'sinfuncion'; FALLO.fns.add('mt_guardar_lead_notas'); GUARDA_LEAD.length = 0;
+  const q = await entrarCliente(1400, rpcLatido);
+  await ir(q, 'embudo');
+  q.$('.crm-fila[data-crmk="w7"]').click(); await espera(40);
+  escribir(q.w, q.$('#f_notas'), 'Sin el 582');
+  await espera(1100);
+  comprobar('sin el SQL 582, las notas se guardan como antes', GUARDA_LEAD.at(-1)?.p_campos?.notas, 'Sin el 582');
+  comprobar('y dice «Guardado»', leerTexto(q, '#fnotas-est'), 'Guardado');
+  sinFallos(); q.w.close();
+});
+
+await seccion('Cliente · notas: escribir mientras se guarda y cerrar a medias (revisión 18/12)', async () => {
+  GUARDA_NOTAS.length = 0; NOTAS_LEAD.clear();
+  const p = await entrarCliente(1400);
+  await ir(p, 'embudo');
+  p.$('.crm-fila[data-crmk="w7"]').click(); await espera(40);
+  const base = p.$('#f_notas').value, pre = base ? base + '\n' : '';
+  NOTAS_LEAD.set(7, pre + 'Otra persona');
+  NOTAS_RETRASO = 400;
+  escribir(p.w, p.$('#f_notas'), pre + 'Mía');
+  await espera(1150);                         // ya se está guardando…
+  escribir(p.w, p.$('#f_notas'), pre + 'Mía y más');   // …y sigue escribiendo
+  await espera(2200);
+  const queda = NOTAS_LEAD.get(7);
+  comprobar('lo escrito mientras se guardaba no repite líneas', queda.split('\n').filter(x => /^Mía/.test(x)).length, 1);
+  comprobar('y lleva lo de las dos personas', /Otra persona/.test(queda) && /Mía y más/.test(queda), true);
+  comprobar('lo que se ve es lo guardado', p.$('#f_notas').value.trim(), queda.trim());
+  // Cerrar la ficha con un guardado en marcha: lo último también se guarda
+  escribir(p.w, p.$('#f_notas'), p.$('#f_notas').value + '\nPrimero');
+  p.$('#f_notas').dispatchEvent(new p.w.Event('blur'));
+  await espera(50);
+  escribir(p.w, p.$('#f_notas'), p.$('#f_notas').value + '\nÚltimo');
+  p.$('.crm-fila[data-crmk="w9"]').click();   // pasa a otro lead sin esperar (y sin que el campo pierda el foco)
+  await espera(1800);
+  comprobar('cerrar a medias de un guardado no pierde lo último', /Último/.test(NOTAS_LEAD.get(7)), true);
+  comprobar('y lo de antes tampoco', /Primero/.test(NOTAS_LEAD.get(7)), true);
+  // Juntar mientras otro guardado espera y la ficha ya se ha cerrado: lo de la otra persona no se borra
+  await espera(300);
+  p.$('.crm-fila[data-crmk="w7"]').click(); await espera(60);
+  NOTAS_LEAD.set(7, NOTAS_LEAD.get(7) + '\nLínea de otra persona');
+  escribir(p.w, p.$('#f_notas'), p.$('#f_notas').value + '\nUno');
+  p.$('#f_notas').dispatchEvent(new p.w.Event('blur'));
+  await espera(50);
+  escribir(p.w, p.$('#f_notas'), p.$('#f_notas').value + '\nDos');
+  p.$('#f_notas').dispatchEvent(new p.w.Event('blur'));   // queda esperando: el primero aún no ha vuelto
+  p.$('.crm-fila[data-crmk="w9"]').click();
+  await espera(1800);
+  const q7 = NOTAS_LEAD.get(7);
+  comprobar('cerrar mientras se junta no borra lo de la otra persona', /Línea de otra persona/.test(q7) && /Dos/.test(q7), true);
+  NOTAS_RETRASO = 0; p.w.close();
 });
 
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
