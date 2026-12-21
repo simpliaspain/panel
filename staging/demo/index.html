@@ -16,7 +16,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SimpliaSpain · Panel (demo)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3Cpath%20d%3D%22M9%2034h9.5l5-13.5L32%2047l6-18%204.5%205H55%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3Cpath%20d%3D%22M9%2034h9.5l5-13.5L32%2047l6-18%204.5%205H55%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<!-- 21/12 (SQL 593): se puede poner en la pantalla de inicio (hace falta en el iPhone para los avisos al móvil) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Simplia">
 <meta name="theme-color" content="#1B7CFF">
 <meta name="description" content="Panel de cliente de SimpliaSpain: conversaciones, agenda y métricas del asistente.">
 <meta name="robots" content="noindex, nofollow">
@@ -2102,6 +2105,18 @@
   .cr-msg .cr-de{font-size:12px;color:var(--gris);margin-bottom:6px}
   .cr-msg p{font-size:14px;line-height:1.5;margin:0 0 8px}
   .cr-adj{font-size:12px;color:var(--gris)}
+  /* 21/12: adjuntos para descargar, con los colores y la letra de Correo */
+  .cr-adjs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .cr-adjb{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--blanco);color:var(--tinta);font:inherit;font-size:12.5px;cursor:pointer}
+  .cr-adjb:hover{border-color:var(--azul-borde);background:var(--azul-suave)}
+  .cr-adjb:focus-visible{outline:2px solid var(--azul-borde);outline-offset:1px}
+  .cr-adjb[aria-busy="true"]{cursor:progress;opacity:.7}
+  .cr-adjb .cr-ico{width:14px;height:14px;flex:none;color:var(--gris)}
+  .cr-adjn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .cr-adjt{color:var(--gris);flex:none}
+  .cr-adjb.peligro{border-color:var(--rojo-borde)}
+  .cr-adjb.peligro .cr-ico{color:var(--rojo-texto)}
+  .cr-adjzip{color:var(--azul-texto)}
   .cr-comp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
   @media(max-width:1100px){.cr-comp{grid-template-columns:1fr}}
   .cr-comp > div{border:1px solid var(--linea);border-radius:10px;padding:10px 12px}
@@ -4539,6 +4554,33 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 .av-cambios svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .av-red{position:fixed;left:0;right:0;top:0;z-index:1400;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:var(--tinta);color:#fff;font-size:13.5px;font-weight:600;text-align:center}
 .av-red[hidden]{display:none}
+/* ================= 21/12 · CENTRO DE AVISOS (SQL 593) ================= */
+.avp-btn{display:inline-flex;align-items:center;gap:6px;position:relative}
+.avp-btn[hidden]{display:none}
+.avp-ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.avp-btn .navn{margin-left:0}
+.avp-t{white-space:nowrap}
+body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9'/%3E%3Cpath d='M10.5 20a2 2 0 0 0 3 0'/%3E%3C/svg%3E")}
+@media (min-width:1024px){body.lateral #avisos .avp-ico{display:none}}
+.avp-caja{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:1250;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;
+  overscroll-behavior:contain;background:var(--blanco);border:1px solid var(--linea);border-radius:16px;box-shadow:0 16px 40px rgba(10,14,26,.18),0 2px 6px rgba(10,14,26,.06)}
+@media (min-width:1024px){body.lateral .avp-caja{left:calc(var(--lat) + 16px);right:auto;top:auto;bottom:16px}}
+.avp-cab{display:flex;align-items:center;gap:4px;padding:8px 6px 8px 16px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:var(--blanco);z-index:1}
+.avp-cab b{flex:1;font-size:15px;color:var(--tinta)}
+.avp-enl{background:none;border:0;color:var(--pulso-texto);font:inherit;font-size:13px;font-weight:600;padding:8px;border-radius:8px;cursor:pointer}
+.avp-lista{list-style:none;margin:0;padding:0}
+.avp-fila{display:flex;align-items:center;border-bottom:1px solid var(--linea)}
+.avp-fila:last-child{border-bottom:0}
+.avp-ir{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:11px 4px 11px 16px;font:inherit;color:var(--tinta);cursor:pointer}
+.avp-ir b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.avp-ir small{font-size:13px;color:var(--tinta-suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avp-ir time{font-size:12px;color:var(--gris)}
+.avp-ir:hover b{color:var(--pulso-texto)}
+.avp-vacio{padding:24px 16px;color:var(--tinta-suave);font-size:14px;text-align:center;margin:0}
+.avp-ir:focus-visible,.avp-enl:focus-visible{outline:2px solid var(--pulso);outline-offset:-2px}
+.avp-estado{font-size:15px;color:var(--tinta);margin:4px 0 10px;line-height:1.5}
+.avp-silencio{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.avp-silencio select{width:auto;height:36px;margin:0}
 .ses-velo{position:fixed;inset:0;z-index:1500;background:rgba(10,14,26,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .ses-caja{width:min(400px,100%);background:var(--blanco);border-radius:18px;padding:26px 24px 20px;box-shadow:0 24px 60px rgba(10,14,26,.3);display:flex;flex-direction:column}
 .ses-caja h2{margin:0 0 6px;font-size:20px;color:var(--tinta)}
@@ -4662,6 +4704,8 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
       <!-- 20/11: sin botón de actualizar ni «hace X»: el panel se pone al
            día solo (ver autoRefresco) sin recargar la página. -->
       <div class="vivo"><span class="dot on"></span><span id="cliente">—</span></div>
+      <!-- 21/12 (SQL 593): campana con lo que hay que hacer -->
+      <button class="salir avp-btn" id="avisos" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Avisos" hidden><svg class="avp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg><span class="avp-t">Avisos</span><span class="navn" id="avisos-n" hidden></span></button>
       <button class="salir asisnav" id="asis-nav" type="button" aria-controls="asis" aria-expanded="false">Pregúntame</button>
       <!-- AVISAR DE UN FALLO --> <button class="salir" id="fallo" type="button" aria-haspopup="dialog">Avisar de un fallo</button>
     </div>
@@ -5378,17 +5422,23 @@ function sxTrozos(texto, terminos) {
   return partes;
 }
 /* <<< COMPARTIDO buscar */
-/* >>> COMPARTIDO adjuntos huella=c19d450dd62d */
+/* >>> COMPARTIDO adjuntos huella=a21d3d7cb4bf */
 /* =====================================================================
    Adjuntos (pieza común, 21/12/2026; nació en la Oficina). Lo mismo en el panel y en la Oficina:
      · qué archivos pueden instalar o ejecutar algo (no se abren y avisan antes de bajarlos);
      · todos los adjuntos en un .zip hecho en el navegador (sin comprimir: fotos y PDF ya lo están).
 
    sxPeligroso(nombre)   ¿puede instalar o ejecutar algo? (.exe, .js, macros de Office…)
-   sxZip([{ nombre, bytes: Uint8Array }]) → Blob application/zip (dos con el mismo nombre: «x (2).pdf»)
+   sxNombreArchivo(nombre) nombre que se puede guardar (sin carpetas ni \\ / : * ? " < > |)
+   sxZip([{ nombre, bytes: Uint8Array }]) → Blob application/zip (dos con el mismo nombre: «x (2).pdf»; nombres con sxNombreArchivo)
    ===================================================================== */
 const SX_PELIGROSOS = /\.(exe|scr|js|jse|vbs|vbe|bat|cmd|com|msi|msp|jar|ps1|psm1|hta|lnk|iso|img|vhd|reg|cpl|wsf|wsh|apk|dmg|docm|xlsm|pptm|dotm|xlam)$/i;
-function sxPeligroso(nombre) { return SX_PELIGROSOS.test(String(nombre || '').trim()); }
+// Sin los puntos y espacios del final: Windows los quita al guardar («factura.exe.» acaba siendo .exe).
+function sxPeligroso(nombre) { return SX_PELIGROSOS.test(String(nombre || '').replace(/[\s.]+$/, '')); }
+// Nombre de archivo sin carpetas ni caracteres que Windows no admite: dentro del .zip, «..\\x.pdf» no sale de su sitio.
+function sxNombreArchivo(nombre) {
+  return String(nombre || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').trim().slice(0, 180) || 'archivo';
+}
 
 const SX_TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function sxCrc32(b) { let c = 0xFFFFFFFF; for (const x of b) c = SX_TABLA_CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -5397,9 +5447,10 @@ function sxZip(archivos) {
   const enc = new TextEncoder(), partes = [], central = [], usados = new Set();
   let off = 0;
   for (const f of archivos) {
-    let nombre = f.nombre, n = 2;
-    while (usados.has(nombre)) nombre = f.nombre.replace(/(\.[^.]+)?$/, ` (${n++})$1`);
-    usados.add(nombre);
+    const base = sxNombreArchivo(f.nombre);
+    let nombre = base, n = 2;
+    while (usados.has(nombre.toLowerCase())) nombre = base.replace(/(\.[^.]+)?$/, ` (${n++})$1`);
+    usados.add(nombre.toLowerCase());
     const nom = enc.encode(nombre), crc = sxCrc32(f.bytes), tam = f.bytes.length;
     const cab = new DataView(new ArrayBuffer(30));
     cab.setUint32(0, 0x04034b50, true); cab.setUint16(4, 20, true); cab.setUint16(6, 0x0800, true); cab.setUint16(12, 0x21, true);
@@ -6125,6 +6176,327 @@ async function avIr(x){
   if (VISTA === 'convs') await abrir(x.ref);
 }
 
+/* ================= 21/12 · CENTRO DE AVISOS Y AVISOS AL MÓVIL (SQL 593) =================
+   La campana de arriba («Avisos») lista lo que tienes que hacer: correos por revisar, mensajes
+   de los portales, alguien que pide una persona, el buzón desconectado… Lo abren y lo cierran
+   los disparadores de la base (se va solo cuando se hace); aquí solo se pinta, se borra a mano y
+   se lleva a su pantalla. Configuración › Avisos al móvil activa el push en este móvil (sw.js),
+   elige qué llega y las horas de silencio. Si las funciones no están, la campana no sale. */
+const AVP = { d: null, abierta: false, falta: false, t: 0, slug: null, cargando: null, sw: null, rt: 0, aj: null };
+const avpSoporta = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const avpIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const avpInstalada = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
+function avpSw(){
+  if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+  if (!AVP.sw) AVP.sw = navigator.serviceWorker.register('sw.js').catch(() => { AVP.sw = null; return null; });
+  return AVP.sw;
+}
+async function avpCargar(){
+  if (!TENANT?.slug || AVP.falta) return;
+  const slug = TENANT.slug;
+  if (AVP.slug !== slug){ AVP.d = null; AVP.abierta = false; avpPintarCaja(); avpPintarBoton(); }
+  if (AVP.cargando && AVP.slug === slug) return AVP.cargando;
+  AVP.slug = slug;
+  const carga = AVP.cargando = (async () => {
+    try {
+      const { data, error } = await supabase.rpc('mt_panel_avisos_lista', { p_slug: slug });
+      if (TENANT?.slug !== slug) return;
+      if (error){
+        // Sin el SQL 593 instalado: sin campana ni pestaña (lo demás del panel, igual).
+        if (error.code === 'PGRST202' || /Could not find the function/i.test(error.message || '')){ AVP.falta = true; AVP.d = null; avpPintarBoton(); }
+        return;
+      }
+      AVP.d = data; AVP.t = Date.now();
+      avpPintarBoton();
+      if (AVP.abierta) avpPintarCaja();
+      avpLimpiarMovil();
+    } catch (e) {} finally { if (AVP.cargando === carga) AVP.cargando = null; }
+  })();
+  return carga;
+}
+function avpPintarBoton(){
+  const b = $('#avisos'); if (!b) return;
+  b.hidden = AVP.falta || !AVP.d;
+  const n = AVP.d?.avisos?.length || 0, c = $('#avisos-n');
+  if (c){ c.hidden = !n; c.textContent = n > 99 ? '99+' : String(n); }
+  b.setAttribute('aria-label', n ? `Avisos: ${n} pendiente${n === 1 ? '' : 's'}` : 'Avisos: nada pendiente');
+  // El número en el icono del panel instalado (Android e iPhone).
+  try { if (AVP.d && 'setAppBadge' in navigator && avpInstalada()) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch {}
+}
+function avpFecha(ts){
+  const s = (Date.now() - new Date(ts).getTime()) / 1000;
+  if (!(s >= 0)) return '';
+  if (s < 60) return 'ahora';
+  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
+  const d = Math.round(s / 86400);
+  return d === 1 ? 'ayer' : `hace ${d} días`;
+}
+function avpAbrirCaja(on){
+  AVP.abierta = !!on;
+  avpPintarCaja();
+  if (on){ avpCargar(); $('#avp-caja .avp-ir, #avp-caja [data-avp="cerrar"]')?.focus(); }
+  else if (document.activeElement === document.body) $('#avisos')?.focus();
+}
+function avpPintarCaja(){
+  let c = $('#avp-caja');
+  $('#avisos')?.setAttribute('aria-expanded', String(!!AVP.abierta));
+  if (!AVP.abierta){ c?.remove(); return; }
+  if (!c){
+    document.body.insertAdjacentHTML('beforeend', '<div class="avp-caja" id="avp-caja" role="dialog" aria-label="Avisos"></div>');
+    c = $('#avp-caja'); c.addEventListener('click', avpClic);
+  }
+  const l = AVP.d?.avisos || [];
+  const f = c.contains(document.activeElement) ? document.activeElement : null;
+  const foco = f ? `[data-avp="${f.dataset.avp || ''}"]${f.dataset.id ? `[data-id="${Number(f.dataset.id)}"]` : ''}` : null;
+  c.innerHTML = `<div class="avp-cab"><b>Avisos</b>
+      ${l.length ? '<button type="button" class="avp-enl" data-avp="todos">Borrar todos</button>' : ''}
+      <button type="button" class="avp-enl" data-avp="ajustes">Ajustes</button>
+      <button type="button" class="av-x" data-avp="cerrar" aria-label="Cerrar">×</button></div>
+    ${!AVP.d ? `<p class="avp-vacio">Cargando…</p>` : l.length ? `<ul class="avp-lista">${l.map(a => `<li class="avp-fila">
+      <button type="button" class="avp-ir" data-avp="ir" data-id="${Number(a.id)}"><b>${esc(a.titulo)}</b>${a.texto ? `<small>${esc(a.texto)}</small>` : ''}<time>${esc(avpFecha(a.renovado_en))}</time></button>
+      <button type="button" class="av-x" data-avp="borrar" data-id="${Number(a.id)}" aria-label="Borrar este aviso">×</button></li>`).join('')}</ul>`
+      : '<p class="avp-vacio">No tienes nada pendiente.</p>'}`;
+  if (foco) (c.querySelector(foco) || c.querySelector('[data-avp="cerrar"]'))?.focus();
+}
+async function avpClic(e){
+  const b = e.target.closest('[data-avp]'); if (!b) return;
+  const k = b.dataset.avp, id = Number(b.dataset.id);
+  if (k === 'cerrar') return avpAbrirCaja(false);
+  if (k === 'ajustes'){ avpAbrirCaja(false); return avpIrAjustes('movil'); }
+  if (k === 'ir'){ const a = AVP.d?.avisos?.find(x => Number(x.id) === id); avpAbrirCaja(false); if (a) await avpIr(a); return; }
+  if ((k === 'borrar' || k === 'todos') && AVP.d){
+    const antes = AVP.d.avisos, slug = TENANT?.slug;
+    AVP.d.avisos = k === 'todos' ? [] : antes.filter(x => Number(x.id) !== id);
+    avpPintarBoton(); avpPintarCaja();
+    const { error } = await (k === 'todos' ? supabase.rpc('mt_panel_avisos_borrar_todos', { p_slug: slug })
+                                           : supabase.rpc('mt_panel_aviso_borrar', { p_slug: slug, p_id: id })).catch(err => ({ error: err }));
+    if (error){
+      if (TENANT?.slug === slug){ AVP.d.avisos = antes; avpPintarBoton(); avpPintarCaja(); }
+      coAviso('No se ha podido borrar. Inténtalo otra vez.', false, 4000);
+    } else avpLimpiarMovil();
+  }
+}
+// A dónde lleva cada aviso (ir_a lo pone la base: {v, hilo | ref | lead | aj}).
+async function avpIr(a){
+  const ir = a?.ir_a || {};
+  try {
+    if ((ir.v === 'correo' || ir.v === 'idealista') && ir.hilo){ await avpAbrirHilo(ir.v, String(ir.hilo)); return true; }
+    if ((ir.v === 'convs' || ir.v === 'chatweb') && ir.ref){ await avIr({ ref: ir.ref, web: ir.v === 'chatweb' }); return true; }
+    if (ir.v === 'embudo' && ir.lead){ await avIr({ tipo: 'lead', id: Number(ir.lead) }); return true; }
+    if (ir.v === 'ajustes'){ await avpIrAjustes(ir.aj || 'general'); return true; }
+    if (ir.v){ await irA(ir.v); return true; }
+  } catch (e) { coAviso('No se ha podido abrir. Inténtalo otra vez.', false, 4000); }
+  return false;
+}
+async function avpIrAjustes(tab){ AJ_TAB = tab; if (VISTA === 'ajustes') await pintarAjustes(true); else await irA('ajustes'); }
+// Como el aviso de correo nuevo (crSeVa): carpeta del hilo, apartado (Correo o Portales) y el correo abierto.
+async function avpAbrirHilo(v, id){
+  if (!CO.real || CO.real.slug !== crSlug()) await coCargarReal().catch(() => false);
+  CO.realTab = 'bandeja'; CO.realBusca = '';
+  const hv = (CO.real?.hilos || []).find(x => String(x.id) === id);
+  if (hv){ CO.realCarpeta = crCarpetaDe(hv); CO.realAbierto = hv.id; crMarcarVisto(hv.id); } else CO.realCarpeta = 'nuevos';
+  const destino = hv ? (crEsIdealista(hv) ? 'idealista' : 'correo') : v;
+  if (VISTA !== destino) await irA(destino); else coPintarReal();
+  if (hv && !coLector()) crAbrirVentana(hv.id);
+  if (!hv) coAviso('Ese correo ya no está en la bandeja: puede que ya esté resuelto.', false, 5000);
+}
+// Al tocar la notificación del móvil: …/#aviso=<id>&t=<slug> (o #avisos si era un resumen).
+function avpLeerHash(){
+  const p = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+  if (p.has('aviso')) return { id: Number(p.get('aviso')) || null, slug: (p.get('t') || '').trim() };
+  if (p.has('avisos')) return { id: null, slug: '', movil: p.get('avisos') === 'movil' };
+  return null;
+}
+// true si ha abierto una pantalla; si no (ya resuelto, borrado o un resumen), abre la lista encima de lo que haya y da false.
+async function avpAbrirAviso(id, slug){
+  if (slug && TENANT?.slug && slug !== TENANT.slug){ coAviso('Ese aviso es de otra empresa: entra en ella para verlo.', false, 6000); return false; }
+  await avpCargar();
+  const a = id ? AVP.d?.avisos?.find(x => Number(x.id) === Number(id)) : null;
+  if (a && await avpIr(a)) return true;
+  if (AVP.d) avpAbrirCaja(true);
+  return false;
+}
+// Quita del móvil las notificaciones de esta empresa que ya están resueltas o borradas.
+async function avpLimpiarMovil(){
+  try {
+    if (!AVP.d || !TENANT?.slug || !('serviceWorker' in navigator)) return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    reg?.active?.postMessage({ tipo: 'limpiar', slug: TENANT.slug, abiertos: AVP.d.avisos.map(a => a.id) });
+  } catch {}
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.tipo !== 'aviso') return;
+  // Se deja en la dirección: si la pestaña está en la entrada o con la sesión caducada, lo recoge
+  // abrirDesdeEnlace al entrar; si es de otra empresa y quien mira es del equipo, entra en ella.
+  const h = d.tipo_aviso === 'prueba' ? 'avisos=movil' : d.aviso ? `aviso=${encodeURIComponent(d.aviso)}&t=${encodeURIComponent(d.slug || '')}` : 'avisos';
+  history.replaceState(null, '', location.pathname + location.search + '#' + h);
+  if (TENANT && $('#app')?.style.display === 'block') abrirDesdeEnlace();
+});
+// Al salir, este móvil deja de recibir avisos de la cuenta (no se queda enseñando textos de clientes
+// en la pantalla bloqueada). Con tope de tiempo: salir no puede quedarse esperando a la red.
+async function avpOlvidarMovil(){
+  try {
+    const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub) return;
+    await Promise.race([supabase.rpc('mt_panel_push_quitar', { p_endpoint: sub.endpoint }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+    await sub.unsubscribe().catch(() => {});
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TENANT && $('#app')?.style.display === 'block') avpCargar(); });
+document.addEventListener('click', e => {
+  if (!AVP.abierta || !e.target.isConnected) return;
+  if (e.target.closest('#avisos')){ return; }
+  if (!e.target.closest('#avp-caja')) avpAbrirCaja(false);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && AVP.abierta){ avpAbrirCaja(false); $('#avisos')?.focus(); } });
+$('#avisos')?.addEventListener('click', () => avpAbrirCaja(!AVP.abierta));
+
+/* ---- Configuración › Avisos al móvil ---- */
+const avpBytes = b64 => { const s = atob(String(b64).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - String(b64).length % 4) % 4)); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+function avpMismaClave(sub, clave){
+  try { const k = new Uint8Array(sub.options.applicationServerKey); return k.length === clave.length && k.every((x, i) => x === clave[i]); } catch { return false; }
+}
+function avpDispositivo(){
+  const u = navigator.userAgent;
+  const que = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || avpIos() ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Otro';
+  const nav = /Edg\//.test(u) ? 'Edge' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+  return (que + (nav ? ' · ' + nav : '') + (avpInstalada() ? ' · app' : '')).slice(0, 80);
+}
+async function avpAjustesCargar(aviso){
+  if (!$('#aj-movil')) return;
+  const r = { soporta: avpSoporta(), ios: avpIos(), instalada: avpInstalada(), permiso: 'Notification' in window ? Notification.permission : 'no', sub: null, estado: null, clave: null, error: false };
+  try {
+    const listas = AVP.d ? Promise.resolve() : avpCargar();
+    if (r.soporta){
+      const reg = await avpSw();
+      r.sub = reg ? await reg.pushManager.getSubscription() : null;
+      const [k, est] = await Promise.all([supabase.rpc('mt_panel_push_clave'),
+        r.sub ? supabase.rpc('mt_panel_push_estado', { p_endpoint: r.sub.endpoint }) : Promise.resolve({ data: null })]);
+      if (k.error || est.error) r.error = true;
+      r.clave = k.data || null; r.estado = est.data || null;
+    }
+    await listas;
+  } catch (e) { r.error = true; }
+  AVP.aj = r;
+  const caja = $('#aj-movil'); if (!caja) return;
+  caja.innerHTML = avpAjustesHtml();
+  if (aviso) $('#msgavpm') && ($('#msgavpm').textContent = aviso);
+}
+function avpAjustesHtml(){
+  const r = AVP.aj, d = AVP.d;
+  if (!r || !d) return `<div class="panel">${esqueleto()}</div>`;
+  const b = (k, t, sec) => `<button type="button" class="${sec ? 'cbtn sec' : 'btn corto'}" data-avpm="${k}">${t}</button>`;
+  let estado = '', botones = '';
+  if (!r.soporta){
+    estado = r.ios && !r.instalada
+      ? 'En el iPhone, los avisos solo llegan con el panel en la pantalla de inicio: ábrelo en Safari, toca Compartir › «Añadir a pantalla de inicio», entra desde ese icono y vuelve aquí.'
+      : 'Este navegador no puede recibir avisos. Prueba con Chrome en Android o con el panel en la pantalla de inicio del iPhone.';
+  } else if (r.permiso === 'denied'){
+    estado = 'Has bloqueado los avisos del panel en este navegador. Para recibirlos, permítelos en sus ajustes' + (r.ios ? ' (en el iPhone: Ajustes › Notificaciones › Simplia).' : '.');
+  } else if (r.error){
+    estado = 'No se ha podido comprobar este móvil. Vuelve a entrar en este apartado en un momento.';
+  } else if (!r.clave){
+    estado = 'Los avisos al móvil aún no están listos: falta un paso de nuestro lado.';
+  } else if (r.sub && r.estado?.suscrito){
+    estado = 'Este móvil recibe avisos.';
+    botones = b('probar', 'Mandarme un aviso de prueba') + b('quitar', 'Dejar de recibirlos aquí', true);
+  } else if (r.sub){
+    estado = 'Este móvil ya no recibe avisos (dejaron de llegar). Vuelve a activarlos.';
+    botones = b('activar', 'Volver a activarlos');
+  } else {
+    estado = 'Este móvil aún no recibe avisos.';
+    botones = b('activar', 'Recibir avisos en este móvil');
+  }
+  const modo = d.modo === 'nada' ? 'Los avisos al móvil están apagados para tu empresa.'
+    : d.modo === 'pruebas' && !d.operador ? 'Los avisos al móvil están en pruebas: de momento solo llega el aviso de prueba.' : '';
+  const tipos = Object.entries(d.tipos || {});
+  const fila = ([k, t]) => `<label class="co-interr"><input type="checkbox" data-avptipo="${esc(k)}" ${d.quiere?.[k] ? 'checked' : ''}><span>${esc(t.nombre)}</span></label>`;
+  const hora = (id, v) => `<select id="${id}" aria-label="${id === 'avp-desde' ? 'Desde' : 'Hasta'}"><option value="">—</option>${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${v === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select>`;
+  return `<div class="panel">
+      <h3>En este móvil</h3>
+      <p class="avp-estado">${esc(estado)}</p>
+      ${modo ? `<p class="hint">${esc(modo)}</p>` : ''}
+      ${botones ? `<div class="acc">${botones}</div>` : ''}
+      <span id="msgavpm" class="msg-ok" role="status" aria-live="polite"></span>
+    </div>
+    <div class="panel">
+      <h3>Qué te llega al móvil</h3>
+      <p class="hint">Lo que necesita que hagas algo sale siempre en la campana.</p>
+      <div class="cr-prefs">${tipos.filter(([, t]) => t.accion).map(fila).join('')}</div>
+      <p class="hint">Lo que ya lleva el asistente sale en la campana y en el móvil solo si lo enciendes.</p>
+      <div class="cr-prefs">${tipos.filter(([, t]) => !t.accion).map(fila).join('')}</div>
+      <div class="avp-silencio"><span>Sin avisos al móvil de</span>${hora('avp-desde', d.prefs?.silencio_desde ?? null)}<span>a</span>${hora('avp-hasta', d.prefs?.silencio_hasta ?? null)}</div>
+      <span id="msgavp" class="msg-ok" role="status" aria-live="polite"></span>
+    </div>`;
+}
+async function avpGuardarPrefs(){
+  const slug = TENANT?.slug, m = $('#msgavp');
+  const push = {};
+  document.querySelectorAll('[data-avptipo]').forEach(c => { push[c.dataset.avptipo] = c.checked; });
+  const num = id => { const v = $(id)?.value; return v === '' || v == null ? null : Number(v); };
+  if (m) m.textContent = 'Guardando…';
+  const { data, error } = await supabase.rpc('mt_panel_avisos_prefs_guardar', { p_slug: slug, p: { push, silencio_desde: num('#avp-desde'), silencio_hasta: num('#avp-hasta') } }).catch(err => ({ error: err }));
+  if (TENANT?.slug !== slug) return;
+  if (error){ if ($('#msgavp')) $('#msgavp').textContent = 'No se ha podido guardar. Inténtalo otra vez.'; return; }
+  AVP.d = data; avpPintarBoton();
+  if ($('#msgavp')) $('#msgavp').textContent = 'Guardado.';
+}
+async function avpActivar(btn){
+  const msg = t => { const m = $('#msgavpm'); if (m) m.textContent = t; };
+  btn.disabled = true;
+  try {
+    // El permiso va primero, pegado al toque: Safari solo lo pide si viene de un toque.
+    const permiso = await Notification.requestPermission();
+    if (permiso !== 'granted') return avpAjustesCargar(permiso === 'denied' ? '' : 'Sin permiso no te podemos avisar. Vuelve a probar cuando quieras.');
+    const reg = await avpSw(); if (!reg) throw new Error('sin service worker');
+    await navigator.serviceWorker.ready;
+    const clave = avpBytes(AVP.aj.clave);
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && !avpMismaClave(sub, clave)){ await sub.unsubscribe().catch(() => {}); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave });
+    const j = sub.toJSON();
+    const { error } = await supabase.rpc('mt_panel_push_guardar', { p: { endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth, dispositivo: avpDispositivo() } });
+    if (error) throw error;
+    AVP.d = null; await avpCargar();
+    await avpAjustesCargar('Listo. Mándate un aviso de prueba para ver cómo llega.');
+  } catch (e) {
+    msg('No se ha podido activar. Inténtalo otra vez.'); btn.disabled = false;
+  }
+}
+async function avpQuitar(btn){
+  btn.disabled = true;
+  try {
+    const reg = await avpSw(), sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (sub){
+      const { error } = await supabase.rpc('mt_panel_push_quitar', { p_endpoint: sub.endpoint });
+      if (error) throw error;
+      await sub.unsubscribe().catch(() => {});
+    }
+    await avpAjustesCargar('Este móvil ya no recibirá avisos.');
+  } catch (e) { const m = $('#msgavpm'); if (m) m.textContent = 'No se ha podido quitar. Inténtalo otra vez.'; btn.disabled = false; }
+}
+async function avpProbar(btn){
+  const m = $('#msgavpm'); btn.disabled = true;
+  const { data, error } = await supabase.rpc('mt_panel_push_probar', { p_slug: TENANT?.slug }).catch(err => ({ error: err }));
+  btn.disabled = false; if (!m) return;
+  m.textContent = error ? 'No se ha podido mandar. Inténtalo otra vez.'
+    : data?.ok ? 'Enviado. Te llegará en menos de un minuto.'
+    : data?.motivo === 'apagado' ? 'Los avisos al móvil están apagados para tu empresa.'
+    : data?.motivo === 'sin_movil' ? 'Activa primero los avisos en este móvil.'
+    : data?.motivo === 'espera' ? 'Espera unos segundos antes de probar otra vez.' : 'No se ha podido mandar.';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-avpm]'); if (!b || !$('#aj-movil')?.contains(b)) return;
+  const k = b.dataset.avpm;
+  if (k === 'activar') avpActivar(b); else if (k === 'quitar') avpQuitar(b); else if (k === 'probar') avpProbar(b);
+});
+document.addEventListener('change', e => {
+  if (e.target.closest('#aj-movil') && (e.target.matches('[data-avptipo]') || e.target.matches('#avp-desde, #avp-hasta'))) avpGuardarPrefs();
+});
+
 // «Hay cambios nuevos: actualizar». Si al pulsarlo hay algo a medias, se pregunta antes.
 function avCambios(on){
   const b = $('#av-cambios');
@@ -6267,7 +6639,9 @@ async function rtConectar(){
     RT = supabase.channel('panel:' + TENANT.slug, { config: { private: true } })
       .on('broadcast', { event: 'mensaje' }, m => { avLlega('mensaje', m); clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
       .on('broadcast', { event: 'lead' }, m => { avLlega('lead', m); clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
+      .on('broadcast', { event: 'aviso' }, () => { clearTimeout(AVP.rt); AVP.rt = setTimeout(avpCargar, 400); })   // 21/12 (SQL 593): la campana
       .subscribe();
+    avpCargar();
   } catch (e) { RT = null; RT_SLUG = null; }
 }
 // 18/12: si se está escribiendo o hay una ventana abierta no se repinta nada, pero ya no se
@@ -6287,6 +6661,7 @@ function rtPonerAlDia(){
 function tic30(){
   rtConectar();
   if (document.hidden) return;
+  if (Date.now() - AVP.t > 120000) avpCargar();   // 21/12 (SQL 593): la campana, por si el canal se cae
   // Correo: se mira siempre, para que el número de la pestaña esté al día.
   // Solo cambia la lista: lo que se esté escribiendo no se toca.
   // 25/11: con datos reales lo hace crSondear (antes se recargaba y repintaba todo cada 20 s: la pantalla vibraba).
@@ -6332,6 +6707,7 @@ $('#salir')?.addEventListener('click', async () => {
   // 30/11 (auditoría): al salir no queda nada del correo en este navegador (ordenadores compartidos).
   try { Object.keys(sessionStorage).filter(k => /^(cr-edit:|simplia:correo:)/.test(k)).forEach(k => sessionStorage.removeItem(k)); } catch {}
   try { Object.keys(localStorage).filter(k => /^(simplia:(correo|prueba):|cr-visto:)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
+  await avpOlvidarMovil();   // 21/12 (SQL 593)
   await supabase.auth.signOut();
   location.reload();
 });
@@ -11757,17 +12133,123 @@ const N8N_ADJUNTO = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/c
 const CR_ADJ = new Map();     // 'mensaje|n' -> URL del blob, '' si no se pudo, null pidiéndose
 const crEsImagen = a => /^image\/(jpeg|jpg|png|gif|webp)$/i.test(a?.tipo || '');
 const crImagenesDe = m => (m.adjuntos || []).map((a, i) => ({ ...a, i })).filter(a => crEsImagen(a) && Number(a.bytes || 0) >= 12000 && !CR_HTML.get(m.id)?.dentro?.includes(a.i));
+/* 21/12 (SQL 608, Notion: tarea del Correo): los adjuntos que no son imagen se DESCARGAN. Los baja «[MT] Correo ·
+   Adjunto» del buzón con &d=1, en solo lectura y sin guardar copia, hasta 10 MB. Los que pueden instalar algo
+   (sxPeligroso, la lista común con la Oficina) preguntan antes y no van en el .zip. En la demo solo se avisa. */
+const CR_ADJ_MAX = 10 * 1024 * 1024 * 1.4;   // como el SQL 608: el tamaño que apunta el buzón va en base64
+const CR_ADJ_ZIP_MAX = 50 * 1024 * 1024 * 1.37;   // el .zip se monta en el navegador: más, y un móvil se queda sin memoria
+const CR_ADJ_N_MAX = 40;   // [MT] Correo · Adjunto no acepta un número de adjunto mayor
+const crAdjOtros = m => (m.adjuntos || []).map((a, i) => ({ ...a, i })).filter(a => a && !a.en_linea && !crEsImagen(a));
+// Por qué un adjunto no va en el .zip (o '' si va).
+function crAdjFueraZip(a){
+  if (sxPeligroso(a.nombre)) return 'descárgalo aparte';
+  if (Number(a.bytes || 0) > CR_ADJ_MAX) return 'más de 10 MB';
+  if (a.i > CR_ADJ_N_MAX) return 'ábrelo desde tu buzón';
+  return '';
+}
+const crAdjTodos = m => [...crAdjOtros(m), ...crImagenesDe(m)].sort((x, y) => x.i - y.i);
+const crAdjParaZip = m => crAdjTodos(m).filter(a => !crAdjFueraZip(a));
+function crTamano(bytes){
+  const b = Number(bytes || 0) / 1.37;   // el buzón lo cuenta en base64
+  if (!b) return '';
+  return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+}
+function crAdjBoton(m, a){
+  const nombre = a.nombre || a.tipo || 'Adjunto', peligro = sxPeligroso(a.nombre);
+  return `<button type="button" class="cr-adjb${peligro ? ' peligro' : ''}" data-cr="adj-bajar" data-id="${esc(m.id)}" data-n="${a.i}"
+      title="Descargar ${esc(nombre)}${peligro ? ' (puede instalar algo en el ordenador)' : ''}">${crIco('descargar')}<span class="cr-adjn">${esc(nombre)}</span><span class="cr-adjt">${crTamano(a.bytes)}</span></button>`;
+}
+const crMensajeId = id => (CO.real?.hilos || []).flatMap(h => h.mensajes || []).find(y => y.id === id);
+// Un adjunto del buzón, para descargar: devuelve sus bytes o lanza un Error con el motivo, contado para el cliente.
+// De uno en uno en todo el panel (revisión del flujo): cada descarga ocupa memoria en n8n y abre el buzón.
+let CR_ADJ_COLA = Promise.resolve();
+function crTraerAdjunto(mid, n){
+  const vez = CR_ADJ_COLA.then(() => crTraerAdjuntoYa(mid, n));
+  CR_ADJ_COLA = vez.catch(() => {});
+  return vez;
+}
+async function crTraerAdjuntoYa(mid, n){
+  const { data } = await supabase.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new Error('La sesión ha caducado: vuelve a entrar en el panel.');
+  let r;
+  try { r = await fetchN8n(`${N8N_ADJUNTO}?m=${encodeURIComponent(mid)}&n=${encodeURIComponent(n)}&d=1`, { headers:{ 'Authorization':'Bearer ' + token } }, 90000); }
+  catch { throw new Error('No hay conexión con el servidor o ha tardado demasiado. Inténtalo de nuevo.'); }
+  if (!r.ok){
+    let motivo = '';
+    try { motivo = String((await r.json())?.error || ''); } catch { /* sin cuerpo */ }
+    throw new Error(r.status === 404 ? 'Ese adjunto ya no está o no tienes acceso.' : motivo || 'No se ha podido descargar. Inténtalo de nuevo.');
+  }
+  try { return new Uint8Array(await r.arrayBuffer()); }
+  catch { throw new Error('La descarga se ha cortado a medias. Inténtalo de nuevo.'); }
+}
+// «Guardar como» del navegador. Siempre como archivo (application/octet-stream): nunca se abre dentro del panel.
+function crGuardarArchivo(datos, nombre){
+  const url = window.URL.createObjectURL(datos instanceof Blob ? datos : new Blob([datos], { type:'application/octet-stream' }));   // window.URL: aquí «URL» es la de Supabase
+  const a = document.createElement('a');
+  a.href = url; a.download = sxNombreArchivo(nombre); a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+}
+function crAdjOcupado(el, si, texto){
+  if (!el?.isConnected) return;
+  el.setAttribute('aria-busy', si ? 'true' : 'false'); el.disabled = !!si;
+  const t = el.querySelector('.cr-adjt') || el.querySelector('.cr-adjn');   // el tamaño; en «Descargar todos», el texto
+  if (si){ el.dataset.antes = t?.textContent || ''; if (t) t.textContent = texto; }
+  else if (t && el.dataset.antes != null){ t.textContent = el.dataset.antes; delete el.dataset.antes; }
+}
+async function crBajarAdjunto(mid, n, el){
+  if (el?.getAttribute('aria-busy') === 'true') return;
+  const a = crMensajeId(mid)?.adjuntos?.[n];
+  if (!a) return coAviso('Este correo ha cambiado: vuelve a abrirlo para descargar sus adjuntos.', false, 6000);
+  const nombre = a.nombre || 'adjunto';
+  if (window.__DEMO) return coAviso(`Demo: aquí se descargaría «${nombre}».`);
+  if (n > CR_ADJ_N_MAX) return coAviso(`«${nombre}»: este correo trae demasiados adjuntos para bajarlos desde aquí; ábrelo desde tu buzón.`, false, 6000);
+  if (Number(a.bytes || 0) > CR_ADJ_MAX) return coAviso(`«${nombre}» es demasiado grande para descargarlo desde aquí (más de 10 MB): ábrelo desde tu buzón.`, false, 6000);
+  if (sxPeligroso(a.nombre) && !await crPreguntar({ titulo: `¿Descargar «${nombre}»?`,
+      texto: 'Es de los archivos que pueden instalar algo en el ordenador. Descárgalo solo si lo esperabas de esa persona.', si: 'Descargarlo' })) return;
+  crAdjOcupado(el, true, 'Descargando…');
+  try { crGuardarArchivo(await crTraerAdjunto(mid, n), nombre); }
+  catch (e) { coAviso(`«${nombre}»: ${e.message}`, false, 7000); }
+  finally { crAdjOcupado(el, false); }
+}
+async function crBajarTodos(mid, el){
+  if (el?.getAttribute('aria-busy') === 'true') return;
+  const m = crMensajeId(mid);
+  if (!m) return coAviso('Este correo ha cambiado: vuelve a abrirlo para descargar sus adjuntos.', false, 6000);
+  // Lo que no va en el .zip se dice siempre, también lo que se queda fuera por tamaño total.
+  const mal = crAdjTodos(m).filter(a => crAdjFueraZip(a)).map(a => `«${a.nombre || 'adjunto'}» (${crAdjFueraZip(a)})`);
+  const lista = []; let total = 0;
+  for (const a of crAdjParaZip(m)){
+    total += Number(a.bytes || 0);
+    if (total > CR_ADJ_ZIP_MAX) mal.push(`«${a.nombre || 'adjunto'}» (el .zip pasaría de 50 MB: descárgalo aparte)`); else lista.push(a);
+  }
+  if (!lista.length) return coAviso('No hay adjuntos que se puedan juntar en un .zip: ' + mal.join('; '), false, 9000);
+  if (window.__DEMO) return coAviso(`Demo: aquí se descargarían ${lista.length} adjuntos en un .zip.`);
+  crAdjOcupado(el, true, 'Descargando…');
+  const archivos = [];
+  try {
+    for (const [k, a] of lista.entries()){   // de uno en uno: cada uno abre una conexión al buzón
+      const t = el?.isConnected && el.querySelector('.cr-adjn'); if (t && lista.length > 1) t.textContent = `Descargando ${k + 1} de ${lista.length}…`;
+      try { archivos.push({ nombre: a.nombre || 'adjunto', bytes: await crTraerAdjunto(mid, a.i) }); }
+      catch (e) { mal.push(`«${a.nombre || 'adjunto'}» (${e.message})`); }
+    }
+    if (archivos.length) crGuardarArchivo(sxZip(archivos), `Adjuntos - ${String(m.asunto || 'correo').slice(0, 60)}.zip`);
+    if (mal.length) coAviso((archivos.length ? 'No van en el .zip: ' : 'No se ha podido descargar ninguno: ') + mal.join('; '), false, 9000);
+  } finally { crAdjOcupado(el, false); }
+}
 function crAdjuntosMsg(m){
   const imgs = crImagenesDe(m);
-  const otros = (m.adjuntos || []).filter(a => !a.en_linea && !crEsImagen(a));
+  const otros = crAdjOtros(m);
   return `${imgs.length ? `<div class="cr-fotos">${imgs.map(a => {
       const url = CR_ADJ.get(m.id + '|' + a.i);
       return `<figure class="cr-foto">${url === '' ? `<div class="cr-fimg cr-fmal">No se ha podido cargar la imagen</div>`
         : `<a ${url ? `href="${url}"` : ''} target="_blank" rel="noopener" data-cradja="${esc(m.id)}|${a.i}" title="Abrir en grande">
              <img class="cr-fimg" data-cradj="${esc(m.id)}" data-n="${a.i}" alt="${esc(a.nombre || 'Imagen del correo')}" ${url ? `src="${url}"` : ''}></a>`}
         ${a.nombre ? `<figcaption title="${esc(a.nombre)}">${esc(a.nombre)}</figcaption>` : ''}</figure>`; }).join('')}</div>` : ''}
-    ${otros.length ? `<div class="cr-adj" style="margin-top:8px">Adjuntos: ${otros.map(a => esc(a.nombre || a.tipo)).join(', ')}</div>` : ''}
-    ${otros.some(a => sxPeligroso(a.nombre)) ? `<div class="cr-adj co-para" style="margin-top:4px">${otros.filter(a => sxPeligroso(a.nombre)).map(a => `«${esc(a.nombre)}»`).join(', ')} puede${otros.filter(a => sxPeligroso(a.nombre)).length > 1 ? 'n' : ''} instalar algo en el ordenador: no lo abras desde tu buzón si no lo esperabas.</div>` : ''}`;   // 21/12: la lista de peligrosos es la pieza común (compartido/adjuntos.js)
+    ${otros.length ? `<div class="cr-adjs" role="group" aria-label="Adjuntos">${otros.map(a => crAdjBoton(m, a)).join('')}${crAdjParaZip(m).length > 1
+        ? `<button type="button" class="cr-adjb cr-adjzip" data-cr="adj-zip" data-id="${esc(m.id)}">${crIco('descargar')}<span class="cr-adjn">Descargar todos (.zip)</span></button>` : ''}</div>` : ''}
+    ${otros.some(a => sxPeligroso(a.nombre)) ? `<div class="cr-adj co-para" style="margin-top:4px">${otros.filter(a => sxPeligroso(a.nombre)).map(a => `«${esc(a.nombre)}»`).join(', ')} puede${otros.filter(a => sxPeligroso(a.nombre)).length > 1 ? 'n' : ''} instalar algo en el ordenador: no lo abras si no lo esperabas.</div>` : ''}`;   // 21/12: la lista de peligrosos es la pieza común (compartido/adjuntos.js)
 }
 async function crCargarAdjuntos(){
   const imgs = [...document.querySelectorAll('img[data-cradj]:not([src])')];
@@ -12185,7 +12667,8 @@ const CR_ICO = {
   noleido: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6',
   leido: 'M20 6L9 17l-5-5',
   clip: 'M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48',
-  mover: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20'
+  mover: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
+  descargar: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'
 };
 const crIco = n => `<svg class="cr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CR_ICO[n] || CR_ICO.bandeja}"/></svg>`;
 const CR_CARPETAS = [
@@ -14300,6 +14783,8 @@ if (!window.__crOyentes){
     if (que === 'bo-reenviar') return crEnvioReenviar(el.dataset.id, el);
     if (que === 'bo-guardar') return crBorradorGuardar(el.dataset.id, el);
     if (que === 'bo-descartar') return crBorradorDescartar(el.dataset.id, el.dataset.v === '1', el);
+    if (que === 'adj-bajar') return crBajarAdjunto(el.dataset.id, Number(el.dataset.n), el);   // 21/12, SQL 608
+    if (que === 'adj-zip') return crBajarTodos(el.dataset.id, el);
     if (que === 'ver-imgs'){   // 30/11: las imágenes de fuera de este correo, a la vista
       CO.crImgsVer.add(el.dataset.id);
       document.querySelectorAll(`[data-crmarco="${CSS.escape(el.dataset.id)}"]`).forEach(d => d.replaceChildren());
@@ -16061,6 +16546,7 @@ async function arrancar(){
     return;
   }
   TENANT = t;
+  avpCargar();   // 21/12 (SQL 593): la campana, ya con la empresa que toca
   phQuien();   // PostHog (03/12): empresa y rol de quien mira, también al cambiar de empresa
   opFranja();
   // El rol y los ajustes se guardan para que los bloques del Latido
@@ -16151,6 +16637,18 @@ function leerTope(){
   return (p.get('tope') || '').trim() || null;
 }
 async function abrirDesdeEnlace(){
+  // 21/12 (SQL 593): se ha tocado una notificación del móvil (…/#aviso=<id>&t=<slug>).
+  const av = avpLeerHash();
+  if (av){
+    // De otra empresa y quien mira es del equipo: entra en ella (arrancar vuelve aquí con la dirección intacta).
+    if (av.slug && OP.activo && TENANT?.slug !== av.slug && !AVP.entrando){
+      AVP.entrando = true;
+      try { if (await opEntrar(av.slug) !== false) return true; } finally { AVP.entrando = false; }
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (av.movil){ await avpIrAjustes('movil'); return true; }
+    return await avpAbrirAviso(av.id, av.slug);
+  }
   const tope = leerTope();
   if (tope){
     if (OP.activo && TENANT?.slug !== tope){
@@ -18375,6 +18873,7 @@ async function pintarAjustes(silencioso){
    
     ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ...(plEquipoSale() ? [['equipo', 'Tu equipo']] : []),
     ...(cxEnPantallas() && PL.conex ? cxFilas().filter(f => CX_AJ[f.id]).map(f => ['cx-' + f.id, CX_AJ[f.id]]) : []),   // 15/12: lo que estaba en Conexiones
+    ...(AVP.falta ? [] : [['movil', 'Avisos al móvil']]),   // 21/12 · SQL 593
     ['datos', 'Tus datos']];   // 15/12: Tu equipo, aquí   // CRM 2026 · 03/12: «Integraciones» pasa a Conexiones; «Tus datos»: fase 6
   if (!pestanas.some(([k]) => k === AJ_TAB) && !(AJ_TAB.startsWith('cx-') && cxEnPantallas() && !cxFresco())) AJ_TAB = 'general';
   const ver = k => AJ_TAB === k;
@@ -18409,6 +18908,8 @@ async function pintarAjustes(silencioso){
     ${ver('correo') ? `<div class="co-real aj-correo">${correoListo ? crConfiguracion()
         : `<div class="vacio">${CO.realEstado === 'error' ? 'No se ha podido cargar. Vuelve a entrar en este apartado en un momento.'
           : CO.realEstado === 'cargando' ? 'Cargando…' : 'Esta empresa aún no tiene un buzón de correo conectado.'}</div>`}</div>` : ''}
+
+    ${ver('movil') ? `<div id="aj-movil">${avpAjustesHtml()}</div>` : ''}
 
     ${ver('datos') ? plDatosHtml() : ''}
     ${AJ_TAB.startsWith('cx-') ? `<div class="cx-solo aj-cx"><div id="cx-det">${PL.conex ? '' : cxFallo() ? CX_FALLO : esqueleto()}</div></div>` : ''}
@@ -18568,6 +19069,7 @@ async function pintarAjustes(silencioso){
   // más que lo de siempre, y sin esqueleto.
   document.querySelectorAll('[data-aj]').forEach(b =>
     b.addEventListener('click', () => { AJ_TAB = b.dataset.aj; pintarAjustes(true); }));
+  if (ver('movil')) avpAjustesCargar();   // 21/12 · SQL 593
   if (ver('equipo')) plEquipo();   // 15/12: Tu equipo se trae al abrir su apartado
   if (AJ_TAB.startsWith('cx-') && PL.conex){ PL.cx = AJ_TAB.slice(3); cxDetPintar(); }
   // Las pestañas de las conexiones dependen de lo que trae el plan: se cargan una vez y se repinta
@@ -22599,6 +23101,7 @@ async function waEnviar(){
      al guardar cada una (SQL 251 y 256).
    ===================================================================== */
 const AJ_ICO = {
+  movil: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
   'cx-correo': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   'cx-avisos': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg>',
   'cx-clientes': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>',
