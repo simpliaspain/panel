@@ -4186,6 +4186,20 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
   clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .crm-cab{justify-content:flex-end}
 .crm-cab:not(:has(> :not(h2))){margin:0}
+/* 21/12 · Dictado de voz: un solo micrófono que flota en la esquina del
+   campo largo donde está el cursor (ver «DICTADO» en el script). */
+.dict-btn{position:fixed;z-index:2147483000;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:var(--blanco,#fff);color:var(--tinta-suave,#475569);border:1px solid var(--linea,#E2E8F0);box-shadow:var(--sombra-1,0 1px 3px rgba(10,14,26,.12));cursor:pointer}
+.dict-btn[hidden]{display:none}
+.dict-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dict-btn:hover{color:var(--pulso-texto,#0062C4);border-color:var(--pulso,#1B7CFF)}
+.dict-btn:focus-visible{outline:2px solid var(--pulso,#1B7CFF);outline-offset:2px}
+.dict-btn.on{background:var(--pulso,#1B7CFF);border-color:var(--pulso,#1B7CFF);color:#fff;animation:dict-latido 1.4s ease-in-out infinite}
+@keyframes dict-latido{0%,100%{box-shadow:0 0 0 0 rgba(27,124,255,.35)}50%{box-shadow:0 0 0 6px rgba(27,124,255,0)}}
+@media (prefers-reduced-motion:reduce){.dict-btn.on{animation:none}}
+.dict-aviso{position:fixed;z-index:2147483000;max-width:min(320px,calc(100vw - 24px));background:var(--tinta,#0A0E1A);color:#fff;
+  font-size:13px;line-height:1.4;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(10,14,26,.2)}
+.dict-aviso[hidden]{display:none}
 /* >>> CONECTA TU CRM (estilos) */
 /* Conecta tu CRM (03/12) · tarjeta en Conexiones */
 .ccr .ccr-elige{display:flex;flex-wrap:wrap;gap:8px}
@@ -7397,7 +7411,7 @@ function plCorregirModal(de, i){
       <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
     <div class="pl-modal">
       <label for="pl-cp">Pregunta</label>
-      <input id="pl-cp" type="text" maxlength="300" value="${esc(d.pregunta.slice(0, 300))}" placeholder="Por ejemplo: ¿Tenéis parking?">
+      <input id="pl-cp" type="text" maxlength="300" data-dictar value="${esc(d.pregunta.slice(0, 300))}" placeholder="Por ejemplo: ¿Tenéis parking?">
       <label>Lo que contestó tu asistente</label>
       <div class="pl-cita">${esc(d.respuesta)}</div>
       <label for="pl-cr">La respuesta buena</label>
@@ -21606,6 +21620,139 @@ document.addEventListener('click', async e => {
 document.addEventListener('keydown', e => {
   if (e.target?.id === 'cq-r' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); $('[data-cq="guardar"]')?.click(); }
 });
+
+/* =====================================================================
+   DICTADO DE VOZ (21/12)
+   Un solo botón de micrófono que aparece en la esquina del campo largo
+   (todos los textarea y los input marcados con data-dictar) donde está
+   el cursor. Usa el dictado del propio navegador (Web Speech API, es-ES):
+   gratis y sin servidor. El audio lo procesa el fabricante del navegador
+   y nunca pasa por nosotros (política de privacidad, apartado 13). Sin
+   dictado en el navegador (Firefox) o en el iPhone con el panel instalado
+   en la pantalla de inicio, no sale nada.
+   - Cada pulsación escucha hasta que la persona calla (continuous=false)
+     y solo escribe el texto definitivo: en Android, los resultados
+     parciales salían repetidos.
+   - El texto entra donde está el cursor, respeta el maxlength y lanza
+     «input» como al teclear: así se guardan borradores y contadores.
+   - Se para al pulsar otra vez, al callar o si el campo pierde el foco
+     (cambiar de pantalla, cerrar la ventana). Lo escrito no se toca.
+   Apagar entero: DICTADO_ACTIVO = false.
+   ===================================================================== */
+const DICTADO_ACTIVO = true;
+(() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!DICTADO_ACTIVO || !SR || (ios && instalado)) return;
+  const ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const sirve = el => el instanceof HTMLElement && el.matches('textarea, input[data-dictar]')
+    && !el.matches('#cofhtml, [data-nodictar], [readonly], [disabled]');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'dict-btn'; btn.hidden = true; btn.innerHTML = ICO;
+  const aviso = document.createElement('div');
+  aviso.className = 'dict-aviso'; aviso.hidden = true; aviso.setAttribute('role', 'status'); aviso.setAttribute('aria-live', 'polite');
+  document.body.append(btn, aviso);
+  let campo = null, rec = null, escuchando = false, tAviso = 0, tOcultar = 0;
+
+  const pintar = () => {
+    btn.classList.toggle('on', escuchando);
+    btn.setAttribute('aria-pressed', escuchando ? 'true' : 'false');
+    btn.setAttribute('aria-label', escuchando ? 'Parar el dictado' : 'Dictar con la voz');
+    btn.title = escuchando ? 'Parar el dictado' : 'Dictar con la voz';
+  };
+  const colocar = () => {
+    if (!campo || !campo.isConnected){ ocultar(); return; }
+    const r = campo.getBoundingClientRect();
+    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight){ btn.hidden = true; return; }
+    // Dentro del campo, abajo a la derecha, sin tapar el tirador de tamaño.
+    // Campo de una línea: centrado en vertical. Más alto: a 6 px del borde de abajo.
+    const y = r.height < 44 ? r.top + (r.height - 30) / 2 : Math.min(r.bottom, innerHeight) - 36;
+    btn.style.top = Math.max(4, y) + 'px';
+    btn.style.left = Math.max(4, Math.min(r.right - (campo.tagName === 'TEXTAREA' ? 50 : 36), innerWidth - 34)) + 'px';
+    btn.hidden = false;
+    if (!aviso.hidden) colocarAviso();
+  };
+  const colocarAviso = () => {
+    const b = btn.getBoundingClientRect();
+    aviso.style.top = Math.max(8, b.top - aviso.offsetHeight - 8) + 'px';
+    aviso.style.left = Math.max(12, Math.min(b.right - aviso.offsetWidth, innerWidth - aviso.offsetWidth - 12)) + 'px';
+  };
+  const decir = t => {
+    aviso.textContent = t; aviso.hidden = false; colocarAviso();
+    clearTimeout(tAviso); tAviso = setTimeout(() => { aviso.hidden = true; }, 5000);
+  };
+  const ocultar = () => { parar(); campo = null; btn.hidden = true; aviso.hidden = true; };
+  const parar = () => { if (rec){ try { rec.abort(); } catch {} } rec = null; escuchando = false; pintar(); };
+
+  const poner = texto => {
+    const f = campo;
+    let t = String(texto || '').trim();
+    if (!f || !f.isConnected || !t) return;
+    const v = f.value, a = f.selectionStart ?? v.length, b = f.selectionEnd ?? a;
+    const antes = v.slice(0, a), despues = v.slice(b);
+    if (!antes.trim() || /[.!?¡¿:\n]\s*$/.test(antes)) t = t.charAt(0).toUpperCase() + t.slice(1);
+    let ins = (antes && !/\s$/.test(antes) ? ' ' : '') + t + (despues && !/^[\s.,;:!?]/.test(despues) ? ' ' : '');
+    const max = f.maxLength > 0 ? f.maxLength : Infinity;
+    const cabe = max - (v.length - (b - a));
+    if (cabe <= 0){ decir('El campo ya está lleno.'); return; }
+    if (ins.length > cabe){ ins = ins.slice(0, cabe); decir('No cabía todo: el campo tiene un límite.'); }
+    f.setRangeText(ins, a, b, 'end');
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+    colocar();
+  };
+  const ERRORES = {
+    'not-allowed': 'El navegador no deja usar el micrófono. Actívalo en el candado de la barra de direcciones y vuelve a pulsar.',
+    'service-not-allowed': 'El navegador no deja usar el dictado aquí. Puedes usar el micrófono del teclado.',
+    'audio-capture': 'No encuentro ningún micrófono en este aparato.',
+    'no-speech': 'No te he oído. Pulsa y habla.',
+    'network': 'No hay conexión con el servicio de dictado del navegador. Prueba otra vez.',
+    'language-not-supported': 'Este navegador no dicta en español.'
+  };
+  const empezar = () => {
+    if (!campo) return;
+    aviso.hidden = true;
+    const r = new SR();
+    r.lang = 'es-ES'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) poner(e.results[i][0].transcript);
+    };
+    r.onerror = e => { if (e.error !== 'aborted') decir(ERRORES[e.error] || 'El dictado ha fallado. Prueba otra vez.'); };
+    r.onend = () => { if (rec === r){ rec = null; escuchando = false; pintar(); } };
+    rec = r; escuchando = true; pintar();
+    try { r.start(); }
+    catch { rec = null; escuchando = false; pintar(); decir('El dictado no ha podido empezar. Prueba otra vez.'); }
+  };
+
+  // Que pulsar el botón no quite el foco (ni cierre el teclado del móvil).
+  btn.addEventListener('pointerdown', e => e.preventDefault());
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  btn.addEventListener('click', () => {
+    if (!campo) return;
+    if (document.activeElement !== campo) campo.focus({ preventScroll: true });
+    escuchando ? parar() : empezar();
+  });
+  document.addEventListener('focusin', e => {
+    clearTimeout(tOcultar);
+    if (e.target === btn) return;
+    if (sirve(e.target)){
+      if (campo !== e.target) parar();
+      campo = e.target; pintar(); colocar();
+    } else if (campo) ocultar();
+  });
+  document.addEventListener('focusout', e => {
+    if (e.target !== campo) return;
+    // El foco puede volver enseguida (el propio panel repinta); si no, fuera.
+    tOcultar = setTimeout(() => { if (document.activeElement !== campo) ocultar(); }, 150);
+  });
+  const recolocar = () => { if (campo) colocar(); };
+  addEventListener('scroll', recolocar, { passive: true, capture: true });
+  addEventListener('resize', recolocar, { passive: true });
+  window.visualViewport?.addEventListener('resize', recolocar, { passive: true });
+  // Un campo que crece al escribir (rows="1" que se estiran) mueve su esquina.
+  document.addEventListener('input', e => { if (e.target === campo) colocar(); }, true);
+  addEventListener('pagehide', () => parar());
+})();
 
 /* =====================================================================
    ASISTENTE INTERNO del panel
