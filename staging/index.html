@@ -2781,6 +2781,60 @@ body[data-vista="convs"] #plista .pers .ini{box-shadow:0 0 0 2px #fff,0 2px 6px 
 #fdatos[hidden]{display:none}
 .fnotas{width:100%;min-height:72px;margin-top:8px;resize:vertical}
 #fnotas-est{font-size:12px;color:var(--gris)}
+/* --- 21/12 · SQL 600-603 (inicio): siguiente paso, responsable, historia, canales y reenganche --- */
+.fpaso{width:100%;margin-top:8px;height:38px;font-size:14px}
+.fchips .fquitar{border-color:transparent;background:none;color:var(--gris)}
+.fchips .fquitar[hidden]{display:none}
+.fpor{font-size:12px;color:var(--gris);margin:8px 0 0}
+.fpor:empty{display:none}
+.fresp{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px}
+.fresp span{color:var(--gris)}
+.fresp button{margin-left:auto;background:none;border:1px solid var(--linea);border-radius:999px;height:30px;padding:0 12px;font-size:12.5px;font-weight:700;color:var(--tinta)}
+.crm-resp{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:9.5px;font-weight:800;
+  color:#fff;background:var(--av,#64748B);letter-spacing:0;flex:none;vertical-align:middle;margin-right:6px}
+.crm-vparado{display:inline-flex;align-items:center;gap:6px}
+.hist .hev .hsub{font-size:12.5px;color:var(--gris);margin-top:2px;overflow-wrap:anywhere}
+.hist .hev .hti{font-weight:700}
+.hmas{background:none;color:var(--pulso-texto);font-size:13px;font-weight:700;padding:8px 0 0}
+.crm-canales{margin-top:14px;background:var(--vidrio-fuerte);border:1px solid var(--vidrio-linea);border-radius:16px;box-shadow:var(--sombra-1)}
+.crm-canales>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;font-size:14px;font-weight:700}
+.crm-canales>summary::-webkit-details-marker{display:none}
+.crm-canales>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(45deg);transition:transform .2s var(--ease-out)}
+.crm-canales[open]>summary::after{transform:rotate(-135deg)}
+.can-cuerpo{padding:0 18px 16px}
+.can-per{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:rgba(10,14,26,.05);margin-bottom:10px}
+.can-per button{background:transparent;border:0;border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--tinta-suave)}
+.can-per button.on{background:var(--blanco);color:var(--tinta);box-shadow:var(--sombra-1)}
+.can-tabla{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.can-tabla th{font-size:12px;font-weight:600;color:var(--gris);text-align:right;padding:6px 8px;border-bottom:1px solid var(--linea)}
+.can-tabla td{text-align:right;padding:8px;border-bottom:1px solid var(--linea)}
+.can-tabla th:first-child,.can-tabla td:first-child{text-align:left;padding-left:0}
+.can-tabla tr:last-child td{border-bottom:0}
+.can-tabla tfoot td{font-weight:800;border-top:1px solid var(--linea)}
+.can-tabla td small{color:var(--gris);font-weight:600;margin-left:4px}
+.rg-pasos{display:grid;gap:10px;margin-top:6px}
+.rg-paso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.rg-paso select{height:36px}
+@media (max-width:640px){.can-tabla .can-opc{display:none}}
+/* 21/12 (usuario): la ficha con un solo ritmo. Título → 10 px → contenido; 16 px arriba y abajo de cada sección.
+   La <label> de dentro de «Siguiente paso» y «Notas» heredaba el estilo general de label (bloque, 13 px, 8 px debajo)
+   y sumaba hueco; «Notas» salía con la letra de máquina de escribir del navegador. */
+.fsec-cab label{display:inline;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.crm-ccuerpo .fsec{padding:16px 0}
+.crm-ccuerpo .fsec-cab{align-items:center;margin-bottom:10px;min-height:20px}
+.crm-ccuerpo .lficha .fsec-cab h3{margin:0}
+.crm-ccuerpo .fsec-cab button{padding:0}
+.fpaso{margin-top:0}
+.crm-ccuerpo .fchips{margin-top:10px}
+.crm-ccuerpo .fsabe{margin-top:0}
+.fnotas{display:block;width:100%;min-height:72px;margin:0;padding:10px 14px;font:inherit;font-size:14px;line-height:1.5;color:var(--tinta);
+  background:var(--blanco);border:1.5px solid var(--linea);border-radius:10px;resize:vertical;transition:border-color .15s ease}
+.fnotas:focus{outline:none;border-color:var(--pulso)}
+:is(.fnotas,.fpaso)::placeholder{color:var(--gris-claro);opacity:1}
+/* Regla 2 en lo nuevo: responden al pulsar. */
+:is(.fresp button,.fsec-cab button,.hmas,.can-per button,.hist .hacc button):active{transform:scale(.97)}
+:is(.fresp button,.fsec-cab button,.hmas,.can-per button,.hist .hacc button){transition:transform 140ms var(--ease-out),background-color .15s ease,color .15s ease,box-shadow .15s ease}
+/* --- 21/12 · SQL 600-603 (fin) --- */
 /* --- Formularios (Conversaciones), 01/12 --- */
 .fm{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:16px;align-items:start}
 .fm-lista,.fm-det{background:var(--vidrio-fuerte);border:1px solid var(--vidrio-linea);border-radius:16px;box-shadow:var(--sombra-1)}
@@ -19217,8 +19271,10 @@ async function pintarAjustes(silencioso){
         <label class="co-interr"><input type="checkbox" data-wapref="marcas" ${waPref('marcas', true) ? 'checked' : ''}><span>Enseñar las marcas en la lista</span></label>
       </div>
       <span id="msgwa" class="msg-ok" role="status" aria-live="polite"></span>
-    </div>` : ''}
+    </div>
+    <div class="panel" id="aj-reeng" hidden></div>` : ''}
     </div></div>`;
+  if (ver('whatsapp')) rgCargar();   // 21/12 · SQL 603: «Si deja de contestar»
 
   // Preferencias de WhatsApp: se aplican al momento.
   document.querySelectorAll('[data-waorden]').forEach(b => b.addEventListener('click', () => {
@@ -20458,6 +20514,7 @@ async function pintarEmbudo(silencioso){
     // pantalla en blanco.
     await supabase.rpc('mt_sincronizar').catch(() => {});
     let e, ci, mk;
+    const sgP = sgLeer();   // 21/12 · SQL 600: va a la vez, pero no frena Leads (revisión: como mucho 1,5 s)
     [a, b, e, ci, mk] = await Promise.all([
       supabase.rpc('mt_mis_leads'),
       supabase.rpc('mt_embudo_resumen'),
@@ -20465,7 +20522,10 @@ async function pintarEmbudo(silencioso){
       supabase.rpc('mt_mis_citas'),
       supabase.rpc('mt_embudo_marcas_leer')
     ]);
-    if (turno === TURNO_EMB){ aplicaEspera(e); if (ci && !ci.error) EMB_CITAS = ci.data || []; embPonerMarcas(mk); }
+    const sg = await Promise.race([sgP, new Promise(r => setTimeout(() => r(undefined), 1500))]);
+    if (turno === TURNO_EMB){ aplicaEspera(e); if (ci && !ci.error) EMB_CITAS = ci.data || []; embPonerMarcas(mk);
+      if (sg !== undefined) sgPoner(sg);
+      else sgP.then(x => { if (turno !== TURNO_EMB) return; sgPoner(x); if (VISTA === 'embudo' && $('#emb-tablero') && !escribiendo() && !$('#embmenu')) pintarCrm(); }); }
   } finally { EMBUDO_EN_VUELO--; }
   // Si mientras tanto se ha pedido otra carga o se ha cambiado de
   // pestaña, no se pinta encima.
@@ -20514,14 +20574,15 @@ async function refrescarEmbudoVista(){
 // encoge y el modal salta.
 async function refrescarEmbudo(){
   const visitas = leerVisitas();   // 02/12: para saber si ya hay un reenganche automático
-  const [a, b, e, ci, mk] = await Promise.all([
+  const [a, b, e, ci, mk, sg] = await Promise.all([
     supabase.rpc('mt_mis_leads'),
     supabase.rpc('mt_embudo_resumen'),
     supabase.rpc('mt_mi_lista_espera'),
     supabase.rpc('mt_mis_citas'),
-    supabase.rpc('mt_embudo_marcas_leer')
+    supabase.rpc('mt_embudo_marcas_leer'),
+    Date.now() - SG.leido > 120000 ? sgLeer() : null   // 21/12 · SQL 600: en el refresco, como mucho cada 2 min
   ]);
-  embPonerMarcas(mk);
+  embPonerMarcas(mk); if (sg) sgPoner(sg);
   await visitas;
   if (a.data) LEADS = a.data;
   if (b.data) EMBUDO = b.data;
@@ -20961,14 +21022,17 @@ function abrirLead(id){
 
     <div class="faviso" id="faviso" role="status" aria-live="polite"></div>
 
-    <div class="fsec">
-      <div class="fsec-cab"><h3>Próximo contacto</h3><span id="fprox" class="${prox && prox < hoyD ? 'vence' : ''}">${esc(proxTxt(prox))}</span></div>
-      <div class="fchips" role="group" aria-label="Próximo contacto">
+    <div class="fsec" id="fsig">
+      <div class="fsec-cab"><h3>${SG.ok ? '<label for="f_paso">Siguiente paso</label>' : 'Próximo contacto'}</h3><span id="fprox" class="${prox && prox < hoyD ? 'vence' : ''}">${esc(proxTxt(prox))}</span></div>
+      ${SG.ok ? sgFichaPasoHtml(l) : ''}
+      <div class="fchips" role="group" aria-label="${SG.ok ? 'Fecha del siguiente paso' : 'Próximo contacto'}">
         <button type="button" data-fprox="1">Mañana</button>
         <button type="button" data-fprox="3">En 3 días</button>
         <button type="button" data-fprox="7">En una semana</button>
         <label class="fotra"><span>Otro día</span><input id="t_fecha" type="date" min="${esc(hoyD)}" value="${prox >= hoyD ? esc(prox) : ''}" aria-label="Otro día"></label>
+        ${SG.ok ? `<button type="button" id="fquitar" class="fquitar"${prox || SG.por.get(l.id)?.accion ? '' : ' hidden'}>Quitar</button>` : ''}
       </div>
+      ${SG.ok ? `<p class="fpor" id="fpor">${esc(sgPorTxt(SG.por.get(l.id)))}</p>${sgEquipo() ? `<div class="fresp" id="fresp">${sgRespFichaHtml(SG.por.get(l.id))}</div>` : ''}` : ''}
     </div>
 
     <div class="fsec">
@@ -20996,7 +21060,7 @@ function abrirLead(id){
 
     <div class="fsec">
       <div class="fsec-cab">
-        <h3>Historial</h3>
+        <h3>Historia</h3>
         <button id="fver">Ver conversación</button>
       </div>
       <div class="hist" id="fhist"><div class="ph">Cargando…</div></div>
@@ -21010,7 +21074,7 @@ function abrirLead(id){
   if (!veEscritura()){
     const box = $(caja);
     box.querySelectorAll('input, select, textarea').forEach(e => { e.disabled = true; });
-    box.querySelectorAll('.fchips, #fcorregir').forEach(x => x.remove());
+    box.querySelectorAll('.fchips, #fcorregir, [data-fresp]').forEach(x => x.remove());   // 21/12: también «Me lo quedo»
     const av = $('#faviso');
     if (av){ av.textContent = 'Solo lectura: con esta cuenta se puede consultar, no cambiar.';
              av.className = 'faviso info'; }
@@ -21026,6 +21090,7 @@ const ICONO_EV = { toque:'Contacto', etapa:'Cambio de etapa', nota:'Nota', alta:
 
 async function pintarHistorial(leadId){
   const cont = $('#fhist'); if (!cont) return;
+  if (await pintarHistoria(leadId, cont)) return;   // 21/12 · SQL 601: la historia entera; sin él, lo de siempre
   const { data, error } = await supabase.rpc('mt_historial_lead', { p_id: leadId });
   // Si mientras llegaba se ha abierto otro lead, este historial no es
   // suyo: se pintaba en su ficha y un toque en «Deshacer» deshacía dos
@@ -21112,6 +21177,8 @@ function enlazarFicha(l, caja = '#mbox'){
   const aviso = (txt, ok) => {
     const e = $('#faviso'); if (!e) return;
     e.textContent = txt;
+    // 21/12: se quita la clase y se vuelve a poner, para que un segundo error seguido también sacuda (regla 3).
+    e.className = 'faviso'; void e.offsetWidth;
     e.className = 'faviso ' + (ok ? 'ok' : 'mal');
     if (ok) setTimeout(() => { e.className = 'faviso'; }, 3500);
   };
@@ -21126,8 +21193,11 @@ function enlazarFicha(l, caja = '#mbox'){
   box.querySelectorAll('[data-ftoque]').forEach(a => a.addEventListener('click', () => leadToque(l.id, a.dataset.ftoque)));
 
   // ---- próximo contacto, con un toque ----
+  // 21/12 · SQL 600: con el siguiente paso (texto, fecha y quién), por mt_panel_lead_paso; sin él, como antes.
+  const sgPaso = sgEnlazar(l, box, aviso, viva);
   const ponerProx = async fecha => {
     if (!fecha) return;
+    if (sgPaso && SG.ok) return sgPaso({ fecha });
     const { error } = await supabase.rpc('mt_guardar_lead', { p_id: l.id, p_campos: { proxima_fecha: fecha } });
     if (!viva()){ await refrescarEmbudo(); return; }
     if (error) return fallo(error);
@@ -21238,7 +21308,8 @@ function enlazarFicha(l, caja = '#mbox'){
   });
   $('#fcorregir')?.addEventListener('click', e => {
     const d = $('#fdatos'), abre = d.hidden;
-    d.hidden = !abre; e.currentTarget.setAttribute('aria-expanded', String(abre));
+    sgAltura(d.parentElement, () => { d.hidden = !abre; });   // 21/12: se abre con altura suave (regla 5)
+    e.currentTarget.setAttribute('aria-expanded', String(abre));
     e.currentTarget.textContent = abre ? 'Listo' : 'Corregir';
     if (abre) d.querySelector('input')?.focus(); else guardar();
   });
@@ -21546,14 +21617,24 @@ const CRM_COLOR = Object.fromEntries(CRM_ETAPAS.map(([k, , c]) => [k, c]));
 const CRM_NOMBRE = Object.fromEntries(CRM_ETAPAS.map(([k, t]) => [k, t]));
 const CRM_VISTAS = [
   ['abiertos', 'Abiertos', p => !p.cerrado],
-  ['hoy', 'Para hoy', p => crmSig(p).urg >= 1],
+  ['hoy', 'Para hoy', p => SG.ok ? crmSig(p).urg === 1 : crmSig(p).urg >= 1],   // sin el SQL 600, como antes (con los vencidos)
+  // 21/12 · SQL 600: atrasados aparte, sin siguiente paso, parados y míos
+  ['atrasados', 'Atrasados', p => crmSig(p).urg === 2],
+  ['sinpaso', 'Sin siguiente paso', p => crmSinPaso(p)],
+  ['parados', 'Parados', p => !!sgDe(p)?.parado],
+  ['mios', 'Míos', p => !p.cerrado && !!SG.yo && String(sgDe(p)?.resp || '').toLowerCase() === SG.yo],
   ['nuevos', 'Nuevos', p => embDias(p.lead?.primera || p.ultima) <= 7],
   ['espera', 'En espera', null],   // la lista de espera (crmEspera), no las personas del embudo
   ['todos', 'Todos', () => true]
   // 01/12 (usuario): fuera «Con visita», «Clientes» y «Perdidos»: repetían las etapas de arriba.
 ];
 // Lo que enseña cada vista, en el globo (el nombre va corto).
-const CRM_VISTA_TIP = { abiertos: 'Sin cerrar', hoy: 'Seguimiento o visita para hoy', nuevos: 'Llegaron en los últimos 7 días', espera: 'Esperan un despacho libre' };
+const CRM_VISTA_TIP = { abiertos: 'Sin cerrar', hoy: 'Seguimiento o visita para hoy', nuevos: 'Llegaron en los últimos 7 días', espera: 'Esperan un despacho libre',
+  atrasados: 'Siguiente paso con la fecha pasada', sinpaso: 'Abiertos sin siguiente paso ni visita', mios: 'Los que llevas tú' };   // 21/12 · SQL 600
+// 21/12 · SQL 600: «Parados» solo con el SQL 600; «Míos», con más de una persona en el equipo.
+// Revisión 21/12: sin el SQL 600 (SG.ok falso) la lista de vistas es la de siempre.
+const crmVistaSale = k => k === 'espera' ? ESPERA !== null : ['parados', 'atrasados', 'sinpaso'].includes(k) ? SG.ok : k === 'mios' ? sgEquipo() : true;
+const crmVistaTip = k => k === 'parados' ? `Sin movimiento en ${SG.dias} ${SG.dias === 1 ? 'día' : 'días'} y sin nada pendiente` : CRM_VISTA_TIP[k];
 const CRM_AVS = ['#1B7CFF', '#7C5CFF', '#00A6A6', '#12B76A', '#F79009', '#E8836B', '#0A5FD6', '#B54708'];
 const crmEtapa = p => p.cerrado || p.col;
 // Todas las personas del embudo (WhatsApp, correo, portales y formularios).
@@ -21592,11 +21673,13 @@ function crmSig(p){
     return { txt: `Visita · ${d === hoy ? 'hoy' : crmFecha(p.fut)} ${crmHora(p.fut)}`, cl: d === hoy ? 'hoy' : '', urg: d === hoy ? 1 : 0, t: p.fut };
   }
   const pf = p.lead?.proxima_fecha ? String(p.lead.proxima_fecha).slice(0, 10) : '';
+  const acc = String(sgDe(p)?.accion || '').trim();   // 21/12 · SQL 600: el texto del siguiente paso
   if (pf && !p.cerrado){
-    if (pf < hoy) return { txt: `Vencido el ${crmFecha(pf + 'T12:00:00')}`, cl: 'tarde', urg: 2, t: new Date(pf).getTime() };
-    if (pf === hoy) return { txt: 'Contactar hoy', cl: 'hoy', urg: 1, t: new Date(pf).getTime() };
-    return { txt: `Contactar el ${crmFecha(pf + 'T12:00:00')}`, cl: '', urg: 0, t: new Date(pf).getTime() };
+    if (pf < hoy) return { txt: acc ? `${acc} · vencido el ${crmFecha(pf + 'T12:00:00')}` : `Vencido el ${crmFecha(pf + 'T12:00:00')}`, cl: 'tarde', urg: 2, t: new Date(pf).getTime() };
+    if (pf === hoy) return { txt: acc ? `${acc} · hoy` : 'Contactar hoy', cl: 'hoy', urg: 1, t: new Date(pf).getTime() };
+    return { txt: acc ? `${acc} · ${crmFecha(pf + 'T12:00:00')}` : `Contactar el ${crmFecha(pf + 'T12:00:00')}`, cl: '', urg: 0, t: new Date(pf).getTime() };
   }
+  if (acc && !p.cerrado) return { txt: acc, cl: '', urg: -1, t: Infinity };
   return { txt: '—', cl: '', urg: -1, t: Infinity };
 }
 // 02/12 (usuario): «Busca» en 1-3 palabras (estilo «Despacho privado», «Sala», «Smart Office») y
@@ -21819,9 +21902,10 @@ function pintarCrm(){
           <input id="crm-busca" type="search" placeholder="Buscar por nombre, teléfono, correo o lo que busca" autocomplete="off" aria-label="Buscar leads" value="${esc(CRM.busca)}"></label>
         <span id="crm-filtros" style="display:contents"></span>
       </div>
-      <div class="crm-tabla" id="crm-tabla"></div>`;
+      <div class="crm-tabla" id="crm-tabla"></div>
+      ${canCajaHtml()}`;   // 21/12 · SQL 602: «De dónde vienen», plegado
   }
-  if ((CRM.vista === 'espera' && ESPERA === null) || !CRM_VISTAS.some(([k]) => k === CRM.vista)) CRM.vista = 'abiertos';
+  if (!CRM_VISTAS.some(([k]) => k === CRM.vista && crmVistaSale(k))) CRM.vista = 'abiertos';   // 21/12 · SQL 600
   const todas = crmPersonas(), base = crmBase(todas);
   // Etapas (cuentan con los filtros, sin vista ni etapa).
   const cuentaE = k => base.filter(p => crmEtapa(p) === k).length;
@@ -21830,8 +21914,8 @@ function pintarCrm(){
       data-tip="${CRM.etapa === k ? 'Quitar este filtro' : 'Ver solo «' + t + '»'}"><b>${nf.format(n)}</b><span>${t}</span></button>`; }).join('');
   // Vistas guardadas.
   const cuentaV = (k, f) => k === 'espera' ? crmBase(crmEspera(todas)).filter(p => p.espera.estado === 'activa').length : base.filter(f).length;
-  $('#crm-vistas').innerHTML = CRM_VISTAS.filter(([k]) => k !== 'espera' || ESPERA !== null).map(([k, t, f]) =>
-    `<button type="button" class="crm-vista ${!CRM.etapa && CRM.vista === k ? 'on' : ''}" data-crmvista="${k}" role="tab" aria-selected="${!CRM.etapa && CRM.vista === k}"${CRM_VISTA_TIP[k] ? ` data-tip="${CRM_VISTA_TIP[k]}"` : ''}>${t}${(n => n ? `<em>${nf.format(n)}</em>` : '')(cuentaV(k, f))}</button>`).join('');
+  $('#crm-vistas').innerHTML = CRM_VISTAS.filter(([k]) => crmVistaSale(k)).map(([k, t, f]) =>
+    `<button type="button" class="crm-vista ${!CRM.etapa && CRM.vista === k ? 'on' : ''}" data-crmvista="${k}" role="tab" aria-selected="${!CRM.etapa && CRM.vista === k}"${crmVistaTip(k) ? ` data-tip="${crmVistaTip(k)}"` : ''}>${t}${(n => n ? `<em>${nf.format(n)}</em>` : '')(cuentaV(k, f))}</button>`).join('');
   // Filtros (desplegables con lo que hay de verdad en los datos).
   const distintos = campo => [...new Map(todas.map(p => p.lead?.[campo]).filter(Boolean).map(v => [crmNorm(v), String(v)])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'es'));
   const sel = (id, actual, opciones, todo, etq) => `<label class="crm-chip ${actual ? 'on' : ''}">${etq}
@@ -21849,6 +21933,7 @@ function pintarCrm(){
     (CRM_OPC.servicio.length ? crmMultiBtn('servicio', 'Servicio') : '') +
     (CRM_OPC.centro.length ? crmMultiBtn('centro', 'Centro') : '') +
     sel('crm-periodo', CRM.periodo || '', [[7, '7 días'], [30, '30 días'], [90, '90 días']], 'Siempre', 'Actividad') +
+    sgParadoSel() +   // 21/12 · SQL 600: los días de «Parados», solo en esa vista
     (hayFiltro ? '<button type="button" class="crm-limpiar" data-crmlimpiar>Quitar filtros</button>' : '');
   crmPintarTabla(base);
 }
@@ -21885,7 +21970,7 @@ function crmPintarTabla(base){
         <span>${etq}</span>
         <span class="crm-busca-c">${busca ? esc(busca) : '<span class="crm-nada">—</span>'}</span>
         <span class="crm-que"${obs ? ` title="${esc(obs)}"` : ''}>${obs ? esc(obs) : '<span class="crm-nada">—</span>'}</span>
-        <span class="crm-sig ${s.cl}">${(() => { const a = crmAccion(p), txt = marca && s.urg < 0 ? '' : (s.txt === '—' && a ? '' : esc(s.txt)); return `${txt ? `<span class="crm-sigt">${txt}</span>` : ''}${marca ? '<i class="crm-esp">En espera</i>' : ''}${crmAccHtml(p, a)}`; })()}</span>
+        <span class="crm-sig ${s.cl}">${(() => { const a = crmAccion(p), txt = marca && s.urg < 0 ? '' : (s.txt === '—' && a ? '' : esc(s.txt)); return `${txt || sgRespHtml(p) ? `<span class="crm-sigt">${sgRespHtml(p)}${txt}</span>` : ''}${marca ? '<i class="crm-esp">En espera</i>' : ''}${crmAccHtml(p, a)}`; })()}</span>
         <span class="crm-hace">${p.ultima ? esc(desdeEntonces(p.ultima).txt) : ''}</span>
       </div>`; }).join('')}
     <div class="crm-pie"><span>${nf.format(l.length)} ${l.length === 1 ? 'persona' : 'personas'}</span>
@@ -21960,30 +22045,43 @@ function crmCerrarCajon(){
   document.querySelectorAll('.crm-fila.abierta').forEach(x => x.classList.remove('abierta'));
 }
 function crmArrastre(cajon, asa){
-  let x0 = 0, y0 = 0, t0 = 0, d = 0, id = null;
+  let x0 = 0, y0 = 0, d = 0, id = null, huella = [];
   const movil = () => innerWidth <= 640;
   asa.addEventListener('pointerdown', e => {
     if (id !== null || e.target.closest('button')) return;   // un solo dedo; los botones, a lo suyo
     id = e.pointerId; asa.setPointerCapture(id);
-    x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); d = 0;
+    x0 = e.clientX; y0 = e.clientY; d = 0; huella = [{ d: 0, t: performance.now() }];
     cajon.classList.add('arrastra');
   });
   asa.addEventListener('pointermove', e => {
     if (e.pointerId !== id) return;
     const bruto = movil() ? e.clientY - y0 : e.clientX - x0;
-    // Hacia dentro, resistencia que crece: se mueve cada vez menos.
+    // Hacia dentro, resistencia que crece: se mueve cada vez menos (regla 10).
     d = bruto >= 0 ? bruto : -Math.sqrt(-bruto) * 2.2;
     cajon.style.transform = movil() ? `translateY(${d}px)` : `translateX(${d}px)`;
+    // 21/12: se guardan los últimos 100 ms para saber a qué velocidad va el dedo al soltar.
+    const t = performance.now(); huella.push({ d, t }); while (huella.length > 2 && t - huella[0].t > 100) huella.shift();
   });
   const soltar = e => {
     if (e.pointerId !== id) return;
     id = null; cajon.classList.remove('arrastra');
-    const v = Math.abs(d) / Math.max(1, performance.now() - t0), tam = movil() ? cajon.offsetHeight : cajon.offsetWidth;
-    if (d > 0 && (d > tam * 0.4 || v > 0.11)) return crmCerrarCajon();
-    // Vuelve a su sitio con un muelle corto (Web Animations, sale de donde está).
+    // 21/12 (regla 9): la velocidad es la del final del gesto (px/ms, positiva hacia fuera), no la media
+    // desde el principio: arrastrar despacio y luego lanzar también cierra.
+    const a = huella[0], b = { d, t: performance.now() }, v = (b.d - a.d) / Math.max(1, b.t - a.t);
+    const tam = movil() ? cajon.offsetHeight : cajon.offsetWidth;
+    if (d > 0 && (d > tam * 0.4 || v > 0.11)){
+      // Sale a la velocidad del dedo: lo que falta, entre esa velocidad (160-380 ms).
+      if (v > 0.11 && !MOV_REDUCIDO.matches){
+        cajon.style.transitionDuration = Math.round(Math.max(160, Math.min(380, (tam - d) / v))) + 'ms';
+        setTimeout(() => { cajon.style.transitionDuration = ''; }, 450);   // con reloj: en una pestaña de fondo no llega transitionend
+      }
+      return crmCerrarCajon();
+    }
+    // Vuelve a su sitio con un muelle corto (Web Animations, sale de donde está); si iba rápido hacia
+    // dentro, el muelle rebota algo más.
     const desde = cajon.style.transform; cajon.style.transform = '';
     if (desde && cajon.animate && !MOV_REDUCIDO.matches)
-      cajon.animate([{ transform: desde }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.36,.64,1)' });
+      cajon.animate([{ transform: desde }, { transform: 'none' }], { duration: 420, easing: v < -0.3 ? 'cubic-bezier(.34,1.56,.64,1)' : 'cubic-bezier(.34,1.36,.64,1)' });
   };
   asa.addEventListener('pointerup', soltar);
   asa.addEventListener('pointercancel', soltar);
@@ -22030,6 +22128,301 @@ function crmAbrir(k){
   } else crmFichaCorreo(p);
   crmAbrirCajon();
 }
+
+/* ===== 21/12 · SQL 600-603 (inicio) =====================================
+   Siguiente paso con fecha y quién (600), responsable y «Me lo quedo» (600),
+   leads parados (600), Historia del lead (601), «De dónde vienen» (602) y
+   reenganche en dos pasos en Configuración › WhatsApp (603). Sin esos SQL,
+   cada pieza no sale y todo sigue como antes (SG.ok = false, HIS.no, CAN.no). */
+// Regla 5: lo que cambia de alto lo hace suave (se mide antes y después y se anima la altura, 240 ms).
+function sgAltura(el, cambiar){
+  if (!el?.animate || MOV_REDUCIDO.matches) return cambiar();
+  const antes = el.offsetHeight; cambiar(); const despues = el.offsetHeight;
+  if (Math.abs(antes - despues) < 2) return;
+  el.animate([{ height: antes + 'px', overflow: 'hidden' }, { height: despues + 'px', overflow: 'hidden' }], { duration: 240, easing: ESC_IZQ });
+}
+// Regla 4: lo nuevo entra desde el lado hacia el que se va (dir 1 = derecha). Solo transform y opacidad.
+function sgDeslizar(el, dir){
+  if (!el?.animate) return;
+  const desde = MOV_REDUCIDO.matches ? { opacity: 0 } : { opacity: 0, transform: `translateX(${dir * 12}px)` };
+  el.animate([desde, { opacity: 1, transform: 'none' }], { duration: MOV_REDUCIDO.matches ? 150 : 220, easing: ESC_IZQ });
+}
+// gen: sube con cada guardado de esta pantalla; una lectura que salió antes ya no pisa lo recién guardado (revisión 21/12).
+const SG = { ok: false, dias: 2, puede: false, yo: '', usuarios: [], por: new Map(), gen: 0, leido: 0 };
+const sgFallo = e => /PGRST202|Could not find the function/i.test(`${e?.code || ''} ${e?.message || ''}`);
+// Una llamada que no exista (o una vista local sin datos) no frena la carga de Leads.
+const sgLeer = () => { const gen = SG.gen;
+  return Promise.resolve().then(() => supabase.rpc('mt_panel_leads_seguimiento')).then(r => r && { ...r, gen }).catch(() => null); };
+function sgPoner(r){
+  if (r?.gen != null && r.gen !== SG.gen) return;   // salió antes de un guardado: trae lo de antes
+  const d = r?.data;
+  if (d?.ok === true){
+    SG.leido = Date.now();
+    SG.ok = true; SG.dias = Number(d.dias) || 2; SG.puede = !!d.puede; SG.yo = String(d.yo || '').toLowerCase();
+    SG.usuarios = Array.isArray(d.usuarios) ? d.usuarios : [];
+    SG.por = new Map((Array.isArray(d.leads) ? d.leads : []).map(x => [Number(x.id), x]));
+  } else if (d?.ok === false || (r?.error && sgFallo(r.error))) SG.ok = false;
+}
+const sgDe = p => SG.ok && p?.k?.[0] === 'w' ? (SG.por.get(Number(p.k.slice(1))) || null) : null;
+const sgEquipo = () => SG.ok && SG.usuarios.length > 1;
+const sgUsuario = email => SG.usuarios.find(u => String(u.email || '').toLowerCase() === String(email || '').toLowerCase()) || null;
+const sgNombre = (email, yo = 'tú') => { const u = sgUsuario(email); return u?.yo ? yo : String(u?.nombre || String(email || '').split('@')[0] || ''); };
+function sgIni(email){
+  const n = String(sgUsuario(email)?.nombre || String(email || '').split('@')[0] || '?').trim(), w = n.split(/\s+/).filter(Boolean);
+  return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : n.slice(0, 2)).toUpperCase();
+}
+const SG_ERR = { solo_lectura: 'con esta cuenta solo se puede consultar', sin_acceso: 'no tienes acceso a esta empresa', fecha: 'esa fecha no vale',
+  no_es_del_equipo: 'esa persona no es de tu equipo', no_encontrado: 'ya no está en Leads', sin_ajustes: 'falta la configuración de la empresa',
+  plan: 'no va en tu plan', reenganche_invalido: 'revisa las horas' };
+const sgError = k => SG_ERR[k] || 'inténtalo otra vez';
+const crmSinPaso = p => !p.cerrado && !p.espera && crmSig(p).urg === -1 && !sgDe(p)?.accion;
+// En la fila, las iniciales de quien lo lleva (solo con más de una persona en el equipo).
+const sgRespHtml = p => { const r = sgEquipo() && sgDe(p)?.resp;
+  return r ? `<i class="crm-resp" style="--av:${crmAvColor(r)}" data-tip="Lo lleva ${esc(sgNombre(r))}">${esc(sgIni(r))}</i>` : ''; };
+const sgPorTxt = x => x?.por && x?.en ? `Puesto por ${sgNombre(x.por, 'ti')} · ${desdeEntonces(x.en).txt}` : '';
+const sgFichaPasoHtml = l => `<input id="f_paso" class="fpaso" maxlength="80" autocomplete="off" placeholder="Ej.: llamar para cerrar la visita"
+  value="${esc(String(SG.por.get(l.id)?.accion ?? l.proxima_accion ?? ''))}">`;
+function sgRespFichaHtml(x){
+  const r = x?.resp, mio = !!r && String(r).toLowerCase() === SG.yo;
+  // «Me lo quedo» solo para quien es del equipo de la empresa (un operador de Simplia no lo es: el servidor lo rechazaría).
+  return `<span>Responsable</span><b>${r ? esc(mio ? 'Tú' : sgNombre(r)) : 'Nadie'}</b>${SG.puede && SG.yo && sgUsuario(SG.yo)
+    ? `<button type="button" data-fresp="${mio ? '' : esc(SG.yo)}">${mio ? 'Soltar' : 'Me lo quedo'}</button>` : ''}`;
+}
+// Los días de «Parados», en la barra de filtros y solo en esa vista.
+function sgParadoSel(){
+  if (!SG.ok || CRM.vista !== 'parados' || CRM.etapa) return '';
+  const op = [...new Set([1, 2, 3, 5, 7, 14, SG.dias])].sort((a, b) => a - b);
+  return `<label class="crm-chip on crm-vparado">Sin movimiento<select id="crm-parado" aria-label="Días sin movimiento"${SG.puede ? '' : ' disabled'}>${
+    op.map(n => `<option value="${n}"${n === SG.dias ? ' selected' : ''}>${n} ${n === 1 ? 'día' : 'días'}</option>`).join('')}</select></label>`;
+}
+document.addEventListener('change', async e => {
+  if (e.target?.id !== 'crm-parado' || VISTA !== 'embudo') return;
+  e.target.disabled = true;
+  const { data, error } = await supabase.rpc('mt_panel_parado_dias', { p_dias: Number(e.target.value) });
+  if (error || data?.ok === false) coAviso('No se ha podido cambiar: ' + (error ? mensajeError(error) : sgError(data?.error)));
+  else sgPoner(await sgLeer());
+  pintarCrm();
+});
+// La sección «Siguiente paso» de la ficha: texto, fecha (los chips de siempre) y «Quitar»; responsable.
+function sgEnlazar(l, box, aviso, viva){
+  if (!SG.ok || !box) return null;
+  const inp = box.querySelector('#f_paso');
+  const fechaDe = () => l.proxima_fecha ? String(l.proxima_fecha).slice(0, 10) : null;
+  let cola = Promise.resolve();
+  const guardar = async ({ fecha = fechaDe(), quitar = false } = {}) => {
+    const accion = quitar ? null : (inp?.value.trim() || null);
+    if (quitar) fecha = null;
+    const { data, error } = await supabase.rpc('mt_panel_lead_paso', { p_id: l.id, p_accion: accion, p_fecha: fecha });
+    if (error && sgFallo(error)){   // el SQL 600 se ha deshecho: la fecha, como antes
+      SG.ok = false;
+      if (fecha) await supabase.rpc('mt_guardar_lead', { p_id: l.id, p_campos: { proxima_fecha: fecha } });
+      return refrescarEmbudo();
+    }
+    if (error || data?.ok === false){ if (viva()) aviso('No se ha podido guardar: ' + (error ? mensajeError(error) : sgError(data?.error)), false); return; }
+    l.proxima_fecha = data.fecha; l.proxima_accion = data.accion; SG.gen++;
+    SG.por.set(l.id, { ...(SG.por.get(l.id) || { id: l.id }), accion: data.accion, por: data.por, en: data.en, parado: undefined });
+    if (viva()){
+      const f = data.fecha ? String(data.fecha).slice(0, 10) : '', hoy = hoyMadrid();
+      const t = !f ? 'Sin fecha' : f < hoy ? `Vencido: ${crmFecha(f + 'T12:00:00')}` : f === hoy ? 'Hoy' : crmFecha(f + 'T12:00:00');
+      const s = box.querySelector('#fprox'); if (s){ s.textContent = t; s.className = f && f < hoy ? 'vence' : ''; }
+      const di = box.querySelector('#t_fecha'); if (di) di.value = f && f >= hoy ? f : '';
+      if (inp && quitar) inp.value = '';
+      const por = box.querySelector('#fpor'); if (por) por.textContent = sgPorTxt(SG.por.get(l.id));
+      box.querySelector('#fquitar')?.toggleAttribute('hidden', !data.accion && !data.fecha);
+      const msg = quitar ? 'Siguiente paso quitado' : 'Siguiente paso: ' + [data.accion, f ? t : ''].filter(Boolean).join(' · ');
+      aviso(msg, true); anunciar(msg);
+      pintarHistorial(l.id);
+    }
+    await refrescarEmbudo();
+  };
+  // Uno detrás de otro: escribir el texto y pulsar «Mañana» seguido no se pisan.
+  const paso = (o) => (cola = cola.then(() => guardar(o)).catch(() => {}));
+  // Revisión 21/12: lo escrito se guarda solo al segundo de dejar de escribir, y también si la ficha se cierra
+  // (arrastrando o con el botón) antes de salir del campo. Escape deshace lo escrito.
+  let tEsc = null;
+  const guardado = () => String(l.proxima_accion ?? SG.por.get(l.id)?.accion ?? '');
+  const pendiente = () => inp && inp.value.trim() !== guardado().trim();
+  const ya = () => { clearTimeout(tEsc); tEsc = null; if (pendiente()) paso(); };
+  inp?.addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+    if (e.key === 'Escape'){ clearTimeout(tEsc); inp.value = guardado(); inp.blur(); }
+  });
+  inp?.addEventListener('input', () => { clearTimeout(tEsc); tEsc = setTimeout(ya, 1000); });
+  inp?.addEventListener('change', ya);
+  // Al cerrar la ficha (crmCerrarCajon quita la clase «on»), lo que quede sin guardar se guarda.
+  const cajon = box.closest?.('#crm-cajon');
+  if (cajon && inp){ const obs = new MutationObserver(() => {
+    if (!cajon.classList.contains('on') || !inp.isConnected){ obs.disconnect(); ya(); } });
+    obs.observe(cajon, { attributes: true, attributeFilter: ['class'] }); obs.observe(box, { childList: true }); }
+  box.querySelector('#fquitar')?.addEventListener('click', () => paso({ quitar: true }));
+  const enlazarResp = () => box.querySelectorAll('[data-fresp]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    const { data, error } = await supabase.rpc('mt_panel_lead_responsable', { p_id: l.id, p_email: b.dataset.fresp || null });
+    if (error || data?.ok === false){ b.disabled = false; if (viva()) aviso('No se ha podido cambiar: ' + (error ? mensajeError(error) : sgError(data?.error)), false); return; }
+    SG.gen++;
+    SG.por.set(l.id, { ...(SG.por.get(l.id) || { id: l.id }), resp: data.resp || undefined, parado: undefined });
+    if (viva()){
+      const c = box.querySelector('#fresp'); if (c){ c.innerHTML = sgRespFichaHtml(SG.por.get(l.id)); enlazarResp(); }
+      aviso(data.resp ? 'Ahora lo llevas tú' : 'Sin responsable', true);
+      pintarHistorial(l.id);
+    }
+    refrescarEmbudo();
+  }));
+  enlazarResp();
+  return paso;
+}
+
+/* La Historia del lead (601): mensajes, formularios, visitas, etapas, contactos, correos y
+   reenganches, de lo que ya se guarda. Las 6 últimas; «Ver todo» enseña el resto. */
+const HIS = { no: false, todo: new Set(), crece: null };
+const HIS_FUENTE = { web: 'formulario web', google_ads: 'Google Ads', meta_ads: 'Meta' };
+const HIS_CANAL = { whatsapp: 'WhatsApp', chat_web: 'el chat de la web', correo: 'correo' };
+function hisTexto(h){
+  const ini = h.inicio ? `${crmFecha(h.inicio)} a las ${crmHora(h.inicio)}` : '';
+  switch (h.t){
+    case 'mensaje_primero': return ['Primer mensaje' + (HIS_CANAL[h.canal] ? ' por ' + HIS_CANAL[h.canal] : ''), h.detalle];
+    case 'mensaje_ultimo': return ['Su último mensaje', h.detalle];
+    case 'formulario': return ['Rellenó un formulario' + (HIS_FUENTE[h.sub] ? ' · ' + HIS_FUENTE[h.sub] : ''), h.detalle];
+    case 'visita': return ['Reservó visita' + (ini ? ' para el ' + ini : ''), h.detalle];
+    case 'visita_cancelada': return ['Visita cancelada', ini ? 'Era el ' + ini : h.detalle];
+    case 'vino': return [{ vino: 'Vino a la visita', no_vino: 'No vino a la visita', otra: 'Visita: otra cosa' }[h.sub] || 'Visita', h.detalle];
+    case 'alquilo': return [{ si: 'Alquiló', todavia: 'Aún no ha decidido', no: 'No alquiló' }[h.sub] || 'Alquiler', ''];
+    case 'etapa': return [`De ${NOMBRE_ETAPA[h.desde] || h.desde || '—'} a ${NOMBRE_ETAPA[h.hasta] || h.hasta || '—'}`, ''];
+    case 'correo': return [h.sub === 'enviado' ? 'Correo enviado' : 'Correo recibido', h.detalle];
+    case 'reenganche': return [Number(h.sub) > 1 ? 'Reenganche automático (segundo)' : 'Reenganche automático', h.detalle];
+    case 'alta': return ['Entró en Leads', ''];
+    default: return [h.detalle || ICONO_EV[h.t] || h.t, ''];   // toque, nota, paso, responsable
+  }
+}
+async function pintarHistoria(leadId, cont){
+  if (HIS.no) return false;
+  let r; try { r = await supabase.rpc('mt_panel_lead_historia', { p_id: leadId }); } catch { return false; }
+  if (r?.error && sgFallo(r.error)){ HIS.no = true; return false; }
+  const d = r?.data;
+  if (!d || d.ok !== true) return false;
+  if (LABIERTO !== leadId || !cont.isConnected) return true;
+  const puedo = veEscritura(), todos = (Array.isArray(d.hitos) ? d.hitos : []).slice().reverse();
+  const ver = HIS.todo.has(leadId) ? todos : todos.slice(0, 6), total = Number(d.total) || todos.length;
+  const crece = HIS.crece === leadId; HIS.crece = null;   // «Ver todo»: la lista crece con altura suave
+  const pinta = () => { cont.innerHTML = todos.length ? ver.map(h => { const [ti, sub] = hisTexto(h);
+    return `<div class="hev">
+      <div class="hcuerpo">
+        <div class="hti">${esc(ti)}</div>
+        ${sub ? `<div class="hsub">${esc(sub)}</div>` : ''}
+        <div class="hcuando">${fechaHoraCorta(h.cuando)}${h.quien ? ' · ' + esc(sgNombre(h.quien) || h.quien) : ''}</div>
+      </div>
+      <div class="hacc">${h.t === 'toque' && h.ev && puedo ? `<button data-edev="${Number(h.ev)}">Corregir</button>
+        <button class="mal" data-delev="${Number(h.ev)}">Deshacer</button>` : ''}</div>
+    </div>`; }).join('') + (ver.length < todos.length ? `<button type="button" class="hmas" data-hismas>Ver todo (${nf.format(total)})</button>` : '')
+    : '<div class="ph">Sin movimientos por ahora.</div>'; };
+  if (crece) sgAltura(cont, pinta); else pinta();
+  cont.querySelector('[data-hismas]')?.addEventListener('click', () => { HIS.todo.add(leadId); HIS.crece = leadId; pintarHistorial(leadId); });
+  enlazarHistorial(leadId, cont);
+  return true;
+}
+
+/* «De dónde vienen y cuántos alquilan» (602): por canal, los leads de los últimos 30 o 90 días
+   y cuántos reservaron, vinieron y alquilaron. Plegado; se pide al abrirlo. */
+const CAN = { dias: 30, abierto: false, datos: {}, no: false, dir: 0 };
+const CAN_NOMBRE = { whatsapp: 'WhatsApp', chat_web: 'Chat de la web', correo: 'Correo', formulario: 'Formulario web', google: 'Google Ads', meta: 'Meta',
+  portal: 'Portales', referido: 'Recomendación', walkin: 'Pasó por el centro', broker: 'Broker', evento: 'Evento', otro: 'Otros' };
+const canCajaHtml = () => CAN.no ? '' : `<details class="crm-canales" id="crm-canales"${CAN.abierto ? ' open' : ''}>
+  <summary>De dónde vienen y cuántos alquilan</summary><div class="can-cuerpo" id="can-cuerpo">${CAN.abierto ? canCuerpo() : ''}</div></details>`;
+function canCuerpo(){
+  const d = CAN.datos[CAN.dias];
+  const per = `<div class="can-per" role="group" aria-label="Periodo">${[30, 90].map(n =>
+    `<button type="button" data-candias="${n}" class="${CAN.dias === n ? 'on' : ''}" aria-pressed="${CAN.dias === n}">${n} días</button>`).join('')}</div>`;
+  if (!d) return per + '<div class="ph">Cargando…</div>';
+  if (d.error) return per + '<div class="ph">No se ha podido cargar.</div>';
+  if (!d.canales.length) return per + '<div class="ph">Nadie ha llegado en estos días.</div>';
+  const pct = (a, b) => b && a ? `<small>${Math.round(a * 100 / b)} %</small>` : '';
+  const fila = (n, x) => `<tr><td>${esc(n)}</td><td>${nf.format(x.leads)}</td><td>${nf.format(x.visitas)}${pct(x.visitas, x.leads)}</td>
+    <td class="can-opc">${nf.format(x.vinieron)}</td><td>${nf.format(x.alquilaron)}${pct(x.alquilaron, x.leads)}</td>
+    <td class="can-opc">${Number(x.eur_mes) > 0 ? nf.format(Number(x.eur_mes)) + ' €' : '—'}</td></tr>`;
+  return per + `<table class="can-tabla"><thead><tr><th>Canal</th><th>Leads</th><th>Visita</th><th class="can-opc">Vinieron</th><th>Alquilaron</th><th class="can-opc">€/mes</th></tr></thead>
+    <tbody>${d.canales.map(x => fila(CAN_NOMBRE[x.canal] || x.canal, x)).join('')}</tbody>
+    ${d.canales.length > 1 ? `<tfoot>${fila('Total', d.total)}</tfoot>` : ''}</table>`;
+}
+const canPintar = () => { const c = $('#can-cuerpo'); if (!c || !CAN.abierto) return;
+  c.innerHTML = canCuerpo();
+  // 30 → 90 días entra desde la derecha; 90 → 30, desde la izquierda (regla 4). Espera a que haya tabla.
+  const t = CAN.dir && c.querySelector('.can-tabla');
+  if (t){ sgDeslizar(t, CAN.dir); CAN.dir = 0; } };
+async function canCargar(){
+  const dias = CAN.dias, ya = CAN.datos[dias];
+  if (ya && !ya.error && Date.now() - ya.en < 5 * 6e4) return canPintar();
+  let r; try { r = await supabase.rpc('mt_panel_canales', { p_dias: dias }); } catch (e) { r = { error: e }; }
+  if (r?.error && sgFallo(r.error)){ CAN.no = true; $('#crm-canales')?.remove(); return; }
+  CAN.datos[dias] = r?.data?.ok ? { ...r.data, canales: r.data.canales || [], en: Date.now() } : { error: true };
+  canPintar();
+}
+document.addEventListener('toggle', e => {
+  if (e.target?.id !== 'crm-canales') return;
+  CAN.abierto = e.target.open;
+  if (CAN.abierto){ canPintar(); canCargar(); }
+}, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-candias]'); if (!b) return;
+  const antes = CAN.dias;
+  CAN.dias = Number(b.dataset.candias) === 90 ? 90 : 30; CAN.dir = CAN.dias === antes ? 0 : CAN.dias > antes ? 1 : -1;
+  canPintar(); canCargar();
+});
+
+/* Configuración › WhatsApp: «Si deja de contestar» (603). Uno o dos mensajes dentro de las
+   24 h de WhatsApp; para si contesta o reserva. Se guarda solo, como el resto de Configuración.
+   El modo (apagado, en pruebas, activo) lo pone Simplia. */
+const RG = { d: null };
+async function rgCargar(){
+  const caja = $('#aj-reeng'); if (!caja) return;
+  let r; try { r = await supabase.rpc('mt_panel_reenganche'); } catch { return; }
+  if (!r?.data?.ok || !caja.isConnected) return;   // sin el SQL 603 o sin ajustes: el bloque no sale
+  RG.d = r.data; rgPintar();
+}
+function rgPintar(msg, mal){
+  const caja = $('#aj-reeng'), d = RG.d; if (!caja || !d) return;
+  const pasos = (d.pasos || []).map(Number), dos = pasos.length > 1, tope = Number(d.tope) || 23, puede = d.puede && d.plan;
+  const opc = (l, v) => [...new Set([...l, v].filter(x => Number.isFinite(x)))].sort((a, b) => a - b)
+    .map(h => `<option value="${h}"${Number(v) === h ? ' selected' : ''}>${nf.format(h)} h</option>`).join('');
+  const modo = { apagado: 'Apagado', simular: 'En pruebas (no se envía)', activo: 'Activo' }[d.modo] || d.modo;
+  caja.hidden = false;
+  caja.innerHTML = `<h3>Si deja de contestar</h3>
+    <p class="hint">${esc(`${modo} · de ${d.desde} a ${d.hasta}${d.domingo ? '' : ', sin domingos'}. Para si contesta o reserva visita.`)}</p>
+    <div class="rg-pasos">
+      <label class="rg-paso"><span>Primer mensaje</span><select id="rg-p1"${puede ? '' : ' disabled'}>${opc([1, 2, 3, 4, 6, 8, 12, 18, 20].filter(h => h < tope), pasos[0])}</select><span>después de su último mensaje</span></label>
+      <label class="co-interr"><input type="checkbox" id="rg-dos"${dos ? ' checked' : ''}${puede ? '' : ' disabled'}><span>Segundo mensaje si sigue sin contestar</span></label>
+      ${dos ? `<label class="rg-paso"><span>Segundo mensaje</span><select id="rg-p2"${puede ? '' : ' disabled'}>${opc([6, 8, 10, 12, 16, 18, 20, 22].filter(h => h < tope), pasos[1])}</select><span>después de su último mensaje</span></label>` : ''}
+    </div>
+    ${!d.plan ? '<p class="hint">No va en tu plan.</p>' : !d.puede ? '<p class="hint">Con esta cuenta solo se puede consultar.</p>' : ''}
+    <span id="msgrg" class="${mal ? 'msg-err sacude' : 'msg-ok'}" role="status" aria-live="polite">${esc(msg || '')}</span>`;
+}
+// Pinta otra vez sin perder el foco (quien va con teclado sigue en la misma casilla) y con altura suave.
+function rgRepintar(msg, mal){
+  const caja = $('#aj-reeng'), foco = document.activeElement?.closest?.('#aj-reeng') ? document.activeElement.id : null;
+  sgAltura(caja, () => rgPintar(msg, mal));
+  if (foco) $('#' + foco)?.focus({ preventScroll: true });
+}
+// Revisión 21/12: uno cada vez. Si se cambia algo mientras se guarda, al acabar se guarda otra vez con lo último.
+let RG_EN_VUELO = false, RG_OTRA = false;
+async function rgGuardar(){
+  if (RG_EN_VUELO){ RG_OTRA = true; return; }
+  RG_EN_VUELO = true;
+  try { await rgGuardarUna(); } finally { RG_EN_VUELO = false; }
+  if (RG_OTRA){ RG_OTRA = false; rgGuardar(); }
+}
+async function rgGuardarUna(){
+  const p1 = Number($('#rg-p1')?.value), dos = !!$('#rg-dos')?.checked;
+  let p2 = Number($('#rg-p2')?.value) || 0;
+  if (dos && !(p2 >= p1 + 1)) p2 = Math.min(22, Math.max(p1 + 1, 20));
+  const pasos = dos ? [p1, p2] : [p1], antes = RG.d;
+  // La fila del segundo mensaje sale (o se va) al momento, sin esperar al servidor.
+  RG.d = { ...RG.d, pasos }; rgRepintar('Guardando…');
+  const { data, error } = await supabase.rpc('mt_panel_reenganche_guardar', { p_pasos: pasos });
+  AJ_SUCIO = false;
+  if (error || !data?.ok){ RG.d = antes; return rgRepintar('No se ha guardado: ' + (error ? mensajeError(error) : (data?.detalle || sgError(data?.error))), true); }
+  RG.d = data; rgRepintar('Guardado.'); anunciar('Guardado.');
+}
+document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target?.closest?.('#aj-reeng')) rgGuardar(); });
+/* ===== 21/12 · SQL 600-603 (fin) ===== */
 
 /* ---------- Formularios (01/12, usuario) ----------
    Conversaciones › Formularios: lo que llega por el formulario de la web, Google Ads,
@@ -22137,7 +22530,14 @@ document.addEventListener('click', e => {
   const o = e.target.closest?.('[data-crmetapa],[data-crmvista],[data-crmorden],[data-crmmas],[data-crmlimpiar],[data-crmvalor],[data-crmpaso],[data-crmcorreo]');
   if (o){
     if (o.dataset.crmetapa){ CRM.etapa = CRM.etapa === o.dataset.crmetapa ? null : o.dataset.crmetapa; CRM.lim = 50; return pintarCrm(); }
-    if (o.dataset.crmvista){ CRM.vista = o.dataset.crmvista; CRM.etapa = null; CRM.lim = 50; return pintarCrm(); }
+    if (o.dataset.crmvista){
+      // 21/12: la lista entra desde el lado de la vista elegida (regla 4).
+      const orden = [...document.querySelectorAll('#crm-vistas [data-crmvista]')].map(b => b.dataset.crmvista);
+      const dir = orden.indexOf(o.dataset.crmvista) >= orden.indexOf(CRM.vista) ? 1 : -1, cambia = o.dataset.crmvista !== CRM.vista || !!CRM.etapa;
+      CRM.vista = o.dataset.crmvista; CRM.etapa = null; CRM.lim = 50; pintarCrm();
+      if (cambia) sgDeslizar($('#crm-tabla'), dir);
+      return;
+    }
     if (o.dataset.crmorden){ const k = o.dataset.crmorden; CRM.dir = CRM.orden === k ? -CRM.dir : (k === 'nombre' || k === 'sig' ? 1 : -1); CRM.orden = k; return crmPintarTabla(); }
     if (o.hasAttribute('data-crmmas')){ CRM.lim += 50; return crmPintarTabla(); }
     if (o.hasAttribute('data-crmlimpiar')){ Object.assign(CRM, { canal: [], servicio: [], centro: [], periodo: 0, busca: '', etapa: null, lim: 50 }); crmMultiCerrar(); const b = $('#crm-busca'); if (b) b.value = ''; return pintarCrm(); }
