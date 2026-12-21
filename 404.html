@@ -14789,8 +14789,9 @@ const sgFallo = e => /PGRST202|Could not find the function/i.test(`${e?.code || 
 // Una llamada que no exista (o una vista local sin datos) no frena la carga de Leads.
 // Panel 6 (21/12, usuario): en la raíz, lo nuevo de Leads primero solo para estas empresas. Para darlo a otra, su slug aquí.
 // Sin la empresa en la lista, todo sale como en Panel 5 (siguiente paso, historia, canales y reenganche no se piden).
-const LEADS_NUEVO_EMPRESAS = ['oficinasya'];
-const leadsNuevo = () => LEADS_NUEVO_EMPRESAS.includes(TENANT?.slug);
+// Panel 7 (21/12, usuario: «Abrimos a las empresas»): null = todas. Para volver a cerrarlo, una lista de slugs.
+const LEADS_NUEVO_EMPRESAS = null;
+const leadsNuevo = () => !LEADS_NUEVO_EMPRESAS || LEADS_NUEVO_EMPRESAS.includes(TENANT?.slug);
 const sgLeer = () => { const gen = SG.gen;
   if (!leadsNuevo()) return Promise.resolve({ data: { ok: false }, gen });
   return Promise.resolve().then(() => supabase.rpc('mt_panel_leads_seguimiento')).then(r => r && { ...r, gen }).catch(() => null); };

@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 7 · 21/12/2026
+Lo nuevo de Leads (siguiente paso, «Me lo quedo», vistas Atrasados, Sin siguiente paso, Parados y Míos, historia del lead, «De dónde vienen y cuántos alquilan» y «Si deja de contestar» en Configuración › WhatsApp), ya para todas las empresas.
+
 ## Panel 6 · 21/12/2026
 Leads, de momento para una sola empresa: siguiente paso con quién lo puso y cuándo, «Me lo quedo», vistas Atrasados, Sin siguiente paso, Parados y Míos, la historia entera de cada lead y «De dónde vienen y cuántos alquilan». En Configuración › WhatsApp, «Si deja de contestar» enseña el mensaje o los dos mensajes que salen si alguien deja de contestar. La ficha del lead, con los espacios más ordenados.
 
