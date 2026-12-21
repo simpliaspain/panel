@@ -1825,6 +1825,39 @@ await seccion('Cliente · sin el SQL 593: sin campana ni pestaña', async () => 
   AVISOS.falta = false; p.w.close();
 });
 
+/* ---------- 21/12 · barra de pestañas del móvil ---------- */
+await seccion('Cliente · barra de pestañas del móvil y «Más»', async () => {
+  const p = await entrarCliente(390);
+  await espera(60);
+  const abajo = () => [...p.w.document.querySelectorAll('#tabbar [data-tbv]')].map(b => b.dataset.tbv);
+  const visibles = [...p.w.document.querySelectorAll('nav button[data-v]')].filter(b => !b.hidden).map(b => b.dataset.v);
+  comprobar('la barra se pinta y marca el body', p.w.document.body.classList.contains('contab'), true);
+  comprobar('abajo van como mucho cuatro apartados y «Más»',
+    abajo().length >= 1 && abajo().length <= 4 && !!p.$('#tabbar [data-tbmas]'), true);
+  comprobar('el primero es Inicio (el Latido)', abajo()[0] === 'latido' && p.$('#tabbar [data-tbv="latido"] .tb-t')?.textContent === 'Inicio', true);
+  comprobar('solo apartados que tiene la empresa', abajo().every(v => visibles.includes(v)), true);
+  comprobar('el abierto va marcado', p.$('#tabbar [data-tbv="latido"]').classList.contains('on'), true);
+  p.$('#tabbar [data-tbv="convs"]')?.click(); await espera(80);
+  comprobar('tocar una pestaña abre su apartado', p.w.document.body.dataset.vista, 'convs');
+  comprobar('y la marca a ella', p.$('#tabbar [data-tbv="convs"]')?.classList.contains('on') && !p.$('#tabbar [data-tbv="latido"]').classList.contains('on'), true);
+  p.$('#tabbar [data-tbmas]').click(); await espera(20);
+  const hoja = p.$('#tbHoja');
+  comprobar('«Más» abre la hoja', !!hoja, true);
+  comprobar('con lo que no cabe abajo, sin repetir lo de abajo',
+    visibles.filter(v => !abajo().includes(v)).every(v => !!hoja.querySelector(`[data-tbv="${v}"]`))
+    && abajo().every(v => !hoja.querySelector(`[data-tbv="${v}"]`)), true);
+  comprobar('y con «Salir»', !!hoja.querySelector('[data-tbclic="salir"]'), true);
+  comprobar('el botón dice que está abierta', p.$('#tabbar [data-tbmas]').getAttribute('aria-expanded'), 'true');
+  hoja.querySelector('[data-tbv="ajustes"]')?.click(); await espera(150);
+  comprobar('tocar una fila de la hoja abre el apartado y la cierra', p.w.document.body.dataset.vista === 'ajustes' && !p.$('#tbHoja'), true);
+  comprobar('«Más» queda marcado si lo abierto está dentro', p.$('#tabbar [data-tbmas]').classList.contains('on'), true);
+  const agenda = p.$('nav button[data-v="agenda"]');
+  if (agenda){ agenda.hidden = true; await espera(20);
+    comprobar('si la empresa no tiene Agenda, entra la siguiente', !abajo().includes('agenda') && abajo().length === Math.min(4, visibles.length - 1), true);
+    agenda.hidden = false; }
+  await espera(30); p.w.close();
+});
+
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
 if (MAL) console.log('  Algo se pierde al refrescar. NO despliegues.\n');
 process.exit(MAL ? 1 : 0);

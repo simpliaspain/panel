@@ -4561,6 +4561,8 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 .avp-btn[hidden]{display:none}
 .avp-ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .avp-btn .navn{margin-left:0}
+/* 21/12: «.navn{display:inline-block}» pisaba el «hidden»: la campana enseñaba un 0 */
+.navn[hidden]{display:none!important}
 .avp-t{white-space:nowrap}
 body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9'/%3E%3Cpath d='M10.5 20a2 2 0 0 0 3 0'/%3E%3C/svg%3E")}
 @media (min-width:1024px){body.lateral #avisos .avp-ico{display:none}}
@@ -4598,6 +4600,77 @@ body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .ses-salir{margin-top:12px;align-self:center;border:0;background:none;color:var(--tinta-suave);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
 @media (max-width:640px){.av-pila{right:16px;left:16px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}}
 @media (prefers-reduced-motion:reduce){.av-tarjeta{transition:none}}
+/* ================= 21/12 · BARRA DE PESTAÑAS DEL MÓVIL =================
+   En el móvil el menú de arriba no cabía (tres filas) y «Avisar de un fallo» y «Salir» quedaban
+   en medio. Como en las apps grandes: arriba solo la marca y la campana; abajo, una barra fija con
+   cuatro apartados y «Más». El menú de siempre (nav) sigue mandando: la barra lo copia (tbPintar)
+   y al tocar pulsa su botón. --tabh es lo que ocupa la barra: lo que va pegado abajo sube eso. */
+:root{--tabh:0px}
+.tabbar{display:none}
+@media (max-width:820px){
+  body.contab:not(.eligiendo){--tabh:calc(58px + env(safe-area-inset-bottom,0px));--tabpad:calc(58px + env(safe-area-inset-bottom,0px))}
+  /* escribiendo, el teclado tapa la barra: fuera, y lo de abajo baja a su sitio. Con una ventana, el cajón
+     de un lead o un diálogo encima, la barra queda tapada: tampoco hay que subir nada. --tabpad (el hueco
+     al final de la página y el alto del Correo) no cambia, para que la página no salte al tocar un campo. */
+  body.contab:not(.eligiendo):has(:is(input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=file],[type=range],[type=color]),textarea,[contenteditable="true"]):focus),body.contab:not(.eligiendo):has(#modal[style*="block"],.crm-cajon.on,dialog[open]:not(#tbHoja)){--tabh:0px}
+  body.contab:not(.eligiendo) .tabbar{display:flex}
+  body.contab:not(.eligiendo):has(:is(input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=file],[type=range],[type=color]),textarea,[contenteditable="true"]):focus) .tabbar,body.contab:not(.eligiendo):has(#modal[style*="block"],.crm-cajon.on,dialog[open]:not(#tbHoja)) .tabbar{display:none}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;box-sizing:border-box;height:calc(58px + env(safe-area-inset-bottom,0px));align-items:stretch;
+    padding:0 4px env(safe-area-inset-bottom,0px);background:rgba(255,255,255,.88);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:1px solid var(--linea)}
+  .tabbar button{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    margin:0;padding:6px 2px 4px;border:0;border-radius:0;background:none;color:var(--gris);font:inherit;font-size:10.5px;font-weight:600;
+    letter-spacing:.01em;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+  .tabbar svg{display:block;width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:1}
+  .tabbar .tb-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabbar button.on{color:var(--pulso-texto)}
+  .tabbar button.on svg{stroke-width:2.2}
+  .tabbar button:active svg{transform:scale(.9)}
+  .tabbar .tb-n{position:absolute;top:3px;left:calc(50% + 5px);min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:999px;
+    background:var(--pulso);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 2px #fff}
+  .tabbar .tb-n.punto{min-width:8px;width:8px;height:8px;padding:0;top:6px;left:calc(50% + 8px)}
+  /* cabecera en una sola fila: la marca y la campana (lo demás está en «Más») */
+  body.contab:not(.eligiendo) header{flex-wrap:nowrap}
+  body.contab:not(.eligiendo) header nav{display:none}
+  body.contab:not(.eligiendo) .marca{flex:1 1 auto;min-width:0;padding:12px 16px}
+  body.contab:not(.eligiendo) .hend{flex:0 0 auto;flex-wrap:nowrap;gap:0;padding:4px 8px;margin-left:auto}
+  body.contab:not(.eligiendo) .hend > :is(.vivo,#fallo,#salir,#navcred){display:none!important}
+  body.contab:not(.eligiendo) #avisos{width:44px;height:44px;padding:0;justify-content:center;border-radius:999px;color:var(--tinta)}
+  body.contab:not(.eligiendo) #avisos .avp-t{display:none}
+  body.contab:not(.eligiendo) #avisos .avp-ico{width:22px;height:22px;stroke-width:1.8}
+  body.contab:not(.eligiendo) #avisos .navn{position:absolute;top:5px;left:22px;margin:0;padding:1px 5px;font-size:10px;box-shadow:0 0 0 2px var(--blanco)}
+  /* lo que va pegado abajo sube por encima de la barra */
+  body.contab main{padding-bottom:calc(64px + var(--tabpad,0px))}
+  body.contab main:has(.correo,.emb-correo){padding-bottom:calc(20px + var(--tabpad,0px))}
+  body.contab .correo.co-real{height:calc(100dvh - var(--cohdr, 63px) - 36px - var(--tabpad,0px))}
+  body.contab .emb-correo{height:calc(100dvh - var(--cohdr, 63px) - 36px - var(--tabpad,0px))}
+  body.contab main :is(.wa-comp,.fguardar){bottom:var(--tabh)}
+  body.contab .pl-guarda-zona{bottom:calc(18px + var(--tabh))}
+  body.contab .asis-btn{bottom:calc(20px + var(--tabh))}
+  body.contab .asis{bottom:calc(76px + var(--tabh));height:min(620px,calc(100dvh - 110px - var(--tabh)))}
+  body.contab :is(.co-toast,#crenvios,.co-regla){bottom:calc(24px + var(--tabh))}
+  body.contab :is(.ph-aviso,.act-aviso){bottom:calc(20px + var(--tabh))}
+  body.contab .cr-avisos{bottom:calc(16px + var(--tabh))}
+  body.contab .av-pila{bottom:calc(76px + var(--tabh))}
+}
+/* «Más»: la hoja que sube desde abajo con el resto de apartados y la cuenta */
+.tb-hoja .pv-cab{padding:18px 16px 4px 20px}
+.tb-lista{padding:4px 8px 12px}
+.tb-grupo{margin:12px 12px 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gris)}
+.tb-fila{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:none;
+  color:var(--tinta);font:inherit;font-size:15.5px;font-weight:500;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tb-fila svg{display:block;width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--gris)}
+.tb-fila .tb-t{flex:1 1 auto;min-width:0}
+.tb-fila .navn{margin-left:auto}
+.tb-fila.on{background:var(--aire,#EEF5FF);color:var(--pulso-texto)}
+.tb-fila.on svg{color:var(--pulso-texto)}
+.tb-fila:active{background:var(--fondo-hueco,#F1F5F9)}
+.tb-fila.roja,.tb-fila.roja svg{color:var(--rojo-texto)}
+.tb-sep{height:1px;margin:10px 12px;background:var(--linea)}
+.tb-empresa{display:flex;align-items:center;gap:8px;margin:4px 12px 6px;font-size:13px;color:var(--gris);min-width:0}
+.tb-empresa b{color:var(--tinta);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-hoja .tb-cred{display:grid!important;width:auto;margin:6px 12px 4px}
+.tb-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* >>> COMPARTIDO (estilos) · piezas comunes. Fuente: compartido/ del repositorio de contexto. No se editan aquí. */
 /* >>> COMPARTIDO avisar-fallo (estilos) huella=e622e1328887 */
 /* Avisar de un fallo (03/12) · ventana propia, igual en el panel y en la Oficina (usa sus colores) */
@@ -4713,6 +4786,8 @@ body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
       <button class="salir" id="salir">Salir</button>
     </div>
   </header>
+  <!-- 21/12: barra de pestañas del móvil (la pinta tbPintar copiando el menú de arriba) -->
+  <div class="tabbar" id="tabbar" role="navigation" aria-label="Apartados"></div>
   <!-- Equipo de Simplia: con qué empresa está y el candado (16/11). Fuera de
        la cabecera para no cambiar cómo se reparte en cada ancho; fija justo
        debajo de ella (--hdralto lo pone opFranja). -->
@@ -5530,7 +5605,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-21a · Campana de avisos (lo pendiente: correos por revisar, portales, alguien que pide una persona…; se va solo al hacerlo y se puede borrar) y Configuración › Avisos al móvil (SQL 593); antes 18d: De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 18c: «Pegar un correo»: espera más (190 s) y, si se corta o tarda demasiado, la respuesta se anula y no gasta créditos (SQL 585); antes 18b: Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-21b · En el móvil, barra de pestañas abajo (Inicio, WhatsApp, Leads, Agenda y «Más» con el resto, la empresa, «Avisar de un fallo» y «Salir») y cabecera de una fila con la campana; antes 21a: Campana de avisos (lo pendiente: correos por revisar, portales, alguien que pide una persona…; se va solo al hacerlo y se puede borrar) y Configuración › Avisos al móvil (SQL 593); antes 18d: De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 18c: «Pegar un correo»: espera más (190 s) y, si se corta o tarda demasiado, la respuesta se anula y no gasta créditos (SQL 585); antes 18b: Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -16205,6 +16280,98 @@ function enlazarNav(){
   document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => irA(b.dataset.v)));
 }
 enlazarNav();
+
+/* ---------- 21/12: barra de pestañas del móvil ----------
+   Solo se ve por debajo de 821 px (CSS). Copia el menú de arriba, que sigue mandando: qué
+   apartados tiene esta empresa (hidden), cuál está abierto (.on) y los números (.navn). Abajo
+   van los cuatro primeros de TB_ABAJO que tenga la empresa; el resto, en «Más», agrupado como
+   en el menú lateral, con la empresa, «Avisar de un fallo» y «Salir». Tocar = pulsar el botón
+   del menú de arriba, así todo lo que ya hace irA (cambios sin guardar, Correo…) sigue igual. */
+const TB_ABAJO = ['latido', 'convs', 'embudo', 'agenda', 'correo', 'formularios', 'idealista', 'chatweb', 'asistente', 'ajustes'];
+const TB_NOMBRE = { latido: 'Inicio' };
+const TB_MAS_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>';
+const TB_ICO = {
+  fallo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>',
+  salir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>',
+};
+const tbNavVisibles = () => [...document.querySelectorAll('header nav button[data-v]')].filter(b => !b.hidden);
+const tbNum = b => { const n = b.querySelector('.navn'); return n && !n.hidden && n.textContent.trim() ? n.textContent.trim() : ''; };
+const tbTexto = b => TB_NOMBRE[b.dataset.v] || b.querySelector('.nav-t')?.textContent.trim() || b.textContent.trim();
+function tbAbajo(vis){
+  const hay = new Set(vis.map(b => b.dataset.v));
+  return TB_ABAJO.filter(v => hay.has(v)).slice(0, 4);
+}
+function tbPintar(){
+  const bar = document.getElementById('tabbar'); if (!bar) return;
+  const vis = tbNavVisibles(), abajo = tbAbajo(vis), porV = new Map(vis.map(b => [b.dataset.v, b]));
+  const activa = vis.find(b => b.classList.contains('on'))?.dataset.v || '';
+  const resto = vis.filter(b => !abajo.includes(b.dataset.v));
+  const restoNum = resto.some(tbNum);
+  const html = abajo.map(v => {
+    const b = porV.get(v), n = tbNum(b), on = v === activa;
+    return `<button type="button" data-tbv="${esc(v)}"${on ? ' class="on" aria-current="page"' : ''}>${b.querySelector('.nav-ico')?.outerHTML || ''}<span class="tb-t">${esc(tbTexto(b))}</span>${n ? `<span class="tb-n"> ${esc(n)}</span>` : ''}</button>`;
+  }).join('') + (abajo.length ? `<button type="button" data-tbmas="1" aria-haspopup="dialog" aria-expanded="${document.getElementById('tbHoja') ? 'true' : 'false'}"${activa && !abajo.includes(activa) ? ' class="on"' : ''}>${TB_MAS_ICO}<span class="tb-t">Más</span>${restoNum ? '<span class="tb-n punto"><span class="tb-oculto"> (hay novedades)</span></span>' : ''}</button>` : '');
+  // solo si cambia algo: repintar por un número que se reescribe igual quitaba el foco y, a mitad
+  // de un toque, el botón que había debajo del dedo
+  if (html !== bar.dataset.pintado){
+    const foco = bar.contains(document.activeElement) ? (document.activeElement.dataset.tbv ? `[data-tbv="${document.activeElement.dataset.tbv}"]` : '[data-tbmas]') : '';
+    bar.innerHTML = html; bar.dataset.pintado = html;
+    if (foco) bar.querySelector(foco)?.focus();
+  }
+  const antes = document.body.classList.contains('contab');
+  document.body.classList.toggle('contab', abajo.length > 0);
+  // la cabecera cambia de alto: que la franja del equipo y el Correo se recoloquen
+  if (antes !== abajo.length > 0) dispatchEvent(new Event('resize'));
+}
+// sin <dialog> completo (navegadores viejos, pruebas) se cierra igual: el aviso «close» la quita
+function tbCerrar(d){ if (typeof d.close === 'function' && d.open) d.close(); else d.dispatchEvent(new Event('close')); }
+function tbIr(v){ [...document.querySelectorAll('header nav button[data-v]')].find(b => b.dataset.v === v)?.click(); }
+function tbHoja(){
+  const previa = document.getElementById('tbHoja'); if (previa) tbCerrar(previa);
+  const vis = tbNavVisibles(), abajo = tbAbajo(vis);
+  const filas = [];
+  let grupo = '', puesto = '';
+  for (const el of document.querySelectorAll('header nav > *')){
+    if (el.classList.contains('navg')){ grupo = el.textContent.trim(); continue; }
+    if (el.tagName !== 'BUTTON' || el.hidden || !el.dataset.v || abajo.includes(el.dataset.v)) continue;
+    if (grupo !== puesto){ filas.push(`<div class="tb-grupo">${esc(grupo)}</div>`); puesto = grupo; }
+    const n = tbNum(el), on = el.classList.contains('on');
+    filas.push(`<button type="button" class="tb-fila${on ? ' on' : ''}" data-tbv="${esc(el.dataset.v)}"${on ? ' aria-current="page"' : ''}>${el.querySelector('.nav-ico')?.outerHTML || ''}<span class="tb-t">${esc(tbTexto(el))}</span>${n ? `<span class="navn">${esc(n)}</span>` : ''}</button>`);
+  }
+  const cred = document.getElementById('navcred');
+  const empresa = document.getElementById('cliente')?.textContent.trim();
+  const cuenta = [];
+  if (empresa && empresa !== '—') cuenta.push(`<div class="tb-empresa"><span class="dot on"></span><b>${esc(empresa)}</b></div>`);
+  if (cred && !cred.hidden && cred.textContent.trim()) cuenta.push(`<button type="button" class="nav-cred tb-cred ${esc([...cred.classList].filter(c => c === 'casi' || c === 'lleno').join(' '))}" data-tbclic="navcred"${cred.getAttribute('aria-label') ? ` aria-label="${esc(cred.getAttribute('aria-label'))}"` : ''}>${cred.innerHTML}</button>`);
+  if (document.getElementById('fallo')) cuenta.push(`<button type="button" class="tb-fila" data-tbclic="fallo">${TB_ICO.fallo}<span class="tb-t">Avisar de un fallo</span></button>`);
+  cuenta.push(`<button type="button" class="tb-fila roja" data-tbclic="salir">${TB_ICO.salir}<span class="tb-t">Salir</span></button>`);
+  const d = document.createElement('dialog');
+  d.id = 'tbHoja'; d.className = 'pv tb-hoja'; d.setAttribute('aria-labelledby', 'tbh-t');
+  d.innerHTML = `<div class="pv-cab"><h3 id="tbh-t">Más</h3><button class="pv-x" type="button" data-tbh="cerrar" aria-label="Cerrar">${PV_ICO.x}</button></div>`
+    + `<div class="tb-lista">${filas.join('')}${filas.length ? '<div class="tb-sep"></div>' : ''}${cuenta.join('')}</div>`;
+  const marcar = abierto => document.querySelector('#tabbar [data-tbmas]')?.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+  d.addEventListener('close', () => { d.id = ''; d.remove(); marcar(false); });
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('[data-tbh="cerrar"]')){ tbCerrar(d); return; }
+    const b = e.target.closest('[data-tbv],[data-tbclic]'); if (!b) return;
+    tbCerrar(d);
+    if (b.dataset.tbv) tbIr(b.dataset.tbv); else document.getElementById(b.dataset.tbclic)?.click();
+  });
+  document.body.append(d);
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  marcar(true);
+}
+document.getElementById('tabbar')?.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tbmas) tbHoja(); else if (b.dataset.tbv) tbIr(b.dataset.tbv);
+});
+{
+  let tbCola = false;
+  const tbLuego = () => { if (tbCola) return; tbCola = true; queueMicrotask(() => { tbCola = false; tbPintar(); }); };
+  const nav = document.querySelector('header nav');
+  if (nav) new MutationObserver(tbLuego).observe(nav, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  tbLuego();   // al acabar de cargar el script (esc y compañía se definen más abajo)
+}
 
 /* ---------- equipo de Simplia: elegir empresa y candado (16/11) ----------
    Una cuenta de mt_operadores no es de ninguna empresa: al entrar elige con
