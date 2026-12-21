@@ -608,6 +608,11 @@ let RETRASO = () => 0;
 let EXTRA = 0;
 const diasDe = a => Math.max(1, Math.ceil((Date.now() - new Date(a.p_desde || Date.now()).getTime()) / 864e5));
 const LLAMADAS_LAT = [];
+const GENTE_PEDIDAS = [];
+let GENTE_RESP = a => ({ ok:true, bloque:a.p_bloque, clave:a.p_clave, conversaciones:3, personas:2, mas:false, gente:[
+  { user_ref:PERSONAS[0].user_ref, nombre:PERSONAS[0].nombre, telefono:PERSONAS[0].telefono, canal:'whatsapp_cloud',
+    ultima:ahora(), conversaciones:2, frase:'Me interesa un despacho para 4', lead:42 },
+  { user_ref:'cw-xyz', nombre:null, telefono:null, canal:'chat_web', ultima:ahora(), conversaciones:1, frase:'¿Qué precio tiene?', lead:null }] });
 async function rpcLatido(fn, a){
   LLAMADAS_LAT.push(fn);
   const ms = RETRASO(fn, a); if (ms) await espera(ms);
@@ -631,6 +636,8 @@ async function rpcLatido(fn, a){
                                    telefono:PERSONAS[0].telefono, ultima:ahora(), texto:'Busco despacho', papel:'human' }];
     case 'mt_patron_horario': return PATRON.map(x => ({ ...x }));
     case 'mt_mis_temas': return TEMASQ();
+    // 21/12 (SQL 607): quiénes son las personas de una barra.
+    case 'mt_latido_gente': GENTE_PEDIDAS.push(a); return GENTE_RESP(a);
     case 'mt_registrar_incidencia': INCID_PANEL.push(a); return 1;
     case 'mt_demanda': {
       const d = rpcCliente(fn, a);
@@ -676,7 +683,7 @@ await seccion('Latido · De qué te preguntan (SQL 490)', async () => {
   sinFallos();
   let p = await entrarCliente(1400, rpcLatido);
   comprobar('sale la fila, debajo de lo demás', !!p.$('#f-preguntan #p-temasq') && !!p.$('#f-preguntan #p-nosupo'), true);
-  comprobar('los temas con su cifra sobre las conversaciones', /Precios\s*2 de 3/.test(textoDe(p, '#p-temasq')), true);
+  comprobar('los temas con su cifra sobre las conversaciones', /Precios\s*(Ver\s*)?2 de 3/.test(textoDe(p, '#p-temasq')), true);
   comprobar('un tema sin conversaciones no sale', /Parking/.test(textoDe(p, '#p-temasq')), false);
   comprobar('las preguntas, con cuántas veces y su tema',
     /2\s*«¿Tenéis parking para motos\?»\s*Parking/.test(textoDe(p, '#p-nosupo')), true);
@@ -691,6 +698,44 @@ await seccion('Latido · De qué te preguntan (SQL 490)', async () => {
   comprobar('si no llega, el Latido se pinta igual', latidoPintado(p), true);
   comprobar('y los dos bloques lo dicen con su título',
     /De qué te preguntan\s*No ha llegado este dato.*Lo que no supo contestar\s*No ha llegado este dato/.test(textoDe(p, '#vista')), true);
+  p.w.close();
+  sinFallos();
+});
+
+await seccion('Latido · al pulsar una barra, quiénes son (SQL 607)', async () => {
+  sinFallos(); GENTE_PEDIDAS.length = 0;
+  let p = await entrarCliente(1400, rpcLatido);
+  pararReloj(p);
+  const bSen = p.$('#psen .bfila[data-gente="senal"][data-clave="interes"]');
+  comprobar('la barra de interés (con cifra) se puede pulsar', !!bSen && bSen.getAttribute('role'), 'button');
+  comprobar('una barra a cero no se puede pulsar', !!p.$('#psen .bfila[data-gente="senal"][data-clave="friccion"]'), false);
+  bSen.click(); await espera(TIC);
+  comprobar('pide la lista con el bloque y la clave', GENTE_PEDIDAS.at(-1)?.p_bloque + '/' + GENTE_PEDIDAS.at(-1)?.p_clave, 'senal/interes');
+  comprobar('se despliega debajo, con la cabecera', /3 conversaciones · 2 personas/.test(textoDe(p, '#psen .gente-lista')), true);
+  comprobar('cada fila con nombre, canal y frase', /WhatsApp.*«Me interesa un despacho para 4»/.test(textoDe(p, '#psen .gente-lista')), true);
+  comprobar('sin nombre, sale el identificador', /cw-xyz/.test(textoDe(p, '#psen .gente-lista')), true);
+  comprobar('«Ver ficha» solo si hay lead', p.w.document.querySelectorAll('#psen .gente-ficha').length, 1);
+  comprobar('aria-expanded se pone a true', bSen.getAttribute('aria-expanded'), 'true');
+  p.$('#psen .gente-lista .dem-quien').click(); await espera(TIC);
+  comprobar('pulsar a la persona abre su conversación', p.$('#modal')?.style.display, 'block');
+  p.$('#modal').style.display = 'none';
+  p.$('#psen .bfila[data-gente="senal"][data-clave="interes"]').click(); await espera(50);
+  comprobar('pulsar otra vez la cierra', !!p.$('#psen .gente-lista'), false);
+  const bTema = p.$('#p-temasq .bfila[data-gente="tema"][data-clave="precios"]');
+  comprobar('los temas también se pueden pulsar, con su clave', !!bTema, true);
+  bTema?.click(); await espera(TIC);
+  comprobar('el tema pide su lista', GENTE_PEDIDAS.at(-1)?.p_bloque + '/' + GENTE_PEDIDAS.at(-1)?.p_clave, 'tema/precios');
+  comprobar('el tema no filtra por persona', GENTE_PEDIDAS.at(-1)?.p_persona, null);
+  p.w.close();
+
+  // Si la lectura falla: lo dice y deja reintentar (no una lista vacía como si fueran cero).
+  sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_latido_gente');
+  p = await entrarCliente(390, rpcLatido); pararReloj(p);
+  p.$('#psen .bfila[data-gente="senal"][data-clave="interes"]').click(); await espera(TIC);
+  comprobar('si falla, lo dice', /No se ha podido cargar la lista/.test(textoDe(p, '#psen .gente-lista')), true);
+  FALLO.fns.clear();
+  p.$('#psen .gente-lista [data-gente-otra]').click(); await espera(TIC);
+  comprobar('y «Reintentar» la trae', /3 conversaciones · 2 personas/.test(textoDe(p, '#psen .gente-lista')), true);
   p.w.close();
   sinFallos();
 });

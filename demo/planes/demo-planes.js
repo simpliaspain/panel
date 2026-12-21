@@ -131,6 +131,36 @@
       apunta_desde: iso(AHORA - 80 * DIA) };
   };
 
+  // 21/12 (SQL 607): al pulsar una barra del Latido, quiénes son. Las mismas conversaciones que cuenta
+  // cada barra (señales, mt_demanda y mt_mis_temas de la demo), una fila por persona.
+  R.mt_latido_gente = a => {
+    const bloque = a?.p_bloque, clave = String(a?.p_clave || '');
+    const desde = a?.p_desde ? +new Date(a.p_desde) : null;
+    let casa, frase = c => [...c.msgs].reverse().find(m => m.papel === 'human');
+    if (bloque === 'senal' && ['interes', 'friccion', 'contacto', 'sin_respuesta'].includes(clave)){
+      casa = c => c[clave] && (!desde || c.ultima >= desde) && (!a?.p_persona || c.p.user_ref === a.p_persona);
+      if (clave === 'sin_respuesta') frase = c => [...c.msgs].reverse().find(m => m.papel !== 'human');
+    } else if (bloque === 'servicio') casa = c => SERVICIOS[c.servicio]?.nombre === clave && (!desde || c.ultima >= desde);
+    else if (bloque === 'ubicacion') casa = c => c.centro?.lugar === clave && (!desde || c.ultima >= desde);
+    else if (bloque === 'tema'){
+      const t = PQ_TEMAS_DEMO.find(x => x[0] === clave); if (!t) return { ok: false, error: 'bloque' };
+      const de = m => m.papel === 'human' && t[2].test(pqNorm(m.contenido));
+      casa = c => c.ultima > desdeDe(a, 24 * 30) && c.msgs.some(de);
+      frase = c => [...c.msgs].reverse().find(de);
+    } else return { ok: false, error: 'bloque' };
+    const convs = conversacionesQueCuentan().filter(casa).sort((x, y) => y.ultima - x.ultima);
+    const porPersona = new Map();
+    for (const c of convs){
+      const g = porPersona.get(c.p.user_ref);
+      if (g){ g.conversaciones++; continue; }
+      porPersona.set(c.p.user_ref, { user_ref: c.p.user_ref, nombre: c.p.nombre || null, telefono: c.p.telefono || null,
+        canal: c.canal || 'whatsapp_cloud', ultima: iso(c.ultima), conversaciones: 1,
+        frase: String(frase(c)?.contenido || '').slice(0, 240) || null, lead: c.p.lead ? c.p.lead.id : null });
+    }
+    const gente = [...porPersona.values()];
+    return { ok: true, bloque, clave, conversaciones: convs.length, personas: gente.length, mas: gente.length > 200, gente: gente.slice(0, 200) };
+  };
+
   Object.assign(R, {
     mt_panel_entrar: () => ({ ok: true, reactivado: false }),
     mt_mi_conservacion: () => ({ ok: true, pendientes: 0, lista: [] }),
