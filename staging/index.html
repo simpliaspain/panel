@@ -16,7 +16,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SimpliaSpain · Panel de cliente</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3Cpath%20d%3D%22M9%2034h9.5l5-13.5L32%2047l6-18%204.5%205H55%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3Cpath%20d%3D%22M9%2034h9.5l5-13.5L32%2047l6-18%204.5%205H55%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<!-- 21/12 (SQL 593): se puede poner en la pantalla de inicio (hace falta en el iPhone para los avisos al móvil) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Simplia">
 <meta name="theme-color" content="#1B7CFF">
 <meta name="description" content="Panel de cliente de SimpliaSpain: conversaciones, agenda y métricas del asistente.">
 <meta name="robots" content="noindex, nofollow">
@@ -4539,6 +4542,33 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 .av-cambios svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .av-red{position:fixed;left:0;right:0;top:0;z-index:1400;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:var(--tinta);color:#fff;font-size:13.5px;font-weight:600;text-align:center}
 .av-red[hidden]{display:none}
+/* ================= 21/12 · CENTRO DE AVISOS (SQL 593) ================= */
+.avp-btn{display:inline-flex;align-items:center;gap:6px;position:relative}
+.avp-btn[hidden]{display:none}
+.avp-ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.avp-btn .navn{margin-left:0}
+.avp-t{white-space:nowrap}
+body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9'/%3E%3Cpath d='M10.5 20a2 2 0 0 0 3 0'/%3E%3C/svg%3E")}
+@media (min-width:1024px){body.lateral #avisos .avp-ico{display:none}}
+.avp-caja{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:1250;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;
+  overscroll-behavior:contain;background:var(--blanco);border:1px solid var(--linea);border-radius:16px;box-shadow:0 16px 40px rgba(10,14,26,.18),0 2px 6px rgba(10,14,26,.06)}
+@media (min-width:1024px){body.lateral .avp-caja{left:calc(var(--lat) + 16px);right:auto;top:auto;bottom:16px}}
+.avp-cab{display:flex;align-items:center;gap:4px;padding:8px 6px 8px 16px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:var(--blanco);z-index:1}
+.avp-cab b{flex:1;font-size:15px;color:var(--tinta)}
+.avp-enl{background:none;border:0;color:var(--pulso-texto);font:inherit;font-size:13px;font-weight:600;padding:8px;border-radius:8px;cursor:pointer}
+.avp-lista{list-style:none;margin:0;padding:0}
+.avp-fila{display:flex;align-items:center;border-bottom:1px solid var(--linea)}
+.avp-fila:last-child{border-bottom:0}
+.avp-ir{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:11px 4px 11px 16px;font:inherit;color:var(--tinta);cursor:pointer}
+.avp-ir b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.avp-ir small{font-size:13px;color:var(--tinta-suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avp-ir time{font-size:12px;color:var(--gris)}
+.avp-ir:hover b{color:var(--pulso-texto)}
+.avp-vacio{padding:24px 16px;color:var(--tinta-suave);font-size:14px;text-align:center;margin:0}
+.avp-ir:focus-visible,.avp-enl:focus-visible{outline:2px solid var(--pulso);outline-offset:-2px}
+.avp-estado{font-size:15px;color:var(--tinta);margin:4px 0 10px;line-height:1.5}
+.avp-silencio{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.avp-silencio select{width:auto;height:36px;margin:0}
 .ses-velo{position:fixed;inset:0;z-index:1500;background:rgba(10,14,26,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .ses-caja{width:min(400px,100%);background:var(--blanco);border-radius:18px;padding:26px 24px 20px;box-shadow:0 24px 60px rgba(10,14,26,.3);display:flex;flex-direction:column}
 .ses-caja h2{margin:0 0 6px;font-size:20px;color:var(--tinta)}
@@ -4662,6 +4692,8 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
       <!-- 20/11: sin botón de actualizar ni «hace X»: el panel se pone al
            día solo (ver autoRefresco) sin recargar la página. -->
       <div class="vivo"><span class="dot on"></span><span id="cliente">—</span></div>
+      <!-- 21/12 (SQL 593): campana con lo que hay que hacer -->
+      <button class="salir avp-btn" id="avisos" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Avisos" hidden><svg class="avp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg><span class="avp-t">Avisos</span><span class="navn" id="avisos-n" hidden></span></button>
       <button class="salir asisnav" id="asis-nav" type="button" aria-controls="asis" aria-expanded="false">Pregúntame</button>
       <!-- AVISAR DE UN FALLO --> <button class="salir" id="fallo" type="button" aria-haspopup="dialog">Avisar de un fallo</button>
       <button class="salir" id="salir">Salir</button>
@@ -5477,7 +5509,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-18d · De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 18c: «Pegar un correo»: espera más (190 s) y, si se corta o tarda demasiado, la respuesta se anula y no gasta créditos (SQL 585); antes 18b: Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-21a · Campana de avisos (lo pendiente: correos por revisar, portales, alguien que pide una persona…; se va solo al hacerlo y se puede borrar) y Configuración › Avisos al móvil (SQL 593); antes 18d: De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 18c: «Pegar un correo»: espera más (190 s) y, si se corta o tarda demasiado, la respuesta se anula y no gasta créditos (SQL 585); antes 18b: Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6126,6 +6158,327 @@ async function avIr(x){
   if (VISTA === 'convs') await abrir(x.ref);
 }
 
+/* ================= 21/12 · CENTRO DE AVISOS Y AVISOS AL MÓVIL (SQL 593) =================
+   La campana de arriba («Avisos») lista lo que tienes que hacer: correos por revisar, mensajes
+   de los portales, alguien que pide una persona, el buzón desconectado… Lo abren y lo cierran
+   los disparadores de la base (se va solo cuando se hace); aquí solo se pinta, se borra a mano y
+   se lleva a su pantalla. Configuración › Avisos al móvil activa el push en este móvil (sw.js),
+   elige qué llega y las horas de silencio. Si las funciones no están, la campana no sale. */
+const AVP = { d: null, abierta: false, falta: false, t: 0, slug: null, cargando: null, sw: null, rt: 0, aj: null };
+const avpSoporta = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const avpIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const avpInstalada = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
+function avpSw(){
+  if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+  if (!AVP.sw) AVP.sw = navigator.serviceWorker.register('sw.js').catch(() => { AVP.sw = null; return null; });
+  return AVP.sw;
+}
+async function avpCargar(){
+  if (!TENANT?.slug || AVP.falta) return;
+  const slug = TENANT.slug;
+  if (AVP.slug !== slug){ AVP.d = null; AVP.abierta = false; avpPintarCaja(); avpPintarBoton(); }
+  if (AVP.cargando && AVP.slug === slug) return AVP.cargando;
+  AVP.slug = slug;
+  const carga = AVP.cargando = (async () => {
+    try {
+      const { data, error } = await supabase.rpc('mt_panel_avisos_lista', { p_slug: slug });
+      if (TENANT?.slug !== slug) return;
+      if (error){
+        // Sin el SQL 593 instalado: sin campana ni pestaña (lo demás del panel, igual).
+        if (error.code === 'PGRST202' || /Could not find the function/i.test(error.message || '')){ AVP.falta = true; AVP.d = null; avpPintarBoton(); }
+        return;
+      }
+      AVP.d = data; AVP.t = Date.now();
+      avpPintarBoton();
+      if (AVP.abierta) avpPintarCaja();
+      avpLimpiarMovil();
+    } catch (e) {} finally { if (AVP.cargando === carga) AVP.cargando = null; }
+  })();
+  return carga;
+}
+function avpPintarBoton(){
+  const b = $('#avisos'); if (!b) return;
+  b.hidden = AVP.falta || !AVP.d;
+  const n = AVP.d?.avisos?.length || 0, c = $('#avisos-n');
+  if (c){ c.hidden = !n; c.textContent = n > 99 ? '99+' : String(n); }
+  b.setAttribute('aria-label', n ? `Avisos: ${n} pendiente${n === 1 ? '' : 's'}` : 'Avisos: nada pendiente');
+  // El número en el icono del panel instalado (Android e iPhone).
+  try { if (AVP.d && 'setAppBadge' in navigator && avpInstalada()) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch {}
+}
+function avpFecha(ts){
+  const s = (Date.now() - new Date(ts).getTime()) / 1000;
+  if (!(s >= 0)) return '';
+  if (s < 60) return 'ahora';
+  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
+  const d = Math.round(s / 86400);
+  return d === 1 ? 'ayer' : `hace ${d} días`;
+}
+function avpAbrirCaja(on){
+  AVP.abierta = !!on;
+  avpPintarCaja();
+  if (on){ avpCargar(); $('#avp-caja .avp-ir, #avp-caja [data-avp="cerrar"]')?.focus(); }
+  else if (document.activeElement === document.body) $('#avisos')?.focus();
+}
+function avpPintarCaja(){
+  let c = $('#avp-caja');
+  $('#avisos')?.setAttribute('aria-expanded', String(!!AVP.abierta));
+  if (!AVP.abierta){ c?.remove(); return; }
+  if (!c){
+    document.body.insertAdjacentHTML('beforeend', '<div class="avp-caja" id="avp-caja" role="dialog" aria-label="Avisos"></div>');
+    c = $('#avp-caja'); c.addEventListener('click', avpClic);
+  }
+  const l = AVP.d?.avisos || [];
+  const f = c.contains(document.activeElement) ? document.activeElement : null;
+  const foco = f ? `[data-avp="${f.dataset.avp || ''}"]${f.dataset.id ? `[data-id="${Number(f.dataset.id)}"]` : ''}` : null;
+  c.innerHTML = `<div class="avp-cab"><b>Avisos</b>
+      ${l.length ? '<button type="button" class="avp-enl" data-avp="todos">Borrar todos</button>' : ''}
+      <button type="button" class="avp-enl" data-avp="ajustes">Ajustes</button>
+      <button type="button" class="av-x" data-avp="cerrar" aria-label="Cerrar">×</button></div>
+    ${!AVP.d ? `<p class="avp-vacio">Cargando…</p>` : l.length ? `<ul class="avp-lista">${l.map(a => `<li class="avp-fila">
+      <button type="button" class="avp-ir" data-avp="ir" data-id="${Number(a.id)}"><b>${esc(a.titulo)}</b>${a.texto ? `<small>${esc(a.texto)}</small>` : ''}<time>${esc(avpFecha(a.renovado_en))}</time></button>
+      <button type="button" class="av-x" data-avp="borrar" data-id="${Number(a.id)}" aria-label="Borrar este aviso">×</button></li>`).join('')}</ul>`
+      : '<p class="avp-vacio">No tienes nada pendiente.</p>'}`;
+  if (foco) (c.querySelector(foco) || c.querySelector('[data-avp="cerrar"]'))?.focus();
+}
+async function avpClic(e){
+  const b = e.target.closest('[data-avp]'); if (!b) return;
+  const k = b.dataset.avp, id = Number(b.dataset.id);
+  if (k === 'cerrar') return avpAbrirCaja(false);
+  if (k === 'ajustes'){ avpAbrirCaja(false); return avpIrAjustes('movil'); }
+  if (k === 'ir'){ const a = AVP.d?.avisos?.find(x => Number(x.id) === id); avpAbrirCaja(false); if (a) await avpIr(a); return; }
+  if ((k === 'borrar' || k === 'todos') && AVP.d){
+    const antes = AVP.d.avisos, slug = TENANT?.slug;
+    AVP.d.avisos = k === 'todos' ? [] : antes.filter(x => Number(x.id) !== id);
+    avpPintarBoton(); avpPintarCaja();
+    const { error } = await (k === 'todos' ? supabase.rpc('mt_panel_avisos_borrar_todos', { p_slug: slug })
+                                           : supabase.rpc('mt_panel_aviso_borrar', { p_slug: slug, p_id: id })).catch(err => ({ error: err }));
+    if (error){
+      if (TENANT?.slug === slug){ AVP.d.avisos = antes; avpPintarBoton(); avpPintarCaja(); }
+      coAviso('No se ha podido borrar. Inténtalo otra vez.', false, 4000);
+    } else avpLimpiarMovil();
+  }
+}
+// A dónde lleva cada aviso (ir_a lo pone la base: {v, hilo | ref | lead | aj}).
+async function avpIr(a){
+  const ir = a?.ir_a || {};
+  try {
+    if ((ir.v === 'correo' || ir.v === 'idealista') && ir.hilo){ await avpAbrirHilo(ir.v, String(ir.hilo)); return true; }
+    if ((ir.v === 'convs' || ir.v === 'chatweb') && ir.ref){ await avIr({ ref: ir.ref, web: ir.v === 'chatweb' }); return true; }
+    if (ir.v === 'embudo' && ir.lead){ await avIr({ tipo: 'lead', id: Number(ir.lead) }); return true; }
+    if (ir.v === 'ajustes'){ await avpIrAjustes(ir.aj || 'general'); return true; }
+    if (ir.v){ await irA(ir.v); return true; }
+  } catch (e) { coAviso('No se ha podido abrir. Inténtalo otra vez.', false, 4000); }
+  return false;
+}
+async function avpIrAjustes(tab){ AJ_TAB = tab; if (VISTA === 'ajustes') await pintarAjustes(true); else await irA('ajustes'); }
+// Como el aviso de correo nuevo (crSeVa): carpeta del hilo, apartado (Correo o Portales) y el correo abierto.
+async function avpAbrirHilo(v, id){
+  if (!CO.real || CO.real.slug !== crSlug()) await coCargarReal().catch(() => false);
+  CO.realTab = 'bandeja'; CO.realBusca = '';
+  const hv = (CO.real?.hilos || []).find(x => String(x.id) === id);
+  if (hv){ CO.realCarpeta = crCarpetaDe(hv); CO.realAbierto = hv.id; crMarcarVisto(hv.id); } else CO.realCarpeta = 'nuevos';
+  const destino = hv ? (crEsIdealista(hv) ? 'idealista' : 'correo') : v;
+  if (VISTA !== destino) await irA(destino); else coPintarReal();
+  if (hv && !coLector()) crAbrirVentana(hv.id);
+  if (!hv) coAviso('Ese correo ya no está en la bandeja: puede que ya esté resuelto.', false, 5000);
+}
+// Al tocar la notificación del móvil: …/#aviso=<id>&t=<slug> (o #avisos si era un resumen).
+function avpLeerHash(){
+  const p = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+  if (p.has('aviso')) return { id: Number(p.get('aviso')) || null, slug: (p.get('t') || '').trim() };
+  if (p.has('avisos')) return { id: null, slug: '', movil: p.get('avisos') === 'movil' };
+  return null;
+}
+// true si ha abierto una pantalla; si no (ya resuelto, borrado o un resumen), abre la lista encima de lo que haya y da false.
+async function avpAbrirAviso(id, slug){
+  if (slug && TENANT?.slug && slug !== TENANT.slug){ coAviso('Ese aviso es de otra empresa: entra en ella para verlo.', false, 6000); return false; }
+  await avpCargar();
+  const a = id ? AVP.d?.avisos?.find(x => Number(x.id) === Number(id)) : null;
+  if (a && await avpIr(a)) return true;
+  if (AVP.d) avpAbrirCaja(true);
+  return false;
+}
+// Quita del móvil las notificaciones de esta empresa que ya están resueltas o borradas.
+async function avpLimpiarMovil(){
+  try {
+    if (!AVP.d || !TENANT?.slug || !('serviceWorker' in navigator)) return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    reg?.active?.postMessage({ tipo: 'limpiar', slug: TENANT.slug, abiertos: AVP.d.avisos.map(a => a.id) });
+  } catch {}
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.tipo !== 'aviso') return;
+  // Se deja en la dirección: si la pestaña está en la entrada o con la sesión caducada, lo recoge
+  // abrirDesdeEnlace al entrar; si es de otra empresa y quien mira es del equipo, entra en ella.
+  const h = d.tipo_aviso === 'prueba' ? 'avisos=movil' : d.aviso ? `aviso=${encodeURIComponent(d.aviso)}&t=${encodeURIComponent(d.slug || '')}` : 'avisos';
+  history.replaceState(null, '', location.pathname + location.search + '#' + h);
+  if (TENANT && $('#app')?.style.display === 'block') abrirDesdeEnlace();
+});
+// Al salir, este móvil deja de recibir avisos de la cuenta (no se queda enseñando textos de clientes
+// en la pantalla bloqueada). Con tope de tiempo: salir no puede quedarse esperando a la red.
+async function avpOlvidarMovil(){
+  try {
+    const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub) return;
+    await Promise.race([supabase.rpc('mt_panel_push_quitar', { p_endpoint: sub.endpoint }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+    await sub.unsubscribe().catch(() => {});
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TENANT && $('#app')?.style.display === 'block') avpCargar(); });
+document.addEventListener('click', e => {
+  if (!AVP.abierta || !e.target.isConnected) return;
+  if (e.target.closest('#avisos')){ return; }
+  if (!e.target.closest('#avp-caja')) avpAbrirCaja(false);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && AVP.abierta){ avpAbrirCaja(false); $('#avisos')?.focus(); } });
+$('#avisos')?.addEventListener('click', () => avpAbrirCaja(!AVP.abierta));
+
+/* ---- Configuración › Avisos al móvil ---- */
+const avpBytes = b64 => { const s = atob(String(b64).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - String(b64).length % 4) % 4)); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+function avpMismaClave(sub, clave){
+  try { const k = new Uint8Array(sub.options.applicationServerKey); return k.length === clave.length && k.every((x, i) => x === clave[i]); } catch { return false; }
+}
+function avpDispositivo(){
+  const u = navigator.userAgent;
+  const que = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || avpIos() ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Otro';
+  const nav = /Edg\//.test(u) ? 'Edge' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+  return (que + (nav ? ' · ' + nav : '') + (avpInstalada() ? ' · app' : '')).slice(0, 80);
+}
+async function avpAjustesCargar(aviso){
+  if (!$('#aj-movil')) return;
+  const r = { soporta: avpSoporta(), ios: avpIos(), instalada: avpInstalada(), permiso: 'Notification' in window ? Notification.permission : 'no', sub: null, estado: null, clave: null, error: false };
+  try {
+    const listas = AVP.d ? Promise.resolve() : avpCargar();
+    if (r.soporta){
+      const reg = await avpSw();
+      r.sub = reg ? await reg.pushManager.getSubscription() : null;
+      const [k, est] = await Promise.all([supabase.rpc('mt_panel_push_clave'),
+        r.sub ? supabase.rpc('mt_panel_push_estado', { p_endpoint: r.sub.endpoint }) : Promise.resolve({ data: null })]);
+      if (k.error || est.error) r.error = true;
+      r.clave = k.data || null; r.estado = est.data || null;
+    }
+    await listas;
+  } catch (e) { r.error = true; }
+  AVP.aj = r;
+  const caja = $('#aj-movil'); if (!caja) return;
+  caja.innerHTML = avpAjustesHtml();
+  if (aviso) $('#msgavpm') && ($('#msgavpm').textContent = aviso);
+}
+function avpAjustesHtml(){
+  const r = AVP.aj, d = AVP.d;
+  if (!r || !d) return `<div class="panel">${esqueleto()}</div>`;
+  const b = (k, t, sec) => `<button type="button" class="${sec ? 'cbtn sec' : 'btn corto'}" data-avpm="${k}">${t}</button>`;
+  let estado = '', botones = '';
+  if (!r.soporta){
+    estado = r.ios && !r.instalada
+      ? 'En el iPhone, los avisos solo llegan con el panel en la pantalla de inicio: ábrelo en Safari, toca Compartir › «Añadir a pantalla de inicio», entra desde ese icono y vuelve aquí.'
+      : 'Este navegador no puede recibir avisos. Prueba con Chrome en Android o con el panel en la pantalla de inicio del iPhone.';
+  } else if (r.permiso === 'denied'){
+    estado = 'Has bloqueado los avisos del panel en este navegador. Para recibirlos, permítelos en sus ajustes' + (r.ios ? ' (en el iPhone: Ajustes › Notificaciones › Simplia).' : '.');
+  } else if (r.error){
+    estado = 'No se ha podido comprobar este móvil. Vuelve a entrar en este apartado en un momento.';
+  } else if (!r.clave){
+    estado = 'Los avisos al móvil aún no están listos: falta un paso de nuestro lado.';
+  } else if (r.sub && r.estado?.suscrito){
+    estado = 'Este móvil recibe avisos.';
+    botones = b('probar', 'Mandarme un aviso de prueba') + b('quitar', 'Dejar de recibirlos aquí', true);
+  } else if (r.sub){
+    estado = 'Este móvil ya no recibe avisos (dejaron de llegar). Vuelve a activarlos.';
+    botones = b('activar', 'Volver a activarlos');
+  } else {
+    estado = 'Este móvil aún no recibe avisos.';
+    botones = b('activar', 'Recibir avisos en este móvil');
+  }
+  const modo = d.modo === 'nada' ? 'Los avisos al móvil están apagados para tu empresa.'
+    : d.modo === 'pruebas' && !d.operador ? 'Los avisos al móvil están en pruebas: de momento solo llega el aviso de prueba.' : '';
+  const tipos = Object.entries(d.tipos || {});
+  const fila = ([k, t]) => `<label class="co-interr"><input type="checkbox" data-avptipo="${esc(k)}" ${d.quiere?.[k] ? 'checked' : ''}><span>${esc(t.nombre)}</span></label>`;
+  const hora = (id, v) => `<select id="${id}" aria-label="${id === 'avp-desde' ? 'Desde' : 'Hasta'}"><option value="">—</option>${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${v === h ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select>`;
+  return `<div class="panel">
+      <h3>En este móvil</h3>
+      <p class="avp-estado">${esc(estado)}</p>
+      ${modo ? `<p class="hint">${esc(modo)}</p>` : ''}
+      ${botones ? `<div class="acc">${botones}</div>` : ''}
+      <span id="msgavpm" class="msg-ok" role="status" aria-live="polite"></span>
+    </div>
+    <div class="panel">
+      <h3>Qué te llega al móvil</h3>
+      <p class="hint">Lo que necesita que hagas algo sale siempre en la campana.</p>
+      <div class="cr-prefs">${tipos.filter(([, t]) => t.accion).map(fila).join('')}</div>
+      <p class="hint">Lo que ya lleva el asistente sale en la campana y en el móvil solo si lo enciendes.</p>
+      <div class="cr-prefs">${tipos.filter(([, t]) => !t.accion).map(fila).join('')}</div>
+      <div class="avp-silencio"><span>Sin avisos al móvil de</span>${hora('avp-desde', d.prefs?.silencio_desde ?? null)}<span>a</span>${hora('avp-hasta', d.prefs?.silencio_hasta ?? null)}</div>
+      <span id="msgavp" class="msg-ok" role="status" aria-live="polite"></span>
+    </div>`;
+}
+async function avpGuardarPrefs(){
+  const slug = TENANT?.slug, m = $('#msgavp');
+  const push = {};
+  document.querySelectorAll('[data-avptipo]').forEach(c => { push[c.dataset.avptipo] = c.checked; });
+  const num = id => { const v = $(id)?.value; return v === '' || v == null ? null : Number(v); };
+  if (m) m.textContent = 'Guardando…';
+  const { data, error } = await supabase.rpc('mt_panel_avisos_prefs_guardar', { p_slug: slug, p: { push, silencio_desde: num('#avp-desde'), silencio_hasta: num('#avp-hasta') } }).catch(err => ({ error: err }));
+  if (TENANT?.slug !== slug) return;
+  if (error){ if ($('#msgavp')) $('#msgavp').textContent = 'No se ha podido guardar. Inténtalo otra vez.'; return; }
+  AVP.d = data; avpPintarBoton();
+  if ($('#msgavp')) $('#msgavp').textContent = 'Guardado.';
+}
+async function avpActivar(btn){
+  const msg = t => { const m = $('#msgavpm'); if (m) m.textContent = t; };
+  btn.disabled = true;
+  try {
+    // El permiso va primero, pegado al toque: Safari solo lo pide si viene de un toque.
+    const permiso = await Notification.requestPermission();
+    if (permiso !== 'granted') return avpAjustesCargar(permiso === 'denied' ? '' : 'Sin permiso no te podemos avisar. Vuelve a probar cuando quieras.');
+    const reg = await avpSw(); if (!reg) throw new Error('sin service worker');
+    await navigator.serviceWorker.ready;
+    const clave = avpBytes(AVP.aj.clave);
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && !avpMismaClave(sub, clave)){ await sub.unsubscribe().catch(() => {}); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave });
+    const j = sub.toJSON();
+    const { error } = await supabase.rpc('mt_panel_push_guardar', { p: { endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth, dispositivo: avpDispositivo() } });
+    if (error) throw error;
+    AVP.d = null; await avpCargar();
+    await avpAjustesCargar('Listo. Mándate un aviso de prueba para ver cómo llega.');
+  } catch (e) {
+    msg('No se ha podido activar. Inténtalo otra vez.'); btn.disabled = false;
+  }
+}
+async function avpQuitar(btn){
+  btn.disabled = true;
+  try {
+    const reg = await avpSw(), sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (sub){
+      const { error } = await supabase.rpc('mt_panel_push_quitar', { p_endpoint: sub.endpoint });
+      if (error) throw error;
+      await sub.unsubscribe().catch(() => {});
+    }
+    await avpAjustesCargar('Este móvil ya no recibirá avisos.');
+  } catch (e) { const m = $('#msgavpm'); if (m) m.textContent = 'No se ha podido quitar. Inténtalo otra vez.'; btn.disabled = false; }
+}
+async function avpProbar(btn){
+  const m = $('#msgavpm'); btn.disabled = true;
+  const { data, error } = await supabase.rpc('mt_panel_push_probar', { p_slug: TENANT?.slug }).catch(err => ({ error: err }));
+  btn.disabled = false; if (!m) return;
+  m.textContent = error ? 'No se ha podido mandar. Inténtalo otra vez.'
+    : data?.ok ? 'Enviado. Te llegará en menos de un minuto.'
+    : data?.motivo === 'apagado' ? 'Los avisos al móvil están apagados para tu empresa.'
+    : data?.motivo === 'sin_movil' ? 'Activa primero los avisos en este móvil.'
+    : data?.motivo === 'espera' ? 'Espera unos segundos antes de probar otra vez.' : 'No se ha podido mandar.';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-avpm]'); if (!b || !$('#aj-movil')?.contains(b)) return;
+  const k = b.dataset.avpm;
+  if (k === 'activar') avpActivar(b); else if (k === 'quitar') avpQuitar(b); else if (k === 'probar') avpProbar(b);
+});
+document.addEventListener('change', e => {
+  if (e.target.closest('#aj-movil') && (e.target.matches('[data-avptipo]') || e.target.matches('#avp-desde, #avp-hasta'))) avpGuardarPrefs();
+});
+
 // «Hay cambios nuevos: actualizar». Si al pulsarlo hay algo a medias, se pregunta antes.
 function avCambios(on){
   const b = $('#av-cambios');
@@ -6268,7 +6621,9 @@ async function rtConectar(){
     RT = supabase.channel('panel:' + TENANT.slug, { config: { private: true } })
       .on('broadcast', { event: 'mensaje' }, m => { avLlega('mensaje', m); clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
       .on('broadcast', { event: 'lead' }, m => { avLlega('lead', m); clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
+      .on('broadcast', { event: 'aviso' }, () => { clearTimeout(AVP.rt); AVP.rt = setTimeout(avpCargar, 400); })   // 21/12 (SQL 593): la campana
       .subscribe();
+    avpCargar();
   } catch (e) { RT = null; RT_SLUG = null; }
 }
 // 18/12: si se está escribiendo o hay una ventana abierta no se repinta nada, pero ya no se
@@ -6288,6 +6643,7 @@ function rtPonerAlDia(){
 function tic30(){
   rtConectar();
   if (document.hidden) return;
+  if (Date.now() - AVP.t > 120000) avpCargar();   // 21/12 (SQL 593): la campana, por si el canal se cae
   // Correo: se mira siempre, para que el número de la pestaña esté al día.
   // Solo cambia la lista: lo que se esté escribiendo no se toca.
   // 25/11: con datos reales lo hace crSondear (antes se recargaba y repintaba todo cada 20 s: la pantalla vibraba).
@@ -6333,6 +6689,7 @@ $('#salir').addEventListener('click', async () => {
   // 30/11 (auditoría): al salir no queda nada del correo en este navegador (ordenadores compartidos).
   try { Object.keys(sessionStorage).filter(k => /^(cr-edit:|simplia:correo:)/.test(k)).forEach(k => sessionStorage.removeItem(k)); } catch {}
   try { Object.keys(localStorage).filter(k => /^(simplia:(correo|prueba):|cr-visto:)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
+  await avpOlvidarMovil();   // 21/12 (SQL 593)
   await supabase.auth.signOut();
   location.reload();
 });
@@ -16061,6 +16418,7 @@ async function arrancar(){
     return;
   }
   TENANT = t;
+  avpCargar();   // 21/12 (SQL 593): la campana, ya con la empresa que toca
   phQuien();   // PostHog (03/12): empresa y rol de quien mira, también al cambiar de empresa
   opFranja();
   // El rol y los ajustes se guardan para que los bloques del Latido
@@ -16151,6 +16509,18 @@ function leerTope(){
   return (p.get('tope') || '').trim() || null;
 }
 async function abrirDesdeEnlace(){
+  // 21/12 (SQL 593): se ha tocado una notificación del móvil (…/#aviso=<id>&t=<slug>).
+  const av = avpLeerHash();
+  if (av){
+    // De otra empresa y quien mira es del equipo: entra en ella (arrancar vuelve aquí con la dirección intacta).
+    if (av.slug && OP.activo && TENANT?.slug !== av.slug && !AVP.entrando){
+      AVP.entrando = true;
+      try { if (await opEntrar(av.slug) !== false) return true; } finally { AVP.entrando = false; }
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (av.movil){ await avpIrAjustes('movil'); return true; }
+    return await avpAbrirAviso(av.id, av.slug);
+  }
   const tope = leerTope();
   if (tope){
     if (OP.activo && TENANT?.slug !== tope){
@@ -18375,6 +18745,7 @@ async function pintarAjustes(silencioso){
    
     ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ...(plEquipoSale() ? [['equipo', 'Tu equipo']] : []),
     ...(cxEnPantallas() && PL.conex ? cxFilas().filter(f => CX_AJ[f.id]).map(f => ['cx-' + f.id, CX_AJ[f.id]]) : []),   // 15/12: lo que estaba en Conexiones
+    ...(AVP.falta ? [] : [['movil', 'Avisos al móvil']]),   // 21/12 · SQL 593
     ['datos', 'Tus datos']];   // 15/12: Tu equipo, aquí   // CRM 2026 · 03/12: «Integraciones» pasa a Conexiones; «Tus datos»: fase 6
   if (!pestanas.some(([k]) => k === AJ_TAB) && !(AJ_TAB.startsWith('cx-') && cxEnPantallas() && !cxFresco())) AJ_TAB = 'general';
   const ver = k => AJ_TAB === k;
@@ -18409,6 +18780,8 @@ async function pintarAjustes(silencioso){
     ${ver('correo') ? `<div class="co-real aj-correo">${correoListo ? crConfiguracion()
         : `<div class="vacio">${CO.realEstado === 'error' ? 'No se ha podido cargar. Vuelve a entrar en este apartado en un momento.'
           : CO.realEstado === 'cargando' ? 'Cargando…' : 'Esta empresa aún no tiene un buzón de correo conectado.'}</div>`}</div>` : ''}
+
+    ${ver('movil') ? `<div id="aj-movil">${avpAjustesHtml()}</div>` : ''}
 
     ${ver('datos') ? plDatosHtml() : ''}
     ${AJ_TAB.startsWith('cx-') ? `<div class="cx-solo aj-cx"><div id="cx-det">${PL.conex ? '' : cxFallo() ? CX_FALLO : esqueleto()}</div></div>` : ''}
@@ -18568,6 +18941,7 @@ async function pintarAjustes(silencioso){
   // más que lo de siempre, y sin esqueleto.
   document.querySelectorAll('[data-aj]').forEach(b =>
     b.addEventListener('click', () => { AJ_TAB = b.dataset.aj; pintarAjustes(true); }));
+  if (ver('movil')) avpAjustesCargar();   // 21/12 · SQL 593
   if (ver('equipo')) plEquipo();   // 15/12: Tu equipo se trae al abrir su apartado
   if (AJ_TAB.startsWith('cx-') && PL.conex){ PL.cx = AJ_TAB.slice(3); cxDetPintar(); }
   // Las pestañas de las conexiones dependen de lo que trae el plan: se cargan una vez y se repinta
@@ -22599,6 +22973,7 @@ async function waEnviar(){
      al guardar cada una (SQL 251 y 256).
    ===================================================================== */
 const AJ_ICO = {
+  movil: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
   'cx-correo': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   'cx-avisos': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg>',
   'cx-clientes': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>',

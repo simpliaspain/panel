@@ -1728,6 +1728,103 @@ await seccion('Cliente · notas: escribir mientras se guarda y cerrar a medias (
   NOTAS_RETRASO = 0; p.w.close();
 });
 
+/* ---------- 21/12 · SQL 593: campana de avisos y Configuración › Avisos al móvil ---------- */
+const AVISOS = { lista: [], borrados: [], prefs: [], falta: false };
+const AV_TIPOS = { correo_revisar: { accion: true, nombre: 'Correos por revisar' }, traspaso: { accion: true, nombre: 'Alguien quiere hablar con una persona' },
+                   lead_nuevo: { accion: false, nombre: 'Leads nuevos (los atiende el asistente)' } };
+const avisosResp = (p) => ({ avisos: AVISOS.lista.map(x => ({ ...x })), tipos: AV_TIPOS, rol: 'admin',
+  prefs: { push: p?.push || {}, silencio_desde: p?.silencio_desde ?? null, silencio_hasta: p?.silencio_hasta ?? null },
+  quiere: { correo_revisar: true, traspaso: true, lead_nuevo: !!p?.push?.lead_nuevo }, modo: 'pruebas', operador: false, dispositivos: 0 });
+function rpcAvisos(fn, a){
+  if (fn.startsWith('mt_panel_') && AVISOS.falta) return { __fallo: 'sinfuncion' };
+  switch (fn){
+    case 'mt_panel_avisos_lista': return avisosResp();
+    case 'mt_panel_aviso_borrar': AVISOS.borrados.push(a.p_id); AVISOS.lista = AVISOS.lista.filter(x => x.id !== a.p_id); return { ok: true };
+    case 'mt_panel_avisos_borrar_todos': AVISOS.borrados.push('todos'); AVISOS.lista = []; return { ok: true };
+    case 'mt_panel_avisos_prefs_guardar': AVISOS.prefs.push(a.p); return avisosResp(a.p);
+    case 'mt_panel_push_clave': return null;
+    case 'mt_resumen_servicio': return [{ cliente:'Oficinas YA!', slug:'oficinasya', ajustes:{}, puede_escribir:true, rol:'admin' }];
+  }
+  return rpcCliente(fn, a);
+}
+
+await seccion('Cliente · campana de avisos (SQL 593)', async () => {
+  AVISOS.falta = false; AVISOS.borrados.length = 0; AVISOS.prefs.length = 0;
+  AVISOS.lista = [
+    { id: 11, tipo: 'traspaso', titulo: 'Quiere hablar con una persona', texto: 'Persona 7 · WhatsApp', ir_a: { v: 'convs', ref: PERSONAS[0].user_ref }, cuantos: 1, renovado_en: ahora() },
+    { id: 12, tipo: 'lead_nuevo', titulo: 'Lead nuevo', texto: 'Persona 8 · Formulario web', ir_a: { v: 'embudo', lead: 8 }, cuantos: 1, renovado_en: ahora() },
+    { id: 13, tipo: 'correo_revisar', titulo: 'Correo por revisar', texto: 'Respuesta a <b>Olga</b>', ir_a: { v: 'correo', hilo: 'h1' }, cuantos: 1, renovado_en: ahora() }];
+  const p = await entrarCliente(1400, rpcAvisos);
+  await espera(TIC);
+  comprobar('la campana sale con el número de avisos', !p.$('#avisos').hidden && leerTexto(p, '#avisos-n') === '3', true);
+  comprobar('escucha los cambios de avisos', typeof p.w.__canal?.aviso === 'function', true);
+  p.$('#avisos').click(); await espera(60);
+  comprobar('al pulsarla se abre la lista', p.w.document.querySelectorAll('#avp-caja .avp-fila').length, 3);
+  comprobar('lo que viene de fuera va como texto', /Respuesta a <b>Olga<\/b>/.test(leerTexto(p, '#avp-caja')) && !p.$('#avp-caja small b'), true);
+  p.$('#avp-caja [data-avp="borrar"][data-id="13"]').click(); await espera(60);
+  comprobar('borrar uno lo quita de la lista y de la base', p.w.document.querySelectorAll('#avp-caja .avp-fila').length === 2 && AVISOS.borrados.includes(13), true);
+  comprobar('y baja el número', leerTexto(p, '#avisos-n'), '2');
+  p.$('#avp-caja [data-avp="ir"][data-id="12"]').click(); await espera(350);
+  comprobar('un aviso de lead abre el lead en Leads', p.$('nav button[data-v="embudo"]')?.classList.contains('on') && !!p.$('#crm-cajon.on #f_notas'), true);
+  comprobar('y la lista se cierra', !!p.$('#avp-caja'), false);
+  AVISOS.lista.push({ id: 14, tipo: 'traspaso', titulo: 'Quiere hablar con una persona', texto: 'Persona 9 · WhatsApp', ir_a: { v: 'convs', ref: PERSONAS[2].user_ref }, cuantos: 1, renovado_en: ahora() });
+  p.w.__canal.aviso({ payload: { id: 14, tipo: 'traspaso', abierto: true } }); await espera(600);
+  comprobar('un aviso nuevo por el canal sube el número', leerTexto(p, '#avisos-n'), '3');
+  p.$('#avisos').click(); await espera(40);
+  p.$('main')?.click(); await espera(40);
+  comprobar('un clic fuera cierra la lista', !!p.$('#avp-caja'), false);
+  p.$('#avisos').click(); await espera(40);
+  p.$('#avp-caja [data-avp="todos"]').click(); await espera(80);
+  comprobar('«Borrar todos» la deja vacía y sin número', /No tienes nada pendiente/.test(leerTexto(p, '#avp-caja')) && p.$('#avisos-n').hidden && AVISOS.borrados.includes('todos'), true);
+  p.$('#avp-caja [data-avp="ajustes"]').click(); await espera(400);
+  comprobar('«Ajustes» lleva a Configuración › Avisos al móvil', p.$('[data-aj="movil"]')?.classList.contains('on') && !!p.$('#aj-movil .panel h3'), true);
+  comprobar('sin un navegador que pueda, lo dice', /no puede recibir avisos|pantalla de inicio/.test(leerTexto(p, '#aj-movil')), true);
+  comprobar('lo informativo, apagado por defecto', p.$('#aj-movil [data-avptipo="lead_nuevo"]')?.checked, false);
+  const c = p.$('#aj-movil [data-avptipo="lead_nuevo"]'); c.checked = true; c.dispatchEvent(new p.w.Event('change', { bubbles: true })); await espera(80);
+  comprobar('encenderlo lo guarda sin tocar lo demás', AVISOS.prefs.at(-1)?.push?.lead_nuevo === true && AVISOS.prefs.at(-1)?.push?.correo_revisar === true, true);
+  comprobar('y dice «Guardado»', leerTexto(p, '#msgavp'), 'Guardado.');
+  const d = p.$('#avp-desde'); d.value = '22'; d.dispatchEvent(new p.w.Event('change', { bubbles: true })); await espera(80);
+  comprobar('las horas de silencio se guardan', AVISOS.prefs.at(-1)?.silencio_desde, 22);
+  p.w.close();
+});
+
+// Al tocar una notificación con el panel cerrado: …/#aviso=<id>&t=<slug>
+async function entrarConEnlace(hash){
+  const p = montar(INDEX, 1400, rpcAvisos, w => w.history.replaceState(null, '', '/staging/' + hash));
+  leaflet(p.w);
+  p.$('#login').style.display = 'none'; p.$('#app').style.display = 'block';
+  await p.ev('arrancar()'); await espera(400);
+  return p;
+}
+await seccion('Cliente · tocar una notificación del móvil (SQL 593)', async () => {
+  AVISOS.falta = false;
+  AVISOS.lista = [{ id: 21, tipo: 'traspaso', titulo: 'Quiere hablar con una persona', texto: 'Persona 7 · WhatsApp', ir_a: { v: 'convs', ref: PERSONAS[0].user_ref }, cuantos: 1, renovado_en: ahora() }];
+  let p = await entrarConEnlace('#aviso=21&t=oficinasya');
+  comprobar('abre la pantalla del aviso', p.$('nav button[data-v="convs"]')?.classList.contains('on'), true);
+  comprobar('y limpia la dirección', p.w.location.hash, '');
+  p.w.close();
+  p = await entrarConEnlace('#aviso=99&t=oficinasya');
+  comprobar('si ya está resuelto, el Latido se pinta igual (no se queda cargando)', latidoPintado(p), true);
+  comprobar('y enseña la lista de lo que queda', !!p.$('#avp-caja .avp-fila[data-id], #avp-caja .avp-fila'), true);
+  p.w.close();
+  p = await entrarConEnlace('#avisos=movil');
+  comprobar('el aviso de prueba lleva a Configuración › Avisos al móvil', p.$('[data-aj="movil"]')?.classList.contains('on'), true);
+  p.w.close();
+  p = await entrarConEnlace('#aviso=21&t=otra-empresa');
+  comprobar('de otra empresa, sin ser del equipo: lo dice y pinta el Latido', latidoPintado(p), true);
+  p.w.close();
+});
+
+await seccion('Cliente · sin el SQL 593: sin campana ni pestaña', async () => {
+  AVISOS.falta = true;
+  const p = await entrarCliente(1400, rpcAvisos);
+  await espera(TIC);
+  comprobar('sin las funciones, la campana no sale', p.$('#avisos').hidden, true);
+  await ir(p, 'ajustes'); await espera(200);
+  comprobar('ni la pestaña Avisos al móvil', !!p.$('[data-aj="movil"]'), false);
+  AVISOS.falta = false; p.w.close();
+});
+
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
 if (MAL) console.log('  Algo se pierde al refrescar. NO despliegues.\n');
 process.exit(MAL ? 1 : 0);
