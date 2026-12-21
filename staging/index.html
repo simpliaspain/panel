@@ -4985,6 +4985,219 @@ function sxSonidos(op = {}) {
   return { sonar, nombres: Object.keys(SX_SONIDOS) };
 }
 /* <<< COMPARTIDO sonidos */
+/* >>> COMPARTIDO avisos huella=8708c886788b */
+/* =====================================================================
+   Avisos en pantalla (pieza común, 21/12/2026). Lo que hacía cada web por su lado, una sola vez:
+   la pila de tarjetas de abajo a la derecha y la franja «Sin conexión». El aspecto (las clases,
+   el HTML de cada tarjeta y su CSS) lo pone cada web; aquí solo cómo se comportan.
+
+   const pila = sxPila({ zona, tarjetaMas, max, ms, msAlSalir, nuevosArriba, siLlena, entra, sale, masSeVa })
+     zona()          el contenedor (la web lo crea la primera vez y lo devuelve; puede volver a crearlo)
+     tarjetaMas(n)   la tarjeta «Y n más» (un elemento); la pila la cambia cuando cambia n
+     max             cuántas a la vez (3)               ms          cuánto duran (8000)
+     msAlSalir       lo que les queda al quitar el ratón o el foco de encima (ms / 2)
+     nuevosArriba    true: la nueva arriba; false: abajo (encima de «Y n más»)
+     siLlena         'quitarVieja': entra la nueva y la más vieja pasa a «Y n más»;
+                     'contar': la nueva no se enseña, solo cuenta en «Y n más»
+     entra / sale    la clase que se pone al entrar (p. ej. 'on') y la que se pone al irse ('sale');
+                     con entra y sin sale, al irse se quita la de entrar
+     masSeVa         ¿«Y n más» se va sola como las demás? Si no, se va cuando no queda ninguna
+   pila.poner(clave, el) → la tarjeta (o null si solo se ha contado). Si ya hay una con esa clave,
+                           no pone otra: le da más tiempo y devuelve la que había (la web cambia su texto)
+   pila.quitar(clave) · pila.quitarTodas() · pila.quitarMas() · pila.tiene(clave) · pila.claves()
+
+   sxFranjaRed({ clase, id, siempre, alVolver(estaba) })
+     La franja de arriba con SX_TEXTOS.sinRed mientras no hay conexión. siempre: se crea al cargar
+     (escondida); si no, la primera vez que hace falta. alVolver(estaba) al volver la red
+     (estaba: si la franja se estaba viendo).
+   ===================================================================== */
+const SX_TEXTOS = {
+  sinRed: 'Sin conexión a internet. Lo que hagas ahora no se guardará hasta que vuelva.',
+  recuperada: 'Conexión recuperada.',
+  cambios: 'Hay cambios nuevos: actualizar',
+};
+const SX_MAS = Symbol('mas');
+
+function sxPila(op = {}) {
+  const o = { max: 3, ms: 8000, nuevosArriba: true, siLlena: 'quitarVieja', entra: '', sale: 'sale', masSeVa: true, ...op };
+  const msAlSalir = o.msAlSalir ?? o.ms / 2;
+  const tarjetas = new Map();   // clave → { k, el, t, encima }, de la más vieja a la más nueva
+  let mas = 0;
+  let rMas = null;
+
+  const temporizar = (r, ms) => { clearTimeout(r.t); r.t = setTimeout(() => (r.k === SX_MAS ? quitarMas() : quitar(r.k)), ms); };
+  function vigilar(r) {
+    const quieta = () => { r.encima = true; clearTimeout(r.t); };
+    const sigue = () => { r.encima = false; temporizar(r, msAlSalir); };
+    r.el.addEventListener('mouseenter', quieta);
+    r.el.addEventListener('mouseleave', sigue);
+    r.el.addEventListener('focusin', quieta);
+    r.el.addEventListener('focusout', (e) => { if (!r.el.contains(e.relatedTarget)) sigue(); });
+  }
+  function irse(el) {
+    if (o.sale) el.classList.add(o.sale);
+    else if (o.entra) el.classList.remove(o.entra);
+    setTimeout(() => el.remove(), 220);
+  }
+  function entrar(el) {
+    if (!o.entra) return;
+    void el.offsetWidth;   // sin requestAnimationFrame: en una pestaña de fondo no corre y no se vería
+    el.classList.add(o.entra);
+  }
+  function pintarMas() {
+    if (!mas) { quitarMas(); return; }
+    if (typeof o.tarjetaMas !== 'function') return;
+    const el = o.tarjetaMas(mas);
+    if (rMas) { clearTimeout(rMas.t); rMas.el.replaceWith(el); } else o.zona().append(el);
+    if (o.entra) el.classList.add(o.entra);
+    rMas = { k: SX_MAS, el, encima: rMas?.encima || false };
+    if (o.masSeVa) { vigilar(rMas); if (!rMas.encima) temporizar(rMas, o.ms); }
+  }
+  function quitarMas() {
+    mas = 0;
+    if (!rMas) return;
+    clearTimeout(rMas.t);
+    irse(rMas.el);
+    rMas = null;
+  }
+  function poner(k, el) {
+    const ya = tarjetas.get(k);
+    if (ya) { if (!ya.encima) temporizar(ya, o.ms); return ya; }
+    if (tarjetas.size >= o.max && o.siLlena === 'contar') { mas++; pintarMas(); return null; }
+    const r = { k, el, encima: false };
+    tarjetas.set(k, r);
+    const z = o.zona();
+    if (o.nuevosArriba) z.prepend(el);
+    else z.insertBefore(el, rMas && rMas.el.parentNode === z ? rMas.el : null);
+    vigilar(r);
+    temporizar(r, o.ms);
+    entrar(el);
+    if (tarjetas.size > o.max) {
+      const vieja = tarjetas.values().next().value;
+      clearTimeout(vieja.t);
+      tarjetas.delete(vieja.k);
+      vieja.el.remove();
+      mas++;
+      pintarMas();
+    }
+    return r;
+  }
+  function quitar(k) {
+    const r = tarjetas.get(k);
+    if (!r) return;
+    clearTimeout(r.t);
+    tarjetas.delete(k);
+    irse(r.el);
+    if (!tarjetas.size && !o.masSeVa) quitarMas();
+  }
+  function quitarTodas() { [...tarjetas.keys()].forEach(quitar); quitarMas(); }
+  return { poner, quitar, quitarTodas, quitarMas, tiene: (k) => tarjetas.has(k), claves: () => [...tarjetas.keys()], cuantasMas: () => mas };
+}
+
+function sxFranjaRed(op = {}) {
+  let el = null;
+  function ver() {
+    const sin = navigator.onLine === false;
+    if (!el && (sin || op.siempre)) {
+      el = document.createElement('div');
+      el.className = op.clase || 'sx-sin-red';
+      if (op.id) el.id = op.id;
+      el.setAttribute('role', 'alert');
+      el.textContent = SX_TEXTOS.sinRed;
+      el.hidden = true;
+      document.body.append(el);
+    }
+    if (el) el.hidden = !sin;
+  }
+  window.addEventListener('offline', ver);
+  window.addEventListener('online', () => {
+    const estaba = !!el && !el.hidden;
+    ver();
+    if (op.alVolver) op.alVolver(estaba);
+  });
+  ver();
+  return { ver, elemento: () => el };
+}
+/* <<< COMPARTIDO avisos */
+/* >>> COMPARTIDO version huella=69da949484f0 */
+/* =====================================================================
+   Versión nueva (pieza común, 21/12/2026; nació en el panel el 01/12 y la Oficina la copió el 18/12).
+   Quien deja la pestaña abierta días también recibe lo nuevo, sin perder lo que hace:
+     · cada cierto tiempo (y al volver a la pestaña) se mira qué versión hay publicada;
+     · si es otra y no hay nada a medias, con la pestaña detrás o sin tocar nada en 45 s,
+       se recarga sola (la web guarda antes dónde estaba);
+     · si hay algo a medias, solo el aviso, y se vuelve a decidir cada poco.
+   Sin bucles: antes de recargar se apunta a qué versión se iba. Si al volver sigue la de antes
+   (una caché por el camino, la publicación aún llegando), por esa versión ya no se recarga sola.
+
+   sxVigilarVersion({ mia, mirar, ocupado, guardar, aviso, apuntar, clave, cada, primera,
+                      decidirCada, mirarAlVolver, soloVisible })
+     mia          la versión abierta (sin ella no se vigila: en local)
+     mirar()      async → la versión publicada, o null si no se sabe (sin red, una página de acceso…)
+     ocupado()    true si hay algo a medias          guardar()   antes de recargar
+     aviso(ver)   enseñar o quitar el aviso          apuntar(t)  para el registro de errores
+     clave        dónde se apunta la recarga (sessionStorage)
+     cada         cada cuánto se mira (15 min)       primera     la primera vez, a los N ms (null: no)
+     decidirCada  con la nueva vista, cada cuánto se vuelve a decidir (15 s)
+     mirarAlVolver  al volver a la pestaña se mira si hace más de esto (5 min)
+     soloVisible  la vuelta de «cada» solo mira con la pestaña delante (true)
+   → { mirarYDecidir, decidir, hayNueva }
+   ===================================================================== */
+const SX_QUIETO = 45 * 1000;
+
+// Qué se hace (sin efectos, para las pruebas): 'nada' | 'aviso' | 'recargar'.
+function sxQueHacer({ nueva, ocupado, oculta, quietoMs, bloqueada = false }) {
+  if (!nueva) return 'nada';
+  if (ocupado || bloqueada) return 'aviso';
+  if (oculta || quietoMs >= SX_QUIETO) return 'recargar';
+  return 'aviso';
+}
+
+// ¿Se recargó para ir a otra versión y no llegó? Devuelve a cuál iba (y lo borra: vale una vez).
+function sxRecargaFallida(mia, clave, caja = sessionStorage) {
+  let iba = null;
+  try { iba = caja.getItem(clave); caja.removeItem(clave); } catch { return null; }
+  return iba && iba !== mia ? iba : null;
+}
+function sxApuntarRecarga(version, clave, caja = sessionStorage) { try { caja.setItem(clave, version); } catch { /* nada */ } }
+
+function sxVigilarVersion(op) {
+  if (!op || !op.mia) return null;
+  const o = { cada: 15 * 60 * 1000, primera: 60 * 1000, decidirCada: 15 * 1000, mirarAlVolver: 5 * 60 * 1000, soloVisible: true,
+    apuntar: () => {}, guardar: () => {}, clave: 'sx:recarga-version', ...op };
+  let publicada = null;
+  let mirado = o.primera != null ? 0 : Date.now();   // sin primera vista, al volver a la pestaña se cuenta desde que se abrió
+  let ultimoToque = Date.now();
+  const hayNueva = () => !!(publicada && publicada !== o.mia);
+  const fallida = sxRecargaFallida(o.mia, o.clave);
+  if (fallida) o.apuntar(`Versión nueva: se recargó para ir a ${fallida} y sigue la ${o.mia}`);
+  const tocar = () => { ultimoToque = Date.now(); };
+  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input']) document.addEventListener(ev, tocar, { capture: true, passive: true });
+
+  function decidir() {
+    const que = sxQueHacer({ nueva: hayNueva(), ocupado: !!o.ocupado(), oculta: document.visibilityState === 'hidden',
+      quietoMs: Date.now() - ultimoToque, bloqueada: !!fallida && publicada === fallida });
+    o.aviso(que !== 'nada');
+    if (que === 'recargar') { o.guardar(); sxApuntarRecarga(publicada, o.clave); location.reload(); }
+    return que;
+  }
+  async function mirarYDecidir() {
+    mirado = Date.now();
+    if (navigator.onLine !== false) {
+      try { const v = await o.mirar(); if (v) publicada = String(v); } catch { /* sin red: ya se mirará */ }
+    }
+    return decidir();
+  }
+  if (o.primera != null) setTimeout(mirarYDecidir, o.primera);
+  setInterval(() => { if (!o.soloVisible || document.visibilityState === 'visible' || hayNueva()) mirarYDecidir(); }, o.cada);
+  setInterval(() => { if (hayNueva()) decidir(); }, o.decidirCada);
+  document.addEventListener('visibilitychange', () => {
+    if (hayNueva()) decidir();
+    else if (document.visibilityState === 'visible' && Date.now() - mirado > o.mirarAlVolver) mirarYDecidir();
+  });
+  return { mirarYDecidir, decidir, hayNueva };
+}
+/* <<< COMPARTIDO version */
 /* <<< COMPARTIDO */
 
 // 11/12: antes se llamaba URL y tapaba a la del navegador: fallaban el contrato en PDF, las fotos y la captura de «Avisar de un fallo».
@@ -5523,11 +5736,11 @@ document.addEventListener('click', e => {
      por persona aunque mande varios mensajes. No sale si ya se está viendo esa conversación
      ni con las respuestas a las pruebas del propio panel (avPrueba).
    · «Hay cambios nuevos: actualizar» (avCambios): llega algo mientras se escribe.
-   · Sin conexión (avRed): franja arriba en todo el panel; al volver, «Conexión recuperada».
+   · Sin conexión (sxFranjaRed, pieza común): franja arriba en todo el panel; al volver, «Conexión recuperada».
    · Sesión caducada (sesCaducada): con algo a medias sale una ventana encima para entrar otra
      vez. Con Google, lo escrito se guarda en esta pestaña y se recoloca al volver (sesRestaurar).
    ===================================================================== */
-const AV = { pila: null, tarjetas: new Map(), mas: 0, pruebaHasta: 0, nombres: {} };
+const AV = { pila: null, tarjetas: new Map(), pruebaHasta: 0, nombres: {} };
 let NOTAS_SIN_JUNTAR = false;   // notas del lead (más abajo): true si la base no tiene mt_guardar_lead_notas (SQL 582 deshecho)
 const AV_MAX = 3, AV_MS = 8000;
 const AV_VISTAS_CAMBIOS = ['convs', 'latido', 'embudo', 'formularios'];   // las que enseñan mensajes o leads
@@ -5567,28 +5780,25 @@ function avPila(){
   document.body.append(AV.pila);
   return AV.pila;
 }
+// 21/12: cuándo entran, se quedan con el ratón encima y se van es la pila común sxPila (compartido/avisos.js),
+// la misma de la Oficina. Aquí queda qué tarjeta sale y qué dice. AV.tarjetas guarda lo de cada una (n, x).
+const AV_PILA = sxPila({ zona: avPila, tarjetaMas: n => avMas(n), max: AV_MAX, ms: AV_MS, msAlSalir: AV_MS,
+  nuevosArriba: false, siLlena: 'contar', entra: 'on', sale: '', masSeVa: false });
 function avTarjeta(k, x){
   const ya = AV.tarjetas.get(k);
-  if (ya){ ya.n++; avTexto(ya); if (!ya.encima) avTemporizar(ya); return; }
-  if (AV.tarjetas.size >= AV_MAX){ AV.mas++; avMas(); return; }
+  if (ya && AV_PILA.tiene(k)){ ya.n++; avTexto(ya); AV_PILA.poner(k, ya.el); return; }
   const t = { k, x, n: 1, el: document.createElement('div') };
   t.el.className = 'av-tarjeta';
   t.el.innerHTML = `<button type="button" class="av-abrir">${AV_ICO[x.tipo === 'lead' ? 'lead' : 'msg']}<span class="av-txt"><b></b><small></small></span></button>`
     + '<button type="button" class="av-x" aria-label="Cerrar el aviso">×</button>';
   t.el.querySelector('.av-abrir').addEventListener('click', () => { avQuitar(k); avIr(x); });
   t.el.querySelector('.av-x').addEventListener('click', () => avQuitar(k));
-  t.el.addEventListener('mouseenter', () => { t.encima = true; clearTimeout(t.t); });
-  t.el.addEventListener('mouseleave', () => { t.encima = false; avTemporizar(t); });
-  t.el.addEventListener('focusin', () => { t.encima = true; clearTimeout(t.t); });
-  t.el.addEventListener('focusout', () => { t.encima = false; avTemporizar(t); });
+  avTexto(t);
+  if (!AV_PILA.poner(k, t.el)) return;   // ya hay 3: solo se cuenta en «Y n avisos más»
   AV.tarjetas.set(k, t);
-  const pila = avPila(); pila.insertBefore(t.el, pila.querySelector('.av-mas'));
-  avTexto(t); avTemporizar(t);
-  void t.el.offsetWidth; t.el.classList.add('on');   // sin rAF: en una pestaña de fondo no corre y la tarjeta no se vería
   try { crSonar('correo'); } catch {}
   avBuscarNombre(t);
 }
-function avTemporizar(t){ clearTimeout(t.t); t.t = setTimeout(() => avQuitar(t.k), AV_MS); }
 function avTexto(t){
   const x = t.x, n = AV.nombres[t.k];
   let nombre = n, que;
@@ -5604,24 +5814,14 @@ function avTexto(t){
   t.el.querySelector('.av-txt small').textContent = que;
   t.el.querySelector('.av-abrir').setAttribute('aria-label', `${que}: ${nombre}. Abrir`);
 }
-function avMas(){
-  const pila = avPila();
-  let m = pila.querySelector('.av-mas');
-  if (!AV.mas){ m?.remove(); return; }
-  if (!m){
-    m = document.createElement('div'); m.className = 'av-tarjeta av-mas on';
-    m.innerHTML = '<span class="av-txt"><b></b></span><button type="button" class="av-x" aria-label="Cerrar todos los avisos">×</button>';
-    m.querySelector('.av-x').addEventListener('click', () => [...AV.tarjetas.keys()].forEach(avQuitar));
-    pila.append(m);
-  }
-  m.querySelector('b').textContent = AV.mas === 1 ? 'Y 1 aviso más' : `Y ${AV.mas} avisos más`;
+function avMas(n){
+  const m = document.createElement('div'); m.className = 'av-tarjeta av-mas';
+  m.innerHTML = '<span class="av-txt"><b></b></span><button type="button" class="av-x" aria-label="Cerrar todos los avisos">×</button>';
+  m.querySelector('.av-x').addEventListener('click', () => { AV_PILA.quitarTodas(); AV.tarjetas.clear(); });
+  m.querySelector('b').textContent = n === 1 ? 'Y 1 aviso más' : `Y ${n} avisos más`;
+  return m;
 }
-function avQuitar(k){
-  const t = AV.tarjetas.get(k); if (!t) return;
-  clearTimeout(t.t); AV.tarjetas.delete(k);
-  t.el.classList.remove('on'); setTimeout(() => t.el.remove(), 220);
-  if (!AV.tarjetas.size){ AV.mas = 0; avMas(); }
-}
+function avQuitar(k){ AV_PILA.quitar(k); AV.tarjetas.delete(k); }
 // El nombre: de lo que ya tiene el panel o, si no está, una sola lectura (como mucho una cada 15 s).
 async function avBuscarNombre(t){
   const x = t.x;
@@ -5662,30 +5862,18 @@ function avCambios(on){
   const b = $('#av-cambios');
   if (!on || !AV_VISTAS_CAMBIOS.includes(VISTA) || !TENANT){ b?.remove(); return; }
   if (b) return;
-  document.body.insertAdjacentHTML('beforeend', `<button type="button" class="av-cambios" id="av-cambios">${AV_ICO.recarga}<span>Hay cambios nuevos: actualizar</span></button>`);
+  document.body.insertAdjacentHTML('beforeend', `<button type="button" class="av-cambios" id="av-cambios">${AV_ICO.recarga}<span>${SX_TEXTOS.cambios}</span></button>`);
   $('#av-cambios').addEventListener('click', async () => {
     if (actOcupado() && !await crPreguntar({ titulo: 'Tienes algo a medias', texto: 'Si actualizas ahora la pantalla, puede perderse lo que estés escribiendo en ella.', si: 'Actualizar', no: 'Esperar' })) return;
     rtPonerAlDia();
   });
 }
 
-// Sin conexión: franja arriba en todo el panel (el Latido sigue con su mensaje propio).
-// La franja se crea la primera vez que hace falta (sin red al cargar o al perderla).
-function avRed(){
-  const sin = navigator.onLine === false;
-  let b = document.getElementById('av-red');
-  if (!b && sin){
-    document.body.insertAdjacentHTML('beforeend', '<div class="av-red" id="av-red" role="alert" hidden>Sin conexión a internet. Lo que hagas ahora no se guardará hasta que vuelva.</div>');
-    b = document.getElementById('av-red');
-  }
-  if (b) b.hidden = !sin;
-}
-addEventListener('offline', avRed);
-addEventListener('online', () => {
-  const estaba = document.getElementById('av-red')?.hidden === false; avRed();
-  if (estaba && $('#app').style.display === 'block'){ coAviso('Conexión recuperada.'); if (TENANT) tic30(); }
-});
-avRed();
+// Sin conexión: franja arriba en todo el panel (el Latido sigue con su mensaje propio). Desde el 21/12 es la
+// pieza común sxFranjaRed (compartido/avisos.js), la misma de la Oficina; se crea la primera vez que hace falta.
+sxFranjaRed({ clase: 'av-red', id: 'av-red', alVolver: (estaba) => {
+  if (estaba && $('#app').style.display === 'block'){ coAviso(SX_TEXTOS.recuperada); if (TENANT) tic30(); }
+} });
 
 // ---- Sesión caducada ----
 // Quién está dentro y cómo entra (correo y contraseña, Google o los dos): al caducar ya no hay sesión que mirar.
@@ -13086,28 +13274,32 @@ function crAvisar(lista){
   crSonar('correo');
   if (document.visibilityState !== 'visible'){ CR_SIN_VER += lista.length; crTitulo(); }
   if (!crPref('avisos')) return;
-  let zona = $('#cravisos');
-  if (!zona){ zona = document.createElement('div'); zona.id = 'cravisos'; zona.className = 'cr-avisos'; zona.setAttribute('role', 'status'); zona.setAttribute('aria-live', 'polite'); document.body.append(zona); }
-  const mas = zona.querySelector('.cr-aviso.mas'); let fuera = mas ? Number(mas.dataset.n) || 0 : 0; mas?.remove();
   for (const { h, tipo } of lista){
-    const p = crPersona(h), el = document.createElement('div');
+    const p = crPersona(h), el = document.createElement('div'), k = tipo + ':' + h.id;
     el.className = 'cr-aviso' + (tipo === 'equipo' ? ' eq' : '');
     el.innerHTML = `<button type="button" class="cr-aabrir" data-crav="${esc(h.id)}">
         <span class="cr-acab">${tipo === 'equipo' ? 'Tarea del equipo' :'Correo nuevo · ' + esc(CR_CARPETAS.find(k => k.id === crCarpetaDe(h))?.nombre || '')}</span>
         <b>${esc(p.nombre)}${p.via ? ` · vía ${esc(p.via)}` : ''}</b><span class="cr-aas">${esc(tipo === 'equipo' ? crEquipo(h)[0] : h.asunto || '(sin asunto)')}</span></button>
       <button type="button" class="cr-acerrar" aria-label="Cerrar el aviso">×</button>`;
-    crSeVa(el); zona.prepend(el);
+    crSeVa(el, () => CR_PILA.quitar(k));
+    CR_PILA.poner(k, el);
   }
-  [...zona.querySelectorAll('.cr-aviso:not(.mas)')].slice(3).forEach(x => { x.remove(); fuera++; });
-  if (fuera){ const el = document.createElement('div'); el.className = 'cr-aviso mas'; el.dataset.n = fuera;
-    el.innerHTML = `<button type="button" class="cr-aabrir" data-crav=""><b>${fuera === 1 ? 'Y 1 correo nuevo más' : `Y ${fuera} correos nuevos más`}</b><span class="cr-aas">Ver la bandeja</span></button><button type="button" class="cr-acerrar" aria-label="Cerrar el aviso">×</button>`;
-    crSeVa(el); zona.append(el); }
 }
-function crSeVa(el){
-  const salir = () => { el.classList.add('sale'); setTimeout(() => el.remove(), 220); };
-  let t = setTimeout(salir, 8000);
-  el.addEventListener('mouseenter', () => clearTimeout(t));
-  el.addEventListener('mouseleave', () => { clearTimeout(t); t = setTimeout(salir, 4000); });
+// 21/12: la pila (3 a la vez, 8 s, quieta con el ratón encima, «Y n más») es la común sxPila (compartido/avisos.js).
+function crZonaAvisos(){
+  let zona = $('#cravisos');
+  if (!zona){ zona = document.createElement('div'); zona.id = 'cravisos'; zona.className = 'cr-avisos'; zona.setAttribute('role', 'status'); zona.setAttribute('aria-live', 'polite'); document.body.append(zona); }
+  return zona;
+}
+function crAvisoMas(n){
+  const el = document.createElement('div'); el.className = 'cr-aviso mas';
+  el.innerHTML = `<button type="button" class="cr-aabrir" data-crav=""><b>${n === 1 ? 'Y 1 correo nuevo más' : `Y ${n} correos nuevos más`}</b><span class="cr-aas">Ver la bandeja</span></button><button type="button" class="cr-acerrar" aria-label="Cerrar el aviso">×</button>`;
+  crSeVa(el, () => CR_PILA.quitarMas());
+  return el;
+}
+const CR_PILA = sxPila({ zona: crZonaAvisos, tarjetaMas: crAvisoMas, max: 3, ms: 8000, msAlSalir: 4000,
+  nuevosArriba: true, siLlena: 'quitarVieja', sale: 'sale', masSeVa: true });
+function crSeVa(el, salir){
   el.addEventListener('click', async e => {
     if (e.target.closest('.cr-acerrar')) return salir();
     const b = e.target.closest('[data-crav]'); if (!b) return;
@@ -22124,17 +22316,14 @@ document.addEventListener('pointerdown', e => { const r = $('#aj-res'); if (r &&
      espera a que termine.
    ===================================================================== */
 const ACT_CADA = 24 * 60 * 60 * 1000;   // un día
-const ACT = { nueva: false, ultimo: Date.now(), aviso: false, mirado: Date.now() };
-['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { ACT.ultimo = Date.now(); }, { passive: true, capture: true }));
-async function actComprobar(){
-  if (ACT.nueva || !navigator.onLine) return actIntentar();
-  ACT.mirado = Date.now();
-  try {
-    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
-    if (!r.ok) return;
-    const ver = ((await r.text()).match(/const VERSION = '([^']+)'/) || [])[1];
-    if (ver && ver !== VERSION){ ACT.nueva = true; actIntentar(); }
-  } catch (e) { /* sin red: se mira mañana */ }
+// 21/12: mirar, decidir (recargar sola o solo el aviso) y no entrar en bucles es la pieza común
+// sxVigilarVersion (compartido/version.js), la misma de la Oficina. Lo que gana el panel: si una recarga
+// no llega a la versión nueva (una caché por el camino), no vuelve a recargarse sola por ella y se apunta.
+let ACT_CERRADO = false;   // se ha cerrado el aviso con la ×: hasta la próxima vez que se abra el panel
+async function actMirar(){
+  const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
+  if (!r.ok) return null;
+  return ((await r.text()).match(/const VERSION = '([^']+)'/) || [])[1] || null;
 }
 // ¿Hay algo a medias que una recarga perdería?
 function actOcupado(){
@@ -22147,22 +22336,19 @@ function actOcupado(){
   return [...document.querySelectorAll('#vista textarea, #vista input[type=text], #vista input[type=email], #vista input[type=search], #crm-cajon textarea, #crm-cajon input[type=text]')]
     .some(x => !x.readOnly && !x.disabled && x.value !== x.defaultValue && x.value.trim() !== '');
 }
-function actIntentar(){
-  if (!ACT.nueva) return;
-  const quieto = Date.now() - ACT.ultimo > 45000;
-  if (!actOcupado() && (document.hidden || quieto)) return actRecargar();
-  if (!ACT.aviso){
-    ACT.aviso = true;
-    document.body.insertAdjacentHTML('beforeend', `<div class="act-aviso" id="act-aviso" role="status">Hay una versión nueva del panel
-      <button type="button" id="act-ya">Actualizar</button><button type="button" id="act-x" aria-label="Más tarde">×</button></div>`);
-    $('#act-ya').addEventListener('click', async () => {
-      if (actOcupado() && !await crPreguntar({ titulo: 'Tienes algo a medias', texto: 'Si actualizas ahora, se perderá lo que estés escribiendo.', si: 'Actualizar', no: 'Esperar' })) return;
-      actRecargar();
-    });
-    $('#act-x').addEventListener('click', () => $('#act-aviso')?.remove());
-  }
+function actAviso(ver){
+  if (!ver){ $('#act-aviso')?.remove(); return; }
+  if ($('#act-aviso') || ACT_CERRADO) return;
+  document.body.insertAdjacentHTML('beforeend', `<div class="act-aviso" id="act-aviso" role="status">Hay una versión nueva del panel
+    <button type="button" id="act-ya">Actualizar</button><button type="button" id="act-x" aria-label="Más tarde">×</button></div>`);
+  $('#act-ya').addEventListener('click', async () => {
+    if (actOcupado() && !await crPreguntar({ titulo: 'Tienes algo a medias', texto: 'Si actualizas ahora, se perderá lo que estés escribiendo.', si: 'Actualizar', no: 'Esperar' })) return;
+    actRecargar();
+  });
+  $('#act-x').addEventListener('click', () => { ACT_CERRADO = true; $('#act-aviso')?.remove(); });
 }
-function actRecargar(){
+function actRecargar(){ actGuardar(); location.reload(); }
+function actGuardar(){
   try {
     sessionStorage.setItem('sx-estado', JSON.stringify({
       t: Date.now(), vista: VISTA, aj: AJ_TAB, y: scrollY,
@@ -22171,7 +22357,6 @@ function actRecargar(){
       ag: { modo: AG.modo, fecha: +AG.fecha }
     }));
   } catch {}
-  location.reload();
 }
 // Tras recargar: la misma pantalla, filtros, ficha y sitio (solo si se recargó hace menos de 2 minutos).
 async function actRestaurar(){
@@ -22185,10 +22370,10 @@ async function actRestaurar(){
   if (e.vista === 'convs' && e.conv) setTimeout(() => abrir(e.conv), 400);
   setTimeout(() => scrollTo({ top: e.y || 0, behavior: 'instant' }), 600);
 }
-setInterval(actComprobar, ACT_CADA);
-setInterval(actIntentar, 30 * 1000);
-// Al volver a la pestaña: solo si hace más de un día de la última vez (quien la deja abierta días).
-document.addEventListener('visibilitychange', () => { if (document.hidden) actIntentar(); else if (Date.now() - ACT.mirado > ACT_CADA) actComprobar(); });
+// Una vez al día (y al volver a la pestaña, si hace más de un día); con la nueva vista, se decide cada 30 s.
+sxVigilarVersion({ mia: VERSION, mirar: actMirar, ocupado: actOcupado, guardar: actGuardar, aviso: actAviso,
+  apuntar: (t) => reportar('version_recarga', t, {}, 'aviso'), clave: 'sx-recarga-version',
+  cada: ACT_CADA, primera: null, decidirCada: 30 * 1000, mirarAlVolver: ACT_CADA, soloVisible: false });
 
 /* =====================================================================
    ENTRAR CON GOOGLE (como en Pokédex API, pero con Supabase Auth)
