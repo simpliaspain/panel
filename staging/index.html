@@ -4651,7 +4651,7 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 <script type="module">
 const { createClient } = window.supabase;   // /lib/supabase-js-2.117.3.js
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
-/* >>> COMPARTIDO llamadas huella=53eb9dd681d5 */
+/* >>> COMPARTIDO llamadas huella=fad23ef05aad */
 /* =====================================================================
    Llamadas a Supabase que no se quedan colgadas (pieza común, 21/12/2026).
    Juntó lo que hacían por separado el panel (corte a los 18 s, nunca lanza) y la Oficina (corta la
@@ -4662,6 +4662,8 @@ const { createClient } = window.supabase;   // /lib/supabase-js-2.117.3.js
      corta      si a los «ms» (18 s) no ha contestado, se corta (con abortSignal si la consulta lo
                 tiene; si no, se deja de esperar). Solo para lecturas: cortar una escritura no la para
                 en el servidor y darla por fallida invita a repetirla.
+     soloEsperar  con «corta», se deja de esperar a los «ms» pero sin cancelar la llamada (lo que
+                hacía el panel antes con todo): para lo que no es una lectura pura.
      reintenta  si falla la red, se repite UNA vez a los «pausa» ms (1,5 s). Solo lo que se puede
                 repetir sin hacerlo dos veces.
    Nunca lanza. Devuelve lo de supabase-js ({ data, error, status }) o, si algo falla:
@@ -4689,7 +4691,7 @@ async function sxLlamar(crear, op = {}) {
     let ctrl = null, reloj = null, r;
     try {
       let q = crear();
-      if (op.corta && q && typeof q.abortSignal === 'function' && typeof AbortController === 'function') {
+      if (op.corta && !op.soloEsperar && q && typeof q.abortSignal === 'function' && typeof AbortController === 'function') {
         ctrl = new AbortController();
         reloj = setTimeout(() => ctrl.abort(), ms);
         q = q.abortSignal(ctrl.signal);
@@ -4986,7 +4988,7 @@ function sxSonidos(op = {}) {
   return { sonar, nombres: Object.keys(SX_SONIDOS) };
 }
 /* <<< COMPARTIDO sonidos */
-/* >>> COMPARTIDO avisos huella=8708c886788b */
+/* >>> COMPARTIDO avisos huella=bddd64a04caa */
 /* =====================================================================
    Avisos en pantalla (pieza común, 21/12/2026). Lo que hacía cada web por su lado, una sola vez:
    la pila de tarjetas de abajo a la derecha y la franja «Sin conexión». El aspecto (las clases,
@@ -5051,7 +5053,8 @@ function sxPila(op = {}) {
     const el = o.tarjetaMas(mas);
     if (rMas) { clearTimeout(rMas.t); rMas.el.replaceWith(el); } else o.zona().append(el);
     if (o.entra) el.classList.add(o.entra);
-    rMas = { k: SX_MAS, el, encima: rMas?.encima || false };
+    // Es un elemento nuevo: no ha recibido «mouseenter», así que tampoco recibiría «mouseleave».
+    rMas = { k: SX_MAS, el, encima: false };
     if (o.masSeVa) { vigilar(rMas); if (!rMas.encima) temporizar(rMas, o.ms); }
   }
   function quitarMas() {
@@ -5199,7 +5202,7 @@ function sxVigilarVersion(op) {
   return { mirarYDecidir, decidir, hayNueva };
 }
 /* <<< COMPARTIDO version */
-/* >>> COMPARTIDO visor huella=5b5de76714df */
+/* >>> COMPARTIDO visor huella=3a48f4ac1b9e */
 /* =====================================================================
    Visor de correos (pieza común, 21/12/2026). Lo que hacen igual el Correo del panel y el de la
    Oficina al enseñar un correo con su diseño:
@@ -5214,15 +5217,19 @@ function sxVigilarVersion(op) {
    sxDireccionDe(texto)           la dirección de «Nombre <a@b.com>», en minúsculas ('' si no hay)
    sxConfiable(remitente, lista)  lista: dominios («empresa.com», vale para sus subdominios) o direcciones
    sxEncoger(doc, caja)           encoge «caja» si es más ancha que la ventana de «doc»; devuelve la escala
-   SX_CSP_SIN_IMGS                la política que deja fuera las imágenes de internet (solo las data:)
+   SX_CSP_SIN_IMGS                la política que deja fuera todo lo de internet (imágenes, hojas de estilo,
+                                  letras, vídeo): todo eso avisa al remitente igual que una imagen
    ===================================================================== */
-const SX_IMGS_FUERA = /<img[^>]+src\s*=\s*["']?\s*(https?:)?\/\/|<img[^>]+srcset\s*=\s*["']?[^"'>]*https?:|url\(\s*["']?\s*(https?:)?\/\/|background\s*=\s*["']?\s*(https?:)?\/\/|<(image|use)[^>]+href\s*=\s*["']?\s*https?:|<(video|audio|source)[^>]+(src|poster)\s*=\s*["']?\s*https?:/i;
-const SX_CSP_SIN_IMGS = 'img-src data:';
+const SX_IMGS_FUERA = /<img[^>]+src\s*=\s*["']?\s*(https?:)?\/\/|<img[^>]+srcset\s*=\s*["']?[^"'>]*https?:|url\(\s*["']?\s*(https?:)?\/\/|background\s*=\s*["']?\s*(https?:)?\/\/|<(image|use)[^>]+href\s*=\s*["']?\s*https?:|<(video|audio|source)[^>]+(src|poster)\s*=\s*["']?\s*https?:|<link[^>]+href\s*=\s*["']?\s*(https?:)?\/\/|@import\s*["']\s*(https?:)?\/\//i;
+const SX_CSP_SIN_IMGS = "default-src 'none'; script-src 'self'; img-src data:; style-src 'unsafe-inline'; font-src data:; media-src data:";
 
 function sxImgsFuera(html) { return SX_IMGS_FUERA.test(String(html || '')); }
 
 function sxDireccionDe(texto) {
-  const m = String(texto || '').match(/[^\s<>"',;:()[\]]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+  // La de dentro de <…> manda: en «"x@banco.com" <a@otro.com>» el nombre puede llevar otra dirección.
+  const t = String(texto || ''), entre = t.match(/<\s*([^\s<>"',;:()[\]]+@[a-z0-9.-]+\.[a-z]{2,})\s*>/i);
+  if (entre) return entre[1].toLowerCase();
+  const m = t.match(/[^\s<>"',;:()[\]]+@[a-z0-9.-]+\.[a-z]{2,}/i);
   return m ? m[0].toLowerCase() : '';
 }
 
@@ -5536,7 +5543,7 @@ async function reportar(codigo, titulo, detalle = {}, severidad = 'aviso'){
       p_titulo:    sxLimpiarError(titulo, 300),   // 21/12: sin correos, enlaces ni números largos (compartido/errores.js)
       p_severidad: severidad,
       p_detalle:   { ...Object.fromEntries(Object.entries(detalle).map(([k, v]) =>
-                       [k, typeof v === 'string' && k !== 'fichero' ? sxLimpiarError(v, 300) : v])),
+                       [k, typeof v === 'string' && !['fichero', 'codigo', 'pista'].includes(k) ? sxLimpiarError(v, 300) : v])),   // el código y la pista de la base, tal cual: sirven para arreglarlo
                      vista:  typeof VISTA !== 'undefined' ? VISTA : null,
                      agente: navigator.userAgent.slice(0, 180) },
       p_origen:    'panel'
@@ -5614,7 +5621,9 @@ const LECTURAS = /^mt_(mis?_[a-z_]+|[a-z_]+_(panel|estado|info|listar|lista|ver|
 const _rpc = supabase.rpc.bind(supabase);
 supabase.rpc = async (nombre, args, opciones) => {
   const r = await sxLlamar(() => _rpc(nombre, args, opciones),
-    { corta: !ESCRITURAS.has(nombre), reintenta: LECTURAS.test(nombre), ms: ESPERA_MAX, pausa: PAUSA_RED });
+    // Las lecturas puras se cortan de verdad; el resto (menos ESCRITURAS, que esperan siempre) solo deja de esperarse,
+    // como antes: cancelar una escritura a medias no la para en el servidor y la pantalla diría que falló.
+    { corta: !ESCRITURAS.has(nombre), soloEsperar: !LECTURAS.test(nombre), reintenta: LECTURAS.test(nombre), ms: ESPERA_MAX, pausa: PAUSA_RED });
   // Al maestro va lo que puede servir para arreglar algo. Un fallo de
   // red no: no se puede enviar mientras dura, y no es del panel.
   // Lo lento va con su propio código, para que un aviso de lentitud no
@@ -6014,6 +6023,7 @@ function avTarjeta(k, x){
   t.el.querySelector('.av-x').addEventListener('click', () => avQuitar(k));
   avTexto(t);
   if (!AV_PILA.poner(k, t.el)) return;   // ya hay 3: solo se cuenta en «Y n avisos más»
+  for (const kk of AV.tarjetas.keys()) if (!AV_PILA.tiene(kk)) AV.tarjetas.delete(kk);   // las que la pila ya cerró sola
   AV.tarjetas.set(k, t);
   try { crSonar('correo'); } catch {}
   avBuscarNombre(t);
@@ -11945,7 +11955,7 @@ function crDocTalCual(html, imgs = true){
     }
     if (n.matches('a,area')){ n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
   });
-  doc.head.insertAdjacentHTML('afterbegin', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${imgs ? 'data: https:' : 'data:'}; style-src 'unsafe-inline' https:; font-src data: https:; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><style>html{overflow-y:hidden;height:auto!important}</style>`);
+  doc.head.insertAdjacentHTML('afterbegin', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${imgs ? 'data: https:' : 'data:'}; style-src 'unsafe-inline'${imgs ? ' https:' : ''}; font-src data:${imgs ? ' https:' : ''}; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><style>html{overflow-y:hidden;height:auto!important}</style>`);
   return (doc.doctype ? '<!doctype html>' : '') + doc.documentElement.outerHTML;
 }
 function crPintarMarcos(){
