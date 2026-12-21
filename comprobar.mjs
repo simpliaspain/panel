@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname, basename } from 'node:path';
+import { createHash } from 'node:crypto';
 
 // En Windows no existe /tmp. Este fallo hacía que la comprobación
 // de sintaxis reventara y se reportara como "el JavaScript no
@@ -228,6 +229,23 @@ for (const archivo of archivos){
   /* 8 · (quitado el 21/12/2026) «usa localStorage»: venía de cuando
          el panel era un artefacto de Claude. Hoy es una web y lo usa a
          propósito (sesión, «Recordar sesión», correo a medias). */
+
+  /* 9 · piezas comunes con la Oficina (21/12/2026). Los bloques
+         «>>> COMPARTIDO <pieza> huella=…» los copia compartido/copiar.mjs
+         del repositorio de contexto. Si alguien edita uno aquí, su huella
+         deja de coincidir: el cambio se hace en compartido/piezas y se copia
+         a los dos sitios. (Que estén al día con la fuente lo mira la prueba
+         oficina/pruebas/probar-compartido.mjs del repositorio de contexto.) */
+  {
+    const s = html.replace(/\r\n/g, '\n');
+    const hechos = [...s.matchAll(/\/\* >>> COMPARTIDO ([\w-]+)( \(estilos\))? huella=([0-9a-f]{12}) \*\/\n([\s\S]*?)\n\/\* <<< COMPARTIDO \1\2 \*\//g)];
+    const abiertos = (s.match(/\/\* >>> COMPARTIDO [\w-]+( \(estilos\))? huella=/g) || []).length;
+    if (abiertos !== hechos.length) mal(archivo, 'hay una marca COMPARTIDO sin cerrar');
+    for (const [, nombre, est, h, contenido] of hechos){
+      const real = createHash('sha256').update(contenido, 'utf8').digest('hex').slice(0, 12);
+      if (real !== h) mal(archivo, `la pieza común «${nombre}»${est || ''} se ha editado aquí a mano: cámbiala en compartido/piezas y cópiala con compartido/copiar.mjs`);
+    }
+  }
 
   console.log('');
 }
