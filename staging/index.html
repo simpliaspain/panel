@@ -16662,6 +16662,7 @@ function pintarLatidoCon(d, silencioso){
       <button type="button" id="lreint">Reintentar ahora</button>
     </div>` : '';
 
+  const yLat = window.scrollY;
   pintaEn(`
     <div class="latcab">
       <h2 class="tit">Latido</h2>
@@ -16739,6 +16740,7 @@ function pintarLatidoCon(d, silencioso){
   tramo('Demanda', activarDemanda);
   tramo('De qué te preguntan', activarPreguntan);
   tramo('Quiénes son', genteActivar);
+  if (silencioso && Object.keys(GENTE.abierto).length) window.scrollTo({ top: yLat, behavior: 'instant' });
 
   tramo('Actividad reciente', () => {
     // desde la actividad reciente se abre la conversación completa
@@ -17198,13 +17200,13 @@ function gentePintar(d, k){
   const nc = Number(d.conversaciones) || 0, np = Number(d.personas) || g.length;
   const todo = GENTE.todos.has(k), vis = todo ? g : g.slice(0, GENTE_CORTO);
   const filas = vis.map(p => `<div class="gente-fila">
-      <button type="button" class="dem-quien" data-ver="${esc(p.user_ref)}">
+      <button type="button" class="dem-quien" data-gver="${esc(p.user_ref)}">
         <b>${demQuien(p.user_ref, p.nombre || p.telefono)}</b><span>${esc([genteCanal(p.canal),
           Number(p.conversaciones) > 1 ? nf.format(p.conversaciones) + ' conversaciones' : ''].filter(Boolean).join(' · '))}</span><span>${esc(p.ultima ? fechaCorta(p.ultima) : '')}</span>
         ${p.frase ? `<em>«${esc(p.frase)}»</em>` : ''}</button>
       ${p.lead ? `<button type="button" class="gente-ficha" data-ficha="${esc(String(p.lead))}" aria-label="Ver la ficha de lead">Ver ficha</button>` : ''}
     </div>`).join('');
-  return `<p class="gente-cab">${nf.format(nc)} ${nc === 1 ? 'conversación' : 'conversaciones'} · ${nf.format(np)} ${np === 1 ? 'persona' : 'personas'}</p>
+  return `<p class="gente-cab" role="status">${nf.format(nc)} ${nc === 1 ? 'conversación' : 'conversaciones'} · ${nf.format(np)} ${np === 1 ? 'persona' : 'personas'}</p>
     <div class="dem-gente">${filas}</div>
     ${g.length > GENTE_CORTO ? `<button type="button" class="dem-mas" data-gente-todo="1">${todo ? 'Ver menos' : `Ver todo (${nf.format(g.length)})`}</button>` : ''}
     ${d.mas ? '<p class="dem-para">Salen las 200 personas más recientes.</p>' : ''}`;
@@ -17216,7 +17218,7 @@ function genteCerrar(bloque){
   delete GENTE.abierto[bloque];
   GENTE.turno[bloque] = (GENTE.turno[bloque] || 0) + 1;
   $('#vista')?.querySelectorAll(`.bfila[data-gente="${bloque}"][aria-expanded="true"]`).forEach(b => {
-    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-controls');
     if (b.nextElementSibling?.classList.contains('gente-lista')) b.nextElementSibling.remove();
   });
 }
@@ -17228,10 +17230,9 @@ async function genteAbrir(b){
   if (!caja){
     caja = document.createElement('div');
     caja.className = 'gente-lista'; caja.id = 'gl-' + bloque;
-    caja.setAttribute('aria-live', 'polite');
     b.after(caja); b.setAttribute('aria-controls', caja.id);
     caja.addEventListener('click', e => {
-      const q = e.target.closest('[data-ver]'); if (q){ abrir(q.dataset.ver); return; }
+      const q = e.target.closest('[data-gver]'); if (q){ abrir(q.dataset.gver); return; }
       const f = e.target.closest('[data-ficha]'); if (f){ avIr({ tipo: 'lead', id: Number(f.dataset.ficha) }); return; }
       if (e.target.closest('[data-gente-todo]')){
         const kk = genteClave(bloque, clave), d = GENTE.datos.get(kk); if (!d) return;
@@ -17255,6 +17256,7 @@ async function genteAbrir(b){
     caja.innerHTML = `<p class="gente-msg">${falta ? 'La lista aún no está disponible.' : 'No se ha podido cargar la lista.'}<button type="button" class="dem-mas" data-gente-otra="1">Reintentar</button></p>`;
     return;
   }
+  if (hay && JSON.stringify(hay) === JSON.stringify(data)) return;   // igual que lo pintado: no se toca (foco y lector)
   GENTE.datos.set(k, data);
   if (GENTE.datos.size > 60) GENTE.datos.delete(GENTE.datos.keys().next().value);
   caja.innerHTML = gentePintar(data, k);
@@ -19956,17 +19958,18 @@ function bloqueDemanda(d){
   return a || b ? `<div class="rejilla2">${a}${b}</div>` : '';
 }
 function activarDemanda(){
-  document.querySelectorAll('.dem-grupo').forEach(g => g.addEventListener('toggle', () =>
+  // Solo sus dos bloques: en el Latido hay más listas con estas mismas clases.
+  document.querySelectorAll(':is(#p-sinatender,#p-espera) .dem-grupo').forEach(g => g.addEventListener('toggle', () =>
     g.open ? DEM.abiertos.add(g.dataset.g) : DEM.abiertos.delete(g.dataset.g)));
-  document.querySelectorAll('.dem-mas').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll(':is(#p-sinatender,#p-espera) .dem-mas[data-mas]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.mas;
     DEM.todos.has(k) ? DEM.todos.delete(k) : DEM.todos.add(k);
     const hueco = b.closest('.rejilla2');
     hueco.outerHTML = bloqueDemanda();
     activarDemanda();
   }));
-  document.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
-  document.querySelectorAll('.dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
+  document.querySelectorAll('#p-sinatender .dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
+  document.querySelectorAll('#p-espera .dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
 }
 // «Ubicaciones»: bajo cada centro, para cuántas personas buscan quienes lo han
 // dicho. La zona del Latido («Serrano (Madrid)») se casa con el centro del
@@ -20078,12 +20081,13 @@ function activarPreguntan(){
   const fila = $('#f-preguntan'); if (!fila) return;
   fila.querySelectorAll('.dem-grupo[data-pq]').forEach(g => g.addEventListener('toggle', () =>
     g.open ? PQ.abiertos.add(g.dataset.pq) : PQ.abiertos.delete(g.dataset.pq)));
-  fila.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
+  fila.querySelectorAll('#p-nosupo .dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
   fila.querySelector('#pq-mas')?.addEventListener('click', () => {
     PQ.todo = !PQ.todo;
     if (!ULTIMOS) return;
     fila.outerHTML = bloquePreguntan(ULTIMOS);
     activarPreguntan();
+    genteActivar();   // las barras de temas vuelven a nacer: se enganchan y vuelve su lista
   });
   fila.querySelector('#pq-saber')?.addEventListener('click', () => {
     if (!pqPuedeSaber()) return;
@@ -21858,6 +21862,11 @@ const DICTADO_ACTIVO = true;
     if (e.target !== campo) return;
     // El foco puede volver enseguida (el propio panel repinta); si no, fuera.
     tOcultar = setTimeout(() => { if (document.activeElement !== campo) ocultar(); }, 150);
+  });
+  // Con teclado (el botón no se alcanza con Tab): Ctrl+Mayús+Espacio en el campo.
+  btn.setAttribute('aria-keyshortcuts', 'Control+Shift+Space');
+  document.addEventListener('keydown', e => {
+    if (campo && e.target === campo && e.ctrlKey && e.shiftKey && e.code === 'Space'){ e.preventDefault(); escuchando ? parar() : empezar(); }
   });
   const recolocar = () => { if (campo) colocar(); };
   addEventListener('scroll', recolocar, { passive: true, capture: true });

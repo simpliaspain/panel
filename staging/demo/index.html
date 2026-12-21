@@ -300,6 +300,9 @@
   .panel{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:24px 24px;margin-bottom:22px}
   .panel h3{font-size:15px;margin-bottom:3px}
   .panel .ph{color:var(--gris);font-size:13px;margin-bottom:20px}
+  /* 21/12: título sin frase debajo (se quitaron las que solo repetían el
+     título). Sin esto, la primera barra o fila quedaba pegada al título. */
+  .panel h3.hsolo{margin-bottom:14px}
 
   .vacio{text-align:center;padding:48px 20px;color:var(--gris);font-size:13px;line-height:1.6}
 
@@ -438,6 +441,19 @@
   .bver{font-size:11px;font-weight:700;color:var(--pulso-texto);margin-left:9px;
         opacity:0;transition:opacity .15s ease;letter-spacing:.03em}
   .bfila.pulsa:hover .bver,.bfila.pulsa:focus-visible .bver{opacity:1}
+  /* 21/12 · SQL 607: al pulsar una barra, la lista de esas personas debajo
+     (mismo aspecto que «No se les pudo dar»). */
+  .bfila.pulsa[aria-expanded="true"]{background:var(--fondo)}
+  .bfila.pulsa[aria-expanded="true"] .bver{opacity:1}
+  .gente-lista{margin:2px 0 6px}
+  .gente-lista .dem-gente{margin:0}
+  .gente-cab{font-size:12px;color:var(--gris);margin:0 0 8px}
+  .gente-fila{display:flex;gap:6px;align-items:stretch;min-width:0}
+  .gente-fila .dem-quien{flex:1 1 auto;min-width:0}
+  .gente-fila .dem-quien em{overflow-wrap:anywhere}
+  .gente-ficha{flex:none;background:var(--fondo);border:0;border-radius:10px;padding:0 12px;font:inherit;font-size:12px;font-weight:700;color:var(--pulso-texto);cursor:pointer}
+  .gente-msg{font-size:13px;color:var(--gris);margin:0;padding:6px 0}
+  .gente-msg .dem-mas{padding:0 0 0 6px}
 
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
   .chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;
@@ -3341,9 +3357,12 @@ button.intg-t:active{transform:scale(.99)}
 button.btn.fb-btn{display:inline-flex;align-items:center;gap:9px;background:#1877F2}
 .fb-btn svg{fill:#fff;stroke:none}
 .pme-sub{display:flex;align-items:center;gap:10px}
-.pme-sub .int-logo{width:26px;height:26px;border-radius:8px}
-.pme-duo{display:flex}
-.pme-duo .int-logo + .int-logo{margin-left:-7px;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px var(--linea)}
+/* 21/12: logos de las dos subsecciones del mismo tamaño que la lista de
+   Conexiones (32 px). Make y Zapier van en una sola casilla (el icono doble
+   de la galería), así «Con Facebook» y «Con Make o Zapier» empiezan en el
+   mismo sitio. Los PNG llevan margen para no tocar el borde. */
+.pme-sub > .int-logo{width:32px;height:32px;border-radius:9px}
+.pme-sub > .int-logo.img:not(.pad) img{padding:12%}
 @media (max-width:640px){
   .intg-rej,.int-tjs{grid-template-columns:1fr}
   .intg-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
@@ -4171,6 +4190,29 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .crm-cab .pl-verguia{margin-left:auto}
 .pl-cab .pl-verguia{margin-right:4px}
 @media (max-width:640px){.crm-cab.pl-cab{gap:8px 10px}.pl-cab>.btn,.pl-cab>.cbtn{order:1;margin-left:auto}.crm-cab.pl-cab .pl-verguia{order:2;margin:0}}
+/* 21/12: sin el nombre del apartado arriba en ninguna pantalla, como ya
+   pasaba en Latido, WhatsApp, Correo y Configuración (regla del 20/11 con
+   h2.tit). El título se queda para lectores de pantalla. Lo que queda en
+   la cabecera (Ver guía, estado, Volver) va a la derecha y, si solo estaba
+   el título, la cabecera no ocupa sitio. */
+.crm-cab > h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.crm-cab{justify-content:flex-end}
+.crm-cab:not(:has(> :not(h2))){margin:0}
+/* 21/12 · Dictado de voz: un solo micrófono que flota en la esquina del
+   campo largo donde está el cursor (ver «DICTADO» en el script). */
+.dict-btn{position:fixed;z-index:2147483000;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:var(--blanco,#fff);color:var(--tinta-suave,#475569);border:1px solid var(--linea,#E2E8F0);box-shadow:var(--sombra-1,0 1px 3px rgba(10,14,26,.12));cursor:pointer}
+.dict-btn[hidden]{display:none}
+.dict-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dict-btn:hover{color:var(--pulso-texto,#0062C4);border-color:var(--pulso,#1B7CFF)}
+.dict-btn:focus-visible{outline:2px solid var(--pulso,#1B7CFF);outline-offset:2px}
+.dict-btn.on{background:var(--pulso,#1B7CFF);border-color:var(--pulso,#1B7CFF);color:#fff;animation:dict-latido 1.4s ease-in-out infinite}
+@keyframes dict-latido{0%,100%{box-shadow:0 0 0 0 rgba(27,124,255,.35)}50%{box-shadow:0 0 0 6px rgba(27,124,255,0)}}
+@media (prefers-reduced-motion:reduce){.dict-btn.on{animation:none}}
+.dict-aviso{position:fixed;z-index:2147483000;max-width:min(320px,calc(100vw - 24px));background:var(--tinta,#0A0E1A);color:#fff;
+  font-size:13px;line-height:1.4;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(10,14,26,.2)}
+.dict-aviso[hidden]{display:none}
 /* >>> CONECTA TU CRM (estilos) */
 /* Conecta tu CRM (03/12) · tarjeta en Conexiones */
 .ccr .ccr-elige{display:flex;flex-wrap:wrap;gap:8px}
@@ -4646,7 +4688,7 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=e055b88674"></script>
+<script src="demo-datos.js?v=47467adea3"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -5665,10 +5707,8 @@ let FILTROS_ABIERTOS = (() => { try { return localStorage.getItem('convs_filtros
 let CFG = {
   etiquetas: {
     ubicacion_titulo: 'Ubicaciones más solicitadas',
-    ubicacion_desc:   'Sedes y zonas que mencionan los clientes.',
     ubicacion_vacio:  'sedes',
     servicio_titulo:  'Qué servicios preguntan',
-    servicio_desc:    'Servicios sobre los que consultan los clientes.',
     servicio_vacio:   'servicios',
     senales_titulo:   'Por qué se interesan',
     interes_desc:     'Muestran intención de compra o de cita',
@@ -7383,7 +7423,7 @@ function plCorregirModal(de, i){
       <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
     <div class="pl-modal">
       <label for="pl-cp">Pregunta</label>
-      <input id="pl-cp" type="text" maxlength="300" value="${esc(d.pregunta.slice(0, 300))}" placeholder="Por ejemplo: ¿Tenéis parking?">
+      <input id="pl-cp" type="text" maxlength="300" data-dictar value="${esc(d.pregunta.slice(0, 300))}" placeholder="Por ejemplo: ¿Tenéis parking?">
       <label>Lo que contestó tu asistente</label>
       <div class="pl-cita">${esc(d.respuesta)}</div>
       <label for="pl-cr">La respuesta buena</label>
@@ -8636,10 +8676,13 @@ function plCardWeb(p, w, { actual, boton, selector, uso }){
   const W = PL_WEB, ic = n => W.iconos?.[n] || '';
   const pr = plPrecioWeb(w, p.codigo), co = PL.cobro || {};
   const cr = p.codigo === 'centro' && (PL.info.escalones || []).length ? plEscalon() : w.creditos;
+  // 21/12: «Recomendado» solo sin plan o con Free, como en la web (Planes.tsx).
+  const tuPlan = (PL.info || {}).plan || co.plan || 'gratis';
+  const recom = w.destacado && tuPlan === 'gratis';
   const equiv = cr == null ? '' : (p.codigo === 'gratis' ? W.textos.equivChat : W.textos.equiv)
     .replace('{c}', plMil(Math.floor(cr / 100))).replace('{m}', plMil(Math.floor(cr / 11 / 100) * 100));
   return `<div class="pl-pcard pl-pweb ${actual ? 'on' : ''} ${p.codigo === 'a_medida' ? 'oscuro' : ''}" data-plan="${esc(p.codigo)}">
-    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : w.destacado ? `<span class="pl-recom">${esc(W.textos.recomendado || '')}</span>` : ''}</div>
+    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : recom ? `<span class="pl-recom">${esc(W.textos.recomendado || '')}</span>` : ''}</div>
     <p class="pl-ppara">${esc(w.para)}</p>
     <p class="pl-pgrande">${pr.tachado ? `<s>${esc(pr.tachado)}</s>` : ''}<span>${esc(pr.grande)}</span>${pr.alMes ? `<small>${esc(W.textos.alMes)}</small>` : ''}</p>
     ${pr.nota ? `<p class="pl-pnota">${esc(pr.nota)}</p>` : ''}
@@ -9949,7 +9992,7 @@ function pmeCaja(d){
   const claves = ks.map(k => `<div class="pco-buzon"><div class="pco-cab"><b>Clave que acaba en ${esc(k.acaba_en || '…')}</b></div>
       <p class="pl-meta">${k.creada_en ? `Creada el ${esc(pmeFecha(k.creada_en))}. ` : ''}${ultimo(k.ultimo_lead_en, k.leads)}</p>
       ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
-  const mk = `<h4 class="pme-sub"><span class="pme-duo">${intLogo('', 'M', 'make')}${intLogo('', 'Z', 'zapier')}</span>Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
+  const mk = `<h4 class="pme-sub">${intLogo('', '', 'webhook')}Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
     ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
   const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento el aviso de cada lead nos llega a nosotros. Te escribimos en cuanto te lleguen a ti.</p>' : '';
   return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran en Canales › Formularios y avisan a tu equipo.</p>${pruebas}${fb}${mk}
@@ -11555,8 +11598,7 @@ function coResumenCanales(resWa){
   ];
   const n = v => v == null ? '—' : nf.format(v);
   return `<div class="panel co-canales">
-    <h3>Embudo por canal</h3>
-    <p class="ph">Quien escribió por WhatsApp y quien escribió por correo.</p>
+    <h3 class="hsolo">Embudo por canal</h3>
     <table><thead><tr><th></th><th>WhatsApp</th><th>Correo</th><th>Total</th></tr></thead>
       <tbody>${filas.map(([t, a, b]) => `<tr><td>${t}</td><td class="mono">${n(a)}</td><td class="mono">${n(b)}</td>
         <td class="mono"><b>${a == null ? n(b) : n(a + b)}</b></td></tr>`).join('')}</tbody></table>
@@ -14873,8 +14915,7 @@ function coAjustes(){
         </div>
       </div>
       <div class="panel" id="co-sec-deslizar">
-        <h3>Deslizar en móvil y tableta</h3>
-        <p class="ph">Qué pasa al deslizar un correo de la lista con el dedo.</p>
+        <h3 class="hsolo">Deslizar en móvil y tableta</h3>
         <div class="co-auto">
           <div><label for="codesizq">Hacia la izquierda</label>
             <select class="co-sel" id="codesizq" data-co="deslizq">${CO_DESLIZAR.map(([k, t]) => `<option value="${k}" ${CO.deslizar.izq===k?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -14887,8 +14928,7 @@ function coAjustes(){
     <div class="rejilla2">
       ${coPanelFirma()}
       <div class="panel" id="co-sec-avisos">
-        <h3>Avisos</h3>
-        <p class="ph">Un correo cuando haya respuestas esperando.</p>
+        <h3 class="hsolo">Avisos</h3>
         <div class="co-form">
           <div><label>Enviar a</label>${coChips('avisos', 'Escribe un correo y pulsa Intro', 'Puedes añadir varias personas.')}</div>
           <div><label for="coavisof">Cuándo</label>
@@ -16622,6 +16662,7 @@ function pintarLatidoCon(d, silencioso){
       <button type="button" id="lreint">Reintentar ahora</button>
     </div>` : '';
 
+  const yLat = window.scrollY;
   pintaEn(`
     <div class="latcab">
       <h2 class="tit">Latido</h2>
@@ -16644,7 +16685,6 @@ function pintarLatidoCon(d, silencioso){
       <div class="cabpanel">
         <div>
           <h3>Cardiograma</h3>
-          <p class="ph">Mensajes ${{ hora:'por hora', dia:'por día', semana:'por semana' }[modoGrafica()]}, ${PER_FRASE[PERIODO]}.</p>
         </div>
       </div>
       ${cardiograma}
@@ -16699,6 +16739,8 @@ function pintarLatidoCon(d, silencioso){
   tramo('Señales', activarSenales);
   tramo('Demanda', activarDemanda);
   tramo('De qué te preguntan', activarPreguntan);
+  tramo('Quiénes son', genteActivar);
+  if (silencioso && Object.keys(GENTE.abierto).length) window.scrollTo({ top: yLat, behavior: 'instant' });
 
   tramo('Actividad reciente', () => {
     // desde la actividad reciente se abre la conversación completa
@@ -16872,8 +16914,7 @@ function bloqueActividad(d){
   const filas = actFilas(d);
   if (!filas.length) return '';
   return `<div class="panel">
-    <h3>Últimas conversaciones</h3>
-    <p class="ph">La última frase de cada persona, de la más reciente a la más antigua.</p>
+    <h3 class="hsolo">Últimas conversaciones</h3>
     <ul class="feed">
       ${filas.map(f => {
         const t = limpiaMensaje(f.texto);
@@ -17063,8 +17104,7 @@ function interiorSenales(d){
     sinFecha ? `, ${nf.format(sinFecha)} sin fecha ${sinFecha === 1 ? 'queda' : 'quedan'} fuera` : ''}</p>` : '';
 
   const cab = `
-    <h3>${esc(E('senales_titulo'))}</h3>
-    <p class="ph">Señales detectadas en el texto de las conversaciones.</p>
+    <h3 class="hsolo">${esc(E('senales_titulo'))}</h3>
     ${controles}
     ${pie}`;
 
@@ -17077,17 +17117,13 @@ function interiorSenales(d){
   const k = lista.filter(c => c.contacto).length;
   const r = lista.filter(c => c.sin_respuesta).length;
 
-  // Saltar a Conversaciones solo tiene sentido sin segmentar: allí no
-  // hay filtro de periodo, y las cifras no coincidirían.
-  const s = n => segmentado ? null : n;
-
   return `${cab}
     <div class="barras">
-      ${barra('Interés comercial', i, t, E('interes_desc'),  'az', s('interes'))}
-      ${barra('Datos de contacto', k, t, E('contacto_desc'), 'vd', s('contacto'))}
+      ${barra('Interés comercial', i, t, E('interes_desc'),  'az', 'interes')}
+      ${barra('Datos de contacto', k, t, E('contacto_desc'), 'vd', 'contacto')}
       ${barra('El asistente no supo responder', r, t,
-              'Reconoció no tener el dato o derivó a una persona', 'am', s('sin_respuesta'))}
-      ${barra('Fricción',          f, t, E('friccion_desc'), 'rj', s('friccion'))}
+              'Reconoció no tener el dato o derivó a una persona', 'am', 'sin_respuesta')}
+      ${barra('Fricción',          f, t, E('friccion_desc'), 'rj', 'friccion')}
     </div>
     ${quien ? `<div class="dacc" style="margin:18px 0 0;padding:0;border:0">
       <button class="cbtn" id="senabrir">Ver la conversación completa</button>
@@ -17113,30 +17149,141 @@ function activarSenales(){
   cont.querySelector('#senabrir')
       ?.addEventListener('click', () => abrir(SEN_QUIEN));
 
-  // desde una señal se salta a las conversaciones que la tienen
-  cont.querySelectorAll('.bfila[data-sen]').forEach(b => {
-    const ir = () => irASenal(b.dataset.sen);
-    b.addEventListener('click', ir);
-    b.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ir(); }
-    });
-  });
+  genteActivar();   // 21/12 · SQL 607: al pulsar una barra, quiénes son
 }
-// Solo se puede pulsar si hay algo que ver: llevar al usuario a
-// una lista vacía sería un callejón sin salida.
+// Solo se puede pulsar si hay algo que ver: una lista vacía sería un
+// callejón sin salida. Al pulsar se despliega debajo quiénes son (SQL 607).
+const genteBarra = (bloque, clave, n, lab) => n > 0 && clave ? {
+  cls: ' pulsa', ver: '<span class="bver">Ver</span>',
+  attrs: ` data-gente="${bloque}" data-clave="${esc(String(clave))}" tabindex="0" role="button" aria-expanded="false"
+      aria-label="${esc(`Ver quiénes son: ${n} ${n === 1 ? 'conversación' : 'conversaciones'} con ${String(lab).toLowerCase()}`)}"`
+} : { cls: '', ver: '', attrs: '' };
 const barra = (lab, n, t, pie, cl, tipo) => {
   const p = t ? (n / t * 100) : 0;
-  const act = n > 0 && tipo;
-  return `<div class="bfila${act ? ' pulsa' : ''}"${
-      act ? ` data-sen="${tipo}" tabindex="0" role="button"
-      aria-label="Ver las ${n} conversaciones con ${lab.toLowerCase()}"` : ''}>
+  const g = genteBarra('senal', tipo, n, lab);
+  return `<div class="bfila${g.cls}"${g.attrs}>
     <div class="bcab">
-      <span class="blab">${lab}${act ? '<span class="bver">Ver</span>' : ''}</span>
+      <span class="blab">${lab}${g.ver}</span>
       <span class="bnum mono">${nf.format(n)} <small>de ${nf.format(t)}</small></span></div>
     <div class="btrack"><div class="bfill ${cl}" style="width:${Math.max(p,0.6).toFixed(1)}%"></div></div>
     <div class="bpie">${pie}</div>
   </div>`;
 };
+
+/* ---------- 21/12 · SQL 607: al pulsar una barra, quiénes son ----------
+   Toda barra de Latido con cifra se puede pulsar: «Por qué se interesan»,
+   servicios, ubicaciones y «De qué te preguntan». Debajo se despliega la
+   lista de esas personas (mt_latido_gente), con el periodo de arriba y,
+   en las señales, la persona elegida: las mismas conversaciones que cuenta
+   la barra. Cada fila abre su conversación; si hay lead, también su ficha.
+   Una lista abierta por bloque. Latido se repinta solo cada poco: la lista
+   abierta se vuelve a poner con lo último que llegó y se pide otra vez.
+   Si la función falla, lo dice y deja reintentar (nunca una lista vacía
+   como si fueran cero). */
+const GENTE = { abierto: {}, datos: new Map(), todos: new Set(), turno: {} };
+const GENTE_CORTO = 8;
+// Lo mismo que usa cada barra: las señales, sin fecha en «Todo» (segmentaConvs);
+// lugares y temas, el desde de su lectura (mt_demanda, mt_mis_temas).
+const genteDesde = bloque => bloque === 'senal' && PERIODO === 'todo' ? null : periodoDesde().toISOString();
+const gentePersona = bloque => bloque === 'senal' ? (SEN_QUIEN || null) : null;
+const genteClave = (bloque, clave) => [crSlug() || '', bloque, clave, PERIODO, gentePersona(bloque) || ''].join('|');
+const genteCanal = c => {
+  const x = String(c || '');
+  if (/^whatsapp/.test(x)) return 'WhatsApp';
+  if (x === 'chat_web') return 'Chat de la web';
+  if (/correo|email/.test(x)) return 'Correo';
+  return x ? x.charAt(0).toUpperCase() + x.slice(1).replace(/_/g, ' ') : '';
+};
+function gentePintar(d, k){
+  const g = Array.isArray(d.gente) ? d.gente : [];
+  if (!g.length) return '<p class="gente-msg">Nadie en este periodo.</p>';
+  const nc = Number(d.conversaciones) || 0, np = Number(d.personas) || g.length;
+  const todo = GENTE.todos.has(k), vis = todo ? g : g.slice(0, GENTE_CORTO);
+  const filas = vis.map(p => `<div class="gente-fila">
+      <button type="button" class="dem-quien" data-gver="${esc(p.user_ref)}">
+        <b>${demQuien(p.user_ref, p.nombre || p.telefono)}</b><span>${esc([genteCanal(p.canal),
+          Number(p.conversaciones) > 1 ? nf.format(p.conversaciones) + ' conversaciones' : ''].filter(Boolean).join(' · '))}</span><span>${esc(p.ultima ? fechaCorta(p.ultima) : '')}</span>
+        ${p.frase ? `<em>«${esc(p.frase)}»</em>` : ''}</button>
+      ${p.lead ? `<button type="button" class="gente-ficha" data-ficha="${esc(String(p.lead))}" aria-label="Ver la ficha de lead">Ver ficha</button>` : ''}
+    </div>`).join('');
+  return `<p class="gente-cab" role="status">${nf.format(nc)} ${nc === 1 ? 'conversación' : 'conversaciones'} · ${nf.format(np)} ${np === 1 ? 'persona' : 'personas'}</p>
+    <div class="dem-gente">${filas}</div>
+    ${g.length > GENTE_CORTO ? `<button type="button" class="dem-mas" data-gente-todo="1">${todo ? 'Ver menos' : `Ver todo (${nf.format(g.length)})`}</button>` : ''}
+    ${d.mas ? '<p class="dem-para">Salen las 200 personas más recientes.</p>' : ''}`;
+}
+function genteBuscar(bloque, clave){
+  return [...($('#vista')?.querySelectorAll(`.bfila[data-gente="${bloque}"]`) || [])].find(b => b.dataset.clave === clave) || null;
+}
+function genteCerrar(bloque){
+  delete GENTE.abierto[bloque];
+  GENTE.turno[bloque] = (GENTE.turno[bloque] || 0) + 1;
+  $('#vista')?.querySelectorAll(`.bfila[data-gente="${bloque}"][aria-expanded="true"]`).forEach(b => {
+    b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-controls');
+    if (b.nextElementSibling?.classList.contains('gente-lista')) b.nextElementSibling.remove();
+  });
+}
+async function genteAbrir(b){
+  const bloque = b.dataset.gente, clave = b.dataset.clave, k = genteClave(bloque, clave);
+  GENTE.abierto[bloque] = clave;
+  b.setAttribute('aria-expanded', 'true');
+  let caja = b.nextElementSibling?.classList.contains('gente-lista') ? b.nextElementSibling : null;
+  if (!caja){
+    caja = document.createElement('div');
+    caja.className = 'gente-lista'; caja.id = 'gl-' + bloque;
+    b.after(caja); b.setAttribute('aria-controls', caja.id);
+    caja.addEventListener('click', e => {
+      const q = e.target.closest('[data-gver]'); if (q){ abrir(q.dataset.gver); return; }
+      const f = e.target.closest('[data-ficha]'); if (f){ avIr({ tipo: 'lead', id: Number(f.dataset.ficha) }); return; }
+      if (e.target.closest('[data-gente-todo]')){
+        const kk = genteClave(bloque, clave), d = GENTE.datos.get(kk); if (!d) return;
+        GENTE.todos.has(kk) ? GENTE.todos.delete(kk) : GENTE.todos.add(kk);
+        caja.innerHTML = gentePintar(d, kk);
+        return;
+      }
+      if (e.target.closest('[data-gente-otra]')) genteAbrir(b);
+    });
+  }
+  const hay = GENTE.datos.get(k);
+  caja.innerHTML = hay ? gentePintar(hay, k) : '<p class="gente-msg">Cargando…</p>';
+  const turno = GENTE.turno[bloque] = (GENTE.turno[bloque] || 0) + 1;
+  const { data, error } = await supabase.rpc('mt_latido_gente', {
+    p_bloque: bloque, p_clave: clave, p_desde: genteDesde(bloque), p_persona: gentePersona(bloque)
+  }).then(r => r, e => ({ error: e }));
+  if (GENTE.turno[bloque] !== turno || !caja.isConnected) return;
+  if (error || !data || data.ok !== true){
+    if (hay) return;   // se queda lo último que llegó
+    const falta = /PGRST202|Could not find|does not exist/i.test(String(error?.message || '') + (error?.code || ''));
+    caja.innerHTML = `<p class="gente-msg">${falta ? 'La lista aún no está disponible.' : 'No se ha podido cargar la lista.'}<button type="button" class="dem-mas" data-gente-otra="1">Reintentar</button></p>`;
+    return;
+  }
+  if (hay && JSON.stringify(hay) === JSON.stringify(data)) return;   // igual que lo pintado: no se toca (foco y lector)
+  GENTE.datos.set(k, data);
+  if (GENTE.datos.size > 60) GENTE.datos.delete(GENTE.datos.keys().next().value);
+  caja.innerHTML = gentePintar(data, k);
+}
+function genteAlternar(b){
+  const bloque = b.dataset.gente, clave = b.dataset.clave;
+  const abierta = GENTE.abierto[bloque] === clave && b.getAttribute('aria-expanded') === 'true';
+  genteCerrar(bloque);
+  if (!abierta) genteAbrir(b);
+}
+function genteActivar(){
+  const vista = $('#vista'); if (!vista) return;
+  vista.querySelectorAll('.bfila[data-gente]').forEach(b => {
+    if (b.dataset.genteOk) return;
+    b.dataset.genteOk = '1';
+    b.addEventListener('click', () => genteAlternar(b));
+    b.addEventListener('keydown', e => {
+      if (e.target === b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); genteAlternar(b); }
+    });
+  });
+  // Latido se ha repintado: la lista que estaba abierta vuelve a su sitio.
+  for (const [bloque, clave] of Object.entries(GENTE.abierto)){
+    const b = genteBuscar(bloque, clave);
+    if (!b){ delete GENTE.abierto[bloque]; continue; }
+    if (b.getAttribute('aria-expanded') !== 'true' || !b.nextElementSibling?.classList.contains('gente-lista')) genteAbrir(b);
+  }
+}
 
 /* ---------- temas: ubicaciones y servicios ---------- */
 function bloqueTemas(d, cat){
@@ -17144,8 +17291,7 @@ function bloqueTemas(d, cat){
   // Con un periodo corto es normal que no haya nada: el bloque se queda
   // (si desapareciera, la rejilla saltaría al cambiar de periodo) y lo dice.
   if (!todos.length) return `<div class="panel" id="p-${cat}">
-      <h3>${esc(E(cat + '_titulo'))}</h3>
-      <p class="ph">${esc(E(cat + '_desc'))}</p>
+      <h3 class="hsolo">${esc(E(cat + '_titulo'))}</h3>
       <div class="vacio">Nada en este periodo.<br>Elige un periodo más largo arriba.</div>
   </div>`;
   const gen  = todos.filter(t => t.generico);
@@ -17158,18 +17304,17 @@ function bloqueTemas(d, cat){
   const id = 'p-' + cat;
 
   return `<div class="panel" id="${id}">
-      <h3>${esc(E(cat + '_titulo'))}</h3>
-      <p class="ph">${esc(E(cat + '_desc'))}</p>
+      <h3 class="hsolo">${esc(E(cat + '_titulo'))}</h3>
       ${list.length ? `<div class="barras compacta">
-        ${list.map(t => `<div class="bfila">
+        ${list.map(t => { const g = genteBarra(cat, t.nombre, t.conversaciones, t.nombre); return `<div class="bfila${g.cls}"${g.attrs}>
           <div class="bcab">
-            <span class="blab">${esc(t.nombre)}</span>
+            <span class="blab">${esc(t.nombre)}${g.ver}</span>
             <span class="bnum mono">${nf.format(t.conversaciones)}</span>
           </div>
           <div class="btrack"><div class="bfill az"
             style="width:${(t.conversaciones / max * 100).toFixed(1)}%"></div></div>
           ${cat === 'ubicacion' ? demParaCuantos(t.nombre) : ''}
-        </div>`).join('')}
+        </div>`; }).join('')}
       </div>` : ''}
       ${gen.length ? `<p class="nota" style="margin:${list.length ? '16px' : '0'} 0 0">
         ${gen.map(g => `${nf.format(g.conversaciones)} ${
@@ -17206,8 +17351,7 @@ function bloqueMapa(d){
   // carga y uno que se queda pensando.
   return `<div class="panel" id="panelmapa">
     <h3>Mapa de demanda</h3>
-    <p class="ph">Zonas que nombran los clientes. Cada punto marca la zona,
-       no la dirección del centro.</p>
+    <p class="ph">Cada punto marca la zona, no la dirección del centro.</p>
     <div class="mapacaja">
       ${claves.length > 1 ? `<div class="rangos" style="margin-bottom:12px;flex:none">
         ${claves.map(k => `<button class="rg mp${MAPA===k?' on':''}" data-m="${esc(k)}">
@@ -17628,15 +17772,6 @@ function activarGrafico(){
   };
   cont.addEventListener('mouseleave', ocultar);
   cont.addEventListener('touchend', ocultar);
-}
-
-function irASenal(tipo){
-  FILTRO = new Set([tipo]);
-  VISTA = 'convs';
-  document.querySelectorAll('nav button').forEach(x =>
-    x.classList.toggle('on', x.dataset.v === 'convs'));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  pintarConvs();
 }
 
 /* ---------- vista: conversaciones ----------
@@ -19790,8 +19925,8 @@ function demSinAtender(d){
   const desde = d.apunta_desde ? `Se apunta desde el ${fechaCorta(d.apunta_desde)}.` : '';
   const resumen = n ? `${nf.format(n)} ${n === 1 ? 'persona' : 'personas'}, ${PER_FRASE[PERIODO]}. Pulsa una línea para ver quiénes son. ` : '';
   return `<div class="panel" id="p-sinatender">
-    <h3>No se les pudo dar</h3>
-    <p class="ph">${esc(resumen + desde) || 'Lo que piden y no se les puede dar.'}</p>
+    <h3${resumen + desde ? '' : ' class="hsolo"'}>No se les pudo dar</h3>
+    ${resumen + desde ? `<p class="ph">${esc(resumen + desde)}</p>` : ''}
     ${lineas.length ? demCortar('sin', lineas) : `<div class="vacio">${d.apunta_desde
       ? `Nada en este periodo.<br>Elige un periodo más largo arriba.`
       : `<strong>Todavía no hay nada apuntado.</strong><br>Aquí saldrá lo que se pida sin hueco, fuera de precio, de otro tamaño o en una zona sin centro.`}</div>`}
@@ -19823,17 +19958,18 @@ function bloqueDemanda(d){
   return a || b ? `<div class="rejilla2">${a}${b}</div>` : '';
 }
 function activarDemanda(){
-  document.querySelectorAll('.dem-grupo').forEach(g => g.addEventListener('toggle', () =>
+  // Solo sus dos bloques: en el Latido hay más listas con estas mismas clases.
+  document.querySelectorAll(':is(#p-sinatender,#p-espera) .dem-grupo').forEach(g => g.addEventListener('toggle', () =>
     g.open ? DEM.abiertos.add(g.dataset.g) : DEM.abiertos.delete(g.dataset.g)));
-  document.querySelectorAll('.dem-mas').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll(':is(#p-sinatender,#p-espera) .dem-mas[data-mas]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.mas;
     DEM.todos.has(k) ? DEM.todos.delete(k) : DEM.todos.add(k);
     const hueco = b.closest('.rejilla2');
     hueco.outerHTML = bloqueDemanda();
     activarDemanda();
   }));
-  document.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
-  document.querySelectorAll('.dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
+  document.querySelectorAll('#p-sinatender .dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
+  document.querySelectorAll('#p-espera .dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
 }
 // «Ubicaciones»: bajo cada centro, para cuántas personas buscan quienes lo han
 // dicho. La zona del Latido («Las Tablas (Madrid)») se casa con el centro del
@@ -19885,17 +20021,16 @@ function pqTemas(x){
   const temas = (Array.isArray(x.temas) ? x.temas : [])
     .filter(t => Number(t.conversaciones) > 0)
     .sort((a, b) => b.conversaciones - a.conversaciones).slice(0, PQ_TEMAS);
-  const cab = `<h3>De qué te preguntan</h3>
-    <p class="ph">Temas de las conversaciones, ${esc(PER_FRASE[PERIODO])}.</p>`;
+  const cab = `<h3 class="hsolo">De qué te preguntan</h3>`;
   if (!total) return `<div class="panel" id="p-temasq">${cab}<div class="vacio">
     Ninguna conversación en este periodo.<br>Elige un periodo más largo arriba.</div></div>`;
   if (!temas.length) return `<div class="panel" id="p-temasq">${cab}<div class="vacio">
     Ninguna conversación de este periodo pregunta por precios, visitas, horarios u otros temas habituales.</div></div>`;
   return `<div class="panel" id="p-temasq">${cab}
     <div class="barras">${temas.map(t => {
-      const n = Number(t.conversaciones) || 0;
-      return `<div class="bfila">
-        <div class="bcab"><span class="blab">${esc(t.nombre)}</span>
+      const n = Number(t.conversaciones) || 0, g = genteBarra('tema', t.clave, n, t.nombre);
+      return `<div class="bfila${g.cls}"${g.attrs}>
+        <div class="bcab"><span class="blab">${esc(t.nombre)}${g.ver}</span>
           <span class="bnum mono">${nf.format(n)} <small>de ${nf.format(total)}</small></span></div>
         <div class="btrack"><div class="bfill az" style="width:${Math.max(n / total * 100, 0.6).toFixed(1)}%"></div></div>
       </div>`;
@@ -19910,7 +20045,7 @@ function pqPreguntas(x){
   const ph = n
     ? `${nf.format(n)} ${n === 1 ? 'pregunta' : 'preguntas'}, ${PER_FRASE[PERIODO]}. ${puede
         ? 'Añade la respuesta a «Lo que sabe» y la próxima vez contestará.' : 'Pulsa una para ver quién la hizo.'}`
-    : 'Preguntas que el asistente no pudo responder porque no tenía el dato.';
+    : '';
   const lineas = lista.map(p => {
     const clave = String(p.pregunta || '').toLowerCase();
     const gente = Array.isArray(p.gente) ? p.gente : [];
@@ -19930,8 +20065,8 @@ function pqPreguntas(x){
       : (PQ.todo ? lineas : lineas.slice(0, PQ_CORTO)).join('')
         + `<button type="button" class="dem-mas" id="pq-mas">${PQ.todo ? 'Ver menos' : `Ver todo (${nf.format(lineas.length)})`}</button>`);
   return `<div class="panel" id="p-nosupo">
-    <h3>Lo que no supo contestar</h3>
-    <p class="ph">${esc(ph)}</p>
+    <h3${ph ? '' : ' class="hsolo"'}>Lo que no supo contestar</h3>
+    ${ph ? `<p class="ph">${esc(ph)}</p>` : ''}
     ${cuerpo}
     ${puede && lineas.length ? `<div class="dacc" style="margin:16px 0 0;padding:0;border:0">
       <button class="cbtn" id="pq-saber" type="button">Añadir a Lo que sabe</button></div>` : ''}
@@ -19946,12 +20081,13 @@ function activarPreguntan(){
   const fila = $('#f-preguntan'); if (!fila) return;
   fila.querySelectorAll('.dem-grupo[data-pq]').forEach(g => g.addEventListener('toggle', () =>
     g.open ? PQ.abiertos.add(g.dataset.pq) : PQ.abiertos.delete(g.dataset.pq)));
-  fila.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
+  fila.querySelectorAll('#p-nosupo .dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
   fila.querySelector('#pq-mas')?.addEventListener('click', () => {
     PQ.todo = !PQ.todo;
     if (!ULTIMOS) return;
     fila.outerHTML = bloquePreguntan(ULTIMOS);
     activarPreguntan();
+    genteActivar();   // las barras de temas vuelven a nacer: se enganchan y vuelve su lista
   });
   fila.querySelector('#pq-saber')?.addEventListener('click', () => {
     if (!pqPuedeSaber()) return;
@@ -21600,6 +21736,146 @@ document.addEventListener('click', async e => {
 document.addEventListener('keydown', e => {
   if (e.target?.id === 'cq-r' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); $('[data-cq="guardar"]')?.click(); }
 });
+
+/* =====================================================================
+   DICTADO DE VOZ (21/12)
+   Un solo botón de micrófono que aparece en la esquina del campo largo
+   (todos los textarea y los input marcados con data-dictar) donde está
+   el cursor. Usa el dictado del propio navegador (Web Speech API, es-ES):
+   gratis y sin servidor. El audio lo procesa el fabricante del navegador
+   y nunca pasa por nosotros (política de privacidad, apartado 13). Sin
+   dictado en el navegador (Firefox) o en el iPhone con el panel instalado
+   en la pantalla de inicio, no sale nada.
+   - Cada pulsación escucha hasta que la persona calla (continuous=false)
+     y solo escribe el texto definitivo: en Android, los resultados
+     parciales salían repetidos.
+   - El texto entra donde está el cursor, respeta el maxlength y lanza
+     «input» como al teclear: así se guardan borradores y contadores.
+   - Se para al pulsar otra vez, al callar o si el campo pierde el foco
+     (cambiar de pantalla, cerrar la ventana). Lo escrito no se toca.
+   Apagar entero: DICTADO_ACTIVO = false.
+   ===================================================================== */
+const DICTADO_ACTIVO = true;
+// Todo dentro de try: si algo falla aquí, el panel sigue sin el micrófono.
+(() => { try {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!DICTADO_ACTIVO || !SR) return;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const instalado = !!window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
+  if (ios && instalado) return;
+  const ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const sirve = el => el instanceof HTMLElement && el.matches('textarea, input[data-dictar]')
+    && !el.matches('#cofhtml, [data-nodictar], [readonly], [disabled]');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'dict-btn'; btn.hidden = true; btn.innerHTML = ICO;
+  const aviso = document.createElement('div');
+  aviso.className = 'dict-aviso'; aviso.hidden = true; aviso.setAttribute('role', 'status'); aviso.setAttribute('aria-live', 'polite');
+  document.body.append(btn, aviso);
+  let campo = null, rec = null, escuchando = false, tAviso = 0, tOcultar = 0;
+
+  const pintar = () => {
+    btn.classList.toggle('on', escuchando);
+    btn.setAttribute('aria-pressed', escuchando ? 'true' : 'false');
+    btn.setAttribute('aria-label', escuchando ? 'Parar el dictado' : 'Dictar con la voz');
+    btn.title = escuchando ? 'Parar el dictado' : 'Dictar con la voz';
+  };
+  const colocar = () => {
+    if (!campo || !campo.isConnected){ ocultar(); return; }
+    const r = campo.getBoundingClientRect();
+    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight){ btn.hidden = true; return; }
+    // Dentro del campo, abajo a la derecha, sin tapar el tirador de tamaño.
+    // Campo de una línea: centrado en vertical. Más alto: a 6 px del borde de abajo.
+    const y = r.height < 44 ? r.top + (r.height - 30) / 2 : Math.min(r.bottom, innerHeight) - 36;
+    btn.style.top = Math.max(4, y) + 'px';
+    btn.style.left = Math.max(4, Math.min(r.right - (campo.tagName === 'TEXTAREA' ? 50 : 36), innerWidth - 34)) + 'px';
+    btn.hidden = false;
+    if (!aviso.hidden) colocarAviso();
+  };
+  const colocarAviso = () => {
+    const b = btn.getBoundingClientRect();
+    aviso.style.top = Math.max(8, b.top - aviso.offsetHeight - 8) + 'px';
+    aviso.style.left = Math.max(12, Math.min(b.right - aviso.offsetWidth, innerWidth - aviso.offsetWidth - 12)) + 'px';
+  };
+  const decir = t => {
+    aviso.textContent = t; aviso.hidden = false; colocarAviso();
+    clearTimeout(tAviso); tAviso = setTimeout(() => { aviso.hidden = true; }, 5000);
+  };
+  const ocultar = () => { parar(); campo = null; btn.hidden = true; aviso.hidden = true; };
+  const parar = () => { if (rec){ try { rec.abort(); } catch {} } rec = null; escuchando = false; pintar(); };
+
+  const poner = texto => {
+    const f = campo;
+    let t = String(texto || '').trim();
+    if (!f || !f.isConnected || !t) return;
+    const v = f.value, a = f.selectionStart ?? v.length, b = f.selectionEnd ?? a;
+    const antes = v.slice(0, a), despues = v.slice(b);
+    if (!antes.trim() || /[.!?¡¿:\n]\s*$/.test(antes)) t = t.charAt(0).toUpperCase() + t.slice(1);
+    let ins = (antes && !/\s$/.test(antes) ? ' ' : '') + t + (despues && !/^[\s.,;:!?]/.test(despues) ? ' ' : '');
+    const max = f.maxLength > 0 ? f.maxLength : Infinity;
+    const cabe = max - (v.length - (b - a));
+    if (cabe <= 0){ decir('El campo ya está lleno.'); return; }
+    if (ins.length > cabe){ ins = ins.slice(0, cabe); decir('No cabía todo: el campo tiene un límite.'); }
+    f.setRangeText(ins, a, b, 'end');
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+    colocar();
+  };
+  const ERRORES = {
+    'not-allowed': 'El navegador no deja usar el micrófono. Actívalo en el candado de la barra de direcciones y vuelve a pulsar.',
+    'service-not-allowed': 'El navegador no deja usar el dictado aquí. Puedes usar el micrófono del teclado.',
+    'audio-capture': 'No encuentro ningún micrófono en este aparato.',
+    'no-speech': 'No te he oído. Pulsa y habla.',
+    'network': 'No hay conexión con el servicio de dictado del navegador. Prueba otra vez.',
+    'language-not-supported': 'Este navegador no dicta en español.'
+  };
+  const empezar = () => {
+    if (!campo) return;
+    aviso.hidden = true;
+    const r = new SR();
+    r.lang = 'es-ES'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) poner(e.results[i][0].transcript);
+    };
+    r.onerror = e => { if (e.error !== 'aborted') decir(ERRORES[e.error] || 'El dictado ha fallado. Prueba otra vez.'); };
+    r.onend = () => { if (rec === r){ rec = null; escuchando = false; pintar(); } };
+    rec = r; escuchando = true; pintar();
+    try { r.start(); }
+    catch { rec = null; escuchando = false; pintar(); decir('El dictado no ha podido empezar. Prueba otra vez.'); }
+  };
+
+  // Que pulsar el botón no quite el foco (ni cierre el teclado del móvil).
+  btn.addEventListener('pointerdown', e => e.preventDefault());
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  btn.addEventListener('click', () => {
+    if (!campo) return;
+    if (document.activeElement !== campo) campo.focus({ preventScroll: true });
+    escuchando ? parar() : empezar();
+  });
+  document.addEventListener('focusin', e => {
+    clearTimeout(tOcultar);
+    if (e.target === btn) return;
+    if (sirve(e.target)){
+      if (campo !== e.target) parar();
+      campo = e.target; pintar(); colocar();
+    } else if (campo) ocultar();
+  });
+  document.addEventListener('focusout', e => {
+    if (e.target !== campo) return;
+    // El foco puede volver enseguida (el propio panel repinta); si no, fuera.
+    tOcultar = setTimeout(() => { if (document.activeElement !== campo) ocultar(); }, 150);
+  });
+  // Con teclado (el botón no se alcanza con Tab): Ctrl+Mayús+Espacio en el campo.
+  btn.setAttribute('aria-keyshortcuts', 'Control+Shift+Space');
+  document.addEventListener('keydown', e => {
+    if (campo && e.target === campo && e.ctrlKey && e.shiftKey && e.code === 'Space'){ e.preventDefault(); escuchando ? parar() : empezar(); }
+  });
+  const recolocar = () => { if (campo) colocar(); };
+  addEventListener('scroll', recolocar, { passive: true, capture: true });
+  addEventListener('resize', recolocar, { passive: true });
+  window.visualViewport?.addEventListener('resize', recolocar, { passive: true });
+  // Un campo que crece al escribir (rows="1" que se estiran) mueve su esquina.
+  document.addEventListener('input', e => { if (e.target === campo) colocar(); }, true);
+  addEventListener('pagehide', () => parar());
+} catch (e) { console.warn('Dictado apagado:', e); } })();
 
 /* =====================================================================
    ASISTENTE INTERNO del panel

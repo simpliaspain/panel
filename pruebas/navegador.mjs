@@ -609,10 +609,11 @@ let EXTRA = 0;
 const diasDe = a => Math.max(1, Math.ceil((Date.now() - new Date(a.p_desde || Date.now()).getTime()) / 864e5));
 const LLAMADAS_LAT = [];
 const GENTE_PEDIDAS = [];
-let GENTE_RESP = a => ({ ok:true, bloque:a.p_bloque, clave:a.p_clave, conversaciones:3, personas:2, mas:false, gente:[
+const GENTE_RESP_BASE = a => ({ ok:true, bloque:a.p_bloque, clave:a.p_clave, conversaciones:3, personas:2, mas:false, gente:[
   { user_ref:PERSONAS[0].user_ref, nombre:PERSONAS[0].nombre, telefono:PERSONAS[0].telefono, canal:'whatsapp_cloud',
     ultima:ahora(), conversaciones:2, frase:'Me interesa un despacho para 4', lead:42 },
   { user_ref:'cw-xyz', nombre:null, telefono:null, canal:'chat_web', ultima:ahora(), conversaciones:1, frase:'¿Qué precio tiene?', lead:null }] });
+let GENTE_RESP = GENTE_RESP_BASE;
 async function rpcLatido(fn, a){
   LLAMADAS_LAT.push(fn);
   const ms = RETRASO(fn, a); if (ms) await espera(ms);
@@ -727,6 +728,26 @@ await seccion('Latido · al pulsar una barra, quiénes son (SQL 607)', async () 
   comprobar('el tema pide su lista', GENTE_PEDIDAS.at(-1)?.p_bloque + '/' + GENTE_PEDIDAS.at(-1)?.p_clave, 'tema/precios');
   comprobar('el tema no filtra por persona', GENTE_PEDIDAS.at(-1)?.p_persona, null);
   p.w.close();
+
+  // Con una lista abierta, el refresco del Latido la vuelve a poner y los demás bloques no se
+  // enganchan a ella; «Ver todo» de «Lo que no supo contestar» deja vivas las barras de temas.
+  GENTE_RESP = a => ({ ok:true, bloque:a.p_bloque, clave:a.p_clave, conversaciones:12, personas:12, mas:false,
+    gente:Array.from({ length:12 }, (_, i) => ({ user_ref:'p' + i, nombre:'Persona ' + i, canal:'chat_web', ultima:ahora(), conversaciones:1, frase:'hola', lead:null })) });
+  p = await entrarCliente(1400, rpcLatido);
+  p.$('#psen .bfila[data-gente="senal"][data-clave="interes"]').click(); await espera(TIC);
+  await espera(TIC * 3);   // refrescos de verdad (reloj sin parar)
+  comprobar('tras el refresco, la lista sigue abierta', /12 conversaciones · 12 personas/.test(textoDe(p, '#psen .gente-lista')), true);
+  const filaSen = !!p.$('#psen'), filaTemas = !!p.$('#p-temasq');
+  p.$('#psen .gente-lista [data-gente-todo]')?.click(); await espera(50);
+  comprobar('«Ver todo» de la lista enseña las 12', p.w.document.querySelectorAll('#psen .gente-lista .gente-fila').length, 12);
+  comprobar('y no se lleva por delante ningún bloque', !!p.$('#psen') === filaSen && !!p.$('#p-temasq') === filaTemas, true);
+  pararReloj(p);
+  p.$('#pq-mas')?.click(); await espera(50);
+  const bT = p.$('#p-temasq .bfila[data-gente="tema"][data-clave="precios"]');
+  bT?.click(); await espera(TIC);
+  comprobar('tras «Ver todo» de preguntas, los temas se siguen pulsando', !!p.$('#p-temasq .gente-lista'), true);
+  p.w.close();
+  GENTE_RESP = GENTE_RESP_BASE;
 
   // Si la lectura falla: lo dice y deja reintentar (no una lista vacía como si fueran cero).
   sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_latido_gente');
