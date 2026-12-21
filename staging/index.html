@@ -7485,12 +7485,21 @@ async function plGuardarAntes(que){
   return plGuardarSabe();
 }
 // «Pon tu web» (SQL 500): sin web todavía, o después de «No tengo web».
+// La web que trajo el enlace del cold email (empezar/ la guarda en «simplia-alta-web», 7 días) sale ya escrita.
+function plWebDelEnlace(){
+  if (opVeTodo()) return '';   // el equipo entrando en la cuenta de un cliente no ve la web de su propio enlace de prueba
+  try {
+    const v = JSON.parse(localStorage.getItem('simplia-alta-web') || 'null');
+    return v && typeof v.web === 'string' && Date.now() - (v.t || 0) < 7 * 864e5 ? v.web.slice(0, 300) : '';
+  } catch { return ''; }
+}
 function plWebCaja(){
   const puede = veEscritura();
+  const previa = plWebDelEnlace();
   return `<div class="panel pp-web" id="pl-estweb"><h3>Pon tu web</h3>
     <p class="pl-meta">La leemos y en un par de minutos tu agente sabe vuestros servicios, precios y horarios.</p>
     ${puede ? `<form class="pp-fila" data-pp="webform" novalidate>
-      <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.tucentro.es" maxlength="300" aria-label="Web de tu centro">
+      <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.tucentro.es" maxlength="300" aria-label="Web de tu centro"${previa ? ` value="${esc(previa)}"` : ''}>
       <button class="btn corto" type="submit" data-pp="web">Leer mi web</button></form>
       <p class="pp-err" id="pp-web-err" role="alert"></p>
       ${PL.alta?.sin_web ? '' : '<button type="button" class="pp-enlace" data-pp="sinweb">No tengo web: lo escribo yo</button>'}`
@@ -10796,6 +10805,7 @@ async function plWebPoner(b){
     if (r.error === 'leyendo' || r.error === 'ya_tiene_web') plAsistente(true);
     return;
   }
+  try { localStorage.removeItem('simplia-alta-web'); } catch {}
   ph('alta_web_puesta', { desde: 'asistente' });
   PL.releyendo = PL.webForm = false;
   PL.alta = r; PL.leyendoVisto = Date.now();
@@ -10807,6 +10817,7 @@ async function plSinWeb(){
   if (!si) return;
   const r = await plRpc('mt_alta_sin_web', { p_slug: PL.slug });
   if (!r.ok) return coAviso(r.mensaje || 'No se ha podido. Inténtalo de nuevo.');
+  try { localStorage.removeItem('simplia-alta-web'); } catch {}
   PL.alta = r; ph('alta_sin_web', { desde: 'asistente' });
   PL.ir = 'sabe';
   return plAsistente();

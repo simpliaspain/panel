@@ -831,6 +831,12 @@ let ELEGIDO = null;
     } catch {}
   }
 }
+// Cold email «regalo del chat web» (21/12): el enlace trae ?web=www.sucentro.es y el panel la deja escrita en «Pon tu web»
+// (localStorage «simplia-alta-web», 7 días, este navegador). Solo se guarda si parece una web; el panel la vuelve a comprobar.
+{
+  const w = String(new URLSearchParams(location.search).get('web') || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').slice(0, 300);
+  if (/^[^\s/<>"']+\.[a-z]{2,}([/?#][^\s<>"']*)?$/i.test(w)){ try { localStorage.setItem('simplia-alta-web', JSON.stringify({ web: w, t: Date.now() })); } catch {} }
+}
 const NOMBRE_ELEGIDO = { free: 'Free', individual: 'Individual', equipo: 'Equipo' };
 const milesEs = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 if (CON_GOOGLE) $('conGoogle').classList.remove('oculto');
