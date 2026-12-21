@@ -5330,6 +5330,45 @@ function sxTrozos(texto, terminos) {
   return partes;
 }
 /* <<< COMPARTIDO buscar */
+/* >>> COMPARTIDO adjuntos huella=c19d450dd62d */
+/* =====================================================================
+   Adjuntos (pieza común, 21/12/2026; nació en la Oficina). Lo mismo en el panel y en la Oficina:
+     · qué archivos pueden instalar o ejecutar algo (no se abren y avisan antes de bajarlos);
+     · todos los adjuntos en un .zip hecho en el navegador (sin comprimir: fotos y PDF ya lo están).
+
+   sxPeligroso(nombre)   ¿puede instalar o ejecutar algo? (.exe, .js, macros de Office…)
+   sxZip([{ nombre, bytes: Uint8Array }]) → Blob application/zip (dos con el mismo nombre: «x (2).pdf»)
+   ===================================================================== */
+const SX_PELIGROSOS = /\.(exe|scr|js|jse|vbs|vbe|bat|cmd|com|msi|msp|jar|ps1|psm1|hta|lnk|iso|img|vhd|reg|cpl|wsf|wsh|apk|dmg|docm|xlsm|pptm|dotm|xlam)$/i;
+function sxPeligroso(nombre) { return SX_PELIGROSOS.test(String(nombre || '').trim()); }
+
+const SX_TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function sxCrc32(b) { let c = 0xFFFFFFFF; for (const x of b) c = SX_TABLA_CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+function sxZip(archivos) {
+  const enc = new TextEncoder(), partes = [], central = [], usados = new Set();
+  let off = 0;
+  for (const f of archivos) {
+    let nombre = f.nombre, n = 2;
+    while (usados.has(nombre)) nombre = f.nombre.replace(/(\.[^.]+)?$/, ` (${n++})$1`);
+    usados.add(nombre);
+    const nom = enc.encode(nombre), crc = sxCrc32(f.bytes), tam = f.bytes.length;
+    const cab = new DataView(new ArrayBuffer(30));
+    cab.setUint32(0, 0x04034b50, true); cab.setUint16(4, 20, true); cab.setUint16(6, 0x0800, true); cab.setUint16(12, 0x21, true);
+    cab.setUint32(14, crc, true); cab.setUint32(18, tam, true); cab.setUint32(22, tam, true); cab.setUint16(26, nom.length, true);
+    partes.push(new Uint8Array(cab.buffer), nom, f.bytes);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, tam, true); c.setUint32(24, tam, true); c.setUint16(28, nom.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nom);
+    off += 30 + nom.length + tam;
+  }
+  const tamC = central.reduce((s, p) => s + p.length, 0), fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+  fin.setUint32(12, tamC, true); fin.setUint32(16, off, true);
+  return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: 'application/zip' });
+}
+/* <<< COMPARTIDO adjuntos */
 /* <<< COMPARTIDO */
 
 // 11/12: antes se llamaba URL y tapaba a la del navegador: fallaban el contrato en PDF, las fotos y la captura de «Avisar de un fallo».
@@ -11628,7 +11667,8 @@ function crAdjuntosMsg(m){
         : `<a ${url ? `href="${url}"` : ''} target="_blank" rel="noopener" data-cradja="${esc(m.id)}|${a.i}" title="Abrir en grande">
              <img class="cr-fimg" data-cradj="${esc(m.id)}" data-n="${a.i}" alt="${esc(a.nombre || 'Imagen del correo')}" ${url ? `src="${url}"` : ''}></a>`}
         ${a.nombre ? `<figcaption title="${esc(a.nombre)}">${esc(a.nombre)}</figcaption>` : ''}</figure>`; }).join('')}</div>` : ''}
-    ${otros.length ? `<div class="cr-adj" style="margin-top:8px">Adjuntos: ${otros.map(a => esc(a.nombre || a.tipo)).join(', ')}</div>` : ''}`;
+    ${otros.length ? `<div class="cr-adj" style="margin-top:8px">Adjuntos: ${otros.map(a => esc(a.nombre || a.tipo)).join(', ')}</div>` : ''}
+    ${otros.some(a => sxPeligroso(a.nombre)) ? `<div class="cr-adj co-para" style="margin-top:4px">${otros.filter(a => sxPeligroso(a.nombre)).map(a => `«${esc(a.nombre)}»`).join(', ')} puede${otros.filter(a => sxPeligroso(a.nombre)).length > 1 ? 'n' : ''} instalar algo en el ordenador: no lo abras desde tu buzón si no lo esperabas.</div>` : ''}`;   // 21/12: la lista de peligrosos es la pieza común (compartido/adjuntos.js)
 }
 async function crCargarAdjuntos(){
   const imgs = [...document.querySelectorAll('img[data-cradj]:not([src])')];
