@@ -4650,6 +4650,86 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 <script type="module">
 const { createClient } = window.supabase;   // /lib/supabase-js-2.117.3.js
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
+/* >>> COMPARTIDO llamadas huella=53eb9dd681d5 */
+/* =====================================================================
+   Llamadas a Supabase que no se quedan colgadas (pieza común, 21/12/2026).
+   Juntó lo que hacían por separado el panel (corte a los 18 s, nunca lanza) y la Oficina (corta la
+   llamada de verdad y repite una vez si falla la red).
+
+   sxLlamar(crear, { corta, reintenta, ms, pausa })
+     crear()    devuelve la consulta de supabase-js (p. ej. () => supabase.rpc(fn, args)).
+     corta      si a los «ms» (18 s) no ha contestado, se corta (con abortSignal si la consulta lo
+                tiene; si no, se deja de esperar). Solo para lecturas: cortar una escritura no la para
+                en el servidor y darla por fallida invita a repetirla.
+     reintenta  si falla la red, se repite UNA vez a los «pausa» ms (1,5 s). Solo lo que se puede
+                repetir sin hacerlo dos veces.
+   Nunca lanza. Devuelve lo de supabase-js ({ data, error, status }) o, si algo falla:
+     error.code 'tiempo'  no contestó a tiempo;
+     error.code 'red'     la librería lanzó (sin conexión o un fallo suyo): status 0, error.lanzado,
+                          y error.detalle con el mensaje original.
+   sxEsDeRed(x)  ¿es un corte de red? x: un texto, un Error o lo que devuelve supabase-js.
+   ===================================================================== */
+// Cada navegador lo dice a su manera: Chrome «Failed to fetch», Firefox «NetworkError», Safari «Load failed», Node «fetch failed».
+const SX_RED = /Failed to fetch|NetworkError|Load failed|fetch failed|network/i;
+const SX_TIEMPO = Symbol('sx-tiempo');
+
+function sxEsDeRed(x) {
+  if (!x) return false;
+  if (typeof x === 'string') return SX_RED.test(x);
+  if (x.error) return x.error.code === 'red' || x.status === 0 || SX_RED.test(String(x.error.message || ''));
+  return SX_RED.test(String(x.message || x));
+}
+
+const sxDormir = (ms) => new Promise((listo) => setTimeout(listo, ms));
+
+async function sxLlamar(crear, op = {}) {
+  const ms = op.ms ?? 18000, pausa = op.pausa ?? 1500;
+  for (let intento = 1; ; intento++) {
+    let ctrl = null, reloj = null, r;
+    try {
+      let q = crear();
+      if (op.corta && q && typeof q.abortSignal === 'function' && typeof AbortController === 'function') {
+        ctrl = new AbortController();
+        reloj = setTimeout(() => ctrl.abort(), ms);
+        q = q.abortSignal(ctrl.signal);
+      } else if (op.corta) {
+        q = Promise.race([q, new Promise((listo) => { reloj = setTimeout(() => listo(SX_TIEMPO), ms); })]);
+      }
+      r = await q;
+    } catch (e) {
+      const detalle = String((e && e.message) || e);
+      r = { data: null, status: 0, error: { code: 'red', lanzado: true, detalle,
+        message: 'No se ha podido contactar con el servidor (' + detalle + ').' } };
+    } finally { clearTimeout(reloj); }
+    if (r === SX_TIEMPO || (ctrl && ctrl.signal.aborted))
+      return { data: null, error: { code: 'tiempo', message: `El servidor no ha contestado en ${Math.round(ms / 1000)} segundos.` } };
+    if (!r || typeof r !== 'object') r = { data: null, status: 0, error: { code: 'red', message: 'Respuesta vacía del servidor.' } };
+    // Solo se repite un corte de red de verdad (no un fallo de la propia librería, que volvería a fallar igual).
+    if (op.reintenta && intento === 1 && r.error && SX_RED.test(String(r.error.detalle ?? r.error.message ?? ''))) {
+      await sxDormir(pausa);
+      continue;
+    }
+    return r;
+  }
+}
+/* <<< COMPARTIDO llamadas */
+/* >>> COMPARTIDO errores huella=44281f4b0951 */
+/* =====================================================================
+   Errores de la web sin datos personales (pieza común, 21/12/2026).
+   Antes de apuntar un error (Oficina: of_error_web; panel: mt_registrar_incidencia) se limpia:
+   correos, enlaces, lo que va entre comillas y los números largos (teléfonos, importes, ids) se
+   cambian por una marca. Así un error que repite un dato del cliente no lo guarda.
+   sxLimpiarError(texto, largo = 200)
+   ===================================================================== */
+function sxLimpiarError(t, largo = 200) {
+  return String(t || '').slice(0, 1000)
+    .replace(/[^\s<>"']+@[^\s<>"']+/g, '(correo)')
+    .replace(/https?:\/\/[^\s)]+/g, '(enlace)')
+    .replace(/"[^"]*"|«[^»]*»|“[^”]*”/g, '(texto)')
+    .replace(/\d{4,}/g, '#')
+    .trim().slice(0, largo);
+}
+/* <<< COMPARTIDO errores */
 /* >>> COMPARTIDO avisar-fallo huella=3b7ba55b1939 */
 /* =====================================================================
    Avisar de un fallo (03/12/2026) · pieza común del panel de clientes y la Oficina.
@@ -4884,9 +4964,10 @@ async function reportar(codigo, titulo, detalle = {}, severidad = 'aviso'){
   try {
     const r = await supabase.rpc('mt_registrar_incidencia', {
       p_codigo:    codigo,
-      p_titulo:    String(titulo).slice(0, 300),
+      p_titulo:    sxLimpiarError(titulo, 300),   // 21/12: sin correos, enlaces ni números largos (compartido/errores.js)
       p_severidad: severidad,
-      p_detalle:   { ...detalle,
+      p_detalle:   { ...Object.fromEntries(Object.entries(detalle).map(([k, v]) =>
+                       [k, typeof v === 'string' && k !== 'fichero' ? sxLimpiarError(v, 300) : v])),
                      vista:  typeof VISTA !== 'undefined' ? VISTA : null,
                      agente: navigator.userAgent.slice(0, 180) },
       p_origen:    'panel'
@@ -4896,7 +4977,7 @@ async function reportar(codigo, titulo, detalle = {}, severidad = 'aviso'){
 }
 
 const codigoDe = (pref, txt) =>
-  pref + '_' + String(txt || 'error').slice(0, 60).replace(/\W+/g, '_').toLowerCase();
+  pref + '_' + sxLimpiarError(txt || 'error', 60).replace(/\W+/g, '_').toLowerCase();
 
 window.addEventListener('error', e => reportar(
   codigoDe('js', e.message),
@@ -4942,8 +5023,7 @@ const ESCRITURAS = new Set(['mt_apuntar_toque','mt_deshacer_evento','mt_editar_e
 // La librería no lanza cuando falla la red: devuelve status 0 y un
 // mensaje del navegador («Load failed» en el iPhone, «Failed to fetch»
 // en Chrome, «NetworkError» en Firefox).
-const esDeRed = r => !!r?.error && (r.error.code === 'red' || r.status === 0
-  || /Failed to fetch|Load failed|NetworkError|network/i.test(String(r.error.message || '')));
+const esDeRed = r => !!r?.error && sxEsDeRed(r);   // pieza común (compartido/llamadas.js)
 // Un error contado en castellano. Lo que llega de la red o de la base
 // («TypeError: Load failed», «permission denied for function…») no se
 // enseña tal cual: no le dice nada a quien usa el panel. Los mensajes
@@ -4957,25 +5037,15 @@ function mensajeError(error){
   if (/permission denied/i.test(m)) return 'Con esta cuenta no se puede hacer este cambio.';
   return m || 'Ha ocurrido un error.';
 }
+// 21/12: el corte y el reintento son la pieza común sxLlamar (compartido/llamadas.js), la misma de la
+// Oficina. Corta de verdad la llamada (abortSignal) en vez de dejarla colgada, y repite UNA vez a los
+// 1,5 s si falla la red, pero solo las lecturas puras (LECTURAS): repetir otra podría hacerla dos veces.
+const PAUSA_RED = 1500;   // (la prueba en navegador la acelera cien veces, como los refrescos)
+const LECTURAS = /^mt_(mis?_[a-z_]+|[a-z_]+_(panel|estado|info|listar|lista|ver|buscar|resumen|uso|faltan|marcas|devueltos|buzones|leer))$/;
 const _rpc = supabase.rpc.bind(supabase);
 supabase.rpc = async (nombre, args, opciones) => {
-  let reloj = null, r;
-  try {
-    const llamada = _rpc(nombre, args, opciones);
-    r = ESCRITURAS.has(nombre) ? await llamada : await Promise.race([
-      llamada,
-      new Promise(listo => { reloj = setTimeout(() => listo({ data: null, error: {
-        code: 'tiempo',
-        message: `El servidor no ha contestado en ${ESPERA_MAX / 1000} segundos.` } }),
-        ESPERA_MAX); })
-    ]);
-  } catch (e){
-    r = { data: null, status: 0, error: { code: 'red',
-          message: 'No se ha podido contactar con el servidor (' + (e?.message || e) + ').' } };
-  } finally {
-    clearTimeout(reloj);
-  }
-  if (!r || typeof r !== 'object') r = { data: null, status: 0, error: { code: 'red', message: 'Respuesta vacía del servidor.' } };
+  const r = await sxLlamar(() => _rpc(nombre, args, opciones),
+    { corta: !ESCRITURAS.has(nombre), reintenta: LECTURAS.test(nombre), ms: ESPERA_MAX, pausa: PAUSA_RED });
   // Al maestro va lo que puede servir para arreglar algo. Un fallo de
   // red no: no se puede enviar mientras dura, y no es del panel.
   // Lo lento va con su propio código, para que un aviso de lentitud no

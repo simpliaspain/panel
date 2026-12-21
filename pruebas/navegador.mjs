@@ -85,7 +85,9 @@ function montar(archivo, ancho, rpc, antes){
   const html = fs.readFileSync(archivo, 'utf8');
   const js = html.split('<script type="module">')[1].split('</script>')[0]
     .replace(/^\s*import[^\n]*\n/gm, '')
-    .replace(/const supabase\s*=\s*createClient[^;]*;/, '');
+    .replace(/const supabase\s*=\s*createClient[^;]*;/, '')
+    // 21/12: la pausa antes de repetir una lectura sin red (1,5 s), cien veces más rápida como los refrescos.
+    .replace(/const PAUSA_RED = \d+;/, 'const PAUSA_RED = 15;');
   const dom = new JSDOM(html.replace(/<script type="module">[\s\S]*?<\/script>/, ''),
     { runScripts:'outside-only', pretendToBeVisual:true,
       url:'https://panel.simpliaspain.com/staging/' });
