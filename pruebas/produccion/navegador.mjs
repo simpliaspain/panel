@@ -85,7 +85,9 @@ function montar(archivo, ancho, rpc, antes){
   const html = fs.readFileSync(archivo, 'utf8');
   const js = html.split('<script type="module">')[1].split('</script>')[0]
     .replace(/^\s*import[^\n]*\n/gm, '')
-    .replace(/const supabase\s*=\s*createClient[^;]*;/, '');
+    .replace(/const supabase\s*=\s*createClient[^;]*;/, '')
+    // 21/12 (Panel 8): la pausa antes de repetir una lectura sin red (1,5 s), cien veces más rápida como los refrescos.
+    .replace(/const PAUSA_RED = \d+;/, 'const PAUSA_RED = 15;');
   const dom = new JSDOM(html.replace(/<script type="module">[\s\S]*?<\/script>/, ''),
     { runScripts:'outside-only', pretendToBeVisual:true,
       url:'https://panel.simpliaspain.com/staging/' });
@@ -219,8 +221,8 @@ function leaflet(w){
 // Desde el 01/12 Leads es una sola lista (filas .crm-fila, ficha en el cajón
 // #crm-cajon). «guardado» pone una elección de modo de antes (emb_modo), que
 // ya no debe cambiar nada.
-async function entrarCliente(ancho, rpc = rpcCliente, { guardado = null } = {}){
-  const p = montar(INDEX, ancho, rpc, w => { if (guardado) w.localStorage.setItem('emb_modo', guardado); });
+async function entrarCliente(ancho, rpc = rpcCliente, { guardado = null, antes = null } = {}){
+  const p = montar(INDEX, ancho, rpc, w => { if (guardado) w.localStorage.setItem('emb_modo', guardado); antes?.(w); });
   const MAPAS = leaflet(p.w);
   p.$('#login').style.display = 'none';
   p.$('#app').style.display = 'block';
@@ -585,6 +587,13 @@ let RETRASO = () => 0;
 let EXTRA = 0;
 const diasDe = a => Math.max(1, Math.ceil((Date.now() - new Date(a.p_desde || Date.now()).getTime()) / 864e5));
 const LLAMADAS_LAT = [];
+// 21/12 (Panel 8, SQL 607): quiénes son las personas de una barra del Latido.
+const GENTE_PEDIDAS = [];
+const GENTE_RESP_BASE = a => ({ ok:true, bloque:a.p_bloque, clave:a.p_clave, conversaciones:3, personas:2, mas:false, gente:[
+  { user_ref:PERSONAS[0].user_ref, nombre:PERSONAS[0].nombre, telefono:PERSONAS[0].telefono, canal:'whatsapp_cloud',
+    ultima:ahora(), conversaciones:2, frase:'Me interesa un despacho para 4', lead:42 },
+  { user_ref:'cw-xyz', nombre:null, telefono:null, canal:'chat_web', ultima:ahora(), conversaciones:1, frase:'¿Qué precio tiene?', lead:null }] });
+let GENTE_RESP = GENTE_RESP_BASE;
 async function rpcLatido(fn, a){
   LLAMADAS_LAT.push(fn);
   const ms = RETRASO(fn, a); if (ms) await espera(ms);
@@ -607,6 +616,7 @@ async function rpcLatido(fn, a){
     case 'mt_actividad_personas': return [{ user_ref:PERSONAS[0].user_ref, nombre:PERSONAS[0].nombre,
                                    telefono:PERSONAS[0].telefono, ultima:ahora(), texto:'Busco despacho', papel:'human' }];
     case 'mt_patron_horario': return PATRON.map(x => ({ ...x }));
+    case 'mt_latido_gente': GENTE_PEDIDAS.push(a); return GENTE_RESP(a);
     case 'mt_registrar_incidencia': INCID_PANEL.push(a); return 1;
     case 'mt_demanda': {
       const d = rpcCliente(fn, a);
@@ -647,6 +657,152 @@ for (const ancho of [390, 1400]){
     p.w.close();
   });
 }
+
+// 21/12 (Panel 8): en la raíz no hay «De qué te preguntan»: se prueban señales y ubicaciones.
+await seccion('Latido · al pulsar una barra, quiénes son (SQL 607)', async () => {
+  sinFallos(); GENTE_PEDIDAS.length = 0;
+  let p = await entrarCliente(1400, rpcLatido);
+  pararReloj(p);
+  const bSen = p.$('#psen .bfila[data-gente="senal"][data-clave="interes"]');
+  comprobar('la barra de interés (con cifra) se puede pulsar', !!bSen && bSen.getAttribute('role'), 'button');
+  comprobar('una barra a cero no se puede pulsar', !!p.$('#psen .bfila[data-gente="senal"][data-clave="friccion"]'), false);
+  bSen.click(); await espera(TIC);
+  comprobar('pide la lista con el bloque y la clave', GENTE_PEDIDAS.at(-1)?.p_bloque + '/' + GENTE_PEDIDAS.at(-1)?.p_clave, 'senal/interes');
+  comprobar('se despliega debajo, con la cabecera', /3 conversaciones · 2 personas/.test(textoDe(p, '#psen .gente-lista')), true);
+  comprobar('cada fila con nombre, canal y frase', /WhatsApp.*«Me interesa un despacho para 4»/.test(textoDe(p, '#psen .gente-lista')), true);
+  comprobar('sin nombre, sale el identificador', /cw-xyz/.test(textoDe(p, '#psen .gente-lista')), true);
+  comprobar('«Ver ficha» solo si hay lead', p.w.document.querySelectorAll('#psen .gente-ficha').length, 1);
+  comprobar('aria-expanded se pone a true', bSen.getAttribute('aria-expanded'), 'true');
+  p.$('#psen .gente-lista .dem-quien').click(); await espera(TIC);
+  comprobar('pulsar a la persona abre su conversación', p.$('#modal')?.style.display, 'block');
+  p.$('#modal').style.display = 'none';
+  p.$('#psen .bfila[data-gente="senal"][data-clave="interes"]').click(); await espera(50);
+  comprobar('pulsar otra vez la cierra', !!p.$('#psen .gente-lista'), false);
+  const bUb = p.$('#p-ubicacion .bfila[data-gente="ubicacion"][data-clave="Serrano (Madrid)"]');
+  comprobar('las ubicaciones también se pueden pulsar, con su clave', !!bUb, true);
+  bUb?.click(); await espera(TIC);
+  comprobar('la ubicación pide su lista', GENTE_PEDIDAS.at(-1)?.p_bloque + '/' + GENTE_PEDIDAS.at(-1)?.p_clave, 'ubicacion/Serrano (Madrid)');
+  p.w.close();
+
+  // Con una lista abierta, el refresco del Latido la vuelve a poner y «Ver todo» no rompe ningún bloque.
+  GENTE_RESP = a => ({ ok:true, bloque:a.p_bloque, clave:a.p_clave, conversaciones:12, personas:12, mas:false,
+    gente:Array.from({ length:12 }, (_, i) => ({ user_ref:'p' + i, nombre:'Persona ' + i, canal:'chat_web', ultima:ahora(), conversaciones:1, frase:'hola', lead:null })) });
+  p = await entrarCliente(1400, rpcLatido);
+  p.$('#psen .bfila[data-gente="senal"][data-clave="interes"]').click(); await espera(TIC);
+  await espera(TIC * 3);   // refrescos de verdad (reloj sin parar)
+  comprobar('tras el refresco, la lista sigue abierta', /12 conversaciones · 12 personas/.test(textoDe(p, '#psen .gente-lista')), true);
+  const filaSen = !!p.$('#psen'), filaUb = !!p.$('#p-ubicacion');
+  p.$('#psen .gente-lista [data-gente-todo]')?.click(); await espera(50);
+  comprobar('«Ver todo» de la lista enseña las 12', p.w.document.querySelectorAll('#psen .gente-lista .gente-fila').length, 12);
+  comprobar('y no se lleva por delante ningún bloque', !!p.$('#psen') === filaSen && !!p.$('#p-ubicacion') === filaUb, true);
+  p.w.close();
+  GENTE_RESP = GENTE_RESP_BASE;
+
+  // Si la lectura falla: lo dice y deja reintentar (no una lista vacía como si fueran cero).
+  sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_latido_gente');
+  p = await entrarCliente(390, rpcLatido); pararReloj(p);
+  p.$('#psen .bfila[data-gente="senal"][data-clave="interes"]').click(); await espera(TIC);
+  comprobar('si falla, lo dice', /No se ha podido cargar la lista/.test(textoDe(p, '#psen .gente-lista')), true);
+  FALLO.fns.clear();
+  p.$('#psen .gente-lista [data-gente-otra]').click(); await espera(TIC);
+  comprobar('y «Reintentar» la trae', /3 conversaciones · 2 personas/.test(textoDe(p, '#psen .gente-lista')), true);
+  p.w.close();
+  sinFallos();
+});
+
+// 21/12 (Panel 8): sin frases de ayuda que repetían el título; el mapa conserva la suya.
+await seccion('Latido · sin frases que repiten el título', async () => {
+  sinFallos();
+  const p = await entrarCliente(1400, rpcLatido);
+  pararReloj(p);
+  comprobar('«Ubicaciones más solicitadas» sin frase debajo', !!p.$('#p-ubicacion .ph'), false);
+  comprobar('y con su título', /Ubicaciones más solicitadas/.test(textoDe(p, '#p-ubicacion h3')), true);
+  comprobar('«Por qué se interesan» sin frase debajo', !!p.$('#psen > h3 + .ph'), false);
+  comprobar('el mapa conserva «Cada punto marca la zona…»', textoDe(p, '#panelmapa .ph'), 'Cada punto marca la zona, no la dirección del centro.');
+  p.w.close();
+});
+
+// 21/12 (Panel 8): llamadas con la pieza común (compartido/llamadas.js): una lectura pura sin red se
+// repite UNA vez; lo demás no se repite (podría hacerse dos veces).
+await seccion('Llamadas · una lectura sin red se repite una vez', async () => {
+  sinFallos();
+  let p = await entrarCliente(1400, rpcLatido);
+  pararReloj(p);
+  const contar = fn => LLAMADAS_LAT.filter(x => x === fn).length;
+  FALLO.tipo = 'red'; FALLO.fns.add('mt_mi_demanda'); FALLO.fns.add('mt_por_hora');
+  let a = contar('mt_mi_demanda'), b = contar('mt_por_hora');
+  await p.ev("supabase.rpc('mt_mi_demanda', {})");
+  await p.ev("supabase.rpc('mt_por_hora', {})");
+  comprobar('mt_mi_demanda (lectura pura) se pide dos veces', contar('mt_mi_demanda') - a, 2);
+  comprobar('mt_por_hora (no está en LECTURAS) una sola', contar('mt_por_hora') - b, 1);
+  FALLO.fns.clear(); FALLO.tipo = 'red'; FALLO.fns.add('mt_mi_demanda');
+  a = contar('mt_mi_demanda');
+  const r = await p.ev("supabase.rpc('mt_mi_demanda', {})");
+  comprobar('sin red, devuelve el error y no lanza', !!r?.error, true);
+  p.w.close();
+  sinFallos();
+});
+
+// 21/12 (Panel 8): dictado de voz. jsdom no trae SpeechRecognition: se pone uno de mentira.
+await seccion('Dictado · micrófono en los campos largos', async () => {
+  sinFallos();
+  const SR_HECHOS = [];
+  class SRFalso { constructor(){ SR_HECHOS.push(this); } start(){ this.empezado = true; } abort(){ this.abortado = true; this.onend?.(); } }
+  const p = await entrarCliente(1400, rpcCliente, { antes: w => { w.webkitSpeechRecognition = SRFalso; } });
+  pararReloj(p);
+  const d = p.w.document, btn = d.querySelector('.dict-btn');
+  comprobar('el botón existe y empieza escondido', !!btn && btn.hidden, true);
+  const caja = d.createElement('textarea'); caja.value = 'Hola'; caja.maxLength = 40;
+  caja.getBoundingClientRect = () => ({ top:100, bottom:200, left:0, right:300, width:300, height:100 });
+  let entradas = 0; caja.addEventListener('input', () => entradas++);
+  d.body.append(caja); caja.focus(); caja.setSelectionRange(4, 4);
+  await espera(20);
+  comprobar('con el cursor en un campo largo, sale el micrófono', btn.hidden, false);
+  btn.click(); await espera(10);
+  const r = SR_HECHOS.at(-1);
+  comprobar('pulsar empieza a escuchar en español', !!r?.empezado && r.lang, 'es-ES');
+  comprobar('y el botón se marca', btn.classList.contains('on') && btn.getAttribute('aria-pressed'), 'true');
+  r.onresult({ resultIndex:0, results:[Object.assign([{ transcript:'quiero una visita' }], { isFinal:true })] });
+  comprobar('el texto entra donde está el cursor', caja.value, 'Hola quiero una visita');
+  comprobar('y lanza «input» como al teclear', entradas >= 1, true);
+  r.onresult({ resultIndex:0, results:[Object.assign([{ transcript:'el martes por la mañana a las diez' }], { isFinal:true })] });
+  comprobar('respeta el límite del campo', caja.value.length, 40);
+  comprobar('y avisa de que no cabía', /límite/.test(d.querySelector('.dict-aviso')?.textContent || ''), true);
+  r.onend(); await espera(10);
+  comprobar('al callar, deja de escuchar', btn.classList.contains('on'), false);
+  caja.dispatchEvent(new p.w.KeyboardEvent('keydown', { bubbles:true, ctrlKey:true, shiftKey:true, code:'Space', key:' ' }));
+  comprobar('Ctrl+Mayús+Espacio vuelve a escuchar', SR_HECHOS.length === 2 && SR_HECHOS[1].empezado, true);
+  const solo = d.createElement('textarea'); solo.readOnly = true;
+  solo.getBoundingClientRect = caja.getBoundingClientRect;
+  d.body.append(solo); solo.focus(); await espera(200);
+  comprobar('en un campo de solo lectura no sale', btn.hidden, true);
+  comprobar('y lo que escuchaba se para', SR_HECHOS[1].abortado, true);
+  p.w.close();
+
+  // Sin dictado en el navegador (Firefox), no hay botón.
+  const q = await entrarCliente(1400);
+  comprobar('sin SpeechRecognition no hay micrófono', !!q.$('.dict-btn'), false);
+  q.w.close();
+  // iPhone con el panel instalado en la pantalla de inicio: tampoco.
+  const i = await entrarCliente(390, rpcCliente, { antes: w => { w.webkitSpeechRecognition = SRFalso;
+    Object.defineProperty(w.navigator, 'userAgent', { value:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', configurable:true });
+    Object.defineProperty(w.navigator, 'standalone', { value:true, configurable:true }); } });
+  comprobar('en el iPhone con el panel instalado, no hay micrófono', !!i.$('.dict-btn'), false);
+  i.w.close();
+  sinFallos();
+});
+
+// 21/12 (Panel 8): ninguna pantalla enseña arriba el nombre del apartado (queda para lectores de pantalla).
+await seccion('Cabeceras · sin el nombre del apartado arriba', async () => {
+  sinFallos();
+  const p = await entrarCliente(1400);
+  pararReloj(p);
+  const css = [...p.w.document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  comprobar('la regla que esconde el título de Leads y Formularios está', /\.crm-cab > h2\{position:absolute;width:1px;height:1px/.test(css), true);
+  await ir(p, 'embudo');
+  comprobar('Leads conserva su título para lectores de pantalla', textoDe(p, '.crm-cab > h2'), 'Leads');
+  p.w.close();
+});
 
 await seccion('Latido · una lectura falla y luego vuelve', async () => {
   sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_por_hora');

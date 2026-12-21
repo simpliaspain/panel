@@ -288,6 +288,9 @@
   .panel{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:24px 24px;margin-bottom:22px}
   .panel h3{font-size:15px;margin-bottom:3px}
   .panel .ph{color:var(--gris);font-size:13px;margin-bottom:20px}
+  /* 21/12: título sin frase debajo (se quitaron las que solo repetían el
+     título). Sin esto, la primera barra o fila quedaba pegada al título. */
+  .panel h3.hsolo{margin-bottom:14px}
 
   .vacio{text-align:center;padding:48px 20px;color:var(--gris);font-size:13px;line-height:1.6}
 
@@ -426,6 +429,19 @@
   .bver{font-size:11px;font-weight:700;color:var(--pulso-texto);margin-left:9px;
         opacity:0;transition:opacity .15s ease;letter-spacing:.03em}
   .bfila.pulsa:hover .bver,.bfila.pulsa:focus-visible .bver{opacity:1}
+  /* 21/12 · SQL 607: al pulsar una barra, la lista de esas personas debajo
+     (mismo aspecto que «No se les pudo dar»). */
+  .bfila.pulsa[aria-expanded="true"]{background:var(--fondo)}
+  .bfila.pulsa[aria-expanded="true"] .bver{opacity:1}
+  .gente-lista{margin:2px 0 6px}
+  .gente-lista .dem-gente{margin:0}
+  .gente-cab{font-size:12px;color:var(--gris);margin:0 0 8px}
+  .gente-fila{display:flex;gap:6px;align-items:stretch;min-width:0}
+  .gente-fila .dem-quien{flex:1 1 auto;min-width:0}
+  .gente-fila .dem-quien em{overflow-wrap:anywhere}
+  .gente-ficha{flex:none;background:var(--fondo);border:0;border-radius:10px;padding:0 12px;font:inherit;font-size:12px;font-weight:700;color:var(--pulso-texto);cursor:pointer}
+  .gente-msg{font-size:13px;color:var(--gris);margin:0;padding:6px 0}
+  .gente-msg .dem-mas{padding:0 0 0 6px}
 
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
   .chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;
@@ -3211,6 +3227,29 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .crm-info{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:800;padding:0;margin:0 0 0 4px;vertical-align:1px}
 .crm-valor button.crm-info{margin-top:0}
 .crm-cab{align-items:center}
+/* 21/12: sin el nombre del apartado arriba en ninguna pantalla, como ya
+   pasaba en Latido, WhatsApp, Correo y Configuración (regla del 20/11 con
+   h2.tit). El título se queda para lectores de pantalla. Lo que queda en
+   la cabecera (Ver guía, estado, Volver) va a la derecha y, si solo estaba
+   el título, la cabecera no ocupa sitio. */
+.crm-cab > h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.crm-cab{justify-content:flex-end}
+.crm-cab:not(:has(> :not(h2))){margin:0}
+/* 21/12 · Dictado de voz: un solo micrófono que flota en la esquina del
+   campo largo donde está el cursor (ver «DICTADO» en el script). */
+.dict-btn{position:fixed;z-index:2147483000;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:var(--blanco,#fff);color:var(--tinta-suave,#475569);border:1px solid var(--linea,#E2E8F0);box-shadow:var(--sombra-1,0 1px 3px rgba(10,14,26,.12));cursor:pointer}
+.dict-btn[hidden]{display:none}
+.dict-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dict-btn:hover{color:var(--pulso-texto,#0062C4);border-color:var(--pulso,#1B7CFF)}
+.dict-btn:focus-visible{outline:2px solid var(--pulso,#1B7CFF);outline-offset:2px}
+.dict-btn.on{background:var(--pulso,#1B7CFF);border-color:var(--pulso,#1B7CFF);color:#fff;animation:dict-latido 1.4s ease-in-out infinite}
+@keyframes dict-latido{0%,100%{box-shadow:0 0 0 0 rgba(27,124,255,.35)}50%{box-shadow:0 0 0 6px rgba(27,124,255,0)}}
+@media (prefers-reduced-motion:reduce){.dict-btn.on{animation:none}}
+.dict-aviso{position:fixed;z-index:2147483000;max-width:min(320px,calc(100vw - 24px));background:var(--tinta,#0A0E1A);color:#fff;
+  font-size:13px;line-height:1.4;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(10,14,26,.2)}
+.dict-aviso[hidden]{display:none}
 
 /* El asistente, casi opaco: con el cristal se leía lo de detrás a través del texto (01/12). */
 .asis{background:rgba(255,255,255,.97)}
@@ -3388,6 +3427,43 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 .ses-salir{margin-top:12px;align-self:center;border:0;background:none;color:var(--tinta-suave);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
 @media (max-width:640px){.av-pila{right:16px;left:16px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}}
 @media (prefers-reduced-motion:reduce){.av-tarjeta{transition:none}}
+/* >>> COMPARTIDO (estilos) · piezas comunes. Fuente: compartido/ del repositorio de contexto. No se editan aquí. */
+/* >>> COMPARTIDO avisar-fallo (estilos) huella=e622e1328887 */
+/* Avisar de un fallo (03/12) · ventana propia, igual en el panel y en la Oficina (usa sus colores) */
+.af-capa [hidden]{display:none!important}
+.af-capa{position:fixed;inset:0;z-index:90;background:rgba(10,14,26,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 16px;overflow-y:auto}
+.af-caja{position:relative;width:min(520px,100%);background:var(--blanco,#fff);color:var(--tinta,#0A0E1A);border-radius:16px;padding:24px 24px 20px;box-shadow:0 24px 60px rgba(10,14,26,.25);font-size:14px;line-height:1.5}
+.af-caja h3{margin:0 0 14px;font-size:18px;font-weight:700}
+.af-x{position:absolute;top:10px;right:10px;min-width:40px;min-height:40px;background:none;border:0;font-size:24px;line-height:1;color:var(--gris,#5B6B82);cursor:pointer;border-radius:10px}
+.af-x:hover{background:var(--fondo-hueco,#F1F5F9)}
+.af-et{display:block;font-weight:600;margin:0 0 6px}
+.af-caja textarea{display:block;width:100%;box-sizing:border-box;min-height:120px;resize:vertical;font:inherit;color:inherit;background:var(--blanco,#fff);border:1px solid var(--borde-fuerte,#CBD5E1);border-radius:10px;padding:10px 12px}
+.af-caja textarea:focus{outline:2px solid var(--pulso,#1B7CFF);outline-offset:1px;border-color:transparent}
+.af-cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0}
+.af-adj{cursor:pointer;color:var(--pulso-texto,#0A5FD6);font-weight:600}
+.af-adj:hover span{text-decoration:underline}
+.af-adj:focus-within{outline:2px solid var(--pulso,#1B7CFF);outline-offset:2px;border-radius:6px}
+.af-pista{color:var(--gris,#5B6B82);font-size:13px}
+.af-vista{display:flex;align-items:center;gap:10px}
+.af-vista img{max-height:72px;max-width:160px;border-radius:8px;border:1px solid var(--linea,#E2E8F0)}
+.af-quitar{background:none;border:0;padding:4px 6px;color:var(--gris,#5B6B82);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.af-nota{margin:12px 0 0;color:var(--gris,#5B6B82);font-size:12.5px}
+.af-msg{margin:10px 0 0;min-height:0;font-size:13px;color:var(--tinta-suave,#475569)}
+.af-msg:empty{display:none}
+.af-msg.mal{color:var(--rojo-texto,#B42318)}
+.af-btns{display:flex;justify-content:flex-end;gap:8px;margin:16px 0 0}
+.af-btns button{font:inherit;font-weight:600;font-size:14px;padding:9px 16px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.af-cancelar{background:none;color:var(--tinta-suave,#475569);border-color:var(--linea,#E2E8F0)!important}
+.af-cancelar:hover{background:var(--fondo-hueco,#F1F5F9)}
+.af-enviar{background:var(--pulso-relleno,#0B6BE6);color:#fff}
+.af-enviar:disabled{opacity:.6;cursor:default}
+.af-gracias{margin:4px 0 0;font-size:15px}
+.af-form{margin:0}
+.af-ok{min-width:96px}
+@media (pointer:coarse){ .af-pista{display:none} }
+@media (max-width:520px){ .af-capa{padding:0;align-items:stretch} .af-caja{border-radius:0;min-height:100%} }
+/* <<< COMPARTIDO avisar-fallo (estilos) */
+/* <<< COMPARTIDO (estilos) */
 </style>
 </head>
 <body>
@@ -3479,6 +3555,788 @@ body:has(.crm-cajon.on) .asis-btn,body:has(.modal[style*="block"]) .asis-btn{opa
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
 const { createClient } = window.supabase;   // /lib/supabase-js-2.117.3.js
+/* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
+/* >>> COMPARTIDO llamadas huella=fad23ef05aad */
+/* =====================================================================
+   Llamadas a Supabase que no se quedan colgadas (pieza común, 21/12/2026).
+   Juntó lo que hacían por separado el panel (corte a los 18 s, nunca lanza) y la Oficina (corta la
+   llamada de verdad y repite una vez si falla la red).
+
+   sxLlamar(crear, { corta, reintenta, ms, pausa })
+     crear()    devuelve la consulta de supabase-js (p. ej. () => supabase.rpc(fn, args)).
+     corta      si a los «ms» (18 s) no ha contestado, se corta (con abortSignal si la consulta lo
+                tiene; si no, se deja de esperar). Solo para lecturas: cortar una escritura no la para
+                en el servidor y darla por fallida invita a repetirla.
+     soloEsperar  con «corta», se deja de esperar a los «ms» pero sin cancelar la llamada (lo que
+                hacía el panel antes con todo): para lo que no es una lectura pura.
+     reintenta  si falla la red, se repite UNA vez a los «pausa» ms (1,5 s). Solo lo que se puede
+                repetir sin hacerlo dos veces.
+   Nunca lanza. Devuelve lo de supabase-js ({ data, error, status }) o, si algo falla:
+     error.code 'tiempo'  no contestó a tiempo;
+     error.code 'red'     la librería lanzó (sin conexión o un fallo suyo): status 0, error.lanzado,
+                          y error.detalle con el mensaje original.
+   sxEsDeRed(x)  ¿es un corte de red? x: un texto, un Error o lo que devuelve supabase-js.
+   ===================================================================== */
+// Cada navegador lo dice a su manera: Chrome «Failed to fetch», Firefox «NetworkError», Safari «Load failed», Node «fetch failed».
+const SX_RED = /Failed to fetch|NetworkError|Load failed|fetch failed|network/i;
+const SX_TIEMPO = Symbol('sx-tiempo');
+
+function sxEsDeRed(x) {
+  if (!x) return false;
+  if (typeof x === 'string') return SX_RED.test(x);
+  if (x.error) return x.error.code === 'red' || x.status === 0 || SX_RED.test(String(x.error.message || ''));
+  return SX_RED.test(String(x.message || x));
+}
+
+const sxDormir = (ms) => new Promise((listo) => setTimeout(listo, ms));
+
+async function sxLlamar(crear, op = {}) {
+  const ms = op.ms ?? 18000, pausa = op.pausa ?? 1500;
+  for (let intento = 1; ; intento++) {
+    let ctrl = null, reloj = null, r;
+    try {
+      let q = crear();
+      if (op.corta && !op.soloEsperar && q && typeof q.abortSignal === 'function' && typeof AbortController === 'function') {
+        ctrl = new AbortController();
+        reloj = setTimeout(() => ctrl.abort(), ms);
+        q = q.abortSignal(ctrl.signal);
+      } else if (op.corta) {
+        q = Promise.race([q, new Promise((listo) => { reloj = setTimeout(() => listo(SX_TIEMPO), ms); })]);
+      }
+      r = await q;
+    } catch (e) {
+      const detalle = String((e && e.message) || e);
+      r = { data: null, status: 0, error: { code: 'red', lanzado: true, detalle,
+        message: 'No se ha podido contactar con el servidor (' + detalle + ').' } };
+    } finally { clearTimeout(reloj); }
+    if (r === SX_TIEMPO || (ctrl && ctrl.signal.aborted))
+      return { data: null, error: { code: 'tiempo', message: `El servidor no ha contestado en ${Math.round(ms / 1000)} segundos.` } };
+    if (!r || typeof r !== 'object') r = { data: null, status: 0, error: { code: 'red', message: 'Respuesta vacía del servidor.' } };
+    // Solo se repite un corte de red de verdad (no un fallo de la propia librería, que volvería a fallar igual).
+    if (op.reintenta && intento === 1 && r.error && SX_RED.test(String(r.error.detalle ?? r.error.message ?? ''))) {
+      await sxDormir(pausa);
+      continue;
+    }
+    return r;
+  }
+}
+/* <<< COMPARTIDO llamadas */
+/* >>> COMPARTIDO errores huella=44281f4b0951 */
+/* =====================================================================
+   Errores de la web sin datos personales (pieza común, 21/12/2026).
+   Antes de apuntar un error (Oficina: of_error_web; panel: mt_registrar_incidencia) se limpia:
+   correos, enlaces, lo que va entre comillas y los números largos (teléfonos, importes, ids) se
+   cambian por una marca. Así un error que repite un dato del cliente no lo guarda.
+   sxLimpiarError(texto, largo = 200)
+   ===================================================================== */
+function sxLimpiarError(t, largo = 200) {
+  return String(t || '').slice(0, 1000)
+    .replace(/[^\s<>"']+@[^\s<>"']+/g, '(correo)')
+    .replace(/https?:\/\/[^\s)]+/g, '(enlace)')
+    .replace(/"[^"]*"|«[^»]*»|“[^”]*”/g, '(texto)')
+    .replace(/\d{4,}/g, '#')
+    .trim().slice(0, largo);
+}
+/* <<< COMPARTIDO errores */
+/* >>> COMPARTIDO avisar-fallo huella=3b7ba55b1939 */
+/* =====================================================================
+   Avisar de un fallo (03/12/2026) · pieza común del panel de clientes y la Oficina.
+   Abre una ventana para escribir qué ha pasado y, si se quiere, añadir una captura (archivo o Ctrl+V).
+   Se adjunta solo: la pantalla, el navegador, el tamaño de la ventana, la versión y, si PostHog está
+   grabando esta visita (con todo tapado), el enlace a la grabación. Lo manda a la función de Supabase
+   fallos-avisar, que lo apunta en Notion y avisa en Slack.
+   afAbrir({ origen: 'panel' | 'oficina', slug, version, invocar, alFaltar })
+     invocar(body) = supabase.functions.invoke('fallos-avisar', { body })
+     alFaltar(campo), opcional: cómo señala cada web el campo vacío (por defecto, le pone el foco).
+   ===================================================================== */
+const AF_MAX_LADO = 1600;            // la captura se reduce a 1600 px de lado como mucho
+const AF_MAX_BYTES = 3_500_000;      // y se manda en JPEG por debajo de ~3,5 MB (la función acepta 4 MB)
+
+function afGrabacion(){
+  try {
+    const ph = window.posthog;
+    if (!ph || typeof ph.get_session_replay_url !== 'function') return null;
+    if (typeof ph.sessionRecordingStarted === 'function' && !ph.sessionRecordingStarted()) return null;
+    const u = ph.get_session_replay_url({ withTimestamp: true, timestampLookBack: 60 });
+    return /^https:\/\/([a-z0-9-]+\.)*posthog\.com\//.test(u || '') ? u : null;
+  } catch { return null; }
+}
+
+// Imagen (archivo o pegada) → data:image/jpeg reducida. null si no se puede leer.
+function afReducir(archivo){
+  return new Promise((resolver) => {
+    if (!archivo || !/^image\/(png|jpeg|webp|gif|bmp)$/.test(archivo.type) || archivo.size > 25_000_000) return resolver(null);
+    const url = URL.createObjectURL(archivo);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const k = Math.min(1, AF_MAX_LADO / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        let q = 0.85, d = c.toDataURL('image/jpeg', q);
+        while (d.length * 0.75 > AF_MAX_BYTES && q > 0.4){ q -= 0.15; d = c.toDataURL('image/jpeg', q); }
+        resolver(d.length * 0.75 > AF_MAX_BYTES ? null : d);
+      } catch { resolver(null); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolver(null); };
+    img.src = url;
+  });
+}
+
+// El mensaje de error que devuelve la función (con supabase-js llega dentro de error.context).
+async function afError(error){
+  try { const j = await error?.context?.json?.(); if (j?.error) return String(j.error); } catch {}
+  return 'No hemos podido enviar el aviso. Inténtalo en un momento o escríbenos a info@simpliaspain.com.';
+}
+
+function afAbrir(op){
+  document.querySelector('.af-capa')?.remove();
+  const previo = document.activeElement;
+  const grabacion = afGrabacion();
+  let captura = null, enviando = false;
+  const capa = document.createElement('div');
+  capa.className = 'af-capa';
+  capa.innerHTML = `<div class="af-caja" role="dialog" aria-modal="true" aria-labelledby="af-tit">
+    <button type="button" class="af-x" aria-label="Cerrar">×</button>
+    <h3 id="af-tit">Avisar de un fallo</h3>
+    <form class="af-form" novalidate>
+      <label class="af-et" for="af-texto">¿Qué ha pasado?</label>
+      <textarea id="af-texto" rows="5" maxlength="4000" required placeholder="Qué estabas haciendo, qué ha pasado y qué esperabas que pasara."></textarea>
+      <div class="af-cap">
+        <label class="af-adj"><input type="file" accept="image/*" hidden><span>Añadir una captura</span></label>
+        <span class="af-pista">o pégala aquí con Ctrl+V</span>
+        <span class="af-vista" hidden><img alt="Captura adjunta"><button type="button" class="af-quitar">Quitar</button></span>
+      </div>
+      <p class="af-nota">Con el aviso nos llegan también la pantalla en la que estás, tu navegador y la versión${grabacion ? ', y la grabación de esta visita (con los textos tapados)' : ''}.</p>
+      <p class="af-msg" role="status" aria-live="polite"></p>
+      <div class="af-btns"><button type="button" class="af-cancelar">Cancelar</button><button type="submit" class="af-enviar">Enviar</button></div>
+    </form></div>`;
+  document.body.append(capa);
+  const $a = (s) => capa.querySelector(s);
+  const texto = $a('#af-texto'), msg = $a('.af-msg'), enviar = $a('.af-enviar');
+  const decir = (t, mal) => { msg.textContent = t; msg.classList.toggle('mal', !!mal); };
+  const cerrarAf = () => { capa.remove(); document.removeEventListener('keydown', tecla, true); try { previo?.focus?.(); } catch {} };
+  const tecla = (e) => { if (e.key === 'Escape'){ e.stopImmediatePropagation(); e.preventDefault(); if (!enviando) cerrarAf(); } };
+  document.addEventListener('keydown', tecla, true);
+  const ponerCaptura = async (archivo) => {
+    decir('Preparando la captura…');
+    const d = await afReducir(archivo);
+    if (!d){ decir('Esa imagen no se puede adjuntar. Prueba con otra (PNG o JPG).', true); return; }
+    captura = d; $a('.af-vista img').src = d; $a('.af-vista').hidden = false; $a('.af-adj').hidden = true; $a('.af-pista').hidden = true; decir('');
+  };
+  $a('input[type=file]').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) ponerCaptura(f); e.target.value = ''; });
+  capa.addEventListener('paste', (e) => {
+    const f = [...(e.clipboardData?.items || [])].find((i) => i.kind === 'file' && /^image\//.test(i.type))?.getAsFile();
+    if (f){ e.preventDefault(); ponerCaptura(f); }
+  });
+  $a('.af-quitar').addEventListener('click', () => { captura = null; $a('.af-vista').hidden = true; $a('.af-adj').hidden = false; $a('.af-pista').hidden = false; });
+  $a('.af-x').addEventListener('click', () => { if (!enviando) cerrarAf(); });
+  $a('.af-cancelar').addEventListener('click', () => { if (!enviando) cerrarAf(); });
+  capa.addEventListener('mousedown', (e) => { if (e.target === capa && !enviando) cerrarAf(); });
+  $a('.af-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (enviando) return;
+    const t = texto.value.trim();
+    if (t.length < 5){ decir('Cuéntanos un poco qué ha pasado.', true); (op.alFaltar || ((el) => el.focus()))(texto); return; }
+    enviando = true; enviar.disabled = true; enviar.textContent = 'Enviando…'; decir('');
+    const body = { origen: op.origen, slug: op.slug || undefined, texto: t, pantalla: location.href,
+      navegador: navigator.userAgent, ventana: `${innerWidth}x${innerHeight}`, version: op.version || '',
+      grabacion: grabacion || undefined, captura: captura || undefined };
+    let error = null, data = null;
+    try { ({ data, error } = await op.invocar(body)); } catch (x) { error = x; }
+    enviando = false; enviar.disabled = false; enviar.textContent = 'Enviar';
+    if (error || !data?.ok){ decir(error ? await afError(error) : 'No hemos podido enviar el aviso. Inténtalo en un momento.', true); return; }
+    $a('.af-form').innerHTML = `<p class="af-gracias">Gracias. Lo hemos recibido y lo miramos.</p>
+      <div class="af-btns"><button type="button" class="af-enviar af-ok">Cerrar</button></div>`;
+    $a('.af-ok').addEventListener('click', cerrarAf);
+    $a('.af-ok').focus();
+  });
+  texto.focus();
+  return capa;
+}
+/* <<< COMPARTIDO avisar-fallo */
+/* >>> COMPARTIDO sonidos huella=2dd5ae20981f */
+/* =====================================================================
+   Sonidos (pieza común, 21/12/2026; nació en la Oficina el 08/11). Cortos y suaves, al estilo de
+   Apple o Gmail pero propios: se generan en el navegador con Web Audio, sin archivos.
+     enviar    · un «fiu» que sube (o el «whoosh», si la web lo enciende)
+     papelera  · un golpe sordo que baja          archivar · dos toques que bajan (archivar o mover)
+     correo    · campanilla de dos notas           deshacer · un «fiu» corto que baja
+     hecho     · una nota limpia                   error    · dos notas graves
+     empezar / parar · un clic arriba o abajo (cronómetro)
+   El navegador no deja sonar nada hasta el primer clic o tecla: lo que pase antes no suena.
+
+   const s = sxSonidos({ activo, whoosh, conEnviar, separacion })   (todo opcional)
+     activo()     ¿suenan? (cada web lo guarda a su manera: la Oficina en la base, el panel en el navegador)
+     whoosh()     ¿el de enviar es el «whoosh»?        conEnviar()  ¿suena el de enviar?
+     separacion   ms mínimos entre dos iguales (para que 5 a la papelera no se amontonen). 120.
+   s.sonar('correo')
+   ===================================================================== */
+function sxNota(c, { f, f2 = f, t = 0, d = 0.12, v = 0.12, tipo = 'sine' }) {
+  const o = c.createOscillator(), g = c.createGain();
+  const ini = c.currentTime + t;
+  o.type = tipo;
+  o.frequency.setValueAtTime(f, ini);
+  if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, ini + d);
+  g.gain.setValueAtTime(0.0001, ini);
+  g.gain.exponentialRampToValueAtTime(v, ini + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, ini + d);
+  o.connect(g).connect(c.destination);
+  o.start(ini);
+  o.stop(ini + d + 0.02);
+}
+
+// Un soplo de ruido filtrado que barre de una frecuencia a otra (el «fiu»).
+function sxSoplo(c, { de, a, d = 0.22, v = 0.08, t = 0 }) {
+  const n = Math.floor(c.sampleRate * d);
+  const buf = c.createBuffer(1, n, c.sampleRate);
+  const x = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), fil = c.createBiquadFilter(), g = c.createGain();
+  const ini = c.currentTime + t;
+  s.buffer = buf;
+  fil.type = 'bandpass'; fil.Q.value = 1.4;
+  fil.frequency.setValueAtTime(de, ini);
+  fil.frequency.exponentialRampToValueAtTime(a, ini + d);
+  g.gain.setValueAtTime(0.0001, ini);
+  g.gain.exponentialRampToValueAtTime(v, ini + d * 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, ini + d);
+  s.connect(fil).connect(g).connect(c.destination);
+  s.start(ini);
+  s.stop(ini + d + 0.02);
+}
+
+// El «whoosh» de enviar (27/11): ruido suave cuyo filtro sube de grave a agudo mientras cruza de
+// izquierda a derecha y se apaga; debajo, un tono muy bajito que también sube. ~0,55 s.
+function sxWhoosh(c) {
+  const d = 0.55, ini = c.currentTime;
+  const n = Math.floor(c.sampleRate * d);
+  const buf = c.createBuffer(1, n, c.sampleRate);
+  const x = buf.getChannelData(0);
+  let ult = 0;   // ruido «rosado»: cada muestra arrastra un poco de la anterior
+  for (let i = 0; i < n; i++) { ult = 0.82 * ult + 0.18 * (Math.random() * 2 - 1); x[i] = ult * 2.2; }
+  const s = c.createBufferSource(), fil = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = buf;
+  fil.type = 'bandpass'; fil.Q.value = 0.8;
+  fil.frequency.setValueAtTime(320, ini);
+  fil.frequency.exponentialRampToValueAtTime(2400, ini + d * 0.6);
+  fil.frequency.exponentialRampToValueAtTime(5200, ini + d);
+  g.gain.setValueAtTime(0.0001, ini);
+  g.gain.exponentialRampToValueAtTime(0.22, ini + d * 0.22);
+  g.gain.exponentialRampToValueAtTime(0.0001, ini + d);
+  let salida = c.destination;
+  if (c.createStereoPanner) {
+    const pan = c.createStereoPanner();
+    pan.pan.setValueAtTime(-0.6, ini);
+    pan.pan.linearRampToValueAtTime(0.75, ini + d);
+    pan.connect(c.destination);
+    salida = pan;
+  }
+  s.connect(fil).connect(g).connect(salida);
+  s.start(ini);
+  s.stop(ini + d + 0.02);
+  const o = c.createOscillator(), go = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(380, ini + 0.04);
+  o.frequency.exponentialRampToValueAtTime(1150, ini + 0.04 + d * 0.5);
+  go.gain.setValueAtTime(0.0001, ini + 0.04);
+  go.gain.exponentialRampToValueAtTime(0.025, ini + 0.12);
+  go.gain.exponentialRampToValueAtTime(0.0001, ini + 0.04 + d * 0.55);
+  o.connect(go).connect(salida);
+  o.start(ini + 0.04);
+  o.stop(ini + 0.04 + d * 0.55 + 0.02);
+}
+
+const SX_SONIDOS = {
+  enviar: (c, whoosh) => { if (whoosh) { sxWhoosh(c); return; } sxSoplo(c, { de: 500, a: 3200, d: 0.28, v: 0.09 }); sxNota(c, { f: 660, f2: 1320, d: 0.18, v: 0.05, t: 0.06 }); },
+  papelera: (c) => { sxSoplo(c, { de: 1400, a: 250, d: 0.18, v: 0.07 }); sxNota(c, { f: 180, f2: 90, d: 0.16, v: 0.16, t: 0.03 }); },
+  archivar: (c) => { sxNota(c, { f: 880, d: 0.07, v: 0.08, tipo: 'triangle' }); sxNota(c, { f: 660, d: 0.1, v: 0.08, tipo: 'triangle', t: 0.07 }); },
+  correo: (c) => { sxNota(c, { f: 1046.5, d: 0.35, v: 0.07 }); sxNota(c, { f: 1568, d: 0.5, v: 0.06, t: 0.11 }); },
+  deshacer: (c) => sxSoplo(c, { de: 2400, a: 600, d: 0.16, v: 0.07 }),
+  hecho: (c) => { sxNota(c, { f: 1318.5, d: 0.22, v: 0.07 }); sxNota(c, { f: 2637, d: 0.18, v: 0.02, t: 0.01 }); },
+  error: (c) => { sxNota(c, { f: 330, d: 0.12, v: 0.08, tipo: 'triangle' }); sxNota(c, { f: 247, d: 0.18, v: 0.08, tipo: 'triangle', t: 0.12 }); },
+  empezar: (c) => sxNota(c, { f: 900, f2: 1400, d: 0.06, v: 0.07, tipo: 'triangle' }),
+  parar: (c) => sxNota(c, { f: 1400, f2: 800, d: 0.07, v: 0.07, tipo: 'triangle' }),
+};
+
+function sxSonidos(op = {}) {
+  const activo = op.activo || (() => true);
+  const whoosh = op.whoosh || (() => false);
+  const conEnviar = op.conEnviar || (() => true);
+  const separacion = op.separacion ?? 120;
+  let ctx = null;
+  const ultimo = {};
+  const audio = () => {
+    if (!ctx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      try { ctx = new C(); } catch { return null; }
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  };
+  // Se prepara con el primer gesto: así lo que llega solo (un correo nuevo) ya puede sonar. Si los sonidos
+  // están apagados, se espera al primer gesto con ellos encendidos (antes se perdía y no sonaba lo que llegaba solo).
+  const preparar = () => { if (activo() && audio()) ['pointerdown', 'keydown'].forEach((ev) => window.removeEventListener(ev, preparar, true)); };
+  ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, preparar, true));
+  function sonar(nombre) {
+    if (!activo() || !SX_SONIDOS[nombre]) return;
+    if (nombre === 'enviar' && !conEnviar() && whoosh()) return;
+    const ahora = Date.now();
+    if (ultimo[nombre] && ahora - ultimo[nombre] < separacion) return;
+    ultimo[nombre] = ahora;
+    const c = audio();
+    if (!c || c.state !== 'running') return;
+    try { SX_SONIDOS[nombre](c, whoosh()); } catch { /* sin sonido */ }
+  }
+  return { sonar, nombres: Object.keys(SX_SONIDOS) };
+}
+/* <<< COMPARTIDO sonidos */
+/* >>> COMPARTIDO avisos huella=bddd64a04caa */
+/* =====================================================================
+   Avisos en pantalla (pieza común, 21/12/2026). Lo que hacía cada web por su lado, una sola vez:
+   la pila de tarjetas de abajo a la derecha y la franja «Sin conexión». El aspecto (las clases,
+   el HTML de cada tarjeta y su CSS) lo pone cada web; aquí solo cómo se comportan.
+
+   const pila = sxPila({ zona, tarjetaMas, max, ms, msAlSalir, nuevosArriba, siLlena, entra, sale, masSeVa })
+     zona()          el contenedor (la web lo crea la primera vez y lo devuelve; puede volver a crearlo)
+     tarjetaMas(n)   la tarjeta «Y n más» (un elemento); la pila la cambia cuando cambia n
+     max             cuántas a la vez (3)               ms          cuánto duran (8000)
+     msAlSalir       lo que les queda al quitar el ratón o el foco de encima (ms / 2)
+     nuevosArriba    true: la nueva arriba; false: abajo (encima de «Y n más»)
+     siLlena         'quitarVieja': entra la nueva y la más vieja pasa a «Y n más»;
+                     'contar': la nueva no se enseña, solo cuenta en «Y n más»
+     entra / sale    la clase que se pone al entrar (p. ej. 'on') y la que se pone al irse ('sale');
+                     con entra y sin sale, al irse se quita la de entrar
+     masSeVa         ¿«Y n más» se va sola como las demás? Si no, se va cuando no queda ninguna
+   pila.poner(clave, el) → la tarjeta (o null si solo se ha contado). Si ya hay una con esa clave,
+                           no pone otra: le da más tiempo y devuelve la que había (la web cambia su texto)
+   pila.quitar(clave) · pila.quitarTodas() · pila.quitarMas() · pila.tiene(clave) · pila.claves()
+
+   sxFranjaRed({ clase, id, siempre, alVolver(estaba) })
+     La franja de arriba con SX_TEXTOS.sinRed mientras no hay conexión. siempre: se crea al cargar
+     (escondida); si no, la primera vez que hace falta. alVolver(estaba) al volver la red
+     (estaba: si la franja se estaba viendo).
+   ===================================================================== */
+const SX_TEXTOS = {
+  sinRed: 'Sin conexión a internet. Lo que hagas ahora no se guardará hasta que vuelva.',
+  recuperada: 'Conexión recuperada.',
+  cambios: 'Hay cambios nuevos: actualizar',
+};
+const SX_MAS = Symbol('mas');
+
+function sxPila(op = {}) {
+  const o = { max: 3, ms: 8000, nuevosArriba: true, siLlena: 'quitarVieja', entra: '', sale: 'sale', masSeVa: true, ...op };
+  const msAlSalir = o.msAlSalir ?? o.ms / 2;
+  const tarjetas = new Map();   // clave → { k, el, t, encima }, de la más vieja a la más nueva
+  let mas = 0;
+  let rMas = null;
+
+  const temporizar = (r, ms) => { clearTimeout(r.t); r.t = setTimeout(() => (r.k === SX_MAS ? quitarMas() : quitar(r.k)), ms); };
+  function vigilar(r) {
+    const quieta = () => { r.encima = true; clearTimeout(r.t); };
+    const sigue = () => { r.encima = false; temporizar(r, msAlSalir); };
+    r.el.addEventListener('mouseenter', quieta);
+    r.el.addEventListener('mouseleave', sigue);
+    r.el.addEventListener('focusin', quieta);
+    r.el.addEventListener('focusout', (e) => { if (!r.el.contains(e.relatedTarget)) sigue(); });
+  }
+  function irse(el) {
+    if (o.sale) el.classList.add(o.sale);
+    else if (o.entra) el.classList.remove(o.entra);
+    setTimeout(() => el.remove(), 220);
+  }
+  function entrar(el) {
+    if (!o.entra) return;
+    void el.offsetWidth;   // sin requestAnimationFrame: en una pestaña de fondo no corre y no se vería
+    el.classList.add(o.entra);
+  }
+  function pintarMas() {
+    if (!mas) { quitarMas(); return; }
+    if (typeof o.tarjetaMas !== 'function') return;
+    const el = o.tarjetaMas(mas);
+    if (rMas) { clearTimeout(rMas.t); rMas.el.replaceWith(el); } else o.zona().append(el);
+    if (o.entra) el.classList.add(o.entra);
+    // Es un elemento nuevo: no ha recibido «mouseenter», así que tampoco recibiría «mouseleave».
+    rMas = { k: SX_MAS, el, encima: false };
+    if (o.masSeVa) { vigilar(rMas); if (!rMas.encima) temporizar(rMas, o.ms); }
+  }
+  function quitarMas() {
+    mas = 0;
+    if (!rMas) return;
+    clearTimeout(rMas.t);
+    irse(rMas.el);
+    rMas = null;
+  }
+  function poner(k, el) {
+    const ya = tarjetas.get(k);
+    if (ya) { if (!ya.encima) temporizar(ya, o.ms); return ya; }
+    if (tarjetas.size >= o.max && o.siLlena === 'contar') { mas++; pintarMas(); return null; }
+    const r = { k, el, encima: false };
+    tarjetas.set(k, r);
+    const z = o.zona();
+    if (o.nuevosArriba) z.prepend(el);
+    else z.insertBefore(el, rMas && rMas.el.parentNode === z ? rMas.el : null);
+    vigilar(r);
+    temporizar(r, o.ms);
+    entrar(el);
+    if (tarjetas.size > o.max) {
+      const vieja = tarjetas.values().next().value;
+      clearTimeout(vieja.t);
+      tarjetas.delete(vieja.k);
+      vieja.el.remove();
+      mas++;
+      pintarMas();
+    }
+    return r;
+  }
+  function quitar(k) {
+    const r = tarjetas.get(k);
+    if (!r) return;
+    clearTimeout(r.t);
+    tarjetas.delete(k);
+    irse(r.el);
+    if (!tarjetas.size && !o.masSeVa) quitarMas();
+  }
+  function quitarTodas() { [...tarjetas.keys()].forEach(quitar); quitarMas(); }
+  return { poner, quitar, quitarTodas, quitarMas, tiene: (k) => tarjetas.has(k), claves: () => [...tarjetas.keys()], cuantasMas: () => mas };
+}
+
+function sxFranjaRed(op = {}) {
+  let el = null;
+  function ver() {
+    const sin = navigator.onLine === false;
+    if (!el && (sin || op.siempre)) {
+      el = document.createElement('div');
+      el.className = op.clase || 'sx-sin-red';
+      if (op.id) el.id = op.id;
+      el.setAttribute('role', 'alert');
+      el.textContent = SX_TEXTOS.sinRed;
+      el.hidden = true;
+      document.body.append(el);
+    }
+    if (el) el.hidden = !sin;
+  }
+  window.addEventListener('offline', ver);
+  window.addEventListener('online', () => {
+    const estaba = !!el && !el.hidden;
+    ver();
+    if (op.alVolver) op.alVolver(estaba);
+  });
+  ver();
+  return { ver, elemento: () => el };
+}
+/* <<< COMPARTIDO avisos */
+/* >>> COMPARTIDO version huella=69da949484f0 */
+/* =====================================================================
+   Versión nueva (pieza común, 21/12/2026; nació en el panel el 01/12 y la Oficina la copió el 18/12).
+   Quien deja la pestaña abierta días también recibe lo nuevo, sin perder lo que hace:
+     · cada cierto tiempo (y al volver a la pestaña) se mira qué versión hay publicada;
+     · si es otra y no hay nada a medias, con la pestaña detrás o sin tocar nada en 45 s,
+       se recarga sola (la web guarda antes dónde estaba);
+     · si hay algo a medias, solo el aviso, y se vuelve a decidir cada poco.
+   Sin bucles: antes de recargar se apunta a qué versión se iba. Si al volver sigue la de antes
+   (una caché por el camino, la publicación aún llegando), por esa versión ya no se recarga sola.
+
+   sxVigilarVersion({ mia, mirar, ocupado, guardar, aviso, apuntar, clave, cada, primera,
+                      decidirCada, mirarAlVolver, soloVisible })
+     mia          la versión abierta (sin ella no se vigila: en local)
+     mirar()      async → la versión publicada, o null si no se sabe (sin red, una página de acceso…)
+     ocupado()    true si hay algo a medias          guardar()   antes de recargar
+     aviso(ver)   enseñar o quitar el aviso          apuntar(t)  para el registro de errores
+     clave        dónde se apunta la recarga (sessionStorage)
+     cada         cada cuánto se mira (15 min)       primera     la primera vez, a los N ms (null: no)
+     decidirCada  con la nueva vista, cada cuánto se vuelve a decidir (15 s)
+     mirarAlVolver  al volver a la pestaña se mira si hace más de esto (5 min)
+     soloVisible  la vuelta de «cada» solo mira con la pestaña delante (true)
+   → { mirarYDecidir, decidir, hayNueva }
+   ===================================================================== */
+const SX_QUIETO = 45 * 1000;
+
+// Qué se hace (sin efectos, para las pruebas): 'nada' | 'aviso' | 'recargar'.
+function sxQueHacer({ nueva, ocupado, oculta, quietoMs, bloqueada = false }) {
+  if (!nueva) return 'nada';
+  if (ocupado || bloqueada) return 'aviso';
+  if (oculta || quietoMs >= SX_QUIETO) return 'recargar';
+  return 'aviso';
+}
+
+// ¿Se recargó para ir a otra versión y no llegó? Devuelve a cuál iba (y lo borra: vale una vez).
+function sxRecargaFallida(mia, clave, caja = sessionStorage) {
+  let iba = null;
+  try { iba = caja.getItem(clave); caja.removeItem(clave); } catch { return null; }
+  return iba && iba !== mia ? iba : null;
+}
+function sxApuntarRecarga(version, clave, caja = sessionStorage) { try { caja.setItem(clave, version); } catch { /* nada */ } }
+
+function sxVigilarVersion(op) {
+  if (!op || !op.mia) return null;
+  const o = { cada: 15 * 60 * 1000, primera: 60 * 1000, decidirCada: 15 * 1000, mirarAlVolver: 5 * 60 * 1000, soloVisible: true,
+    apuntar: () => {}, guardar: () => {}, clave: 'sx:recarga-version', ...op };
+  let publicada = null;
+  let mirado = o.primera != null ? 0 : Date.now();   // sin primera vista, al volver a la pestaña se cuenta desde que se abrió
+  let ultimoToque = Date.now();
+  const hayNueva = () => !!(publicada && publicada !== o.mia);
+  const fallida = sxRecargaFallida(o.mia, o.clave);
+  if (fallida) o.apuntar(`Versión nueva: se recargó para ir a ${fallida} y sigue la ${o.mia}`);
+  const tocar = () => { ultimoToque = Date.now(); };
+  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input']) document.addEventListener(ev, tocar, { capture: true, passive: true });
+
+  function decidir() {
+    const que = sxQueHacer({ nueva: hayNueva(), ocupado: !!o.ocupado(), oculta: document.visibilityState === 'hidden',
+      quietoMs: Date.now() - ultimoToque, bloqueada: !!fallida && publicada === fallida });
+    o.aviso(que !== 'nada');
+    if (que === 'recargar') { o.guardar(); sxApuntarRecarga(publicada, o.clave); location.reload(); }
+    return que;
+  }
+  async function mirarYDecidir() {
+    mirado = Date.now();
+    if (navigator.onLine !== false) {
+      try { const v = await o.mirar(); if (v) publicada = String(v); } catch { /* sin red: ya se mirará */ }
+    }
+    return decidir();
+  }
+  if (o.primera != null) setTimeout(mirarYDecidir, o.primera);
+  setInterval(() => { if (!o.soloVisible || document.visibilityState === 'visible' || hayNueva()) mirarYDecidir(); }, o.cada);
+  setInterval(() => { if (hayNueva()) decidir(); }, o.decidirCada);
+  document.addEventListener('visibilitychange', () => {
+    if (hayNueva()) decidir();
+    else if (document.visibilityState === 'visible' && Date.now() - mirado > o.mirarAlVolver) mirarYDecidir();
+  });
+  return { mirarYDecidir, decidir, hayNueva };
+}
+/* <<< COMPARTIDO version */
+/* >>> COMPARTIDO visor huella=3a48f4ac1b9e */
+/* =====================================================================
+   Visor de correos (pieza común, 21/12/2026). Lo que hacen igual el Correo del panel y el de la
+   Oficina al enseñar un correo con su diseño:
+     · las imágenes de fuera (píxeles de seguimiento: avisan al remitente de cuándo y desde dónde
+       se abrió) no se cargan hasta pulsar «Mostrar imágenes», salvo de remitentes de confianza
+       (nació en el panel el 30/11);
+     · el correo más ancho que el hueco (los de 600-700 px fijos) se encoge entero para verse
+       completo, sin cortarse por la derecha (nació en la Oficina).
+   Va también al visor de la Oficina (visor/correo.html), un script clásico: sin export ni módulos.
+
+   sxImgsFuera(html)              ¿trae imágenes de fuera (http/https)?
+   sxDireccionDe(texto)           la dirección de «Nombre <a@b.com>», en minúsculas ('' si no hay)
+   sxConfiable(remitente, lista)  lista: dominios («empresa.com», vale para sus subdominios) o direcciones
+   sxEncoger(doc, caja)           encoge «caja» si es más ancha que la ventana de «doc»; devuelve la escala
+   SX_CSP_SIN_IMGS                la política que deja fuera todo lo de internet (imágenes, hojas de estilo,
+                                  letras, vídeo): todo eso avisa al remitente igual que una imagen
+   ===================================================================== */
+const SX_IMGS_FUERA = /<img[^>]+src\s*=\s*["']?\s*(https?:)?\/\/|<img[^>]+srcset\s*=\s*["']?[^"'>]*https?:|url\(\s*["']?\s*(https?:)?\/\/|background\s*=\s*["']?\s*(https?:)?\/\/|<(image|use)[^>]+href\s*=\s*["']?\s*https?:|<(video|audio|source)[^>]+(src|poster)\s*=\s*["']?\s*https?:|<link[^>]+href\s*=\s*["']?\s*(https?:)?\/\/|@import\s*["']\s*(https?:)?\/\//i;
+const SX_CSP_SIN_IMGS = "default-src 'none'; script-src 'self'; img-src data:; style-src 'unsafe-inline'; font-src data:; media-src data:";
+
+function sxImgsFuera(html) { return SX_IMGS_FUERA.test(String(html || '')); }
+
+function sxDireccionDe(texto) {
+  // La de dentro de <…> manda: en «"x@banco.com" <a@otro.com>» el nombre puede llevar otra dirección.
+  const t = String(texto || ''), entre = t.match(/<\s*([^\s<>"',;:()[\]]+@[a-z0-9.-]+\.[a-z]{2,})\s*>/i);
+  if (entre) return entre[1].toLowerCase();
+  const m = t.match(/[^\s<>"',;:()[\]]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+  return m ? m[0].toLowerCase() : '';
+}
+
+function sxConfiable(remitente, lista) {
+  const dir = sxDireccionDe(remitente);
+  if (!dir) return false;
+  const dom = dir.split('@')[1];
+  return (lista || []).some((x) => {
+    const v = String(x || '').trim().toLowerCase().replace(/^@/, '');
+    if (!v) return false;
+    return v.includes('@') ? v === dir : dom === v || dom.endsWith('.' + v);
+  });
+}
+
+// Lo ancho que es de verdad el correo: lo más ancho de lo que lleva dentro.
+function sxAnchoNatural(caja) {
+  let max = caja.scrollWidth;
+  caja.querySelectorAll('table, img, div, td, pre').forEach((n) => {
+    const w = n.scrollWidth || n.offsetWidth || 0;
+    if (w > max) max = w;
+  });
+  return max;
+}
+
+function sxEncoger(doc, caja, { minimo = 0.3 } = {}) {
+  if (!doc || !caja) return 1;
+  caja.style.zoom = '';
+  caja.style.transform = '';
+  caja.style.width = '';
+  const hueco = doc.documentElement.clientWidth;
+  const natural = sxAnchoNatural(caja);
+  if (!hueco || !(natural > hueco + 2)) return 1;
+  const escala = Math.max(minimo, hueco / natural);
+  caja.style.width = natural + 'px';
+  if ('zoom' in caja.style) caja.style.zoom = String(escala);
+  else { caja.style.transformOrigin = '0 0'; caja.style.transform = 'scale(' + escala + ')'; }
+  return escala;
+}
+/* <<< COMPARTIDO visor */
+/* >>> COMPARTIDO buscar huella=422d60241f57 */
+/* =====================================================================
+   Buscar en el correo (pieza común, 21/12/2026; el buscador nació en la Oficina). Lo que se
+   escribe en la caja se lee igual en el panel y en la Oficina:
+     de:luis   para:info   asunto:"propuesta"   en:archivados (o carpeta:)   tiene:adjunto
+     es:no-leido · es:leido · es:respondido · es:sin-responder
+     lo demás, palabras sueltas (o "entre comillas", juntas).
+   Sin tildes ni mayúsculas. Qué carpeta es «en:…» lo decide cada web (las carpetas son suyas).
+
+   sxSinTildes(t)
+   sxLeerBusqueda(t) → { de, para, asunto, adjunto, es, en, libres: [...], terminos: [...], hay }
+     es: 'no_leido' | 'leido' | 'respondido' | 'sin_responder' | ''  ·  terminos: lo que se resalta
+   sxTrozos(texto, terminos) → [{ t, marca }]: el texto partido en lo que coincide (marca) y lo que no,
+     para pintarlo con <mark> cada web a su manera
+   sxContiene(texto, palabra)   ¿lo lleva, sin tildes ni mayúsculas?
+   ===================================================================== */
+const SX_ES = { noleido: 'no_leido', leido: 'leido', respondido: 'respondido', sinresponder: 'sin_responder' };
+
+function sxSinTildes(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function sxContiene(texto, palabra) { const q = sxSinTildes(palabra).trim(); return !q || sxSinTildes(texto).includes(q); }
+
+function sxLeerBusqueda(t) {
+  const r = { de: '', para: '', asunto: '', adjunto: false, es: '', en: '', libres: [] };
+  const re = /([a-zA-Záéíóú]+):(?:"([^"]*)"|(\S+))|"([^"]*)"|(\S+)/g;
+  let m;
+  while ((m = re.exec(String(t || '')))) {
+    const [, k, vq, vs, libreQ, libre] = m;
+    if (!k) { const x = libreQ ?? libre; if (x) r.libres.push(x); continue; }
+    const v = (vq ?? vs ?? '').trim();
+    const kk = sxSinTildes(k);
+    if (kk === 'de') r.de = v;
+    else if (kk === 'para') r.para = v;
+    else if (kk === 'asunto') r.asunto = v;
+    else if (kk === 'tiene') { if (/adjunt/.test(sxSinTildes(v))) r.adjunto = true; }
+    else if (kk === 'es') r.es = SX_ES[sxSinTildes(v).replace(/[-_\s]/g, '')] || '';
+    else if (kk === 'en' || kk === 'carpeta') r.en = sxSinTildes(v).replace(/[-_\s]/g, '');
+    else r.libres.push(m[0]);
+  }
+  r.terminos = [...r.libres, r.de, r.para, r.asunto].filter(Boolean);
+  r.hay = !!(r.de || r.para || r.asunto || r.adjunto || r.es || r.en || r.libres.length);
+  return r;
+}
+
+function sxTrozos(texto, terminos) {
+  const t = String(texto || '');
+  const n = sxSinTildes(t);
+  // Sin tildes, un carácter con tilde puede ocupar dos: solo se marca si las posiciones coinciden.
+  if (n.length !== t.length) return [{ t, marca: false }];
+  const marcas = [];
+  for (const q of terminos || []) {
+    const qq = sxSinTildes(q);
+    if (!qq) continue;
+    for (let i = n.indexOf(qq); i >= 0; i = n.indexOf(qq, i + qq.length)) marcas.push([i, i + qq.length]);
+  }
+  if (!marcas.length) return [{ t, marca: false }];
+  marcas.sort((a, b) => a[0] - b[0]);
+  const partes = [];
+  let i = 0;
+  for (const [a, b] of marcas) {
+    if (a < i) continue;
+    if (a > i) partes.push({ t: t.slice(i, a), marca: false });
+    partes.push({ t: t.slice(a, b), marca: true });
+    i = b;
+  }
+  if (i < t.length) partes.push({ t: t.slice(i), marca: false });
+  return partes;
+}
+/* <<< COMPARTIDO buscar */
+/* >>> COMPARTIDO adjuntos huella=a21d3d7cb4bf */
+/* =====================================================================
+   Adjuntos (pieza común, 21/12/2026; nació en la Oficina). Lo mismo en el panel y en la Oficina:
+     · qué archivos pueden instalar o ejecutar algo (no se abren y avisan antes de bajarlos);
+     · todos los adjuntos en un .zip hecho en el navegador (sin comprimir: fotos y PDF ya lo están).
+
+   sxPeligroso(nombre)   ¿puede instalar o ejecutar algo? (.exe, .js, macros de Office…)
+   sxNombreArchivo(nombre) nombre que se puede guardar (sin carpetas ni \\ / : * ? " < > |)
+   sxZip([{ nombre, bytes: Uint8Array }]) → Blob application/zip (dos con el mismo nombre: «x (2).pdf»; nombres con sxNombreArchivo)
+   ===================================================================== */
+const SX_PELIGROSOS = /\.(exe|scr|js|jse|vbs|vbe|bat|cmd|com|msi|msp|jar|ps1|psm1|hta|lnk|iso|img|vhd|reg|cpl|wsf|wsh|apk|dmg|docm|xlsm|pptm|dotm|xlam)$/i;
+// Sin los puntos y espacios del final: Windows los quita al guardar («factura.exe.» acaba siendo .exe).
+function sxPeligroso(nombre) { return SX_PELIGROSOS.test(String(nombre || '').replace(/[\s.]+$/, '')); }
+// Nombre de archivo sin carpetas ni caracteres que Windows no admite: dentro del .zip, «..\\x.pdf» no sale de su sitio.
+function sxNombreArchivo(nombre) {
+  return String(nombre || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').trim().slice(0, 180) || 'archivo';
+}
+
+const SX_TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function sxCrc32(b) { let c = 0xFFFFFFFF; for (const x of b) c = SX_TABLA_CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+function sxZip(archivos) {
+  const enc = new TextEncoder(), partes = [], central = [], usados = new Set();
+  let off = 0;
+  for (const f of archivos) {
+    const base = sxNombreArchivo(f.nombre);
+    let nombre = base, n = 2;
+    while (usados.has(nombre.toLowerCase())) nombre = base.replace(/(\.[^.]+)?$/, ` (${n++})$1`);
+    usados.add(nombre.toLowerCase());
+    const nom = enc.encode(nombre), crc = sxCrc32(f.bytes), tam = f.bytes.length;
+    const cab = new DataView(new ArrayBuffer(30));
+    cab.setUint32(0, 0x04034b50, true); cab.setUint16(4, 20, true); cab.setUint16(6, 0x0800, true); cab.setUint16(12, 0x21, true);
+    cab.setUint32(14, crc, true); cab.setUint32(18, tam, true); cab.setUint32(22, tam, true); cab.setUint16(26, nom.length, true);
+    partes.push(new Uint8Array(cab.buffer), nom, f.bytes);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, tam, true); c.setUint32(24, tam, true); c.setUint16(28, nom.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nom);
+    off += 30 + nom.length + tam;
+  }
+  const tamC = central.reduce((s, p) => s + p.length, 0), fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+  fin.setUint32(12, tamC, true); fin.setUint32(16, off, true);
+  return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: 'application/zip' });
+}
+/* <<< COMPARTIDO adjuntos */
+/* >>> COMPARTIDO copias huella=ab95ae7a9e60 */
+/* =====================================================================
+   Copias de lo escrito a medias (pieza común, 21/12/2026). El panel y la Oficina guardan en el
+   navegador el correo que se está escribiendo, para no perderlo al recargar o cerrar, y lo borran
+   pasados unos días. Cada web conserva sus claves y su forma de guardar (lo que ya había guardado
+   se sigue leyendo); lo común es leer con caducidad, guardar sin romper si no hay sitio y limpiar.
+     Oficina: «oficina:correo-copia:…» con { cuando, datos }
+     Panel:   «simplia:correo:edit:…» y «simplia:correo:pegar:…» con { …, f }
+
+   sxLeerCopia(caja, clave, { campo, dias, ahora, valida }) → el valor, o null (y lo borra si está
+     caducado o roto). campo: el nombre de la fecha (ms) dentro del valor. valida(v): ¿sirve?
+   sxCopiasCon(caja, prefijo, opciones) → [{ clave, valor }] las que empiezan por el prefijo y sirven;
+     las caducadas o rotas se borran
+   sxGuardarCopia(caja, clave, valor, alternativa) → true si se ha guardado. Sin sitio, prueba con
+     alternativa (lo mismo, más ligero) si la hay
+   sxQuitarCopia(caja, clave)
+   ===================================================================== */
+function sxLeerCopia(caja, clave, { campo = 'f', dias = 7, ahora = Date.now(), valida = () => true } = {}) {
+  let v = null;
+  try { v = JSON.parse(caja.getItem(clave) || 'null'); } catch { v = null; }
+  if (v == null) { try { if (caja.getItem(clave) != null) caja.removeItem(clave); } catch { /* sin almacenamiento */ } return null; }
+  if (!(ahora - Number(v[campo]) < dias * 864e5) || !valida(v)) { try { caja.removeItem(clave); } catch { /* nada */ } return null; }
+  return v;
+}
+
+function sxCopiasCon(caja, prefijo, opciones = {}) {
+  const salida = [];
+  try {
+    const claves = [];
+    for (let i = 0; i < caja.length; i++) claves.push(caja.key(i));
+    for (const k of claves) {
+      if (!k || !k.startsWith(prefijo)) continue;
+      const v = sxLeerCopia(caja, k, opciones);
+      if (v) salida.push({ clave: k, valor: v });
+    }
+  } catch { /* sin almacenamiento */ }
+  return salida;
+}
+
+function sxGuardarCopia(caja, clave, valor, alternativa) {
+  try { caja.setItem(clave, JSON.stringify(valor)); return true; } catch {
+    if (alternativa === undefined) return false;
+    try { caja.setItem(clave, JSON.stringify(alternativa)); return true; } catch { return false; }
+  }
+}
+
+function sxQuitarCopia(caja, clave) { try { caja.removeItem(clave); } catch { /* sin almacenamiento */ } }
+/* <<< COMPARTIDO copias */
+/* <<< COMPARTIDO */
 
 const URL = 'https://gwibsjohvfxasslcrxuq.supabase.co';
 const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
@@ -3488,7 +4346,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-19a · De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 10p: Correo sin la carpeta «Avisos automáticos»; antes 06a: Correo y Portales ya no salen a quien no los tiene; antes 02d: Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
+const VERSION = '2026-12-21p8 · Panel 8: dictado de voz en los campos largos; sin el nombre del apartado arriba ni frases que repetían el título; en el Latido, cada barra con cifra despliega quiénes son (SQL 607); piezas comunes con la Oficina (llamadas, avisos, sonidos, versión nueva, visor, copias); antes 19a: De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 10p: Correo sin la carpeta «Avisos automáticos»; antes 06a: Correo y Portales ya no salen a quien no los tiene; antes 02d: Rediseño CRM: Leads en una lista, Formularios, ficha que se rellena sola y Configuración autónoma';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -3593,9 +4451,10 @@ async function reportar(codigo, titulo, detalle = {}, severidad = 'aviso'){
   try {
     const r = await supabase.rpc('mt_registrar_incidencia', {
       p_codigo:    codigo,
-      p_titulo:    String(titulo).slice(0, 300),
+      p_titulo:    sxLimpiarError(titulo, 300),   // 21/12: sin correos, enlaces ni números largos (compartido/errores.js)
       p_severidad: severidad,
-      p_detalle:   { ...detalle,
+      p_detalle:   { ...Object.fromEntries(Object.entries(detalle).map(([k, v]) =>
+                       [k, typeof v === 'string' && !['fichero', 'codigo', 'pista'].includes(k) ? sxLimpiarError(v, 300) : v])),   // el código y la pista de la base, tal cual: sirven para arreglarlo
                      vista:  typeof VISTA !== 'undefined' ? VISTA : null,
                      agente: navigator.userAgent.slice(0, 180) },
       p_origen:    'panel'
@@ -3605,7 +4464,7 @@ async function reportar(codigo, titulo, detalle = {}, severidad = 'aviso'){
 }
 
 const codigoDe = (pref, txt) =>
-  pref + '_' + String(txt || 'error').slice(0, 60).replace(/\W+/g, '_').toLowerCase();
+  pref + '_' + sxLimpiarError(txt || 'error', 60).replace(/\W+/g, '_').toLowerCase();
 
 window.addEventListener('error', e => reportar(
   codigoDe('js', e.message),
@@ -3651,8 +4510,7 @@ const ESCRITURAS = new Set(['mt_apuntar_toque','mt_deshacer_evento','mt_editar_e
 // La librería no lanza cuando falla la red: devuelve status 0 y un
 // mensaje del navegador («Load failed» en el iPhone, «Failed to fetch»
 // en Chrome, «NetworkError» en Firefox).
-const esDeRed = r => !!r?.error && (r.error.code === 'red' || r.status === 0
-  || /Failed to fetch|Load failed|NetworkError|network/i.test(String(r.error.message || '')));
+const esDeRed = r => !!r?.error && sxEsDeRed(r);   // pieza común (compartido/llamadas.js)
 // Un error contado en castellano. Lo que llega de la red o de la base
 // («TypeError: Load failed», «permission denied for function…») no se
 // enseña tal cual: no le dice nada a quien usa el panel. Los mensajes
@@ -3666,25 +4524,17 @@ function mensajeError(error){
   if (/permission denied/i.test(m)) return 'Con esta cuenta no se puede hacer este cambio.';
   return m || 'Ha ocurrido un error.';
 }
+// 21/12: el corte y el reintento son la pieza común sxLlamar (compartido/llamadas.js), la misma de la
+// Oficina. Corta de verdad la llamada (abortSignal) en vez de dejarla colgada, y repite UNA vez a los
+// 1,5 s si falla la red, pero solo las lecturas puras (LECTURAS): repetir otra podría hacerla dos veces.
+const PAUSA_RED = 1500;   // (la prueba en navegador la acelera cien veces, como los refrescos)
+const LECTURAS = /^mt_(mis?_[a-z_]+|[a-z_]+_(panel|estado|info|listar|lista|ver|buscar|resumen|uso|faltan|marcas|devueltos|buzones|leer))$/;
 const _rpc = supabase.rpc.bind(supabase);
 supabase.rpc = async (nombre, args, opciones) => {
-  let reloj = null, r;
-  try {
-    const llamada = _rpc(nombre, args, opciones);
-    r = ESCRITURAS.has(nombre) ? await llamada : await Promise.race([
-      llamada,
-      new Promise(listo => { reloj = setTimeout(() => listo({ data: null, error: {
-        code: 'tiempo',
-        message: `El servidor no ha contestado en ${ESPERA_MAX / 1000} segundos.` } }),
-        ESPERA_MAX); })
-    ]);
-  } catch (e){
-    r = { data: null, status: 0, error: { code: 'red',
-          message: 'No se ha podido contactar con el servidor (' + (e?.message || e) + ').' } };
-  } finally {
-    clearTimeout(reloj);
-  }
-  if (!r || typeof r !== 'object') r = { data: null, status: 0, error: { code: 'red', message: 'Respuesta vacía del servidor.' } };
+  const r = await sxLlamar(() => _rpc(nombre, args, opciones),
+    // Las lecturas puras se cortan de verdad; el resto (menos ESCRITURAS, que esperan siempre) solo deja de esperarse,
+    // como antes: cancelar una escritura a medias no la para en el servidor y la pantalla diría que falló.
+    { corta: !ESCRITURAS.has(nombre), soloEsperar: !LECTURAS.test(nombre), reintenta: LECTURAS.test(nombre), ms: ESPERA_MAX, pausa: PAUSA_RED });
   // Al maestro va lo que puede servir para arreglar algo. Un fallo de
   // red no: no se puede enviar mientras dura, y no es del panel.
   // Lo lento va con su propio código, para que un aviso de lentitud no
@@ -3726,10 +4576,8 @@ let FILTROS_ABIERTOS = (() => { try { return localStorage.getItem('convs_filtros
 let CFG = {
   etiquetas: {
     ubicacion_titulo: 'Ubicaciones más solicitadas',
-    ubicacion_desc:   'Sedes y zonas que mencionan los clientes.',
     ubicacion_vacio:  'sedes',
     servicio_titulo:  'Qué servicios preguntan',
-    servicio_desc:    'Servicios sobre los que consultan los clientes.',
     servicio_vacio:   'servicios',
     senales_titulo:   'Por qué se interesan',
     interes_desc:     'Muestran intención de compra o de cita',
@@ -3936,11 +4784,11 @@ document.addEventListener('click', e => {
      por persona aunque mande varios mensajes. No sale si ya se está viendo esa conversación
      ni con las respuestas a las pruebas del propio panel (avPrueba).
    · «Hay cambios nuevos: actualizar» (avCambios): llega algo mientras se escribe.
-   · Sin conexión (avRed): franja arriba en todo el panel; al volver, «Conexión recuperada».
+   · Sin conexión (sxFranjaRed, pieza común): franja arriba en todo el panel; al volver, «Conexión recuperada».
    · Sesión caducada (sesCaducada): con algo a medias sale una ventana encima para entrar otra
      vez. Con Google, lo escrito se guarda en esta pestaña y se recoloca al volver (sesRestaurar).
    ===================================================================== */
-const AV = { pila: null, tarjetas: new Map(), mas: 0, pruebaHasta: 0, nombres: {} };
+const AV = { pila: null, tarjetas: new Map(), pruebaHasta: 0, nombres: {} };
 let NOTAS_SIN_JUNTAR = false;   // notas del lead (más abajo): true si la base no tiene mt_guardar_lead_notas (SQL 582 deshecho)
 const AV_MAX = 3, AV_MS = 8000;
 const AV_VISTAS_CAMBIOS = ['convs', 'latido', 'embudo', 'formularios'];   // las que enseñan mensajes o leads
@@ -3980,28 +4828,26 @@ function avPila(){
   document.body.append(AV.pila);
   return AV.pila;
 }
+// 21/12: cuándo entran, se quedan con el ratón encima y se van es la pila común sxPila (compartido/avisos.js),
+// la misma de la Oficina. Aquí queda qué tarjeta sale y qué dice. AV.tarjetas guarda lo de cada una (n, x).
+const AV_PILA = sxPila({ zona: avPila, tarjetaMas: n => avMas(n), max: AV_MAX, ms: AV_MS, msAlSalir: AV_MS,
+  nuevosArriba: false, siLlena: 'contar', entra: 'on', sale: '', masSeVa: false });
 function avTarjeta(k, x){
   const ya = AV.tarjetas.get(k);
-  if (ya){ ya.n++; avTexto(ya); if (!ya.encima) avTemporizar(ya); return; }
-  if (AV.tarjetas.size >= AV_MAX){ AV.mas++; avMas(); return; }
+  if (ya && AV_PILA.tiene(k)){ ya.n++; avTexto(ya); AV_PILA.poner(k, ya.el); return; }
   const t = { k, x, n: 1, el: document.createElement('div') };
   t.el.className = 'av-tarjeta';
   t.el.innerHTML = `<button type="button" class="av-abrir">${AV_ICO[x.tipo === 'lead' ? 'lead' : 'msg']}<span class="av-txt"><b></b><small></small></span></button>`
     + '<button type="button" class="av-x" aria-label="Cerrar el aviso">×</button>';
   t.el.querySelector('.av-abrir').addEventListener('click', () => { avQuitar(k); avIr(x); });
   t.el.querySelector('.av-x').addEventListener('click', () => avQuitar(k));
-  t.el.addEventListener('mouseenter', () => { t.encima = true; clearTimeout(t.t); });
-  t.el.addEventListener('mouseleave', () => { t.encima = false; avTemporizar(t); });
-  t.el.addEventListener('focusin', () => { t.encima = true; clearTimeout(t.t); });
-  t.el.addEventListener('focusout', () => { t.encima = false; avTemporizar(t); });
+  avTexto(t);
+  if (!AV_PILA.poner(k, t.el)) return;   // ya hay 3: solo se cuenta en «Y n avisos más»
+  for (const kk of AV.tarjetas.keys()) if (!AV_PILA.tiene(kk)) AV.tarjetas.delete(kk);   // las que la pila ya cerró sola
   AV.tarjetas.set(k, t);
-  const pila = avPila(); pila.insertBefore(t.el, pila.querySelector('.av-mas'));
-  avTexto(t); avTemporizar(t);
-  void t.el.offsetWidth; t.el.classList.add('on');   // sin rAF: en una pestaña de fondo no corre y la tarjeta no se vería
   try { crSonar('correo'); } catch {}
   avBuscarNombre(t);
 }
-function avTemporizar(t){ clearTimeout(t.t); t.t = setTimeout(() => avQuitar(t.k), AV_MS); }
 function avTexto(t){
   const x = t.x, n = AV.nombres[t.k];
   let nombre = n, que;
@@ -4017,24 +4863,14 @@ function avTexto(t){
   t.el.querySelector('.av-txt small').textContent = que;
   t.el.querySelector('.av-abrir').setAttribute('aria-label', `${que}: ${nombre}. Abrir`);
 }
-function avMas(){
-  const pila = avPila();
-  let m = pila.querySelector('.av-mas');
-  if (!AV.mas){ m?.remove(); return; }
-  if (!m){
-    m = document.createElement('div'); m.className = 'av-tarjeta av-mas on';
-    m.innerHTML = '<span class="av-txt"><b></b></span><button type="button" class="av-x" aria-label="Cerrar todos los avisos">×</button>';
-    m.querySelector('.av-x').addEventListener('click', () => [...AV.tarjetas.keys()].forEach(avQuitar));
-    pila.append(m);
-  }
-  m.querySelector('b').textContent = AV.mas === 1 ? 'Y 1 aviso más' : `Y ${AV.mas} avisos más`;
+function avMas(n){
+  const m = document.createElement('div'); m.className = 'av-tarjeta av-mas';
+  m.innerHTML = '<span class="av-txt"><b></b></span><button type="button" class="av-x" aria-label="Cerrar todos los avisos">×</button>';
+  m.querySelector('.av-x').addEventListener('click', () => { AV_PILA.quitarTodas(); AV.tarjetas.clear(); });
+  m.querySelector('b').textContent = n === 1 ? 'Y 1 aviso más' : `Y ${n} avisos más`;
+  return m;
 }
-function avQuitar(k){
-  const t = AV.tarjetas.get(k); if (!t) return;
-  clearTimeout(t.t); AV.tarjetas.delete(k);
-  t.el.classList.remove('on'); setTimeout(() => t.el.remove(), 220);
-  if (!AV.tarjetas.size){ AV.mas = 0; avMas(); }
-}
+function avQuitar(k){ AV_PILA.quitar(k); AV.tarjetas.delete(k); }
 // El nombre: de lo que ya tiene el panel o, si no está, una sola lectura (como mucho una cada 15 s).
 async function avBuscarNombre(t){
   const x = t.x;
@@ -4072,30 +4908,18 @@ function avCambios(on){
   const b = $('#av-cambios');
   if (!on || !AV_VISTAS_CAMBIOS.includes(VISTA) || !TENANT){ b?.remove(); return; }
   if (b) return;
-  document.body.insertAdjacentHTML('beforeend', `<button type="button" class="av-cambios" id="av-cambios">${AV_ICO.recarga}<span>Hay cambios nuevos: actualizar</span></button>`);
+  document.body.insertAdjacentHTML('beforeend', `<button type="button" class="av-cambios" id="av-cambios">${AV_ICO.recarga}<span>${SX_TEXTOS.cambios}</span></button>`);
   $('#av-cambios').addEventListener('click', async () => {
     if (actOcupado() && !await crPreguntar({ titulo: 'Tienes algo a medias', texto: 'Si actualizas ahora la pantalla, puede perderse lo que estés escribiendo en ella.', si: 'Actualizar', no: 'Esperar' })) return;
     rtPonerAlDia();
   });
 }
 
-// Sin conexión: franja arriba en todo el panel (el Latido sigue con su mensaje propio).
-// La franja se crea la primera vez que hace falta (sin red al cargar o al perderla).
-function avRed(){
-  const sin = navigator.onLine === false;
-  let b = document.getElementById('av-red');
-  if (!b && sin){
-    document.body.insertAdjacentHTML('beforeend', '<div class="av-red" id="av-red" role="alert" hidden>Sin conexión a internet. Lo que hagas ahora no se guardará hasta que vuelva.</div>');
-    b = document.getElementById('av-red');
-  }
-  if (b) b.hidden = !sin;
-}
-addEventListener('offline', avRed);
-addEventListener('online', () => {
-  const estaba = document.getElementById('av-red')?.hidden === false; avRed();
-  if (estaba && $('#app').style.display === 'block'){ coAviso('Conexión recuperada.'); if (TENANT) tic30(); }
-});
-avRed();
+// Sin conexión: franja arriba en todo el panel (el Latido sigue con su mensaje propio). Desde el 21/12 es la
+// pieza común sxFranjaRed (compartido/avisos.js), la misma de la Oficina; se crea la primera vez que hace falta.
+sxFranjaRed({ clase: 'av-red', id: 'av-red', alVolver: (estaba) => {
+  if (estaba && $('#app').style.display === 'block'){ coAviso(SX_TEXTOS.recuperada); if (TENANT) tic30(); }
+} });
 
 // ---- Sesión caducada ----
 // Quién está dentro y cómo entra (correo y contraseña, Google o los dos): al caducar ya no hay sesión que mirar.
@@ -5468,8 +6292,7 @@ function coResumenCanales(resWa){
   ];
   const n = v => v == null ? '—' : nf.format(v);
   return `<div class="panel co-canales">
-    <h3>Embudo por canal</h3>
-    <p class="ph">Quien escribió por WhatsApp y quien escribió por correo.</p>
+    <h3 class="hsolo">Embudo por canal</h3>
     <table><thead><tr><th></th><th>WhatsApp</th><th>Correo</th><th>Total</th></tr></thead>
       <tbody>${filas.map(([t, a, b]) => `<tr><td>${t}</td><td class="mono">${n(a)}</td><td class="mono">${n(b)}</td>
         <td class="mono"><b>${a == null ? n(b) : n(a + b)}</b></td></tr>`).join('')}</tbody></table>
@@ -5619,52 +6442,6 @@ function crFotos(bo, ed){
    no se enseñan. */
 /* 30/11 (auditoría): ninguna llamada a n8n se queda esperando para siempre. Si n8n
    no contesta en ese tiempo, falla como un corte de conexión y se dice. */
-/* >>> COMPARTIDO adjuntos huella=a21d3d7cb4bf */
-/* =====================================================================
-   Adjuntos (pieza común, 21/12/2026; nació en la Oficina). Lo mismo en el panel y en la Oficina:
-     · qué archivos pueden instalar o ejecutar algo (no se abren y avisan antes de bajarlos);
-     · todos los adjuntos en un .zip hecho en el navegador (sin comprimir: fotos y PDF ya lo están).
-
-   sxPeligroso(nombre)   ¿puede instalar o ejecutar algo? (.exe, .js, macros de Office…)
-   sxNombreArchivo(nombre) nombre que se puede guardar (sin carpetas ni \\ / : * ? " < > |)
-   sxZip([{ nombre, bytes: Uint8Array }]) → Blob application/zip (dos con el mismo nombre: «x (2).pdf»; nombres con sxNombreArchivo)
-   ===================================================================== */
-const SX_PELIGROSOS = /\.(exe|scr|js|jse|vbs|vbe|bat|cmd|com|msi|msp|jar|ps1|psm1|hta|lnk|iso|img|vhd|reg|cpl|wsf|wsh|apk|dmg|docm|xlsm|pptm|dotm|xlam)$/i;
-// Sin los puntos y espacios del final: Windows los quita al guardar («factura.exe.» acaba siendo .exe).
-function sxPeligroso(nombre) { return SX_PELIGROSOS.test(String(nombre || '').replace(/[\s.]+$/, '')); }
-// Nombre de archivo sin carpetas ni caracteres que Windows no admite: dentro del .zip, «..\\x.pdf» no sale de su sitio.
-function sxNombreArchivo(nombre) {
-  return String(nombre || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').trim().slice(0, 180) || 'archivo';
-}
-
-const SX_TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function sxCrc32(b) { let c = 0xFFFFFFFF; for (const x of b) c = SX_TABLA_CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-
-function sxZip(archivos) {
-  const enc = new TextEncoder(), partes = [], central = [], usados = new Set();
-  let off = 0;
-  for (const f of archivos) {
-    const base = sxNombreArchivo(f.nombre);
-    let nombre = base, n = 2;
-    while (usados.has(nombre.toLowerCase())) nombre = base.replace(/(\.[^.]+)?$/, ` (${n++})$1`);
-    usados.add(nombre.toLowerCase());
-    const nom = enc.encode(nombre), crc = sxCrc32(f.bytes), tam = f.bytes.length;
-    const cab = new DataView(new ArrayBuffer(30));
-    cab.setUint32(0, 0x04034b50, true); cab.setUint16(4, 20, true); cab.setUint16(6, 0x0800, true); cab.setUint16(12, 0x21, true);
-    cab.setUint32(14, crc, true); cab.setUint32(18, tam, true); cab.setUint32(22, tam, true); cab.setUint16(26, nom.length, true);
-    partes.push(new Uint8Array(cab.buffer), nom, f.bytes);
-    const c = new DataView(new ArrayBuffer(46));
-    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
-    c.setUint32(16, crc, true); c.setUint32(20, tam, true); c.setUint32(24, tam, true); c.setUint16(28, nom.length, true); c.setUint32(42, off, true);
-    central.push(new Uint8Array(c.buffer), nom);
-    off += 30 + nom.length + tam;
-  }
-  const tamC = central.reduce((s, p) => s + p.length, 0), fin = new DataView(new ArrayBuffer(22));
-  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
-  fin.setUint32(12, tamC, true); fin.setUint32(16, off, true);
-  return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: 'application/zip' });
-}
-/* <<< COMPARTIDO adjuntos */
 function fetchN8n(url, opciones = {}, ms = 30000){
   // El temporizador no se quita al llegar la respuesta: así también corta una descarga
   // que se atasca a medias (r.blob(), r.json()). Si ya ha terminado, abortar no hace nada.
@@ -5963,12 +6740,11 @@ const CR_HTML = new Map();   // mensaje → { html, texto, dentro, alto } | { er
    remitente de cuándo y desde dónde se abrió (píxeles de seguimiento). No se cargan
    hasta pulsar «Mostrar imágenes», salvo en los de idealista y los del propio buzón. */
 CO.crImgsVer = new Set();   // mensajes con las imágenes a la vista (solo en esta pestaña)
-const crImgsFuera = html => /<img[^>]+src\s*=\s*["']?\s*https?:|url\(\s*["']?\s*https?:|background\s*=\s*["']?\s*https?:/i.test(String(html || ''));
+// 21/12: saber si trae imágenes de fuera y si el remitente es de confianza es la pieza común (compartido/visor.js).
+const crImgsFuera = html => sxImgsFuera(html);
 function crImgsConfiable(m){
-  const dom = (String(m?.de || '').match(/@([a-z0-9.-]+\.[a-z]{2,})/i) || [])[1]?.toLowerCase() || '';
-  if (!dom) return false;
   const propios = (CO.real?.buzones || []).map(b => String(b.email || '').split('@')[1]?.toLowerCase()).filter(Boolean);
-  return [...propios, 'idealista.com'].some(d => dom === d || dom.endsWith('.' + d));
+  return sxConfiable(m?.de, [...propios, 'idealista.com']);
 }
 const crImgsSi = m => CO.crImgsVer.has(m.id) || crImgsConfiable(m);
 function crTextoMsg(m){
@@ -5995,7 +6771,7 @@ function crDocTalCual(html, imgs = true){
     }
     if (n.matches('a,area')){ n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
   });
-  doc.head.insertAdjacentHTML('afterbegin', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${imgs ? 'data: https:' : 'data:'}; style-src 'unsafe-inline' https:; font-src data: https:; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><style>html{overflow-y:hidden;height:auto!important}</style>`);
+  doc.head.insertAdjacentHTML('afterbegin', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${imgs ? 'data: https:' : 'data:'}; style-src 'unsafe-inline'${imgs ? ' https:' : ''}; font-src data:${imgs ? ' https:' : ''}; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><style>html{overflow-y:hidden;height:auto!important}</style>`);
   return (doc.doctype ? '<!doctype html>' : '') + doc.documentElement.outerHTML;
 }
 function crPintarMarcos(){
@@ -6009,13 +6785,24 @@ function crPintarMarcos(){
     f.title = 'Correo original';
     f.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');   // sin allow-scripts
     f.referrerPolicy = 'no-referrer';
-    let veces = 0;
+    let veces = 0, escala = 1, ancho = 0;
     const medir = () => {
       const d = f.contentDocument; if (!d?.body || veces++ > 40) return;
-      const de = d.documentElement, alto = Math.min(30000, Math.ceil(Math.max(de.getBoundingClientRect().height, d.body.scrollHeight)) + (de.scrollWidth > de.clientWidth + 1 ? 18 : 0));
+      const de = d.documentElement;
+      // Encogido, lo que mide de verdad es hasta donde llega (el alto sin encoger dejaría un hueco debajo).
+      const alto = Math.min(30000, escala < 1 ? Math.ceil(d.body.getBoundingClientRect().bottom) + 12
+        : Math.ceil(Math.max(de.getBoundingClientRect().height, d.body.scrollHeight)) + (de.scrollWidth > de.clientWidth + 1 ? 18 : 0));
       if (alto > 0 && Math.abs(alto - (x.alto || 0)) > 1){ x.alto = alto; div.style.height = alto + 'px'; }
     };
-    f.addEventListener('load', () => { medir(); try { new ResizeObserver(() => requestAnimationFrame(medir)).observe(f.contentDocument.body); } catch {} });
+    // 21/12: el correo más ancho que el hueco (los de 600-700 px fijos) se encoge entero, como en la Oficina (sxEncoger).
+    // El marco no lleva scripts, pero es del mismo origen: se encoge desde aquí, y otra vez si cambia de ancho.
+    const encoger = () => { try { escala = sxEncoger(f.contentDocument, f.contentDocument.body); } catch { escala = 1; } veces = 0; medir(); };
+    f.addEventListener('load', () => {
+      encoger();
+      try { new ResizeObserver(() => requestAnimationFrame(medir)).observe(f.contentDocument.body); } catch {}
+      try { new ResizeObserver(() => { const w = f.clientWidth; if (w && w !== ancho){ ancho = w; requestAnimationFrame(encoger); } }).observe(f); } catch {}
+      f.contentDocument?.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', () => requestAnimationFrame(encoger), { once: true }); });
+    });
     f.srcdoc = x.doc;
     div.append(f);
   });
@@ -6771,16 +7558,13 @@ const crEditClaveLocal = bid => USUARIO_EMAIL ? `simplia:correo:edit:${USUARIO_E
 function crEditDeLocal(){
   if (!USUARIO_EMAIL || crEditDeLocal.quien === USUARIO_EMAIL) return;
   crEditDeLocal.quien = USUARIO_EMAIL;
-  try {
-    const pref = `simplia:correo:edit:${USUARIO_EMAIL}:`, viejo = Date.now() - CR_EDIT_DIAS * 864e5;
-    Object.keys(localStorage).filter(k => k.startsWith('simplia:correo:edit:')).forEach(k => {
-      const x = JSON.parse(localStorage.getItem(k) || 'null');
-      if (!x || typeof x.t !== 'string' || !(x.f > viejo)) return localStorage.removeItem(k);
-      if (!k.startsWith(pref) || !recordarSesion()) return;
-      const bid = k.slice(pref.length);
-      if (CO.crEdit[bid] == null){ CO.crEdit[bid] = x.t; CO.crEditV[bid] = x.v; }
-    });
-  } catch {}
+  // 21/12: leer con caducidad y limpiar lo viejo es la pieza común (compartido/copias.js); las claves no cambian.
+  const pref = `simplia:correo:edit:${USUARIO_EMAIL}:`;
+  for (const { clave: k, valor: x } of sxCopiasCon(localStorage, 'simplia:correo:edit:', { campo: 'f', dias: CR_EDIT_DIAS, valida: x => typeof x.t === 'string' })){
+    if (!k.startsWith(pref) || !recordarSesion()) continue;
+    const bid = k.slice(pref.length);
+    if (CO.crEdit[bid] == null){ CO.crEdit[bid] = x.t; CO.crEditV[bid] = x.v; }
+  }
 }
 function crEditOlvidar(bid){ delete CO.crEdit[bid]; delete CO.crEditV[bid]; crEditGuardarLocal(bid); }
 // Versión que se manda al guardar o enviar: la de cuando se empezó a escribir. Si otra
@@ -7368,30 +8152,10 @@ const crGuardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); 
 const crPref = k => crLeer('cr-pref-' + k, k !== 'sonidos') !== false;
 
 // --- Sonidos (Web Audio). El navegador no deja sonar nada hasta el primer clic o tecla.
-let CR_AUDIO = null, CR_ULTIMO_SON = {};
-const crAudio = () => {
-  if (!CR_AUDIO){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { CR_AUDIO = new C(); } catch { return null; } }
-  if (CR_AUDIO.state === 'suspended') CR_AUDIO.resume().catch(() => {});
-  return CR_AUDIO;
-};
-['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (crPref('sonidos')) crAudio(); }, { once:true, capture:true }));
-function crNota(c, { f, t = 0, d = 0.12, v = 0.1, tipo = 'sine' }){
-  const o = c.createOscillator(), g = c.createGain(), ini = c.currentTime + t;
-  o.type = tipo; o.frequency.setValueAtTime(f, ini);
-  g.gain.setValueAtTime(0.0001, ini); g.gain.exponentialRampToValueAtTime(v, ini + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, ini + d);
-  o.connect(g).connect(c.destination); o.start(ini); o.stop(ini + d + 0.02);
-}
-const CR_SONIDOS = {
-  correo: c => { crNota(c, { f:1046.5, d:0.35, v:0.07 }); crNota(c, { f:1568, d:0.5, v:0.06, t:0.11 }); },
-  hecho:  c => { crNota(c, { f:1318.5, d:0.22, v:0.07 }); crNota(c, { f:2637, d:0.18, v:0.02, t:0.01 }); },
-  error:  c => { crNota(c, { f:330, d:0.12, v:0.08, tipo:'triangle' }); crNota(c, { f:247, d:0.18, v:0.08, tipo:'triangle', t:0.12 }); }
-};
-function crSonar(n){
-  if (!crPref('sonidos') || !CR_SONIDOS[n]) return;
-  const ahora = Date.now(); if (CR_ULTIMO_SON[n] && ahora - CR_ULTIMO_SON[n] < 150) return; CR_ULTIMO_SON[n] = ahora;
-  const c = crAudio(); if (!c || c.state !== 'running') return;
-  try { CR_SONIDOS[n](c); } catch {}
-}
+// 21/12: los sonidos son la pieza común sxSonidos (compartido/sonidos.js), la misma de la Oficina.
+// El panel usa tres (correo, hecho, error) y siguen apagados hasta que se encienden en Configuración.
+const CR_SON = sxSonidos({ activo: () => crPref('sonidos'), separacion: 150 });
+const crSonar = n => CR_SON.sonar(n);
 
 // --- Lo ya visto: lo nuevo desde la primera vez que se entra en este navegador y que aún no se ha abierto.
 const CR_AVISAN = ['nuevos', 'clientes'];
@@ -7422,28 +8186,32 @@ function crAvisar(lista){
   crSonar('correo');
   if (document.visibilityState !== 'visible'){ CR_SIN_VER += lista.length; crTitulo(); }
   if (!crPref('avisos')) return;
-  let zona = $('#cravisos');
-  if (!zona){ zona = document.createElement('div'); zona.id = 'cravisos'; zona.className = 'cr-avisos'; zona.setAttribute('role', 'status'); zona.setAttribute('aria-live', 'polite'); document.body.append(zona); }
-  const mas = zona.querySelector('.cr-aviso.mas'); let fuera = mas ? Number(mas.dataset.n) || 0 : 0; mas?.remove();
   for (const { h, tipo } of lista){
-    const p = crPersona(h), el = document.createElement('div');
+    const p = crPersona(h), el = document.createElement('div'), k = tipo + ':' + h.id;
     el.className = 'cr-aviso' + (tipo === 'equipo' ? ' eq' : '');
     el.innerHTML = `<button type="button" class="cr-aabrir" data-crav="${esc(h.id)}">
         <span class="cr-acab">${tipo === 'equipo' ? 'Tarea del equipo' :'Correo nuevo · ' + esc(CR_CARPETAS.find(k => k.id === crCarpetaDe(h))?.nombre || '')}</span>
         <b>${esc(p.nombre)}${p.via ? ` · vía ${esc(p.via)}` : ''}</b><span class="cr-aas">${esc(tipo === 'equipo' ? crEquipo(h)[0] : h.asunto || '(sin asunto)')}</span></button>
       <button type="button" class="cr-acerrar" aria-label="Cerrar el aviso">×</button>`;
-    crSeVa(el); zona.prepend(el);
+    crSeVa(el, () => CR_PILA.quitar(k));
+    CR_PILA.poner(k, el);
   }
-  [...zona.querySelectorAll('.cr-aviso:not(.mas)')].slice(3).forEach(x => { x.remove(); fuera++; });
-  if (fuera){ const el = document.createElement('div'); el.className = 'cr-aviso mas'; el.dataset.n = fuera;
-    el.innerHTML = `<button type="button" class="cr-aabrir" data-crav=""><b>${fuera === 1 ? 'Y 1 correo nuevo más' : `Y ${fuera} correos nuevos más`}</b><span class="cr-aas">Ver la bandeja</span></button><button type="button" class="cr-acerrar" aria-label="Cerrar el aviso">×</button>`;
-    crSeVa(el); zona.append(el); }
 }
-function crSeVa(el){
-  const salir = () => { el.classList.add('sale'); setTimeout(() => el.remove(), 220); };
-  let t = setTimeout(salir, 8000);
-  el.addEventListener('mouseenter', () => clearTimeout(t));
-  el.addEventListener('mouseleave', () => { clearTimeout(t); t = setTimeout(salir, 4000); });
+// 21/12: la pila (3 a la vez, 8 s, quieta con el ratón encima, «Y n más») es la común sxPila (compartido/avisos.js).
+function crZonaAvisos(){
+  let zona = $('#cravisos');
+  if (!zona){ zona = document.createElement('div'); zona.id = 'cravisos'; zona.className = 'cr-avisos'; zona.setAttribute('role', 'status'); zona.setAttribute('aria-live', 'polite'); document.body.append(zona); }
+  return zona;
+}
+function crAvisoMas(n){
+  const el = document.createElement('div'); el.className = 'cr-aviso mas';
+  el.innerHTML = `<button type="button" class="cr-aabrir" data-crav=""><b>${n === 1 ? 'Y 1 correo nuevo más' : `Y ${n} correos nuevos más`}</b><span class="cr-aas">Ver la bandeja</span></button><button type="button" class="cr-acerrar" aria-label="Cerrar el aviso">×</button>`;
+  crSeVa(el, () => CR_PILA.quitarMas());
+  return el;
+}
+const CR_PILA = sxPila({ zona: crZonaAvisos, tarjetaMas: crAvisoMas, max: 3, ms: 8000, msAlSalir: 4000,
+  nuevosArriba: true, siLlena: 'quitarVieja', sale: 'sale', masSeVa: true });
+function crSeVa(el, salir){
   el.addEventListener('click', async e => {
     if (e.target.closest('.cr-acerrar')) return salir();
     const b = e.target.closest('[data-crav]'); if (!b) return;
@@ -7549,8 +8317,10 @@ const crPegarClave = slug => USUARIO_EMAIL && slug ? `simplia:correo:pegar:${USU
 function crPegarRecuperar(slug){
   const k = crPegarClave(slug); if (!k) return {};
   try {
-    const x = JSON.parse(sessionStorage.getItem(k) || (recordarSesion() ? localStorage.getItem(k) : null) || 'null');
-    if (!x || !(x.f > Date.now() - CR_EDIT_DIAS * 864e5)){ localStorage.removeItem(k); return {}; }
+    // 21/12: con caducidad, la pieza común (compartido/copias.js). Lo de la pestaña manda sobre lo del navegador.
+    const op = { campo: 'f', dias: CR_EDIT_DIAS };
+    const x = sxLeerCopia(sessionStorage, k, op) || (recordarSesion() ? sxLeerCopia(localStorage, k, op) : null);
+    if (!x){ sxQuitarCopia(localStorage, k); return {}; }
     // Si se recargó mientras se preparaba, la respuesta no llegó a esta pestaña: se vuelve a «escribir».
     const fase = x.fase === 'hecho' && x.res ? 'hecho' : 'escribir';
     return { de: String(x.de || ''), asunto: String(x.asunto || ''), texto: String(x.texto || ''), fase, res: fase === 'hecho' ? x.res : null,
@@ -8000,7 +8770,7 @@ if (!window.__crOyentes){
   document.addEventListener('change', e => {
     const k = e.target?.dataset?.crpref; if (!k) return;
     crGuardar('cr-pref-' + k, !!e.target.checked);
-    if (k === 'sonidos' && e.target.checked){ crAudio(); crSonar('hecho'); }
+    if (k === 'sonidos' && e.target.checked) crSonar('hecho');
     coAviso(k === 'idealista' ? (e.target.checked ? 'Avisos de idealista encendidos.' : 'Avisos de idealista apagados.')
       : k === 'avisos' ? (e.target.checked ? 'Avisos de correos nuevos encendidos.' : 'Avisos de correos nuevos apagados.')
       : (e.target.checked ? 'Sonidos encendidos.' : 'Sonidos apagados.'));
@@ -8537,8 +9307,7 @@ function coAjustes(){
         </div>
       </div>
       <div class="panel" id="co-sec-deslizar">
-        <h3>Deslizar en móvil y tableta</h3>
-        <p class="ph">Qué pasa al deslizar un correo de la lista con el dedo.</p>
+        <h3 class="hsolo">Deslizar en móvil y tableta</h3>
         <div class="co-auto">
           <div><label for="codesizq">Hacia la izquierda</label>
             <select class="co-sel" id="codesizq" data-co="deslizq">${CO_DESLIZAR.map(([k, t]) => `<option value="${k}" ${CO.deslizar.izq===k?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -8551,8 +9320,7 @@ function coAjustes(){
     <div class="rejilla2">
       ${coPanelFirma()}
       <div class="panel" id="co-sec-avisos">
-        <h3>Avisos</h3>
-        <p class="ph">Un correo cuando haya respuestas esperando.</p>
+        <h3 class="hsolo">Avisos</h3>
         <div class="co-form">
           <div><label>Enviar a</label>${coChips('avisos', 'Escribe un correo y pulsa Intro', 'Puedes añadir varias personas.')}</div>
           <div><label for="coavisof">Cuándo</label>
@@ -10264,6 +11032,7 @@ function pintarLatidoCon(d, silencioso){
       <button type="button" id="lreint">Reintentar ahora</button>
     </div>` : '';
 
+  const yLat = window.scrollY;
   pintaEn(`
     <div class="latcab">
       <h2 class="tit">Latido</h2>
@@ -10286,7 +11055,6 @@ function pintarLatidoCon(d, silencioso){
       <div class="cabpanel">
         <div>
           <h3>Cardiograma</h3>
-          <p class="ph">Mensajes ${{ hora:'por hora', dia:'por día', semana:'por semana' }[modoGrafica()]}, ${PER_FRASE[PERIODO]}.</p>
         </div>
       </div>
       ${cardiograma}
@@ -10337,6 +11105,8 @@ function pintarLatidoCon(d, silencioso){
   // aquí: así Leaflet solo se descarga si alguien baja hasta él.
   tramo('Señales', activarSenales);
   tramo('Demanda', activarDemanda);
+  tramo('Quiénes son', genteActivar);
+  if (silencioso && Object.keys(GENTE.abierto).length) window.scrollTo({ top: yLat, behavior: 'instant' });
 
   tramo('Actividad reciente', () => {
     // desde la actividad reciente se abre la conversación completa
@@ -10510,8 +11280,7 @@ function bloqueActividad(d){
   const filas = actFilas(d);
   if (!filas.length) return '';
   return `<div class="panel">
-    <h3>Últimas conversaciones</h3>
-    <p class="ph">La última frase de cada persona, de la más reciente a la más antigua.</p>
+    <h3 class="hsolo">Últimas conversaciones</h3>
     <ul class="feed">
       ${filas.map(f => {
         const t = limpiaMensaje(f.texto);
@@ -10710,8 +11479,7 @@ function interiorSenales(d){
     sinFecha ? `, ${nf.format(sinFecha)} sin fecha ${sinFecha === 1 ? 'queda' : 'quedan'} fuera` : ''}</p>` : '';
 
   const cab = `
-    <h3>${esc(E('senales_titulo'))}</h3>
-    <p class="ph">Señales detectadas en el texto de las conversaciones.</p>
+    <h3 class="hsolo">${esc(E('senales_titulo'))}</h3>
     ${controles}
     ${pie}`;
 
@@ -10724,17 +11492,13 @@ function interiorSenales(d){
   const k = lista.filter(c => c.contacto).length;
   const r = lista.filter(c => c.sin_respuesta).length;
 
-  // Saltar a Conversaciones solo tiene sentido sin segmentar: allí no
-  // hay filtro de periodo, y las cifras no coincidirían.
-  const s = n => segmentado ? null : n;
-
   return `${cab}
     <div class="barras">
-      ${barra('Interés comercial', i, t, E('interes_desc'),  'az', s('interes'))}
-      ${barra('Datos de contacto', k, t, E('contacto_desc'), 'vd', s('contacto'))}
+      ${barra('Interés comercial', i, t, E('interes_desc'),  'az', 'interes')}
+      ${barra('Datos de contacto', k, t, E('contacto_desc'), 'vd', 'contacto')}
       ${barra('El asistente no supo responder', r, t,
-              'Reconoció no tener el dato o derivó a una persona', 'am', s('sin_respuesta'))}
-      ${barra('Fricción',          f, t, E('friccion_desc'), 'rj', s('friccion'))}
+              'Reconoció no tener el dato o derivó a una persona', 'am', 'sin_respuesta')}
+      ${barra('Fricción',          f, t, E('friccion_desc'), 'rj', 'friccion')}
     </div>
     ${quien ? `<div class="dacc" style="margin:18px 0 0;padding:0;border:0">
       <button class="cbtn" id="senabrir">Ver la conversación completa</button>
@@ -10760,30 +11524,141 @@ function activarSenales(){
   cont.querySelector('#senabrir')
       ?.addEventListener('click', () => abrir(SEN_QUIEN));
 
-  // desde una señal se salta a las conversaciones que la tienen
-  cont.querySelectorAll('.bfila[data-sen]').forEach(b => {
-    const ir = () => irASenal(b.dataset.sen);
-    b.addEventListener('click', ir);
-    b.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ir(); }
-    });
-  });
+  genteActivar();   // 21/12 · SQL 607: al pulsar una barra, quiénes son
 }
-// Solo se puede pulsar si hay algo que ver: llevar al usuario a
-// una lista vacía sería un callejón sin salida.
+// Solo se puede pulsar si hay algo que ver: una lista vacía sería un
+// callejón sin salida. Al pulsar se despliega debajo quiénes son (SQL 607).
+const genteBarra = (bloque, clave, n, lab) => n > 0 && clave ? {
+  cls: ' pulsa', ver: '<span class="bver">Ver</span>',
+  attrs: ` data-gente="${bloque}" data-clave="${esc(String(clave))}" tabindex="0" role="button" aria-expanded="false"
+      aria-label="${esc(`Ver quiénes son: ${n} ${n === 1 ? 'conversación' : 'conversaciones'} con ${String(lab).toLowerCase()}`)}"`
+} : { cls: '', ver: '', attrs: '' };
 const barra = (lab, n, t, pie, cl, tipo) => {
   const p = t ? (n / t * 100) : 0;
-  const act = n > 0 && tipo;
-  return `<div class="bfila${act ? ' pulsa' : ''}"${
-      act ? ` data-sen="${tipo}" tabindex="0" role="button"
-      aria-label="Ver las ${n} conversaciones con ${lab.toLowerCase()}"` : ''}>
+  const g = genteBarra('senal', tipo, n, lab);
+  return `<div class="bfila${g.cls}"${g.attrs}>
     <div class="bcab">
-      <span class="blab">${lab}${act ? '<span class="bver">Ver</span>' : ''}</span>
+      <span class="blab">${lab}${g.ver}</span>
       <span class="bnum mono">${nf.format(n)} <small>de ${nf.format(t)}</small></span></div>
     <div class="btrack"><div class="bfill ${cl}" style="width:${Math.max(p,0.6).toFixed(1)}%"></div></div>
     <div class="bpie">${pie}</div>
   </div>`;
 };
+
+/* ---------- 21/12 · SQL 607: al pulsar una barra, quiénes son ----------
+   Toda barra de Latido con cifra se puede pulsar: «Por qué se interesan»,
+   servicios, ubicaciones y «De qué te preguntan». Debajo se despliega la
+   lista de esas personas (mt_latido_gente), con el periodo de arriba y,
+   en las señales, la persona elegida: las mismas conversaciones que cuenta
+   la barra. Cada fila abre su conversación; si hay lead, también su ficha.
+   Una lista abierta por bloque. Latido se repinta solo cada poco: la lista
+   abierta se vuelve a poner con lo último que llegó y se pide otra vez.
+   Si la función falla, lo dice y deja reintentar (nunca una lista vacía
+   como si fueran cero). */
+const GENTE = { abierto: {}, datos: new Map(), todos: new Set(), turno: {} };
+const GENTE_CORTO = 8;
+// Lo mismo que usa cada barra: las señales, sin fecha en «Todo» (segmentaConvs);
+// lugares y temas, el desde de su lectura (mt_demanda, mt_mis_temas).
+const genteDesde = bloque => bloque === 'senal' && PERIODO === 'todo' ? null : periodoDesde().toISOString();
+const gentePersona = bloque => bloque === 'senal' ? (SEN_QUIEN || null) : null;
+const genteClave = (bloque, clave) => [crSlug() || '', bloque, clave, PERIODO, gentePersona(bloque) || ''].join('|');
+const genteCanal = c => {
+  const x = String(c || '');
+  if (/^whatsapp/.test(x)) return 'WhatsApp';
+  if (x === 'chat_web') return 'Chat de la web';
+  if (/correo|email/.test(x)) return 'Correo';
+  return x ? x.charAt(0).toUpperCase() + x.slice(1).replace(/_/g, ' ') : '';
+};
+function gentePintar(d, k){
+  const g = Array.isArray(d.gente) ? d.gente : [];
+  if (!g.length) return '<p class="gente-msg">Nadie en este periodo.</p>';
+  const nc = Number(d.conversaciones) || 0, np = Number(d.personas) || g.length;
+  const todo = GENTE.todos.has(k), vis = todo ? g : g.slice(0, GENTE_CORTO);
+  const filas = vis.map(p => `<div class="gente-fila">
+      <button type="button" class="dem-quien" data-gver="${esc(p.user_ref)}">
+        <b>${demQuien(p.user_ref, p.nombre || p.telefono)}</b><span>${esc([genteCanal(p.canal),
+          Number(p.conversaciones) > 1 ? nf.format(p.conversaciones) + ' conversaciones' : ''].filter(Boolean).join(' · '))}</span><span>${esc(p.ultima ? fechaCorta(p.ultima) : '')}</span>
+        ${p.frase ? `<em>«${esc(p.frase)}»</em>` : ''}</button>
+      ${p.lead ? `<button type="button" class="gente-ficha" data-ficha="${esc(String(p.lead))}" aria-label="Ver la ficha de lead">Ver ficha</button>` : ''}
+    </div>`).join('');
+  return `<p class="gente-cab" role="status">${nf.format(nc)} ${nc === 1 ? 'conversación' : 'conversaciones'} · ${nf.format(np)} ${np === 1 ? 'persona' : 'personas'}</p>
+    <div class="dem-gente">${filas}</div>
+    ${g.length > GENTE_CORTO ? `<button type="button" class="dem-mas" data-gente-todo="1">${todo ? 'Ver menos' : `Ver todo (${nf.format(g.length)})`}</button>` : ''}
+    ${d.mas ? '<p class="dem-para">Salen las 200 personas más recientes.</p>' : ''}`;
+}
+function genteBuscar(bloque, clave){
+  return [...($('#vista')?.querySelectorAll(`.bfila[data-gente="${bloque}"]`) || [])].find(b => b.dataset.clave === clave) || null;
+}
+function genteCerrar(bloque){
+  delete GENTE.abierto[bloque];
+  GENTE.turno[bloque] = (GENTE.turno[bloque] || 0) + 1;
+  $('#vista')?.querySelectorAll(`.bfila[data-gente="${bloque}"][aria-expanded="true"]`).forEach(b => {
+    b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-controls');
+    if (b.nextElementSibling?.classList.contains('gente-lista')) b.nextElementSibling.remove();
+  });
+}
+async function genteAbrir(b){
+  const bloque = b.dataset.gente, clave = b.dataset.clave, k = genteClave(bloque, clave);
+  GENTE.abierto[bloque] = clave;
+  b.setAttribute('aria-expanded', 'true');
+  let caja = b.nextElementSibling?.classList.contains('gente-lista') ? b.nextElementSibling : null;
+  if (!caja){
+    caja = document.createElement('div');
+    caja.className = 'gente-lista'; caja.id = 'gl-' + bloque;
+    b.after(caja); b.setAttribute('aria-controls', caja.id);
+    caja.addEventListener('click', e => {
+      const q = e.target.closest('[data-gver]'); if (q){ abrir(q.dataset.gver); return; }
+      const f = e.target.closest('[data-ficha]'); if (f){ avIr({ tipo: 'lead', id: Number(f.dataset.ficha) }); return; }
+      if (e.target.closest('[data-gente-todo]')){
+        const kk = genteClave(bloque, clave), d = GENTE.datos.get(kk); if (!d) return;
+        GENTE.todos.has(kk) ? GENTE.todos.delete(kk) : GENTE.todos.add(kk);
+        caja.innerHTML = gentePintar(d, kk);
+        return;
+      }
+      if (e.target.closest('[data-gente-otra]')) genteAbrir(b);
+    });
+  }
+  const hay = GENTE.datos.get(k);
+  caja.innerHTML = hay ? gentePintar(hay, k) : '<p class="gente-msg">Cargando…</p>';
+  const turno = GENTE.turno[bloque] = (GENTE.turno[bloque] || 0) + 1;
+  const { data, error } = await supabase.rpc('mt_latido_gente', {
+    p_bloque: bloque, p_clave: clave, p_desde: genteDesde(bloque), p_persona: gentePersona(bloque)
+  }).then(r => r, e => ({ error: e }));
+  if (GENTE.turno[bloque] !== turno || !caja.isConnected) return;
+  if (error || !data || data.ok !== true){
+    if (hay) return;   // se queda lo último que llegó
+    const falta = /PGRST202|Could not find|does not exist/i.test(String(error?.message || '') + (error?.code || ''));
+    caja.innerHTML = `<p class="gente-msg">${falta ? 'La lista aún no está disponible.' : 'No se ha podido cargar la lista.'}<button type="button" class="dem-mas" data-gente-otra="1">Reintentar</button></p>`;
+    return;
+  }
+  if (hay && JSON.stringify(hay) === JSON.stringify(data)) return;   // igual que lo pintado: no se toca (foco y lector)
+  GENTE.datos.set(k, data);
+  if (GENTE.datos.size > 60) GENTE.datos.delete(GENTE.datos.keys().next().value);
+  caja.innerHTML = gentePintar(data, k);
+}
+function genteAlternar(b){
+  const bloque = b.dataset.gente, clave = b.dataset.clave;
+  const abierta = GENTE.abierto[bloque] === clave && b.getAttribute('aria-expanded') === 'true';
+  genteCerrar(bloque);
+  if (!abierta) genteAbrir(b);
+}
+function genteActivar(){
+  const vista = $('#vista'); if (!vista) return;
+  vista.querySelectorAll('.bfila[data-gente]').forEach(b => {
+    if (b.dataset.genteOk) return;
+    b.dataset.genteOk = '1';
+    b.addEventListener('click', () => genteAlternar(b));
+    b.addEventListener('keydown', e => {
+      if (e.target === b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); genteAlternar(b); }
+    });
+  });
+  // Latido se ha repintado: la lista que estaba abierta vuelve a su sitio.
+  for (const [bloque, clave] of Object.entries(GENTE.abierto)){
+    const b = genteBuscar(bloque, clave);
+    if (!b){ delete GENTE.abierto[bloque]; continue; }
+    if (b.getAttribute('aria-expanded') !== 'true' || !b.nextElementSibling?.classList.contains('gente-lista')) genteAbrir(b);
+  }
+}
 
 /* ---------- temas: ubicaciones y servicios ---------- */
 function bloqueTemas(d, cat){
@@ -10791,8 +11666,7 @@ function bloqueTemas(d, cat){
   // Con un periodo corto es normal que no haya nada: el bloque se queda
   // (si desapareciera, la rejilla saltaría al cambiar de periodo) y lo dice.
   if (!todos.length) return `<div class="panel" id="p-${cat}">
-      <h3>${esc(E(cat + '_titulo'))}</h3>
-      <p class="ph">${esc(E(cat + '_desc'))}</p>
+      <h3 class="hsolo">${esc(E(cat + '_titulo'))}</h3>
       <div class="vacio">Nada en este periodo.<br>Elige un periodo más largo arriba.</div>
   </div>`;
   const gen  = todos.filter(t => t.generico);
@@ -10805,18 +11679,17 @@ function bloqueTemas(d, cat){
   const id = 'p-' + cat;
 
   return `<div class="panel" id="${id}">
-      <h3>${esc(E(cat + '_titulo'))}</h3>
-      <p class="ph">${esc(E(cat + '_desc'))}</p>
+      <h3 class="hsolo">${esc(E(cat + '_titulo'))}</h3>
       ${list.length ? `<div class="barras compacta">
-        ${list.map(t => `<div class="bfila">
+        ${list.map(t => { const g = genteBarra(cat, t.nombre, t.conversaciones, t.nombre); return `<div class="bfila${g.cls}"${g.attrs}>
           <div class="bcab">
-            <span class="blab">${esc(t.nombre)}</span>
+            <span class="blab">${esc(t.nombre)}${g.ver}</span>
             <span class="bnum mono">${nf.format(t.conversaciones)}</span>
           </div>
           <div class="btrack"><div class="bfill az"
             style="width:${(t.conversaciones / max * 100).toFixed(1)}%"></div></div>
           ${cat === 'ubicacion' ? demParaCuantos(t.nombre) : ''}
-        </div>`).join('')}
+        </div>`; }).join('')}
       </div>` : ''}
       ${gen.length ? `<p class="nota" style="margin:${list.length ? '16px' : '0'} 0 0">
         ${gen.map(g => `${nf.format(g.conversaciones)} ${
@@ -10853,8 +11726,7 @@ function bloqueMapa(d){
   // carga y uno que se queda pensando.
   return `<div class="panel" id="panelmapa">
     <h3>Mapa de demanda</h3>
-    <p class="ph">Zonas que nombran los clientes. Cada punto marca la zona,
-       no la dirección del centro.</p>
+    <p class="ph">Cada punto marca la zona, no la dirección del centro.</p>
     <div class="mapacaja">
       ${claves.length > 1 ? `<div class="rangos" style="margin-bottom:12px;flex:none">
         ${claves.map(k => `<button class="rg mp${MAPA===k?' on':''}" data-m="${esc(k)}">
@@ -11275,15 +12147,6 @@ function activarGrafico(){
   };
   cont.addEventListener('mouseleave', ocultar);
   cont.addEventListener('touchend', ocultar);
-}
-
-function irASenal(tipo){
-  FILTRO = new Set([tipo]);
-  VISTA = 'convs';
-  document.querySelectorAll('nav button').forEach(x =>
-    x.classList.toggle('on', x.dataset.v === 'convs'));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  pintarConvs();
 }
 
 /* ---------- vista: conversaciones ----------
@@ -13401,8 +14264,8 @@ function demSinAtender(d){
   const desde = d.apunta_desde ? `Se apunta desde el ${fechaCorta(d.apunta_desde)}.` : '';
   const resumen = n ? `${nf.format(n)} ${n === 1 ? 'persona' : 'personas'}, ${PER_FRASE[PERIODO]}. Pulsa una línea para ver quiénes son. ` : '';
   return `<div class="panel" id="p-sinatender">
-    <h3>No se les pudo dar</h3>
-    <p class="ph">${esc(resumen + desde) || 'Lo que piden y no se les puede dar.'}</p>
+    <h3${resumen + desde ? '' : ' class="hsolo"'}>No se les pudo dar</h3>
+    ${resumen + desde ? `<p class="ph">${esc(resumen + desde)}</p>` : ''}
     ${lineas.length ? demCortar('sin', lineas) : `<div class="vacio">${d.apunta_desde
       ? `Nada en este periodo.<br>Elige un periodo más largo arriba.`
       : `<strong>Todavía no hay nada apuntado.</strong><br>Aquí saldrá lo que se pida sin hueco, fuera de precio, de otro tamaño o en una zona sin centro.`}</div>`}
@@ -13434,17 +14297,18 @@ function bloqueDemanda(d){
   return a || b ? `<div class="rejilla2">${a}${b}</div>` : '';
 }
 function activarDemanda(){
-  document.querySelectorAll('.dem-grupo').forEach(g => g.addEventListener('toggle', () =>
+  // Solo sus dos bloques: en el Latido hay más listas con estas mismas clases.
+  document.querySelectorAll(':is(#p-sinatender,#p-espera) .dem-grupo').forEach(g => g.addEventListener('toggle', () =>
     g.open ? DEM.abiertos.add(g.dataset.g) : DEM.abiertos.delete(g.dataset.g)));
-  document.querySelectorAll('.dem-mas').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll(':is(#p-sinatender,#p-espera) .dem-mas[data-mas]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.mas;
     DEM.todos.has(k) ? DEM.todos.delete(k) : DEM.todos.add(k);
     const hueco = b.closest('.rejilla2');
     hueco.outerHTML = bloqueDemanda();
     activarDemanda();
   }));
-  document.querySelectorAll('.dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
-  document.querySelectorAll('.dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
+  document.querySelectorAll('#p-sinatender .dem-quien[data-ver]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.ver)));
+  document.querySelectorAll('#p-espera .dem-quien[data-espera]').forEach(b => b.addEventListener('click', () => abrirEspera(b.dataset.espera)));
 }
 // «Ubicaciones»: bajo cada centro, para cuántas personas buscan quienes lo han
 // dicho. La zona del Latido («Serrano (Madrid)») se casa con el centro del
@@ -15469,6 +16333,146 @@ document.addEventListener('keydown', e => {
 });
 
 /* =====================================================================
+   DICTADO DE VOZ (21/12)
+   Un solo botón de micrófono que aparece en la esquina del campo largo
+   (todos los textarea y los input marcados con data-dictar) donde está
+   el cursor. Usa el dictado del propio navegador (Web Speech API, es-ES):
+   gratis y sin servidor. El audio lo procesa el fabricante del navegador
+   y nunca pasa por nosotros (política de privacidad, apartado 13). Sin
+   dictado en el navegador (Firefox) o en el iPhone con el panel instalado
+   en la pantalla de inicio, no sale nada.
+   - Cada pulsación escucha hasta que la persona calla (continuous=false)
+     y solo escribe el texto definitivo: en Android, los resultados
+     parciales salían repetidos.
+   - El texto entra donde está el cursor, respeta el maxlength y lanza
+     «input» como al teclear: así se guardan borradores y contadores.
+   - Se para al pulsar otra vez, al callar o si el campo pierde el foco
+     (cambiar de pantalla, cerrar la ventana). Lo escrito no se toca.
+   Apagar entero: DICTADO_ACTIVO = false.
+   ===================================================================== */
+const DICTADO_ACTIVO = true;
+// Todo dentro de try: si algo falla aquí, el panel sigue sin el micrófono.
+(() => { try {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!DICTADO_ACTIVO || !SR) return;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const instalado = !!window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
+  if (ios && instalado) return;
+  const ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const sirve = el => el instanceof HTMLElement && el.matches('textarea, input[data-dictar]')
+    && !el.matches('#cofhtml, [data-nodictar], [readonly], [disabled]');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'dict-btn'; btn.hidden = true; btn.innerHTML = ICO;
+  const aviso = document.createElement('div');
+  aviso.className = 'dict-aviso'; aviso.hidden = true; aviso.setAttribute('role', 'status'); aviso.setAttribute('aria-live', 'polite');
+  document.body.append(btn, aviso);
+  let campo = null, rec = null, escuchando = false, tAviso = 0, tOcultar = 0;
+
+  const pintar = () => {
+    btn.classList.toggle('on', escuchando);
+    btn.setAttribute('aria-pressed', escuchando ? 'true' : 'false');
+    btn.setAttribute('aria-label', escuchando ? 'Parar el dictado' : 'Dictar con la voz');
+    btn.title = escuchando ? 'Parar el dictado' : 'Dictar con la voz';
+  };
+  const colocar = () => {
+    if (!campo || !campo.isConnected){ ocultar(); return; }
+    const r = campo.getBoundingClientRect();
+    if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight){ btn.hidden = true; return; }
+    // Dentro del campo, abajo a la derecha, sin tapar el tirador de tamaño.
+    // Campo de una línea: centrado en vertical. Más alto: a 6 px del borde de abajo.
+    const y = r.height < 44 ? r.top + (r.height - 30) / 2 : Math.min(r.bottom, innerHeight) - 36;
+    btn.style.top = Math.max(4, y) + 'px';
+    btn.style.left = Math.max(4, Math.min(r.right - (campo.tagName === 'TEXTAREA' ? 50 : 36), innerWidth - 34)) + 'px';
+    btn.hidden = false;
+    if (!aviso.hidden) colocarAviso();
+  };
+  const colocarAviso = () => {
+    const b = btn.getBoundingClientRect();
+    aviso.style.top = Math.max(8, b.top - aviso.offsetHeight - 8) + 'px';
+    aviso.style.left = Math.max(12, Math.min(b.right - aviso.offsetWidth, innerWidth - aviso.offsetWidth - 12)) + 'px';
+  };
+  const decir = t => {
+    aviso.textContent = t; aviso.hidden = false; colocarAviso();
+    clearTimeout(tAviso); tAviso = setTimeout(() => { aviso.hidden = true; }, 5000);
+  };
+  const ocultar = () => { parar(); campo = null; btn.hidden = true; aviso.hidden = true; };
+  const parar = () => { if (rec){ try { rec.abort(); } catch {} } rec = null; escuchando = false; pintar(); };
+
+  const poner = texto => {
+    const f = campo;
+    let t = String(texto || '').trim();
+    if (!f || !f.isConnected || !t) return;
+    const v = f.value, a = f.selectionStart ?? v.length, b = f.selectionEnd ?? a;
+    const antes = v.slice(0, a), despues = v.slice(b);
+    if (!antes.trim() || /[.!?¡¿:\n]\s*$/.test(antes)) t = t.charAt(0).toUpperCase() + t.slice(1);
+    let ins = (antes && !/\s$/.test(antes) ? ' ' : '') + t + (despues && !/^[\s.,;:!?]/.test(despues) ? ' ' : '');
+    const max = f.maxLength > 0 ? f.maxLength : Infinity;
+    const cabe = max - (v.length - (b - a));
+    if (cabe <= 0){ decir('El campo ya está lleno.'); return; }
+    if (ins.length > cabe){ ins = ins.slice(0, cabe); decir('No cabía todo: el campo tiene un límite.'); }
+    f.setRangeText(ins, a, b, 'end');
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+    colocar();
+  };
+  const ERRORES = {
+    'not-allowed': 'El navegador no deja usar el micrófono. Actívalo en el candado de la barra de direcciones y vuelve a pulsar.',
+    'service-not-allowed': 'El navegador no deja usar el dictado aquí. Puedes usar el micrófono del teclado.',
+    'audio-capture': 'No encuentro ningún micrófono en este aparato.',
+    'no-speech': 'No te he oído. Pulsa y habla.',
+    'network': 'No hay conexión con el servicio de dictado del navegador. Prueba otra vez.',
+    'language-not-supported': 'Este navegador no dicta en español.'
+  };
+  const empezar = () => {
+    if (!campo) return;
+    aviso.hidden = true;
+    const r = new SR();
+    r.lang = 'es-ES'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) poner(e.results[i][0].transcript);
+    };
+    r.onerror = e => { if (e.error !== 'aborted') decir(ERRORES[e.error] || 'El dictado ha fallado. Prueba otra vez.'); };
+    r.onend = () => { if (rec === r){ rec = null; escuchando = false; pintar(); } };
+    rec = r; escuchando = true; pintar();
+    try { r.start(); }
+    catch { rec = null; escuchando = false; pintar(); decir('El dictado no ha podido empezar. Prueba otra vez.'); }
+  };
+
+  // Que pulsar el botón no quite el foco (ni cierre el teclado del móvil).
+  btn.addEventListener('pointerdown', e => e.preventDefault());
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  btn.addEventListener('click', () => {
+    if (!campo) return;
+    if (document.activeElement !== campo) campo.focus({ preventScroll: true });
+    escuchando ? parar() : empezar();
+  });
+  document.addEventListener('focusin', e => {
+    clearTimeout(tOcultar);
+    if (e.target === btn) return;
+    if (sirve(e.target)){
+      if (campo !== e.target) parar();
+      campo = e.target; pintar(); colocar();
+    } else if (campo) ocultar();
+  });
+  document.addEventListener('focusout', e => {
+    if (e.target !== campo) return;
+    // El foco puede volver enseguida (el propio panel repinta); si no, fuera.
+    tOcultar = setTimeout(() => { if (document.activeElement !== campo) ocultar(); }, 150);
+  });
+  // Con teclado (el botón no se alcanza con Tab): Ctrl+Mayús+Espacio en el campo.
+  btn.setAttribute('aria-keyshortcuts', 'Control+Shift+Space');
+  document.addEventListener('keydown', e => {
+    if (campo && e.target === campo && e.ctrlKey && e.shiftKey && e.code === 'Space'){ e.preventDefault(); escuchando ? parar() : empezar(); }
+  });
+  const recolocar = () => { if (campo) colocar(); };
+  addEventListener('scroll', recolocar, { passive: true, capture: true });
+  addEventListener('resize', recolocar, { passive: true });
+  window.visualViewport?.addEventListener('resize', recolocar, { passive: true });
+  // Un campo que crece al escribir (rows="1" que se estiran) mueve su esquina.
+  document.addEventListener('input', e => { if (e.target === campo) colocar(); }, true);
+  addEventListener('pagehide', () => parar());
+} catch (e) { console.warn('Dictado apagado:', e); } })();
+
+/* =====================================================================
    ASISTENTE INTERNO del panel
    Contesta dónde está cada cosa, lleva hasta allí y resalta el ajuste,
    y responde con los datos de la cuenta abierta (los mismos que ve la
@@ -16247,17 +17251,14 @@ document.addEventListener('pointerdown', e => { const r = $('#aj-res'); if (r &&
      espera a que termine.
    ===================================================================== */
 const ACT_CADA = 24 * 60 * 60 * 1000;   // un día
-const ACT = { nueva: false, ultimo: Date.now(), aviso: false, mirado: Date.now() };
-['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { ACT.ultimo = Date.now(); }, { passive: true, capture: true }));
-async function actComprobar(){
-  if (ACT.nueva || !navigator.onLine) return actIntentar();
-  ACT.mirado = Date.now();
-  try {
-    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
-    if (!r.ok) return;
-    const ver = ((await r.text()).match(/const VERSION = '([^']+)'/) || [])[1];
-    if (ver && ver !== VERSION){ ACT.nueva = true; actIntentar(); }
-  } catch (e) { /* sin red: se mira mañana */ }
+// 21/12: mirar, decidir (recargar sola o solo el aviso) y no entrar en bucles es la pieza común
+// sxVigilarVersion (compartido/version.js), la misma de la Oficina. Lo que gana el panel: si una recarga
+// no llega a la versión nueva (una caché por el camino), no vuelve a recargarse sola por ella y se apunta.
+let ACT_CERRADO = false;   // se ha cerrado el aviso con la ×: hasta la próxima vez que se abra el panel
+async function actMirar(){
+  const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
+  if (!r.ok) return null;
+  return ((await r.text()).match(/const VERSION = '([^']+)'/) || [])[1] || null;
 }
 // ¿Hay algo a medias que una recarga perdería?
 function actOcupado(){
@@ -16270,22 +17271,19 @@ function actOcupado(){
   return [...document.querySelectorAll('#vista textarea, #vista input[type=text], #vista input[type=email], #vista input[type=search], #crm-cajon textarea, #crm-cajon input[type=text]')]
     .some(x => !x.readOnly && !x.disabled && x.value !== x.defaultValue && x.value.trim() !== '');
 }
-function actIntentar(){
-  if (!ACT.nueva) return;
-  const quieto = Date.now() - ACT.ultimo > 45000;
-  if (!actOcupado() && (document.hidden || quieto)) return actRecargar();
-  if (!ACT.aviso){
-    ACT.aviso = true;
-    document.body.insertAdjacentHTML('beforeend', `<div class="act-aviso" id="act-aviso" role="status">Hay una versión nueva del panel
-      <button type="button" id="act-ya">Actualizar</button><button type="button" id="act-x" aria-label="Más tarde">×</button></div>`);
-    $('#act-ya').addEventListener('click', async () => {
-      if (actOcupado() && !await crPreguntar({ titulo: 'Tienes algo a medias', texto: 'Si actualizas ahora, se perderá lo que estés escribiendo.', si: 'Actualizar', no: 'Esperar' })) return;
-      actRecargar();
-    });
-    $('#act-x').addEventListener('click', () => $('#act-aviso')?.remove());
-  }
+function actAviso(ver){
+  if (!ver){ $('#act-aviso')?.remove(); return; }
+  if ($('#act-aviso') || ACT_CERRADO) return;
+  document.body.insertAdjacentHTML('beforeend', `<div class="act-aviso" id="act-aviso" role="status">Hay una versión nueva del panel
+    <button type="button" id="act-ya">Actualizar</button><button type="button" id="act-x" aria-label="Más tarde">×</button></div>`);
+  $('#act-ya').addEventListener('click', async () => {
+    if (actOcupado() && !await crPreguntar({ titulo: 'Tienes algo a medias', texto: 'Si actualizas ahora, se perderá lo que estés escribiendo.', si: 'Actualizar', no: 'Esperar' })) return;
+    actRecargar();
+  });
+  $('#act-x').addEventListener('click', () => { ACT_CERRADO = true; $('#act-aviso')?.remove(); });
 }
-function actRecargar(){
+function actRecargar(){ actGuardar(); location.reload(); }
+function actGuardar(){
   try {
     sessionStorage.setItem('sx-estado', JSON.stringify({
       t: Date.now(), vista: VISTA, aj: AJ_TAB, y: scrollY,
@@ -16294,7 +17292,6 @@ function actRecargar(){
       ag: { modo: AG.modo, fecha: +AG.fecha }
     }));
   } catch {}
-  location.reload();
 }
 // Tras recargar: la misma pantalla, filtros, ficha y sitio (solo si se recargó hace menos de 2 minutos).
 async function actRestaurar(){
@@ -16308,10 +17305,10 @@ async function actRestaurar(){
   if (e.vista === 'convs' && e.conv) setTimeout(() => abrir(e.conv), 400);
   setTimeout(() => scrollTo({ top: e.y || 0, behavior: 'instant' }), 600);
 }
-setInterval(actComprobar, ACT_CADA);
-setInterval(actIntentar, 30 * 1000);
-// Al volver a la pestaña: solo si hace más de un día de la última vez (quien la deja abierta días).
-document.addEventListener('visibilitychange', () => { if (document.hidden) actIntentar(); else if (Date.now() - ACT.mirado > ACT_CADA) actComprobar(); });
+// Una vez al día (y al volver a la pestaña, si hace más de un día); con la nueva vista, se decide cada 30 s.
+sxVigilarVersion({ mia: VERSION, mirar: actMirar, ocupado: actOcupado, guardar: actGuardar, aviso: actAviso,
+  apuntar: (t) => reportar('version_recarga', t, {}, 'aviso'), clave: 'sx-recarga-version',
+  cada: ACT_CADA, primera: null, decidirCada: 30 * 1000, mirarAlVolver: ACT_CADA, soloVisible: false });
 
 /* =====================================================================
    ENTRAR CON GOOGLE (como en Pokédex API, pero con Supabase Auth)

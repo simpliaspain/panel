@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 8 · 21/12/2026
+Dictado de voz en los campos de texto largos: sale un micrófono en la esquina del campo donde estás escribiendo (o Ctrl+Mayús+Espacio). No sale en el iPhone con el panel instalado en la pantalla de inicio. Ninguna pantalla repite arriba el nombre del apartado, y se van las frases de ayuda que decían lo mismo que el título. En el Latido, cada barra con cifra (por qué se interesan, servicios y ubicaciones) se pulsa y enseña quiénes son: su frase, el canal y un enlace a la conversación o a la ficha. Por dentro: si se va la red, una lectura se repite una vez antes de dar error; los correos más anchos que la pantalla se encogen enteros, y con las imágenes ocultas un correo tampoco carga estilos ni letras de internet.
+
 ## Panel 7 · 21/12/2026
 Lo nuevo de Leads (siguiente paso, «Me lo quedo», vistas Atrasados, Sin siguiente paso, Parados y Míos, historia del lead, «De dónde vienen y cuántos alquilan» y «Si deja de contestar» en Configuración › WhatsApp), ya para todas las empresas.
 
