@@ -5198,6 +5198,69 @@ function sxVigilarVersion(op) {
   return { mirarYDecidir, decidir, hayNueva };
 }
 /* <<< COMPARTIDO version */
+/* >>> COMPARTIDO visor huella=5b5de76714df */
+/* =====================================================================
+   Visor de correos (pieza común, 21/12/2026). Lo que hacen igual el Correo del panel y el de la
+   Oficina al enseñar un correo con su diseño:
+     · las imágenes de fuera (píxeles de seguimiento: avisan al remitente de cuándo y desde dónde
+       se abrió) no se cargan hasta pulsar «Mostrar imágenes», salvo de remitentes de confianza
+       (nació en el panel el 30/11);
+     · el correo más ancho que el hueco (los de 600-700 px fijos) se encoge entero para verse
+       completo, sin cortarse por la derecha (nació en la Oficina).
+   Va también al visor de la Oficina (visor/correo.html), un script clásico: sin export ni módulos.
+
+   sxImgsFuera(html)              ¿trae imágenes de fuera (http/https)?
+   sxDireccionDe(texto)           la dirección de «Nombre <a@b.com>», en minúsculas ('' si no hay)
+   sxConfiable(remitente, lista)  lista: dominios («empresa.com», vale para sus subdominios) o direcciones
+   sxEncoger(doc, caja)           encoge «caja» si es más ancha que la ventana de «doc»; devuelve la escala
+   SX_CSP_SIN_IMGS                la política que deja fuera las imágenes de internet (solo las data:)
+   ===================================================================== */
+const SX_IMGS_FUERA = /<img[^>]+src\s*=\s*["']?\s*(https?:)?\/\/|<img[^>]+srcset\s*=\s*["']?[^"'>]*https?:|url\(\s*["']?\s*(https?:)?\/\/|background\s*=\s*["']?\s*(https?:)?\/\/|<(image|use)[^>]+href\s*=\s*["']?\s*https?:|<(video|audio|source)[^>]+(src|poster)\s*=\s*["']?\s*https?:/i;
+const SX_CSP_SIN_IMGS = 'img-src data:';
+
+function sxImgsFuera(html) { return SX_IMGS_FUERA.test(String(html || '')); }
+
+function sxDireccionDe(texto) {
+  const m = String(texto || '').match(/[^\s<>"',;:()[\]]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+  return m ? m[0].toLowerCase() : '';
+}
+
+function sxConfiable(remitente, lista) {
+  const dir = sxDireccionDe(remitente);
+  if (!dir) return false;
+  const dom = dir.split('@')[1];
+  return (lista || []).some((x) => {
+    const v = String(x || '').trim().toLowerCase().replace(/^@/, '');
+    if (!v) return false;
+    return v.includes('@') ? v === dir : dom === v || dom.endsWith('.' + v);
+  });
+}
+
+// Lo ancho que es de verdad el correo: lo más ancho de lo que lleva dentro.
+function sxAnchoNatural(caja) {
+  let max = caja.scrollWidth;
+  caja.querySelectorAll('table, img, div, td, pre').forEach((n) => {
+    const w = n.scrollWidth || n.offsetWidth || 0;
+    if (w > max) max = w;
+  });
+  return max;
+}
+
+function sxEncoger(doc, caja, { minimo = 0.3 } = {}) {
+  if (!doc || !caja) return 1;
+  caja.style.zoom = '';
+  caja.style.transform = '';
+  caja.style.width = '';
+  const hueco = doc.documentElement.clientWidth;
+  const natural = sxAnchoNatural(caja);
+  if (!hueco || !(natural > hueco + 2)) return 1;
+  const escala = Math.max(minimo, hueco / natural);
+  caja.style.width = natural + 'px';
+  if ('zoom' in caja.style) caja.style.zoom = String(escala);
+  else { caja.style.transformOrigin = '0 0'; caja.style.transform = 'scale(' + escala + ')'; }
+  return escala;
+}
+/* <<< COMPARTIDO visor */
 /* <<< COMPARTIDO */
 
 // 11/12: antes se llamaba URL y tapaba a la del navegador: fallaban el contrato en PDF, las fotos y la captura de «Avisar de un fallo».
@@ -11694,12 +11757,11 @@ const CR_HTML = new Map();   // mensaje → { html, texto, dentro, alto } | { er
    remitente de cuándo y desde dónde se abrió (píxeles de seguimiento). No se cargan
    hasta pulsar «Mostrar imágenes», salvo en los de idealista y los del propio buzón. */
 CO.crImgsVer = new Set();   // mensajes con las imágenes a la vista (solo en esta pestaña)
-const crImgsFuera = html => /<img[^>]+src\s*=\s*["']?\s*https?:|url\(\s*["']?\s*https?:|background\s*=\s*["']?\s*https?:/i.test(String(html || ''));
+// 21/12: saber si trae imágenes de fuera y si el remitente es de confianza es la pieza común (compartido/visor.js).
+const crImgsFuera = html => sxImgsFuera(html);
 function crImgsConfiable(m){
-  const dom = (String(m?.de || '').match(/@([a-z0-9.-]+\.[a-z]{2,})/i) || [])[1]?.toLowerCase() || '';
-  if (!dom) return false;
   const propios = (CO.real?.buzones || []).map(b => String(b.email || '').split('@')[1]?.toLowerCase()).filter(Boolean);
-  return [...propios, 'idealista.com'].some(d => dom === d || dom.endsWith('.' + d));
+  return sxConfiable(m?.de, [...propios, 'idealista.com']);
 }
 const crImgsSi = m => CO.crImgsVer.has(m.id) || crImgsConfiable(m);
 function crTextoMsg(m){
@@ -11740,13 +11802,24 @@ function crPintarMarcos(){
     f.title = 'Correo original';
     f.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');   // sin allow-scripts
     f.referrerPolicy = 'no-referrer';
-    let veces = 0;
+    let veces = 0, escala = 1, ancho = 0;
     const medir = () => {
       const d = f.contentDocument; if (!d?.body || veces++ > 40) return;
-      const de = d.documentElement, alto = Math.min(30000, Math.ceil(Math.max(de.getBoundingClientRect().height, d.body.scrollHeight)) + (de.scrollWidth > de.clientWidth + 1 ? 18 : 0));
+      const de = d.documentElement;
+      // Encogido, lo que mide de verdad es hasta donde llega (el alto sin encoger dejaría un hueco debajo).
+      const alto = Math.min(30000, escala < 1 ? Math.ceil(d.body.getBoundingClientRect().bottom) + 12
+        : Math.ceil(Math.max(de.getBoundingClientRect().height, d.body.scrollHeight)) + (de.scrollWidth > de.clientWidth + 1 ? 18 : 0));
       if (alto > 0 && Math.abs(alto - (x.alto || 0)) > 1){ x.alto = alto; div.style.height = alto + 'px'; }
     };
-    f.addEventListener('load', () => { medir(); try { new ResizeObserver(() => requestAnimationFrame(medir)).observe(f.contentDocument.body); } catch {} });
+    // 21/12: el correo más ancho que el hueco (los de 600-700 px fijos) se encoge entero, como en la Oficina (sxEncoger).
+    // El marco no lleva scripts, pero es del mismo origen: se encoge desde aquí, y otra vez si cambia de ancho.
+    const encoger = () => { try { escala = sxEncoger(f.contentDocument, f.contentDocument.body); } catch { escala = 1; } veces = 0; medir(); };
+    f.addEventListener('load', () => {
+      encoger();
+      try { new ResizeObserver(() => requestAnimationFrame(medir)).observe(f.contentDocument.body); } catch {}
+      try { new ResizeObserver(() => { const w = f.clientWidth; if (w && w !== ancho){ ancho = w; requestAnimationFrame(encoger); } }).observe(f); } catch {}
+      f.contentDocument?.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', () => requestAnimationFrame(encoger), { once: true }); });
+    });
     f.srcdoc = x.doc;
     div.append(f);
   });
