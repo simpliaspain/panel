@@ -1,0 +1,79 @@
+// Correo: descargar los adjuntos que no son imagen (21/12, SQL 608). Datos inventados, sin red.
+//   node pruebas/correo-adjuntos.mjs [staging/index.html]
+import fs from 'node:fs';
+import assert from 'node:assert';
+const s = fs.readFileSync(process.argv[2] || 'staging/index.html', 'utf8').replace(/\r\n/g, '\n');
+const trozo = (de, a) => { const i = s.indexOf(de), j = s.indexOf(a, i); assert.ok(i >= 0 && j > i, 'no encuentro: ' + de); return s.slice(i, j); };
+const pieza = (n) => trozo(`/* >>> COMPARTIDO ${n} `, `/* <<< COMPARTIDO ${n} */`);
+const codigo = pieza('adjuntos') + trozo('const CR_ADJ_MAX =', 'async function crCargarAdjuntos(){') + `
+return { crAdjOtros, crAdjParaZip, crTamano, crAdjuntosMsg, crBajarAdjunto, crBajarTodos, crTraerAdjunto };`;
+
+// Lo mínimo de alrededor: el panel, la sesión, n8n (simulado), los avisos y «Guardar como».
+const avisos = [], guardados = [], pedidos = [];
+let respuesta = () => ({ ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('%PDF-prueba').buffer });
+let pregunta = true;
+const entorno = {
+  CO: { real: { hilos: [] } }, window: { URL: { createObjectURL: (b) => { guardados.push(b); return 'blob:x'; }, revokeObjectURL() {} } },
+  document: { createElement: () => ({ click() {}, remove() {} }), body: { append() {} } },
+  supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } },
+  N8N_ADJUNTO: 'https://n8n.example/webhook/mt/correo/adjunto',
+  fetchN8n: async (url, op, ms) => { pedidos.push({ url, auth: op.headers.Authorization, ms }); return respuesta(); },
+  coAviso: (t) => avisos.push(t), crPreguntar: async () => pregunta, esc: (x) => String(x).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
+  crIco: (n) => `<i ${n}>`, crEsImagen: (a) => /^image\/(jpeg|jpg|png|gif|webp)$/i.test(a?.tipo || ''), CR_ADJ: new Map(), CR_HTML: new Map(),
+  setTimeout: () => 0, Blob, TextEncoder, Uint8Array, DataView, ArrayBuffer,
+};
+const nombres = Object.keys(entorno);
+const crImagenesDe = 'const crImagenesDe = m => (m.adjuntos || []).map((a, i) => ({ ...a, i })).filter(a => crEsImagen(a) && Number(a.bytes || 0) >= 12000);\n';
+const P = new Function(...nombres, crImagenesDe + codigo)(...Object.values(entorno));
+
+const m = { id: 'm1', asunto: 'Propuesta', adjuntos: [
+  { nombre: 'foto.jpg', tipo: 'image/jpeg', bytes: 200000 },
+  { nombre: 'Presupuesto 2027.pdf', tipo: 'application/pdf', bytes: 900000 },
+  { nombre: 'factura.pdf.exe', tipo: 'application/octet-stream', bytes: 5000 },
+  { nombre: 'enorme.zip', tipo: 'application/zip', bytes: 20 * 1024 * 1024 },
+  { nombre: 'firma.png', tipo: 'image/png', bytes: 900, en_linea: true } ] };
+entorno.CO.real.hilos.push({ id: 'h1', mensajes: [m] });
+
+assert.deepEqual(P.crAdjOtros(m).map((a) => a.i), [1, 2, 3], 'los que no son imagen, con su número de adjunto');
+assert.deepEqual(P.crAdjParaZip(m).map((a) => a.i).sort(), [0, 1], 'en el .zip: sin el peligroso ni el enorme, con la foto');
+assert.equal(P.crTamano(900000), '642 KB'); assert.equal(P.crTamano(0), ''); assert.equal(P.crTamano(14 * 1048576), '10,2 MB');
+const html = P.crAdjuntosMsg(m);
+assert.ok(html.includes('data-cr="adj-bajar" data-id="m1" data-n="1"') && html.includes('Presupuesto 2027.pdf'), 'un botón por adjunto');
+assert.ok(/cr-adjb peligro[^>]*data-n="2"/.test(html), 'el peligroso, marcado');
+assert.ok(html.includes('data-cr="adj-zip"'), 'con dos o más, «Descargar todos (.zip)»');
+assert.ok(!html.includes('<script'), 'sin HTML del nombre');
+assert.ok(P.crAdjuntosMsg({ id: 'x', adjuntos: [{ nombre: '<img src=x onerror=1>.pdf', tipo: 'application/pdf' }] }).includes('&#60;img'), 'el nombre va escapado');
+console.log('OK  la lista: botones, peligrosos marcados, .zip y nombres escapados');
+
+const el = { getAttribute: () => null, setAttribute() {}, querySelector: () => null, isConnected: true, dataset: {} };
+await P.crBajarAdjunto('m1', 1, el);
+assert.equal(pedidos.at(-1).url, 'https://n8n.example/webhook/mt/correo/adjunto?m=m1&n=1&d=1'); assert.equal(pedidos.at(-1).auth, 'Bearer tok');
+assert.equal(guardados.length, 1); assert.equal(guardados[0].type, 'application/octet-stream');
+console.log('OK  descargar: pide &d=1 con la sesión y lo guarda como archivo (application/octet-stream)');
+
+pregunta = false; await P.crBajarAdjunto('m1', 2, el);
+assert.equal(pedidos.length, 1, 'el peligroso, si dice que no, no se pide');
+pregunta = true; await P.crBajarAdjunto('m1', 2, el);
+assert.equal(pedidos.length, 2, 'si dice que sí, se baja');
+await P.crBajarAdjunto('m1', 3, el);
+assert.equal(pedidos.length, 2); assert.match(avisos.at(-1), /demasiado grande.*buzón/);
+console.log('OK  el peligroso pregunta antes; el de más de 10 MB dice que se abra desde el buzón sin pedirlo');
+
+respuesta = () => ({ ok: false, status: 502, json: async () => ({ error: 'El correo ya no está en el buzón.' }) });
+await P.crBajarAdjunto('m1', 1, el);
+assert.match(avisos.at(-1), /Presupuesto 2027\.pdf.*ya no está en el buzón/);
+respuesta = () => ({ ok: false, status: 404, json: async () => ({}) });
+await P.crBajarAdjunto('m1', 1, el);
+assert.match(avisos.at(-1), /ya no está o no tienes acceso/);
+respuesta = () => { throw new Error('Failed to fetch'); };
+await P.crBajarAdjunto('m1', 1, el);
+assert.match(avisos.at(-1), /No hay conexión/);
+console.log('OK  si falla, se dice por qué (buzón, acceso o conexión)');
+
+let vez = 0; guardados.length = 0;
+respuesta = () => (++vez === 1 ? { ok: false, status: 502, json: async () => ({ error: 'Se cortó.' }) } : { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('hola').buffer });
+await P.crBajarTodos('m1', el);
+assert.equal(guardados.length, 1); assert.equal(guardados[0].type, 'application/zip');
+assert.match(avisos.at(-1), /^No van en el \.zip: «/);
+console.log('OK  .zip: lo que se pudo bajar, y avisa de lo que no');
+console.log('OK  correo-adjuntos');

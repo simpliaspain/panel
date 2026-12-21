@@ -33,6 +33,8 @@ jobs:
         run: node pruebas/navegador.mjs staging/index.html maestro.html
       - name: Staging · refresco
         run: node pruebas/refresco.mjs staging/index.html
+      - name: Staging · correo (grupos y descargar adjuntos)
+        run: node pruebas/correo-grupos.mjs staging/index.html && node pruebas/correo-adjuntos.mjs staging/index.html
       # 02/12: mientras staging (2026-12-02e) vaya por delante de producción (2026-12-02d),
       # producción se prueba con su batería, en pruebas/produccion/.
       # Al pasar staging a producción: borrar pruebas/produccion/ y volver a pruebas/.
