@@ -17,19 +17,27 @@
 
    Uso:
      node comprobar.mjs index.html maestro.html
+     node comprobar.mjs staging/index.html maestro.html
+
+   21/12/2026: al día con el panel de hoy. Las funciones y columnas
+   se comprueban con el esquema vivo (estado-real/supabase-esquema.sql,
+   que sube el servidor cada hora) cuando está a mano; los elementos
+   que el panel crea al momento (x.id = '…') cuentan como existentes;
+   y localStorage ya no es un fallo (el panel lo usa a propósito).
    ============================================================ */
 
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 
 // En Windows no existe /tmp. Este fallo hacía que la comprobación
 // de sintaxis reventara y se reportara como "el JavaScript no
 // compila", cuando compilaba perfectamente.
 const TMP = join(tmpdir(), 'comprobar-panel.mjs');
 
-const archivos = process.argv.slice(2);
+const archivos = process.argv.slice(2).filter(a => !a.startsWith('--'));
 if (!archivos.length){
   console.error('Uso: node comprobar.mjs index.html [maestro.html]');
   process.exit(2);
@@ -43,22 +51,29 @@ const mal  = (f, m) => { fallos++; console.log(`  ✕ ${f}: ${m}`); };
 const ojo  = (f, m) => { avisos++; console.log(`  ! ${f}: ${m}`); };
 
 /* ---------- lo que existe en la base ----------
-   Se lee de los .sql del directorio. No hace falta conexión: las
-   migraciones son la fuente de la verdad de qué funciones hay. */
-// Se buscan en varios sitios porque no siempre viven junto al panel.
-// Se puede forzar con:  node comprobar.mjs --sql=RUTA index.html
+   No hace falta conexión. Lo primero es el esquema vivo de Supabase
+   (estado-real/supabase-esquema.sql del repositorio de contexto, que
+   sube el servidor cada hora): manda sobre todo lo demás. Si no está
+   (en GitHub Actions no está), se buscan .sql sueltos; sin ninguno,
+   no se comprueban funciones ni columnas.
+   Se puede forzar con:  node comprobar.mjs --sql=RUTA index.html
+   (RUTA: un .sql o una carpeta con .sql) */
+const aqui = dirname(fileURLToPath(import.meta.url));
 const rutaSql = (process.argv.find(a => a.startsWith('--sql=')) || '').slice(6);
 const candidatas = rutaSql ? [rutaSql] : [
-  'migraciones', 'sql', '.',
-  join('..', 'infraestructura', 'migraciones'),
+  join(aqui, '..', '..', '..', 'estado-real', 'supabase-esquema.sql'),
+  'migraciones', 'sql',
   join('..', 'migraciones')
 ];
+if (rutaSql && !existsSync(rutaSql)){ console.error(`--sql=${rutaSql}: no existe`); process.exit(2); }
 let carpetaSql = null, ficherosSql = [];
 for (const c of candidatas){
   if (!existsSync(c)) continue;
+  if (statSync(c).isFile()){ carpetaSql = dirname(c); ficherosSql = [basename(c)]; break; }
   const f = readdirSync(c).filter(n => n.endsWith('.sql'));
   if (f.length){ carpetaSql = c; ficherosSql = f; break; }
 }
+if (rutaSql && !ficherosSql.length){ console.error(`--sql=${rutaSql}: no hay ningún .sql`); process.exit(2); }
 const sql = ficherosSql.map(n => readFileSync(join(carpetaSql, n), 'utf8')).join('\n');
 
 const funciones = new Set();
@@ -94,14 +109,14 @@ for (const m of sql.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?(?:publi
 // de información en una lista de fallos falsos.
 const haySql = funciones.size > 0;
 if (haySql)
-  console.log(`\nMigraciones leídas de "${carpetaSql}": ${funciones.size} funciones.\n` +
-              `Columnas comprobables en ${completas.size} tabla(s): las que tienen su\n` +
-              `CREATE TABLE aquí. De las demás solo conozco los ALTER, y comprobar\n` +
-              `contra una lista incompleta daría fallos falsos.\n`);
+  console.log(`\nEsquema leído de "${join(carpetaSql, ficherosSql.length === 1 ? ficherosSql[0] : '')}": ${funciones.size} funciones.\n` +
+              `Columnas comprobables en ${completas.size} tabla(s): las que tienen su CREATE TABLE.\n` +
+              `(El esquema vivo lo sube el servidor cada hora: una función recién instalada\n` +
+              `puede salir como inexistente hasta la siguiente subida.)\n`);
 else
-  console.log('\n! No he encontrado ningún .sql, así que NO compruebo si las\n' +
-              '  funciones y las columnas existen. Para comprobarlo, pon las\n' +
-              '  migraciones en una carpeta "migraciones" o usa --sql=RUTA\n');
+  console.log('\n! No tengo el esquema de la base (estado-real/supabase-esquema.sql\n' +
+              '  ni otros .sql), así que NO compruebo si las funciones y las\n' +
+              '  columnas existen. Para comprobarlo: --sql=RUTA\n');
 
 for (const archivo of archivos){
   console.log(`── ${archivo}`);
@@ -131,7 +146,7 @@ for (const archivo of archivos){
   const llamadas = new Set([...js.matchAll(/\.rpc\(\s*'([a-z_0-9]+)'/gi)].map(m => m[1]));
   if (haySql) for (const f of llamadas)
     if (!funciones.has(f))
-      mal(archivo, `llama a ${f}() y no aparece en ninguna migración`);
+      mal(archivo, `llama a ${f}() y esa función no existe en la base`);
 
   /* 4 · columnas filtradas que no existen en esa tabla */
   if (haySql) for (const m of js.matchAll(/\.from\('([a-z_0-9]+)'\)([\s\S]{0,400}?)(?=\n\s*(?:const|let|\)|\];))/gi)){
@@ -147,12 +162,34 @@ for (const archivo of archivos){
           mal(archivo, `selecciona ${tabla}.${c} y esa columna no existe`);
   }
 
-  /* 5 · identificadores que el JS busca y el HTML no tiene
-         Se miran también los que se generan dentro de plantillas. */
+  /* 5 · identificadores que el JS busca y no existen en ningún sitio
+         Cuentan los del HTML, los de las plantillas (id="…") y los de
+         los elementos que el panel crea al momento (x.id = '…').
+         Si aun así no existe: fallo si el código lo usa a pelo
+         ($('#x').algo revienta); aviso si lo comprueba antes
+         ($('#x')?.algo, const e = $('#x'); if (e)…): no rompe, pero
+         suele ser código que ya no hace nada. */
   const ids = new Set();
   for (const m of html.matchAll(/\bid="([a-zA-Z][\w-]*)"/g)) ids.add(m[1]);
-  for (const m of js.matchAll(/\$\('#([a-zA-Z][\w-]*)'\)/g))
-    if (!ids.has(m[1])) mal(archivo, `busca #${m[1]} y no existe en ningún sitio`);
+  // Solo si es un elemento creado poco antes (createElement), no cualquier objeto con .id.
+  for (const m of js.matchAll(/\b(\w+)\.id\s*=\s*['"]([a-zA-Z][\w-]*)['"]/g))
+    if (new RegExp(`\\b${m[1]}\\s*=\\s*document\\.createElement\\(`).test(js.slice(Math.max(0, m.index - 400), m.index))) ids.add(m[2]);
+  const esc = t => t.replace(/[$]/g, '\\$');
+  const buscados = new Map();   // id → ¿se usa alguna vez a pelo?
+  for (const m of js.matchAll(/\$\('#([a-zA-Z][\w-]*)'\)(\s*\??\.)?/g)){
+    let aPelo = !!m[2] && !m[2].includes('?');
+    // const e = $('#x'); …: a pelo salvo que luego lo compruebe (if (e), if (!e), e?., e &&, !e).
+    const antes = js.slice(Math.max(0, m.index - 60), m.index).match(/\b(?:const|let|var)\s+([\w$]+)\s*=\s*$|\b([\w$]+)\s*=\s*$/);
+    if (!m[2] && antes){
+      const n = esc(antes[1] || antes[2]), despues = js.slice(m.index, m.index + 800);
+      if (!new RegExp(`if\\s*\\(\\s*!?\\s*${n}\\b|\\b${n}\\s*\\?\\.|\\b${n}\\s*&&|!\\s*${n}\\b|\\b${n}\\s*(?:===?|!==?)\\s*null`).test(despues)) aPelo = true;
+    }
+    buscados.set(m[1], buscados.get(m[1]) || aPelo);
+  }
+  for (const [id, aPelo] of buscados) if (!ids.has(id)){
+    if (aPelo) mal(archivo, `usa #${id} sin comprobar que existe, y no existe en ningún sitio`);
+    else ojo(archivo, `busca #${id}, que ya no existe (lo comprueba antes: código que no hace nada)`);
+  }
 
   /* 6 · clases usadas sin estilo, y clases definidas dos veces en
          bloques distintos (la colisión de `.ficha`) */
@@ -188,9 +225,9 @@ for (const archivo of archivos){
     if (a !== c) mal(archivo, `<${t}> desequilibrado: ${a} abiertos, ${c} cerrados`);
   }
 
-  /* 8 · almacenamiento del navegador, prohibido en artefactos */
-  if (/\blocalStorage\b|\bsessionStorage\b/.test(js))
-    mal(archivo, 'usa localStorage o sessionStorage');
+  /* 8 · (quitado el 21/12/2026) «usa localStorage»: venía de cuando
+         el panel era un artefacto de Claude. Hoy es una web y lo usa a
+         propósito (sesión, «Recordar sesión», correo a medias). */
 
   console.log('');
 }

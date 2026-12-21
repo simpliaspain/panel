@@ -8,7 +8,7 @@ name: Pruebas del panel
 on:
   push:
     branches: [main]
-    paths: ['index.html', '404.html', 'staging/**', 'maestro.html', 'pruebas/**', 'herramientas/**', '.github/workflows/pruebas.yml']
+    paths: ['index.html', '404.html', 'staging/**', 'maestro.html', 'comprobar.mjs', 'pruebas/**', 'herramientas/**', '.github/workflows/pruebas.yml']
   pull_request:
   workflow_dispatch:
 
@@ -26,6 +26,9 @@ jobs:
           node-version: '22'
       - name: Instalar jsdom
         run: npm install --no-save --no-package-lock jsdom@24
+      # 21/12: sin el esquema de la base (no está en GitHub): sintaxis, ids, marcado y clases.
+      - name: Comprobar · staging y producción
+        run: node comprobar.mjs staging/index.html index.html maestro.html
       - name: Staging · navegador
         run: node pruebas/navegador.mjs staging/index.html maestro.html
       - name: Staging · refresco
