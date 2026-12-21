@@ -1801,6 +1801,7 @@
   .co-blimpiar{padding:0 4px;margin-left:auto}
   .co-lcab .co-blimpiar + .co-vaciar{margin-left:8px}
   .correo mark{background:var(--ambar-fondo);color:inherit;border-radius:2px;padding:0 1px}
+  .co-fila mark{background:var(--ambar-fondo);color:inherit;border-radius:2px;padding:0 1px}   /* 21/12: lo buscado, en la lista del Correo */
 
   /* Deslizar (táctil) */
   .co-swipe{position:relative;overflow:hidden}
@@ -5261,6 +5262,74 @@ function sxEncoger(doc, caja, { minimo = 0.3 } = {}) {
   return escala;
 }
 /* <<< COMPARTIDO visor */
+/* >>> COMPARTIDO buscar huella=422d60241f57 */
+/* =====================================================================
+   Buscar en el correo (pieza común, 21/12/2026; el buscador nació en la Oficina). Lo que se
+   escribe en la caja se lee igual en el panel y en la Oficina:
+     de:luis   para:info   asunto:"propuesta"   en:archivados (o carpeta:)   tiene:adjunto
+     es:no-leido · es:leido · es:respondido · es:sin-responder
+     lo demás, palabras sueltas (o "entre comillas", juntas).
+   Sin tildes ni mayúsculas. Qué carpeta es «en:…» lo decide cada web (las carpetas son suyas).
+
+   sxSinTildes(t)
+   sxLeerBusqueda(t) → { de, para, asunto, adjunto, es, en, libres: [...], terminos: [...], hay }
+     es: 'no_leido' | 'leido' | 'respondido' | 'sin_responder' | ''  ·  terminos: lo que se resalta
+   sxTrozos(texto, terminos) → [{ t, marca }]: el texto partido en lo que coincide (marca) y lo que no,
+     para pintarlo con <mark> cada web a su manera
+   sxContiene(texto, palabra)   ¿lo lleva, sin tildes ni mayúsculas?
+   ===================================================================== */
+const SX_ES = { noleido: 'no_leido', leido: 'leido', respondido: 'respondido', sinresponder: 'sin_responder' };
+
+function sxSinTildes(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function sxContiene(texto, palabra) { const q = sxSinTildes(palabra).trim(); return !q || sxSinTildes(texto).includes(q); }
+
+function sxLeerBusqueda(t) {
+  const r = { de: '', para: '', asunto: '', adjunto: false, es: '', en: '', libres: [] };
+  const re = /([a-zA-Záéíóú]+):(?:"([^"]*)"|(\S+))|"([^"]*)"|(\S+)/g;
+  let m;
+  while ((m = re.exec(String(t || '')))) {
+    const [, k, vq, vs, libreQ, libre] = m;
+    if (!k) { const x = libreQ ?? libre; if (x) r.libres.push(x); continue; }
+    const v = (vq ?? vs ?? '').trim();
+    const kk = sxSinTildes(k);
+    if (kk === 'de') r.de = v;
+    else if (kk === 'para') r.para = v;
+    else if (kk === 'asunto') r.asunto = v;
+    else if (kk === 'tiene') { if (/adjunt/.test(sxSinTildes(v))) r.adjunto = true; }
+    else if (kk === 'es') r.es = SX_ES[sxSinTildes(v).replace(/[-_\s]/g, '')] || '';
+    else if (kk === 'en' || kk === 'carpeta') r.en = sxSinTildes(v).replace(/[-_\s]/g, '');
+    else r.libres.push(m[0]);
+  }
+  r.terminos = [...r.libres, r.de, r.para, r.asunto].filter(Boolean);
+  r.hay = !!(r.de || r.para || r.asunto || r.adjunto || r.es || r.en || r.libres.length);
+  return r;
+}
+
+function sxTrozos(texto, terminos) {
+  const t = String(texto || '');
+  const n = sxSinTildes(t);
+  // Sin tildes, un carácter con tilde puede ocupar dos: solo se marca si las posiciones coinciden.
+  if (n.length !== t.length) return [{ t, marca: false }];
+  const marcas = [];
+  for (const q of terminos || []) {
+    const qq = sxSinTildes(q);
+    if (!qq) continue;
+    for (let i = n.indexOf(qq); i >= 0; i = n.indexOf(qq, i + qq.length)) marcas.push([i, i + qq.length]);
+  }
+  if (!marcas.length) return [{ t, marca: false }];
+  marcas.sort((a, b) => a[0] - b[0]);
+  const partes = [];
+  let i = 0;
+  for (const [a, b] of marcas) {
+    if (a < i) continue;
+    if (a > i) partes.push({ t: t.slice(i, a), marca: false });
+    partes.push({ t: t.slice(a, b), marca: true });
+    i = b;
+  }
+  if (i < t.length) partes.push({ t: t.slice(i), marca: false });
+  return partes;
+}
+/* <<< COMPARTIDO buscar */
 /* <<< COMPARTIDO */
 
 // 11/12: antes se llamaba URL y tapaba a la del navegador: fallaban el contrato en PDF, las fotos y la captura de «Avisar de un fallo».
@@ -12094,11 +12163,36 @@ const crVistaReal = () => VISTA === 'correo' || VISTA === 'idealista';
 const crEnLista = () => crEnIdealista() || (VISTA === 'correo' && CO.realTab === 'bandeja');
 const crHilos = () => (CO.real?.hilos || []).filter(h => !h._en && crEsIdealista(h) === crEnIdealista());
 const crEnCarpeta = id => (CO.real?.hilos || []).filter(h => !h._en && !crEsIdealista(h) && (id === 'todos' ? !['archivados', 'papelera', 'spam'].includes(crCarpetaDe(h)) : crCarpetaDe(h) === id));
+// 21/12: la búsqueda se lee con la pieza común (compartido/buscar.js), como en la Oficina: palabras sueltas o
+// «de:», «para:», «asunto:», «en:carpeta», «tiene:adjunto» y «es:no-leido», «es:leido», «es:respondido», «es:sin-responder».
+// Cada palabra suelta tiene que estar (antes se buscaba todo lo escrito junto: «factura enero» no encontraba «enero, factura»).
+const crBusqueda = () => sxLeerBusqueda(CO.realBusca || '');
+const crCarpetaBuscada = x => CR_CARPETAS.find(k => coNorm(k.id) === x || coNorm(k.nombre).replace(/[-_\s]/g, '').includes(x))?.id
+  || ({ bandeja: 'todos', entrada: 'todos', archivado: 'archivados', enviado: 'enviados' })[x] || null;
 function crBuscar(lista){
-  const q = coNorm(CO.realBusca || '').trim();
-  if (!q) return lista;
-  return lista.filter(h => coNorm([h.asunto, h.motivo, crPersona(h).nombre, ...(h.mensajes || []).flatMap(m => [m.de, m.reply_to, crTextoDe(m)])].join(' ')).includes(q));
+  const b = crBusqueda();
+  if (!b.hay) return lista;
+  const carp = b.en ? crCarpetaBuscada(b.en) : null;
+  return lista.filter(h => {
+    const ms = h.mensajes || [], per = crPersona(h);
+    if (b.de && !ms.some(m => m.sentido !== 'enviado' && sxContiene([m.de, m.reply_to].join(' '), b.de)) && !sxContiene(per.nombre, b.de)) return false;
+    if (b.para && !ms.some(m => sxContiene(m.para, b.para))) return false;
+    if (b.asunto && !sxContiene(h.asunto, b.asunto)) return false;
+    if (b.adjunto && !ms.some(m => (m.adjuntos || []).some(a => !a.en_linea))) return false;
+    if (b.es === 'no_leido' && !crNoLeido(h)) return false;
+    if (b.es === 'leido' && crNoLeido(h)) return false;
+    if (b.es === 'respondido' && !ms.some(m => m.sentido === 'enviado')) return false;
+    if (b.es === 'sin_responder' && ms.some(m => m.sentido === 'enviado')) return false;
+    if (b.en && (carp ? (carp === 'todos' ? ['archivados', 'papelera', 'spam'].includes(crCarpetaDe(h)) : crCarpetaDe(h) !== carp) : true)) return false;
+    if (b.libres.length){
+      const todo = [h.asunto, h.motivo, per.nombre, ...ms.flatMap(m => [m.de, m.reply_to, crTextoDe(m)])].join(' ');
+      if (!b.libres.every(q => sxContiene(todo, q))) return false;
+    }
+    return true;
+  });
 }
+// Lo buscado, resaltado en la lista (sin tildes ni mayúsculas).
+const crMarcar = (t, terminos) => terminos?.length ? sxTrozos(t, terminos).map(x => x.marca ? `<mark>${esc(x.t)}</mark>` : esc(x.t)).join('') : esc(t);
 // La lista: la de la carpeta o, si se busca, en todas. En Idealista, la
 // bandeja, Archivados o Papelera (23/11). «Solo no leídos» filtra lo que haya.
 const crIdCarp = h => CR_FUERA.includes(crMano(h)) ? crMano(h) : '';
@@ -12460,8 +12554,8 @@ function crFila(h){
       ${crMarcas() ? `<input type="checkbox" class="cr-fsel" data-cr="sel" data-id="${esc(h.id)}" ${sel ? 'checked' : ''} aria-label="Seleccionar el correo de ${esc(p.nombre)}">` : ''}
       ${crCara(p)}
       <div class="co-fcuerpo">
-        <div class="co-l1"><span class="co-de" title="${esc(p.email || p.responder || '')}">${esc(p.nombre)}${p.via && !ideal ? `<span class="cr-via"> · vía ${esc(p.via)}</span>` : ''}</span><span class="co-hora">${esc(crHora(h.ultimo_en))}</span></div>
-        <div class="co-l2"><span class="co-asunto">${esc(asunto)}</span>${eti.length ? `<span class="co-etis">${eti.join('')}</span>` : ''}</div>
+        <div class="co-l1"><span class="co-de" title="${esc(p.email || p.responder || '')}">${crMarcar(p.nombre, CO.realBusca?.trim() ? crBusqueda().terminos : null)}${p.via && !ideal ? `<span class="cr-via"> · vía ${esc(p.via)}</span>` : ''}</span><span class="co-hora">${esc(crHora(h.ultimo_en))}</span></div>
+        <div class="co-l2"><span class="co-asunto">${crMarcar(asunto, CO.realBusca?.trim() ? crBusqueda().terminos : null)}</span>${eti.length ? `<span class="co-etis">${eti.join('')}</span>` : ''}</div>
       </div>${cuantos > 1 ? `<button type="button" class="cr-hnum" data-cr="hilo" data-id="${esc(h.id)}" aria-expanded="${abierta}" aria-label="${abierta ? 'Recoger' : 'Ver'} los ${cuantos} correos de esta conversación" title="${cuantos} correos en esta conversación">${cuantos}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>` : ''}</div>${abierta ? crHiloLista(h) : ''}`;
 }
 function crListaCab(){
@@ -13086,7 +13180,7 @@ function crBandeja(){
       <div class="panel co-lista">
         <div class="co-lbusca"><div class="co-bwrap">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input id="crbusca" type="search" value="${esc(CO.realBusca || '')}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" spellcheck="false" data-cr="busca">
+          <input id="crbusca" type="search" value="${esc(CO.realBusca || '')}" placeholder="${ph}" aria-label="${ph}" title="${ideal ? ph : 'Palabras sueltas, o de:, para:, asunto:, en:carpeta, tiene:adjunto, es:no-leido, es:sin-responder'}" autocomplete="off" spellcheck="false" data-cr="busca">
         </div></div>
         ${crListaCab()}
         ${ideal ? crConfTira() : ''}
