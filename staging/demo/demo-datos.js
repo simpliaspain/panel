@@ -1529,7 +1529,10 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     let casa, frase = c => [...c.msgs].reverse().find(m => m.papel === 'human');
     if (bloque === 'senal' && ['interes', 'friccion', 'contacto', 'sin_respuesta'].includes(clave)){
       casa = c => c[clave] && (!desde || c.ultima >= desde) && (!a?.p_persona || c.p.user_ref === a.p_persona);
-      if (clave === 'sin_respuesta') frase = c => [...c.msgs].reverse().find(m => m.papel !== 'human');
+      // La frase que haría saltar la señal (patrones parecidos a mt_senales); si ninguna casa, la primera del cliente.
+      const RE = { interes: /busc|interes|quiero|necesit|visit|disponib/, contacto: /@|[0-9]{9}/, friccion: /caro|precio|lejos|no me (convence|encaja)|pensar/ }[clave];
+      frase = clave === 'sin_respuesta' ? (c => [...c.msgs].reverse().find(m => m.papel !== 'human'))
+        : (c => [...c.msgs].reverse().find(m => m.papel === 'human' && RE.test(pqNorm(m.contenido))) || c.msgs.find(m => m.papel === 'human'));
     } else if (bloque === 'servicio') casa = c => SERVICIOS[c.servicio]?.nombre === clave && (!desde || c.ultima >= desde);
     else if (bloque === 'ubicacion') casa = c => c.centro?.lugar === clave && (!desde || c.ultima >= desde);
     else if (bloque === 'tema'){
