@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 6 · 21/12/2026
+Leads, de momento para una sola empresa: siguiente paso con quién lo puso y cuándo, «Me lo quedo», vistas Atrasados, Sin siguiente paso, Parados y Míos, la historia entera de cada lead y «De dónde vienen y cuántos alquilan». En Configuración › WhatsApp, «Si deja de contestar» enseña el mensaje o los dos mensajes que salen si alguien deja de contestar. La ficha del lead, con los espacios más ordenados.
+
 ## Panel 5 · 21/12/2026
 En Correo, los adjuntos que no son una foto (PDF, Excel, Word…) se descargan desde el panel, uno a uno o todos juntos en un .zip. Los archivos que pueden instalar algo en el ordenador piden confirmación antes de bajarse.
 

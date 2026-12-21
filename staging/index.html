@@ -2820,7 +2820,6 @@ body[data-vista="convs"] #plista .pers .ini{box-shadow:0 0 0 2px #fff,0 2px 6px 
    La <label> de dentro de «Siguiente paso» y «Notas» heredaba el estilo general de label (bloque, 13 px, 8 px debajo)
    y sumaba hueco; «Notas» salía con la letra de máquina de escribir del navegador. */
 .fsec-cab label{display:inline;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
-.crm-ccuerpo .fsec{padding:16px 0}
 .crm-ccuerpo .fsec-cab{align-items:center;margin-bottom:10px;min-height:20px}
 .crm-ccuerpo .lficha .fsec-cab h3{margin:0}
 .crm-ccuerpo .fsec-cab button{padding:0}
@@ -3098,7 +3097,7 @@ button.crm-etq:focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
 .crm-ccuerpo .frecuento{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--fondo);border:0}
 .crm-ccuerpo .frecuento figcaption{font-size:11px;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.05em}
 .crm-ccuerpo .frecuento blockquote{font-size:13px;margin:4px 0 0}
-.crm-ccuerpo .fsec{padding:14px 0;border-top:1px solid var(--linea)}
+.crm-ccuerpo .fsec{padding:16px 0;border-top:1px solid var(--linea)}   /* 21/12 (usuario): 16 px arriba y abajo */
 .crm-ccuerpo .fsec:has(#fetapa){display:none}   /* la etapa se cambia en la línea de etapas */
 .crm-ccuerpo .lficha .fsec > label.h,.crm-ccuerpo .lficha .fsec-cab h3{font-size:11px;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
 .crm-ccuerpo :is(input:not([type=checkbox]),select){height:40px;font-size:14px;border-radius:10px;margin:0}
@@ -16694,6 +16693,7 @@ async function opEntrar(slug){
 
 /* ---------- carga ---------- */
 async function arrancar(){
+  try { leadsReiniciar(); } catch {}   // 21/12 (revisión): al cambiar de empresa, nada de Leads de la anterior
   document.body.classList.add('app-dentro'); asisMarcar();   // CRM 2026: el asistente del panel
   rtConectar();   // 02/12: mensajes al momento (SQL 261)
   phAviso();      // 02/12: analítica con permiso (PostHog)
@@ -22173,7 +22173,7 @@ function sgIni(email){
 }
 const SG_ERR = { solo_lectura: 'con esta cuenta solo se puede consultar', sin_acceso: 'no tienes acceso a esta empresa', fecha: 'esa fecha no vale',
   no_es_del_equipo: 'esa persona no es de tu equipo', no_encontrado: 'ya no está en Leads', sin_ajustes: 'falta la configuración de la empresa',
-  plan: 'no va en tu plan', reenganche_invalido: 'revisa las horas' };
+  plan: 'no va en tu plan', reenganche_invalido: 'revisa las horas', a_medida: 'estas horas las ajusta Simplia' };
 const sgError = k => SG_ERR[k] || 'inténtalo otra vez';
 const crmSinPaso = p => !p.cerrado && !p.espera && crmSig(p).urg === -1 && !sgDe(p)?.accion;
 // En la fila, las iniciales de quien lo lleva (solo con más de una persona en el equipo).
@@ -22372,6 +22372,14 @@ document.addEventListener('click', e => {
    24 h de WhatsApp; para si contesta o reserva. Se guarda solo, como el resto de Configuración.
    El modo (apagado, en pruebas, activo) lo pone Simplia. */
 const RG = { d: null };
+// 21/12 (revisión): lo de la empresa anterior fuera; «gen» sube para que una lectura en camino no lo vuelva a poner.
+function leadsReiniciar(){
+  SG.gen++; SG.ok = false; SG.leido = 0; SG.por = new Map(); SG.usuarios = [];
+  CAN.datos = {}; CAN.abierto = false; HIS.todo.clear(); RG.d = null;
+}
+// 21/12 · SQL 613: el segundo, al menos «separacion» horas después del primero (3; sin el 613, 1).
+const rgSep = () => Number(RG.d?.separacion) || 1;
+const rgOpcP2 = (p1, tope) => [6, 8, 10, 12, 16, 18, 20, 22].filter(h => h >= p1 + rgSep() && h < tope);
 async function rgCargar(){
   const caja = $('#aj-reeng'); if (!caja) return;
   let r; try { r = await supabase.rpc('mt_panel_reenganche'); } catch { return; }
@@ -22380,7 +22388,9 @@ async function rgCargar(){
 }
 function rgPintar(msg, mal){
   const caja = $('#aj-reeng'), d = RG.d; if (!caja || !d) return;
-  const pasos = (d.pasos || []).map(Number), dos = pasos.length > 1, tope = Number(d.tope) || 23, puede = d.puede && d.plan;
+  // 21/12 · SQL 613: los «A medida» (y los de antes de los planes) no lo cambian: se lo ponemos nosotros.
+  const pasos = (d.pasos || []).map(Number), dos = pasos.length > 1, tope = Number(d.tope) || 23, puede = d.puede && d.plan && !d.lo_ajusta_simplia;
+  const cabeDos = rgOpcP2(pasos[0], tope).length > 0;
   const opc = (l, v) => [...new Set([...l, v].filter(x => Number.isFinite(x)))].sort((a, b) => a - b)
     .map(h => `<option value="${h}"${Number(v) === h ? ' selected' : ''}>${nf.format(h)} h</option>`).join('');
   const modo = { apagado: 'Apagado', simular: 'En pruebas (no se envía)', activo: 'Activo' }[d.modo] || d.modo;
@@ -22389,10 +22399,13 @@ function rgPintar(msg, mal){
     <p class="hint">${esc(`${modo} · de ${d.desde} a ${d.hasta}${d.domingo ? '' : ', sin domingos'}. Para si contesta o reserva visita.`)}</p>
     <div class="rg-pasos">
       <label class="rg-paso"><span>Primer mensaje</span><select id="rg-p1"${puede ? '' : ' disabled'}>${opc([1, 2, 3, 4, 6, 8, 12, 18, 20].filter(h => h < tope), pasos[0])}</select><span>después de su último mensaje</span></label>
-      <label class="co-interr"><input type="checkbox" id="rg-dos"${dos ? ' checked' : ''}${puede ? '' : ' disabled'}><span>Segundo mensaje si sigue sin contestar</span></label>
-      ${dos ? `<label class="rg-paso"><span>Segundo mensaje</span><select id="rg-p2"${puede ? '' : ' disabled'}>${opc([6, 8, 10, 12, 16, 18, 20, 22].filter(h => h < tope), pasos[1])}</select><span>después de su último mensaje</span></label>` : ''}
+      <label class="co-interr"><input type="checkbox" id="rg-dos"${dos ? ' checked' : ''}${puede && (dos || cabeDos) ? '' : ' disabled'}><span>Segundo mensaje si sigue sin contestar</span></label>
+      ${dos ? `<label class="rg-paso"><span>Segundo mensaje</span><select id="rg-p2"${puede ? '' : ' disabled'}>${opc(rgOpcP2(pasos[0], tope), pasos[1])}</select><span>después de su último mensaje</span></label>` : ''}
+      ${puede && dos && !rgOpcP2(pasos[0], tope).includes(pasos[1]) ? `<p class="hint">El segundo tiene que ir al menos ${nf.format(rgSep())} h después del primero y antes de ${nf.format(tope)} h: elige otra hora o quítalo.</p>` : ''}
+      ${puede && !dos && !cabeDos ? `<p class="hint">Con el primero tan tarde no cabe un segundo: tiene que ir ${nf.format(rgSep())} h después y antes de ${nf.format(tope)} h.</p>` : ''}
     </div>
-    ${!d.plan ? '<p class="hint">No va en tu plan.</p>' : !d.puede ? '<p class="hint">Con esta cuenta solo se puede consultar.</p>' : ''}
+    ${!d.plan ? '<p class="hint">No va en tu plan.</p>' : d.lo_ajusta_simplia ? '<p class="hint">Estas horas te las ajustamos en Simplia. Si quieres cambiarlas, escríbenos.</p>'
+      : !d.puede ? '<p class="hint">Con esta cuenta solo se puede consultar.</p>' : ''}
     <span id="msgrg" class="${mal ? 'msg-err sacude' : 'msg-ok'}" role="status" aria-live="polite">${esc(msg || '')}</span>`;
 }
 // Pinta otra vez sin perder el foco (quien va con teclado sigue en la misma casilla) y con altura suave.
@@ -22410,16 +22423,20 @@ async function rgGuardar(){
   if (RG_OTRA){ RG_OTRA = false; rgGuardar(); }
 }
 async function rgGuardarUna(){
-  const p1 = Number($('#rg-p1')?.value), dos = !!$('#rg-dos')?.checked;
-  let p2 = Number($('#rg-p2')?.value) || 0;
-  if (dos && !(p2 >= p1 + 1)) p2 = Math.min(22, Math.max(p1 + 1, 20));
+  const p1 = Number($('#rg-p1')?.value), tope = Number(RG.d?.tope) || 23, valen = rgOpcP2(p1, tope);
+  let dos = !!$('#rg-dos')?.checked, p2 = Number($('#rg-p2')?.value) || 0, aviso = '';
+  // Si el primero se mueve y el segundo ya no cabe, el segundo pasa a la siguiente hora que vale; si no hay, queda uno.
+  if (dos && !valen.includes(p2)){
+    if (!valen.length) dos = false;   // la pista de debajo explica por qué queda uno
+    else { p2 = (p2 ? valen.find(h => h >= p2) : valen.find(h => h >= 20)) ?? valen[valen.length - 1]; aviso = `Guardado. El segundo pasa a las ${nf.format(p2)} h.`; }
+  }
   const pasos = dos ? [p1, p2] : [p1], antes = RG.d;
   // La fila del segundo mensaje sale (o se va) al momento, sin esperar al servidor.
   RG.d = { ...RG.d, pasos }; rgRepintar('Guardando…');
   const { data, error } = await supabase.rpc('mt_panel_reenganche_guardar', { p_pasos: pasos });
   AJ_SUCIO = false;
   if (error || !data?.ok){ RG.d = antes; return rgRepintar('No se ha guardado: ' + (error ? mensajeError(error) : (data?.detalle || sgError(data?.error))), true); }
-  RG.d = data; rgRepintar('Guardado.'); anunciar('Guardado.');
+  RG.d = data; rgRepintar(aviso || 'Guardado.'); anunciar(aviso || 'Guardado.');
 }
 document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target?.closest?.('#aj-reeng')) rgGuardar(); });
 /* ===== 21/12 · SQL 600-603 (fin) ===== */
