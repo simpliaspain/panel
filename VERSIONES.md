@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 5 · 21/12/2026
+En Correo, los adjuntos que no son una foto (PDF, Excel, Word…) se descargan desde el panel, uno a uno o todos juntos en un .zip. Los archivos que pueden instalar algo en el ordenador piden confirmación antes de bajarse.
+
 ## Panel 4 · 21/12/2026
 Una copia de la demo pública en otra dirección, con el nombre de la empresa a la que se enseña. El panel de los clientes no cambia.
 

@@ -2072,6 +2072,18 @@
   .cr-msg .cr-de{font-size:12px;color:var(--gris);margin-bottom:6px}
   .cr-msg p{font-size:14px;line-height:1.5;margin:0 0 8px}
   .cr-adj{font-size:12px;color:var(--gris)}
+  /* 21/12: adjuntos para descargar, con los colores y la letra de Correo */
+  .cr-adjs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .cr-adjb{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 10px;border:1px solid var(--linea);border-radius:8px;background:var(--blanco);color:var(--tinta);font:inherit;font-size:12.5px;cursor:pointer}
+  .cr-adjb:hover{border-color:var(--azul-borde);background:var(--azul-suave)}
+  .cr-adjb:focus-visible{outline:2px solid var(--azul-borde);outline-offset:1px}
+  .cr-adjb[aria-busy="true"]{cursor:progress;opacity:.7}
+  .cr-adjb .cr-ico{width:14px;height:14px;flex:none;color:var(--gris)}
+  .cr-adjn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .cr-adjt{color:var(--gris);flex:none}
+  .cr-adjb.peligro{border-color:var(--rojo-borde)}
+  .cr-adjb.peligro .cr-ico{color:var(--rojo-texto)}
+  .cr-adjzip{color:var(--azul-texto)}
   .cr-comp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
   @media(max-width:1100px){.cr-comp{grid-template-columns:1fr}}
   .cr-comp > div{border:1px solid var(--linea);border-radius:10px;padding:10px 12px}
@@ -5554,6 +5566,52 @@ function crFotos(bo, ed){
    no se enseñan. */
 /* 30/11 (auditoría): ninguna llamada a n8n se queda esperando para siempre. Si n8n
    no contesta en ese tiempo, falla como un corte de conexión y se dice. */
+/* >>> COMPARTIDO adjuntos huella=a21d3d7cb4bf */
+/* =====================================================================
+   Adjuntos (pieza común, 21/12/2026; nació en la Oficina). Lo mismo en el panel y en la Oficina:
+     · qué archivos pueden instalar o ejecutar algo (no se abren y avisan antes de bajarlos);
+     · todos los adjuntos en un .zip hecho en el navegador (sin comprimir: fotos y PDF ya lo están).
+
+   sxPeligroso(nombre)   ¿puede instalar o ejecutar algo? (.exe, .js, macros de Office…)
+   sxNombreArchivo(nombre) nombre que se puede guardar (sin carpetas ni \\ / : * ? " < > |)
+   sxZip([{ nombre, bytes: Uint8Array }]) → Blob application/zip (dos con el mismo nombre: «x (2).pdf»; nombres con sxNombreArchivo)
+   ===================================================================== */
+const SX_PELIGROSOS = /\.(exe|scr|js|jse|vbs|vbe|bat|cmd|com|msi|msp|jar|ps1|psm1|hta|lnk|iso|img|vhd|reg|cpl|wsf|wsh|apk|dmg|docm|xlsm|pptm|dotm|xlam)$/i;
+// Sin los puntos y espacios del final: Windows los quita al guardar («factura.exe.» acaba siendo .exe).
+function sxPeligroso(nombre) { return SX_PELIGROSOS.test(String(nombre || '').replace(/[\s.]+$/, '')); }
+// Nombre de archivo sin carpetas ni caracteres que Windows no admite: dentro del .zip, «..\\x.pdf» no sale de su sitio.
+function sxNombreArchivo(nombre) {
+  return String(nombre || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').trim().slice(0, 180) || 'archivo';
+}
+
+const SX_TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function sxCrc32(b) { let c = 0xFFFFFFFF; for (const x of b) c = SX_TABLA_CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+function sxZip(archivos) {
+  const enc = new TextEncoder(), partes = [], central = [], usados = new Set();
+  let off = 0;
+  for (const f of archivos) {
+    const base = sxNombreArchivo(f.nombre);
+    let nombre = base, n = 2;
+    while (usados.has(nombre.toLowerCase())) nombre = base.replace(/(\.[^.]+)?$/, ` (${n++})$1`);
+    usados.add(nombre.toLowerCase());
+    const nom = enc.encode(nombre), crc = sxCrc32(f.bytes), tam = f.bytes.length;
+    const cab = new DataView(new ArrayBuffer(30));
+    cab.setUint32(0, 0x04034b50, true); cab.setUint16(4, 20, true); cab.setUint16(6, 0x0800, true); cab.setUint16(12, 0x21, true);
+    cab.setUint32(14, crc, true); cab.setUint32(18, tam, true); cab.setUint32(22, tam, true); cab.setUint16(26, nom.length, true);
+    partes.push(new Uint8Array(cab.buffer), nom, f.bytes);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, tam, true); c.setUint32(24, tam, true); c.setUint16(28, nom.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nom);
+    off += 30 + nom.length + tam;
+  }
+  const tamC = central.reduce((s, p) => s + p.length, 0), fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true);
+  fin.setUint32(12, tamC, true); fin.setUint32(16, off, true);
+  return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: 'application/zip' });
+}
+/* <<< COMPARTIDO adjuntos */
 function fetchN8n(url, opciones = {}, ms = 30000){
   // El temporizador no se quita al llegar la respuesta: así también corta una descarga
   // que se atasca a medias (r.blob(), r.json()). Si ya ha terminado, abortar no hace nada.
@@ -5564,16 +5622,123 @@ const N8N_ADJUNTO = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/c
 const CR_ADJ = new Map();     // 'mensaje|n' -> URL del blob, '' si no se pudo, null pidiéndose
 const crEsImagen = a => /^image\/(jpeg|jpg|png|gif|webp)$/i.test(a?.tipo || '');
 const crImagenesDe = m => (m.adjuntos || []).map((a, i) => ({ ...a, i })).filter(a => crEsImagen(a) && Number(a.bytes || 0) >= 12000 && !CR_HTML.get(m.id)?.dentro?.includes(a.i));
+/* 21/12 (SQL 608, Notion: tarea del Correo): los adjuntos que no son imagen se DESCARGAN. Los baja «[MT] Correo ·
+   Adjunto» del buzón con &d=1, en solo lectura y sin guardar copia, hasta 10 MB. Los que pueden instalar algo
+   (sxPeligroso, la lista común con la Oficina) preguntan antes y no van en el .zip. En la demo solo se avisa. */
+const CR_ADJ_MAX = 10 * 1024 * 1024 * 1.4;   // como el SQL 608: el tamaño que apunta el buzón va en base64
+const CR_ADJ_ZIP_MAX = 50 * 1024 * 1024 * 1.37;   // el .zip se monta en el navegador: más, y un móvil se queda sin memoria
+const CR_ADJ_N_MAX = 40;   // [MT] Correo · Adjunto no acepta un número de adjunto mayor
+const crAdjOtros = m => (m.adjuntos || []).map((a, i) => ({ ...a, i })).filter(a => a && !a.en_linea && !crEsImagen(a));
+// Por qué un adjunto no va en el .zip (o '' si va).
+function crAdjFueraZip(a){
+  if (sxPeligroso(a.nombre)) return 'descárgalo aparte';
+  if (Number(a.bytes || 0) > CR_ADJ_MAX) return 'más de 10 MB';
+  if (a.i > CR_ADJ_N_MAX) return 'ábrelo desde tu buzón';
+  return '';
+}
+const crAdjTodos = m => [...crAdjOtros(m), ...crImagenesDe(m)].sort((x, y) => x.i - y.i);
+const crAdjParaZip = m => crAdjTodos(m).filter(a => !crAdjFueraZip(a));
+function crTamano(bytes){
+  const b = Number(bytes || 0) / 1.37;   // el buzón lo cuenta en base64
+  if (!b) return '';
+  return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+}
+function crAdjBoton(m, a){
+  const nombre = a.nombre || a.tipo || 'Adjunto', peligro = sxPeligroso(a.nombre);
+  return `<button type="button" class="cr-adjb${peligro ? ' peligro' : ''}" data-cr="adj-bajar" data-id="${esc(m.id)}" data-n="${a.i}"
+      title="Descargar ${esc(nombre)}${peligro ? ' (puede instalar algo en el ordenador)' : ''}">${crIco('descargar')}<span class="cr-adjn">${esc(nombre)}</span><span class="cr-adjt">${crTamano(a.bytes)}</span></button>`;
+}
+const crMensajeId = id => (CO.real?.hilos || []).flatMap(h => h.mensajes || []).find(y => y.id === id);
+// Un adjunto del buzón, para descargar: devuelve sus bytes o lanza un Error con el motivo, contado para el cliente.
+// De uno en uno en todo el panel (revisión del flujo): cada descarga ocupa memoria en n8n y abre el buzón.
+let CR_ADJ_COLA = Promise.resolve();
+function crTraerAdjunto(mid, n){
+  const vez = CR_ADJ_COLA.then(() => crTraerAdjuntoYa(mid, n));
+  CR_ADJ_COLA = vez.catch(() => {});
+  return vez;
+}
+async function crTraerAdjuntoYa(mid, n){
+  const { data } = await supabase.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new Error('La sesión ha caducado: vuelve a entrar en el panel.');
+  let r;
+  try { r = await fetchN8n(`${N8N_ADJUNTO}?m=${encodeURIComponent(mid)}&n=${encodeURIComponent(n)}&d=1`, { headers:{ 'Authorization':'Bearer ' + token } }, 90000); }
+  catch { throw new Error('No hay conexión con el servidor o ha tardado demasiado. Inténtalo de nuevo.'); }
+  if (!r.ok){
+    let motivo = '';
+    try { motivo = String((await r.json())?.error || ''); } catch { /* sin cuerpo */ }
+    throw new Error(r.status === 404 ? 'Ese adjunto ya no está o no tienes acceso.' : motivo || 'No se ha podido descargar. Inténtalo de nuevo.');
+  }
+  try { return new Uint8Array(await r.arrayBuffer()); }
+  catch { throw new Error('La descarga se ha cortado a medias. Inténtalo de nuevo.'); }
+}
+// «Guardar como» del navegador. Siempre como archivo (application/octet-stream): nunca se abre dentro del panel.
+function crGuardarArchivo(datos, nombre){
+  const url = window.URL.createObjectURL(datos instanceof Blob ? datos : new Blob([datos], { type:'application/octet-stream' }));   // window.URL: aquí «URL» es la de Supabase
+  const a = document.createElement('a');
+  a.href = url; a.download = sxNombreArchivo(nombre); a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+}
+function crAdjOcupado(el, si, texto){
+  if (!el?.isConnected) return;
+  el.setAttribute('aria-busy', si ? 'true' : 'false'); el.disabled = !!si;
+  const t = el.querySelector('.cr-adjt') || el.querySelector('.cr-adjn');   // el tamaño; en «Descargar todos», el texto
+  if (si){ el.dataset.antes = t?.textContent || ''; if (t) t.textContent = texto; }
+  else if (t && el.dataset.antes != null){ t.textContent = el.dataset.antes; delete el.dataset.antes; }
+}
+async function crBajarAdjunto(mid, n, el){
+  if (el?.getAttribute('aria-busy') === 'true') return;
+  const a = crMensajeId(mid)?.adjuntos?.[n];
+  if (!a) return coAviso('Este correo ha cambiado: vuelve a abrirlo para descargar sus adjuntos.', false, 6000);
+  const nombre = a.nombre || 'adjunto';
+  if (window.__DEMO) return coAviso(`Demo: aquí se descargaría «${nombre}».`);
+  if (n > CR_ADJ_N_MAX) return coAviso(`«${nombre}»: este correo trae demasiados adjuntos para bajarlos desde aquí; ábrelo desde tu buzón.`, false, 6000);
+  if (Number(a.bytes || 0) > CR_ADJ_MAX) return coAviso(`«${nombre}» es demasiado grande para descargarlo desde aquí (más de 10 MB): ábrelo desde tu buzón.`, false, 6000);
+  if (sxPeligroso(a.nombre) && !await crPreguntar({ titulo: `¿Descargar «${nombre}»?`,
+      texto: 'Es de los archivos que pueden instalar algo en el ordenador. Descárgalo solo si lo esperabas de esa persona.', si: 'Descargarlo' })) return;
+  crAdjOcupado(el, true, 'Descargando…');
+  try { crGuardarArchivo(await crTraerAdjunto(mid, n), nombre); }
+  catch (e) { coAviso(`«${nombre}»: ${e.message}`, false, 7000); }
+  finally { crAdjOcupado(el, false); }
+}
+async function crBajarTodos(mid, el){
+  if (el?.getAttribute('aria-busy') === 'true') return;
+  const m = crMensajeId(mid);
+  if (!m) return coAviso('Este correo ha cambiado: vuelve a abrirlo para descargar sus adjuntos.', false, 6000);
+  // Lo que no va en el .zip se dice siempre, también lo que se queda fuera por tamaño total.
+  const mal = crAdjTodos(m).filter(a => crAdjFueraZip(a)).map(a => `«${a.nombre || 'adjunto'}» (${crAdjFueraZip(a)})`);
+  const lista = []; let total = 0;
+  for (const a of crAdjParaZip(m)){
+    total += Number(a.bytes || 0);
+    if (total > CR_ADJ_ZIP_MAX) mal.push(`«${a.nombre || 'adjunto'}» (el .zip pasaría de 50 MB: descárgalo aparte)`); else lista.push(a);
+  }
+  if (!lista.length) return coAviso('No hay adjuntos que se puedan juntar en un .zip: ' + mal.join('; '), false, 9000);
+  if (window.__DEMO) return coAviso(`Demo: aquí se descargarían ${lista.length} adjuntos en un .zip.`);
+  crAdjOcupado(el, true, 'Descargando…');
+  const archivos = [];
+  try {
+    for (const [k, a] of lista.entries()){   // de uno en uno: cada uno abre una conexión al buzón
+      const t = el?.isConnected && el.querySelector('.cr-adjn'); if (t && lista.length > 1) t.textContent = `Descargando ${k + 1} de ${lista.length}…`;
+      try { archivos.push({ nombre: a.nombre || 'adjunto', bytes: await crTraerAdjunto(mid, a.i) }); }
+      catch (e) { mal.push(`«${a.nombre || 'adjunto'}» (${e.message})`); }
+    }
+    if (archivos.length) crGuardarArchivo(sxZip(archivos), `Adjuntos - ${String(m.asunto || 'correo').slice(0, 60)}.zip`);
+    if (mal.length) coAviso((archivos.length ? 'No van en el .zip: ' : 'No se ha podido descargar ninguno: ') + mal.join('; '), false, 9000);
+  } finally { crAdjOcupado(el, false); }
+}
 function crAdjuntosMsg(m){
   const imgs = crImagenesDe(m);
-  const otros = (m.adjuntos || []).filter(a => !a.en_linea && !crEsImagen(a));
+  const otros = crAdjOtros(m);
   return `${imgs.length ? `<div class="cr-fotos">${imgs.map(a => {
       const url = CR_ADJ.get(m.id + '|' + a.i);
       return `<figure class="cr-foto">${url === '' ? `<div class="cr-fimg cr-fmal">No se ha podido cargar la imagen</div>`
         : `<a ${url ? `href="${url}"` : ''} target="_blank" rel="noopener" data-cradja="${esc(m.id)}|${a.i}" title="Abrir en grande">
              <img class="cr-fimg" data-cradj="${esc(m.id)}" data-n="${a.i}" alt="${esc(a.nombre || 'Imagen del correo')}" ${url ? `src="${url}"` : ''}></a>`}
         ${a.nombre ? `<figcaption title="${esc(a.nombre)}">${esc(a.nombre)}</figcaption>` : ''}</figure>`; }).join('')}</div>` : ''}
-    ${otros.length ? `<div class="cr-adj" style="margin-top:8px">Adjuntos: ${otros.map(a => esc(a.nombre || a.tipo)).join(', ')}</div>` : ''}`;
+    ${otros.length ? `<div class="cr-adjs" role="group" aria-label="Adjuntos">${otros.map(a => crAdjBoton(m, a)).join('')}${crAdjParaZip(m).length > 1
+        ? `<button type="button" class="cr-adjb cr-adjzip" data-cr="adj-zip" data-id="${esc(m.id)}">${crIco('descargar')}<span class="cr-adjn">Descargar todos (.zip)</span></button>` : ''}</div>` : ''}
+    ${otros.some(a => sxPeligroso(a.nombre)) ? `<div class="cr-adj co-para" style="margin-top:4px">${otros.filter(a => sxPeligroso(a.nombre)).map(a => `«${esc(a.nombre)}»`).join(', ')} puede${otros.filter(a => sxPeligroso(a.nombre)).length > 1 ? 'n' : ''} instalar algo en el ordenador: no lo abras si no lo esperabas.</div>` : ''}`;   // 21/12: la lista de peligrosos es la pieza común (compartido/adjuntos.js)
 }
 async function crCargarAdjuntos(){
   const imgs = [...document.querySelectorAll('img[data-cradj]:not([src])')];
@@ -5950,7 +6115,8 @@ const CR_ICO = {
   papelera: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
   noleido: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6',
   leido: 'M20 6L9 17l-5-5',
-  mover: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20'
+  mover: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
+  descargar: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'
 };
 const crIco = n => `<svg class="cr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CR_ICO[n] || CR_ICO.bandeja}"/></svg>`;
 const CR_CARPETAS = [
@@ -7690,6 +7856,8 @@ if (!window.__crOyentes){
     if (que === 'bo-deshacer') return crEnvioDeshacer(el.dataset.id, el.dataset.v);
     if (que === 'bo-guardar') return crBorradorGuardar(el.dataset.id, el);
     if (que === 'bo-descartar') return crBorradorDescartar(el.dataset.id, el.dataset.v === '1', el);
+    if (que === 'adj-bajar') return crBajarAdjunto(el.dataset.id, Number(el.dataset.n), el);   // 21/12, SQL 608
+    if (que === 'adj-zip') return crBajarTodos(el.dataset.id, el);
     if (que === 'ver-imgs'){   // 30/11: las imágenes de fuera de este correo, a la vista
       CO.crImgsVer.add(el.dataset.id);
       document.querySelectorAll(`[data-crmarco="${CSS.escape(el.dataset.id)}"]`).forEach(d => d.replaceChildren());
