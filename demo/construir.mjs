@@ -93,5 +93,9 @@ if (esStaging) {
   // 18/12: con su huella en la dirección, para que el navegador no siga con el de antes (se guarda hasta 4 h)
   const v = crypto.createHash('sha1').update(d).digest('hex').slice(0, 10);
   fs.writeFileSync(path.join(destino, 'index.html'), h.replace('<script src="demo-datos.js">', `<script src="demo-datos.js?v=${v}">`));
+} else {
+  // 21/12: también en la de producción, demo-datos.js con su huella, para que el navegador no siga con el de antes.
+  const v = crypto.createHash('sha1').update(fs.readFileSync(path.join(aqui, 'demo-datos.js'))).digest('hex').slice(0, 10);
+  fs.writeFileSync(path.join(destino, 'index.html'), h.replace('<script src="demo-datos.js">', `<script src="demo-datos.js?v=${v}">`));
 }
 console.log((esStaging ? 'staging/demo/' : 'demo/') + 'index.html generado desde', path.relative(process.cwd(), origen), '·', Math.round(h.length / 1024), 'KB');

@@ -131,7 +131,7 @@
     bono: { nombre: 'Bono de horas', peso: 8 }
   };
   const AJUSTES = {
-    ticket_medio_eur: 480, minutos_por_conversacion: 20, coste_hora_eur: 24,
+    ticket_medio_eur: 270, minutos_por_conversacion: 20, coste_hora_eur: 24,
     horario: { inicio: 9, fin: 19, dias: [1, 2, 3, 4, 5] },
     email_avisos: ['comercial@coworkingdemo.es', 'direccion@coworkingdemo.es'],
     // Ventas estimadas (SQL 260): en la demo, ya rellenas desde el principio.
@@ -377,7 +377,8 @@
     const d = diaLocal(n);
     const finde = d.isodow >= 6;
     const crecimiento = 0.72 + 0.48 * ((n + 59) / 59);          // el volumen sube a lo largo de los 60 días
-    let cuantas = Math.round((finde ? 5.5 : 12) * crecimiento + entre(-1, 2));
+    // 21/12: volumen de un coworking mediano (unas 35-40 personas a la semana), para que el retorno del Latido sea creíble.
+    let cuantas = Math.round((finde ? 2 : 5.5) * crecimiento + entre(-1, 1));
     // Hoy solo lo que ya ha pasado, en proporción a lo que va de día.
     if (n === 0) cuantas = Math.max(2, Math.round(cuantas * Math.max(0.3, PESO_HASTA(hoy.h))));
     for (let i = 0; i < cuantas; i++) {
@@ -444,7 +445,7 @@
     if (conVisita && conVisita > AHORA) etapa = 'visita_agendada';
     else if (conVisita) {
       const dias = (AHORA - conVisita) / DIA;
-      etapa = dias < 1.5 ? 'visita_hecha' : pesado([['visita_hecha', dias < 6 ? 30 : 10], ['propuesta', dias < 12 ? 26 : 14], ['ganado', 46], ['perdido', 13]]);
+      etapa = dias < 1.5 ? 'visita_hecha' : pesado([['visita_hecha', dias < 6 ? 30 : 10], ['propuesta', dias < 12 ? 26 : 14], ['ganado', 20], ['perdido', 16]]);
     } else if (contacto) etapa = pesado([['cualificado', 72], ['entrada', 20], ['perdido', 8]]);
     else etapa = (AHORA - ult.ultima) / DIA > 25 ? pesado([['perdido', 30], ['entrada', 70]]) : 'entrada';
 
@@ -497,15 +498,15 @@
         'Llamada: confirma presupuesto.', 'Le envío condiciones del contrato anual.']), quien: uno(QUIEN) });
     HIST.get(lead.id).sort((a, b) => new Date(b.cuando) - new Date(a.cuando));
   }
-  // Ventas del mes: muy buenas pero creíbles (entre 14 y 19 este mes).
-  for (const l of LEADS.filter(l => l.etapa === 'ganado' && l.cerrado_en >= inicioMes).slice(19)) {
+  // Ventas del mes: creíbles para un coworking mediano (entre 4 y 6 este mes; 21/12).
+  for (const l of LEADS.filter(l => l.etapa === 'ganado' && l.cerrado_en >= inicioMes).slice(6)) {
     l.etapa = 'propuesta'; l.cerrado_en = null; l.proxima_accion = PROX.propuesta;
     l.proxima_fecha = new Date(Date.UTC(hoy.y, hoy.m - 1, hoy.d + entre(0, 3))).toISOString().slice(0, 10);
     const h = HIST.get(l.id); const i = h.findIndex(e => e.tipo === 'etapa' && e.hasta === 'ganado'); if (i >= 0) h.splice(i, 1);
     ganadosMes--;
   }
   for (const l of LEADS.filter(l => l.etapa === 'propuesta' || l.etapa === 'visita_hecha')) {
-    if (ganadosMes >= 14) break;
+    if (ganadosMes >= 4) break;
     const desde = l.etapa;
     l.etapa = 'ganado'; l.proxima_accion = null; l.proxima_fecha = null;
     l.cerrado_en = Math.max(inicioMes + DIA, AHORA - entre(1, 9) * DIA);

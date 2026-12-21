@@ -31,6 +31,9 @@ a posibles clientes sin tocar datos reales.
   (los carga el navegador de quien mira). Nunca el logo del dominio de quien
   escribe: un dominio inventado podría existir y sacar el de otra empresa.
   Empresas, avisos y boletines salen con su inicial.
+- **Números creíbles (21/12):** volumen de un coworking mediano (unas 35-40 personas a la semana), cuota media
+  de 270 € y entre 4 y 6 clientes ganados al mes. El retorno del Latido sale en unos 4.000-5.000 € a la semana
+  (depende del día en que se abra, porque las fechas van referidas a ese momento) y unos 18.000-20.000 € al mes.
 - **Embudo con aire:** solo unas pocas tarjetas por columna (se eligen al
   abrir), para que se vean huecos y se entienda que se pueden mover.
 - **En vivo:** unos 2 minutos y medio después de abrir la página entra un
