@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 4 · 21/12/2026
+Una copia de la demo pública en otra dirección, con el nombre de la empresa a la que se enseña. El panel de los clientes no cambia.
+
 ## Panel 3 · 21/12/2026
 Demo pública al día con el panel actual y números de un coworking mediano
 

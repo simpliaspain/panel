@@ -1,7 +1,9 @@
 // Genera /demo/index.html a partir del panel de producción (../index.html).
 // Uso, desde la carpeta del repositorio:
-//   node demo/construir.mjs           → demo/index.html (a partir del panel de producción)
-//   node demo/construir.mjs staging   → staging/demo/ (a partir de staging/index.html, con las pantallas de
+//   node demo/construir.mjs           → demo/index.html (a partir del panel de producción) y las copias para
+//                                       posibles clientes de CLIENTES, más abajo (21/12): la misma demo en
+//                                       /<carpeta>/ y con su nombre abajo, en vez de «Coworking Demo».
+//   node demo/construir.mjs staging  → staging/demo/ (a partir de staging/index.html, con las pantallas de
 //                                       los planes: demo/planes/demo-planes.js). La demo de producción no se toca.
 // El panel es el mismo; solo cambia de dónde salen los datos (demo-datos.js).
 import fs from 'fs';
@@ -10,6 +12,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
+// Demos para posibles clientes: carpeta (la dirección, panel.simpliaspain.com/<carpeta>/) → nombre de abajo.
+// Para añadir una: una línea aquí y `node demo/construir.mjs`. Para quitarla: la línea y su carpeta.
+const CLIENTES = {
+  grupococo: 'Grupo Coco',
+};
 const esStaging = process.argv.includes('staging');
 const origen = path.join(aqui, '..', esStaging ? 'staging/index.html' : 'index.html');
 const destino = esStaging ? path.join(aqui, '..', 'staging', 'demo') : aqui;
@@ -95,7 +102,37 @@ if (esStaging) {
   fs.writeFileSync(path.join(destino, 'index.html'), h.replace('<script src="demo-datos.js">', `<script src="demo-datos.js?v=${v}">`));
 } else {
   // 21/12: también en la de producción, demo-datos.js con su huella, para que el navegador no siga con el de antes.
-  const v = crypto.createHash('sha1').update(fs.readFileSync(path.join(aqui, 'demo-datos.js'))).digest('hex').slice(0, 10);
+  const datos = fs.readFileSync(path.join(aqui, 'demo-datos.js'), 'utf8');
+  const v = crypto.createHash('sha1').update(datos).digest('hex').slice(0, 10);
   fs.writeFileSync(path.join(destino, 'index.html'), h.replace('<script src="demo-datos.js">', `<script src="demo-datos.js?v=${v}">`));
+  // 21/12: copias para posibles clientes (CLIENTES, arriba). Es la demo de siempre; solo cambian la dirección
+  // (/<carpeta>/) y el nombre de la empresa (abajo en el menú). Las conversaciones, el correo y los datos siguen
+  // siendo los de «Coworking Demo». La lista va aquí y no en un .json porque los .mjs no se publican.
+  const clientes = CLIENTES;
+  const raiz = path.join(aqui, '..');
+  const ocupadas = new Set(fs.readdirSync(raiz, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name));
+  const nombreViejo = /mt_mi_config: \(\) => \[\{ slug: SLUG, nombre: EMPRESA,/;
+  if (!nombreViejo.test(datos)) { console.error('No encuentro en demo-datos.js:', nombreViejo); process.exit(1); }
+  for (const [carpeta, nombre] of Object.entries(clientes)) {
+    if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(carpeta)) { console.error('Carpeta no válida en CLIENTES:', carpeta); process.exit(1); }
+    // Nunca encima de una carpeta del panel (demo, staging, lib…): solo de una copia hecha aquí (lleva demo-datos.js).
+    // `demo` también lleva demo-datos.js, pero es el original del que salen las copias.
+    if (carpeta === path.basename(aqui) || (ocupadas.has(carpeta) && !fs.existsSync(path.join(raiz, carpeta, 'demo-datos.js')))) {
+      console.error('La carpeta ya es del panel:', carpeta); process.exit(1);
+    }
+    if (typeof nombre !== 'string' || !nombre.trim()) { console.error('Falta el nombre de', carpeta); process.exit(1); }
+    const d = datos.replace(nombreViejo, () => `mt_mi_config: () => [{ slug: SLUG, nombre: ${JSON.stringify(nombre.trim())},`);
+    const vc = crypto.createHash('sha1').update(d).digest('hex').slice(0, 10);
+    fs.mkdirSync(path.join(raiz, carpeta), { recursive: true });
+    fs.writeFileSync(path.join(raiz, carpeta, 'demo-datos.js'), d);
+    fs.writeFileSync(path.join(raiz, carpeta, 'index.html'), h.replace('<script src="demo-datos.js">', `<script src="demo-datos.js?v=${vc}">`));
+    console.log(`${carpeta}/ generada (demo con el nombre «${nombre.trim()}»)`);
+  }
+  // Una copia que ya no está en la lista seguiría publicada y sin rehacerse: se avisa para borrar su carpeta.
+  for (const c of ocupadas) {
+    if (c !== path.basename(aqui) && !(c in clientes) && fs.existsSync(path.join(raiz, c, 'demo-datos.js'))) {
+      console.warn(`AVISO: ${c}/ es una copia de la demo que ya no está en CLIENTES: bórrala (git rm -r ${c}) o vuelve a ponerla.`);
+    }
+  }
 }
 console.log((esStaging ? 'staging/demo/' : 'demo/') + 'index.html generado desde', path.relative(process.cwd(), origen), '·', Math.round(h.length / 1024), 'KB');

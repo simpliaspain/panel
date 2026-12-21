@@ -53,6 +53,16 @@ empieza a usar una función nueva de Supabase, hay que añadirla en
 `demo-datos.js` (objeto `R`); mientras no esté, el panel la trata como «aún no
 disponible en el servidor».
 
+## Copias para posibles clientes (21/12/2026)
+
+`panel.simpliaspain.com/grupococo/` es esta misma demo con otra dirección y con «Grupo Coco» abajo en el menú en
+vez de «Coworking Demo». Todo lo demás (conversaciones, correo, leads, agenda) es igual que en `/demo/`.
+
+La lista está en `construir.mjs`, constante `CLIENTES` (carpeta → nombre; en un `.mjs` porque no se publica).
+Para añadir una: una línea y `node demo/construir.mjs`, que rehace `/demo/` y todas las copias. Para quitarla:
+la línea y su carpeta. Nunca escribe encima de una carpeta del panel. Las copias van en la raíz, así que llegan a
+`panel.simpliaspain.com` con una versión nueva del panel (como Panel 4, que solo trajo `/grupococo/`).
+
 ## Demo de staging con las pantallas de los planes (04/12/2026)
 
 `panel.simpliaspain.com/staging/demo/` (la de producción, `/demo/`, no se toca). Es `staging/index.html` con los
