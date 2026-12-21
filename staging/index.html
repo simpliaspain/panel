@@ -300,6 +300,9 @@
   .panel{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r);padding:24px 24px;margin-bottom:22px}
   .panel h3{font-size:15px;margin-bottom:3px}
   .panel .ph{color:var(--gris);font-size:13px;margin-bottom:20px}
+  /* 21/12: título sin frase debajo (se quitaron las que solo repetían el
+     título). Sin esto, la primera barra o fila quedaba pegada al título. */
+  .panel h3.hsolo{margin-bottom:14px}
 
   .vacio{text-align:center;padding:48px 20px;color:var(--gris);font-size:13px;line-height:1.6}
 
@@ -3341,9 +3344,12 @@ button.intg-t:active{transform:scale(.99)}
 button.btn.fb-btn{display:inline-flex;align-items:center;gap:9px;background:#1877F2}
 .fb-btn svg{fill:#fff;stroke:none}
 .pme-sub{display:flex;align-items:center;gap:10px}
-.pme-sub .int-logo{width:26px;height:26px;border-radius:8px}
-.pme-duo{display:flex}
-.pme-duo .int-logo + .int-logo{margin-left:-7px;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px var(--linea)}
+/* 21/12: logos de las dos subsecciones del mismo tamaño que la lista de
+   Conexiones (32 px). Make y Zapier van en una sola casilla (el icono doble
+   de la galería), así «Con Facebook» y «Con Make o Zapier» empiezan en el
+   mismo sitio. Los PNG llevan margen para no tocar el borde. */
+.pme-sub > .int-logo{width:32px;height:32px;border-radius:9px}
+.pme-sub > .int-logo.img:not(.pad) img{padding:12%}
 @media (max-width:640px){
   .intg-rej,.int-tjs{grid-template-columns:1fr}
   .intg-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
@@ -4171,6 +4177,15 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .crm-cab .pl-verguia{margin-left:auto}
 .pl-cab .pl-verguia{margin-right:4px}
 @media (max-width:640px){.crm-cab.pl-cab{gap:8px 10px}.pl-cab>.btn,.pl-cab>.cbtn{order:1;margin-left:auto}.crm-cab.pl-cab .pl-verguia{order:2;margin:0}}
+/* 21/12: sin el nombre del apartado arriba en ninguna pantalla, como ya
+   pasaba en Latido, WhatsApp, Correo y Configuración (regla del 20/11 con
+   h2.tit). El título se queda para lectores de pantalla. Lo que queda en
+   la cabecera (Ver guía, estado, Volver) va a la derecha y, si solo estaba
+   el título, la cabecera no ocupa sitio. */
+.crm-cab > h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.crm-cab{justify-content:flex-end}
+.crm-cab:not(:has(> :not(h2))){margin:0}
 /* >>> CONECTA TU CRM (estilos) */
 /* Conecta tu CRM (03/12) · tarjeta en Conexiones */
 .ccr .ccr-elige{display:flex;flex-wrap:wrap;gap:8px}
@@ -5666,10 +5681,8 @@ let FILTROS_ABIERTOS = (() => { try { return localStorage.getItem('convs_filtros
 let CFG = {
   etiquetas: {
     ubicacion_titulo: 'Ubicaciones más solicitadas',
-    ubicacion_desc:   'Sedes y zonas que mencionan los clientes.',
     ubicacion_vacio:  'sedes',
     servicio_titulo:  'Qué servicios preguntan',
-    servicio_desc:    'Servicios sobre los que consultan los clientes.',
     servicio_vacio:   'servicios',
     senales_titulo:   'Por qué se interesan',
     interes_desc:     'Muestran intención de compra o de cita',
@@ -9950,7 +9963,7 @@ function pmeCaja(d){
   const claves = ks.map(k => `<div class="pco-buzon"><div class="pco-cab"><b>Clave que acaba en ${esc(k.acaba_en || '…')}</b></div>
       <p class="pl-meta">${k.creada_en ? `Creada el ${esc(pmeFecha(k.creada_en))}. ` : ''}${ultimo(k.ultimo_lead_en, k.leads)}</p>
       ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
-  const mk = `<h4 class="pme-sub"><span class="pme-duo">${intLogo('', 'M', 'make')}${intLogo('', 'Z', 'zapier')}</span>Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
+  const mk = `<h4 class="pme-sub">${intLogo('', '', 'webhook')}Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
     ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
   const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento el aviso de cada lead nos llega a nosotros. Te escribimos en cuanto te lleguen a ti.</p>' : '';
   return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran en Canales › Formularios y avisan a tu equipo.</p>${pruebas}${fb}${mk}
@@ -11556,8 +11569,7 @@ function coResumenCanales(resWa){
   ];
   const n = v => v == null ? '—' : nf.format(v);
   return `<div class="panel co-canales">
-    <h3>Embudo por canal</h3>
-    <p class="ph">Quien escribió por WhatsApp y quien escribió por correo.</p>
+    <h3 class="hsolo">Embudo por canal</h3>
     <table><thead><tr><th></th><th>WhatsApp</th><th>Correo</th><th>Total</th></tr></thead>
       <tbody>${filas.map(([t, a, b]) => `<tr><td>${t}</td><td class="mono">${n(a)}</td><td class="mono">${n(b)}</td>
         <td class="mono"><b>${a == null ? n(b) : n(a + b)}</b></td></tr>`).join('')}</tbody></table>
@@ -14873,8 +14885,7 @@ function coAjustes(){
         </div>
       </div>
       <div class="panel" id="co-sec-deslizar">
-        <h3>Deslizar en móvil y tableta</h3>
-        <p class="ph">Qué pasa al deslizar un correo de la lista con el dedo.</p>
+        <h3 class="hsolo">Deslizar en móvil y tableta</h3>
         <div class="co-auto">
           <div><label for="codesizq">Hacia la izquierda</label>
             <select class="co-sel" id="codesizq" data-co="deslizq">${CO_DESLIZAR.map(([k, t]) => `<option value="${k}" ${CO.deslizar.izq===k?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -14887,8 +14898,7 @@ function coAjustes(){
     <div class="rejilla2">
       ${coPanelFirma()}
       <div class="panel" id="co-sec-avisos">
-        <h3>Avisos</h3>
-        <p class="ph">Un correo cuando haya respuestas esperando.</p>
+        <h3 class="hsolo">Avisos</h3>
         <div class="co-form">
           <div><label>Enviar a</label>${coChips('avisos', 'Escribe un correo y pulsa Intro', 'Puedes añadir varias personas.')}</div>
           <div><label for="coavisof">Cuándo</label>
@@ -16644,7 +16654,6 @@ function pintarLatidoCon(d, silencioso){
       <div class="cabpanel">
         <div>
           <h3>Cardiograma</h3>
-          <p class="ph">Mensajes ${{ hora:'por hora', dia:'por día', semana:'por semana' }[modoGrafica()]}, ${PER_FRASE[PERIODO]}.</p>
         </div>
       </div>
       ${cardiograma}
@@ -16872,8 +16881,7 @@ function bloqueActividad(d){
   const filas = actFilas(d);
   if (!filas.length) return '';
   return `<div class="panel">
-    <h3>Últimas conversaciones</h3>
-    <p class="ph">La última frase de cada persona, de la más reciente a la más antigua.</p>
+    <h3 class="hsolo">Últimas conversaciones</h3>
     <ul class="feed">
       ${filas.map(f => {
         const t = limpiaMensaje(f.texto);
@@ -17063,8 +17071,7 @@ function interiorSenales(d){
     sinFecha ? `, ${nf.format(sinFecha)} sin fecha ${sinFecha === 1 ? 'queda' : 'quedan'} fuera` : ''}</p>` : '';
 
   const cab = `
-    <h3>${esc(E('senales_titulo'))}</h3>
-    <p class="ph">Señales detectadas en el texto de las conversaciones.</p>
+    <h3 class="hsolo">${esc(E('senales_titulo'))}</h3>
     ${controles}
     ${pie}`;
 
@@ -17144,8 +17151,7 @@ function bloqueTemas(d, cat){
   // Con un periodo corto es normal que no haya nada: el bloque se queda
   // (si desapareciera, la rejilla saltaría al cambiar de periodo) y lo dice.
   if (!todos.length) return `<div class="panel" id="p-${cat}">
-      <h3>${esc(E(cat + '_titulo'))}</h3>
-      <p class="ph">${esc(E(cat + '_desc'))}</p>
+      <h3 class="hsolo">${esc(E(cat + '_titulo'))}</h3>
       <div class="vacio">Nada en este periodo.<br>Elige un periodo más largo arriba.</div>
   </div>`;
   const gen  = todos.filter(t => t.generico);
@@ -17158,8 +17164,7 @@ function bloqueTemas(d, cat){
   const id = 'p-' + cat;
 
   return `<div class="panel" id="${id}">
-      <h3>${esc(E(cat + '_titulo'))}</h3>
-      <p class="ph">${esc(E(cat + '_desc'))}</p>
+      <h3 class="hsolo">${esc(E(cat + '_titulo'))}</h3>
       ${list.length ? `<div class="barras compacta">
         ${list.map(t => `<div class="bfila">
           <div class="bcab">
@@ -17206,8 +17211,7 @@ function bloqueMapa(d){
   // carga y uno que se queda pensando.
   return `<div class="panel" id="panelmapa">
     <h3>Mapa de demanda</h3>
-    <p class="ph">Zonas que nombran los clientes. Cada punto marca la zona,
-       no la dirección del centro.</p>
+    <p class="ph">Cada punto marca la zona, no la dirección del centro.</p>
     <div class="mapacaja">
       ${claves.length > 1 ? `<div class="rangos" style="margin-bottom:12px;flex:none">
         ${claves.map(k => `<button class="rg mp${MAPA===k?' on':''}" data-m="${esc(k)}">
@@ -19790,8 +19794,8 @@ function demSinAtender(d){
   const desde = d.apunta_desde ? `Se apunta desde el ${fechaCorta(d.apunta_desde)}.` : '';
   const resumen = n ? `${nf.format(n)} ${n === 1 ? 'persona' : 'personas'}, ${PER_FRASE[PERIODO]}. Pulsa una línea para ver quiénes son. ` : '';
   return `<div class="panel" id="p-sinatender">
-    <h3>No se les pudo dar</h3>
-    <p class="ph">${esc(resumen + desde) || 'Lo que piden y no se les puede dar.'}</p>
+    <h3${resumen + desde ? '' : ' class="hsolo"'}>No se les pudo dar</h3>
+    ${resumen + desde ? `<p class="ph">${esc(resumen + desde)}</p>` : ''}
     ${lineas.length ? demCortar('sin', lineas) : `<div class="vacio">${d.apunta_desde
       ? `Nada en este periodo.<br>Elige un periodo más largo arriba.`
       : `<strong>Todavía no hay nada apuntado.</strong><br>Aquí saldrá lo que se pida sin hueco, fuera de precio, de otro tamaño o en una zona sin centro.`}</div>`}
@@ -19885,8 +19889,7 @@ function pqTemas(x){
   const temas = (Array.isArray(x.temas) ? x.temas : [])
     .filter(t => Number(t.conversaciones) > 0)
     .sort((a, b) => b.conversaciones - a.conversaciones).slice(0, PQ_TEMAS);
-  const cab = `<h3>De qué te preguntan</h3>
-    <p class="ph">Temas de las conversaciones, ${esc(PER_FRASE[PERIODO])}.</p>`;
+  const cab = `<h3 class="hsolo">De qué te preguntan</h3>`;
   if (!total) return `<div class="panel" id="p-temasq">${cab}<div class="vacio">
     Ninguna conversación en este periodo.<br>Elige un periodo más largo arriba.</div></div>`;
   if (!temas.length) return `<div class="panel" id="p-temasq">${cab}<div class="vacio">
@@ -19910,7 +19913,7 @@ function pqPreguntas(x){
   const ph = n
     ? `${nf.format(n)} ${n === 1 ? 'pregunta' : 'preguntas'}, ${PER_FRASE[PERIODO]}. ${puede
         ? 'Añade la respuesta a «Lo que sabe» y la próxima vez contestará.' : 'Pulsa una para ver quién la hizo.'}`
-    : 'Preguntas que el asistente no pudo responder porque no tenía el dato.';
+    : '';
   const lineas = lista.map(p => {
     const clave = String(p.pregunta || '').toLowerCase();
     const gente = Array.isArray(p.gente) ? p.gente : [];
@@ -19930,8 +19933,8 @@ function pqPreguntas(x){
       : (PQ.todo ? lineas : lineas.slice(0, PQ_CORTO)).join('')
         + `<button type="button" class="dem-mas" id="pq-mas">${PQ.todo ? 'Ver menos' : `Ver todo (${nf.format(lineas.length)})`}</button>`);
   return `<div class="panel" id="p-nosupo">
-    <h3>Lo que no supo contestar</h3>
-    <p class="ph">${esc(ph)}</p>
+    <h3${ph ? '' : ' class="hsolo"'}>Lo que no supo contestar</h3>
+    ${ph ? `<p class="ph">${esc(ph)}</p>` : ''}
     ${cuerpo}
     ${puede && lineas.length ? `<div class="dacc" style="margin:16px 0 0;padding:0;border:0">
       <button class="cbtn" id="pq-saber" type="button">Añadir a Lo que sabe</button></div>` : ''}
