@@ -4848,6 +4848,143 @@ function afAbrir(op){
   return capa;
 }
 /* <<< COMPARTIDO avisar-fallo */
+/* >>> COMPARTIDO sonidos huella=2dd5ae20981f */
+/* =====================================================================
+   Sonidos (pieza común, 21/12/2026; nació en la Oficina el 08/11). Cortos y suaves, al estilo de
+   Apple o Gmail pero propios: se generan en el navegador con Web Audio, sin archivos.
+     enviar    · un «fiu» que sube (o el «whoosh», si la web lo enciende)
+     papelera  · un golpe sordo que baja          archivar · dos toques que bajan (archivar o mover)
+     correo    · campanilla de dos notas           deshacer · un «fiu» corto que baja
+     hecho     · una nota limpia                   error    · dos notas graves
+     empezar / parar · un clic arriba o abajo (cronómetro)
+   El navegador no deja sonar nada hasta el primer clic o tecla: lo que pase antes no suena.
+
+   const s = sxSonidos({ activo, whoosh, conEnviar, separacion })   (todo opcional)
+     activo()     ¿suenan? (cada web lo guarda a su manera: la Oficina en la base, el panel en el navegador)
+     whoosh()     ¿el de enviar es el «whoosh»?        conEnviar()  ¿suena el de enviar?
+     separacion   ms mínimos entre dos iguales (para que 5 a la papelera no se amontonen). 120.
+   s.sonar('correo')
+   ===================================================================== */
+function sxNota(c, { f, f2 = f, t = 0, d = 0.12, v = 0.12, tipo = 'sine' }) {
+  const o = c.createOscillator(), g = c.createGain();
+  const ini = c.currentTime + t;
+  o.type = tipo;
+  o.frequency.setValueAtTime(f, ini);
+  if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, ini + d);
+  g.gain.setValueAtTime(0.0001, ini);
+  g.gain.exponentialRampToValueAtTime(v, ini + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, ini + d);
+  o.connect(g).connect(c.destination);
+  o.start(ini);
+  o.stop(ini + d + 0.02);
+}
+
+// Un soplo de ruido filtrado que barre de una frecuencia a otra (el «fiu»).
+function sxSoplo(c, { de, a, d = 0.22, v = 0.08, t = 0 }) {
+  const n = Math.floor(c.sampleRate * d);
+  const buf = c.createBuffer(1, n, c.sampleRate);
+  const x = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), fil = c.createBiquadFilter(), g = c.createGain();
+  const ini = c.currentTime + t;
+  s.buffer = buf;
+  fil.type = 'bandpass'; fil.Q.value = 1.4;
+  fil.frequency.setValueAtTime(de, ini);
+  fil.frequency.exponentialRampToValueAtTime(a, ini + d);
+  g.gain.setValueAtTime(0.0001, ini);
+  g.gain.exponentialRampToValueAtTime(v, ini + d * 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, ini + d);
+  s.connect(fil).connect(g).connect(c.destination);
+  s.start(ini);
+  s.stop(ini + d + 0.02);
+}
+
+// El «whoosh» de enviar (27/11): ruido suave cuyo filtro sube de grave a agudo mientras cruza de
+// izquierda a derecha y se apaga; debajo, un tono muy bajito que también sube. ~0,55 s.
+function sxWhoosh(c) {
+  const d = 0.55, ini = c.currentTime;
+  const n = Math.floor(c.sampleRate * d);
+  const buf = c.createBuffer(1, n, c.sampleRate);
+  const x = buf.getChannelData(0);
+  let ult = 0;   // ruido «rosado»: cada muestra arrastra un poco de la anterior
+  for (let i = 0; i < n; i++) { ult = 0.82 * ult + 0.18 * (Math.random() * 2 - 1); x[i] = ult * 2.2; }
+  const s = c.createBufferSource(), fil = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = buf;
+  fil.type = 'bandpass'; fil.Q.value = 0.8;
+  fil.frequency.setValueAtTime(320, ini);
+  fil.frequency.exponentialRampToValueAtTime(2400, ini + d * 0.6);
+  fil.frequency.exponentialRampToValueAtTime(5200, ini + d);
+  g.gain.setValueAtTime(0.0001, ini);
+  g.gain.exponentialRampToValueAtTime(0.22, ini + d * 0.22);
+  g.gain.exponentialRampToValueAtTime(0.0001, ini + d);
+  let salida = c.destination;
+  if (c.createStereoPanner) {
+    const pan = c.createStereoPanner();
+    pan.pan.setValueAtTime(-0.6, ini);
+    pan.pan.linearRampToValueAtTime(0.75, ini + d);
+    pan.connect(c.destination);
+    salida = pan;
+  }
+  s.connect(fil).connect(g).connect(salida);
+  s.start(ini);
+  s.stop(ini + d + 0.02);
+  const o = c.createOscillator(), go = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(380, ini + 0.04);
+  o.frequency.exponentialRampToValueAtTime(1150, ini + 0.04 + d * 0.5);
+  go.gain.setValueAtTime(0.0001, ini + 0.04);
+  go.gain.exponentialRampToValueAtTime(0.025, ini + 0.12);
+  go.gain.exponentialRampToValueAtTime(0.0001, ini + 0.04 + d * 0.55);
+  o.connect(go).connect(salida);
+  o.start(ini + 0.04);
+  o.stop(ini + 0.04 + d * 0.55 + 0.02);
+}
+
+const SX_SONIDOS = {
+  enviar: (c, whoosh) => { if (whoosh) { sxWhoosh(c); return; } sxSoplo(c, { de: 500, a: 3200, d: 0.28, v: 0.09 }); sxNota(c, { f: 660, f2: 1320, d: 0.18, v: 0.05, t: 0.06 }); },
+  papelera: (c) => { sxSoplo(c, { de: 1400, a: 250, d: 0.18, v: 0.07 }); sxNota(c, { f: 180, f2: 90, d: 0.16, v: 0.16, t: 0.03 }); },
+  archivar: (c) => { sxNota(c, { f: 880, d: 0.07, v: 0.08, tipo: 'triangle' }); sxNota(c, { f: 660, d: 0.1, v: 0.08, tipo: 'triangle', t: 0.07 }); },
+  correo: (c) => { sxNota(c, { f: 1046.5, d: 0.35, v: 0.07 }); sxNota(c, { f: 1568, d: 0.5, v: 0.06, t: 0.11 }); },
+  deshacer: (c) => sxSoplo(c, { de: 2400, a: 600, d: 0.16, v: 0.07 }),
+  hecho: (c) => { sxNota(c, { f: 1318.5, d: 0.22, v: 0.07 }); sxNota(c, { f: 2637, d: 0.18, v: 0.02, t: 0.01 }); },
+  error: (c) => { sxNota(c, { f: 330, d: 0.12, v: 0.08, tipo: 'triangle' }); sxNota(c, { f: 247, d: 0.18, v: 0.08, tipo: 'triangle', t: 0.12 }); },
+  empezar: (c) => sxNota(c, { f: 900, f2: 1400, d: 0.06, v: 0.07, tipo: 'triangle' }),
+  parar: (c) => sxNota(c, { f: 1400, f2: 800, d: 0.07, v: 0.07, tipo: 'triangle' }),
+};
+
+function sxSonidos(op = {}) {
+  const activo = op.activo || (() => true);
+  const whoosh = op.whoosh || (() => false);
+  const conEnviar = op.conEnviar || (() => true);
+  const separacion = op.separacion ?? 120;
+  let ctx = null;
+  const ultimo = {};
+  const audio = () => {
+    if (!ctx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      try { ctx = new C(); } catch { return null; }
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  };
+  // Se prepara con el primer gesto: así lo que llega solo (un correo nuevo) ya puede sonar. Si los sonidos
+  // están apagados, se espera al primer gesto con ellos encendidos (antes se perdía y no sonaba lo que llegaba solo).
+  const preparar = () => { if (activo() && audio()) ['pointerdown', 'keydown'].forEach((ev) => window.removeEventListener(ev, preparar, true)); };
+  ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, preparar, true));
+  function sonar(nombre) {
+    if (!activo() || !SX_SONIDOS[nombre]) return;
+    if (nombre === 'enviar' && !conEnviar() && whoosh()) return;
+    const ahora = Date.now();
+    if (ultimo[nombre] && ahora - ultimo[nombre] < separacion) return;
+    ultimo[nombre] = ahora;
+    const c = audio();
+    if (!c || c.state !== 'running') return;
+    try { SX_SONIDOS[nombre](c, whoosh()); } catch { /* sin sonido */ }
+  }
+  return { sonar, nombres: Object.keys(SX_SONIDOS) };
+}
+/* <<< COMPARTIDO sonidos */
 /* <<< COMPARTIDO */
 
 // 11/12: antes se llamaba URL y tapaba a la del navegador: fallaban el contrato en PDF, las fotos y la captura de «Avisar de un fallo».
@@ -12915,30 +13052,10 @@ const crGuardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); 
 const crPref = k => crLeer('cr-pref-' + k, k !== 'sonidos') !== false;
 
 // --- Sonidos (Web Audio). El navegador no deja sonar nada hasta el primer clic o tecla.
-let CR_AUDIO = null, CR_ULTIMO_SON = {};
-const crAudio = () => {
-  if (!CR_AUDIO){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { CR_AUDIO = new C(); } catch { return null; } }
-  if (CR_AUDIO.state === 'suspended') CR_AUDIO.resume().catch(() => {});
-  return CR_AUDIO;
-};
-['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (crPref('sonidos')) crAudio(); }, { once:true, capture:true }));
-function crNota(c, { f, t = 0, d = 0.12, v = 0.1, tipo = 'sine' }){
-  const o = c.createOscillator(), g = c.createGain(), ini = c.currentTime + t;
-  o.type = tipo; o.frequency.setValueAtTime(f, ini);
-  g.gain.setValueAtTime(0.0001, ini); g.gain.exponentialRampToValueAtTime(v, ini + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, ini + d);
-  o.connect(g).connect(c.destination); o.start(ini); o.stop(ini + d + 0.02);
-}
-const CR_SONIDOS = {
-  correo: c => { crNota(c, { f:1046.5, d:0.35, v:0.07 }); crNota(c, { f:1568, d:0.5, v:0.06, t:0.11 }); },
-  hecho:  c => { crNota(c, { f:1318.5, d:0.22, v:0.07 }); crNota(c, { f:2637, d:0.18, v:0.02, t:0.01 }); },
-  error:  c => { crNota(c, { f:330, d:0.12, v:0.08, tipo:'triangle' }); crNota(c, { f:247, d:0.18, v:0.08, tipo:'triangle', t:0.12 }); }
-};
-function crSonar(n){
-  if (!crPref('sonidos') || !CR_SONIDOS[n]) return;
-  const ahora = Date.now(); if (CR_ULTIMO_SON[n] && ahora - CR_ULTIMO_SON[n] < 150) return; CR_ULTIMO_SON[n] = ahora;
-  const c = crAudio(); if (!c || c.state !== 'running') return;
-  try { CR_SONIDOS[n](c); } catch {}
-}
+// 21/12: los sonidos son la pieza común sxSonidos (compartido/sonidos.js), la misma de la Oficina.
+// El panel usa tres (correo, hecho, error) y siguen apagados hasta que se encienden en Configuración.
+const CR_SON = sxSonidos({ activo: () => crPref('sonidos'), separacion: 150 });
+const crSonar = n => CR_SON.sonar(n);
 
 // --- Lo ya visto: lo nuevo desde la primera vez que se entra en este navegador y que aún no se ha abierto.
 const CR_AVISAN = ['nuevos', 'clientes'];
@@ -13763,7 +13880,7 @@ if (!window.__crOyentes){
   document.addEventListener('change', e => {
     const k = e.target?.dataset?.crpref; if (!k) return;
     crGuardar('cr-pref-' + k, !!e.target.checked);
-    if (k === 'sonidos' && e.target.checked){ crAudio(); crSonar('hecho'); }
+    if (k === 'sonidos' && e.target.checked) crSonar('hecho');
     coAviso(k === 'idealista' ? (e.target.checked ? 'Avisos de idealista encendidos.' : 'Avisos de idealista apagados.')
       : k === 'avisos' ? (e.target.checked ? 'Avisos de correos nuevos encendidos.' : 'Avisos de correos nuevos apagados.')
       : (e.target.checked ? 'Sonidos encendidos.' : 'Sonidos apagados.'));
