@@ -5369,6 +5369,54 @@ function sxZip(archivos) {
   return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: 'application/zip' });
 }
 /* <<< COMPARTIDO adjuntos */
+/* >>> COMPARTIDO copias huella=ab95ae7a9e60 */
+/* =====================================================================
+   Copias de lo escrito a medias (pieza común, 21/12/2026). El panel y la Oficina guardan en el
+   navegador el correo que se está escribiendo, para no perderlo al recargar o cerrar, y lo borran
+   pasados unos días. Cada web conserva sus claves y su forma de guardar (lo que ya había guardado
+   se sigue leyendo); lo común es leer con caducidad, guardar sin romper si no hay sitio y limpiar.
+     Oficina: «oficina:correo-copia:…» con { cuando, datos }
+     Panel:   «simplia:correo:edit:…» y «simplia:correo:pegar:…» con { …, f }
+
+   sxLeerCopia(caja, clave, { campo, dias, ahora, valida }) → el valor, o null (y lo borra si está
+     caducado o roto). campo: el nombre de la fecha (ms) dentro del valor. valida(v): ¿sirve?
+   sxCopiasCon(caja, prefijo, opciones) → [{ clave, valor }] las que empiezan por el prefijo y sirven;
+     las caducadas o rotas se borran
+   sxGuardarCopia(caja, clave, valor, alternativa) → true si se ha guardado. Sin sitio, prueba con
+     alternativa (lo mismo, más ligero) si la hay
+   sxQuitarCopia(caja, clave)
+   ===================================================================== */
+function sxLeerCopia(caja, clave, { campo = 'f', dias = 7, ahora = Date.now(), valida = () => true } = {}) {
+  let v = null;
+  try { v = JSON.parse(caja.getItem(clave) || 'null'); } catch { v = null; }
+  if (v == null) { try { if (caja.getItem(clave) != null) caja.removeItem(clave); } catch { /* sin almacenamiento */ } return null; }
+  if (!(ahora - Number(v[campo]) < dias * 864e5) || !valida(v)) { try { caja.removeItem(clave); } catch { /* nada */ } return null; }
+  return v;
+}
+
+function sxCopiasCon(caja, prefijo, opciones = {}) {
+  const salida = [];
+  try {
+    const claves = [];
+    for (let i = 0; i < caja.length; i++) claves.push(caja.key(i));
+    for (const k of claves) {
+      if (!k || !k.startsWith(prefijo)) continue;
+      const v = sxLeerCopia(caja, k, opciones);
+      if (v) salida.push({ clave: k, valor: v });
+    }
+  } catch { /* sin almacenamiento */ }
+  return salida;
+}
+
+function sxGuardarCopia(caja, clave, valor, alternativa) {
+  try { caja.setItem(clave, JSON.stringify(valor)); return true; } catch {
+    if (alternativa === undefined) return false;
+    try { caja.setItem(clave, JSON.stringify(alternativa)); return true; } catch { return false; }
+  }
+}
+
+function sxQuitarCopia(caja, clave) { try { caja.removeItem(clave); } catch { /* sin almacenamiento */ } }
+/* <<< COMPARTIDO copias */
 /* <<< COMPARTIDO */
 
 // 11/12: antes se llamaba URL y tapaba a la del navegador: fallaban el contrato en PDF, las fotos y la captura de «Avisar de un fallo».
@@ -12814,16 +12862,13 @@ const crEditClaveLocal = bid => USUARIO_EMAIL ? `simplia:correo:edit:${USUARIO_E
 function crEditDeLocal(){
   if (!USUARIO_EMAIL || crEditDeLocal.quien === USUARIO_EMAIL) return;
   crEditDeLocal.quien = USUARIO_EMAIL;
-  try {
-    const pref = `simplia:correo:edit:${USUARIO_EMAIL}:`, viejo = Date.now() - CR_EDIT_DIAS * 864e5;
-    Object.keys(localStorage).filter(k => k.startsWith('simplia:correo:edit:')).forEach(k => {
-      const x = JSON.parse(localStorage.getItem(k) || 'null');
-      if (!x || typeof x.t !== 'string' || !(x.f > viejo)) return localStorage.removeItem(k);
-      if (!k.startsWith(pref) || !recordarSesion()) return;
-      const bid = k.slice(pref.length);
-      if (CO.crEdit[bid] == null){ CO.crEdit[bid] = x.t; CO.crEditV[bid] = x.v; }
-    });
-  } catch {}
+  // 21/12: leer con caducidad y limpiar lo viejo es la pieza común (compartido/copias.js); las claves no cambian.
+  const pref = `simplia:correo:edit:${USUARIO_EMAIL}:`;
+  for (const { clave: k, valor: x } of sxCopiasCon(localStorage, 'simplia:correo:edit:', { campo: 'f', dias: CR_EDIT_DIAS, valida: x => typeof x.t === 'string' })){
+    if (!k.startsWith(pref) || !recordarSesion()) continue;
+    const bid = k.slice(pref.length);
+    if (CO.crEdit[bid] == null){ CO.crEdit[bid] = x.t; CO.crEditV[bid] = x.v; }
+  }
 }
 function crEditOlvidar(bid){ delete CO.crEdit[bid]; delete CO.crEditV[bid]; crEditGuardarLocal(bid); }
 // Versión que se manda al guardar o enviar: la de cuando se empezó a escribir. Si otra
@@ -13614,8 +13659,10 @@ const crPegarClave = slug => USUARIO_EMAIL && slug ? `simplia:correo:pegar:${USU
 function crPegarRecuperar(slug){
   const k = crPegarClave(slug); if (!k) return {};
   try {
-    const x = JSON.parse(sessionStorage.getItem(k) || (recordarSesion() ? localStorage.getItem(k) : null) || 'null');
-    if (!x || !(x.f > Date.now() - CR_EDIT_DIAS * 864e5)){ localStorage.removeItem(k); return {}; }
+    // 21/12: con caducidad, la pieza común (compartido/copias.js). Lo de la pestaña manda sobre lo del navegador.
+    const op = { campo: 'f', dias: CR_EDIT_DIAS };
+    const x = sxLeerCopia(sessionStorage, k, op) || (recordarSesion() ? sxLeerCopia(localStorage, k, op) : null);
+    if (!x){ sxQuitarCopia(localStorage, k); return {}; }
     // Si se recargó mientras se preparaba, la respuesta no llegó a esta pestaña: se vuelve a «escribir».
     const fase = x.fase === 'hecho' && x.res ? 'hecho' : 'escribir';
     return { de: String(x.de || ''), asunto: String(x.asunto || ''), texto: String(x.texto || ''), fase, res: fase === 'hecho' ? x.res : null,
