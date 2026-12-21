@@ -1858,6 +1858,47 @@ await seccion('Cliente · barra de pestañas del móvil y «Más»', async () =>
   await espera(30); p.w.close();
 });
 
+/* ---------- 21/12 · Configuración en el móvil, como en el iPhone ---------- */
+await seccion('Cliente · Configuración del móvil: lista y apartado con «‹ Configuración»', async () => {
+  const p = await entrarCliente(390, rpcAvisos);
+  p.w.matchMedia = q => ({ matches: /max-width:\s*(820|640)px/.test(q), addEventListener(){}, removeEventListener(){} });
+  p.w.Element.prototype.scrollIntoView = function(){};
+  await ir(p, 'ajustes'); await espera(80);
+  const aj = () => p.$('#vista .aj2');
+  comprobar('entrar desde el menú enseña la lista de apartados', aj()?.classList.contains('aj-lista'), true);
+  comprobar('cada fila lleva su flecha', [...p.w.document.querySelectorAll('.aj2-filas [data-aj]')].every(b => !!b.querySelector('.aj2-flecha')), true);
+  p.$('.aj2-filas [data-aj="whatsapp"]')?.click(); await espera(120);
+  comprobar('tocar una fila abre el apartado', !aj()?.classList.contains('aj-lista') && !!p.$('.aj2-filas [data-aj="whatsapp"].on'), true);
+  comprobar('con «‹ Configuración» y su nombre arriba',
+    p.$('.aj2-volver')?.textContent.trim() === 'Configuración' && p.$('.aj2-mtit')?.textContent === 'WhatsApp', true);
+  comprobar('y lo de ese apartado', /Cómo se ve la pestaña WhatsApp/.test(p.$('.aj2-cont')?.textContent || ''), true);
+  p.$('.aj2-volver')?.click(); await espera(20);
+  comprobar('«‹ Configuración» vuelve a la lista', aj()?.classList.contains('aj-lista'), true);
+  await p.ev('pintarAjustes(true)'); await espera(60);
+  comprobar('al refrescarse sigue en la lista', aj()?.classList.contains('aj-lista'), true);
+  await p.ev("avpIrAjustes('datos')"); await espera(80);
+  comprobar('un enlace a un apartado va directo a él', !aj()?.classList.contains('aj-lista') && p.$('.aj2-mtit')?.textContent === 'Tus datos', true);
+  await ir(p, 'ajustes'); await espera(80);
+  comprobar('volver a tocar Configuración en el menú lleva a la lista', aj()?.classList.contains('aj-lista'), true);
+  await p.ev("ajIrA('whatsapp', 'Cómo se ve la pestaña WhatsApp')"); await espera(120);
+  comprobar('el buscador, desde la lista, abre el apartado que toca', !aj()?.classList.contains('aj-lista') && p.$('.aj2-mtit')?.textContent === 'WhatsApp', true);
+  await ir(p, 'ajustes'); await espera(80);
+  comprobar('las reglas del menú de arriba ya no tocan el de Configuración', /\n\s*nav\{order:3/.test(fs.readFileSync(INDEX, 'utf8')), false);
+  // El aviso de prueba dice algo al momento y luego lo que ha pasado
+  await p.ev("avpIrAjustes('movil')"); await espera(80);
+  const caja = p.$('#aj-movil');
+  if (caja){
+    caja.insertAdjacentHTML('beforeend', '<button type="button" id="t-probar" data-avpm="probar">Probar</button>' + (p.$('#msgavpm') ? '' : '<span id="msgavpm"></span>'));
+    p.w.eval(`window.__rpc = supabase.rpc; supabase.rpc = (fn, a) => fn === 'mt_panel_push_probar' ? Promise.resolve({ data: { ok: false, motivo: 'espera' } }) : window.__rpc(fn, a);`);
+    p.$('#t-probar').click();
+    comprobar('al tocar «Mandarme un aviso de prueba» dice «Enviando…» al momento', p.$('#msgavpm')?.textContent, 'Enviando…');
+    await espera(30);
+    comprobar('y luego lo que ha pasado', /Espera unos segundos/.test(p.$('#msgavpm')?.textContent || ''), true);
+    p.w.eval('supabase.rpc = window.__rpc');
+  }
+  await espera(30); p.w.close();
+});
+
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
 if (MAL) console.log('  Algo se pierde al refrescar. NO despliegues.\n');
 process.exit(MAL ? 1 : 0);
