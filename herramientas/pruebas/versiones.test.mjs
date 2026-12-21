@@ -166,6 +166,12 @@ test('publicar para si siguen las pruebas de la versión anterior (pruebas/produ
   assert.throws(() => publicar(repo, 'Con las pruebas viejas', sin), /pruebas\/produccion/);
 });
 
+test('publicar deja pruebas/produccion/ si el panel de la raíz no cambia (solo la demo)', () => {
+  const { repo } = repoDeJuguete();
+  escribir(repo, 'pruebas/produccion/navegador.mjs', 'x'); escribir(repo, 'demo/index.html', 'demo nueva'); commit(repo, 'c2');
+  assert.equal(publicar(repo, 'Solo la demo', sin).etiqueta, 'panel-v2');
+});
+
 test('montar: staging no se rompe con una librería nueva; publicadas.json', () => {
   const { base, repo } = repoDeJuguete();
   escribir(repo, 'lib/b-2.0.js', 'nueva'); escribir(repo, 'lib/a.js', 'cambiada en main'); commit(repo, 'lib nueva');

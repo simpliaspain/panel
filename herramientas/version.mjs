@@ -169,7 +169,9 @@ export function publicar(repo, nota, { sinSubir = false, comprobar = true } = {}
   const actual = etiquetaEnProduccion(repo);
   const cambios = cambiosDeRaiz(repo, actual);
   if (!cambios.length) throw new Error(`La web de main es igual que ${actual}: no hay nada que publicar (¿falta copiar staging a la raíz?)`);
-  if (gitOk(repo, ['cat-file', '-e', 'HEAD:pruebas/produccion'])) {
+  // 21/12: solo cuando cambia el panel de la raíz (se ha copiado staging). Si solo cambia otra cosa (p. ej. la demo),
+  // pruebas/produccion/ siguen siendo las del index.html que se publica y se quedan.
+  if (gitOk(repo, ['cat-file', '-e', 'HEAD:pruebas/produccion']) && !gitOk(repo, ['diff', '--quiet', actual, 'HEAD', '--', 'index.html'])) {
     throw new Error('pruebas/produccion/ son las pruebas de la versión que se va: bórrala (las de pruebas/ pasan a ser las de producción) y vuelve a lanzarlo');
   }
   if (comprobar && fs.existsSync(path.join(repo, 'comprobar.mjs'))) {
