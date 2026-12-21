@@ -35,7 +35,7 @@ const m = { id: 'm1', asunto: 'Propuesta', adjuntos: [
 entorno.CO.real.hilos.push({ id: 'h1', mensajes: [m] });
 
 assert.deepEqual(P.crAdjOtros(m).map((a) => a.i), [1, 2, 3], 'los que no son imagen, con su número de adjunto');
-assert.deepEqual(P.crAdjParaZip(m).map((a) => a.i).sort(), [0, 1], 'en el .zip: sin el peligroso ni el enorme, con la foto');
+assert.deepEqual(P.crAdjParaZip(m).map((a) => a.i), [0, 1], 'en el .zip: sin el peligroso ni el enorme, con la foto');
 assert.equal(P.crTamano(900000), '642 KB'); assert.equal(P.crTamano(0), ''); assert.equal(P.crTamano(14 * 1048576), '10,2 MB');
 const html = P.crAdjuntosMsg(m);
 assert.ok(html.includes('data-cr="adj-bajar" data-id="m1" data-n="1"') && html.includes('Presupuesto 2027.pdf'), 'un botón por adjunto');
@@ -45,8 +45,17 @@ assert.ok(!html.includes('<script'), 'sin HTML del nombre');
 assert.ok(P.crAdjuntosMsg({ id: 'x', adjuntos: [{ nombre: '<img src=x onerror=1>.pdf', tipo: 'application/pdf' }] }).includes('&#60;img'), 'el nombre va escapado');
 console.log('OK  la lista: botones, peligrosos marcados, .zip y nombres escapados');
 
-const el = { getAttribute: () => null, setAttribute() {}, querySelector: () => null, isConnected: true, dataset: {} };
+// Un botón con su nombre y su tamaño, para ver «Descargando…» y que vuelve a lo de antes.
+const boton = () => { const n = { textContent: 'Presupuesto 2027.pdf' }, t = { textContent: '642 KB' }, at = {};
+  return { n, t, at, isConnected: true, dataset: {}, disabled: false, getAttribute: (k) => at[k] ?? null, setAttribute: (k, v) => { at[k] = v; },
+    querySelector: (q) => (q === '.cr-adjt' ? t : q === '.cr-adjn' ? n : null) }; };
+const el = boton();
+let durante = '';
+const antes = respuesta; respuesta = () => { durante = el.t.textContent + '|' + el.at['aria-busy']; return antes(); };
 await P.crBajarAdjunto('m1', 1, el);
+respuesta = antes;
+assert.equal(durante, 'Descargando…|true', 'mientras baja, «Descargando…» en el tamaño');
+assert.equal(el.t.textContent + '|' + el.n.textContent + '|' + el.at['aria-busy'], '642 KB|Presupuesto 2027.pdf|false', 'y luego vuelve como estaba');
 assert.equal(pedidos.at(-1).url, 'https://n8n.example/webhook/mt/correo/adjunto?m=m1&n=1&d=1'); assert.equal(pedidos.at(-1).auth, 'Bearer tok');
 assert.equal(guardados.length, 1); assert.equal(guardados[0].type, 'application/octet-stream');
 console.log('OK  descargar: pide &d=1 con la sesión y lo guarda como archivo (application/octet-stream)');
@@ -74,6 +83,17 @@ let vez = 0; guardados.length = 0;
 respuesta = () => (++vez === 1 ? { ok: false, status: 502, json: async () => ({ error: 'Se cortó.' }) } : { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('hola').buffer });
 await P.crBajarTodos('m1', el);
 assert.equal(guardados.length, 1); assert.equal(guardados[0].type, 'application/zip');
-assert.match(avisos.at(-1), /^No van en el \.zip: «/);
+assert.match(avisos.at(-1), /^No van en el \.zip: «factura\.pdf\.exe» \(descárgalo aparte\); «enorme\.zip» \(más de 10 MB\); «/);
+console.log('OK  .zip: dice también lo que se queda fuera (peligroso, más de 10 MB)');
+await P.crBajarAdjunto('m9', 0, el); assert.match(avisos.at(-1), /ha cambiado/);
+const muchos = { id: 'm2', asunto: 'x', adjuntos: Array.from({ length: 45 }, (_, i) => ({ nombre: `f${i}.pdf`, tipo: 'application/pdf', bytes: 1000 })) };
+entorno.CO.real.hilos.push({ id: 'h2', mensajes: [muchos] });
+const n0 = pedidos.length; await P.crBajarAdjunto('m2', 42, el);
+assert.equal(pedidos.length, n0); assert.match(avisos.at(-1), /demasiados adjuntos/);
+const grandes = { id: 'm3', asunto: 'x', adjuntos: Array.from({ length: 6 }, (_, i) => ({ nombre: `g${i}.pdf`, tipo: 'application/pdf', bytes: 13 * 1024 * 1024 })) };
+entorno.CO.real.hilos.push({ id: 'h3', mensajes: [grandes] });
+const n1 = pedidos.length; await P.crBajarTodos('m3', boton());
+assert.equal(pedidos.length - n1, 5, 'el .zip para antes de 50 MB (13 MB del buzón son ~9,5 MB de archivo)'); assert.match(avisos.at(-1), /g5\.pdf» \(el \.zip pasaría de 50 MB/);
+console.log('OK  correo que cambió, más de 40 adjuntos y .zip de más de 50 MB: se avisa y no se pide');
 console.log('OK  .zip: lo que se pudo bajar, y avisa de lo que no');
 console.log('OK  correo-adjuntos');
