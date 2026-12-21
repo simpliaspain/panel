@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 3 · 21/12/2026
+Demo pública al día con el panel actual y números de un coworking mediano
+
 ## Panel 2 · 19/12/2026
 Avisos de lo nuevo: una tarjeta con cada mensaje de WhatsApp o lead nuevo, en cualquier pantalla, y «Hay cambios nuevos: actualizar» si llega algo mientras escribes. Una franja avisa si te quedas sin conexión. Si la sesión caduca con algo a medias, puedes volver a entrar sin perder lo escrito. Las notas de un lead se juntan si dos personas escriben a la vez, y el correo a medias se guarda 7 días con «Recordar sesión».
 
