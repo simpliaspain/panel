@@ -8650,10 +8650,13 @@ function plCardWeb(p, w, { actual, boton, selector, uso }){
   const W = PL_WEB, ic = n => W.iconos?.[n] || '';
   const pr = plPrecioWeb(w, p.codigo), co = PL.cobro || {};
   const cr = p.codigo === 'centro' && (PL.info.escalones || []).length ? plEscalon() : w.creditos;
+  // 21/12: «Recomendado» solo sin plan o con Free, como en la web (Planes.tsx).
+  const tuPlan = (PL.info || {}).plan || co.plan || 'gratis';
+  const recom = w.destacado && tuPlan === 'gratis';
   const equiv = cr == null ? '' : (p.codigo === 'gratis' ? W.textos.equivChat : W.textos.equiv)
     .replace('{c}', plMil(Math.floor(cr / 100))).replace('{m}', plMil(Math.floor(cr / 11 / 100) * 100));
   return `<div class="pl-pcard pl-pweb ${actual ? 'on' : ''} ${p.codigo === 'a_medida' ? 'oscuro' : ''}" data-plan="${esc(p.codigo)}">
-    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : w.destacado ? `<span class="pl-recom">${esc(W.textos.recomendado || '')}</span>` : ''}</div>
+    <div class="pl-pcab"><h3>${esc(w.nombre)}</h3>${actual ? '<span class="pl-tuyo">Tu plan</span>' : recom ? `<span class="pl-recom">${esc(W.textos.recomendado || '')}</span>` : ''}</div>
     <p class="pl-ppara">${esc(w.para)}</p>
     <p class="pl-pgrande">${pr.tachado ? `<s>${esc(pr.tachado)}</s>` : ''}<span>${esc(pr.grande)}</span>${pr.alMes ? `<small>${esc(W.textos.alMes)}</small>` : ''}</p>
     ${pr.nota ? `<p class="pl-pnota">${esc(pr.nota)}</p>` : ''}
