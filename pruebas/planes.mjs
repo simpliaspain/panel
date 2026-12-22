@@ -139,7 +139,13 @@ function cliente(o = {}){
       case 'mt_chat_web_instalacion': return { ok: true, clave: 'cw_x', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_x" async></script>',
         origenes: ['https://gratis.es', 'https://www.gratis.es'], web: 'https://gratis.es', interruptor: 'todos', confirmada: st.estado === 'confirmada', detectado: st.detectado };
       case 'mt_mis_chats_web': return { ok: true, conversaciones: [{ id: 'c1', primera_en: ahora(), ultima_en: ahora(), mensajes: 2, origen: 'https://gratis.es', pagina: 'https://gratis.es/precios', plan, prueba: false, ultimo: '¿Precio del despacho?', lead: { nombre: 'Ana Ruiz', email: 'ana@x.es', telefono: '+34600000000' } }] };
-      case 'mt_mi_chat_web': return { ok: true, conversacion: { id: 'c1', primera_en: ahora() }, mensajes: [{ rol: 'visitante', texto: '¿Precio del despacho?', creado_en: ahora() }, { rol: 'asistente', texto: 'Desde 350 € al mes.', creado_en: ahora(), sin_ia: false }] };
+      // 22/12: el equipo toma el control del chat. Sin st.chatEq, el servidor aún no lo trae.
+      case 'mt_chat_web_tomar': st.chatEq = { ...st.chatEq, tomada: a.p_tomar, por: a.p_tomar ? 'Tú' : null }; return rpc('mt_mi_chat_web');
+      case 'mt_chat_web_escribir': st.chatEnvios = (st.chatEnvios || 0) + 1; if (st.chatFalla) return { ok: false, mensaje: 'No se ha enviado. Inténtalo de nuevo.' };
+        (st.chatMas ||= []).push({ rol: 'equipo', texto: a.p_texto, por: 'Tú', creado_en: ahora() }); return rpc('mt_mi_chat_web');
+      case 'mt_mi_chat_web': if (st.chatEq) return { ok: true, conversacion: { id: 'c1', primera_en: ahora(), equipo: { ...st.chatEq } },
+        mensajes: [{ rol: 'visitante', texto: '¿Precio del despacho?', creado_en: ahora() }, ...(st.chatMas || [])] };
+        return { ok: true, conversacion: { id: 'c1', primera_en: ahora() }, mensajes: [{ rol: 'visitante', texto: '¿Precio del despacho?', creado_en: ahora() }, { rol: 'asistente', texto: 'Desde 350 € al mes.', creado_en: ahora(), sin_ia: false }] };
       case 'mt_mis_conexiones': { const m = lim.modulos; const tiene = k => m === null || m.includes(k);
         return { ok: true, slug: 'gratis-es', plan, puede_cambiar: st.puede, autoservicio: auto,
           chat: { modulo: tiene('chat_web'), hay: true, interruptor: 'todos', confirmada: true, detectado: st.detectado },
@@ -1249,6 +1255,41 @@ await seccion('06w · Tu asistente en una sola pantalla (Free, Individual y Equi
   await clic(s, s.$('.pl-cwtabs [data-c="chats"]'), 150);
   comprobar('y vuelve a las conversaciones', !!s.$('#pl-linea') + '|' + s.$('.pl-cwtabs .on')?.textContent, 'false|Conversaciones');
   s.w.close();
+});
+
+await seccion('Chat web: el equipo toma el control (22/12)', async () => {
+  const abrirChat = async p => { await clic(p, p.$('nav button[data-v="chatweb"]'), 150); await clic(p, p.$('.pl-cit'), 150); };
+  let p = await entrar(cliente({ estado: 'confirmada' })); await abrirChat(p);
+  comprobar('si el servidor no lo trae, no sale nada', !!p.$('[data-pl="cwtomar"]') + '|' + !!p.$('#cw-txt') + '|' + !!p.$('.cw-nota'), 'false|false|false');
+  p.w.close();
+  const cli = cliente({ estado: 'confirmada' }), c = cli.st;
+  Object.assign(c, { chatEq: { tomada: false, por: null, en_linea: true }, chatMas: [] });
+  p = await entrar(cli); await abrirChat(p);
+  comprobar('con el visitante en la web, «Tomar el control» y sin caja de escribir', !!p.$('[data-pl="cwtomar"]') + '|' + !!p.$('#cw-txt'), 'true|false');
+  await clic(p, p.$('[data-pl="cwtomar"]'), 80);
+  comprobar('al tomarlo, sale la caja y el botón de devolverlo', !!p.$('#cw-txt') + '|' + !!p.$('[data-pl="cwdevolver"]'), 'true|true');
+  c.chatFalla = true;
+  escribir(p.w, p.$('#cw-txt'), 'Hola, soy Clara'); await clic(p, p.$('[data-pl="cwenviar"]'), 80);
+  comprobar('si falla, lo dice y no pierde lo escrito', p.$('#cw-aviso')?.textContent + '|' + p.$('#cw-txt').value, 'No se ha enviado. Inténtalo de nuevo.|Hola, soy Clara');
+  c.chatFalla = false;
+  await clic(p, p.$('[data-pl="cwenviar"]'), 80);
+  comprobar('al enviarlo, sale como del equipo y la caja se vacía', /Hola, soy Clara/.test(p.$('.pl-b.e')?.textContent) + '|' + p.$('#cw-txt').value, 'true|');
+  escribir(p.w, p.$('#cw-txt'), 'a medias'); c.chatMas.push({ rol: 'visitante', texto: '<b>Gracias</b>', creado_en: ahora() });
+  await espera(4400);
+  comprobar('lo que escribe el visitante llega solo, sin borrar lo que está a medias', [...p.$$('.pl-b.v')].pop().firstChild.textContent + '|' + p.$('#cw-txt').value, '<b>Gracias</b>|a medias');
+  const caja = p.$('#cw-txt'); c.chatMas.push({ rol: 'visitante', texto: 'Otra cosa', creado_en: ahora() }); await espera(4400);
+  comprobar('y la caja de escribir es la misma (el móvil no cierra el teclado)', p.$('#cw-txt') === caja, true);
+  const antes = c.chatEnvios; p.$('[data-pl="cwenviar"]').click(); p.$('[data-pl="cwenviar"]').click(); await espera(80);
+  comprobar('dos clics seguidos lo mandan una vez', c.chatEnvios - antes, 1);
+  escribir(p.w, p.$('#cw-txt'), 'para luego'); c.chatEq.en_linea = false; await espera(4400);
+  comprobar('si se va mientras escribes, el texto se queda y no se puede enviar', p.$('#cw-txt')?.value + '|' + p.$('[data-pl="cwenviar"]')?.disabled + '|' + !!p.$('.cw-nota'), 'para luego|true|true');
+  c.chatEq.en_linea = true; await espera(10400);
+  comprobar('y si vuelve, se puede enviar', p.$('#cw-txt')?.value + '|' + p.$('[data-pl="cwenviar"]')?.disabled, 'para luego|false');
+  await clic(p, p.$('[data-pl="cwdevolver"]'), 80);
+  comprobar('devolverlo quita la caja', !!p.$('#cw-txt') + '|' + !!p.$('[data-pl="cwtomar"]'), 'false|true');
+  c.chatEq = { tomada: false, por: null, en_linea: false }; await espera(4400);
+  comprobar('si se va de la web, se dice y no se puede tomar', !!p.$('.cw-nota') + '|' + !!p.$('[data-pl="cwtomar"]'), 'true|false');
+  p.w.close();
 });
 
 await seccion('Web que no se deja leer: lo dice, deja reintentarlo y se puede escribir a mano (10b)', async () => {

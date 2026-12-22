@@ -697,6 +697,10 @@ await seccion('Latido · De qué te preguntan (SQL 490)', async () => {
   comprobar('las preguntas, con cuántas veces y su tema',
     /«¿Tenéis parking para motos\?»\s*Parking[^]*?2 veces/.test(textoDe(p, '#p-nosupo')), true);
   comprobar('sin «Tu asistente», sin el botón a «Lo que sabe»', !!p.$('#pq-saber'), false);
+  // 22/12 (usuario): el Latido limpio enseña todos los bloques, en el orden de siempre y sin botón de más o menos datos
+  const orden = ['.kpis', '.lat-graf', '#psen', '#p-servicio', '#p-ubicacion', '#p-numeros', '#p-temasq', '#p-nosupo', '.mapa', '.feed'].map(s => p.$('.lat ' + s)).filter(Boolean);
+  comprobar('los bloques, en su orden de siempre', orden.length >= 6 && orden.every((e, i) => !i || !!(orden[i - 1].compareDocumentPosition(e) & 4)), true);
+  comprobar('sin elegir entre más y menos datos', !!p.$('#lat-mas'), false);
   p.$('#p-nosupo .dem-quien')?.click();
   await espera(TIC);
   comprobar('pulsar a quien preguntó abre su conversación', p.$('#modal')?.style.display, 'block');
@@ -2061,6 +2065,59 @@ await seccion('Panel 10 · empresa sin plan', async () => {
   const PME_RAW = p.ev("pmeCaja({ ok: true, modulo: true, puede: true, paginas: [], claves: [] })");
   comprobar('la tarjeta de Meta Ads sale entera, sin código a la vista', /Make o Zapier/.test(PME_RAW) + '|' + /\$\{/.test(PME_RAW + p.$('#vista').innerHTML), 'true|false');
   comprobar('y no llama a pagos', INVOCADAS.some(i => /^planes-/.test(i[0])), false);
+  p.w.close();
+});
+
+// 22/12: Configuración › Plantillas de WhatsApp. Solo para empresas con WhatsApp por la app de Simplia en Meta.
+await seccion('Plantillas de WhatsApp', async () => {
+  const pedidas = [], META = [
+    { nombre: 'oferta_navidad', idioma: 'es', categoria: 'MARKETING', estado: 'rechazada', motivo: 'TAG_CONTENT_MISMATCH', cuerpo: 'Hola {{1}}, <b>mira</b> esto.' },
+    { nombre: 'recordatorio_visita', idioma: 'es', categoria: 'UTILITY', estado: 'aprobada', cuerpo: 'Hola {{1}}, tu visita es el {{2}}.' }];
+  let sale = true, contesta = null;
+  const rpc = (n, a) => n === 'mt_resumen_servicio' ? [{ slug: 'oficinasya', nombre: 'Oficinas YA!', puede_escribir: true, ajustes: {} }] : n === 'mt_wa_plantillas_sale' ? { sale, numero: '34600000000', puede_crear: true }
+    : n === 'mt_wa_plantillas_pedir' ? (pedidas.push(a), { ok: true, peticion: a.p_accion }) : rpcCliente(n, a);
+  const abrir = async () => {
+    const p = await entrarCliente(1400, rpc);
+    p.w.__auth = { data: { session: { access_token: 'x' } } }; p.ev('supabase.auth.getSession = async () => window.__auth');
+    p.w.fetch = async (u, o) => /panel\/plantillas/.test(String(u))
+      ? { ok: true, status: 200, json: async () => JSON.parse(o.body).peticion === 'listar' ? { ok: true, plantillas: META } : contesta } : { ok: true, status: 200, json: async () => ({}), text: async () => '' };
+    await ir(p, 'ajustes'); await espera(80); return p;
+  };
+  sale = false; let p = await abrir();
+  comprobar('sin WhatsApp por Meta no sale el apartado', p.$('[data-aj="plantillas"]'), null); p.w.close();
+
+  sale = true; p = await abrir();
+  comprobar(EN_RAIZ ? 'también sale en producción' : 'sale el apartado', !!p.$('[data-aj="plantillas"]'), true);
+  p.$('[data-aj="plantillas"]').click(); await espera(120);
+  const caja = () => p.$('#aj-plantillas'), nombres = () => [...caja().querySelectorAll('.wap-fila b')].map(b => b.textContent).filter(t => /_/.test(t)).join();
+  comprobar('la lista de Meta', nombres(), 'oferta_navidad,recordatorio_visita');
+  comprobar('el motivo del rechazo, en su fila', caja().querySelector('.wap-mot')?.textContent, 'Motivo: el texto no encaja con la categoría');
+  comprobar('el texto de Meta no se pinta como código', caja().querySelector('.wap-det b'), null);
+
+  const escribir = (s, v) => { const i = caja().querySelector(s); i.value = v; i.dispatchEvent(new p.w.Event('input', { bubbles: true })); };
+  const enviar = async () => { caja().querySelector('form').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(120); };
+  const falta = k => caja().querySelector(`[data-waperr="${k}"]`)?.textContent.trim();
+  const creadas = () => pedidas.filter(a => a.p_accion === 'crear');
+  caja().querySelector('[data-wap="nueva"]').click(); await espera(30);
+  await enviar();
+  comprobar('sin nombre, lo dice junto al nombre y no se manda', /Ponle un nombre/.test(falta('nombre')) + '|' + creadas().length, 'true|0');
+  escribir('#wap-nombre', 'Aviso de Visita'); escribir('#wap-cuerpo', 'Hola {{1}}, te esperamos.');
+  comprobar('el nombre, como lo guarda Meta', caja().querySelector('#wap-nombre-ver').textContent, 'Se guarda como aviso_de_visita');
+  await enviar();
+  comprobar('sin ejemplo, lo dice junto a los ejemplos y no se manda', /Pon un ejemplo/.test(falta('ejemplos')) + '|' + creadas().length, 'true|0');
+  escribir('[data-wap-ej="1"]', 'Marta');
+  comprobar('la vista previa lleva el ejemplo', caja().querySelector('#wap-previa').textContent, 'Hola Marta, te esperamos.');
+  contesta = { ok: false, error: 'meta', titulo: 'Nombre repetido', mensaje: 'Usa otro.' }; await enviar();
+  comprobar('si Meta no la acepta, se dice y lo escrito sigue', /Meta no la ha aceptado: Nombre repetido\. Usa otro\./.test(falta('meta')) + '|' + caja().querySelector('#wap-cuerpo').value, 'true|Hola {{1}}, te esperamos.');
+  contesta = { ok: true, nombre: 'aviso_de_visita', estado: 'pendiente', id: '1' }; await enviar();
+  comprobar('lo que se manda', JSON.stringify(creadas().at(-1)?.p_datos), JSON.stringify({ nombre: 'aviso_de_visita', categoria: 'UTILITY', idioma: 'es', cuerpo: 'Hola {{1}}, te esperamos.', ejemplos: ['Marta'] }));
+  comprobar('vuelve a la lista con la nueva arriba, aunque Meta aún no la traiga', nombres(), 'aviso_de_visita,oferta_navidad,recordatorio_visita');
+  caja().querySelector('[data-wap="nueva"]').click(); await espera(30);
+  comprobar('la siguiente empieza en blanco', caja().querySelector('#wap-nombre').value + caja().querySelector('#wap-cuerpo').value, '');
+  // «Sin respuesta» y «Fricción» van antes que «Interés»: en el móvil solo se ve la primera etiqueta.
+  comprobar('en la lista de WhatsApp, lo que pide atención va primero', p.ev(`(() => { const d = document.createElement('div');
+    d.innerHTML = filaC({ user_ref: 'z', nombre: 'Z', mensajes: 1, interes: true, contacto: true, sin_respuesta: true, friccion: true }); return [...d.querySelectorAll('.pmarcas .pill')].map(x => x.textContent).join(); })()`),
+    'Sin respuesta,Fricción,Interés,Contacto');
   p.w.close();
 });
 
