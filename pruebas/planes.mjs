@@ -85,7 +85,8 @@ function cliente(o = {}){
   function rpc(fn, a){
     LLAMADAS.push([fn, a]);
     switch (fn){
-      case 'mt_mi_config': return [{ slug: 'gratis-es', nombre: 'Centro Gratis', rol: 'admin', puede_escribir: st.puede, ajustes: {} }];
+      case 'mt_ver_como': return true;
+      case 'mt_mi_config': return [{ slug: 'gratis-es', nombre: 'Centro Gratis', rol: 'admin', puede_escribir: st.puede, es_operador: !!o.operador, ajustes: {} }];
       case 'mt_mi_plan': return { ok: true, slug: 'gratis-es', plan, nombre: lim.nombre, estado: o.estadoPlan || 'activo', conversaciones: lim.conversaciones,
         centros: lim.centros, usuarios: lim.usuarios, modulos: lim.modulos, usadas: o.usadas ?? 41, sin_ia: 0, recargas: 0, quedan: 9,
         usuarios_usados: 1, centros_usados: 1, autoservicio: auto, puede_cambiar: st.puede, planes: PLANES, ...(o.creditos || {}) };
@@ -138,7 +139,8 @@ function cliente(o = {}){
       case 'mt_chat_web_vista_cambiar': st.vista = a.p_accion === 'apagar' ? null : (a.p_accion === 'regenerar' || !st.vista) ? 'v' + String(++st.pid).padStart(48, '0') : st.vista;
         return { ok: true, activa: !!st.vista, token: st.vista, puede_cambiar: st.puede, quedan: 20, tope: 20 };
       case 'mt_chat_web_prueba_sesion': return { ok: true, sesion: 'p' + 'a'.repeat(64), clave: 'cw_x', quedan: 20, tope: 20 };
-      case 'mt_chat_web_instalacion': return { ok: true, clave: 'cw_x', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_x" async></script>',
+      case 'mt_chat_web_instalacion': if (plan === 'a_medida') return o.chat ? { ok: true, interruptor: o.chat } : { ok: false, error: 'sin_chat' };
+        return { ok: true, clave: 'cw_x', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_x" async></script>',
         origenes: ['https://gratis.es', 'https://www.gratis.es'], web: 'https://gratis.es', interruptor: 'todos', confirmada: st.estado === 'confirmada', detectado: st.detectado };
       case 'mt_mis_chats_web': return { ok: true, conversaciones: [{ id: 'c1', primera_en: ahora(), ultima_en: ahora(), mensajes: 2, origen: 'https://gratis.es', pagina: 'https://gratis.es/precios', plan, prueba: false, ultimo: '¿Precio del despacho?', lead: { nombre: 'Ana Ruiz', email: 'ana@x.es', telefono: '+34600000000' } }] };
       // 22/12: el equipo toma el control del chat. Sin st.chatEq, el servidor aún no lo trae.
@@ -251,6 +253,20 @@ const visibles = p => p.$$('nav button.pl-nav').filter(b => !b.hidden).map(b => 
 const cx = async (p, id, ms = 150) => { if (p.$('#cx-lista')) return clic(p, p.$(`#cx-lista [data-c="${id}"]`), ms); await p.ev(`plIrConexiones('${id}')`); await espera(ms); };
 const filasCx = p => p.ev('cxFilas().map(f => f.id).join()');
 const llamo = fn => LLAMADAS.filter(x => x[0] === fn);
+
+await seccion('A medida con el chat de la web encendido: sale Chat web', async () => {
+  const p = await entrar(cliente({ plan: 'a_medida', auto: false, chat: 'todos' }));
+  comprobar('sale en el menú', visibles(p), 'chatweb,conexiones');
+  await clic(p, p.$('nav button[data-v="chatweb"]'), 150);
+  comprobar('y se abren sus conversaciones', p.$$('.pl-cit').length > 0, true);
+  const q = await entrar(cliente({ plan: 'a_medida', auto: false, chat: 'pruebas' }));
+  comprobar('en pruebas, al cliente no le sale', visibles(q), 'conexiones');
+  const o = await entrar(cliente({ plan: 'a_medida', auto: false, chat: 'pruebas', operador: true }));
+  await o.ev("opEntrar('gratis-es')"); await espera(150);   // el equipo de Simplia elige primero la empresa
+  comprobar('en pruebas, al equipo de Simplia sí', visibles(o), 'chatweb,conexiones');
+  await o.ev("avpIr({ ir_a: { v: 'chatweb', ref: 'web:x', chat: 'c1' } })"); await espera(200);
+  comprobar('y el aviso abre su conversación', o.$$('.pl-cit').length > 0, true);
+});
 
 await seccion('Oficinas YA (A medida, sin alta): nada nuevo', async () => {
   const p = await entrar(cliente({ plan: 'a_medida', auto: false }));

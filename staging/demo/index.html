@@ -7834,7 +7834,7 @@ const plNombrePlan = (codigo, nombre) => PL_PLAN[codigo] || nombre || codigo;
 const PL_DIAS = [['1', 'Lunes'], ['2', 'Martes'], ['3', 'Miércoles'], ['4', 'Jueves'], ['5', 'Viernes'], ['6', 'Sábado'], ['7', 'Domingo']];
 const PL = {};
 function plReset(){
-  Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, ir: null, turno: 0,
+  Object.assign(PL, { slug: null, info: null, alta: null, auto: false, ver: false, cw: false, ir: null, turno: 0,
     fuentes: null, excluir: null, rev: null, cambios: null, guardando: false, guardado: false,
     asp: null, aspEdit: null, inst: null, prueba: null, eqTurno: 0,
     releyendo: false, habla: null, hablaEdit: null, hablaSucio: false, aspSucio: false, 
@@ -7865,6 +7865,13 @@ const plFallo = (r, txt) => `<div class="panel"><div class="vacio">${esc(r?.mens
   <div style="margin-top:14px"><button class="btn corto" type="button" data-pl="reintentar">Reintentar</button></div></div></div>`;
 
 /* ---------- al entrar en una empresa: qué se ve ---------- */
+// 22/12: en A medida no hay menú de planes, pero sí Chat web si lo tiene encendido (en pruebas, solo para el equipo de Simplia).
+async function plChatAMedida(slug){
+  const pide = () => plRpc('mt_chat_web_instalacion', { p_slug: slug });
+  let r = await pide();
+  if (!r.ok && r.error === 'red') r = await pide();
+  return !!r.ok && (r.interruptor === 'todos' || (r.interruptor === 'pruebas' && !!TENANT?.es_operador));
+}
 async function plPreparar(){
   plReset();
   document.getElementById('plFranja')?.remove();
@@ -7873,13 +7880,16 @@ async function plPreparar(){
   if (!slug) return;
   plPruebaTraer();
   plEntrar(slug);   // 380-381: reactivar Free en pausa y avisar de lo que se va a borrar
-  const pide = Promise.all([plRpc('mt_mi_plan', { p_slug: slug }), plRpc('mt_alta_estado', { p_slug: slug })]).then(([pl, al]) => {
+  const plan = plRpc('mt_mi_plan', { p_slug: slug });
+  const pide = Promise.all([plan, plRpc('mt_alta_estado', { p_slug: slug }), plan.then(x => x.plan === 'a_medida' && plChatAMedida(slug))]).then(([pl, al, cw]) => {
     if (PL.slug !== slug || TENANT?.slug !== slug) return;
     PL.info = pl.ok ? pl : null;
     PL.alta = PLANES_ABIERTOS && al.ok && al.autoservicio ? al : null;
     PL.auto = !!PL.alta;
     PL.ver = PL.auto || PLANES_ABIERTOS && ['gratis', 'centro', 'red'].includes(PL.info?.plan);
+    PL.cw = !!cw;
     plMenu();
+    if (PL.cw && VISTA === 'chatweb') plPintar('chatweb');   // se abrió desde un aviso antes de saberlo
     if (VISTA === 'ajustes' && !AJ_SUCIO) pintarAjustes(true);   // 15/12: «Tu equipo» de Configuración depende del plan, que llega ahora
     if (PL.ver && ['impago', 'lanzamiento'].includes(PL.info?.estado)) plCobroMirar();   // 555: la franja de «No hemos podido cobrarte»
   });
@@ -7953,7 +7963,7 @@ document.addEventListener('click', e => {
 
 function plMenu(){
   // 03/12: «Conexiones» para todas las empresas (lleva lo que era Configuración › Integraciones).
-  const ver = { asistente: PL.auto, chatweb: PL.ver, conexiones: !!PL.slug && PL.info?.plan !== 'gratis' && !cxEnPantallas(),   // 15/12: en Individual y Equipo, cada cosa en su pantalla
+  const ver = { asistente: PL.auto, chatweb: PL.ver || PL.cw, conexiones: !!PL.slug && PL.info?.plan !== 'gratis' && !cxEnPantallas(),   // 15/12: en Individual y Equipo, cada cosa en su pantalla
       // 09/12 (usuario): Conexiones no sale en Free
     plan: PL.ver && !!PL.info };   // 15/12 (usuario): «Tu equipo» va en Configuración (plEquipoSale)
   document.querySelectorAll('nav .pl-nav').forEach(b => { b.hidden = !ver[b.dataset.v]; });
@@ -8083,7 +8093,7 @@ function plFrenar(v){
 addEventListener('beforeunload', e => { if (plEnAsis() && plHayCambios()){ e.preventDefault(); e.returnValue = ''; } });
 
 function plPintar(v, silencioso){
-  if (!PL.slug || (v === 'asistente' ? !PL.auto : v === 'conexiones' ? false : !PL.ver)){
+  if (!PL.slug || (v === 'asistente' ? !PL.auto : v === 'conexiones' ? false : v === 'chatweb' ? !(PL.ver || PL.cw) : !PL.ver)){
     const t = { asistente: 'Tu asistente', chatweb: 'Chat de la web', conexiones: 'Conexiones', equipo: 'Tu equipo', plan: 'Plan y uso' }[v];
     return pintaEn(`<div class="crm-cab"><h2>${t}</h2></div><div class="panel"><div class="vacio">Esta pantalla no está en tu cuenta.</div></div>`);
   }
