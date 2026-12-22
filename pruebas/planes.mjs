@@ -142,7 +142,7 @@ function cliente(o = {}){
       case 'mt_chat_web_instalacion': if (plan === 'a_medida') return o.chat ? { ok: true, interruptor: o.chat } : { ok: false, error: 'sin_chat' };
         return { ok: true, clave: 'cw_x', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_x" async></script>',
         origenes: ['https://gratis.es', 'https://www.gratis.es'], web: 'https://gratis.es', interruptor: 'todos', confirmada: st.estado === 'confirmada', detectado: st.detectado };
-      case 'mt_mis_chats_web': return { ok: true, conversaciones: [{ id: 'c1', primera_en: ahora(), ultima_en: ahora(), mensajes: 2, origen: 'https://gratis.es', pagina: 'https://gratis.es/precios', plan, prueba: false, ultimo: '¿Precio del despacho?', lead: { nombre: 'Ana Ruiz', email: 'ana@x.es', telefono: '+34600000000' } }] };
+      case 'mt_mis_chats_web': return { ok: true, conversaciones: [{ id: 'c1', primera_en: ahora(), ultima_en: ahora(), mensajes: 2, origen: 'https://gratis.es', pagina: 'https://gratis.es/precios', plan, prueba: false, ultimo: '¿Precio del despacho?', ...(st.chatLista || {}), lead: { nombre: 'Ana Ruiz', email: 'ana@x.es', telefono: '+34600000000' } }] };
       // 22/12: el equipo toma el control del chat. Sin st.chatEq, el servidor aún no lo trae.
       case 'mt_chat_web_tomar': st.chatEq = { ...st.chatEq, tomada: a.p_tomar, por: a.p_tomar ? 'Tú' : null }; return rpc('mt_mi_chat_web');
       case 'mt_chat_web_escribir': st.chatEnvios = (st.chatEnvios || 0) + 1; (st.chatPets ||= []).push(a.p_peticion); if (st.chatFalla) return { ok: false, mensaje: 'No se ha enviado. Inténtalo de nuevo.' };
@@ -1308,6 +1308,24 @@ await seccion('Chat web: el equipo toma el control (22/12)', async () => {
   comprobar('devolverlo quita la caja', !!p.$('#cw-txt') + '|' + !!p.$('[data-pl="cwtomar"]'), 'false|true');
   c.chatEq = { tomada: false, por: null, en_linea: false }; await espera(4400);
   comprobar('si se va de la web, se dice y no se puede tomar', !!p.$('.cw-nota') + '|' + !!p.$('[data-pl="cwtomar"]'), 'true|false');
+  p.w.close();
+});
+
+await seccion('Chat web: contestar a quien ya se ha ido, por correo (22/12, SQL 632)', async () => {
+  const cli = cliente({ estado: 'confirmada' }), c = cli.st;
+  Object.assign(c, { chatEq: { tomada: false, por: null, en_linea: false, puede: true, pide: ahora(), correo: 'ana<b>@x.es' }, chatMas: [], chatLista: { en_linea: false, pide: false, espera: true } });
+  const p = await entrar(cli); await clic(p, p.$('nav button[data-v="chatweb"]'), 150);
+  comprobar('en la lista sigue marcado', p.$('.pl-cit time')?.textContent, 'Pide una persona');
+  await clic(p, p.$('.pl-cit'), 150);
+  comprobar('dice que se ha ido y dónde le llegará', /^Quiere hablar con una persona\. Lo ha pedido a las .*\. Ya no está en la web\. Si le contestas, le llegará a ana<b>@x\.es\.$/.test(p.$('.cw-nota')?.textContent), true);
+  comprobar('y el botón es «Contestar»', p.$('[data-pl="cwtomar"]')?.textContent, 'Contestar');
+  await clic(p, p.$('[data-pl="cwtomar"]'), 80);
+  comprobar('se puede escribir', !!p.$('#cw-txt') + '|' + p.$('[data-pl="cwenviar"]')?.disabled + '|' + /^Ya no está en la web: le llegará a /.test(p.$('.cw-nota')?.textContent), 'true|false|true');
+  escribir(p.w, p.$('#cw-txt'), 'Hola, Ana'); await clic(p, p.$('[data-pl="cwenviar"]'), 80);
+  const pies = () => [...p.$$('.pl-b.e')].map(x => x.querySelector('time').textContent.split(' · ').pop()).join('|');
+  const msj = correo => ({ rol: 'equipo', texto: 'Hola', por: 'Tú', entregado: false, correo, creado_en: ahora() });
+  c.chatMas = [msj('enviado'), msj('fallido'), msj('pendiente'), msj(undefined)]; await espera(10400);
+  comprobar('cada mensaje dice cómo le ha llegado, y se pone al día solo', pies(), 'enviado por correo|el correo no ha salido|le llegará por correo|no le ha llegado');
   p.w.close();
 });
 
