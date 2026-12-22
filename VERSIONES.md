@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 10 · 22/12/2026
+El panel se puede poner en la pantalla de inicio del móvil y mandar avisos (se activan en Configuración, Avisos al móvil), con campana de avisos y barra de pestañas abajo. Lo que no se puede guardar por mala cobertura se dice, «Descargar mis datos» sale completo y «atrás» vuelve a la pantalla de antes. «Conexiones» reúne las integraciones, el correo y Meta Ads. Buscador en el Correo, Latido alineado y conversación de WhatsApp con menos ruido.
+
 ## Panel 9 · 22/12/2026
 Solo para el equipo de Simplia: el panel maestro ya no carga programas de otros sitios, ninguna otra web puede enseñarlo dentro de la suya y pide el código a quien tenga activado el segundo factor. Para los clientes no cambia nada.
 
