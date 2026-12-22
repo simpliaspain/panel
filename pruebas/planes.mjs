@@ -26,7 +26,9 @@ function comprobar(nombre, obtenido, esperado){
 const espera = ms => new Promise(r => setTimeout(r, ms));
 // 22/12: por trozos, para pasarla en paralelo: TROZO=2/4 node pruebas/… pasa solo las secciones 2, 6, 10…
 const [TR_I, TR_N] = (process.env.TROZO || '1/1').split('/').map(Number); let TR_K = 0;
+// SOLO='texto' node pruebas/planes.mjs → solo las secciones que lo llevan en el nombre
 async function seccion(nombre, fn){
+  if (process.env.SOLO && !nombre.includes(process.env.SOLO)) return;
   if (TR_K++ % TR_N !== TR_I - 1) return;
   console.log(`\n=== ${nombre} ===`);
   let reloj;
@@ -141,7 +143,7 @@ function cliente(o = {}){
       case 'mt_mis_chats_web': return { ok: true, conversaciones: [{ id: 'c1', primera_en: ahora(), ultima_en: ahora(), mensajes: 2, origen: 'https://gratis.es', pagina: 'https://gratis.es/precios', plan, prueba: false, ultimo: '¿Precio del despacho?', lead: { nombre: 'Ana Ruiz', email: 'ana@x.es', telefono: '+34600000000' } }] };
       // 22/12: el equipo toma el control del chat. Sin st.chatEq, el servidor aún no lo trae.
       case 'mt_chat_web_tomar': st.chatEq = { ...st.chatEq, tomada: a.p_tomar, por: a.p_tomar ? 'Tú' : null }; return rpc('mt_mi_chat_web');
-      case 'mt_chat_web_escribir': st.chatEnvios = (st.chatEnvios || 0) + 1; if (st.chatFalla) return { ok: false, mensaje: 'No se ha enviado. Inténtalo de nuevo.' };
+      case 'mt_chat_web_escribir': st.chatEnvios = (st.chatEnvios || 0) + 1; (st.chatPets ||= []).push(a.p_peticion); if (st.chatFalla) return { ok: false, mensaje: 'No se ha enviado. Inténtalo de nuevo.' };
         (st.chatMas ||= []).push({ rol: 'equipo', texto: a.p_texto, por: 'Tú', creado_en: ahora() }); return rpc('mt_mi_chat_web');
       case 'mt_mi_chat_web': if (st.chatEq) return { ok: true, conversacion: { id: 'c1', primera_en: ahora(), equipo: { ...st.chatEq } },
         mensajes: [{ rol: 'visitante', texto: '¿Precio del despacho?', creado_en: ahora() }, ...(st.chatMas || [])] };
@@ -1273,6 +1275,7 @@ await seccion('Chat web: el equipo toma el control (22/12)', async () => {
   comprobar('si falla, lo dice y no pierde lo escrito', p.$('#cw-aviso')?.textContent + '|' + p.$('#cw-txt').value, 'No se ha enviado. Inténtalo de nuevo.|Hola, soy Clara');
   c.chatFalla = false;
   await clic(p, p.$('[data-pl="cwenviar"]'), 80);
+  comprobar('y al reintentar va con el mismo número de petición', c.chatPets.length + '|' + new Set(c.chatPets).size + '|' + !!c.chatPets[0], '2|1|true');
   comprobar('al enviarlo, sale como del equipo y la caja se vacía', /Hola, soy Clara/.test(p.$('.pl-b.e')?.textContent) + '|' + p.$('#cw-txt').value, 'true|');
   escribir(p.w, p.$('#cw-txt'), 'a medias'); c.chatMas.push({ rol: 'visitante', texto: '<b>Gracias</b>', creado_en: ahora() });
   await espera(4400);
@@ -1289,6 +1292,21 @@ await seccion('Chat web: el equipo toma el control (22/12)', async () => {
   comprobar('devolverlo quita la caja', !!p.$('#cw-txt') + '|' + !!p.$('[data-pl="cwtomar"]'), 'false|true');
   c.chatEq = { tomada: false, por: null, en_linea: false }; await espera(4400);
   comprobar('si se va de la web, se dice y no se puede tomar', !!p.$('.cw-nota') + '|' + !!p.$('[data-pl="cwtomar"]'), 'true|false');
+  p.w.close();
+});
+
+await seccion('Chat web: el equipo toma el control: otra persona, solo mirar y vuelta sola (22/12)', async () => {
+  const cli = cliente({ estado: 'confirmada' }), c = cli.st;
+  Object.assign(c, { chatEq: { tomada: true, por: 'Marta', en_linea: true, puede: true }, chatMas: [] });
+  const p = await entrar(cli); await clic(p, p.$('nav button[data-v="chatweb"]'), 150); await clic(p, p.$('.pl-cit'), 150);
+  comprobar('si la lleva otra persona, se dice quién', p.$('.cw-nota')?.textContent, 'Marta está atendiendo esta conversación.');
+  c.chatEq = { tomada: true, por: 'Marta', en_linea: true, puede: false }; await espera(4400);
+  comprobar('quien solo mira no puede escribir ni devolverla', !!p.$('#cw-txt') + '|' + !!p.$('[data-pl="cwdevolver"]') + '|' + !!p.$('.cw-nota'), 'false|false|true');
+  c.chatEq = { tomada: true, por: 'Tú', en_linea: true, puede: true }; c.chatMas.push({ rol: 'equipo', texto: 'Sin llegar', por: 'Tú', entregado: false, creado_en: ahora() }); await espera(4400);
+  comprobar('sin entregar pero en la web: aún no se dice nada', /no le ha llegado/.test(p.$('.pl-cmsgs').textContent), false);
+  c.chatEq = { tomada: false, por: null, en_linea: false, puede: true }; await espera(4400);
+  comprobar('si vuelve sola al asistente, se avisa', p.$('#cotoast')?.textContent, 'El asistente vuelve a atender esta conversación.');
+  comprobar('y lo que no le llegó, lo dice', /no le ha llegado/.test([...p.$$('.pl-b.e')].pop()?.textContent || ''), true);
   p.w.close();
 });
 

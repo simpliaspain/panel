@@ -5612,7 +5612,7 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=2a501bfe86"></script>
+<script src="demo-datos.js?v=6c759faf6c"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -7081,6 +7081,7 @@ async function avIr(x){
   }
   if (x.web){
     if (PL.cwTab === 'publicar' && !plHayCambios()) PL.cwTab = 'chats';
+    if (x.chat && x.chat !== PL.chatAbierto){ PL.chatAbierto = x.chat; PL.chatMsgs = null; }   // 22/12: directo a su conversación
     return irA('chatweb');
   }
   await irA('convs');
@@ -7203,7 +7204,7 @@ async function avpIr(a){
   const ir = a?.ir_a || {};
   try {
     if ((ir.v === 'correo' || ir.v === 'idealista') && ir.hilo){ await avpAbrirHilo(ir.v, String(ir.hilo)); return true; }
-    if ((ir.v === 'convs' || ir.v === 'chatweb') && ir.ref){ await avIr({ ref: ir.ref, web: ir.v === 'chatweb' }); return true; }
+    if ((ir.v === 'convs' || ir.v === 'chatweb') && ir.ref){ await avIr({ ref: ir.ref, web: ir.v === 'chatweb', chat: ir.chat }); return true; }
     if (ir.v === 'embudo' && ir.lead){ await avIr({ tipo: 'lead', id: Number(ir.lead) }); return true; }
     if (ir.v === 'ajustes'){ await avpIrAjustes(ir.aj || 'general'); return true; }
     if (ir.v){ await irA(ir.v); return true; }
@@ -9063,19 +9064,20 @@ async function plChats(silencioso){
   cwEscuchar();
 }
 /* 22/12 (usuario): el equipo puede tomar el control. Solo sale si el servidor trae conversacion.equipo
-   = { tomada, por, en_linea }; sin eso, la pantalla es la de siempre. */
+   = { tomada, por, en_linea, puede }; sin eso, la pantalla es la de siempre (SQL 629). */
 const CW_BORR = new Map();   // lo que se está escribiendo, por conversación
 const cwEq = () => PL.chatMsgs?.conversacion?.id === PL.chatAbierto ? PL.chatMsgs?.conversacion?.equipo || null : null;
 function cwPie(eq){
   if (!eq) return '';
-  const id = PL.chatAbierto, fuera = '<p class="cw-nota">Ya no está en la web: por aquí no le llegaría tu mensaje.</p>';
+  const id = PL.chatAbierto, otro = eq.tomada && eq.por && eq.por !== 'Tú';
+  const nota = !eq.en_linea ? 'Ya no está en la web: por aquí no le llegaría tu mensaje.' : otro ? esc(eq.por) + ' está atendiendo esta conversación.' : '';
   const mal = PL.cwMal?.id === id ? PL.cwMal.t : '', enviando = PL.cwEnv === id;
   // Si se va con algo a medio escribir, la caja se queda (sin poder enviar) por si vuelve.
-  const caja = eq.tomada ? `<div class="wa-comp cw-comp"><div class="wa-fila"><label class="sr" for="cw-txt">Mensaje</label>
+  const caja = eq.tomada && eq.puede !== false ? `<div class="wa-comp cw-comp"><div class="wa-fila"><label class="sr" for="cw-txt">Mensaje</label>
       <textarea id="cw-txt" rows="1" maxlength="1000" placeholder="Escribe tu respuesta…">${esc(CW_BORR.get(id) || '')}</textarea>
       <button type="button" class="wa-env" data-pl="cwenviar" ${enviando || !eq.en_linea ? 'disabled' : ''} data-tip="Le llega al chat de tu web (Ctrl+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${enviando ? 'Enviando…' : 'Enviar'}</span></button></div>
     <p class="wa-nota${mal ? ' mal' : ''}" id="cw-aviso" role="status">${esc(mal)}</p></div>` : '';
-  return `<div class="cw-pie" data-f="${esc(JSON.stringify([id, eq.tomada, eq.en_linea, enviando, mal, PL.cwN || 0]))}">${eq.en_linea ? '' : fuera}${caja}</div>`;
+  return `<div class="cw-pie" data-f="${esc(JSON.stringify([id, eq.tomada, eq.por, eq.puede, eq.en_linea, enviando, mal, PL.cwN || 0]))}">${nota ? `<p class="cw-nota">${nota}</p>` : ''}${caja}</div>`;
 }
 // Pone al día solo lo que cambia de la conversación abierta: quien escribe no pierde ni el texto ni el teclado del móvil.
 function cwRepintar(abajo){
@@ -9093,7 +9095,7 @@ function cwRepintar(abajo){
   f?.focus({ preventScroll: true }); if (t && f) f.setSelectionRange(t[0], t[1]);
 }
 const cwAbajo = v => !v || v.scrollHeight - v.scrollTop - v.clientHeight < 60;
-const cwFirma = q => JSON.stringify([q?.conversacion?.equipo, (q?.mensajes || []).length]);
+const cwFirma = q => JSON.stringify([q?.conversacion?.equipo, (q?.mensajes || []).length, (q?.mensajes || []).filter(m => m.entregado === false).length]);
 function cwEscuchar(){
   clearTimeout(PL.cwT);
   const id = PL.chatAbierto, eq = cwEq(); if (!id || !eq || !(eq.en_linea || eq.tomada)) return;
@@ -9104,7 +9106,11 @@ function cwEscuchar(){
     if (sigue() && !document.hidden){
       const q = await plRpc('mt_mi_chat_web', { p_id: id });
       // Una lectura que salió antes de enviar algo no pisa lo recién enviado (cwN).
-      if (q.ok && sigue() && n === (PL.cwN || 0) && cwFirma(q) !== cwFirma(PL.chatMsgs)){ PL.chatMsgs = q; cwRepintar(); }
+      if (q.ok && sigue() && n === (PL.cwN || 0) && cwFirma(q) !== cwFirma(PL.chatMsgs)){
+        const mia = cwEq()?.tomada && cwEq().por === 'Tú'; PL.chatMsgs = q; cwRepintar();
+        // Se devuelve sola (10 minutos sin contestarle): se dice.
+        if (mia && !cwEq()?.tomada) coAviso('El asistente vuelve a atender esta conversación.', false, 5000);
+      }
     }
     if (sigue()) cwEscuchar();
   }, eq.en_linea ? 4000 : 10000);
@@ -9122,7 +9128,10 @@ async function cwEnviar(){
   const t = $('#cw-txt'), id = PL.chatAbierto, txt = t?.value.trim(); if (!t || PL.cwEnv || $('[data-pl="cwenviar"]')?.disabled) return;
   if (!txt) return t.focus();
   PL.cwEnv = id; PL.cwMal = null; PL.cwN = (PL.cwN || 0) + 1; cwRepintar();
-  const q = await plRpc('mt_chat_web_escribir', { p_id: id, p_texto: txt });
+  // Si se corta la conexión y se vuelve a enviar lo mismo, va con el mismo número: no le sale dos veces.
+  if (PL.cwPet?.id !== id || PL.cwPet.txt !== txt) PL.cwPet = { id, txt, n: Date.now().toString(36) + Math.random().toString(36).slice(2, 12) };
+  const q = await plRpc('mt_chat_web_escribir', { p_id: id, p_texto: txt, p_peticion: PL.cwPet.n });
+  if (q.ok) PL.cwPet = null;
   PL.cwEnv = null; PL.cwN++;
   if (q.ok && (CW_BORR.get(id) || '').trim() === txt) CW_BORR.delete(id);
   const aqui = PL.chatAbierto === id && VISTA === 'chatweb' && !!$('#cw-txt');
@@ -9143,13 +9152,13 @@ document.addEventListener('keydown', e => {
 });
 function plChatDetalle(c){
   const d = PL.chatMsgs?.conversacion?.id === c.id ? PL.chatMsgs : null, lead = c.lead, eq = d?.conversacion?.equipo;
-  const control = eq?.tomada ? '<button class="cbtn" type="button" data-pl="cwdevolver">Devolver al asistente</button>'
+  const control = eq?.puede === false ? '' : eq?.tomada ? '<button class="cbtn" type="button" data-pl="cwdevolver">Devolver al asistente</button>'
     : eq?.en_linea ? '<button class="btn corto" type="button" data-pl="cwtomar">Tomar el control</button>' : '';
   return `<button type="button" class="pl-volver" data-pl="chatvolver">‹ Chat de la web</button>
     <div class="pl-ccab"><b>${esc(lead?.nombre || 'Visitante')}</b>
       <small>${esc(crmFecha(c.primera_en))} a las ${esc(crmHora(c.primera_en))}${c.pagina ? ' · ' + esc(plRuta(c.pagina)) : ''}</small>
       ${lead || control ? `<div class="pl-botones">${lead?.telefono ? `<a class="cbtn" href="tel:${esc(lead.telefono)}">Llamar</a>` : ''}${lead?.email ? `<a class="cbtn" href="mailto:${esc(lead.email)}">Correo</a>` : ''}${control}</div>` : ''}</div>
-    <div class="pl-cmsgs">${d ? (d.mensajes || []).map((m, i) => `<div class="pl-b ${m.rol === 'visitante' ? 'v' : m.rol === 'equipo' ? 'e' : 'a'}">${esc(m.texto)}<time>${m.rol === 'equipo' && m.por ? esc(m.por) + ' · ' : ''}${esc(crmHora(m.creado_en))}${m.sin_ia ? ' · sin IA' : ''}</time></div>${
+    <div class="pl-cmsgs">${d ? (d.mensajes || []).map((m, i) => `<div class="pl-b ${m.rol === 'visitante' ? 'v' : m.rol === 'equipo' ? 'e' : 'a'}">${esc(m.texto)}<time>${m.rol === 'equipo' && m.por ? esc(m.por) + ' · ' : ''}${esc(crmHora(m.creado_en))}${m.sin_ia ? ' · sin IA' : ''}${m.rol === 'equipo' && m.entregado === false && !eq?.en_linea ? ' · no le ha llegado' : ''}</time></div>${
       m.rol === 'visitante' || m.rol === 'equipo' ? '' : plCorregirAcc('chat', i, PL.corregidas?.has(c.id + ':' + i))}`).join('') : esqueleto('lista')}</div>${cwPie(eq)}`;
 }
 

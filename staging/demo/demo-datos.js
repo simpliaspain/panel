@@ -1453,7 +1453,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
 
   // Una conversación del chat de la web, con quién la lleva (asistente o equipo)
   const pChat = c => ({ ok: true, conversacion: { id: c.id, primera_en: iso(AHORA - c.min * 60000 - 4 * 60000),
-      equipo: { tomada: !!c.tomada, por: c.tomada ? 'Tú' : null, en_linea: !!c.linea } },
+      equipo: { tomada: !!c.tomada, por: c.tomada ? 'Tú' : null, en_linea: !!c.linea, puede: true } },
     mensajes: c.m.map(([rol, texto, en, por], i) => ({ rol, texto, por: por || null, creado_en: en || iso(AHORA - c.min * 60000 - (4 - i) * 45000), sin_ia: false })) });
 
   function pPlan() {
