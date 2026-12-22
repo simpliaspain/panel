@@ -5612,7 +5612,7 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=53ddb4353e"></script>
+<script src="demo-datos.js?v=14b3722ea0"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -14320,9 +14320,11 @@ function crRepintar(){
   const pos = [];
   for (const e of document.querySelectorAll('#modal, #mbox, #mbox *, #vista .co-real *')) if (e.scrollTop > 0){
     const k = cual(e); if (k && (e.id || document.querySelectorAll(k).length === 1)) pos.push([k, e.scrollTop]); }
+  const abierto = CO.realAbierto;
   coPintarReal();
   if ($('#modal').style.display === 'block' && $('#mbox .co-det') && CO.realAbierto) crAbrirVentana(CO.realAbierto);
-  for (const [k, y] of pos){ const e = document.querySelector(k); if (e) e.scrollTop = y; }
+  // 22/12: si se ha abierto otro correo, ese empieza por arriba.
+  for (const [k, y] of pos){ const e = document.querySelector(k); if (e && (CO.realAbierto === abierto || !e.closest('.co-lector'))) e.scrollTop = y; }
 }
 // Seleccionados (casillas de la lista).
 CO.crSel = new Set();
@@ -14402,7 +14404,7 @@ async function crNoEsSpam(ids){
   for (const h of hs) Object.assign(h, { tipo: null, subtipo: null, estado: 'nuevo', motivo: null, clasificado_por: null });
   CO.crSel.clear();
   if ($('#modal').style.display === 'block' && $('#mbox .co-det')) cerrar();
-  crRepintar();
+  crRepintarYSeguir();
   coAviso(hs.length > 1 ? `${hs.length} correos vuelven a la bandeja. El asistente los clasifica en unos minutos; en vuestro buzón siguen en Spam.`
     : 'Vuelve a la bandeja. El asistente lo clasifica en unos minutos; en vuestro buzón sigue en Spam.');
 }
@@ -14432,7 +14434,7 @@ async function crMover(ids, destino){
   crPonerCarpetas(nuevo);
   CO.crSel.clear();
   if ($('#modal').style.display === 'block' && $('#mbox .co-det')) cerrar();
-  crRepintar();
+  crRepintarYSeguir();
   const fuera = { conNuevo: [] };
   const error = await crEnviarCarpetas(nuevo, fuera);
   if (error){
@@ -14666,6 +14668,7 @@ function crPintarLista(){
   const cab = $('#cocuerpo .co-lcab'), filas = $('#cocuerpo .co-lscroll'); if (!cab || !filas) return;
   const t = document.createElement('div'); t.innerHTML = crListaCab(); cab.replaceWith(t.firstElementChild);
   filas.innerHTML = crListaFilas(); filas.scrollTop = 0;
+  crAnotarOrden(crLista());
   document.querySelectorAll('#cocuerpo .co-carp').forEach(b => b.classList.toggle('on', !CO.realBusca?.trim() && b.dataset.id === CO.realCarpeta));
 }
 
@@ -15237,10 +15240,34 @@ async function crConfResponder(id, v, el){
   coAviso(v === 'todavia' ? 'Queda como no leído.' : v === 'si' ? 'Marcado como respondido.' : 'Marcado: no hace falta responder.');
 }
 
+/* 22/12: si el correo abierto sale de la lista (se archiva, se tira, se mueve, «No es spam», o lo quita otra persona), se abre
+   el que venía detrás y, si era el último, el de delante. Antes se abría siempre el primero, y con E pulsada dos veces se
+   archivaba ese. Se busca por sus vecinos en la última lista pintada y no por su posición: entre medias pueden entrar
+   correos nuevos. En otra carpeta o con otra búsqueda no hay vecinos que valgan: el primero, como siempre. */
+CO.crOrden = { sitio: '', ids: [] };
+const crSitio = () => JSON.stringify([CO.real?.slug, VISTA, crEnIdealista() ? CO.realIdCarp || '' : CO.realCarpeta, CO.realBusca?.trim() || '', !!CO.realSoloNL]);
+const crAnotarOrden = lista => { CO.crOrden = { sitio: crSitio(), ids: lista.map(h => h.id) }; };
+function crVecino(id, lista){
+  const orden = CO.crOrden, i = orden.sitio === crSitio() ? orden.ids.indexOf(id) : -1, hay = new Set(lista.map(h => h.id));
+  const cerca = i < 0 ? [] : [...orden.ids.slice(i + 1), ...orden.ids.slice(0, i).reverse()];
+  return cerca.find(x => hay.has(x)) ?? lista[0]?.id ?? null;
+}
+// Repinta tras quitar correos la propia persona. Si el foco estaba en la fila del correo abierto y ya no está, pasa a la del que
+// se abre: se sigue con Supr, E o las flechas sin volver a pinchar. Si se quitó otro (arrastrándolo, por ejemplo) o no hay correo
+// al lado, no: la tecla siguiente se llevaría uno que no se está viendo. En los refrescos tampoco: el foco no se mueve solo.
+function crRepintarYSeguir(){
+  const fila = document.activeElement?.closest?.('#cocuerpo .co-fila[data-id]')?.dataset.id, era = CO.realAbierto;
+  crRepintar();
+  if (!fila || fila !== era || !coLector() || !crVistaReal() || document.activeElement?.closest?.('#cocuerpo .co-fila')) return;
+  const id = CO.realAbierto;
+  if (id) $(`#cocuerpo .co-fila[data-id="${CSS.escape(id)}"]`)?.focus();
+}
+
 function crBandeja(){
   const lista = crLista();
   // En el ordenador siempre hay uno abierto a la derecha.
-  if (coLector() && !lista.some(h => h.id === CO.realAbierto)) CO.realAbierto = lista[0]?.id ?? null;
+  if (coLector() && !lista.some(h => h.id === CO.realAbierto)) CO.realAbierto = crVecino(CO.realAbierto, lista);
+  crAnotarOrden(lista);
   const abierto = (CO.real.hilos || []).find(h => h.id === CO.realAbierto);
   const ideal = crEnIdealista(), ph = ideal ? 'Buscar en los portales' : 'Buscar en el correo';
   return `
@@ -16133,6 +16160,8 @@ document.addEventListener('keydown', e => {
   else if (crMarcas() && /^[uUeExX]$|^Delete$|^#$/.test(e.key)){
     const fila = e.target?.closest?.('.co-fila[data-id]'), sel = crSelIds();
     const k = e.key.toLowerCase();
+    // 22/12: el siguiente se abre y coge el foco solo; con la tecla mantenida se irían todos. Uno por pulsación.
+    if (e.repeat && ['e', 'delete', '#'].includes(k)) return e.preventDefault();
     // 30/11 (auditoría): con un correo abierto, Supr se iba a ese correo entero aunque
     // la persona estuviera con su respuesta (quería quitar una foto). Ahora Supr solo
     // actúa desde la lista (la fila con el foco o los marcados con casilla).

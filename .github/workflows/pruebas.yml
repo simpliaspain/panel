@@ -33,8 +33,8 @@ jobs:
         run: node pruebas/navegador.mjs staging/index.html maestro.html
       - name: Staging · refresco
         run: node pruebas/refresco.mjs staging/index.html
-      - name: Staging · correo (grupos y descargar adjuntos)
-        run: node pruebas/correo-grupos.mjs staging/index.html && node pruebas/correo-adjuntos.mjs staging/index.html
+      - name: Staging · correo (grupos, descargar adjuntos y abrir el siguiente)
+        run: node pruebas/correo-grupos.mjs staging/index.html && node pruebas/correo-adjuntos.mjs staging/index.html && node pruebas/correo-siguiente.mjs staging/index.html
       # 22/12 (Panel 10): el mismo archivo en los dos sitios; las pruebas saben cuál es por la ruta.
       - name: Producción · navegador
         run: node pruebas/navegador.mjs index.html maestro.html
