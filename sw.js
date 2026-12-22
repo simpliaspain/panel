@@ -43,7 +43,8 @@ self.addEventListener('notificationclick', (e) => {
     // Solo las pestañas que controla este service worker: el de la raíz no puede mandar a una de /staging/.
     const abiertas = await self.clients.matchAll({ type: 'window' });
     for (const c of abiertas) {
-      if (!c.url.startsWith(self.registration.scope)) continue;
+      // Solo el panel: el alcance de la raíz también cubre /maestro, /demo/ y otras páginas, que no entienden el aviso.
+      if (!['', 'index.html'].includes(c.url.split(/[?#]/)[0].slice(self.registration.scope.length)) || !c.url.startsWith(self.registration.scope)) continue;
       // Una pestaña del panel ya abierta: se le pasa el aviso y se pone delante.
       c.postMessage({ tipo: 'aviso', aviso, slug, tipo_aviso: datos.tipo || null });
       try { await c.focus(); } catch (_) {}

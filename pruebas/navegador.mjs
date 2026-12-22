@@ -2017,6 +2017,62 @@ await seccion('Producción · los planes, cerrados', async () => {
   }
 });
 
+// 22/12: la función «enviar-whatsapp» puede no estar publicada (404): «Enviar» abre WhatsApp con el texto, como antes.
+await seccion('Panel 10 · WhatsApp sin la función publicada', async () => {
+  const p = await entrarCliente(1400); let abierto = []; p.w.open = u => { abierto.push(u); return null; };
+  p.w.fetch = async () => ({ status: 404 });
+  await ir(p, 'convs'); p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click(); await espera(60);
+  comprobar('lo dice debajo de la caja', /Se abre el WhatsApp de la empresa/.test(leerTexto(p, '#wa-nota')), true);
+  INVOCADAS.length = 0; escribir(p.w, p.$('#wa-txt'), 'Hola & adiós');
+  p.$('#wa-env').click();
+  comprobar('abre WhatsApp al momento, con el texto', abierto.length === 1 && /^https:\/\/wa\.me\/\d+\?text=Hola%20%26%20adi/.test(abierto[0]), true);
+  comprobar('no llama a la función y la caja se vacía', INVOCADAS.length + '|' + p.$('#wa-txt').value, '0|');
+  p.w.close();
+  const q = await entrarCliente(1400); abierto = []; q.w.open = u => { abierto.push(u); return null; };
+  await ir(q, 'convs'); q.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click(); await espera(60);
+  FUNCION_RESP = { data: null, error: { message: 'x', context: { status: 404 } } };
+  escribir(q.w, q.$('#wa-txt'), 'Segundo'); q.$('#wa-env').click(); await espera(60);
+  comprobar('si se cae después: avisa y no borra', /otra vez/.test(leerTexto(q, '#wa-nota')) + '|' + q.$('#wa-txt').value, 'true|Segundo');
+  q.$('#wa-env').click(); comprobar('y al volver a pulsar abre WhatsApp', abierto.length, 1);
+  q.w.close();
+});
+
+// Lo que ve el cliente de siempre: sin plan (como Oficinas YA).
+await seccion('Panel 10 · empresa sin plan', async () => {
+  const p = await entrarCliente(1400, (n, a) => n === 'mt_mi_plan' ? { ok: true, plan: null } : n === 'mt_alta_estado' ? { ok: false } : rpcCliente(n, a));
+  await espera(60);
+  const sale = v => !p.$(`nav button[data-v="${v}"]`).hidden;
+  comprobar('sin nada de los planes', ['asistente', 'chatweb', 'plan'].some(sale), false);
+  comprobar('con lo suyo', ['latido', 'convs', 'embudo', 'conexiones', 'ajustes'].every(sale), true);
+  INVOCADAS.length = 0; await ir(p, 'conexiones'); await espera(80);
+  if (EN_RAIZ){
+    comprobar('Conexiones no enlaza a la web de staging', /pages\.dev|\/staging\//.test(p.$('#vista').innerHTML), false);
+    comprobar('sin aviso de cookies', p.ev('phActiva()'), false);
+    p.ev('asisMarcar()');
+    for (const q of ['qué precio tiene el plan', 'abre la guía de whatsapp', 'poner el chat en mi web', 'xyzzy']){
+      await p.ev(`asisPreguntar(${JSON.stringify(q)})`); await espera(40);
+    }
+    const todo = p.$('#asis').textContent;
+    comprobar('«Pregúntame» contesta', /Eso no lo sé responder desde aquí/.test(todo), true);
+    comprobar('y no ofrece guías ni planes', /guía|Individual|Probar y publicar/i.test(todo.replace(/qué precio tiene el plan|abre la guía de whatsapp/g, '')), false);
+  }
+  comprobar('y no llama a pagos', INVOCADAS.some(i => /^planes-/.test(i[0])), false);
+  p.w.close();
+});
+
+// sw.js: con el maestro o la demo abiertos, tocar un aviso abre el panel (no enfoca esa otra página).
+await seccion('Panel 10 · tocar un aviso con otra página abierta', async () => {
+  const raiz = 'https://panel.simpliaspain.com' + new URL(BASE).pathname;
+  for (const [abierta, espera_] of [['maestro', 'abre'], ['demo/', 'abre'], ['', 'enfoca'], ['?app=1#embudo', 'enfoca']]){
+    const oye = {}; let que = '';
+    const self_ = { registration: { scope: raiz }, addEventListener: (n, f) => { oye[n] = f; }, skipWaiting(){},
+      clients: { matchAll: async () => [{ url: raiz + abierta, postMessage(){}, focus: async () => { que = 'enfoca'; } }], openWindow: async () => { que = 'abre'; } } };
+    new Function('self', fs.readFileSync(EN_RAIZ ? 'sw.js' : 'staging/sw.js', 'utf8'))(self_);
+    let fin; oye.notificationclick({ notification: { close(){}, data: { aviso: 1, slug: 'x' } }, waitUntil: q => { fin = q; } }); await fin;
+    comprobar(`con «/${abierta}» abierta`, que, espera_);
+  }
+});
+
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
 if (MAL) console.log('  Algo se pierde al refrescar. NO despliegues.\n');
 process.exit(MAL ? 1 : 0);

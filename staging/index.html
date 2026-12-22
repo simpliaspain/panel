@@ -6164,7 +6164,8 @@ function escribiendo(){
 const POSTHOG_KEY = 'phc_oGhJZyaPrD8YWSF5gvCQpFnVMx58euMwy5fbCFvJhgHD';   // phc_… del proyecto (pública, como la de Supabase)
 const POSTHOG_HOST = 'https://eu.i.posthog.com';               // servidores de la UE
 const PH = { listo: false, cargando: false, cola: [], vistos: new Set() };
-const phActiva = () => /^phc_/.test(POSTHOG_KEY) && !window.__DEMO;
+// 22/12: en producción sigue apagada (sin aviso de cookies en el panel) hasta que el usuario decida encenderla.
+const phActiva = () => PLANES_ABIERTOS && /^phc_/.test(POSTHOG_KEY) && !window.__DEMO;
 function phCookie(){
   const m = document.cookie.match(/(?:^|;\s*)sx_analitica=(si|no)\.(\d+)/);
   return m && Date.now() - Number(m[2]) < 730 * 864e5 ? m[1] : null;
@@ -6423,9 +6424,15 @@ const AVP = { d: null, abierta: false, falta: false, t: 0, slug: null, cargando:
 const avpSoporta = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const avpIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const avpInstalada = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
+// Cada panel usa solo su service worker: sin el suyo, el navegador da el de la raíz a staging («Salir» allí quitaba los de aquí).
+const AVP_DIR = ENTORNO_SESION === 'staging' ? '/staging/' : '/';
+async function avpRegMio(){
+  const reg = await navigator.serviceWorker.getRegistration(AVP_DIR);
+  try { return reg && new URL(reg.scope).pathname === AVP_DIR ? reg : null; } catch { return null; }
+}
 function avpSw(){
   if (!('serviceWorker' in navigator)) return Promise.resolve(null);
-  if (!AVP.sw) AVP.sw = navigator.serviceWorker.register('sw.js').catch(() => { AVP.sw = null; return null; });
+  if (!AVP.sw) AVP.sw = navigator.serviceWorker.register(AVP_DIR + 'sw.js').catch(() => { AVP.sw = null; return null; });
   return AVP.sw;
 }
 // 22/12 (revisión): en el iPhone estas llamadas a veces no contestan nunca y la pantalla se quedaba en «Enviando…».
@@ -6562,7 +6569,7 @@ async function avpAbrirAviso(id, slug){
 async function avpLimpiarMovil(){
   try {
     if (!AVP.d || !TENANT?.slug || !('serviceWorker' in navigator)) return;
-    const reg = await navigator.serviceWorker.getRegistration();
+    const reg = await avpRegMio();
     reg?.active?.postMessage({ tipo: 'limpiar', slug: TENANT.slug, abiertos: AVP.d.avisos.map(a => a.id) });
   } catch {}
 }
@@ -6579,7 +6586,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 // en la pantalla bloqueada). Con tope de tiempo: salir no puede quedarse esperando a la red.
 async function avpOlvidarMovil(){
   try {
-    const reg = ('serviceWorker' in navigator) ? await avpTope(navigator.serviceWorker.getRegistration(), 2000) : null;   // «Salir» no espera más
+    const reg = ('serviceWorker' in navigator) ? await avpTope(avpRegMio(), 2000) : null;   // «Salir» no espera más
     const sub = reg ? await avpTope(reg.pushManager.getSubscription(), 2000) : null;
     if (!sub) return;
     await Promise.race([supabase.rpc('mt_panel_push_quitar', { p_endpoint: sub.endpoint }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
@@ -7085,7 +7092,7 @@ addEventListener('beforeunload', e => { if (VISTA === 'ajustes' && AJ_SUCIO){ e.
 // con «Ir», guías paso a paso al día y, si no está, el asistente o escribirnos.
 const AYUDA_PESTANAS = {
   latido: ['Latido', 'El resumen: personas atendidas, mensajes, tiempo de respuesta, lo que más preguntan, el mapa de demanda y «Tus números» (lo que ha traído el asistente). Arriba eliges el periodo.'],
-  convs: ['WhatsApp', 'Todas las conversaciones del asistente. Pulsa una persona para leerla, escribirle desde la caja de abajo (se abre el WhatsApp de la empresa con el texto), llamarla o parar al asistente con ella.'],
+  convs: ['WhatsApp', 'Todas las conversaciones del asistente. Pulsa una persona para leerla, escribirle desde la caja de abajo, llamarla o parar al asistente con ella.'],
   correo: ['Correo', 'El correo del buzón, ordenado por carpetas. En «Nuevos clientes» el asistente deja la respuesta preparada: la revisas, la cambias si quieres y la envías tú.'],
   idealista: ['Portales', 'Los mensajes de idealista, Fotocasa y otros portales, con la respuesta propuesta lista para copiar y pegar en el portal.'],
   formularios: ['Formularios', 'Lo que llega por el formulario de tu web, Google Ads, Meta Ads y Facebook: qué preguntó, de qué campaña viene y botones para llamar o escribir.'],
@@ -7099,7 +7106,7 @@ const AYUDA_PESTANAS = {
   cuentas: ['Cuentas', 'Quién puede entrar en el panel de cada empresa (solo el equipo de SimpliaSpain).']
 };
 const AYUDA_COMO = [
-  ['Escribir a alguien por WhatsApp', ['Entra en WhatsApp y pulsa la persona (o en Leads, pulsa su canal «WhatsApp»).', 'Escribe abajo o usa una respuesta rápida: «¿Te llamo?», «Confirmar visita»…', 'Pulsa «Enviar»: se abre el WhatsApp de la empresa con el texto listo. Es gratis.']],
+  ['Escribir a alguien por WhatsApp', ['Entra en WhatsApp y pulsa la persona (o en Leads, pulsa su canal «WhatsApp»).', 'Escribe abajo o usa una respuesta rápida: «¿Te llamo?», «Confirmar visita»…', 'Pulsa «Enviar»: sale del WhatsApp de la empresa. Si se abre WhatsApp con el texto, pulsa enviar allí.']],
   ['Parar el asistente con una persona', ['Entra en WhatsApp y pulsa la persona.', 'Pulsa «Parar al asistente» y elige cuánto tiempo.', 'Para que vuelva a contestar, pulsa «Quitar la pausa».']],
   ['Hacer el siguiente paso de un lead', ['Entra en Leads.', 'En la columna «Siguiente paso» pulsa el botón: Reenganchar, Proponer visita, Confirmar visita, Llamar, Revisar respuesta o ¿Cerró?.', 'Queda apuntado en su historial y el próximo contacto se pone solo.']],
   ['Cambiar a alguien de etapa', ['En Leads, pulsa la pastilla de su etapa.', 'Elige la nueva en «Mover a…».', 'Si pasa a «Cliente», apunta qué alquiló y cuánto paga: así cuenta en tus números.']],
@@ -7108,9 +7115,9 @@ const AYUDA_COMO = [
   ['Encontrar un correo archivado o en la papelera', ['En Correo, abre «Más» en la lista de carpetas.', 'Ahí están Enviados, Archivados, Spam y Papelera.']],
   ['Quitar una foto de una respuesta', ['Pulsa la ✕ de la foto, o pulsa la foto y después la tecla Supr.', 'Si te equivocas, pulsa «Deshacer» en el aviso de abajo.']],
   ['Responder lo que le falta al asistente', ['Entra en Configuración › General › «Puesta a punto».', 'Contesta cada pregunta con «Responder aquí».', 'La respuesta se guarda y el asistente la tendrá en cuenta.']],
-  ['Probar tu asistente', ['Entra en Chat web › «Probar y publicar».', 'Escribe en «Pruébalo» lo que te preguntaría un cliente. Cada conversación de prueba gasta 15 créditos.']],
-  ['Poner el chat en tu web', ['Entra en Chat web › «Probar y publicar».', 'Copia la línea y pégala en tu web, o pulsa «Enviar script» para mandársela a quien lleve tu web.']],
-  ['Cambiar el horario de tu equipo', ['Con Agenda (Individual y Equipo): entra en Agenda › «Conecta tu calendario o ajusta tus horarios» y pulsa «Cambiar».', 'Sin Agenda: Configuración › General › «Horario de tu equipo». Se guarda solo.']],
+  ...(!PLANES_ABIERTOS ? [] : [['Probar tu asistente', ['Entra en Chat web › «Probar y publicar».', 'Escribe en «Pruébalo» lo que te preguntaría un cliente. Cada conversación de prueba gasta 15 créditos.']],
+  ['Poner el chat en tu web', ['Entra en Chat web › «Probar y publicar».', 'Copia la línea y pégala en tu web, o pulsa «Enviar script» para mandársela a quien lleve tu web.']]]),
+  ['Cambiar el horario de tu equipo', PLANES_ABIERTOS ? ['Con Agenda (Individual y Equipo): entra en Agenda › «Conecta tu calendario o ajusta tus horarios» y pulsa «Cambiar».', 'Sin Agenda: Configuración › General › «Horario de tu equipo». Se guarda solo.'] : ['Entra en Configuración › General › «Horario de tu equipo».', 'Cámbialo: se guarda solo.']],
   ['Añadir una visita a tu calendario', ['Entra en Agenda y pulsa la visita.', 'Pulsa «Añadir a mi calendario».']],
   ['Fijar o soltar el menú de la izquierda', ['Pulsa la chincheta junto al logotipo.', 'Suelto, el menú solo enseña los iconos y se abre al pasar el ratón.']],
   ['He olvidado la contraseña', ['Pulsa «Salir».', 'En la pantalla de entrada, pulsa «¿Has olvidado la contraseña?» y escribe tu correo.', 'Te llegará un enlace para poner una nueva.']]
@@ -7147,6 +7154,7 @@ const PL_RASGOS = {
 // Guías de ayuda (03/12, decisión del usuario): una página por guía en la web y un «Ver guía» en cada pantalla.
 // Mientras la ayuda no esté en www, apunta a la web de staging. El día que esté: 'https://www.simpliaspain.com/ayuda/'.
 const PL_AYUDA_BASE = 'https://main.simpliaspain-web.pages.dev/ayuda/';
+const PL_EN_GUIA = PLANES_ABIERTOS ? ' En la guía tienes los pasos.' : '';
 const plGuia = g => !PLANES_ABIERTOS ? '' : `<a class="pl-verguia" href="${PL_AYUDA_BASE}${g}" target="_blank" rel="noopener">Ver guía</a>`;
 const plNombrePlan = (codigo, nombre) => PL_PLAN[codigo] || nombre || codigo;
 const PL_DIAS = [['1', 'Lunes'], ['2', 'Martes'], ['3', 'Miércoles'], ['4', 'Jueves'], ['5', 'Viernes'], ['6', 'Sábado'], ['7', 'Domingo']];
@@ -10332,7 +10340,7 @@ function pcoNota(){
   n.hidden = !(ms || gm);
   n.className = 'pco-nota' + (ms ? ' mal' : '');
   n.innerHTML = ms ? 'Microsoft 365 y Outlook no dejan conectar con contraseña. De momento no se puede conectar este correo.'
-    : gm ? 'Con Gmail o Google Workspace hace falta una <b>contraseña de aplicación</b>, no la normal. Se crea en tu cuenta de Google con la verificación en dos pasos activada. En la guía tienes los pasos.' : '';
+    : gm ? 'Con Gmail o Google Workspace hace falta una <b>contraseña de aplicación</b>, no la normal. Se crea en tu cuenta de Google con la verificación en dos pasos activada.' + PL_EN_GUIA : '';
   ok.disabled = ms;
 }
 async function pcoGuardar(){
@@ -10709,7 +10717,7 @@ function pmeCaja(d){
   const claves = ks.map(k => `<div class="pco-buzon"><div class="pco-cab"><b>Clave que acaba en ${esc(k.acaba_en || '…')}</b></div>
       <p class="pl-meta">${k.creada_en ? `Creada el ${esc(pmeFecha(k.creada_en))}. ` : ''}${ultimo(k.ultimo_lead_en, k.leads)}</p>
       ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
-  const mk = `<h4 class="pme-sub">${intLogo('', '', 'webhook')}Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave. En la guía tienes los pasos.</p>'}
+  const mk = `<h4 class="pme-sub">${intLogo('', '', 'webhook')}Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave.${PL_EN_GUIA}</p>'}
     ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
   const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento el aviso de cada lead nos llega a nosotros. Te escribimos en cuanto te lleguen a ti.</p>' : '';
   return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran en Canales › Formularios y avisan a tu equipo.</p>${pruebas}${fb}${mk}
@@ -10726,7 +10734,7 @@ function pmeVentanaClave(r){
       <p class="pco-nota mal">Cópiala ahora: por seguridad no se vuelve a enseñar. Si la pierdes, crea otra y quita esta.</p>
       ${fila('pme-url', 'Dirección (URL) a la que se envía', r.url)}
       ${fila('pme-clave', 'Clave (campo «clave»)', r.clave)}
-      <p class="pl-meta">En Make o Zapier: una petición POST a esa dirección con los campos <b>clave</b>, <b>nombre</b>, <b>email</b>, <b>telefono</b> y, si quieres, <b>mensaje</b>. En la guía tienes los pasos.</p>
+      <p class="pl-meta">En Make o Zapier: una petición POST a esa dirección con los campos <b>clave</b>, <b>nombre</b>, <b>email</b>, <b>telefono</b> y, si quieres, <b>mensaje</b>.${PL_EN_GUIA}</p>
       <div class="acc"><button class="btn corto" type="button" data-pl="cerrar">Ya la tengo</button></div>
     </div>`;
   $('#modal').style.display = 'block';
@@ -23355,7 +23363,7 @@ const ASIS_OPCIONES = [['hoy', '¿Qué tengo para hoy?'], ['visita', '¿Cuándo 
 const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k !== (typeof PL !== 'undefined' && PL.ver ? 'falta' : 'guia'));
 /* 09/12 (usuario): «Pregúntame» hace de ayuda. Si la pregunta es de un tema con guía en la web, ofrece abrirla;
    si es un «cómo hago…» (AYUDA_COMO), da los pasos aquí. Las guías: web /ayuda/<slug> (las mismas de «Ver guía»). */
-const ASIS_GUIAS = [
+const ASIS_GUIAS = !PLANES_ABIERTOS ? [] : [   // en producción no hay guías hasta que la web las tenga
   [/whatsapp/, 'whatsapp', 'Conecta tu WhatsApp'],
   [/meta ads|facebook|instagram|anuncio/, 'meta-ads', 'Formularios de Meta Ads'],
   [/excel|cumplea|resena|mis clientes|tus clientes/, 'excel-clientes', 'Sube a tus clientes con un Excel'],
@@ -23366,7 +23374,7 @@ const ASIS_GUIAS = [
   [/alta|empezar|lo que sabe|revisar|mi web|tu web|agente|asistente/, 'alta', 'Alta y revisar tu asistente']
 ];
 function asisAyuda(q, r){
-  if (/guia|ayuda|manual|tutorial|instrucciones/.test(q) && !r){
+  if (PLANES_ABIERTOS && /guia|ayuda|manual|tutorial|instrucciones/.test(q) && !r){
     const g = ASIS_GUIAS.find(([re]) => re.test(q));
     return { txt: g ? `Esta guía lo explica paso a paso: «${g[2]}».` : 'Aquí están todas las guías, paso a paso: alta, chat en tu web, WhatsApp, correo, agenda, Excel de clientes y plan.',
       acc: g ? [{ t: 'Abrir la guía', hacer: { guia: g[1] } }, { t: 'Todas las guías', hacer: { guia: '' } }] : [{ t: 'Abrir las guías', hacer: { guia: '' } }] };
@@ -23474,7 +23482,7 @@ function asisCerrarAnimado(){
   };
 }
 async function asisHacer(h){
-  if (h.guia !== undefined){ window.open(PL_AYUDA_BASE + h.guia, '_blank', 'noopener'); return; }
+  if (h.guia !== undefined){ if (PLANES_ABIERTOS) window.open(PL_AYUDA_BASE + h.guia, '_blank', 'noopener'); return; }
   if (h.cookies){ asisAbrir(false); phGuardar(null); phAviso(); return; }
   if (h.ir && h.sel === 'Horario de tu equipo' && plHorarioEnAgenda()){ asisCerrarAnimado(); return plIrHorario(); }
   if (h.ir){
@@ -23516,8 +23524,8 @@ async function asisPreguntar(t){
     } catch (e) { /* sin la función: se dice abajo */ }
   }
   pensando.remove(); ASIS.hist.pop();
-  if (!r) r = { txt: 'Eso no lo sé responder desde aquí. Puedo decirte dónde está un ajuste, qué tienes para hoy o cuándo es la próxima visita, o abrirte las guías. Para lo demás, escribe a SimpliaSpain.',
-    acc: [{ t: 'Abrir las guías', hacer: { guia: '' } }] };
+  if (!r) r = { txt: 'Eso no lo sé responder desde aquí. Puedo decirte dónde está un ajuste, qué tienes para hoy o cuándo es la próxima visita' + (PLANES_ABIERTOS ? ', o abrirte las guías' : '') + '. Para lo demás, escribe a SimpliaSpain.',
+    acc: PLANES_ABIERTOS ? [{ t: 'Abrir las guías', hacer: { guia: '' } }] : [] };
   asisDecir('el', r.txt, r.acc, r.prop);
 }
 // Confirmar o cancelar un cambio propuesto por el asistente. Lo hace el panel, como el botón «Mover».
@@ -23964,6 +23972,27 @@ async function waPublicada(){
   try { return (await fetch(SUPA_URL + '/functions/v1/enviar-whatsapp', { cache: 'no-store', signal: c.signal })).status !== 404; }
   catch { return null; } finally { clearTimeout(t); }
 }
+// 22/12: mientras la función no esté publicada (o si un día se cae del todo), «Enviar» abre el WhatsApp de la empresa
+// con el texto listo, como en Panel 9. Se mira al abrir la caja: si se esperara a pulsar, el navegador bloquearía la ventana.
+let WA_PUB = null, WA_PUB_T = 0;
+async function waMirarPublicada(){
+  if (window.__DEMO || WA_PUB === true || Date.now() - WA_PUB_T < 60000) return;
+  WA_PUB_T = Date.now();
+  const v = await waPublicada(); if (v === null) return;
+  WA_PUB = v;
+  const n = $('#wa-nota'), c = $('#wa-comp'); if (n && c && !n.classList.contains('mal')) n.innerHTML = waNota(waNombre(c.dataset.c).nombre);
+}
+function waAbrirFuera(contact, txt){
+  const { c } = waNombre(contact), tel = telefonoE164(c.telefono || contact);
+  if (!tel) return coAviso('No hay un teléfono válido para esta persona.');
+  window.open('https://wa.me/' + tel.slice(1) + '?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
+  WA_BORR.delete(contact); WA_PET.delete(contact); waBorrGuardar();
+  const x = $('#wa-txt'); if (x) x.value = '';
+  const n = $('#wa-nota'); if (n){ n.classList.remove('mal'); n.innerHTML = waNota(waNombre(contact).nombre); }
+  waAccApuntar(contact);
+  anunciar('Mensaje abierto en WhatsApp');
+  ph('whatsapp_escribir');
+}
 // 02/12: el «Siguiente paso» de Leads que dejó el texto en la caja: se apunta al enviarlo.
 const WA_ACC = new Map();
 const WA_RAPIDAS = [
@@ -23987,6 +24016,7 @@ function waDuracion(min){
 }
 function waNota(nombre){
   const quien = nombre ? esc(nombre.split(/\s+/)[0]) : 'esta persona';
+  if (WA_PUB === false) return 'Se abre el WhatsApp de la empresa con el texto listo: solo falta pulsar enviar allí.';
   if (PAUSA_H === 0) return `Sale del WhatsApp de la empresa. El asistente sigue contestando a ${quien} aunque le escribas.`;
   const t = Number(PAUSA_H) > 0 ? waDuracion(PAUSA_H) : 'unas horas';
   return `Sale del WhatsApp de la empresa. Al enviarlo, el asistente deja de contestar a ${quien} durante ${t} (o hasta que quites la pausa).`;
@@ -24013,6 +24043,7 @@ function waComponer(el, contact, foco){
     <p class="wa-nota" id="wa-nota">${waNota(nombre)}</p>
   </div>`);
   waBoton(contact);
+  waMirarPublicada();
   if (PAUSA_H === undefined) waPausaCargar();
   if (foco){ const t = $('#wa-txt'); t.focus({ preventScroll: true }); try { t.setSelectionRange(foco[0], foco[1]); } catch {} }
 }
@@ -24034,12 +24065,19 @@ document.addEventListener('keydown', e => {
 // 02/12 (usuario): se envía como desde la bandeja de YCloud, por la función «enviar-whatsapp»
 // (SQL 263): sale del número de la empresa, cuenta en los 1.000 mensajes de servicio de Meta,
 // solo dentro de las 24 h desde su último mensaje, y pausa al asistente con esa persona.
+function waAccApuntar(contact){
+  const acc = WA_ACC.get(contact); if (!acc) return;
+  WA_ACC.delete(contact);
+  const prox = acc.tipo === 'confirmar' ? null : crmMasDias(3);
+  supabase.rpc('mt_apuntar_toque', { p_id: acc.id, p_detalle: CRM_ACC_APUNTE[acc.tipo] || 'WhatsApp', p_proxima: prox }).then(() => refrescarEmbudo?.(), () => {});
+}
 async function waEnviar(){
   const comp = $('#wa-comp'), area = $('#wa-txt'); if (!comp || !area) return;
   const txt = area.value.trim(), contact = comp.dataset.c, slug = TENANT?.slug, enCurso = slug + '|' + contact, clave = waClave(slug);
   if (WA_ENV.has(enCurso)) return;
   const sacudir = () => { const x = $('#wa-txt'); if (!x) return; x.classList.remove('sacude'); void x.offsetWidth; x.classList.add('sacude'); };
   if (!txt){ sacudir(); area.focus(); return; }
+  if (WA_PUB === false) return waAbrirFuera(contact, txt);
   // Lo que hay ahora en pantalla, no lo que había al pulsar: entre medias se ha podido repintar.
   const aqui = () => TENANT?.slug === slug && $('#wa-comp')?.dataset.c === contact;
   const mal = (t, duda) => {   // duda: no se sabe si salió; decir «no se ha enviado» haría que se mandara dos veces
@@ -24064,7 +24102,8 @@ async function waEnviar(){
       const corte = r?.error?.name === 'tiempo' || /fetch|Failed to send|network|Load failed/i.test(String(r?.error?.message || r?.error?.name || ''));
       const sinActivar = r?.error?.context?.status === 404 || (corte && navigator.onLine !== false && await waPublicada() === false);
       duda = corte && !sinActivar;
-      m = sinActivar ? 'Escribir desde el panel aún no está activo.'
+      if (sinActivar){ WA_PUB = false; WA_PUB_T = Date.now(); }
+      m = sinActivar ? 'Desde aquí no se puede enviar ahora. Pulsa «Enviar» otra vez y se abre el WhatsApp de la empresa con tu mensaje.'
         : corte && navigator.onLine === false ? 'No hay conexión. Tu mensaje sigue aquí: envíalo cuando vuelva.'
         : corte ? 'Se ha cortado y no sabemos si ha salido. Pulsa «Enviar» otra vez: si ya salió, no se repite.'
         : 'No se ha podido enviar. Inténtalo en un momento.';
@@ -24083,12 +24122,7 @@ async function waEnviar(){
   if (r.data.sin_apuntar) coAviso('Enviado, pero no hemos podido pausar al asistente con esta persona: puede que conteste él.', false, 9000);
   else coAviso('Enviado por WhatsApp.');
   if (TENANT?.slug !== slug) return;
-  const acc = WA_ACC.get(contact);
-  if (acc){
-    WA_ACC.delete(contact);
-    const prox = acc.tipo === 'confirmar' ? null : crmMasDias(3);
-    supabase.rpc('mt_apuntar_toque', { p_id: acc.id, p_detalle: CRM_ACC_APUNTE[acc.tipo] || 'WhatsApp', p_proxima: prox }).then(() => refrescarEmbudo?.(), () => {});
-  }
+  waAccApuntar(contact);
   if (typeof refrescarDetalle === 'function') refrescarDetalle();
   ph('whatsapp_escribir');
 }
