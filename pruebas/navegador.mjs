@@ -41,6 +41,8 @@ catch {
 // Sin argumentos, staging: es lo que se prueba antes de pasarlo a producción.
 const INDEX   = process.argv[2] || 'staging/index.html';
 const MAESTRO = process.argv[3] || 'maestro.html';
+// 22/12: el mismo archivo se porta distinto en la raíz (planes cerrados): cada uno se prueba con su dirección.
+const EN_RAIZ = !/staging/.test(INDEX), BASE = 'https://panel.simpliaspain.com/' + (EN_RAIZ ? '' : 'staging/');
 
 let OK = 0, MAL = 0;
 function comprobar(nombre, obtenido, esperado){
@@ -93,7 +95,7 @@ function montar(archivo, ancho, rpc, antes){
     .replace(/const PAUSA_RED = \d+;/, 'const PAUSA_RED = 15;');
   const dom = new JSDOM(html.replace(/<script type="module">[\s\S]*?<\/script>/, ''),
     { runScripts:'outside-only', pretendToBeVisual:true,
-      url:'https://panel.simpliaspain.com/staging/' });
+      url: BASE });
   const w = dom.window;
   Object.defineProperty(w, 'innerWidth', { value: ancho, configurable:true });
   w.scrollTo = () => {};
@@ -434,13 +436,14 @@ await seccion('Cliente · la sesión caduca con algo a medio escribir', async ()
   p.w.__auth('SIGNED_OUT', null);
   await espera(80);
   comprobar('no recarga: sale «Tu sesión ha caducado» encima', !!p.$('#ses-velo') && /Tu sesión ha caducado/.test(leerTexto(p, '#ses-velo')), true);
-  comprobar('con contraseña y con Google', !!p.$('#ses-pw') && !!p.$('#ses-g'), true);
+  comprobar(EN_RAIZ ? 'solo con contraseña (Google, apagado en producción)' : 'con contraseña y con Google', !!p.$('#ses-pw') && !!p.$('#ses-g') === !EN_RAIZ, true);
   comprobar('lo escrito sigue debajo', p.$('#f_notas')?.value, 'Esto no se puede perder');
   p.$('#ses-pw').value = 'mal'; p.$('#ses-form').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(40);
   comprobar('con la contraseña mal lo dice y no se cierra', !!p.$('#ses-velo') && /Contraseña incorrecta/.test(leerTexto(p, '#ses-err')), true);
   p.$('#ses-pw').value = 'buena'; p.$('#ses-form').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(60);
   comprobar('con la buena se cierra y sigue donde estaba', !p.$('#ses-velo') && p.$('#f_notas')?.value === 'Esto no se puede perder', true);
 
+  if (EN_RAIZ){ p.w.close(); return; }
   // Con Google: se guarda lo escrito en la pestaña antes de ir
   p.w.__auth('SIGNED_OUT', null); await espera(40);
   p.$('#ses-g').click(); await espera(40);
@@ -1993,6 +1996,25 @@ await seccion('Revisión 22/12 · el segundo factor', async () => {
   auth.mfa.getAuthenticatorAssuranceLevel = async () => ({ data: { currentLevel: 'aal1', nextLevel: 'aal1' } });
   comprobar('quien no lo tiene no nota nada', await p.ev('factorPasar()'), true);
   p.w.close();
+});
+
+// 22/12: el mismo archivo va a la raíz con los planes cerrados. Aunque la base diga que una empresa tiene un plan público
+// o que está de alta, en producción no sale nada de los planes, ni guías, ni alta, ni Google.
+await seccion('Producción · los planes, cerrados', async () => {
+  for (const plan of ['gratis', 'centro', 'red']){
+    const p = await entrarCliente(1400, (n, a) => n === 'mt_mi_plan' ? { ok: true, plan, creditos: 1000, creditos_usados: 1 }
+      : n === 'mt_alta_estado' ? { ok: true, autoservicio: true, estado: 'confirmada' } : rpcCliente(n, a));
+    await espera(60);
+    const sale = ['asistente', 'chatweb', 'plan'].filter(v => !p.$(`nav button[data-v="${v}"]`).hidden).join();
+    comprobar(`${plan}: ${EN_RAIZ ? 'no sale nada de los planes' : 'en staging sí sale «Plan y uso»'}`, EN_RAIZ ? sale : /plan/.test(sale), EN_RAIZ ? '' : true);
+    if (EN_RAIZ){
+      comprobar(`${plan}: ni los créditos en el menú`, p.$('#navcred')?.hidden ?? true, true);
+      comprobar(`${plan}: ni guías, alta o Google`, [p.ev("plGuia('alta')"), !!p.$('#lpie'), p.$('#g-entrar').hidden].join(), ',false,true');
+      comprobar(`${plan}: y WhatsApp y Leads siguen`, ['convs', 'embudo'].every(v => !p.$(`nav button[data-v="${v}"]`).hidden), true);
+      await ir(p, 'plan'); comprobar(`${plan}: aunque se fuerce la pantalla`, /no está en tu cuenta/.test(leerTexto(p, '#vista')), true);
+    }
+    p.w.close();
+  }
 });
 
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
