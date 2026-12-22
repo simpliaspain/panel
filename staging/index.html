@@ -10818,7 +10818,7 @@ function pmeCaja(d){
   const claves = ks.map(k => `<div class="pco-buzon"><div class="pco-cab"><b>Clave que acaba en ${esc(k.acaba_en || '…')}</b></div>
       <p class="pl-meta">${k.creada_en ? `Creada el ${esc(pmeFecha(k.creada_en))}. ` : ''}${ultimo(k.ultimo_lead_en, k.leads)}</p>
       ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
-  const mk = `<h4 class="pme-sub">${intLogo('', '', 'webhook')}Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave.${PL_EN_GUIA}</p>'}
+  const mk = `<h4 class="pme-sub">${intLogo('', '', 'webhook')}Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave.' + PL_EN_GUIA + '</p>'}
     ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
   const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento el aviso de cada lead nos llega a nosotros. Te escribimos en cuanto te lleguen a ti.</p>' : '';
   return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran en Canales › Formularios y avisan a tu equipo.</p>${pruebas}${fb}${mk}

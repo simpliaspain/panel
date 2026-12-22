@@ -2058,6 +2058,8 @@ await seccion('Panel 10 · empresa sin plan', async () => {
     comprobar('«Pregúntame» contesta', /Eso no lo sé responder desde aquí/.test(todo), true);
     comprobar('y no ofrece guías ni planes', /guía|Individual|Probar y publicar/i.test(todo.replace(/qué precio tiene el plan|abre la guía de whatsapp/g, '')), false);
   }
+  const PME_RAW = p.ev("pmeCaja({ ok: true, modulo: true, puede: true, paginas: [], claves: [] })");
+  comprobar('la tarjeta de Meta Ads sale entera, sin código a la vista', /Make o Zapier/.test(PME_RAW) + '|' + /\$\{/.test(PME_RAW + p.$('#vista').innerHTML), 'true|false');
   comprobar('y no llama a pagos', INVOCADAS.some(i => /^planes-/.test(i[0])), false);
   p.w.close();
 });
