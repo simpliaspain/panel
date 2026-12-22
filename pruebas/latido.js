@@ -62,7 +62,7 @@ console.log('  orden de paneles     :',
   ['Servicio','Tus preferencias','Parámetros de cálculo','Información del servicio','Tratamiento de datos']
     .map(t=>CFGHTML.indexOf(t)).filter(v=>v>=0)
     .every((v,i,a)=>i===0||v>a[i-1]) && ok(true) ? 'correcto' : (MALAS++, 'MAL'));
-console.log('  ancho limitado       :', ok(CFGHTML.includes('class="ajustes"')));
+console.log('  ancho limitado       :', ok(CFGHTML.includes('class="ajustes aj2')));
 console.log('  sin undefined/NaN    :', ok(!/undefined|NaN/.test(CFGHTML)));
 
 if (MALAS){ console.log(`\n  ${MALAS} comprobaciones del pintado han fallado. NO despliegues.`); process.exit(1); }

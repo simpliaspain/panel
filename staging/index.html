@@ -4448,6 +4448,8 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 @media (min-width:1024px){
   body.lateral nav{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
   body.lateral nav.sin-mas{-webkit-mask-image:none;mask-image:none}
+  /* 22/12: el menú de Configuración también es un nav: se le quedaba el buscador cortado y el final difuminado */
+  body.lateral .aj2-menu{overflow:visible;-webkit-mask-image:none;mask-image:none}
 }
 
 /* ============================================================
@@ -4473,6 +4475,7 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 :is(#cx-det,.cx-solo) .pl-concab{display:flex;align-items:center;gap:10px;margin:0 0 6px}
 :is(#cx-det,.cx-solo) .pl-concab > h3,#cx-det .panel h3{flex:none;margin:0;font-size:17px;line-height:1.3}
 :is(#cx-det,.cx-solo) .pl-concab > .pl-conico{display:none}
+@media (max-width:820px){:is(#cx-det,.cx-solo) .pl-concab > h3{flex:0 1 auto;min-width:0}}
 :is(#cx-det,.cx-solo) .pl-concab > .pl-verguia{margin-left:auto;padding:0}
 :is(#cx-det,.cx-solo) .pl-concab > .cx-sw{margin-left:auto}
 :is(#cx-det,.cx-solo) .pl-concab > .cx-sw + .pl-verguia{margin-left:4px;order:-0}
@@ -5731,7 +5734,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-21c · En el móvil, Configuración como en el iPhone (primero la lista de apartados y cada uno entra deslizando con «‹ Configuración»), interruptores, botones y desplegables bien encajados, la hoja de «Más» que sube y baja deslizando y el aviso de prueba que dice si ha salido; antes 21b: En el móvil, barra de pestañas abajo (Inicio, WhatsApp, Leads, Agenda y «Más» con el resto, la empresa, «Avisar de un fallo» y «Salir») y cabecera de una fila con la campana; antes 21a: Campana de avisos (lo pendiente: correos por revisar, portales, alguien que pide una persona…; se va solo al hacerlo y se puede borrar) y Configuración › Avisos al móvil (SQL 593); antes 18d: De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 18c: «Pegar un correo»: espera más (190 s) y, si se corta o tarda demasiado, la respuesta se anula y no gasta créditos (SQL 585); antes 18b: Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-22a · Revisión: nada se pierde ni sale dos veces (mala cobertura, guardados y WhatsApp), «Descargar mis datos» completo, «atrás» vuelve a la pantalla de antes, segundo factor y entrada con Google más segura; antes 21c: En el móvil, Configuración como en el iPhone (primero la lista de apartados y cada uno entra deslizando con «‹ Configuración»), interruptores, botones y desplegables bien encajados, la hoja de «Más» que sube y baja deslizando y el aviso de prueba que dice si ha salido; antes 21b: En el móvil, barra de pestañas abajo (Inicio, WhatsApp, Leads, Agenda y «Más» con el resto, la empresa, «Avisar de un fallo» y «Salir») y cabecera de una fila con la campana; antes 21a: Campana de avisos (lo pendiente: correos por revisar, portales, alguien que pide una persona…; se va solo al hacerlo y se puede borrar) y Configuración › Avisos al móvil (SQL 593); antes 18d: De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 18c: «Pegar un correo»: espera más (190 s) y, si se corta o tarda demasiado, la respuesta se anula y no gasta créditos (SQL 585); antes 18b: Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -5776,11 +5779,36 @@ const ALMACEN_SESION = {
 // comprueba (ver arrancarConSesionGuardada, al final).
 if (ALMACEN_SESION.getItem(CLAVE_SESION)) document.body.classList.add('comprobando');
 
+/* 22/12 (revisión): con mala cobertura, renovar el acceso podía quedarse colgado para siempre, y mientras
+   no se renovaba la librería mandaba las peticiones SIN la sesión (como un desconocido): la base decía
+   «no tienes permiso» o «sin empresa» y lo que se guardaba se perdía. Ahora renovar tiene un tope de
+   12 s, y si hay sesión guardada pero la petición sale sin ella, no se manda: cuenta como «sin conexión»
+   (las lecturas se reintentan solas). La librería espera 60 s tras un fallo: aquí se le quita esa espera. */
+const haySesionGuardada = () => !!ALMACEN_SESION.getItem(CLAVE_SESION);
+let SES_OLVIDO_T = 0;
+function sesOlvidarFallo(){ SES_OLVIDO_T = Date.now(); try { supabase.auth.lastRefreshFailure = null; } catch {} }
+addEventListener('online', sesOlvidarFallo);
+function pedirRed(u, o = {}){
+  const dir = String(u?.url || u);
+  if (dir.includes('/auth/v1/token')){
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+    return fetch(u, { ...o, signal: c.signal }).catch(e => { throw c.signal.aborted ? new TypeError('Failed to fetch') : e; }).finally(() => clearTimeout(t));
+  }
+  if (/\/(rest|functions)\/v1\//.test(dir)){
+    const quien = new Headers(o.headers || {}).get('Authorization') || '';
+    if ((!quien || quien === 'Bearer ' + KEY) && haySesionGuardada()){
+      if (Date.now() - SES_OLVIDO_T > 8000) sesOlvidarFallo();
+      return Promise.reject(new TypeError('Failed to fetch'));
+    }
+  }
+  return fetch(u, o);
+}
 const supabase = createClient(SUPA_URL, KEY, {
   auth: {
     persistSession: true, autoRefreshToken: true, detectSessionInUrl: false,
     storageKey: CLAVE_SESION, storage: ALMACEN_SESION
-  }
+  },
+  global: { fetch: pedirRed }
 });
 
 // Equipo de Simplia con el candado cerrado: si Supabase niega un cambio,
@@ -6395,6 +6423,10 @@ function avpSw(){
   if (!AVP.sw) AVP.sw = navigator.serviceWorker.register('sw.js').catch(() => { AVP.sw = null; return null; });
   return AVP.sw;
 }
+// 22/12 (revisión): en el iPhone estas llamadas a veces no contestan nunca y la pantalla se quedaba en «Enviando…».
+const avpTope = (p, ms = 5000) => Promise.race([Promise.resolve(p), new Promise((_, no) => setTimeout(() => no(new Error('tope')), ms))]);
+async function avpRegistro(){ try { return await avpTope(avpSw()); } catch (e) { AVP.sw = null; throw e; } }
+async function avpSub(){ const reg = await avpRegistro(); return reg ? avpTope(reg.pushManager.getSubscription()) : null; }
 async function avpCargar(){
   if (!TENANT?.slug || AVP.falta) return;
   const slug = TENANT.slug;
@@ -6542,11 +6574,11 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 // en la pantalla bloqueada). Con tope de tiempo: salir no puede quedarse esperando a la red.
 async function avpOlvidarMovil(){
   try {
-    const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
-    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    const reg = ('serviceWorker' in navigator) ? await avpTope(navigator.serviceWorker.getRegistration(), 2000) : null;   // «Salir» no espera más
+    const sub = reg ? await avpTope(reg.pushManager.getSubscription(), 2000) : null;
     if (!sub) return;
     await Promise.race([supabase.rpc('mt_panel_push_quitar', { p_endpoint: sub.endpoint }).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
-    await sub.unsubscribe().catch(() => {});
+    await avpTope(sub.unsubscribe(), 2000).catch(() => {});
   } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && TENANT && $('#app')?.style.display === 'block') avpCargar(); });
@@ -6572,18 +6604,17 @@ function avpDispositivo(){
 async function avpAjustesCargar(aviso){
   if (!$('#aj-movil')) return;
   const r = { soporta: avpSoporta(), ios: avpIos(), instalada: avpInstalada(), permiso: 'Notification' in window ? Notification.permission : 'no', sub: null, estado: null, clave: null, error: false };
+  const listas = AVP.d ? Promise.resolve() : Promise.resolve(avpCargar());
   try {
-    const listas = AVP.d ? Promise.resolve() : avpCargar();
     if (r.soporta){
-      const reg = await avpSw();
-      r.sub = reg ? await reg.pushManager.getSubscription() : null;
+      r.sub = await avpSub();
       const [k, est] = await Promise.all([supabase.rpc('mt_panel_push_clave'),
         r.sub ? supabase.rpc('mt_panel_push_estado', { p_endpoint: r.sub.endpoint }) : Promise.resolve({ data: null })]);
       if (k.error || est.error) r.error = true;
       r.clave = k.data || null; r.estado = est.data || null;
     }
-    await listas;
   } catch (e) { r.error = true; }
+  await listas.catch(() => {});
   AVP.aj = r;
   const caja = $('#aj-movil'); if (!caja) return;
   caja.innerHTML = avpAjustesHtml();
@@ -6591,7 +6622,8 @@ async function avpAjustesCargar(aviso){
 }
 function avpAjustesHtml(){
   const r = AVP.aj, d = AVP.d;
-  if (!r || !d) return `<div class="panel">${esqueleto()}</div>`;
+  if (!r || (!d && AVP.cargando)) return `<div class="panel">${esqueleto()}</div>`;
+  if (!d) return `<div class="panel"><div class="vacio">No se han podido cargar los avisos.<div style="margin-top:14px"><button class="btn corto" type="button" data-avpm="recargar">Volver a intentar</button></div></div></div>`;
   const b = (k, t, sec) => `<button type="button" class="${sec ? 'cbtn sec' : 'btn corto'}" data-avpm="${k}">${t}</button>`;
   let estado = '', botones = '';
   if (!r.soporta){
@@ -6601,7 +6633,8 @@ function avpAjustesHtml(){
   } else if (r.permiso === 'denied'){
     estado = 'Has bloqueado los avisos del panel en este navegador. Para recibirlos, permítelos en sus ajustes' + (r.ios ? ' (en el iPhone: Ajustes › Notificaciones › Simplia).' : '.');
   } else if (r.error){
-    estado = 'No se ha podido comprobar este móvil. Vuelve a entrar en este apartado en un momento.';
+    estado = 'No se ha podido comprobar este móvil.';
+    botones = b('recargar', 'Volver a intentar');
   } else if (!r.clave){
     estado = 'Los avisos al móvil aún no están listos: falta un paso de nuestro lado.';
   } else if (r.sub && r.estado?.suscrito){
@@ -6655,12 +6688,12 @@ async function avpActivar(btn){
     // El permiso va primero, pegado al toque: Safari solo lo pide si viene de un toque.
     const permiso = await Notification.requestPermission();
     if (permiso !== 'granted') return avpAjustesCargar(permiso === 'denied' ? '' : 'Sin permiso no te podemos avisar. Vuelve a probar cuando quieras.');
-    const reg = await avpSw(); if (!reg) throw new Error('sin service worker');
-    await navigator.serviceWorker.ready;
+    const reg = await avpRegistro(); if (!reg) throw new Error('sin service worker');
+    await avpTope(navigator.serviceWorker.ready, 10000);
     const clave = avpBytes(AVP.aj.clave);
-    let sub = await reg.pushManager.getSubscription();
+    let sub = await avpTope(reg.pushManager.getSubscription());
     if (sub && !avpMismaClave(sub, clave)){ await sub.unsubscribe().catch(() => {}); sub = null; }
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave });
+    if (!sub) sub = await avpTope(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave }), 20000);
     const j = sub.toJSON();
     const { error } = await supabase.rpc('mt_panel_push_guardar', { p: { endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth, dispositivo: avpDispositivo() } });
     if (error) throw error;
@@ -6673,7 +6706,7 @@ async function avpActivar(btn){
 async function avpQuitar(btn){
   btn.disabled = true;
   try {
-    const reg = await avpSw(), sub = reg ? await reg.pushManager.getSubscription() : null;
+    const sub = await avpSub();
     if (sub){
       const { error } = await supabase.rpc('mt_panel_push_quitar', { p_endpoint: sub.endpoint });
       if (error) throw error;
@@ -6690,9 +6723,12 @@ async function avpProbar(btn){
   const poner = t => { const m = $('#msgavpm'); if (m && AVP.prueba === n) m.textContent = t; };
   btn.disabled = true; poner('Enviando…');
   let sub = null, antes = {};
-  try { const reg = await avpSw(); sub = reg ? await reg.pushManager.getSubscription() : null; } catch (e) { sub = null; }
+  try { sub = await avpTope(avpSub(), 3000); } catch (e) { sub = AVP.aj?.sub || null; }   // sin respuesta, la de al abrir la pantalla
   // el punto de partida, justo antes de mandar (no el de cuando se abrió la pantalla)
-  if (sub){ const { data: e0 } = await supabase.rpc('mt_panel_push_estado', { p_endpoint: sub.endpoint }).catch(() => ({})); antes = e0 || {}; }
+  if (sub){
+    const e0 = await avpTope(supabase.rpc('mt_panel_push_estado', { p_endpoint: sub.endpoint }), 4000).catch(() => null);
+    antes = e0?.data || AVP.aj?.estado || {};
+  }
   let r;
   try {
     r = await Promise.race([supabase.rpc('mt_panel_push_probar', { p_slug: slug }),
@@ -6731,6 +6767,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-avpm]'); if (!b || !$('#aj-movil')?.contains(b)) return;
   const k = b.dataset.avpm;
   if (k === 'activar') avpActivar(b); else if (k === 'quitar') avpQuitar(b); else if (k === 'probar') avpProbar(b);
+  else if (k === 'recargar'){ b.disabled = true; b.textContent = 'Un momento…'; avpAjustesCargar(); }
 });
 document.addEventListener('change', e => {
   if (e.target.closest('#aj-movil') && (e.target.matches('[data-avptipo]') || e.target.matches('#avp-desde, #avp-hasta'))) avpGuardarPrefs();
@@ -6761,6 +6798,49 @@ function sesRecordar(u){
   sesRecordar.yo = { email: String(u.email || '').trim().toLowerCase(), google: pr.includes('google'), clave: pr.includes('email') || !pr.length };
 }
 const SES_VUELTA = 'sx-sesion-vuelta';
+/* 22/12 (revisión, seguridad): segundo factor. Es de la persona, no de la web: quien lo active en la Oficina
+   lo tiene también aquí. Con él activado, después de entrar se pide el código de la app; sin él, nada cambia. */
+async function factorPendiente(){
+  try {
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (data?.nextLevel !== 'aal2' || data.currentLevel === 'aal2') return null;
+    const { data: s } = await supabase.auth.getSession();
+    return (s?.session?.user?.factors || []).find(f => f.status === 'verified' && (f.factor_type || 'totp') === 'totp') || null;
+  } catch { return null; }
+}
+// true = puede seguir (no tiene segundo factor o el código es bueno); false = ha pulsado «Salir».
+async function factorPasar(){
+  const f = await factorPendiente();
+  if (!f) return true;
+  $('#fac-velo')?.remove();
+  return new Promise(fin => {
+    document.body.insertAdjacentHTML('beforeend', `<div class="ses-velo" id="fac-velo">
+      <form class="ses-caja" id="fac-form" role="dialog" aria-modal="true" aria-labelledby="fac-tit" novalidate>
+        <h2 id="fac-tit">Código de verificación</h2>
+        <p>Escribe el código de 6 cifras de tu app de verificación.</p>
+        <label for="fac-cod">Código</label><input id="fac-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+        <p class="ses-err" id="fac-err" role="alert"></p>
+        <button type="submit" class="ses-prim" id="fac-ok">Entrar</button>
+        <button type="button" class="ses-salir" id="fac-salir">Salir</button>
+      </form></div>`);
+    const cod = $('#fac-cod'), err = t => { $('#fac-err').textContent = t; };
+    const cerrar = ok => { $('#fac-velo')?.remove(); fin(ok); };
+    $('#fac-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const b = $('#fac-ok'), code = cod.value.replace(/\D/g, ''); if (b.disabled) return;
+      if (code.length !== 6){ err('El código tiene 6 cifras.'); return cod.focus(); }
+      b.disabled = true; b.textContent = 'Comprobando…'; err('');
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: f.id, code }).catch(x => ({ error: x }));
+      if (!error) return cerrar(true);
+      b.disabled = false; b.textContent = 'Entrar';
+      err(esDeRed({ error }) ? 'No se ha podido contactar con el servidor. Revisa la conexión.' : 'El código no es correcto o ha caducado. Escribe el que sale ahora.');
+      cod.select();
+    });
+    $('#fac-salir').addEventListener('click', () => cerrar(false));
+    setTimeout(() => cod.focus(), 50);
+  });
+}
+async function factorSalir(){ SIN_SITIO = true; await supabase.auth.signOut({ scope: 'local' }).catch(() => {}); ALMACEN_SESION.removeItem(CLAVE_SESION); location.reload(); }
 // Devuelve true si se queda (hay algo a medias y sale la ventana); false para recargar como siempre.
 function sesCaducada(){
   const yo = sesRecordar.yo;
@@ -6797,6 +6877,7 @@ function sesCaducada(){
       return pw.select();
     }
     if (String(data?.user?.email || '').toLowerCase() !== yo.email){ err('Esa no es la cuenta con la que estabas.'); return; }
+    if (!await factorPasar()) return factorSalir();
     $('#ses-velo')?.remove();
     RT_SLUG = null; rtConectar(); autoRefresco();
     // Lo que intentó guardarse sin sesión (al salir la ventana el campo pierde el foco) se vuelve a mandar.
@@ -6807,7 +6888,7 @@ function sesCaducada(){
   });
   $('#ses-g')?.addEventListener('click', async () => {
     sesGuardarLoEscrito(yo.email);
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname,
+    const { error } = await vueltaCli().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname,
       queryParams: { prompt: 'select_account', login_hint: yo.email } } });
     if (error){ try { sessionStorage.removeItem(SES_VUELTA); } catch {} err('No se ha podido abrir Google. Inténtalo otra vez en un momento.'); }
   });
@@ -6839,7 +6920,7 @@ async function sesRestaurar(){
   if (!e || Date.now() - e.t > 30 * 60000) return;
   if (e.email !== USUARIO_EMAIL){ coAviso('Has entrado con otra cuenta: lo que tenías a medias se ha descartado.', false, 6000); return; }
   if (e.slug !== TENANT?.slug){ coAviso('Lo que tenías a medias era de otra empresa: elígela otra vez y vuelve a escribirlo.', false, 6000); return; }
-  (e.wa || []).forEach(([k, v]) => { if (!String(WA_BORR.get(k) || '').trim()) WA_BORR.set(k, v); });
+  (e.wa || []).forEach(([k, v]) => { if (!String(WA_BORR.get(k) || '').trim()) WA_BORR.set(k, v); }); waBorrGuardar();
   if (e.aj) AJ_TAB = e.aj;
   const lead = e.vista === 'embudo' && /^w\d+$/.test(e.crm || '') ? Number(e.crm.slice(1)) : null;
   if (e.vista && e.vista !== VISTA){ if (lead) EMB_PENDIENTE = lead; await irA(e.vista); }
@@ -8827,18 +8908,25 @@ async function plPedir(b){
    tabla por páginas de 1000; aquí se juntan en un ZIP con un CSV por tabla (sin librerías:
    ZIP sin comprimir, con su CRC32). Solo quien administra la cuenta. */
 const PL_EXPORTAR = [['leads', 'leads'], ['contactos', 'contactos'], ['conversaciones', 'conversaciones'], ['mensajes', 'mensajes'],
-  ['chat_web', 'chat-web'], ['reservas', 'visitas'], ['clientes', 'clientes']];
+  ['chat_web', 'chat-web'], ['reservas', 'visitas'], ['clientes', 'clientes'], ['historia', 'historia-de-los-leads']];
 function plDatosHtml(){
   const puede = veEscritura();
   return `<div class="panel"><h3>Descargar mis datos</h3>
-    <p class="pl-meta">Un archivo ZIP con tus leads, contactos, conversaciones, mensajes, chat web, visitas y clientes, en CSV para abrir con Excel.
+    <p class="pl-meta">Un archivo ZIP con tus leads y su historia, contactos, conversaciones, mensajes, chat web, visitas y clientes, en CSV para abrir con Excel.
       Si te das de baja, puedes descargarlos durante 90 días.</p>
     ${puede ? `<div class="acc"><button class="btn corto" type="button" data-pl="datos">Descargar mis datos</button><span class="pl-meta" id="pl-datos-est"></span></div>`
       : '<p class="pl-meta">Solo quien administra la cuenta puede descargarlos.</p>'}</div>`;
 }
 const plCsvCelda = v => {
   if (v == null) return '';
-  const s = typeof v === 'object' ? JSON.stringify(v) : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v);
+  if (typeof v === 'number') return String(v).replace('.', ',');
+  let s = typeof v === 'object' ? JSON.stringify(v) : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v);
+  // Las fechas, como se leen aquí (hora de Madrid) y como Excel las entiende.
+  if (/^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-][\d:]+)$/.test(s)){
+    const d = new Date(s); if (!isNaN(d)) s = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d).replace(',', '');
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s = s.split('-').reverse().join('/');
+  // 22/12 (revisión, seguridad): un mensaje que empieza por = + - @ lo ejecutaría Excel como fórmula: con ' delante es texto.
+  else if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d[\d ]*$/.test(s)) s = "'" + s;
   return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 function plCsv(filas){
@@ -11099,6 +11187,45 @@ document.addEventListener('keydown', e => {
   if (e.target.id === 'pl-vtxt' && e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); e.target.closest('form').requestSubmit(); }
 });
 
+/* 22/12 (revisión): «atrás» del móvil o del navegador salía del panel. Ahora vuelve a la pantalla de antes, y
+   si hay algo abierto encima (la hoja «Más», la campana, la ficha de un lead), solo lo cierra. */
+let NAV_ATRAS = false, NAV_PROPIO = 0;
+const navEstado = extra => ({ panelVista: VISTA, aj: AJ_TAB, ajDetalle: VISTA === 'ajustes' && !AJ_LISTA, ...extra });
+function navApuntar(antes){
+  if (NAV_ATRAS || antes.v === 'elegir') return;
+  try {
+    // Al recargar, el navegador sigue en la entrada de la pantalla a la que se vuelve: no se añade otra.
+    if (history.state?.panelVista === VISTA && antes.v !== VISTA) return history.replaceState(navEstado(), '');
+    if (history.state?.panelVista !== antes.v) history.replaceState({ panelVista: antes.v, aj: antes.aj }, '');
+    history.pushState(navEstado(), '');
+  } catch {}
+}
+const navReponer = extra => { try { history.pushState(navEstado(extra), ''); } catch {} };
+function navPropio(){ NAV_PROPIO = Date.now(); history.back(); }   // un paso atrás que da el panel, no la persona
+function navVolver(e){
+  if (NAV_PROPIO && Date.now() - NAV_PROPIO < 1500){ NAV_PROPIO = 0; return; }
+  const st = e.state;
+  if (!st?.panelVista || !TENANT || $('#app').style.display !== 'block' || document.body.classList.contains('eligiendo')) return;
+  const hoja = $('#tbHoja'), otra = document.querySelector('dialog[open]:not(#tbHoja)');
+  if (document.querySelector('.cr-confv, #ses-velo, #fac-velo')) return navReponer();
+  if (hoja){ navReponer(); return tbCerrar(hoja); }
+  if (AVP.abierta){ navReponer(); return avpAbrirCaja(false); }
+  if (otra){ navReponer(); return otra.close(); }
+  if ($('#crm-cajon.on')){ navReponer(); return crmCerrarCajon(); }
+  if (st.panelVista === VISTA){
+    if (VISTA === 'ajustes' && !st.ajDetalle && !AJ_LISTA && ajMovil()) ajVolver(true);
+    return;
+  }
+  NAV_ATRAS = true;
+  try {
+    if (st.panelVista === 'ajustes'){ AJ_TAB = st.aj || AJ_TAB; AJ_LISTA = ajMovil() && !st.ajDetalle; }
+    irA(st.panelVista);
+  } finally { NAV_ATRAS = false; }
+  if (VISTA === st.panelVista) return;
+  if (document.querySelector('.cr-confv, dialog[open]')) navReponer();   // hay cambios sin guardar: se queda y se pregunta
+  else try { history.replaceState(navEstado(), ''); } catch {}   // esa pantalla ya no existe en esta empresa: se sigue pudiendo ir atrás
+}
+
 function irA(v){
   if (v === 'primeros') v = 'asistente';   // 06w: «Primeros pasos» ya no existe; los enlaces viejos van a Tu asistente
   if (v === 'equipo'){ v = 'ajustes'; AJ_TAB = 'equipo'; AJ_LISTA = false; }   // 15/12: «Tu equipo» está en Configuración
@@ -11123,8 +11250,10 @@ function irA(v){
   window.scrollTo(0, 0);
   document.querySelectorAll('nav button').forEach(x =>
     x.classList.toggle('on', x.dataset.v === v));
+  const deDonde = { v: VISTA, aj: AJ_TAB };
   VISTA = v;
   document.body.dataset.vista = v;
+  if (cambiaVista) navApuntar(deDonde);
   PL.waAbierto = false; PL.cx = null; PL.cxDet = false;   // 11c: Conexiones empieza siempre por su lista
   if (cambiaVista) ph('$pageview', { vista: v, $current_url: location.origin + location.pathname + '#' + v });   // 30/11: para los estilos que solo van en algunas pestañas
   if (cambiaVista) animarVista(dirVista);
@@ -13708,7 +13837,10 @@ async function crBorradorGuardar(id, el){
   const { data, error } = await supabase.rpc('mt_correo_borrador_guardar', { p_borrador: bo.id, p_texto: texto, p_version: crVersionBase(bo) });
   if (el) el.disabled = false;
   if (error){ crSonar('error'); crRepintar(); return coAviso(error.message || 'No se ha podido guardar.'); }
-  Object.assign(bo, { texto, version: data.version, estado:'propuesto', revisado:true, error:null }); crEditOlvidar(bo.id);
+  // 22/12 (revisión): lo que se haya escrito mientras se guardaba no se borra: queda pendiente sobre la versión nueva.
+  const ahora = CO.crEdit[bo.id];
+  Object.assign(bo, { texto, version: data.version, estado:'propuesto', revisado:true, error:null });
+  if (ahora == null || ahora === texto) crEditOlvidar(bo.id); else { CO.crEditV[bo.id] = data.version; crEditGuardarLocal(bo.id); }
   crSonar('hecho'); crRepintar(); coAviso('Guardada. En Borradores cambia en un par de minutos.');
 }
 /* 30/11 (auditoría): ventana para preguntar antes de algo que cuesta deshacer.
@@ -16651,12 +16783,16 @@ async function opCandado(){
 
 async function opElegir(){
   OP.elegir = false;
+  // 22/12 (revisión): el refresco de la empresa anterior volvía a pintar su pantalla encima de la lista.
+  clearInterval(TIMER); VISTA = 'elegir';
   document.body.classList.add('eligiendo');
   $('#opfranja').hidden = true;
   $('#vista').innerHTML = esqueleto('latido');
   const { data, error } = await supabase.rpc('mt_mis_clientes');
   if (error){
-    $('#vista').innerHTML = `<div class="panel"><div class="vacio"><strong>No se ha podido cargar la lista de empresas.</strong><br>${esc(error.message || '')}</div></div>`;
+    $('#vista').innerHTML = `<div class="panel"><div class="vacio"><strong>No se ha podido cargar la lista de empresas.</strong><br>${esc(mensajeError(error))}
+      <div style="margin-top:14px"><button class="btn corto" type="button" id="opreint">Volver a intentar</button></div></div></div>`;
+    $('#opreint')?.addEventListener('click', opElegir);
     return;
   }
   const hace = f => { if (!f) return 'sin conversaciones todavía'; const d = Math.round((Date.now() - new Date(f)) / 864e5);
@@ -16711,6 +16847,7 @@ async function pintarCuentas(desdeMenu){
   window.scrollTo(0, 0);
   if (!CU.datos || desdeMenu) $('#vista').innerHTML = esqueleto('latido');
   const { data, error } = await supabase.rpc('mt_cuentas_panel');
+  if (VISTA !== 'cuentas') return;   // 22/12: se ha ido a otra pantalla mientras llegaba
   if (error){
     $('#vista').innerHTML = `<div class="panel"><div class="vacio"><strong>No se han podido cargar las cuentas.</strong><br>${esc(mensajeError(error))}${REINTENTAR}</div></div>`;
     return;
@@ -16831,6 +16968,7 @@ async function arrancar(){
   // alta en ninguno.
   // Lo guardado del Latido es de quien estuviera antes: fuera.
   LATIDO_CACHE = new Map();
+  if (!await factorPasar()) return factorSalir();   // 22/12: con segundo factor activado, el código antes de leer nada
   const rc = await supabase.rpc('mt_mi_config');
   const { data: cfg, error: errCfg } = rc;
   // Sin respuesta no es lo mismo que sin cliente. Antes, si fallaba la
@@ -16895,6 +17033,7 @@ async function arrancar(){
     return;
   }
   TENANT = t;
+  waBorrCargar();   // 22/12: los mensajes de WhatsApp a medias de esta empresa
   avpCargar();   // 21/12 (SQL 593): la campana, ya con la empresa que toca
   phQuien();   // PostHog (03/12): empresa y rol de quien mira, también al cambiar de empresa
   opFranja();
@@ -17103,6 +17242,7 @@ const DEPENDE_RANGO = new Set(['resumen', 'porHora', 'lat', 'lugares', 'patron',
 const LAT_PESADO_MS = 120000;
 const LAT_PESADO_T = new Map();   // periodo → cuándo llegaron las pesadas
 async function datos(periodo = PERIODO, ligero = false){
+  const cache = LATIDO_CACHE;   // 22/12: es de esta empresa; si se cambia mientras llega, la nueva tiene otra
   const desde = periodoDesde(periodo).toISOString(), horas = periodoHoras(periodo);
   const deCache = ligero && Date.now() - (LAT_PESADO_T.get(periodo) || 0) < LAT_PESADO_MS
     && LATIDO_CACHE.has('convs') && LATIDO_CACHE.has('patron|' + periodo);
@@ -17148,6 +17288,7 @@ async function datos(periodo = PERIODO, ligero = false){
     // solo lo dicen esos dos bloques (se ve lo último que llegó, si llegó algo).
     supabase.rpc('mt_mis_temas', { p_desde: desde }).then(r => r, () => ({ error: true }))
   ]);
+  if (cache !== LATIDO_CACHE) return null;
   aplicaEspera(espera);
   const tqOk = temasq && !temasq.error && temasq.data && typeof temasq.data === 'object' && temasq.data.ok ? temasq.data : null;
   if (tqOk) LATIDO_CACHE.set('temasq|' + periodo, tqOk);
@@ -17407,10 +17548,12 @@ async function pintarLatido(silencioso, forzar){
     LATIDO_PINTADO = false;
   }
   let d = null;
+  const deQuien = LATIDO_CACHE;
   LATIDO_EN_VUELO++;
   try { d = await datos(PERIODO, !!silencioso && !forzar); }
   catch (e){ console.error('Latido · no se han podido leer los datos:', e); }
   finally { LATIDO_EN_VUELO--; }
+  if (deQuien !== LATIDO_CACHE) return;   // 22/12: era de la empresa anterior
   // Ya se ha pedido otra carga, o se ha cambiado de pestaña: esta
   // respuesta no se pinta (saldría encima de lo que se esté viendo).
   if (turno !== TURNO_LAT || VISTA !== 'latido') return;
@@ -19190,6 +19333,7 @@ function ajAbrir(k){
   const aj = document.querySelector('#vista .aj2'), desdeLista = ajMovil() && aj?.classList.contains('aj-lista');
   AJ_TAB = k; AJ_LISTA = false;
   if (desdeLista){
+    navReponer({ desdeLista: true });   // «atrás» vuelve a la lista de apartados
     // Entra al momento: la cabecera y un esqueleto mientras llega lo de verdad, que se pinta al acabar de deslizar.
     const c = aj.querySelector('.aj2-cont'), nombre = aj.querySelector(`[data-aj="${k}"] span`)?.textContent || '';
     aj.classList.remove('aj-lista'); window.scrollTo(0, 0);
@@ -19203,8 +19347,9 @@ function ajAbrir(k){
   }
   return pintarAjustes(true);
 }
-function ajVolver(){
+function ajVolver(atras){
   const aj = document.querySelector('#vista .aj2'); if (!aj) return;
+  if (atras !== true && history.state?.desdeLista) navPropio();
   ajVaciar();
   AJ_LISTA = true; aj.classList.add('aj-lista'); window.scrollTo(0, 0);
   ajDeslizar(aj.querySelector('.aj2-menu'), -1);
@@ -19227,7 +19372,7 @@ async function pintarAjustes(silencioso){
     $('#vista').innerHTML = `<div class="ajustes"><h2 class="tit">Configuración</h2>
       <div class="panel"><div class="vacio">
         No se ha podido cargar la configuración del servicio.<br>
-        ${esc(err ? mensajeError(err) : '')}</div></div></div>`;
+        ${esc(err ? mensajeError(err) : '')}${REINTENTAR}</div></div></div>`;
     return;
   }
 
@@ -19506,8 +19651,11 @@ async function pintarAjustes(silencioso){
       AJ_SUCIO = false;   // CRM 2026: guardado (también el automático)
       anunciar(textoOk);
     } catch (e) {
-      m.textContent = e?.message ? mensajeError(e) : 'No se han podido guardar los cambios.';
+      const t = e?.message ? mensajeError(e) : 'No se han podido guardar los cambios.';
+      m.textContent = t;
       m.className = 'msg-err';
+      // 22/12 (revisión): si ya se ha ido de este apartado, el error se quedaba en una pantalla que no se ve.
+      if (!m.isConnected) coAviso('El último cambio de Configuración no se ha guardado. ' + t, false, 9000);
     }
     b.disabled = false; b.textContent = antes;
   };
@@ -20358,9 +20506,12 @@ let MODAL_HIST = false, MODAL_ATRAS = false;
 new MutationObserver(() => {
   const abierto = $('#modal').style.display === 'block';
   if (abierto && !MODAL_HIST){ history.pushState({ panelVentana: true }, ''); MODAL_HIST = true; }
-  else if (!abierto && MODAL_HIST){ MODAL_HIST = false; if (!MODAL_ATRAS) history.back(); MODAL_ATRAS = false; }
+  else if (!abierto && MODAL_HIST){ MODAL_HIST = false; if (!MODAL_ATRAS) navPropio(); MODAL_ATRAS = false; }
 }).observe($('#modal'), { attributes: true, attributeFilter: ['style'] });
-addEventListener('popstate', () => { if (MODAL_HIST && $('#modal').style.display === 'block'){ MODAL_ATRAS = true; cerrar(); } });
+addEventListener('popstate', e => {
+  if (MODAL_HIST && $('#modal').style.display === 'block'){ MODAL_ATRAS = true; return cerrar(); }
+  navVolver(e);
+});
 document.addEventListener('keydown', e => e.key === 'Escape' && cerrar());
 
 
@@ -20741,6 +20892,7 @@ async function refrescarEmbudoVista(){
 // con la ficha abierta vacía el fondo un instante, la página se
 // encoge y el modal salta.
 async function refrescarEmbudo(){
+  const slug = TENANT?.slug;
   const visitas = leerVisitas();   // 02/12: para saber si ya hay un reenganche automático
   const [a, b, e, ci, mk, sg] = await Promise.all([
     supabase.rpc('mt_mis_leads'),
@@ -20750,6 +20902,7 @@ async function refrescarEmbudo(){
     supabase.rpc('mt_embudo_marcas_leer'),
     Date.now() - SG.leido > 120000 ? sgLeer() : null   // 21/12 · SQL 600: en el refresco, como mucho cada 2 min
   ]);
+  if (TENANT?.slug !== slug || VISTA === 'elegir') return;   // 22/12: ha llegado tarde, con otra empresa en pantalla
   embPonerMarcas(mk); if (sg) sgPoner(sg);
   await visitas;
   if (a.data) LEADS = a.data;
@@ -21317,11 +21470,20 @@ function enlazarHistorial(leadId, cont){
         value="${esc(antes)}">`;
       const inp = cuerpo.querySelector('input');
       inp.focus(); inp.select();
+      let guardando = false;
       const guardar = async () => {
         const v = inp.value.trim();
+        if (guardando) return;
         if (!v || v === antes){ cuerpo.textContent = antes; return; }
-        await supabase.rpc('mt_editar_evento',
+        guardando = true;
+        const { data, error } = await supabase.rpc('mt_editar_evento',
           { p_evento: Number(b.dataset.edev), p_detalle: v });
+        guardando = false;
+        // 22/12 (revisión): si fallaba, volvía el texto de antes sin decir nada. Se queda abierto con lo escrito.
+        if (error || data === false || data?.ok === false){
+          coAviso('No se ha podido guardar la corrección. ' + (error ? mensajeError(error) : ''), false, 7000);
+          return;
+        }
         await pintarHistorial(leadId);
       };
       inp.addEventListener('blur', guardar);
@@ -21977,7 +22139,7 @@ async function crmAccionHacer(k, tipo, boton){
     const nombre = String(p.nombre || '').trim().split(/\s+/)[0] || '';
     const txt = CRM_ACC_TXT[tipo].replace('{nombre}', nombre).replace(/Hola ,/, 'Hola,').replace('{empresa}', crEmpresa());
     const ref = p.lead?.user_ref;
-    if (ref){ WA_BORR.set(ref, txt); if (id) WA_ACC.set(ref, { id, tipo }); }
+    if (ref){ WA_BORR.set(ref, txt); waBorrGuardar(); if (id) WA_ACC.set(ref, { id, tipo }); }
     boton?.classList.add('hecha');
     return crmIrConversacion(k);
   }
@@ -22386,7 +22548,11 @@ function sgEnlazar(l, box, aviso, viva){
       if (fecha) await supabase.rpc('mt_guardar_lead', { p_id: l.id, p_campos: { proxima_fecha: fecha } });
       return refrescarEmbudo();
     }
-    if (error || data?.ok === false){ if (viva()) aviso('No se ha podido guardar: ' + (error ? mensajeError(error) : sgError(data?.error)), false); return; }
+    if (error || data?.ok === false){
+      const t = 'No se ha podido guardar: ' + (error ? mensajeError(error) : sgError(data?.error));
+      if (viva()) aviso(t, false); else coAviso(`Siguiente paso de ${l.nombre || 'un lead'}. ${t}`, false, 9000);   // 22/12: con la ficha ya cerrada no se decía
+      return;
+    }
     l.proxima_fecha = data.fecha; l.proxima_accion = data.accion; SG.gen++;
     SG.por.set(l.id, { ...(SG.por.get(l.id) || { id: l.id }), accion: data.accion, por: data.por, en: data.en, parado: undefined });
     if (viva()){
@@ -22517,9 +22683,10 @@ const canPintar = () => { const c = $('#can-cuerpo'); if (!c || !CAN.abierto) re
   const t = CAN.dir && c.querySelector('.can-tabla');
   if (t){ sgDeslizar(t, CAN.dir); CAN.dir = 0; } };
 async function canCargar(){
-  const dias = CAN.dias, ya = CAN.datos[dias];
+  const dias = CAN.dias, deEsta = CAN.datos, ya = deEsta[dias];
   if (ya && !ya.error && Date.now() - ya.en < 5 * 6e4) return canPintar();
   let r; try { r = await supabase.rpc('mt_panel_canales', { p_dias: dias }); } catch (e) { r = { error: e }; }
+  if (deEsta !== CAN.datos) return;   // 22/12: se ha cambiado de empresa mientras llegaba
   if (r?.error && sgFallo(r.error)){ CAN.no = true; $('#crm-canales')?.remove(); return; }
   CAN.datos[dias] = r?.data?.ok ? { ...r.data, canales: r.data.canales || [], en: Date.now() } : { error: true };
   canPintar();
@@ -23744,6 +23911,54 @@ document.addEventListener('click', async e => {
    enviar. La entrada de YCloud ve ese mensaje (echo) y calla al asistente.
    ===================================================================== */
 const WA_BORR = new Map();
+/* 22/12 (revisión): que nada se pierda ni salga dos veces.
+   · Lo que está a medias se guarda por persona y empresa (como el correo) y vuelve al recargar.
+   · WA_ENV: lo que se está enviando ahora, fuera de la pantalla: el refresco volvía a pintar la caja con
+     «Enviar» encendido y se mandaba dos veces.
+   · WA_PET: cada mensaje lleva su número; si se repite por un corte, el servidor ve que es el mismo. */
+const WA_ENV = new Set(), WA_PET = new Map();
+let WA_BORR_DE = null, WA_BORR_FIJO = false;
+const waClave = slug => USUARIO_EMAIL && slug ? `simplia:correo:wa:${USUARIO_EMAIL}:${slug}` : null;   // «Salir» borra «simplia:correo:…»
+const waCaja = () => recordarSesion() && haySesionGuardada() ? localStorage : sessionStorage;
+function waBorrGuardar(){
+  if (!WA_BORR_DE) return;
+  const b = [...WA_BORR].filter(([k, v]) => k && String(v || '').trim()), p = [...WA_PET].filter(([k]) => WA_BORR.has(k));
+  try {
+    if (b.length) WA_BORR_FIJO = sxGuardarCopia(waCaja(), WA_BORR_DE, { b, p, f: Date.now() });
+    else { sxQuitarCopia(waCaja(), WA_BORR_DE); WA_BORR_FIJO = true; }
+  } catch { WA_BORR_FIJO = false; }
+}
+// Al entrar en una empresa: fuera lo de la anterior y dentro lo que quedó a medias en esta.
+function waBorrCargar(){
+  const k = waClave(TENANT?.slug); if (k === WA_BORR_DE) return;
+  WA_BORR.clear(); WA_PET.clear(); WA_ACC.clear(); WA_BORR_DE = k;
+  let v = null;
+  try { v = k && sxLeerCopia(waCaja(), k, { valida: x => Array.isArray(x.b) }); } catch {}
+  (v?.b || []).forEach(([c, t]) => WA_BORR.set(c, t)); (v?.p || []).forEach(([c, t]) => WA_PET.set(c, t));
+  WA_BORR_FIJO = true;
+}
+// Un envío que acaba cuando ya se está en otra empresa: se quita de lo guardado de la suya.
+// Solo si sigue siendo lo que salió: lo que se haya escrito después se queda.
+function waBorrQuitar(k, contact, salio){
+  const es = t => String(t || '').trim() === salio;
+  if (k === WA_BORR_DE){ if (es(WA_BORR.get(contact))) WA_BORR.delete(contact); WA_PET.delete(contact); return waBorrGuardar(); }
+  try {
+    const v = k && sxLeerCopia(waCaja(), k, { valida: x => Array.isArray(x.b) }); if (!v) return;
+    v.b = v.b.filter(([c, t]) => c !== contact || !es(t)); v.p = (v.p || []).filter(([c]) => c !== contact);
+    if (v.b.length) sxGuardarCopia(waCaja(), k, v); else sxQuitarCopia(waCaja(), k);
+  } catch {}
+}
+function waBoton(contact){
+  const b = $('#wa-env'); if (!b || $('#wa-comp')?.dataset.c !== contact) return;
+  const en = WA_ENV.has(TENANT?.slug + '|' + contact), t = b.querySelector('span');
+  b.disabled = en; if (t) t.textContent = en ? 'Enviando…' : 'Enviar';
+}
+// Sin publicar, la función contesta 404 y el navegador lo cuenta como un corte: así se distingue de estar sin red.
+async function waPublicada(){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
+  try { return (await fetch(SUPA_URL + '/functions/v1/enviar-whatsapp', { cache: 'no-store', signal: c.signal })).status !== 404; }
+  catch { return null; } finally { clearTimeout(t); }
+}
 // 02/12: el «Siguiente paso» de Leads que dejó el texto en la caja: se apunta al enviarlo.
 const WA_ACC = new Map();
 const WA_RAPIDAS = [
@@ -23792,17 +24007,18 @@ function waComponer(el, contact, foco){
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Enviar</span></button></div>
     <p class="wa-nota" id="wa-nota">${waNota(nombre)}</p>
   </div>`);
+  waBoton(contact);
   if (PAUSA_H === undefined) waPausaCargar();
   if (foco){ const t = $('#wa-txt'); t.focus({ preventScroll: true }); try { t.setSelectionRange(foco[0], foco[1]); } catch {} }
 }
-document.addEventListener('input', e => { if (e.target?.id === 'wa-txt') WA_BORR.set(e.target.closest('#wa-comp')?.dataset.c, e.target.value); });
+document.addEventListener('input', e => { if (e.target?.id === 'wa-txt'){ WA_BORR.set(e.target.closest('#wa-comp')?.dataset.c, e.target.value); waBorrGuardar(); } });
 document.addEventListener('click', e => {
   const r = e.target.closest?.('[data-war]');
   if (r){
     const comp = r.closest('#wa-comp'), contact = comp.dataset.c, { nombre } = waNombre(contact);
     const empresa = ($('#cliente')?.textContent || '').trim() || 'la empresa';
     const t = WA_RAPIDAS[Number(r.dataset.war)][1].replace('{nombre}', nombre).replace(/Hola ,/, 'Hola,').replace('{empresa}', empresa);
-    const area = $('#wa-txt'); area.value = t; WA_BORR.set(contact, t); area.focus();
+    const area = $('#wa-txt'); area.value = t; WA_BORR.set(contact, t); waBorrGuardar(); area.focus();
     return;
   }
   if (e.target.closest?.('#wa-env')) waEnviar();
@@ -23814,24 +24030,54 @@ document.addEventListener('keydown', e => {
 // (SQL 263): sale del número de la empresa, cuenta en los 1.000 mensajes de servicio de Meta,
 // solo dentro de las 24 h desde su último mensaje, y pausa al asistente con esa persona.
 async function waEnviar(){
-  const comp = $('#wa-comp'), area = $('#wa-txt'), btn = $('#wa-env'); if (!comp || !area || btn?.disabled) return;
-  const txt = area.value.trim(), contact = comp.dataset.c;
-  if (!txt){ area.classList.remove('sacude'); void area.offsetWidth; area.classList.add('sacude'); area.focus(); return; }
-  const nota = $('#wa-nota'), mal = t => { if (nota){ nota.textContent = t; nota.classList.add('mal'); } area.classList.remove('sacude'); void area.offsetWidth; area.classList.add('sacude'); };
-  btn.disabled = true; const etq = btn.querySelector('span'); if (etq) etq.textContent = 'Enviando…';
+  const comp = $('#wa-comp'), area = $('#wa-txt'); if (!comp || !area) return;
+  const txt = area.value.trim(), contact = comp.dataset.c, slug = TENANT?.slug, enCurso = slug + '|' + contact, clave = waClave(slug);
+  if (WA_ENV.has(enCurso)) return;
+  const sacudir = () => { const x = $('#wa-txt'); if (!x) return; x.classList.remove('sacude'); void x.offsetWidth; x.classList.add('sacude'); };
+  if (!txt){ sacudir(); area.focus(); return; }
+  // Lo que hay ahora en pantalla, no lo que había al pulsar: entre medias se ha podido repintar.
+  const aqui = () => TENANT?.slug === slug && $('#wa-comp')?.dataset.c === contact;
+  const mal = (t, duda) => {   // duda: no se sabe si salió; decir «no se ha enviado» haría que se mandara dos veces
+    if (!aqui()) return coAviso((duda ? 'Tu último WhatsApp: ' : 'Tu WhatsApp no se ha enviado: ') + t, false, 9000);
+    const nota = $('#wa-nota'); if (nota){ nota.textContent = t; nota.classList.add('mal'); } sacudir(); anunciar(t);
+  };
+  if (WA_PET.get(contact)?.t !== txt) WA_PET.set(contact, { t: txt, id: crypto.randomUUID() });
+  const peticion = WA_PET.get(contact).id;
+  WA_BORR.set(contact, txt); waBorrGuardar();
+  WA_ENV.add(enCurso); waBoton(contact);
   let r;
-  try { r = await supabase.functions.invoke('enviar-whatsapp', { body: { user_ref: contact, texto: txt } }); }
-  catch (e) { r = { error: e }; }
-  btn.disabled = false; if (etq) etq.textContent = 'Enviar';
+  try {
+    r = await Promise.race([supabase.functions.invoke('enviar-whatsapp', { body: { user_ref: contact, texto: txt, slug, peticion } }),
+      new Promise(ok => setTimeout(() => ok({ error: { name: 'tiempo' } }), 30000))]);
+  } catch (e) { r = { error: e }; }
   if (r?.error || !r?.data?.ok){
-    let m = r?.data?.error || '';
-    try { if (!m && r?.error?.context?.json) m = (await r.error.context.json())?.error || ''; } catch {}
-    if (!m) m = /404|not found|Failed to send/i.test(String(r?.error?.message || r?.error?.name || '')) ? 'Escribir desde el panel aún no está activo.' : 'No se ha podido enviar. Inténtalo en un momento.';
-    return mal(m);
+    let cu = r?.data || null;
+    try { if (!cu?.error && r?.error?.context?.json) cu = await r.error.context.json(); } catch {}
+    let m = cu?.error || '', duda = ['dudoso', 'enviando'].includes(cu?.estado);
+    if (cu?.estado === 'dudoso') WA_PET.delete(contact);   // ya se le ha dicho que lo mire: si vuelve a pulsar, es que quiere mandarlo otra vez
+    if (!m){
+      const corte = r?.error?.name === 'tiempo' || /fetch|Failed to send|network|Load failed/i.test(String(r?.error?.message || r?.error?.name || ''));
+      const sinActivar = r?.error?.context?.status === 404 || (corte && navigator.onLine !== false && await waPublicada() === false);
+      duda = corte && !sinActivar;
+      m = sinActivar ? 'Escribir desde el panel aún no está activo.'
+        : corte && navigator.onLine === false ? 'No hay conexión. Tu mensaje sigue aquí: envíalo cuando vuelva.'
+        : corte ? 'Se ha cortado y no sabemos si ha salido. Pulsa «Enviar» otra vez: si ya salió, no se repite.'
+        : 'No se ha podido enviar. Inténtalo en un momento.';
+    }
+    WA_ENV.delete(enCurso); waBoton(contact);
+    return mal(m, duda);
   }
-  if (nota){ nota.classList.remove('mal'); nota.innerHTML = waNota(waNombre(contact).nombre); }
-  WA_BORR.delete(contact); area.value = '';
-  coAviso('Enviado por WhatsApp.');
+  WA_ENV.delete(enCurso);
+  const x = aqui() ? $('#wa-txt') : null, sigue = x && x.value.trim() !== txt ? x.value : '';   // lo que se haya escrito mientras salía se queda
+  waBorrQuitar(clave, contact, txt);
+  if (x){
+    if (sigue){ WA_BORR.set(contact, sigue); waBorrGuardar(); } else x.value = '';
+    const nota = $('#wa-nota'); if (nota){ nota.classList.remove('mal'); nota.innerHTML = waNota(waNombre(contact).nombre); }
+    waBoton(contact);
+  }
+  if (r.data.sin_apuntar) coAviso('Enviado, pero no hemos podido pausar al asistente con esta persona: puede que conteste él.', false, 9000);
+  else coAviso('Enviado por WhatsApp.');
+  if (TENANT?.slug !== slug) return;
   const acc = WA_ACC.get(contact);
   if (acc){
     WA_ACC.delete(contact);
@@ -23840,7 +24086,6 @@ async function waEnviar(){
   }
   if (typeof refrescarDetalle === 'function') refrescarDetalle();
   ph('whatsapp_escribir');
-  anunciar('Mensaje enviado por WhatsApp');
 }
 
 /* =====================================================================
@@ -24129,7 +24374,8 @@ function actOcupado(){
   if (a && a !== document.body && a.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,[contenteditable="true"]')) return true;
   if ($('#modal')?.style.display === 'block' || document.querySelector('dialog[open], #embmenu, #ag-pop')) return true;
   try { if (AJ_SUCIO || Object.keys(AJ_T).length) return true; } catch {}
-  if ([...WA_BORR.values()].some(v => String(v || '').trim())) return true;
+  if (WA_ENV.size) return true;
+  if (!WA_BORR_FIJO && [...WA_BORR.values()].some(v => String(v || '').trim())) return true;   // guardado en este navegador: recargar no lo pierde
   if ($('#asis-in')?.value.trim() || document.querySelector('#fguardar.on')) return true;
   return [...document.querySelectorAll('#vista textarea, #vista input[type=text], #vista input[type=email], #vista input[type=search], #crm-cajon textarea, #crm-cajon input[type=text]')]
     .some(x => !x.readOnly && !x.disabled && x.value !== x.defaultValue && x.value.trim() !== '');
@@ -24169,7 +24415,7 @@ async function actRestaurar(){
   setTimeout(() => scrollTo({ top: e.y || 0, behavior: 'instant' }), 600);
 }
 // Una vez al día (y al volver a la pestaña, si hace más de un día); con la nueva vista, se decide cada 30 s.
-sxVigilarVersion({ mia: VERSION, mirar: actMirar, ocupado: actOcupado, guardar: actGuardar, aviso: actAviso,
+sxVigilarVersion({ mia: VERSION, mirar: actMirar, ocupado: () => navigator.onLine === false || actOcupado(), guardar: actGuardar, aviso: actAviso,
   apuntar: (t) => reportar('version_recarga', t, {}, 'aviso'), clave: 'sx-recarga-version',
   cada: ACT_CADA, primera: null, decidirCada: 30 * 1000, mirarAlVolver: ACT_CADA, soloVisible: false });
 
@@ -24191,38 +24437,93 @@ if (APPLE_ACTIVO){ $('#a-entrar').hidden = false; $('#g-o').hidden = false; }
 $('#a-entrar')?.addEventListener('click', async () => {
   if (!APPLE_ACTIVO) return;
   try { localStorage.setItem(CLAVE_RECORDAR, $('#recordar')?.checked === false ? '0' : '1'); } catch {}
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo: location.origin + location.pathname } });
+  const { error } = await vueltaCli().auth.signInWithOAuth({ provider: 'apple', options: { redirectTo: location.origin + location.pathname } });
   if (error){ const e = $('#err'); e.textContent = 'No se ha podido abrir Apple. Entra con tu correo y contraseña.'; e.style.display = 'block'; }
 });
 $('#g-entrar')?.addEventListener('click', async () => {
   if (!GOOGLE_ACTIVO){ const e = $('#err'); e.textContent = 'Entrar con Google aún no está activo. Entra con tu correo y tu contraseña.'; e.style.display = 'none'; void e.offsetWidth; e.style.display = 'block'; return; }
   try { localStorage.setItem(CLAVE_RECORDAR, $('#recordar')?.checked === false ? '0' : '1'); } catch {}
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+  const { error } = await vueltaCli().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
   if (error){ const e = $('#err'); e.textContent = 'No se ha podido abrir Google. Entra con tu correo y contraseña.'; e.style.display = 'block'; }
 });
-// Vuelta de Google: la sesión llega en la dirección (#access_token=…). Se guarda y se limpia la dirección.
+/* Vuelta de Google. 22/12 (revisión, seguridad): antes la sesión venía entera en la dirección (#access_token=…)
+   y el panel se la creía: con un enlace preparado, cualquiera podía meterte en SU cuenta sin que lo notaras.
+   Ahora vuelve un código de un solo uso que solo vale en el navegador que pidió entrar (PKCE); una dirección
+   con #access_token se ignora. */
+const CLAVE_VUELTA = CLAVE_SESION + '-vuelta';
+let VUELTA_CLI = null;
+function vueltaCli(){
+  return VUELTA_CLI ??= createClient(SUPA_URL, KEY, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: false,
+    detectSessionInUrl: false, storageKey: CLAVE_VUELTA } });
+}
+const vueltaPedida = () => { try { return Object.keys(localStorage).some(k => k.startsWith(CLAVE_VUELTA)); } catch { return false; } };
+const vueltaLimpiar = () => { try { Object.keys(localStorage).filter(k => k.startsWith(CLAVE_VUELTA)).forEach(k => localStorage.removeItem(k)); } catch {} };
 async function googleVuelta(){
-  const h = new URLSearchParams(String(location?.hash || '').slice(1));
-  if (!h.get('access_token') && !h.get('error_description')) return;
-  history.replaceState(null, '', location.pathname + location.search);
-  if (h.get('error_description')){
-    const e = $('#err'); e.textContent = /signups? not allowed|not allowed/i.test(h.get('error_description'))
-      ? 'Esa cuenta no tiene acceso al panel. Entra con el correo que te dio SimpliaSpain.' : 'No se ha podido entrar con esa cuenta. Prueba otra vez o entra con tu correo.';
-    e.style.display = 'block'; return;
+  const h = new URLSearchParams(String(location?.hash || '').slice(1)), q = new URLSearchParams(location.search);
+  const fallo = h.get('error_description') || q.get('error_description'), codigo = q.get('code');
+  const enHash = h.has('access_token') || h.has('error_description');
+  if (!fallo && !codigo && !enHash) return;
+  ['code', 'error', 'error_code', 'error_description', 'sb_flow_id'].forEach(k => q.delete(k));
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + (enHash ? '' : location.hash));
+  const mal = t => { const e = $('#err'); e.textContent = t; e.style.display = 'block'; };
+  if (fallo){
+    vueltaLimpiar();
+    return mal(/signups? not allowed|not allowed/i.test(fallo)
+      ? 'Esa cuenta no tiene acceso al panel. Entra con el correo que te dio SimpliaSpain.' : 'No se ha podido entrar con esa cuenta. Prueba otra vez o entra con tu correo.');
   }
-  await supabase.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') }).catch(() => {});
-  OP.elegir = true;
+  if (!codigo || !vueltaPedida()) return;   // no lo ha pedido este navegador
+  try {
+    const { data, error } = await vueltaCli().auth.exchangeCodeForSession(codigo);
+    if (error || !data?.session) throw error || new Error('sin sesión');
+    const { error: e2 } = await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token });
+    if (e2) throw e2;
+    OP.elegir = true;
+  } catch (e) {
+    console.warn('Vuelta de Google:', e);
+    mal('No se ha podido terminar de entrar con esa cuenta. Prueba otra vez.');
+  } finally { vueltaLimpiar(); }
+}
+
+/* 22/12 (revisión): abrir el panel sin cobertura. Con una sesión guardada no se enseña la entrada (parecía que
+   se había cerrado la sesión): se dice que no hay conexión y se entra solo en cuanto vuelve. */
+let SES_LEYENDO = null;
+function sesLeer(){
+  return SES_LEYENDO ??= Promise.resolve().then(() => supabase.auth.getSession())
+    .then(r => r?.data?.session || null, e => { console.warn('No se ha podido leer la sesión guardada:', e); return null; })
+    .finally(() => { SES_LEYENDO = null; });
+}
+async function sesEsperarla(){
+  const s = await Promise.race([sesLeer(), sesEsperar(6000).then(() => 'tarda')]);
+  if (s && s !== 'tarda') return s;
+  if (!haySesionGuardada()) return null;
+  return new Promise(fin => {
+    document.body.insertAdjacentHTML('beforeend', `<div class="ses-velo" id="sinred-velo"><div class="ses-caja" role="alertdialog" aria-labelledby="sinred-tit" aria-describedby="sinred-txt">
+      <h2 id="sinred-tit">Parece que no hay conexión</h2>
+      <p id="sinred-txt">En cuanto vuelva, entras sin hacer nada.</p>
+      <button type="button" class="ses-prim" id="sinred-ya">Reintentar</button>
+      <button type="button" class="ses-salir" id="sinred-salir">Entrar con otra cuenta</button></div></div>`);
+    let t = 0, hecho = false;
+    const acabar = x => { if (hecho) return; hecho = true; clearInterval(t); removeEventListener('online', intentar); $('#sinred-velo')?.remove(); fin(x); };
+    async function intentar(){
+      const b = $('#sinred-ya'); if (b?.disabled || hecho) return;
+      if (b){ b.disabled = true; b.textContent = 'Conectando…'; }
+      sesOlvidarFallo();
+      const x = await sesLeer();
+      if (x || !haySesionGuardada()) return acabar(x);
+      if (b){ b.disabled = false; b.textContent = 'Reintentar'; }
+    }
+    t = setInterval(intentar, 10000); addEventListener('online', intentar);
+    $('#sinred-ya').addEventListener('click', intentar);
+    $('#sinred-salir').addEventListener('click', () => { ALMACEN_SESION.removeItem(CLAVE_SESION); acabar(null); });
+    intentar();
+  });
 }
 
 (async function arrancarConSesionGuardada(){
   await googleVuelta().catch(e => console.warn('Vuelta de Google:', e));
   const alta = leerAlta();
   if (alta) return mostrarAlta(alta);
-  let sesion = null;
-  try {
-    const { data } = await supabase.auth.getSession();
-    sesion = data?.session || null;
-  } catch (e) { console.warn('No se ha podido leer la sesión guardada:', e); }
+  const sesion = await sesEsperarla();
   document.body.classList.remove('comprobando');
   if (!sesion) return;
   // Si mientras tanto alguien ya ha pulsado «Entrar», no se arranca dos veces.

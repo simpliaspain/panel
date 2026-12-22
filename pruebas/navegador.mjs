@@ -56,7 +56,10 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 // Y con tiempo máximo: una pantalla que se queda esperando para siempre
 // (lo que hacía el Latido con una lectura colgada) es un fallo, no un
 // motivo para que la batería no termine nunca.
+// 22/12: por trozos, para pasarla en paralelo: TROZO=2/4 node pruebas/… pasa solo las secciones 2, 6, 10…
+const [TR_I, TR_N] = (process.env.TROZO || '1/1').split('/').map(Number); let TR_K = 0;
 async function seccion(nombre, fn){
+  if (TR_K++ % TR_N !== TR_I - 1) return;
   console.log(`\n=== ${nombre} ===`);
   let reloj;
   try {
@@ -101,6 +104,7 @@ function montar(archivo, ancho, rpc, antes){
   w.setInterval = (f, ms, ...a) => si((...x) => { if (!w.__relojParado) f(...x); },
                                       Math.max(1, ms / 100), ...a);
   w.supabase = {
+    createClient: () => w.supabase,   // 22/12: la vuelta de Google usa su propio cliente (PKCE)
     functions: { invoke: async (nombre, o) => { INVOCADAS.push([nombre, o?.body]); return FUNCION_RESP; } },
     // Lo que el panel usa hoy de supabase.auth. Sin sesión guardada:
     // la prueba entra a mano (entrarCliente → arrancar()), y
@@ -138,8 +142,8 @@ function montar(archivo, ancho, rpc, antes){
     }
   };
   antes?.(w);                              // lo guardado en el navegador antes de cargar
-  w.eval(js);
-  return { w, $: s => w.document.querySelector(s), ev: s => w.eval(s) };
+  w.eval(js + '\n;window.__x = s => eval(s);');
+  return { w, $: s => w.document.querySelector(s), ev: s => w.__x(s) };   // dentro del módulo: ve también sus const y let
 }
 const escribir = (w, el, txt) => {
   el.value = txt;
@@ -269,7 +273,8 @@ await seccion('Cliente · WhatsApp: lo escrito para enviar no se pierde', async 
   INVOCADAS.length = 0; FUNCION_RESP = { data: { ok: true, pausa_hasta: ahora() }, error: null };
   p.$('#wa-env').click(); await espera(60);
   comprobar('«Enviar» llama a la función con la persona y el texto, sin abrir WhatsApp',
-    JSON.stringify(INVOCADAS) === JSON.stringify([['enviar-whatsapp', { user_ref: PERSONAS[0].user_ref, texto: 'Te llamo en cinco minutos' }]]) && abierto === null, true);
+    INVOCADAS.length === 1 && INVOCADAS[0][0] === 'enviar-whatsapp' && INVOCADAS[0][1].user_ref === PERSONAS[0].user_ref && INVOCADAS[0][1].texto === 'Te llamo en cinco minutos' && abierto === null, true);
+  comprobar('22/12: con su número (para no salir dos veces) y su empresa', /^[0-9a-f-]{36}$/.test(INVOCADAS[0][1].peticion || '') && !!INVOCADAS[0][1].slug, true);
   comprobar('y la caja se vacía', p.$('#wa-txt').value, '');
   escribir(p.w, p.$('#wa-txt'), 'Otro mensaje');
   FUNCION_RESP = { data: { error: 'Han pasado más de 24 horas desde su último mensaje. WhatsApp solo deja escribirle con una plantilla aprobada.' }, error: { message: 'Edge Function returned a non-2xx status code' } };
@@ -1897,6 +1902,97 @@ await seccion('Cliente · Configuración del móvil: lista y apartado con «‹ 
     p.w.eval('supabase.rpc = window.__rpc');
   }
   await espera(30); p.w.close();
+});
+
+/* ---------- 22/12: lo que salió en la revisión. Cada prueba repite un fallo que se vio de verdad. ---------- */
+const SINRED = { __fallo: 'red' };
+await seccion('Revisión 22/12 · WhatsApp: un mensaje no sale dos veces ni se pierde', async () => {
+  const p = await entrarCliente(1400); await ir(p, 'convs');
+  const ref = PERSONAS[0].user_ref; p.$(`.pers[data-c="${ref}"]`).click(); await espera(60);
+  const inv = p.w.supabase.functions.invoke; const env = []; let suelta;
+  p.w.supabase.functions.invoke = async (n, o) => { env.push(o.body); return new Promise(r => { suelta = r; }); };
+  escribir(p.w, p.$('#wa-txt'), 'Hola, te llamo'); p.$('#wa-env').click(); await espera(30);
+  MENSAJES[ref].push({ papel: 'human', contenido: 'escribe mientras sale', cuando: ahora() }); await espera(TIC * 3);
+  comprobar('si se repinta mientras sale, «Enviar» sigue parado', p.$('#wa-env').disabled, true);
+  p.$('#wa-env').click(); await espera(20);
+  comprobar('y pulsar otra vez no lo manda dos veces', env.length, 1);
+  suelta({ data: null, error: { name: 'FunctionsFetchError', message: 'Failed to send a request to the Edge Function' } }); await espera(60);
+  comprobar('si se corta, lo escrito sigue ahí', p.$('#wa-txt').value, 'Hola, te llamo');
+  p.$('#wa-env').click(); await espera(30);
+  comprobar('repetirlo lleva el mismo número (el servidor no lo repite)', env.length === 2 && env[0].peticion === env[1].peticion, true);
+  suelta({ data: { estado: 'dudoso', error: 'No sabemos si este mensaje ha salido.' }, error: { message: 'x' } }); await espera(60);
+  comprobar('si no se sabe si salió, lo dice', /No sabemos si/.test(leerTexto(p, '#wa-nota')), true);
+  p.$('#wa-env').click(); await espera(30);
+  comprobar('y si la persona insiste, sale con otro número', env.length === 3 && env[2].peticion !== env[1].peticion, true);
+  suelta({ data: { ok: true }, error: null }); await espera(80);
+  comprobar('enviado: la caja se vacía', p.$('#wa-txt').value, '');
+  // Otra conversación mientras sale: lo escrito después no se borra, y si se corta no dice «no se ha enviado»
+  escribir(p.w, p.$('#wa-txt'), 'Primero'); p.$('#wa-env').click(); await espera(20);
+  escribir(p.w, p.$('#wa-txt'), 'Segundo a medias'); p.$(`.pers[data-c="${PERSONAS[1].user_ref}"]`).click(); await espera(60);
+  suelta({ data: { ok: true, sin_apuntar: true }, error: null }); await espera(60);
+  comprobar('lo escrito mientras salía el anterior sigue guardado', p.ev(`WA_BORR.get(${JSON.stringify(ref)})`), 'Segundo a medias');
+  comprobar('si no se pudo pausar al asistente, se dice', /no hemos podido pausar/.test(leerTexto(p, '#cotoast')), true);
+  p.$(`.pers[data-c="${ref}"]`).click(); await espera(60); p.$('#wa-env').click(); await espera(20);
+  p.$(`.pers[data-c="${PERSONAS[1].user_ref}"]`).click(); await espera(60);
+  suelta({ data: { estado: 'dudoso', error: 'No sabemos si este mensaje ha salido.' }, error: { message: 'x' } }); await espera(60);
+  comprobar('sin saber si salió, no dice «no se ha enviado»', /No sabemos/.test(leerTexto(p, '#cotoast')) && !/no se ha enviado/.test(leerTexto(p, '#cotoast')), true);
+  p.w.supabase.functions.invoke = inv; await espera(30); p.w.close();
+});
+await seccion('Revisión 22/12 · lo que no se guarda, se dice', async () => {
+  limpiarDemo();
+  let p = await entrarCliente(1400, async (fn, a) => fn === 'mt_guardar_ajustes' ? SINRED : rpcDemo(fn, a));
+  await ir(p, 'ajustes'); await espera(150);
+  const i = p.$('#ea0'); i.value = 'nuevo@empresa.es'; i.dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  await ir(p, 'latido'); await espera(300);
+  comprobar('Configuración: salir con un cambio que no se guarda', /Configuración no se ha guardado/.test(leerTexto(p, '#cotoast')), true);
+  await espera(30); p.w.close();
+  limpiarDemo();
+  p = await entrarCliente(1400, async (fn, a) => fn === 'mt_panel_leads_seguimiento' ? { ok: true, dias: 2, puede: true, yo: 'a@b.es', usuarios: [], leads: [] }
+    : fn === 'mt_panel_lead_paso' ? SINRED : rpcDemo(fn, a));
+  await ir(p, 'embudo'); await espera(200); p.$('.crm-fila[data-crmk^="w"]').click(); await espera(150);
+  const s = p.$('#f_paso'); s.value = 'Llamar el lunes'; s.dispatchEvent(new p.w.Event('input', { bubbles: true })); p.ev('crmCerrarCajon()'); await espera(400);
+  comprobar('Leads: cerrar la ficha con el siguiente paso sin guardar', /Siguiente paso.*No se ha podido guardar/.test(leerTexto(p, '#cotoast')), true);
+  await espera(30); p.w.close();
+});
+await seccion('Revisión 22/12 · elegir empresa, atrás y Configuración sin red', async () => {
+  limpiarDemo(); CANDADO_ABIERTO = false;
+  let p = await entrarCliente(390, async (fn, a) => fn === 'mt_mis_clientes' ? [{ slug: 'oficinasya', nombre: 'A', activo: true }, { slug: 'otra', nombre: 'B', activo: true }] : rpcCandado(fn, a));
+  await espera(150); await p.ev('opElegir()'); await espera(TIC * 5);
+  comprobar('la lista de empresas no la tapa el Latido', !!p.$('.opelegir') && p.w.document.body.classList.contains('eligiendo'), true);
+  p.w.close();
+  limpiarDemo(); let cae = false;
+  p = await entrarCliente(390, async (fn, a) => fn === 'mt_resumen_servicio' && cae ? SINRED : rpcDemo(fn, a));
+  const atras = async () => { p.w.history.back(); await espera(120); };
+  await ir(p, 'convs'); await ir(p, 'embudo'); await atras();
+  comprobar('«atrás» vuelve a la pantalla de antes', p.ev('VISTA'), 'convs');
+  await atras(); comprobar('y otra vez, a la primera', p.ev('VISTA'), 'latido');
+  const n0 = p.w.history.length; p.w.history.replaceState({ panelVista: 'convs' }, ''); await ir(p, 'convs');   // como tras recargar en WhatsApp
+  comprobar('recargar no añade un «atrás» de más', p.w.history.length, n0);
+  cae = true; await ir(p, 'ajustes'); await espera(300);
+  comprobar('Configuración sin red: deja reintentar', !!p.$('[data-reintentar]'), true);
+  await espera(30); p.w.close();
+});
+await seccion('Revisión 22/12 · la descarga no trae fórmulas', async () => {
+  const p = await entrarCliente(1400);
+  const f = v => p.ev(`plCsvCelda(${JSON.stringify(v)})`);
+  comprobar('un mensaje que empieza por = es texto', f('=HYPERLINK("http://x")'), `"'=HYPERLINK(""http://x"")"`);
+  comprobar('un teléfono y un número siguen igual', [f('+34600111222'), f(-3.5), f('@casa')].join(), "+34600111222,-3,5,'@casa");
+  comprobar('las fechas, en hora de Madrid', [f('2026-12-22T23:30:00+00:00'), f('2026-12-22')].join(), '23/12/2026 00:30,22/12/2026');
+  p.w.close();
+});
+await seccion('Revisión 22/12 · el segundo factor', async () => {
+  const p = await entrarCliente(1400); let buenos = 0;
+  const auth = p.w.supabase.auth; auth.getSession = async () => ({ data: { session: { user: { factors: [{ id: 'f1', status: 'verified', factor_type: 'totp' }] } } } });
+  auth.mfa = { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: 'aal1', nextLevel: 'aal2' } }),
+    challengeAndVerify: async ({ code }) => code === '123456' ? (buenos++, { error: null }) : { error: { message: 'Invalid TOTP code' } } };
+  p.ev('window.__f = "espera"; void factorPasar().then(r => { window.__f = r; })'); await espera(80);
+  const mandar = async c => { p.$('#fac-cod').value = c; p.$('#fac-form').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(40); };
+  comprobar('con él activado, pide el código', !!p.$('#fac-velo') && p.w.__f, 'espera');
+  await mandar('000000'); comprobar('uno malo no deja pasar', p.w.__f + '|' + /no es correcto/.test(leerTexto(p, '#fac-err')), 'espera|true');
+  await mandar('123 456'); comprobar('el bueno sí', [p.w.__f, buenos, !p.$('#fac-velo')].join(), 'true,1,true');
+  auth.mfa.getAuthenticatorAssuranceLevel = async () => ({ data: { currentLevel: 'aal1', nextLevel: 'aal1' } });
+  comprobar('quien no lo tiene no nota nada', await p.ev('factorPasar()'), true);
+  p.w.close();
 });
 
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
