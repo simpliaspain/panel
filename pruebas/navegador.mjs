@@ -692,7 +692,7 @@ await seccion('Latido · De qué te preguntan (SQL 490)', async () => {
   comprobar('los temas con su cifra sobre las conversaciones', /Precios\s*(Ver\s*)?2 de 3/.test(textoDe(p, '#p-temasq')), true);
   comprobar('un tema sin conversaciones no sale', /Parking/.test(textoDe(p, '#p-temasq')), false);
   comprobar('las preguntas, con cuántas veces y su tema',
-    /2\s*«¿Tenéis parking para motos\?»\s*Parking/.test(textoDe(p, '#p-nosupo')), true);
+    /«¿Tenéis parking para motos\?»\s*Parking[^]*?2 veces/.test(textoDe(p, '#p-nosupo')), true);
   comprobar('sin «Tu asistente», sin el botón a «Lo que sabe»', !!p.$('#pq-saber'), false);
   p.$('#p-nosupo .dem-quien')?.click();
   await espera(TIC);
@@ -1344,8 +1344,10 @@ await seccion('Conversación · escribirle por WhatsApp o por correo', async () 
   p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
   await espera(80);
   const wa = p.$('#pdetalle #dwa');
-  comprobar('sale «WhatsApp» junto a «Abrir en Embudo»',
-    !!wa && wa.parentElement === p.$('#pdetalle #verembudo')?.parentElement, true);
+  comprobar('sale «WhatsApp» en la cabecera y «Abrir en Leads» dentro de «Más»',
+    !!wa && !!p.$('#pdetalle .dmas .dmenu #verembudo') && wa.closest('.dacc') === p.$('#pdetalle #verembudo').closest('.dacc'), true);
+  comprobar('los iconos dicen qué hacen al lector de pantalla',
+    p.ev(`[...document.querySelectorAll('#pdetalle .dacc .ico')].every(x => !!x.getAttribute('aria-label'))`), true);
   comprobar('abre el chat con su número, con prefijo', wa?.getAttribute('href'), 'https://wa.me/34600000007');
   comprobar('en otra pestaña', wa?.getAttribute('target'), '_blank');
   comprobar('sin correo, no sale «Correo»', !p.$('#pdetalle #dmail'), true);
@@ -1356,7 +1358,7 @@ await seccion('Conversación · escribirle por WhatsApp o por correo', async () 
   // Alguien del chat de la web: sin teléfono ni correo.
   const h = p.ev(`htmlDetalle('h8imro4xgx68', [], false)`);
   comprobar('sin teléfono ni correo, no sale ninguno de los dos', /id="dwa"|id="dmail"/.test(h), false);
-  comprobar('pero sí «Abrir en Embudo»', /id="verembudo"/.test(h), true);
+  comprobar('pero sí «Abrir en Leads»', /id="verembudo"/.test(h), true);
   // Un identificador de WhatsApp que no es un teléfono (@lid) no da enlace.
   const h2 = p.ev(`htmlDetalle('123456789012345@lid', [], false)`);
   comprobar('un @lid de WhatsApp no da un enlace roto', /wa\.me/.test(h2), false);
