@@ -42,7 +42,7 @@
       calendario: i === 0, horario: { 1: [['09:00', '13:00'], ['15:00', '18:00']], 2: [['09:00', '13:00'], ['15:00', '18:00']], 3: [['09:00', '13:00'], ['15:00', '18:00']],
         4: [['09:00', '13:00'], ['15:00', '18:00']], 5: [['09:00', '14:00']], 6: [], 7: [] } })),
     chats: [
-      { id: 'cw1', min: 1, linea: true, nombre: 'Marta Ibáñez', email: 'marta@brava-studio.example', tel: '+34 611 222 333', pagina: 'https://coworkingdemo.es/despachos', ultimo: '¿Hay despacho para 4 personas en septiembre?',
+      { id: 'cw1', min: 1, linea: true, pide: true, nombre: 'Marta Ibáñez', email: 'marta@brava-studio.example', tel: '+34 611 222 333', pagina: 'https://coworkingdemo.es/despachos', ultimo: '¿Hay despacho para 4 personas en septiembre?',
         m: [['visitante', '¿Hay despacho para 4 personas en septiembre?'], ['asistente', 'Sí: en Castellana 120 tenemos despachos para 4 desde 1.250 € al mes + IVA. ¿Quieres venir a verlo? Te digo qué días hay hueco.'], ['visitante', 'Mejor el jueves por la tarde.'], ['asistente', 'Perfecto. El jueves tengo libre a las 16:00 y a las 17:30. ¿Cuál te va mejor?']] },
       { id: 'cw2', min: 60 * 5, nombre: 'Luis Corral', email: 'luis@kinto-labs.example', tel: '', pagina: 'https://coworkingdemo.es/tarifas', ultimo: '¿La oficina virtual incluye domicilio fiscal?',
         m: [['visitante', '¿La oficina virtual incluye domicilio fiscal?'], ['asistente', 'Sí. La oficina virtual (49 € al mes + IVA) incluye domicilio fiscal y comercial, recogida de correo y aviso al recibir paquetes.']] },
@@ -63,7 +63,7 @@
 
   // Una conversación del chat de la web, con quién la lleva (asistente o equipo)
   const pChat = c => ({ ok: true, conversacion: { id: c.id, primera_en: iso(AHORA - c.min * 60000 - 4 * 60000),
-      equipo: { tomada: !!c.tomada, por: c.tomada ? 'Tú' : null, en_linea: !!c.linea, puede: true } },
+      equipo: { tomada: !!c.tomada, por: c.tomada ? 'Tú' : null, en_linea: !!c.linea, puede: true, pide: c.pide && !c.tomada ? iso(AHORA - c.min * 60000) : null } },
     mensajes: c.m.map(([rol, texto, en, por], i) => ({ rol, texto, por: por || null, creado_en: en || iso(AHORA - c.min * 60000 - (4 - i) * 45000), sin_ia: false })) });
 
   function pPlan() {
@@ -287,14 +287,14 @@
     mt_chat_web_instalacion: () => ({ ok: true, clave: 'cw_demo', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_demo" async></script>',
       origenes: ['https://coworkingdemo.es', 'https://www.coworkingdemo.es'], web: 'https://coworkingdemo.es', interruptor: 'todos', confirmada: true,
       detectado: { origen: 'https://coworkingdemo.es', visto_en: iso(AHORA - 2 * HORA) } }),
-    mt_mis_chats_web: () => ({ ok: true, conversaciones: PX.chats.map(c => ({ id: c.id, primera_en: iso(AHORA - c.min * 60000 - 4 * 60000), ultima_en: iso(AHORA - c.min * 60000), mensajes: c.m.length, en_linea: !!c.linea,
+    mt_mis_chats_web: () => ({ ok: true, conversaciones: PX.chats.map(c => ({ id: c.id, primera_en: iso(AHORA - c.min * 60000 - 4 * 60000), ultima_en: iso(AHORA - c.min * 60000), mensajes: c.m.length, en_linea: !!c.linea, pide: !!c.pide,
       origen: 'https://coworkingdemo.es', pagina: c.pagina, plan: PPLAN, prueba: false, ultimo: c.ultimo,
       lead: c.nombre ? { nombre: c.nombre, email: c.email, telefono: c.tel } : null })) }),
     mt_mi_chat_web: a => { const c = PX.chats.find(x => x.id === a?.p_id); return c ? pChat(c) : { ok: false, error: 'no_encontrado' }; },
     // Tomar el control del chat: de mentira. El visitante «contesta» solo a los pocos segundos.
     mt_chat_web_tomar: a => {
       const c = PX.chats.find(x => x.id === a?.p_id); if (!c) return { ok: false, error: 'no_encontrado' };
-      c.tomada = !!a.p_tomar; return pChat(c);
+      c.tomada = !!a.p_tomar; c.pide = false; return pChat(c);
     },
     mt_chat_web_escribir: a => {
       const c = PX.chats.find(x => x.id === a?.p_id); if (!c || !c.tomada) return { ok: false, mensaje: 'Toma el control antes de escribir.' };

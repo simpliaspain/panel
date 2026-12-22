@@ -5612,7 +5612,7 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=6c759faf6c"></script>
+<script src="demo-datos.js?v=53ddb4353e"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -9037,7 +9037,7 @@ async function plDetectadoAlDia(){
    CHAT DE LA WEB: las conversaciones
    ============================================================ */
 async function plChats(silencioso){
-  const turno = ++PL.turno, slug = PL.slug;
+  const turno = ++PL.turno, slug = PL.slug, nCw = PL.cwN || 0;
   if (!silencioso && !PL.chats) pintaEn(plCwCab() + esqueleto('lista'));
   const r = await plRpc('mt_mis_chats_web', { p_slug: PL.slug, p_desde: null, p_limite: 100 });
   let det = null;
@@ -9046,7 +9046,7 @@ async function plChats(silencioso){
   if (silencioso && ($('#modal').style.display === 'block' || escribiendo())) return;
   if (!r.ok) return silencioso ? undefined : pintaEn(plCwCab() + plFallo(r));
   PL.chats = r.conversaciones || [];
-  if (det?.ok) PL.chatMsgs = det;
+  if (det?.ok && nCw === (PL.cwN || 0)) cwPon(det);
   const lista = PL.chats, abierto = lista.find(c => c.id === PL.chatAbierto);
   const v0 = silencioso ? $('.pl-cmsgs') : null, y0 = v0 && !cwAbajo(v0) ? v0.scrollTop : null;
   pintaEn(`${plCwCab()}
@@ -9055,7 +9055,7 @@ async function plChats(silencioso){
         return `<button type="button" class="pl-cit ${c.id === PL.chatAbierto ? 'on' : ''}" data-pl="chat" data-id="${esc(c.id)}">
           ${crmAv({ nombre: n, email: c.lead?.email, tel: c.lead?.telefono })}
           <span class="pl-ct"><b>${esc(n)}${c.prueba ? ' <span class="pl-etq">prueba</span>' : ''}</b><small>${esc(c.ultimo || '')}</small></span>
-          <time${c.en_linea ? ' class="cw-viva"' : ''}>${esc(c.en_linea ? 'En la web' : desdeEntonces(c.ultima_en).txt)}</time></button>`; }).join('')}</div>
+          <time${c.en_linea ? ' class="cw-viva"' : ''}>${esc(c.en_linea ? (c.pide ? 'Pide una persona' : 'En la web') : desdeEntonces(c.ultima_en).txt)}</time></button>`; }).join('')}</div>
       <div class="pl-cdet">${abierto ? plChatDetalle(abierto) : '<div class="vacio">Elige una conversación.</div>'}</div></div>`
       : `<div class="panel"><div class="vacio">${PL.auto && PL.alta?.estado === 'sin_web' ? 'Aquí saldrán las conversaciones de tu web. <button class="pl-enlace" type="button" data-pl="parte" data-c="">Empieza por poner tu web</button>'
         : PL.auto && PL.alta?.estado === 'leyendo' ? 'Estamos leyendo tu web. En un par de minutos podrás probar el chat.'
@@ -9064,20 +9064,21 @@ async function plChats(silencioso){
   cwEscuchar();
 }
 /* 22/12 (usuario): el equipo puede tomar el control. Solo sale si el servidor trae conversacion.equipo
-   = { tomada, por, en_linea, puede }; sin eso, la pantalla es la de siempre (SQL 629). */
+   = { tomada, por, en_linea, puede, pide }; sin eso, la pantalla es la de siempre (SQL 629 y 630). */
 const CW_BORR = new Map();   // lo que se está escribiendo, por conversación
 const cwEq = () => PL.chatMsgs?.conversacion?.id === PL.chatAbierto ? PL.chatMsgs?.conversacion?.equipo || null : null;
 function cwPie(eq){
   if (!eq) return '';
   const id = PL.chatAbierto, otro = eq.tomada && eq.por && eq.por !== 'Tú';
-  const nota = !eq.en_linea ? 'Ya no está en la web: por aquí no le llegaría tu mensaje.' : otro ? esc(eq.por) + ' está atendiendo esta conversación.' : '';
+  const nota = !eq.en_linea ? 'Ya no está en la web: por aquí no le llegaría tu mensaje.' : otro ? esc(eq.por) + ' está atendiendo esta conversación.'
+    : eq.pide && !eq.tomada ? `Quiere hablar con una persona. Lo ha pedido a las ${esc(crmHora(eq.pide))}.` : '';
   const mal = PL.cwMal?.id === id ? PL.cwMal.t : '', enviando = PL.cwEnv === id;
   // Si se va con algo a medio escribir, la caja se queda (sin poder enviar) por si vuelve.
   const caja = eq.tomada && eq.puede !== false ? `<div class="wa-comp cw-comp"><div class="wa-fila"><label class="sr" for="cw-txt">Mensaje</label>
       <textarea id="cw-txt" rows="1" maxlength="1000" placeholder="Escribe tu respuesta…">${esc(CW_BORR.get(id) || '')}</textarea>
       <button type="button" class="wa-env" data-pl="cwenviar" ${enviando || !eq.en_linea ? 'disabled' : ''} data-tip="Le llega al chat de tu web (Ctrl+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${enviando ? 'Enviando…' : 'Enviar'}</span></button></div>
     <p class="wa-nota${mal ? ' mal' : ''}" id="cw-aviso" role="status">${esc(mal)}</p></div>` : '';
-  return `<div class="cw-pie" data-f="${esc(JSON.stringify([id, eq.tomada, eq.por, eq.puede, eq.en_linea, enviando, mal, PL.cwN || 0]))}">${nota ? `<p class="cw-nota">${nota}</p>` : ''}${caja}</div>`;
+  return `<div class="cw-pie" data-f="${esc(JSON.stringify([id, eq.tomada, eq.por, eq.puede, eq.en_linea, eq.pide, enviando, mal, PL.cwN || 0]))}">${nota ? `<p class="cw-nota">${nota}</p>` : ''}${caja}</div>`;
 }
 // Pone al día solo lo que cambia de la conversación abierta: quien escribe no pierde ni el texto ni el teclado del móvil.
 function cwRepintar(abajo){
@@ -9096,6 +9097,11 @@ function cwRepintar(abajo){
 }
 const cwAbajo = v => !v || v.scrollHeight - v.scrollTop - v.clientHeight < 60;
 const cwFirma = q => JSON.stringify([q?.conversacion?.equipo, (q?.mensajes || []).length, (q?.mensajes || []).filter(m => m.entregado === false).length]);
+// Lo que trae el servidor sin que nadie pulse nada. Si se devuelve sola (10 minutos sin contestarle), se dice.
+function cwPon(q){
+  const mia = cwEq()?.tomada && cwEq().por === 'Tú'; PL.chatMsgs = q;
+  if (mia && !cwEq()?.tomada) coAviso('El asistente vuelve a atender esta conversación.', false, 5000);
+}
 function cwEscuchar(){
   clearTimeout(PL.cwT);
   const id = PL.chatAbierto, eq = cwEq(); if (!id || !eq || !(eq.en_linea || eq.tomada)) return;
@@ -9107,9 +9113,7 @@ function cwEscuchar(){
       const q = await plRpc('mt_mi_chat_web', { p_id: id });
       // Una lectura que salió antes de enviar algo no pisa lo recién enviado (cwN).
       if (q.ok && sigue() && n === (PL.cwN || 0) && cwFirma(q) !== cwFirma(PL.chatMsgs)){
-        const mia = cwEq()?.tomada && cwEq().por === 'Tú'; PL.chatMsgs = q; cwRepintar();
-        // Se devuelve sola (10 minutos sin contestarle): se dice.
-        if (mia && !cwEq()?.tomada) coAviso('El asistente vuelve a atender esta conversación.', false, 5000);
+        cwPon(q); cwRepintar();
       }
     }
     if (sigue()) cwEscuchar();

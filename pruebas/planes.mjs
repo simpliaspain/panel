@@ -1299,6 +1299,11 @@ await seccion('Chat web: el equipo toma el control: otra persona, solo mirar y v
   const cli = cliente({ estado: 'confirmada' }), c = cli.st;
   Object.assign(c, { chatEq: { tomada: true, por: 'Marta', en_linea: true, puede: true }, chatMas: [] });
   const p = await entrar(cli); await clic(p, p.$('nav button[data-v="chatweb"]'), 150); await clic(p, p.$('.pl-cit'), 150);
+  c.chatEq = { tomada: false, por: null, en_linea: true, puede: true, pide: ahora() }; await espera(4400);
+  comprobar('si ha pulsado «Hablar con una persona», se dice', /^Quiere hablar con una persona\. Lo ha pedido a las /.test(p.$('.cw-nota')?.textContent) + '|' + !!p.$('[data-pl="cwtomar"]'), 'true|true');
+  await clic(p, p.$('[data-pl="cwtomar"]'), 80);
+  comprobar('y al tomar el control, se quita', !!p.$('.cw-nota') + '|' + !!p.$('#cw-txt'), 'false|true');
+  c.chatEq = { tomada: true, por: 'Marta', en_linea: true, puede: true }; await espera(4400);
   comprobar('si la lleva otra persona, se dice quién', p.$('.cw-nota')?.textContent, 'Marta está atendiendo esta conversación.');
   c.chatEq = { tomada: true, por: 'Marta', en_linea: true, puede: false }; await espera(4400);
   comprobar('quien solo mira no puede escribir ni devolverla', !!p.$('#cw-txt') + '|' + !!p.$('[data-pl="cwdevolver"]') + '|' + !!p.$('.cw-nota'), 'false|false|true');
