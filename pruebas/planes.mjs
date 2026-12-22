@@ -530,7 +530,7 @@ await seccion('06w (SQL 537): al guardar se enciende solo y la pantalla lo dice'
     return r;
   };
   const p = await entrar(c);
-  comprobar('antes: «Sin poner en marcha» y su aviso', p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + /aún no contesta a nadie/.test(p.$('#pl-marcha')?.textContent || ''), 'Sin poner en marcha|true');
+  comprobar('antes: «Sin poner en marcha» y su aviso', p.$('#vista .crm-cab .pl-estado')?.textContent + '|' + /ya se sabe tu web[^]*Ponerlo en marcha[^]*Probarlo/.test(p.$('#pl-marcha')?.textContent || ''), 'Sin poner en marcha|true');
   escribir(p.w, p.$('#pl-texto'), 'Despacho: 350 € al mes');
   await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
   comprobar('después de guardar vuelve a mirar el estado', llamo('mt_alta_estado').length >= 2, true);
@@ -1149,7 +1149,7 @@ await seccion('Latido · «Lo que no supo contestar» lleva a «Lo que sabe» (4
   const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
   await clic(p, p.$('nav button[data-v="latido"]'), 400);
   comprobar('con «Tu asistente», la pregunta y el botón', !!p.$('#p-nosupo') && !!p.$('#pq-saber'), true);
-  comprobar('y dice que la próxima vez contestará', /la próxima vez contestará/.test(p.$('#p-nosupo .ph')?.textContent || ''), true);
+  comprobar('y dice que la próxima vez contestará', /la próxima vez contestará/.test(p.$('#p-nosupo .latpie')?.textContent || ''), true);
   await clic(p, p.$('#pq-saber'), 200);
   comprobar('el botón abre «Lo que sabe»', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-l-texto'), 'asistente|true');
   p.w.close();
@@ -1383,7 +1383,7 @@ await seccion('Sin web (SQL 500): «Pon tu web» arriba y Ajústalo tapado', asy
   comprobar('06l: en Probar y publicar, el chat con su saludo, apagado', !!p.$('.pl-vista-tapada .pl-ventana') && p.$('#pl-vtxt').disabled
     && /Hola, ¿en qué te puedo ayudar\?/.test(p.$('#pl-lado').textContent), true);
   comprobar('06o: dice qué falta para preguntarle', p.$('#pl-lado-txt')?.textContent + '|' + p.$('#pl-vtxt').placeholder + '|' + /Primero dile a tu asistente cuál es tu web/.test(p.$('#vista .pl-principal').textContent),
-    'Tu agente ya saluda. Pon tu web y podrás preguntarle por tus precios y horarios.|Disponible cuando leamos tu web|true');
+    'Tu asistente ya saluda. Pon tu web y podrás preguntarle por tus precios y horarios.|Disponible cuando leamos tu web|true');
   await clic(p, p.$('#vista .pl-principal [data-pl="parte"]'), 150);
   comprobar('06l: «Tu asistente» con su propio icono (no el destello de «Pregúntame»)', !!p.$('nav button[data-v="asistente"] svg rect'), true);
   comprobar('la caja grande «Pon tu web», con «No tengo web»', /Pon tu web/.test(p.$('.pp-web')?.textContent || '') && !!p.$('[data-pp="sinweb"]'), true);

@@ -401,11 +401,24 @@
   <!-- Turnstile (invisible): fuera de las pantallas, para que también funcione de vuelta de Google -->
   <div id="ts"></div>
 
+  <!-- 0. (22/12, usuario: el alta en vez de la demo) Lo primero, la web: con ella el asistente se empieza a preparar al entrar. -->
+  <section id="pInicio" class="oculto" aria-labelledby="tInicio">
+    <form id="fInicio" class="tarjeta" novalidate>
+      <h1 id="tInicio">Crea el asistente de tu centro</h1>
+      <p class="sub">Lee tu web y aprende tus servicios, precios y horarios. En unos minutos le puedes preguntar.</p>
+      <div class="campo"><label for="web0">Web de tu centro</label>
+        <input class="entrada" id="web0" type="text" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="www.tucentro.es" maxlength="300"></div>
+      <div class="botones"><button class="btn ancho" type="submit">Crear mi asistente</button></div>
+      <p class="nota centro"><span id="inicioGratis">Gratis y sin tarjeta. </span><button class="enlace" id="bSinWeb" type="button">No tengo web</button></p>
+    </form>
+    <p class="nota centro">¿Ya tienes cuenta? <a class="aPanel" href="https://panel.simpliaspain.com">Entra en el panel</a></p>
+  </section>
+
   <!-- 1. Paso 1: crear la cuenta (04/12: primero la cuenta, también para el Free) -->
   <section id="pPedir" class="oculto" aria-labelledby="tPedir">
     <form id="fPedir" class="tarjeta" novalidate>
       <h1 id="tPedir">Crea tu cuenta</h1>
-      <p class="sub">Después entras en tu panel y creas el agente de tu centro paso a paso.</p>
+      <p class="sub" id="pedirSub">Después entras en tu panel y preparas tu asistente.</p>
       <!-- 06l: Google arriba, todo a la vista y en dos columnas; el país sale del prefijo del teléfono -->
       <div id="conGoogle" class="oculto">
         <button class="g-btn" id="bGoogle" type="button">
@@ -647,7 +660,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-15a · Sin ciudad y condiciones en una línea; antes 06f: Fases de la lectura que no vuelven atrás y acaban una a una; azul de marca en vez de verde; antes 06e: Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-22a · Lo primero, la web del centro (el asistente la lee al entrar); +34 en España aunque el navegador esté en inglés; antes 15a: Sin ciudad y condiciones en una línea; antes 06f: Fases de la lectura que no vuelven atrás y acaban una a una; azul de marca en vez de verde; antes 06e: Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -705,8 +718,8 @@ const ICONO = {
   charla: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg>',
 };
 // Pantallas y en qué paso está cada una
-const PANTALLAS = ['pPedir', 'pCodigo', 'pDatos', 'pMandado', 'pPlan', 'pWeb', 'pLeyendo', 'pFallo', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
-const PASO = { pPedir: 1, pCodigo: 1, pDatos: 1, pMandado: 1, pPlan: 2, pWeb: 2, pLeyendo: 2, pFallo: 2, pRevisar: 2 };
+const PANTALLAS = ['pInicio', 'pPedir', 'pCodigo', 'pDatos', 'pMandado', 'pPlan', 'pWeb', 'pLeyendo', 'pFallo', 'pCargando', 'pRevisar', 'pListo', 'pFin'];
+const PASO = { pInicio: 1, pPedir: 1, pCodigo: 1, pDatos: 1, pMandado: 1, pPlan: 2, pWeb: 2, pLeyendo: 2, pFallo: 2, pRevisar: 2 };
 const ANCHAS = ['pRevisar', 'pListo'];
 let PANTALLA = null;
 function ver(id){
@@ -1372,6 +1385,8 @@ const TEL = {};
 function paisInicial(){
   let p = null;
   try { p = localStorage.getItem('simplia-pais'); } catch {}   // el mismo que recuerda la entrada del panel
+  // 22/12: en España, +34 aunque el navegador esté en inglés (en «en-US» salía Estados Unidos)
+  if (!PAIS[p]) try { if (['Europe/Madrid', 'Atlantic/Canary', 'Africa/Ceuta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone)) p = 'ES'; } catch {}
   if (!PAIS[p]){ const r = (String(navigator.language || '').split('-')[1] || '').toUpperCase(); p = PAIS[r] ? r : 'ES'; }
   return p;
 }
@@ -1861,7 +1876,7 @@ async function darDeAlta(web, acepto, otraVez){
   irAlPanel();
 }
 function irAlPanel(){
-  if (DEMO){ $('finTexto').textContent = 'Aquí entraría en su panel, en «Primeros pasos». (Vista de prueba: no se ha creado nada.)'; ver('pFin'); return; }
+  if (DEMO){ $('finTexto').textContent = 'Aquí entraría en su panel, en «Tu asistente», y empezaría a leer su web. (Vista de prueba: no se ha creado nada.)'; ver('pFin'); return; }
   cargando('Entrando en tu panel…'); location.replace(PANEL());
 }
 
@@ -2515,7 +2530,37 @@ if (DEMO){
 
 // ---------- Salir y arranque ----------
 $('salir').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(location.pathname + (DEMO ? '?demo=' + DEMO : '')); });
-function arrancarSinSesion(){ $('salir').classList.add('oculto'); ver('pPedir'); cargarContrato(); phUnaVez('alta_vista'); }
+// ---------- 0. La web, antes que la cuenta ----------
+// Se guarda en este navegador («simplia-alta-web», lo mismo que usa el enlace del cold email). «ok» es que la ha
+// confirmado aquí: solo entonces el panel empieza a leerla sin volver a preguntar. El enlace (?web=) solo la trae escrita.
+const WEB_VALE = /^[^\s/<>"']+\.[a-z]{2,}([/?#][^\s<>"']*)?$/i;
+function webGuardada(){
+  try { const v = JSON.parse(localStorage.getItem('simplia-alta-web') || 'null');
+    return v && typeof v.web === 'string' && WEB_VALE.test(v.web) && Date.now() - (v.t || 0) < 7 * 864e5 ? v : null; } catch { return null; }
+}
+function verCuenta(web){
+  const p = $('pedirSub');
+  if (web) p.replaceChildren('En cuanto entres, tu asistente empieza a leer ', el('b', { text: web.replace(/[/?#].*$/, '') }), '. ',
+    el('button', { class: 'enlace', type: 'button', text: 'Cambiar', onClick: () => { ver('pInicio'); $('web0').focus(); } }));
+  else p.textContent = 'Después entras en tu panel y le cuentas a tu asistente lo que tiene que saber.';
+  ver('pPedir');
+}
+$('web0').addEventListener('input', () => errorCampo('web0', ''));
+$('fInicio').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const web = $('web0').value.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (!WEB_VALE.test(web)){ errorCampo('web0', web ? 'Escríbela como la ves en el navegador, por ejemplo www.tucentro.es.' : 'Escribe la web de tu centro.'); return irAlFallo('web0'); }
+  $('web0').value = web;
+  try { localStorage.setItem('simplia-alta-web', JSON.stringify({ web, ok: true, t: Date.now() })); } catch {}
+  ph('alta_web_escrita'); verCuenta(web);
+});
+$('bSinWeb').addEventListener('click', () => { try { localStorage.removeItem('simplia-alta-web'); } catch {} $('web0').value = ''; ph('alta_web_no_tiene'); verCuenta(''); });
+function arrancarSinSesion(){
+  $('salir').classList.add('oculto'); cargarContrato(); phUnaVez('alta_vista');
+  const g = webGuardada(); if (g) $('web0').value = g.web;
+  $('inicioGratis').classList.toggle('oculto', PAGA());
+  ver('pInicio');
+}
 
 (async function arrancar(){
   const entro = await entrarConEnlace();
