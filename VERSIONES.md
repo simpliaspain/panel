@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 11 · 22/12/2026
+Diseño nuevo en todas las pantallas: una sola letra, menos ruido y los botones y tarjetas iguales en todo el panel. Configuración tiene la misma estructura en todos los apartados, y el Latido enseña los mismos bloques, en el mismo orden, sin frases de apoyo. En la lista de WhatsApp, «Sin respuesta» y «Fricción» salen primero. Las empresas con WhatsApp conectado directamente con Meta pueden ver y crear sus plantillas en Configuración.
+
 ## Panel 10 · 22/12/2026
 El panel se puede poner en la pantalla de inicio del móvil y mandar avisos (se activan en Configuración, Avisos al móvil), con campana de avisos y barra de pestañas abajo. Lo que no se puede guardar por mala cobertura se dice, «Descargar mis datos» sale completo y «atrás» vuelve a la pantalla de antes. «Conexiones» reúne las integraciones, el correo y Meta Ads. Buscador en el Correo, Latido alineado y conversación de WhatsApp con menos ruido.
 
