@@ -6408,7 +6408,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-22j · Chat web: si el visitante dejó su correo, se le puede contestar aunque ya no esté en la web (SQL 632)';
+const VERSION = '2026-12-22k · Chat web: «Contestar en el panel», desde el correo del aviso, abre la conversación (SQL 633)';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -9058,6 +9058,11 @@ async function plChats(silencioso){
   if (!r.ok) return silencioso ? undefined : pintaEn(plCwCab() + plFallo(r));
   PL.chats = r.conversaciones || [];
   if (det?.ok && nCw === (PL.cwN || 0)) cwPon(det);
+  if (det?.ok && det.conversacion?.id === PL.chatAbierto && !PL.chats.some(c => c.id === PL.chatAbierto)) PL.chats.push({ ultimo: '', ...det.conversacion });   // más vieja que las 100 últimas
+  if (PL.chatIr && PL.chatIr === PL.chatAbierto){
+    if (det?.error === 'sin_acceso'){ PL.chatAbierto = null; coAviso('Esa conversación ya no se puede abrir: se ha borrado o es de otra empresa.', false, 6000); }
+    PL.chatIr = null;
+  }
   const lista = PL.chats, abierto = lista.find(c => c.id === PL.chatAbierto);
   const v0 = silencioso ? $('.pl-cmsgs') : null, y0 = v0 && !cwAbajo(v0) ? v0.scrollTop : null;
   pintaEn(`${plCwCab()}
@@ -9087,13 +9092,14 @@ function cwPie(eq){
   const lleva = otro ? esc(eq.por) + ' está atendiendo esta conversación.' : '';
   const nota = eq.en_linea ? lleva || pide : !eq.correo ? 'Ya no está en la web: por aquí no le llegaría tu mensaje.'
     : `${[lleva || pide, eq.tomada ? 'Ya no está en la web: le llegará a' : 'Ya no está en la web. Si le contestas, le llegará a'].filter(Boolean).join(' ')} <b>${esc(eq.correo)}</b>.`;
+  const candado = eq.puede === false && OP.activo && !OP.abierto && (eq.en_linea || eq.correo) ? `${nota ? ' ' : ''}Para contestar, abre antes el candado de arriba.` : '';
   const mal = PL.cwMal?.id === id ? PL.cwMal.t : '', enviando = PL.cwEnv === id;
   // Si se va con algo a medio escribir, la caja se queda (sin poder enviar) por si vuelve.
   const caja = eq.tomada && eq.puede !== false ? `<div class="wa-comp cw-comp"><div class="wa-fila"><label class="sr" for="cw-txt">Mensaje</label>
       <textarea id="cw-txt" rows="1" maxlength="1000" placeholder="Escribe tu respuesta…">${esc(CW_BORR.get(id) || '')}</textarea>
       <button type="button" class="wa-env" data-pl="cwenviar" ${enviando || !(eq.en_linea || eq.correo) ? 'disabled' : ''} data-tip="${eq.en_linea ? 'Le llega al chat de tu web' : 'Le llega por correo'} (Ctrl+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${enviando ? 'Enviando…' : 'Enviar'}</span></button></div>
     <p class="wa-nota${mal ? ' mal' : ''}" id="cw-aviso" role="status">${esc(mal)}</p></div>` : '';
-  return `<div class="cw-pie" data-f="${esc(JSON.stringify([id, eq.tomada, eq.por, eq.puede, eq.en_linea, eq.pide, eq.correo, enviando, mal, PL.cwN || 0]))}">${nota ? `<p class="cw-nota">${nota}</p>` : ''}${caja}</div>`;
+  return `<div class="cw-pie" data-f="${esc(JSON.stringify([id, eq.tomada, eq.por, eq.puede, eq.en_linea, eq.pide, eq.correo, enviando, mal, PL.cwN || 0]))}">${nota || candado ? `<p class="cw-nota">${nota}${candado}</p>` : ''}${caja}</div>`;
 }
 // Pone al día solo lo que cambia de la conversación abierta: quien escribe no pierde ni el texto ni el teclado del móvil.
 function cwRepintar(abajo){
@@ -18060,7 +18066,21 @@ async function opEntrar(slug){
 }
 
 /* ---------- carga ---------- */
+/* 22/12: los enlaces de los correos y de las notificaciones (#chat, #aviso, #tope, #c). Con «Entrar con Google» se pierde lo de
+   detrás del #: se apunta aquí al abrir y se repone al llegar, una vez y durante media hora. */
+const IR_ENLACE = 'simplia-ir-enlace';
+function enlaceApuntar(){
+  if (!TENANT && /^#(chat|aviso|tope|c)=/.test(location.hash)) try { sessionStorage.setItem(IR_ENLACE, JSON.stringify({ h: location.hash, t: Date.now() })); } catch {}
+}
+enlaceApuntar(); addEventListener('hashchange', enlaceApuntar);
+function enlaceReponer(){
+  try {
+    const v = JSON.parse(sessionStorage.getItem(IR_ENLACE) || 'null'); sessionStorage.removeItem(IR_ENLACE);
+    if (v && !location.hash && Date.now() - v.t < 30 * 60e3) history.replaceState(null, '', location.pathname + location.search + v.h);
+  } catch {}
+}
 async function arrancar(){
+  enlaceReponer();
   try { leadsReiniciar(); } catch {}   // 21/12 (revisión): al cambiar de empresa, nada de Leads de la anterior
   document.body.classList.add('app-dentro'); asisMarcar();   // CRM 2026: el asistente del panel
   rtConectar();   // 02/12: mensajes al momento (SQL 261)
@@ -18100,14 +18120,15 @@ async function arrancar(){
   if (t?.es_operador){
     OP.activo = true;
     coCargarClientes();   // 30/11: nombres del selector del Correo
-    // Desde el enlace del aviso del tope se entra directo en esa empresa.
-    const tope = leerTope();
-    if (tope && t.slug !== tope){
-      OP.elegir = false;
-      if (await opEntrar(tope) !== false) return;
+    // Desde el enlace del aviso del tope, o de un contacto del chat (22/12), se entra directo en esa empresa.
+    const tope = leerTope() || leerChat()?.slug;
+    if (tope && t.slug !== tope && OP.enlace !== tope){
+      OP.elegir = false; OP.enlace = tope;   // un solo intento
+      try { if (await opEntrar(tope) !== false) return; } finally { OP.enlace = null; }
       history.replaceState(null, '', location.pathname + location.search);   // no se pudo: a elegir
       return opElegir();
     }
+    if (tope && t.slug === tope) OP.elegir = false;   // el enlace ya dice en cuál
     if (OP.elegir){ OP.elegir = false; return opElegir(); }
     if (!OP.slug){
       OP.slug = t.slug; OP.abierto = false;
@@ -18229,6 +18250,11 @@ function leerTope(){
   const p = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
   return (p.get('tope') || '').trim() || null;
 }
+/* 22/12 (SQL 633): «Contestar en el panel», del aviso de un contacto del chat de la web: …/#chat=<conversación>&t=<slug>. */
+function leerChat(){
+  const p = new URLSearchParams(String(location.hash || '').replace(/^#/, '')), id = (p.get('chat') || '').trim().toLowerCase();
+  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id) ? { id, slug: (p.get('t') || '').trim() } : null;
+}
 async function abrirDesdeEnlace(){
   // 21/12 (SQL 593): se ha tocado una notificación del móvil (…/#aviso=<id>&t=<slug>).
   const av = avpLeerHash();
@@ -18241,6 +18267,28 @@ async function abrirDesdeEnlace(){
     history.replaceState(null, '', location.pathname + location.search);
     if (av.movil){ await avpIrAjustes('movil'); return true; }
     return await avpAbrirAviso(av.id, av.slug);
+  }
+  const ch = leerChat();
+  if (ch){
+    if (ch.slug && !OP.activo && TENANT?.slug !== ch.slug){
+      history.replaceState(null, '', location.pathname + location.search);
+      coAviso('Esa conversación es de otra empresa.', false, 6000); return false;
+    }
+    if ((plEnAsis() && plHayCambios()) || (VISTA === 'ajustes' && AJ_SUCIO)){
+      if (!await crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Si abres esa conversación ahora, se pierden.', si: 'Abrir sin guardar', no: 'Seguir aquí' })){
+        history.replaceState(null, '', location.pathname + location.search); return true;
+      }
+      PL.cambios = null; PL.hablaSucio = PL.aspSucio = AJ_SUCIO = false;
+    }
+    if (ch.slug && OP.activo && (TENANT?.slug !== ch.slug || document.body.classList.contains('eligiendo')) && !AVP.entrando){
+      AVP.entrando = true;
+      try { if (await opEntrar(ch.slug) !== false) return true; } finally { AVP.entrando = false; }
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (ch.slug && TENANT?.slug !== ch.slug){ coAviso('Esa conversación es de otra empresa: entra en ella para verla.', false, 6000); return false; }
+    PL.chatIr = ch.id;
+    await avIr({ web: true, chat: ch.id });
+    return true;
   }
   const tope = leerTope();
   if (tope){

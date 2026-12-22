@@ -1329,6 +1329,77 @@ await seccion('Chat web: contestar a quien ya se ha ido, por correo (22/12, SQL 
   p.w.close();
 });
 
+await seccion('Chat web: «Contestar en el panel», desde el correo (22/12, SQL 633)', async () => {
+  const ID = '0b7a1c2d-1111-4222-8333-444455556666', base = 'https://panel.simpliaspain.com/staging/', H = '#chat=' + ID + '&t=gratis-es';
+  // Como el servidor: la conversación pedida, y un operador ve la empresa en la que ha entrado
+  const mk = ({ falta, eq, ...mas } = {}) => {
+    const c = cliente({ estado: 'confirmada', ...mas }), de = c.rpc; let slug = mas.dentro || 'gratis-es';
+    Object.assign(c.st, { chatEq: { tomada: false, por: null, en_linea: false, puede: true, pide: ahora(), correo: 'ana@x.es', ...eq }, chatMas: [] });
+    c.rpc = (fn, a) => {
+      const r = de(fn, a);
+      if (fn === 'mt_ver_como' && !mas.sorda) slug = a.p_slug;
+      if (fn === 'mt_mi_config') return r.map(x => ({ ...x, slug }));
+      if (fn === 'mt_mi_chat_web') return falta ? { ok: false, error: 'sin_acceso' } : { ...r, conversacion: { ...r.conversacion, id: a?.p_id || ID, ultima_en: ahora() } };
+      return r;
+    };
+    return c;
+  };
+  const pedidas = () => LLAMADAS.filter(l => l[0] === 'mt_mi_chat_web').map(l => l[1]?.p_id);
+  const entradas = () => LLAMADAS.filter(l => l[0] === 'mt_ver_como').map(l => l[1]?.p_slug).join();
+  const donde = p => p.$('nav button.on')?.dataset.v;
+  const con = async (op, url, f, ms = 250) => { const p = await entrar(mk(op), { url: base + url, extraJs: 'window.__ = { PL, OP, sin: () => { TENANT = null; }, vista: v => { VISTA = v; } };' }); await espera(ms); try { await f(p); } finally { p.w.close(); } };
+  await con({}, H, p => {
+    comprobar('abre esa conversación, lista para contestar, aunque no esté entre las 100 últimas', donde(p) + '|' + pedidas()[0] + '|' + p.$('[data-pl="cwtomar"]')?.textContent, 'chatweb|' + ID + '|Contestar');
+    comprobar('y limpia la dirección', p.w.location.hash, '');
+  });
+  await con({}, '', async p => {
+    p.w.location.hash = H; await espera(250);
+    comprobar('con el panel ya abierto, también', donde(p) + '|' + pedidas()[0], 'chatweb|' + ID);
+  });
+  await con({}, '#chat=' + ID + '&t=otra-empresa', p => comprobar('un cliente con un enlace de otra empresa: no la pide', pedidas().length + '|' + donde(p), '0|latido'));
+  await con({}, '#chat=<b>x</b>&t=gratis-es', p => comprobar('un enlace roto no hace nada', pedidas().length + '|' + donde(p), '0|latido'));
+  await con({ falta: true }, H, p => comprobar('si ya no existe, lo dice', /ya no se puede abrir/.test(p.w.document.body.textContent) + '|' + donde(p) + '|' + !!p.$('[data-pl="cwtomar"]'), 'true|chatweb|false'));
+  await con({}, '', async p => {
+    p.w.__.sin(); p.w.location.hash = '#chat=' + ID + '&t=gratis-es'; await espera(60);
+    comprobar('un enlace abierto en la pantalla de entrada se apunta', JSON.parse(p.w.sessionStorage.getItem('simplia-ir-enlace') || '{}').h, H);
+  });
+  // Con Google se vuelve sin lo de detrás del #
+  await con({}, H, async p => {
+    p.w.sessionStorage.setItem('simplia-ir-enlace', JSON.stringify({ h: H, t: Date.now() })); LLAMADAS = []; p.w.__.PL.chatAbierto = null; p.w.__.vista('latido');
+    await p.ev('arrancar()'); await espera(250);
+    comprobar('al volver de Google sin el enlace, lo recuerda', pedidas()[0] + '|' + donde(p) + '|' + p.w.sessionStorage.getItem('simplia-ir-enlace'), ID + '|chatweb|null');
+    p.w.sessionStorage.setItem('simplia-ir-enlace', JSON.stringify({ h: H, t: Date.now() - 31 * 60e3 })); await p.ev('arrancar()');
+    comprobar('pero no pasada media hora', p.w.location.hash + '|' + p.w.sessionStorage.getItem('simplia-ir-enlace'), '|null');
+  });
+  // Cambios sin guardar
+  await con({}, '', async p => {
+    await p.ev("irA('asistente')"); await espera(150); p.w.__.PL.hablaSucio = true; LLAMADAS = [];
+    p.w.location.hash = H; await espera(150);
+    comprobar('con cambios sin guardar, pregunta antes', !!p.w.document.getElementById('crpreg') + '|' + pedidas().length, 'true|0');
+    p.ev('crPreguntar.cerrar(false)'); await espera(100);
+    comprobar('si dice que no, sigue donde estaba', donde(p) + '|' + p.w.__.PL.hablaSucio + '|' + p.w.location.hash, 'asistente|true|');
+    p.w.location.hash = H; await espera(150); p.ev('crPreguntar.cerrar(true)'); await espera(250);
+    comprobar('y si dice que sí, la abre', donde(p) + '|' + pedidas()[0], 'chatweb|' + ID);
+  });
+  await con({}, '', async p => {
+    await p.ev("irA('asistente')"); await espera(150); p.w.__.PL.hablaSucio = true; p.w.location.hash = '#chat=' + ID + '&t=otra-empresa'; await espera(150);
+    comprobar('de otra empresa, ni pregunta ni pierde los cambios', !!p.w.document.getElementById('crpreg') + '|' + p.w.__.PL.hablaSucio, 'false|true');
+  });
+  // Equipo de Simplia
+  await con({ operador: true, dentro: 'otra-empresa' }, H, p =>
+    comprobar('un operador entra directo en esa empresa', entradas() + '|' + donde(p) + '|' + pedidas()[0] + '|' + p.w.document.body.classList.contains('eligiendo'), 'gratis-es|chatweb|' + ID + '|false'), 400);
+  await con({ operador: true }, '', async p => {
+    p.w.__.OP.elegir = true; p.w.history.replaceState(null, '', '/staging/' + H); await p.ev('arrancar()'); await espera(250);
+    comprobar('y si acaba de entrar con contraseña, sin pasar por la lista de empresas', donde(p) + '|' + pedidas()[0] + '|' + p.w.document.body.classList.contains('eligiendo'), 'chatweb|' + ID + '|false');
+  });
+  await con({ operador: true, dentro: 'otra-empresa', sorda: true }, H, p =>
+    comprobar('si el servidor no le deja, no se queda en bucle', entradas().split(',').length <= 2 && pedidas().length === 0, true), 400);
+  await con({ operador: true, eq: { puede: false } }, H, p =>
+    comprobar('en «Solo mirar», dice que abra el candado', !!p.$('[data-pl="cwtomar"]') + '|' + /abre antes el candado/.test(p.$('.cw-nota')?.textContent), 'false|true'), 300);
+  await con({ operador: true, eq: { puede: false, en_linea: true, pide: null } }, H, p =>
+    comprobar('y también si sigue en la web sin haber pedido a nadie', p.$('.cw-nota')?.textContent, 'Para contestar, abre antes el candado de arriba.'), 300);
+});
+
 await seccion('Chat web: el equipo toma el control: otra persona, solo mirar y vuelta sola (22/12)', async () => {
   const cli = cliente({ estado: 'confirmada' }), c = cli.st;
   Object.assign(c, { chatEq: { tomada: true, por: 'Marta', en_linea: true, puede: true }, chatMas: [] });
