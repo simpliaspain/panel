@@ -3684,6 +3684,17 @@ nav button[hidden]{display:none!important}
 .eq-inv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .eq-inv .ancho{grid-column:1/-1}
 @media (max-width:700px){ .eq-inv{grid-template-columns:1fr} .eq-tabla th:nth-child(2),.eq-tabla td:nth-child(2){display:none} }
+/* 22/12 · SQL 626: Configuración › Plantillas de WhatsApp */
+#aj-plantillas .cabpanel{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.wap-acc{display:flex;gap:8px;flex-wrap:wrap}
+.wap-tabla td small{max-width:520px;white-space:pre-line}
+.wap-form{display:grid;gap:16px}
+.wap-fijo{margin:0;font-size:14px;color:var(--tinta-suave)}
+.wap-bajo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.wap-ejs{display:grid;gap:8px}
+.wap-ejs label{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:10px}
+.wap-burbuja{max-width:420px;padding:10px 12px;border-radius:10px 10px 10px 2px;background:var(--fondo-hueco);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.wap-hecho h3{color:#0070E0}
 .pl-gira{display:inline-block;width:30px;height:30px;border-radius:999px;border:3px solid var(--aire);border-top-color:var(--pulso);animation:plgira .9s linear infinite}
 @keyframes plgira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.pl-gira{animation-duration:3s}}
@@ -5818,7 +5829,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-22c · El mismo archivo para staging y producción (allí, con los planes cerrados); antes 22b: Del alta al asistente sin parar: la web se escribe primero y se lee sola al entrar, «Probarlo» antes de ponerlo en marcha y barra del móvil propia en Free; Latido con todos los bloques a la misma altura, «Todas las personas» a la derecha y «No se les pudo dar» rediseñado; conversación de WhatsApp con menos ruido; antes 22a: Revisión: nada se pierde ni sale dos veces (mala cobertura, guardados y WhatsApp), «Descargar mis datos» completo, «atrás» vuelve a la pantalla de antes, segundo factor y entrada con Google más segura; antes 21c: En el móvil, Configuración como en el iPhone (primero la lista de apartados y cada uno entra deslizando con «‹ Configuración»), interruptores, botones y desplegables bien encajados, la hoja de «Más» que sube y baja deslizando y el aviso de prueba que dice si ha salido; antes 21b: En el móvil, barra de pestañas abajo (Inicio, WhatsApp, Leads, Agenda y «Más» con el resto, la empresa, «Avisar de un fallo» y «Salir») y cabecera de una fila con la campana; antes 21a: Campana de avisos (lo pendiente: correos por revisar, portales, alguien que pide una persona…; se va solo al hacerlo y se puede borrar) y Configuración › Avisos al móvil (SQL 593); antes 18d: De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 18c: «Pegar un correo»: espera más (190 s) y, si se corta o tarda demasiado, la respuesta se anula y no gasta créditos (SQL 585); antes 18b: Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
+const VERSION = '2026-12-22d · Configuración › Plantillas de WhatsApp, solo en staging (empresas con WhatsApp por la app de Simplia en Meta): ver sus plantillas y crear una nueva, con el resultado de Meta (SQL 626); antes 22c: El mismo archivo para staging y producción (allí, con los planes cerrados); antes 22b: Del alta al asistente sin parar: la web se escribe primero y se lee sola al entrar, «Probarlo» antes de ponerlo en marcha y barra del móvil propia en Free; Latido con todos los bloques a la misma altura, «Todas las personas» a la derecha y «No se les pudo dar» rediseñado; conversación de WhatsApp con menos ruido; antes 22a: Revisión: nada se pierde ni sale dos veces (mala cobertura, guardados y WhatsApp), «Descargar mis datos» completo, «atrás» vuelve a la pantalla de antes, segundo factor y entrada con Google más segura; antes 21c: En el móvil, Configuración como en el iPhone (primero la lista de apartados y cada uno entra deslizando con «‹ Configuración»), interruptores, botones y desplegables bien encajados, la hoja de «Más» que sube y baja deslizando y el aviso de prueba que dice si ha salido; antes 21b: En el móvil, barra de pestañas abajo (Inicio, WhatsApp, Leads, Agenda y «Más» con el resto, la empresa, «Avisar de un fallo» y «Salir») y cabecera de una fila con la campana; antes 21a: Campana de avisos (lo pendiente: correos por revisar, portales, alguien que pide una persona…; se va solo al hacerlo y se puede borrar) y Configuración › Avisos al móvil (SQL 593); antes 18d: De la Oficina: aviso de mensaje o lead nuevo en cualquier pantalla, «Hay cambios nuevos: actualizar», franja sin conexión, sesión caducada sin perder lo escrito, notas de un lead que se juntan si dos personas escriben a la vez (SQL 582 y 587) y correo a medias guardado 7 días con «Recordar sesión»; antes 18c: «Pegar un correo»: espera más (190 s) y, si se corta o tarda demasiado, la respuesta se anula y no gasta créditos (SQL 585); antes 18b: Integraciones con logos reales, galería con buscador y filtros (A medida), Portales en tarjetas y Formularios sin conectar con una entrada clara; antes 18a: «Pegar un correo» dice lo que gasta cada respuesta (10 créditos; A medida, nada) y los créditos del menú bajan al momento (SQL 583); antes 16a: Flecos de las pruebas: la del correo avisa de que en el buzón puede salir distinto, la de WhatsApp avisa si no ha podido contestar como en WhatsApp, Pruébalo no abre dos sesiones con dos Intro seguidos; antes 15d: Probar desde cada pantalla (SQL 580): «Probar con un correo» (en qué carpeta lo pondría y, si es un posible cliente, la respuesta), «Pruébalo como en WhatsApp» y «Mandar un lead de prueba» en Formularios; antes 15c: Pruebas del usuario (2): WhatsApp sin nombre, foto ni «¿Tienes Meta Business?» y vacío al empezar (SQL 579); Tu asistente solo configura y probar y publicar el chat pasan a Chat web; «Conecta tu calendario o ajusta tus horarios»; antes 15b: Pruebas del usuario: WhatsApp pregunta primero si tienes Meta Business; un solo horario (el de tu equipo, en Agenda; con calendario no se piden horas); créditos del menú al momento; antes 15a: Individual y Equipo sin «Conexiones»: cada conexión en su pantalla (sin conectar, primero cómo conectarla) y el correo, los avisos, tus clientes y el CRM en Configuración; sin «Tu software»; agenda con «¿Ya usas un calendario?» y horas fáciles; lectura de la web con barra y tiempo; «Lo que sabe» con aspecto de campo; probar gasta 15 créditos (SQL 571); antes 11c: Menú: «Canales», sin scroll y solo lo del plan; Conexiones y Correo (antes de conectarlo) rediseñados; «Enviar script»; antes 11b: Correo: cada correo agrupado con su respuesta, con el número y la flecha para verlos (como en la Oficina); antes 11a2: Al cambiar de plan, el menú se pone al día solo; antes 11a: La conversación de Ajústalo no se pierde al cerrar; antes 10e: Ajústalo llega hasta abajo; antes 10d: Plan y uso con las tarjetas de /precios de verdad (las pinta la web), el contrato en pequeño; Tu asistente: títulos en negrita; Configuración: sin WhatsApp en Free ni «Ventas estimadas»; menú suelto sin saltos; antes 10c: Tu asistente: sin avisos de precios (ante la duda, el menos restrictivo, SQL 543) y «Ajústalo»; antes 10b: Tu asistente: lo que sabe en un solo texto, los datos del centro y guardar rediseñados, sin versiones ni borrador y con todas las sedes de la web (SQL 541); antes 10a: Tu asistente: botón «Publicar» arriba (la línea para la web, «Cómo se ve» con más opciones y el trato), una sola sede en Free y fuera lo que no está en la web (SQL 539); antes 06w: Tu asistente en una sola pantalla: lo leído de tu web arriba, avisos con «No hace falta» (SQL 537), Lo que sabe, Ponlo en tu web y «Personalizar» plegado (Cómo habla y cómo se ve); sin «Primeros pasos»; WhatsApp se pide desde Conexiones; antes 06v: Plan y uso otra vez como en la 06t (sin montarse las garantías); sin botón «Ayuda»: «Pregúntame» da los pasos y abre las guías; antes 06u: créditos del menú sin cortarse; Conexiones en una columna con «Más conexiones» plegado; opciones de elegir bien alineadas; antes 06t: Contrato en Plan y uso (513), precios limpios (514), un centro en Free e Individual (515), créditos en la tarjeta y en el menú, sin número en el menú, prueba con clientes inventados a mano, sin «Ideas para probar»; antes 06s: Textos largos que no se salen (break-ui), fila de arriba en 375 px, «créditos» en Ajústalo y textos de «No está en tu plan» repasados; antes 06r: Free sin Conexiones; «Hecho», «Bien» y avisos en azul (sin verde ni ámbar; Latido y Correo igual); arreglos de la revisión: Conexiones sin bucle, planes.json comprobado y con iconos limpios, «Marcar como no hecho» en la franja, «Siguiente paso» pregunta por cambios sin guardar; antes 06q: Conexiones en tres bloques (Funcionando, Por conectar, Con otro plan) y estados en azul; antes 06p: «Plan y uso» como /precios: las tarjetas salen de /planes.json, que la web genera desde sus propios planes (un solo sitio); lo que se cobra, de Stripe; antes 06o: «Primeros pasos» dentro de «Tu asistente» (la lista es su portada), cada paso con «← Tu asistente · Paso n de N» y «Siguiente paso», filas que se pulsan enteras, Ajústalo siempre abierto y con textos claros antes de leer la web; antes 06n: Menú por plan (el Free sin WhatsApp, Correo, Portales, Formularios ni Tu equipo), «No está en tu plan» dentro de cada pantalla y no en el menú, sin barras de color a la izquierda; antes 06m: «Tu agente tiene dudas» (SQL 506), prueba automática al acabar de leer y «Tu agente está listo para tu web» (SQL 507), «Cómo habla» en una pantalla (SQL 508), varios centros (SQL 509), color con 6 círculos, lo leído plegado, «Bien» y «Está mal» en Ajústalo, Free sin Correo ni Portales; antes 06l: Primeros pasos para todos: número del menú en su sitio, «Pon tu web» una vez, Ajústalo con el chat apagado antes de leer la web, ideas para probar abajo, saludo de IA fijo, sin sugeridas, nombre del chat = tu empresa, logo del chat (SQL 505), «Siguiente paso» y otro icono para Tu asistente; antes 06k: Desde staging, Stripe vuelve al panel de staging (entorno en planes-mejorar y planes-portal); dos pestañas pagando van a la misma página de pago; antes 06j: Revisión del proceso de compra (SQL 504): plan y pagos solo la persona principal, no se baja de plan con más personas de las que caben; antes 06i: Paso WhatsApp con el identificador de SimpliaSpain en Meta y «Copiar»; antes 06h: Resumen por correo en Configuración › General (SQL 531); antes 06g: Primeros pasos (Free 5, Individual 8, Equipo 9), paso WhatsApp y Tu equipo (SQL 501-503); antes 06f: Avisos a Slack y Teams solo en A medida («No incluido en el plan»); antes 06e: clientes inventados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7166,10 +7177,10 @@ async function volverAlSitio(){
    guardado al pulsar uno de sus botones de guardar. */
 let AJ_SUCIO = false;
 const ajGuardarIds = ['guardar', 'guardarhor', 'guardarpar'];
-document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo], #aj-equipo, #cx-det') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
-document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('#aj-equipo, #cx-det') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
+document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo], #aj-equipo, #aj-plantillas, #cx-det') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
+document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('#aj-equipo, #aj-plantillas, #cx-det') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
 document.addEventListener('click', e => { const b = e.target.closest?.('#vista button'); if (VISTA === 'ajustes' && b && (ajGuardarIds.includes(b.id) || /^\s*Guardar/.test(b.textContent))) AJ_SUCIO = false; }, true);
-addEventListener('beforeunload', e => { if (VISTA === 'ajustes' && AJ_SUCIO){ e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (VISTA === 'ajustes' && (AJ_SUCIO || (WAP.abierto && (WAP.borrador?.cuerpo || WAP.borrador?.nombre)))){ e.preventDefault(); e.returnValue = ''; } });
 // 30/11 (auditoría, fase 4, decisión del usuario): un botón «Ayuda» en vez de un
 // recorrido: qué es cada pestaña (solo las que se ven) y «cómo hago…».
 // 02/12 (usuario: «la Ayuda es muy básica y no ayuda»): buscador, una tarjeta por pantalla
@@ -11095,6 +11106,230 @@ document.addEventListener('submit', e => {
   if (f){ e.preventDefault(); return plEquipoInvitar(f); }
   const w = e.target.closest?.('form[data-pp="webform"]');
   if (w){ e.preventDefault(); return plWebPoner(w.querySelector('[data-pp="web"]')); }
+});
+
+/* ---------- Plantillas de WhatsApp (22/12 · SQL 626): Configuración › Plantillas de WhatsApp ----------
+   Solo para empresas cuyo WhatsApp va por la app de Simplia en Meta (mt_canales.config.wa_proveedor = 'meta').
+   Lista las plantillas de su cuenta de WhatsApp y crea una nueva. El token de Meta NUNCA llega aquí:
+   mt_wa_plantillas_pedir (con la sesión) comprueba permisos y datos y da un número de petición de un solo uso;
+   «[MT] Panel · Plantillas de WhatsApp» (n8n) lo gasta con la clave de servicio, llama a Meta y devuelve lo que contestó. */
+const N8N_PLANTILLAS = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/plantillas';
+const WAP = { slug: null, info: null, pidiendo: null, reintento: null, fallo: null, lista: null, hayMas: false, err: null, abierto: false, ultimo: null, turno: 0,
+  borrador: null, cargando: null, enviando: null, errForm: '' };
+// Desde Panel 10 la raíz y staging son el mismo archivo: en la raíz (panel.simpliaspain.com sin /staging) no sale hasta que el usuario lo diga.
+const WAP_ABIERTO = !(location.hostname === 'panel.simpliaspain.com' && !location.pathname.startsWith('/staging'));
+const wapSale = () => WAP_ABIERTO && !!TENANT?.slug && WAP.slug === TENANT.slug && WAP.info?.sale === true;
+const wapAqui = () => VISTA === 'ajustes' && AJ_TAB === 'plantillas' ? document.getElementById('aj-plantillas') : null;
+// ¿Sale el apartado en esta empresa? Se pregunta una vez por empresa; al llegar, Configuración se repinta.
+function wapMirar(abriendo){
+  const slug = TENANT?.slug || null;
+  if (!WAP_ABIERTO || !slug || WAP.slug === slug || WAP.pidiendo === slug) return;
+  if (WAP.fallo === slug && !abriendo) return;   // tras dos fallos, solo al volver a abrir Configuración (sin bucles)
+  WAP.pidiendo = slug;
+  plRpc('mt_wa_plantillas_sale', { p_slug: slug }).then(r => {
+    if (WAP.pidiendo !== slug) return;
+    WAP.pidiendo = null;
+    if (TENANT?.slug !== slug) return;
+    if (!r || r.ok === false){
+      WAP.fallo = slug;
+      if (WAP.reintento !== slug){ WAP.reintento = slug; setTimeout(() => wapMirar(true), 4000); return; }   // se repite una vez
+      WAP.reintento = null;
+      if (VISTA === 'ajustes' && AJ_TAB === 'plantillas'){
+        coAviso('No se han podido cargar las plantillas de WhatsApp. Vuelve a abrir Configuración en un momento.', false, 8000);
+        if (!AJ_SUCIO) pintarAjustes(true);
+      }
+      return;
+    }
+    Object.assign(WAP, { slug, info: r, fallo: null, reintento: null, lista: null, hayMas: false, err: null, abierto: false, ultimo: null,
+      borrador: null, cargando: null, enviando: null, errForm: '' });
+    if (VISTA === 'ajustes' && !AJ_SUCIO && (wapSale() || AJ_TAB === 'plantillas')) pintarAjustes(true);
+  });
+}
+// Pide permiso a Supabase y pasa la petición a n8n, que habla con Meta.
+async function wapPedir(accion, datos = {}){
+  const slug = TENANT?.slug;
+  const p = await plRpc('mt_wa_plantillas_pedir', { p_slug: slug, p_accion: accion, p_datos: datos });
+  if (!p.ok) return { ok: false, mensaje: p.mensaje || 'No se ha podido. Inténtalo de nuevo en un momento.', error: p.error };
+  const token = (await sesLeer())?.access_token;
+  if (!token) return { ok: false, mensaje: 'La sesión ha caducado: vuelve a entrar.' };
+  try {
+    const r = await fetchN8n(N8N_PLANTILLAS, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ peticion: p.peticion }) }, 45000);
+    const j = await r.json().catch(() => ({}));
+    if (j && typeof j.ok === 'boolean') return j;
+    return { ok: false, mensaje: 'El servidor no ha contestado bien. Inténtalo de nuevo en un momento.' };
+  } catch {
+    return { ok: false, mensaje: accion === 'crear' ? 'No se ha podido contactar con el servidor. Actualiza la lista en un momento para ver si se ha creado.'
+      : 'No se ha podido contactar con el servidor.' };
+  }
+}
+async function wapCargar(){
+  const slug = TENANT?.slug;
+  if (!slug || WAP.cargando === slug) return;   // una sola consulta a la vez (cada una gasta del tope de la empresa)
+  const t = ++WAP.turno; WAP.cargando = slug;
+  // Solo la zona de la lista: el formulario abierto no se toca.
+  const el = wapAqui(), zona = el?.querySelector('#wap-lista');
+  if (zona && !WAP.lista) zona.innerHTML = esqueleto();
+  el?.querySelectorAll('[data-wap="actualizar"]').forEach(b => { b.disabled = true; b.textContent = 'Actualizando…'; });
+  const r = await wapPedir('listar');
+  if (WAP.cargando === slug) WAP.cargando = null;
+  if (t !== WAP.turno || slug !== TENANT?.slug) return;
+  if (r.ok){ WAP.lista = r.plantillas || []; WAP.hayMas = !!r.hay_mas; WAP.err = null; } else WAP.err = r;
+  wapPintar();
+}
+function wapPintar(){
+  const el = wapAqui(); if (!el) return;
+  const f = el.querySelector('form[data-wap="form"]');
+  if (f) WAP.borrador = wapLeer(f);   // repintar no borra lo que se esté escribiendo
+  el.innerHTML = wapHtml();
+  if (WAP.abierto) wapFormVivo();
+}
+const WAP_CAT = { UTILITY: 'Utilidad', MARKETING: 'Marketing', AUTHENTICATION: 'Autenticación' };
+const WAP_IDIOMA = { es: 'Español', es_ES: 'Español (España)', es_MX: 'Español (México)', en: 'Inglés', en_US: 'Inglés (EE. UU.)', en_GB: 'Inglés (R. U.)' };
+const WAP_MOTIVO = { INVALID_FORMAT: 'formato no válido', ABUSIVE_CONTENT: 'contenido no permitido', INCORRECT_CATEGORY: 'categoría equivocada',
+  PROMOTIONAL: 'es promocional', TAG_CONTENT_MISMATCH: 'el texto no encaja con la categoría', SCAM: 'parece un engaño' };
+function wapEstado(e){
+  e = String(e || 'desconocido');
+  const cl = e === 'aprobada' ? 'ok' : e === 'rechazada' || e === 'desactivada' ? 'mal' : 'nada';
+  return `<span class="pl-estado ${cl}">${esc(e.charAt(0).toUpperCase() + e.slice(1))}</span>`;
+}
+// Nombre como lo pide Meta: minúsculas, números y guiones bajos.
+const wapNombre = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[\s-]+/g, '_').replace(/[^a-z0-9_]/g, '').replace(/_+/g, '_').replace(/^_+|_+$/g, '').slice(0, 512);
+const wapVars = t => [...new Set([...String(t || '').matchAll(/\{\{(\d{1,2})\}\}/g)].map(m => Number(m[1])))].sort((a, b) => a - b);
+function wapHtml(){
+  const info = WAP.info || {}, puede = !!(TENANT?.puede_escribir ?? info.puede_crear);   // el candado vuelve a pedir TENANT
+  const filas = (WAP.lista || []).map(p => `<tr><td><b>${esc(p.nombre)}</b>${p.cuerpo ? `<small>${esc(p.cuerpo.length > 140 ? p.cuerpo.slice(0, 140) + '…' : p.cuerpo)}</small>` : ''}</td>
+      <td>${esc(WAP_IDIOMA[p.idioma] || p.idioma)}</td><td>${esc(WAP_CAT[p.categoria] || p.categoria)}</td>
+      <td>${wapEstado(p.estado)}${p.motivo ? `<small>Motivo: ${esc(WAP_MOTIVO[p.motivo] || p.motivo.toLowerCase().replace(/_/g, ' '))}</small>` : ''}</td></tr>`).join('');
+  const u = WAP.ultimo;
+  const ultimo = u ? `<div class="panel wap-hecho" role="status"><div class="cabpanel"><div><h3>Enviada a Meta: ${esc(u.nombre)}</h3>
+      <p class="pl-meta">Meta la ha recibido y la deja <b>${esc(u.estado)}</b> de revisión. Suele contestar en unos minutos: el estado sale en la lista con «Actualizar».${u.id ? ` Número en Meta: <span class="mono">${esc(u.id)}</span>.` : ''}</p></div></div></div>` : '';
+  const lista = WAP.err ? `<div class="vacio">${esc(WAP.err.mensaje || 'No se ha podido cargar.')}
+        <div style="margin-top:14px"><button class="btn corto" type="button" data-wap="actualizar">Volver a intentar</button></div></div>`
+    : !WAP.lista ? esqueleto()
+    : WAP.lista.length ? `<table class="eq-tabla wap-tabla"><thead><tr><th>Nombre</th><th>Idioma</th><th>Categoría</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>
+        ${WAP.hayMas ? '<p class="pl-meta">Hay más de 100 plantillas: aquí salen las 100 primeras.</p>' : ''}`
+    : '<div class="vacio">Aún no hay plantillas en esta cuenta de WhatsApp.</div>';
+  return `${ultimo}<div class="panel"><div class="cabpanel"><div><h3>Plantillas de WhatsApp</h3>
+      <p class="pl-meta">Las de la cuenta de WhatsApp${info.numero ? ' del ' + esc(telVer(info.numero)) : ''}. Sirven para escribir a alguien pasadas 24 horas desde su último mensaje; Meta revisa cada una antes de poder usarla.</p></div>
+      <div class="wap-acc">${WAP.lista || WAP.err ? '<button class="cbtn" type="button" data-wap="actualizar">Actualizar</button>' : ''}
+        ${puede && !WAP.abierto ? '<button class="btn corto" type="button" data-wap="nueva">Nueva plantilla</button>' : ''}</div></div>
+    <div id="wap-lista">${lista}</div></div>
+    ${WAP.abierto ? wapFormHtml() : ''}
+    ${!puede ? '<p class="pl-meta">Estás en Solo mirar: para crear plantillas hace falta poder editar.</p>' : ''}`;
+}
+function wapFormHtml(){
+  const d = WAP.borrador || { nombre: '', categoria: 'UTILITY', cuerpo: '', ejemplos: [] };
+  const opc = (v, t, s) => `<label class="pu-opc"><input type="radio" name="wap-cat" value="${v}" ${d.categoria === v ? 'checked' : ''}><span><b>${t}</b><small>${s}</small></span></label>`;
+  return `<div class="panel"><div class="cabpanel"><h3>Nueva plantilla</h3></div>
+    <form class="pp-form wap-form" data-wap="form" novalidate>
+      <div><label class="pp-et" for="wap-nombre">Nombre</label><input id="wap-nombre" type="text" maxlength="512" autocomplete="off" value="${esc(d.nombre)}" placeholder="recordatorio_visita">
+        <p class="pp-ayuda">Se guarda en Meta como <span class="mono" id="wap-nombre-ver">${esc(wapNombre(d.nombre)) || '…'}</span></p></div>
+      <div><span class="pp-et">Categoría</span><div class="pp-opc pu-opcs">
+        ${opc('UTILITY', 'Utilidad', 'Sobre algo que ya ha pedido: confirmar o recordar una visita.')}
+        ${opc('MARKETING', 'Marketing', 'Ofertas, novedades o volver a escribir a quien no contestó.')}</div></div>
+      <div><span class="pp-et">Idioma</span><p class="wap-fijo">Español (es)</p></div>
+      <div><label class="pp-et" for="wap-cuerpo">Texto del mensaje</label>
+        <textarea id="wap-cuerpo" maxlength="1024" rows="5" placeholder="Hola {{1}}, te recordamos tu visita del {{2}}. Si no puedes venir, contesta a este mensaje.">${esc(d.cuerpo)}</textarea>
+        <div class="wap-bajo"><button class="cbtn" type="button" data-wap="variable">Añadir variable</button><span class="pl-meta" id="wap-cuenta">${d.cuerpo.length} / 1.024</span></div>
+        <p class="pp-ayuda">Una variable, {{1}}, {{2}}…, es lo que cambia en cada mensaje, como el nombre o la fecha.</p></div>
+      <div id="wap-ejemplos"></div>
+      <div><span class="pp-et">Así se verá</span><div class="wap-burbuja" id="wap-previa"></div></div>
+      <p class="pp-err" id="wap-err" role="alert">${esc(WAP.errForm || '')}</p>
+      <div class="acc"><button class="btn corto" type="submit" ${WAP.enviando === TENANT?.slug ? 'disabled' : ''}>${WAP.enviando === TENANT?.slug ? 'Enviando a Meta…' : 'Enviar a Meta'}</button><button class="cbtn" type="button" data-wap="cancelar" ${WAP.enviando === TENANT?.slug ? 'disabled' : ''}>Cancelar</button></div>
+      <p class="pp-ayuda">Meta la revisa y la deja pendiente, aprobada o rechazada. Mientras está pendiente no se puede usar.</p>
+    </form></div>`;
+}
+function wapLeer(f){
+  return { nombre: f.querySelector('#wap-nombre')?.value || '', categoria: f.querySelector('input[name="wap-cat"]:checked')?.value || '',
+    cuerpo: f.querySelector('#wap-cuerpo')?.value || '', ejemplos: [...f.querySelectorAll('[data-wap-ej]')].map(i => i.value) };
+}
+// Casillas de ejemplo (una por variable), contador y vista previa, al momento.
+function wapFormVivo(){
+  const f = document.querySelector('#aj-plantillas form[data-wap="form"]'); if (!f) return;
+  const cuerpo = f.querySelector('#wap-cuerpo').value, vars = wapVars(cuerpo), max = vars.length ? vars[vars.length - 1] : 0;
+  const caja = f.querySelector('#wap-ejemplos');
+  const antes = Object.fromEntries([...caja.querySelectorAll('[data-wap-ej]')].map(i => [i.dataset.wapEj, i.value]));
+  if (!caja.children.length && WAP.borrador?.ejemplos) WAP.borrador.ejemplos.forEach((v, i) => { antes[i + 1] = v; });
+  const quiero = Array.from({ length: max }, (_, i) => String(i + 1));
+  if ([...caja.querySelectorAll('[data-wap-ej]')].map(i => i.dataset.wapEj).join() !== quiero.join()){
+    caja.innerHTML = max ? `<span class="pp-et">Ejemplo de cada variable</span><div class="wap-ejs">${quiero.map(n => `<label><span class="mono">{{${n}}}</span>
+      <input type="text" maxlength="200" data-wap-ej="${n}" value="${esc(antes[n] || '')}" aria-label="Ejemplo de la variable ${n}"></label>`).join('')}</div>
+      <p class="pp-ayuda">Meta los usa para revisar la plantilla. No se mandan a nadie.</p>` : '';
+  }
+  const ej = Object.fromEntries([...caja.querySelectorAll('[data-wap-ej]')].map(i => [i.dataset.wapEj, i.value.trim()]));
+  f.querySelector('#wap-previa').innerHTML = cuerpo.trim()
+    ? esc(cuerpo).replace(/\{\{(\d{1,2})\}\}/g, (m, n) => ej[n] ? `<b>${esc(ej[n])}</b>` : `<b>{{${n}}}</b>`).replace(/\n/g, '<br>')
+    : '<span class="pl-meta">Escribe el texto para ver cómo queda.</span>';
+  f.querySelector('#wap-cuenta').textContent = cuerpo.length.toLocaleString('es-ES') + ' / 1.024';
+  f.querySelector('#wap-nombre-ver').textContent = wapNombre(f.querySelector('#wap-nombre').value) || '…';
+  WAP.borrador = wapLeer(f);   // lo escrito sobrevive a cualquier repintado de Configuración
+}
+async function wapCrear(f){
+  const d = wapLeer(f), nombre = wapNombre(d.nombre), slug = TENANT?.slug;
+  if (!slug || WAP.enviando === slug) return;
+  WAP.borrador = d;
+  // El error se guarda en WAP y se pinta en el formulario que se vea (aunque se haya repintado mientras tanto).
+  const mal = (sel, t) => {
+    if (!WAP.abierto || !wapAqui()) coAviso(t, false, 9000);   // si el formulario ya no se ve, el error se dice igual
+    WAP.errForm = t; wapPintar();
+    const i = sel && document.querySelector('#aj-plantillas form[data-wap="form"] ' + sel);
+    if (i){ i.setAttribute('aria-invalid', 'true'); i.focus(); }
+  };
+  if (!/[a-z]/.test(nombre)) return mal('#wap-nombre', 'Ponle un nombre, por ejemplo recordatorio_visita.');
+  if (!['UTILITY', 'MARKETING'].includes(d.categoria)) return mal(null, 'Elige si es de utilidad o de marketing.');
+  const cuerpo = d.cuerpo.trim();
+  if (!cuerpo) return mal('#wap-cuerpo', 'Escribe el texto del mensaje.');
+  const vars = wapVars(cuerpo);
+  if (vars.some((v, i) => v !== i + 1)) return mal('#wap-cuerpo', 'Las variables tienen que ir seguidas: {{1}}, {{2}}, {{3}}…');
+  if ((cuerpo.match(/\{\{/g) || []).length !== (cuerpo.match(/\{\{\d{1,2}\}\}/g) || []).length) return mal('#wap-cuerpo', 'Las variables se escriben así: {{1}}, {{2}}…');
+  const ejemplos = d.ejemplos.map(x => x.trim());
+  const vacio = ejemplos.findIndex(x => !x);
+  if (vacio >= 0) return mal(`[data-wap-ej="${vacio + 1}"]`, `Pon un ejemplo para {{${vacio + 1}}}.`);
+  WAP.enviando = slug; WAP.errForm = ''; wapPintar();
+  const r = await wapPedir('crear', { nombre, categoria: d.categoria, idioma: 'es', cuerpo, ejemplos });
+  if (WAP.enviando === slug) WAP.enviando = null;
+  if (slug !== TENANT?.slug){
+    // Se cambió de empresa mientras Meta contestaba: se dice aquí, sin pintarlo en la otra.
+    return coAviso(r.ok ? `Plantilla «${nombre}» enviada a Meta (en la empresa anterior).` : `No se ha podido crear «${nombre}» en la empresa anterior: ${r.mensaje || ''}`, false, 9000);
+  }
+  if (!r.ok){
+    // Lo que dice Meta, tal cual (nombre repetido, variable al principio o al final, demasiadas variables…).
+    const t = r.error === 'meta' ? `Meta no la ha aceptado${r.titulo ? ': ' + r.titulo : ''}. ${r.mensaje || ''}` : (r.mensaje || 'No se ha podido.');
+    return mal(r.error === 'nombre' ? '#wap-nombre' : null, t.trim());
+  }
+  ph('whatsapp_plantilla_crear', { categoria: d.categoria });
+  WAP.ultimo = { nombre: r.nombre || nombre, estado: r.estado || 'pendiente', id: r.id || '' };
+  WAP.abierto = false; WAP.borrador = null; WAP.errForm = '';
+  wapPintar();
+  WAP.cargando = null;   // una consulta vieja en marcha se descarta (sube el turno): la lista trae la nueva
+  wapCargar();
+}
+function wapVariable(){
+  const t = document.querySelector('#aj-plantillas #wap-cuerpo'); if (!t) return;
+  const vars = wapVars(t.value), n = (vars.length ? vars[vars.length - 1] : 0) + 1, v = `{{${n}}}`;
+  const i = t.selectionStart ?? t.value.length, j = t.selectionEnd ?? i;
+  t.setRangeText(v, i, j, 'end'); t.focus();
+  wapFormVivo();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('#aj-plantillas [data-wap]');
+  if (!b || b.tagName === 'FORM') return;
+  const a = b.dataset.wap;
+  if (a === 'actualizar') return wapCargar();
+  if (a === 'nueva'){ WAP.abierto = true; WAP.ultimo = null; wapPintar(); document.getElementById('wap-nombre')?.focus(); return; }
+  if (a === 'cancelar'){ WAP.abierto = false; WAP.borrador = null; WAP.errForm = ''; return wapPintar(); }
+  if (a === 'variable') return wapVariable();
+});
+document.addEventListener('input', e => {
+  if (!e.target.closest?.('#aj-plantillas form[data-wap="form"]')) return;
+  e.target.removeAttribute('aria-invalid');
+  wapFormVivo();
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest?.('#aj-plantillas form[data-wap="form"]');
+  if (f){ e.preventDefault(); wapCrear(f); }
 });
 
 /* ---------- «Pon tu web» y «No tengo web» (SQL 500) ---------- */
@@ -17332,7 +17567,10 @@ async function refrescar(){
   else if (VISTA === 'agenda')  await pintarAgenda(true);
   else if (VISTA === 'formularios') await pintarFormularios(true);
   else if (VISTA === 'correo')  coRefrescar(true);
-  else                          await pintarAjustes(true);
+  else {
+    if (VISTA === 'ajustes' && AJ_TAB === 'plantillas' && wapSale()){ WAP.lista = null; WAP.err = null; }   // 626: refrescar también trae las plantillas
+    await pintarAjustes(true);
+  }
   b?.classList.remove('girando');
 }
 
@@ -19507,14 +19745,17 @@ async function pintarAjustes(silencioso){
   // solo lectura: ya están en el Latido) y «Tratamiento de datos» (texto
   // legal, no un ajuste). Lo de Correo sale de la pestaña Correo y viene
   // aquí; Idealista tiene su aviso propio.
+  wapMirar(!silencioso);   // 22/12 · SQL 626: ¿sale «Plantillas de WhatsApp»? (al llegar, se repinta)
   const conCorreo = correoPermitido() && !plCorreoDelPlan();   // 556: en los planes, el correo se lleva desde Conexiones
   const pestanas = [['general', 'General'], ...(PL.ver && PL.info?.plan === 'gratis' ? [] : [['whatsapp', 'WhatsApp']]),   // 10d: en Free no hay WhatsApp
+    ...(wapSale() ? [['plantillas', 'Plantillas de WhatsApp']] : []),   // 22/12 · SQL 626: solo con WhatsApp por la app de Meta
    
     ...(conCorreo ? [['correo', 'Correo'], ['idealista', 'Portales']] : []), ...(plEquipoSale() ? [['equipo', 'Tu equipo']] : []),
     ...(cxEnPantallas() && PL.conex ? cxFilas().filter(f => CX_AJ[f.id]).map(f => ['cx-' + f.id, CX_AJ[f.id]]) : []),   // 15/12: lo que estaba en Conexiones
     ...(AVP.falta ? [] : [['movil', 'Avisos al móvil']]),   // 21/12 · SQL 593
     ['datos', 'Tus datos']];   // 15/12: Tu equipo, aquí   // CRM 2026 · 03/12: «Integraciones» pasa a Conexiones; «Tus datos»: fase 6
-  if (!pestanas.some(([k]) => k === AJ_TAB) && !(AJ_TAB.startsWith('cx-') && cxEnPantallas() && !cxFresco())) AJ_TAB = 'general';
+  if (!pestanas.some(([k]) => k === AJ_TAB) && !(AJ_TAB.startsWith('cx-') && cxEnPantallas() && !cxFresco())
+      && !(AJ_TAB === 'plantillas' && WAP.pidiendo === TENANT?.slug)) AJ_TAB = 'general';   // 626: mientras se pregunta si sale, no se salta a General
   const ver = k => AJ_TAB === k;
   const correoListo = conCorreo && CO.real && CO.real.slug === crSlug();
   if (conCorreo && (ver('correo') || ver('idealista')) && !correoListo
@@ -19545,6 +19786,7 @@ async function pintarAjustes(silencioso){
     ${ajMcab((pestanas.find(([k]) => k === AJ_TAB) || [])[1] || '')}
     <div class="vcab"><h2 class="tit">Configuración</h2></div>
     ${ver('equipo') ? `<div id="aj-equipo">${PL.eq && PL.eq.ok ? plEquipoHtml() : esqueleto()}</div>` : ''}
+    ${ver('plantillas') ? `<div id="aj-plantillas">${wapSale() ? wapHtml() : `<div class="panel">${esqueleto()}</div>`}</div>` : ''}
 
     ${ver('correo') ? `<div class="co-real aj-correo">${correoListo ? crConfiguracion()
         : `<div class="vacio">${CO.realEstado === 'error' ? 'No se ha podido cargar. Vuelve a entrar en este apartado en un momento.'
@@ -19715,6 +19957,7 @@ async function pintarAjustes(silencioso){
   $('#vista [data-ajvolver]')?.addEventListener('click', ajVolver);
   if (ver('movil')) avpAjustesCargar();   // 21/12 · SQL 593
   if (ver('equipo')) plEquipo();   // 15/12: Tu equipo se trae al abrir su apartado
+  if (ver('plantillas') && wapSale()){ if (WAP.abierto) wapFormVivo(); if (!WAP.lista && !WAP.err) wapCargar(); }   // 22/12 · SQL 626 (tras un error, solo con el botón)
   if (AJ_TAB.startsWith('cx-') && PL.conex){ PL.cx = AJ_TAB.slice(3); cxDetPintar(); }
   // Las pestañas de las conexiones dependen de lo que trae el plan: se cargan una vez y se repinta
   if (cxEnPantallas() && !cxFresco() && !PL.cxProm && !cxFallo()){
@@ -24242,6 +24485,7 @@ const AJ_ICO = {
   'cx-crm': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.9 15.7 7.1M8.3 13.1l7.4 3.8"/></svg>',
   general: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
   whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg>',
+  plantillas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>',
   correo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   idealista: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>',
   integraciones: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>',
