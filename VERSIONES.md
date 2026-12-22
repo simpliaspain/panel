@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 12 · 22/12/2026
+Chat web, para las empresas que lo tengan encendido: el equipo puede tomar el control de una conversación y contestar en persona, también por correo a quien ya se ha ido, y se ve quién ha pedido hablar con una persona. En Correo, al archivar o tirar el correo abierto se abre el siguiente.
+
 ## Panel 11 · 22/12/2026
 Diseño nuevo en todas las pantallas: una sola letra, menos ruido y los botones y tarjetas iguales en todo el panel. Configuración tiene la misma estructura en todos los apartados, y el Latido enseña los mismos bloques, en el mismo orden, sin frases de apoyo. En la lista de WhatsApp, «Sin respuesta» y «Fricción» salen primero. Las empresas con WhatsApp conectado directamente con Meta pueden ver y crear sus plantillas en Configuración.
 
