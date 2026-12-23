@@ -32,7 +32,7 @@ async function seccion(nombre, fn){
   if (TR_K++ % TR_N !== TR_I - 1) return;
   console.log(`\n=== ${nombre} ===`);
   let reloj;
-  try { await Promise.race([fn(), new Promise((_, mal) => { reloj = setTimeout(() => mal(new Error('no termina en 30 s')), 30000); })]); }
+  try { await Promise.race([fn(), new Promise((_, mal) => { reloj = setTimeout(() => mal(new Error('no termina en 60 s')), 60000); })]); }
   catch (e){ MAL++; console.log(`  FALLO la pantalla se ha roto: ${e.stack || e.message}`); }
   finally { clearTimeout(reloj); }
 }

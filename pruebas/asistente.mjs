@@ -173,6 +173,10 @@ const LISTA = [
   ['gracias pero no funciona', /Avisar de un fallo/], ['vale y cómo lo cambio', /^(?!De nada)/], ['ok, y el horario', /horario/i], ['ok gracias', /De nada/],
   ['no me suena el móvil cuando entra un lead', /avisos en este móvil/], ['descargar la factura', /info@/, AUTO(/Gestionar pago/)], ['cómo quito a alguien de la lista de espera', /En espera/], ['cambiar el número de teléfono de un cliente', /Corregir/],
   ['no me llega el correo de la contraseña', /Has olvidado/], ['cómo cambio la contraseña del correo', /cambias la contraseña/, SIN_CORREO],
+  ['cuántos leads la semana pasada', /^La semana pasada /], ['cuántos clientes nuevos este mes', /En total, tienes 1 cliente/], ['cuántos leads nuevos por whatsapp', /filtra por «Canal»/], ['cuántos leads perdidos este mes', /En total, tienes 1 lead perdido/],
+  ['qué visitas tuve el lunes', /^El lunes.* no hubo/], ['cuántas visitas hubo el viernes pasado', /^El viernes.* no hubo/], ['cuántas visitas tengo el mes que viene', /^El mes que viene /], ['qué visitas hay este fin de semana', /^Este fin de semana /],
+  ['no puedo avisar a los clientes', /^(?!Recibir avisos)/], ['cómo puedo pasarlo a cliente', /Mover a/], ['cómo marcarlo como perdido', /Mover a/], ['cómo cambio el número de whatsapp que ven los clientes', /WhatsApp/, { free: NO }],
+  ['el correo me pide la contraseña', /aplicación/, SIN_CORREO], ['la contraseña de gmail no funciona', /aplicación/, SIN_CORREO], ['cambiar mi correo de acceso', /lo cambiamos nosotros/],
   // lo general
   ['qué es el latido', /^Latido\. /], ['dónde veo las conversaciones', /^WhatsApp\. /, { free: NO }], ['agenda', /^Agenda\. /], ['xyzzy', /Eso no lo sé responder desde aquí/]
 ];
@@ -237,7 +241,10 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   const c = await abrir({ ...o, cae: fn => ['mt_mis_leads', 'mt_mis_citas'].includes(fn) });
   comprobar('sin conexión, «cuántos leads» lo dice', /No he podido leer/.test((await c.pregunta('cuántos leads tengo')).txt));
   comprobar('sin conexión, «próxima visita» lo dice', /No he podido leer/.test((await c.pregunta('cuándo es la próxima visita')).txt));
-  c.w.close(); LLAMADAS.length = 0;
+  c.w.close();
+  const e = await abrir({ ...o, cae: fn => fn === 'mt_mi_lista_espera' });
+  comprobar('si falla la lista de espera, no dice que no la tiene', /No he podido leer/.test((await e.pregunta('quién está en lista de espera')).txt));
+  e.w.close(); LLAMADAS.length = 0;
 }
 console.log(`\n${OK} bien, ${MAL} mal`);
 process.exit(MAL ? 1 : 0);

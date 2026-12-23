@@ -24535,7 +24535,7 @@ const ASIS_TEMAS = [
   { t: 'Sonidos y avisos del correo', re: /sonido|campanilla|(aviso|notificaci).*correo nuevo/, si: () => correoPermitido() && !plCorreoDelPlan(), no: 'Los avisos nuevos salen en «Avisos», el botón de la campana.',
     txt: 'Está en Configuración › Correo › «Avisos y sonidos». Se guarda en este navegador, así que cada persona elige lo suyo.', acc: () => asisAj('correo') },
   { t: 'A qué correo llegan los avisos', re: /correo.*(llega|manda|envia|recib).*aviso|(aviso|notificaci).*(correo|quien)/, txt: 'Los correos a los que os avisamos están en Configuración › General › «Avisos del servicio».', acc: () => asisAj('general', 'Avisos del servicio') },
-  { t: 'Recibir avisos en el móvil', re: /(aviso|notificaci|alerta|push).*(movil|telefono|iphone|android)|(movil|telefono|iphone|android).*(aviso|notificaci|alerta)|no .*(suena|vibra|avisa)|(instal|poner|descarg|bajar|hay|tene).*(app|aplicacion|pantalla de inicio)|panel.*movil/,
+  { t: 'Recibir avisos en el móvil', re: /(aviso|notificaci|alerta|push).*(movil|telefono|iphone|android)|(movil|telefono|iphone|android).*(aviso|notificaci|alerta)|no (me )?(suena|vibra)\b|no me avisa\b|(instal|poner|descarg|bajar|hay|tene).*(app|aplicacion|pantalla de inicio)|panel.*movil/,
     si: () => !AVP.falta, no: `Los avisos al móvil aún no están en tu cuenta. Si los quieres, ${ASIS_ESCRIBE}.`,
     pasos: ['Abre el panel en el móvil. En iPhone, primero: Safari › Compartir › «Añadir a pantalla de inicio», y entra desde ese icono.', 'Ve a Configuración › «Avisos al móvil» y pulsa «Recibir avisos en este móvil».', 'Pulsa «Mandarme un aviso de prueba» para comprobarlo.', 'Debajo eliges qué te llega y a qué horas no quieres avisos.'],
     fin: 'Si no llegan, mira que no estén bloqueados en los ajustes del móvil (en iPhone: Ajustes › Notificaciones › Simplia).', acc: () => asisAj('movil', 'En este móvil') },
@@ -24603,7 +24603,7 @@ const ASIS_TEMAS = [
     pasos: ['Entra en WhatsApp y pulsa la persona.', 'Abre «Más acciones» y pulsa «No contar en las cifras».', 'Se deshace con «Volver a contar».'], acc: asisIr('convs', 'Ir a WhatsApp') },
   { t: 'Cambiar cómo se ve la pestaña WhatsApp', re: /(orden|filtro|marca|como se ve|vista).*whatsapp|whatsapp.*(orden|filtro|marca|como se ve)/, va: 'convs',
     txt: 'En Configuración › WhatsApp › «Cómo se ve la pestaña WhatsApp» eliges el orden, si se abre la más reciente al entrar, los filtros y las marcas.', acc: () => asisAj('whatsapp', 'Cómo se ve la pestaña WhatsApp') },
-  { t: 'Conectar WhatsApp', re: /(conect|vincul|activ|cambi|poner|pon|dar de alta|tener)(?!.*(lead|client|persona|contacto)).*(whatsapp|numero)|(otro|nuevo) numero|whatsapp.*(conect|activ|vincul)/, va: 'convs', g: 'whatsapp',
+  { t: 'Conectar WhatsApp', re: /(conect|vincul|activ|cambi|poner|pon|dar de alta|tener)(?!.*\b(de|del|a|al) (un |una |el |la |mi )?(lead|client|persona|contacto)).*(whatsapp|numero)|(otro|nuevo) numero|whatsapp.*(conect|activ|vincul)/, va: 'convs', g: 'whatsapp',
     txt: () => cxEnPantallas() ? 'Entra en WhatsApp › «Ajustes de WhatsApp». Ahí ves si está conectado y, si no, se pide desde ahí.' : `Tu WhatsApp lo conectamos nosotros. Para conectar o cambiar un número, ${ASIS_ESCRIBE}.`, acc: () => cxEnPantallas() ? [{ t: 'Llévame', hacer: { conex: 'wa' } }] : [] },
   { t: 'Escribir a alguien por WhatsApp', re: /(escrib|envi|mand|contest|respond).*(whatsapp|mensaje)|(envi|mand)\w* .* a (el |un |una |mi )?(cliente|lead|persona)|respuestas? rapida|(escrib|contest|respond|habl)\w* (yo )?(a|al|con) (el |un |una |mi )?(alguien|cliente|lead|persona)/, va: 'convs',
     pasos: ['Entra en WhatsApp y pulsa la persona.', 'Escribe abajo o usa una respuesta rápida: «¿Te llamo?», «Confirmar visita», «Seguimiento» o «Dirección».', 'Pulsa «Enviar» (o Ctrl+Intro). Sale del WhatsApp de la empresa y el asistente se calla un rato con esa persona.'], acc: asisIr('convs', 'Ir a WhatsApp') },
@@ -24642,7 +24642,8 @@ const ASIS_TEMAS = [
   /* ---------- correo ---------- */
   { t: 'Audios y fotos que mandan los clientes', re: /audio|nota(s)? de voz|(manda|envia)n? (una |la )?(foto|imagen)/, txt: 'Tu asistente entiende los audios y las fotos que le mandan por WhatsApp, y contesta por escrito.' },
   { t: 'Cambiar la firma de los correos', re: /\bfirmas?\b/, va: 'correo', txt: `La firma se añade sola al enviar. Desde el panel no se puede cambiar: ${ASIS_ESCRIBE} con la nueva y la ponemos.` },
-  { t: 'Conectar tu correo', re: /(conect|vincul|configur|anad|otro|activ|cambi).*(correo|buzon|gmail)|(correo|buzon|gmail).*(conect|vincul|imap|smtp)|(cambi|poner|nueva).*(contrasena|clave).*(correo|buzon)|contrasena (del|de mi) (correo|buzon)|imap|smtp|no (me )?(llega|entra)n? .*correo(?!.*(contrasena|clave|invitacion))/, va: 'correo', g: 'correo',
+  { t: 'Cambiar mi nombre o el nombre de la empresa', re: /(cambi|correg|mal).*(mi nombre|mi usuario|mi correo de acceso|nombre de (la|mi) empresa)/, txt: `Eso lo cambiamos nosotros: ${ASIS_ESCRIBE} con el dato nuevo.` },
+  { t: 'Conectar tu correo', re: /(conect|vincul|configur|anad|otro|activ|cambi).*(correo|buzon|gmail)|(correo|buzon|gmail).*(conect|vincul|imap|smtp)|(cambi|poner|nueva).*(contrasena|clave).*(correo|buzon)|^(?!.*no (me )?(ha )?lleg).*((correo|buzon).*(contrasena|clave)|(contrasena|clave) (de|del|de mi) (correo|buzon))|imap|smtp|no (me )?(llega|entra)n? .*correo(?!.*(contrasena|clave|invitacion))/, va: 'correo', g: 'correo',
     pasos: () => [`Entra en ${asisCorreoDonde()}.`, 'Pon el correo y su contraseña y pulsa «Conectar». Si ya está conectado, ahí mismo cambias la contraseña, lo compruebas o lo desconectas.', 'Con Gmail hace falta una «contraseña de aplicación».'], acc: asisCorreoAj },
   { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: () => !plCorreoDelPlan(), no: 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.', accNo: () => asisIr('plan', 'Plan y uso'),
     txt: 'En Configuración › Correo ves cuántas respuestas ha preparado hoy el asistente y su tope. Al llegar, deja de escribir borradores hasta mañana.', acc: () => asisAj('correo') },
@@ -24680,9 +24681,8 @@ const ASIS_TEMAS = [
   { t: 'Asignar un lead a alguien del equipo', re: /asign|responsable|quien (lo |la )?lleva|me lo quedo|repart/, va: 'embudo',
     pasos: ['Entra en Leads y abre la ficha.', 'En «Responsable», pulsa «Me lo quedo». Con «Soltar» lo dejas libre.'], fin: 'Cada persona se asigna los suyos: no se puede poner a otra. Sale cuando hay más de una persona en tu equipo, y en la vista «Míos» ves los tuyos.', acc: asisIr('embudo', 'Ir a Leads') },
   { t: 'Ver la historia y las notas de un lead', re: /historia|quien (lo |la )?(ha )?(movid|cambiad|movio|cambio)|\bnotas?\b|que ha pasado con|ficha/, va: 'embudo', txt: 'En Leads, pulsa la persona y se abre su ficha: lo que sabemos, tus notas (se guardan solas), la historia con todo lo que ha pasado y «Ver conversación».', acc: asisIr('embudo', 'Ir a Leads') },
-  { t: 'Cambiar a alguien de etapa', re: /etapa|\b(marc[ao]r?|pas[ao]r?|mov(er|erlo)|muev[oe]|pon(er|go|erlo)?)\b .*(lead|cliente|perdid|ganad|visit)|cuanto paga|(firmado|cerrado|alquilado|contratado)|apuntar.*(cuota|alquiler|importe)/, va: 'embudo',
+  { t: 'Cambiar a alguien de etapa', re: /etapa|\b(marc(ar?|o)|marque|pas(ar?|o|e)|move?r|muev[oea]|pon(er|go|e)?)(l[oae]s?)?\b .*(lead|cliente|perdid|ganad|visit)|cuanto paga|(firmado|cerrado|alquilado|contratado)|apuntar.*(cuota|alquiler|importe)/, va: 'embudo',
     pasos: ['En Leads, pulsa la pastilla de su etapa.', 'Elige la nueva en «Mover a…».', 'Si pasa a «Cliente», apunta qué alquiló y cuánto paga: así cuenta en tus números.'], fin: 'También puedes pedírmelo: «mueve a Ana Ruiz a cliente». Te lo enseño y tú confirmas.', acc: asisIr('embudo', 'Ir a Leads') },
-  { t: 'Cambiar mi nombre o el nombre de la empresa', re: /(cambi|correg|mal).*(mi nombre|mi usuario|mi correo de acceso|nombre de (la|mi) empresa)/, txt: `Eso lo cambiamos nosotros: ${ASIS_ESCRIBE} con el dato nuevo.` },
   { t: 'Corregir los datos de un lead', re: /(correg|cambi|edit|modific|mal).*(nombre|telefono|numero|datos|lead|contacto)/, va: 'embudo', pasos: ['Entra en Leads y abre la ficha.', 'En «Lo que sabemos», pulsa «Corregir», cambia lo que esté mal y guarda.'], acc: asisIr('embudo', 'Ir a Leads') },
   { t: 'De dónde vienen los leads', re: /de donde (vienen|llegan|salen)|origen|que canal|mejor canal|por donde (entran|llegan)/, va: 'embudo', txt: 'En Leads, debajo de la lista, abre «De dónde vienen y cuántos alquilan»: por cada canal, cuántos llegan, cuántos visitan y cuántos acaban siendo clientes.', acc: asisIr('embudo', 'Ir a Leads') },
   { t: 'Borrar un contacto', re: /(borr|elimin|suprim|quitar).*(contacto|lead|persona|cliente|datos|conversaci)|^borra(r|me)? a\b|rgpd|derecho al olvido|proteccion de datos/,
@@ -24696,7 +24696,7 @@ const ASIS_TEMAS = [
     txt: 'En el Latido, «Tus números» suma tres cosas: ventas cerradas, contactos que llegaron cuando tu equipo no estaba y el tiempo que os ha ahorrado. Pasa el ratón por cada una para ver la cuenta.\nSe calcula con el pago medio de un cliente, los minutos por conversación y el coste por hora. Los cambias en Configuración › General › «Parámetros de cálculo».', acc: () => [...asisIr('latido', 'Ir al Latido'), ...asisAj('general', '#parametros', 'Cambiar los valores')] },
 
   /* ---------- equipo, cuenta y plan ---------- */
-  { t: 'La lista de espera', re: /lista de espera/, va: 'embudo', si: () => ESPERA !== null, no: `La lista de espera la llevamos nosotros: ${ASIS_ESCRIBE}.`, txt: 'En Leads, en la vista «En espera», están quienes esperan un despacho libre. El asistente les avisa cuando queda uno.', acc: () => [asisLeads('espera', 'Ver «En espera»')] },
+  { t: 'La lista de espera', re: /lista de espera/, va: 'embudo', txt: `Quienes esperan un despacho libre salen en Leads, en la vista «En espera», si tu cuenta la usa. El asistente les avisa cuando queda uno. Para quitar a alguien, ${ASIS_ESCRIBE}.`, acc: asisIr('embudo', 'Ir a Leads') },
   { t: 'Invitar a alguien de tu equipo', re: /invit|(anad|dar|crear|nuevo|otro|quit|elimin|borr|alta).*(usuario|companer|acceso|emplead|comercial|alguien)|mi equipo|tu equipo|permiso|solo mirar|quien (puede )?entra/, si: () => plEquipoSale(), nombre: 'Tu equipo', modEquipo: true,
     no: `Los accesos al panel los damos nosotros: ${ASIS_ESCRIBE} con el nombre y el correo de esa persona.`,
     pasos: ['Entra en Configuración › «Tu equipo».', 'En «Invitar a alguien» pon su nombre y su correo, y elige «Puede editar» o «Solo mirar».', 'Pulsa «Mandar la invitación». Le llega un correo para entrar.'], fin: 'Invita la persona principal de la cuenta. Desde ahí también se cambia lo que puede hacer cada uno o se le quita.', acc: () => asisAj('equipo') },
@@ -24995,6 +24995,7 @@ async function asisCargar(){
   const [a, e, ci, mk, sg] = await Promise.all([asisLee('mt_mis_leads'), asisLee('mt_mi_lista_espera'), asisLee('mt_mis_citas'), asisLee('mt_embudo_marcas_leer'), sgLeer()]);
   if (gen !== ASIS.gen || !a || a.error || ci?.error || mk?.error) return false;
   LEADS = a.data || []; EMB_CITAS = ci?.data || []; embPonerMarcas(mk); aplicaEspera(e); sgPoner(sg);
+  ASIS.esperaMal = !!e?.error && !sinFuncion(e.error, 'mt_mi_lista_espera');
   embCargarCorreo();   // quien escribe por correo también es un lead: se espera un poco a que llegue
   for (let i = 0; i < 25 && CO.realPedidoPara === crSlug() && CO.realEstado === 'cargando'; i++) await new Promise(r => setTimeout(r, 200));
   if (gen !== ASIS.gen) return false;
@@ -25023,11 +25024,12 @@ const asisMas = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x
 // «ayer», «la semana pasada», «este mes»… → [desde, hasta, cómo se dice, si ya pasó]
 function asisRango(q){
   const hoy = hoyMadrid(), lunes = asisMas(hoy, -((new Date(hoy + 'T12:00:00Z').getUTCDay() + 6) % 7)), mes = hoy.slice(0, 8);
-  const fin = asisMas(mes + '01', -1);   // el último día del mes pasado
+  const fin = asisMas(mes + '01', -1), sig = asisMas(mes + '28', 4).slice(0, 8);   // el último día del mes pasado y el mes que viene
   return /pasado manana/.test(q) ? [asisMas(hoy, 2), asisMas(hoy, 2), 'Pasado mañana'] : /(anteayer|antes de ayer)/.test(q) ? [asisMas(hoy, -2), asisMas(hoy, -2), 'Anteayer', true] : /\bayer\b/.test(q) ? [asisMas(hoy, -1), asisMas(hoy, -1), 'Ayer', true]
     : /semana (pasada|anterior)/.test(q) ? [asisMas(lunes, -7), asisMas(lunes, -1), 'La semana pasada', true] : /mes (pasado|anterior)/.test(q) ? [fin.slice(0, 8) + '01', fin, 'El mes pasado', true]
     : /\bhoy\b|esta (manana|tarde|noche)/.test(q) ? [hoy, hoy, 'Hoy'] : /\bmanana\b/.test(q) ? [asisMas(hoy, 1), asisMas(hoy, 1), 'Mañana']
-    : /semana (que viene|proxima)|(proxima|siguiente) semana/.test(q) ? [asisMas(lunes, 7), asisMas(lunes, 13), 'La semana que viene'] : /semana/.test(q) ? [lunes, asisMas(lunes, 6), 'Esta semana'] : /mes que viene|(proximo|siguiente) mes/.test(q) ? null : /\bmes\b/.test(q) ? [mes + '01', mes + '31', 'Este mes'] : null;
+    : /fin de semana pasado|finde pasado/.test(q) ? [asisMas(lunes, -2), asisMas(lunes, -1), 'El fin de semana pasado', true] : /fin de semana|\bfinde\b/.test(q) ? [asisMas(lunes, 5), asisMas(lunes, 6), 'Este fin de semana']
+    : /semana (que viene|proxima)|(proxima|siguiente) semana/.test(q) ? [asisMas(lunes, 7), asisMas(lunes, 13), 'La semana que viene'] : /semana/.test(q) ? [lunes, asisMas(lunes, 6), 'Esta semana'] : /mes que viene|(proximo|siguiente) mes/.test(q) ? [sig + '01', sig + '31', 'El mes que viene'] : /\bmes\b/.test(q) ? [mes + '01', mes + '31', 'Este mes'] : null;
 }
 async function asisVisitas(q){
   const l = await asisCitas(); if (!l) return ASIS_SIN_DATOS;
@@ -25035,8 +25037,9 @@ async function asisVisitas(q){
   const fut = l.filter(c => c.ini > Date.now());
   if (/proxim[ao]s? (visita|cita)|siguiente (visita|cita)|cuando/.test(q)) return fut.length
     ? { txt: `La próxima visita es el ${asisDia(fut[0].ini)} a las ${crmHora(fut[0].ini)}, con ${fut[0].nombre || 'un contacto'}${fut[0].centro ? ' en ' + fut[0].centro : ''}.`, acc: abrir } : { txt: 'No hay ninguna visita pendiente ahora mismo.', acc: abrir };
-  const sem = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'].findIndex(d => q.split(' ').includes(d)), alDia = asisMas(hoy, (sem - new Date(hoy + 'T12:00:00Z').getUTCDay() + 7) % 7);
-  const [d1, d2, nombre, paso] = sem > -1 ? [alDia, alDia, `El ${asisDia(alDia + 'T12:00:00Z')}`] : asisRango(q) || [null, null, ''];
+  const sem = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'].findIndex(d => q.split(' ').includes(d)), antes = /\btuv|hubo|habido|pasado/.test(q),
+    alDia = asisMas(hoy, (sem - new Date(hoy + 'T12:00:00Z').getUTCDay() + 7) % 7 - (antes ? 7 : 0));
+  const [d1, d2, nombre, paso] = sem > -1 ? [alDia, alDia, `El ${asisDia(alDia + 'T12:00:00Z')}`, antes] : asisRango(q) || [null, null, ''];
   const en = d1 ? l.filter(c => { const d = crmDiaMadrid(c.ini); return d >= d1 && d <= d2; }) : fut;
   if (!en.length) return { txt: d1 ? `${nombre} no ${paso ? 'hubo' : 'hay'} ninguna visita.` : 'No hay ninguna visita pendiente ahora mismo.', acc: abrir };
   const quedan = en.filter(c => c.ini > Date.now()), ver = quedan.length ? quedan : en;
@@ -25081,24 +25084,31 @@ async function asisLocal(q, original){
   // «Cómo…» y «quiero…» piden pasos; lo demás puede pedir un dato
   const como = /^(como (?!(va|vamos)\b)|puedo|se puede|que (significa|quiere decir|es (un|una|el|la|los|las|eso|estar)\b)|quiero|quisiera|necesito|donde (se|puedo)|para (?!hoy))/.test(q);
   if (!como){
-    if (asisVe('agenda') && (/quien viene|viene(n)? alguien/.test(q) || /(visita|cita)s?\b/.test(q)) && /viene|proxim|siguiente|cuando|ayer|hubo|tuv[eo]|hoy|manana|semana|\bmes\b|pendiente|cuant|tengo|que (visita|cita)/.test(q) && !/cancel|anul|cambi|reagend|mover|vino|anad|apunt|calendario|horari|enlace/.test(q)) return asisVisitas(q);
+    if (asisVe('agenda') && (/quien viene|viene(n)? alguien/.test(q) || /(visita|cita)s?\b/.test(q)) && /viene|proxim|siguiente|cuando|ayer|hubo|tuv[eo]|hoy|manana|semana|finde|\bmes\b|pendiente|cuant|tengo|que (visita|cita)/.test(q) && !/cancel|anul|cambi|reagend|mover|vino|anad|apunt|calendario|horari|enlace/.test(q)) return asisVisitas(q);
     if (/(pide|pedido|esperando|quiere|quien).*(persona|humano|alguien del equipo|atencion)/.test(q)) return asisPiden();
     if (/cuant[oa]s? .*credito|credito.*(queda|gast|llevo|tengo)|(que|cual) .*\bplan\b.*(tengo|tenemos|es)|(que|cual) es mi plan|cuant.*(gastado|consumid|consumo)/.test(q)){ const u = await asisUso(); if (u) return u; }
     if (asisVe('embudo')){
       const hoy = /(que|quien|cuant|tengo|toca|hay).*\bhoy\b|para hoy|\bme toca\b|tareas|pendientes?$|^(como|que tal) (va|van|vamos)( todo| la cosa| el dia| hoy)?$/.test(q) && !/escrit|entrad|llegad|nuev|atendid|contestad|conversaci|chat|mensaje|correo|factura|whatsapp|formulario/.test(q);
-      const lista = /atendid|contestad/.test(q) ? null : hoy ? 'hoy' : /atrasad|vencid|retrasad/.test(q) ? 'atrasados' : /(lead|persona|contacto|quien|cual).*parad|parad[oa]s$/.test(q) ? 'parados' : /(sin|no tienen?) (el )?siguiente paso/.test(q) ? 'sinpaso' : /\b(mios|mis leads)\b/.test(q) && !/cuant/.test(q) ? 'mios'
+      let lista = /atendid|contestad/.test(q) ? null : hoy ? 'hoy' : /atrasad|vencid|retrasad/.test(q) ? 'atrasados' : /(lead|persona|contacto|quien|cual).*parad|parad[oa]s$/.test(q) ? 'parados' : /(sin|no tienen?) (el )?siguiente paso/.test(q) ? 'sinpaso' : /\b(mios|mis leads)\b/.test(q) && !/cuant/.test(q) ? 'mios'
         : /lista de espera|en espera|esperando (hueco|despacho)|despacho libre/.test(q) ? 'espera' : /(lead|persona|contacto|gente|cliente).*(nuev|hoy|semana|entrad|llegad)|nuev[oa]s (lead|persona|contacto)|(quien|alguien).*(escrito|entrado)|escrito alguien/.test(q) ? 'nuevos' : null;
       const valor = /(cuant|que).*(traido|aportado|valor|ganado|facturado|vendido|ventas)|clientes? (cerrad|ganad)|cuantos clientes/.test(q), perdidos = /(lead|persona|cliente|contacto|quien).*perdid/.test(q), total = /(cuant|numero de|total de).*(lead|persona|contacto|gente|perdid|client.*nuev)/.test(q) && !/atendid|contestad/.test(q);
       if (lista || valor || total || perdidos){
         if (!(await asisCargar())) return ASIS_SIN_DATOS;
         const p = crmPersonas();
         if (lista === 'espera'){ const n = esperando().length;
-          return ESPERA === null ? { txt: 'Tu cuenta no tiene lista de espera.' } : { txt: `${n ? `Hay ${asisN(n, 'persona', 'personas')} esperando un despacho libre.` : 'Ahora no hay nadie esperando un despacho libre.'} El asistente les avisa cuando queda uno.`, acc: [asisLeads('espera', 'Ver «En espera»')] }; }
+          return ESPERA === null ? ASIS.esperaMal ? ASIS_SIN_DATOS : { txt: 'Tu cuenta no tiene lista de espera.' } : { txt: `${n ? `Hay ${asisN(n, 'persona', 'personas')} esperando un despacho libre.` : 'Ahora no hay nadie esperando un despacho libre.'} El asistente les avisa cuando queda uno.`, acc: [asisLeads('espera', 'Ver «En espera»')] }; }
         if (lista && lista !== 'hoy' && lista !== 'nuevos' && !crmVistaSale(lista)) return { txt: 'Esa vista no está en tu cuenta. En Leads puedes usar «Para hoy» y «Nuevos».', acc: asisIr('embudo', 'Ir a Leads') };
         if (lista === 'hoy'){
           const h = asisDeVista('hoy'), at = SG.ok ? asisDeVista('atrasados') : [];
           return { txt: !h.length && !at.length ? 'Hoy no tienes ningún seguimiento ni visita pendiente.' : (h.length ? `Tienes ${asisN(h.length, 'persona', 'personas')} para hoy: ${asisNombres(h)}.` : 'Para hoy no tienes nada.') + (at.length ? `\nY ${asisN(at.length, 'atrasada', 'atrasadas')}: ${asisNombres(at)}.` : ''),
             acc: [asisLeads('hoy', 'Ver «Para hoy»'), ...(at.length ? [asisLeads('atrasados', 'Ver «Atrasados»')] : [])] };
+        }
+        if (lista === 'nuevos' && (valor || perdidos)) lista = null;   // «clientes nuevos», «perdidos hoy»: se contesta el total y se dice
+        const rango = asisRango(q), canal = /google|facebook|instagram|meta\b|idealista|fotocasa|portal|formulario|whatsapp|correo|\bchat\b|\bweb\b|canal/.test(q);
+        if (canal && (total || lista === 'nuevos')) return { txt: 'Por canal no te lo puedo decir desde aquí. En Leads, filtra por «Canal», o abre «De dónde vienen y cuántos alquilan», debajo de la lista.', acc: asisIr('embudo', 'Ir a Leads') };
+        if (rango && !valor && !perdidos && (total || lista === 'nuevos') && (rango[3] || rango[2] === 'Este mes')){
+          const l = p.filter(x => { const d = crmDiaMadrid(x.lead?.primera || x.ultima); return d >= rango[0] && d <= rango[1]; });
+          return { txt: l.length ? `${rango[2]} ${l.length === 1 ? 'llegó' : 'llegaron'} ${asisN(l.length, 'persona nueva', 'personas nuevas')}: ${asisNombres(l)}.` : `${rango[2]} no llegó nadie nuevo.`, acc: [asisLeads('todos', 'Ir a Leads')] };
         }
         if (lista === 'nuevos'){
           const de = /\bhoy\b|esta (manana|tarde|noche)/.test(q), l = de ? p.filter(x => crmDiaMadrid(x.lead?.primera || x.ultima) === hoyMadrid()) : asisDeVista('nuevos');
@@ -25111,13 +25121,7 @@ async function asisLocal(q, original){
           return { txt: l.length ? `Hay ${n}: ${asisNombres(l)}.` : nadie, acc: [asisLeads(lista, `Ver «${tit}»`)] };
         }
         const de = k => p.filter(x => crmEtapa(x) === k).length;
-        const rango = asisRango(q), canal = /google|facebook|instagram|meta\b|idealista|fotocasa|portal|formulario|whatsapp|correo|\bchat\b|\bweb\b|canal/.test(q);
-        if (canal && (total || lista === 'nuevos')) return { txt: 'Por canal no te lo puedo decir desde aquí. En Leads, filtra por «Canal», o abre «De dónde vienen y cuántos alquilan», debajo de la lista.', acc: asisIr('embudo', 'Ir a Leads') };
-        if (rango && !valor && !perdidos && (total || lista === 'nuevos') && (rango[3] || rango[2] === 'Este mes')){
-          const l = p.filter(x => { const d = crmDiaMadrid(x.lead?.primera || x.ultima); return d >= rango[0] && d <= rango[1]; });
-          return { txt: l.length ? `${rango[2]} ${l.length === 1 ? 'llegó' : 'llegaron'} ${asisN(l.length, 'persona nueva', 'personas nuevas')}: ${asisNombres(l)}.` : `${rango[2]} no llegó nadie nuevo.`, acc: [asisLeads('todos', 'Ir a Leads')] };
-        }
-        if (perdidos) return { txt: de('perdido') ? `Tienes ${asisN(de('perdido'), 'lead perdido', 'leads perdidos')}: ${asisNombres(p.filter(x => crmEtapa(x) === 'perdido'))}.` : 'No tienes ningún lead perdido.', acc: [asisLeads('perdidos', 'Ver los perdidos')] };
+        if (perdidos) return { txt: de('perdido') ? `${rango ? 'Por fechas no lo separo. En total, tienes' : 'Tienes'} ${asisN(de('perdido'), 'lead perdido', 'leads perdidos')}: ${asisNombres(p.filter(x => crmEtapa(x) === 'perdido'))}.` : 'No tienes ningún lead perdido.', acc: [asisLeads('perdidos', 'Ver los perdidos')] };
         if (valor) return { txt: `${rango ? 'Por fechas no lo separo. En total, tienes' : 'Tienes'} ${asisN(de('ganado'), 'cliente cerrado', 'clientes cerrados')}, que suman ${nf.format(embSumaMes(p))} € al mes (solo cuentan los que tienen la cuota apuntada).`, acc: [asisLeads('clientes', 'Ver los clientes')] };
         const ab = asisDeVista('abiertos').length;
         return { txt: `Tienes ${asisN(ab, 'lead abierto', 'leads abiertos')}: ${['pregunto', 'datos', 'visito'].map(k => `${de(k)} en «${CRM_NOMBRE[k]}»`).join(', ')}.\nAdemás, ${asisN(de('ganado'), 'cliente', 'clientes')} y ${asisN(de('perdido'), 'perdido', 'perdidos')}. Nuevos en 7 días: ${asisDeVista('nuevos').length}.`, acc: [asisLeads('abiertos', 'Ver los abiertos'), asisLeads('nuevos', 'Ver los nuevos')] };
