@@ -6451,7 +6451,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23f · Leads: los números de las vistas, en línea con su texto';
+const VERSION = '2026-12-23g · Correo: lo leído en el panel, leído también en el buzón';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -14233,9 +14233,9 @@ const CR_CARPETAS = [
   { id:'otros',      nombre:'Otros', ico:'otros', grupo:'Otros correos', que:'Lo que no encaja en las demás carpetas.' },
   { id:'enviados',   nombre:'Enviados por el equipo', ico:'enviar', grupo:'Más', que:'Conversaciones que empezó el equipo y en las que el cliente aún no ha contestado.' },
   // 23/11: Archivados y Papelera solo esconden el correo en el panel (SQL 120). El buzón no cambia.
-  { id:'archivados', nombre:'Archivados', ico:'archivo', grupo:'Más', que:'Los que habéis archivado aquí. En vuestro buzón siguen igual.' },
+  { id:'archivados', nombre:'Archivados', ico:'archivo', grupo:'Más', que:'Los que habéis archivado aquí.' },
   { id:'spam',       nombre:'Spam', ico:'bloqueo', grupo:'Más', que:'Correo no deseado.' },
-  { id:'papelera',   nombre:'Papelera', ico:'papelera', grupo:'Más', que:'Los que habéis quitado de la vista aquí. En vuestro buzón siguen igual.' }
+  { id:'papelera',   nombre:'Papelera', ico:'papelera', grupo:'Más', que:'Los que habéis quitado de la vista aquí.' }
 ];
 const CR_FUERA = ['archivados', 'papelera'];
 // 18/11: lo que tiene que hacer el equipo (borrador.equipo, SQL 97).
@@ -14379,11 +14379,13 @@ function crLista(){
 
 /* ---------- 23/11 (pedido del usuario): leído / no leído y mover, SOLO en
    el panel (SQL 120). El buzón del cliente no se toca: sigue en solo
-   lectura. El leído es de cada persona (cada usuario ve los suyos); la
+   lectura. 23/12 (SQL 653): si `al_buzon`, lo que lee una persona de la
+   empresa queda leído también en su buzón; «no leído» sigue solo aquí.
+   El leído es de cada persona (cada usuario ve los suyos); la
    carpeta elegida a mano es de la empresa y manda sobre la del asistente.
    Archivados y Papelera solo esconden el correo aquí. ---------- */
 const crMarcas = () => CO.real?.marcas || null;
-const crMarcasDe = d => ({ desde: d.desde, leidos: d.leidos || {}, carpetas: d.carpetas || {}, confirmar: d.confirmar || {} });
+const crMarcasDe = d => ({ desde: d.desde, leidos: d.leidos || {}, carpetas: d.carpetas || {}, confirmar: d.confirmar || {}, alBuzon: d.al_buzon === true && !OP.activo });   // el equipo de Simplia no marca nada en el buzón (653)
 // 24/11 (SQL 145): en «Solo mirar» no se guarda nada, ni lo que se lee. Con el
 // candado cerrado manda el candado; si no, el permiso de la persona.
 const crSoloMirar = () => OP.activo && !OP.abierto;
@@ -14466,7 +14468,7 @@ async function crMarcarLeido(ids, leido, { silencio = false } = {}){
   }
   if (!silencio){
     CO.crSel.clear(); crRepintar();
-    coAviso((leido ? 'Marcado como leído' : 'Marcado como no leído') + (ids.length > 1 ? ` (${ids.length} correos)` : '') + '. Solo en el panel.');
+    coAviso((leido ? 'Marcado como leído' : 'Marcado como no leído') + (ids.length > 1 ? ` (${ids.length} correos)` : '') + (leido && mk.alBuzon ? '.' : '. Solo en el panel.'));
   }
   return true;
 }
@@ -14681,10 +14683,15 @@ function crAccionesHTML(h){
       ${fuera ? `<button class="cr-acc cr-ctl" data-cr="m-devolver" data-id="${id}">${crIco('bandeja')}Sacar de ${esc(crNombreCarpeta(mano))}</button>`
         : `<button class="cr-acc cr-ctl" data-cr="m-archivar" data-id="${id}" title="Tecla E">${crIco('archivo')}Archivar</button>
            <button class="cr-acc cr-ctl" data-cr="m-papelera" data-id="${id}" title="Tecla Supr">${crIco('papelera')}Papelera</button>`}
-      ${h.activo ? '<span class="co-para cr-solopanel" title="Las carpetas y la papelera cambian también en vuestro buzón. El leído es de cada persona y solo del panel.">Carpetas: también en el buzón</span>'
+      ${crMarcas()?.alBuzon ? crDondeBuzon(h.activo) : h.activo ? '<span class="co-para cr-solopanel" title="Las carpetas y la papelera cambian también en vuestro buzón. El leído es de cada persona y solo del panel.">Carpetas: también en el buzón</span>'
         : '<span class="co-para cr-solopanel" title="Leído, no leído y carpetas se guardan solo en el panel: vuestro buzón no cambia.">Solo en el panel</span>'}
     </div>${manoTxt}`;
 }
+
+// Qué llega al buzón cuando «leído» también va (SQL 653): las carpetas, solo en las conversaciones que lleva el asistente.
+const crDondeBuzon = activo => activo
+  ? '<span class="co-para cr-solopanel" title="Lo que leéis, las carpetas y la papelera cambian también en vuestro buzón. «No leído» es solo del panel.">También en el buzón</span>'
+  : '<span class="co-para cr-solopanel" title="Lo que leéis queda leído también en vuestro buzón. «No leído» y las carpetas son solo del panel.">Leído: también en el buzón</span>';
 
 // Conversaciones desplegadas en la lista (mientras no se cierre la pestaña).
 CO.crHilosAb = new Set();
@@ -15634,7 +15641,7 @@ function crEsNuevo(h){
   return !!v && crAvisa(h) && new Date(h.ultimo_en || 0) > new Date(v.desde) && !v.ids.includes(h.id);
 }
 function crMarcarVisto(id){
-  // 23/11: abrir un correo lo marca como leído para esta persona (solo en el panel).
+  // 23/11: abrir un correo lo marca como leído para esta persona (y en el buzón si está encendido, SQL 653).
   const hl = id && (CO.real?.hilos || []).find(x => x.id === id);
   if (hl && crNoLeido(hl)) crMarcarLeido([id], true, { silencio: true });
   const v = crLeer(crClaveVisto(), null); if (!v || !id || v.ids.includes(id)) return;
@@ -16257,7 +16264,7 @@ function crAyudaAtajos(){
       <dt><kbd>U</kbd></dt><dd>Marcar como leído o no leído</dd>
       <dt><kbd>X</kbd></dt><dd>Seleccionar o quitar de la selección</dd>
       <dt><kbd>E</kbd></dt><dd>Archivar</dd>
-      <dt><kbd>Supr</kbd></dt><dd>A la papelera (solo en el panel)</dd>
+      <dt><kbd>Supr</kbd></dt><dd>A la papelera</dd>
       <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Deshacer el último mover</dd>
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>En el visor de fotos, la anterior o la siguiente</dd>
       <dt><kbd>?</kbd></dt><dd>Esta ayuda</dd>

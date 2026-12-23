@@ -30,7 +30,7 @@ function servidor(ids, { portal = false } = {}){
       case 'mt_mi_config': return [{ slug: 'oficinasya', nombre: 'Centro de prueba', rol: 'admin', puede_escribir: true, ajustes: {} }];
       case 'mt_correo_panel_buzones': return { buzones: [{ buzon: 'hola@centro.es', activo: false }], puede_editar: true };
       case 'mt_correo_panel': return { hilos: S.hilos() };
-      case 'mt_correo_marcas': return JSON.parse(JSON.stringify({ desde: new Date(0).toISOString(), leidos: S.leidos, carpetas: S.carpetas }));
+      case 'mt_correo_marcas': return JSON.parse(JSON.stringify({ desde: new Date(0).toISOString(), leidos: S.leidos, carpetas: S.carpetas, ...(S.alBuzon ? { al_buzon: true } : {}) }));
       case 'mt_correo_marcar_leido': S.leer.push(...a.p_hilos); a.p_hilos.forEach(id => { S.leidos[id] = { leido: a.p_leido, en: new Date().toISOString() }; }); return { ok: true };
       case 'mt_correo_mover': {
         S.mover.push([a.p_hilos.join('+'), a.p_carpeta]);
@@ -151,6 +151,19 @@ await caso('Si no se puede guardar, vuelve a sin leer', async () => {
   S.rpc = async (fn, a) => { if (fn === 'mt_correo_marcar_leido') throw { message: 'sin conexión' }; return rpc(fn, a); };
   await p.abrir('a'); await espera(60);
   comprobar('vuelve el número', num(p), '5'); p.w.close();
+});
+
+/* 23/12 (SQL 653): lo leído llega al buzón solo donde está encendido, y el panel dice lo que pasa de verdad. */
+for (const encendido of [false, true]) await caso('Leído al buzón, ' + (encendido ? 'encendido' : 'apagado'), async () => {
+  const S = servidor(CINCO); S.alBuzon = encendido; const p = await entrar(S); await p.abrir('a');
+  const cartel = () => p.$('#cocuerpo .co-lector .cr-solopanel');
+  const aviso = () => (p.w.document.body.textContent.match(/Marcado como (?:no )?leído[^.]*\.(?: Solo en el panel\.)?/g) || []).pop();
+  comprobar('el cartel del correo', [cartel().textContent, /«No leído»/.test(cartel().title), /vuestro buzón no cambia/.test(cartel().title)],
+    encendido ? ['Leído: también en el buzón', true, false] : ['Solo en el panel', false, true]);
+  await p.ev("crMarcarLeido(['b'], true)"); await espera(30); comprobar('al marcar leído', aviso(), encendido ? 'Marcado como leído.' : 'Marcado como leído. Solo en el panel.');
+  await p.ev("crMarcarLeido(['b'], false)"); await espera(30); comprobar('al marcar no leído', aviso(), 'Marcado como no leído. Solo en el panel.');
+  comprobar('al equipo de Simplia no se le dice que marca el buzón', p.ev("(() => { const a = OP.activo; OP.activo = true; try { return crMarcasDe({ al_buzon: true }).alBuzon; } finally { OP.activo = a; } })()"), false);
+  p.w.close();
 });
 
 await caso('Quitar varios seguidos', async () => {
