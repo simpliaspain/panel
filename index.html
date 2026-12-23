@@ -2214,6 +2214,7 @@
   .cr-visor button:hover{background:rgba(255,255,255,.26)}
   .cr-vant{left:16px;top:50%;transform:translateY(-50%)} .cr-vsig{right:16px;top:50%;transform:translateY(-50%)}
   .cr-vcerrar{top:16px;right:16px}
+  .cr-vbajar{top:16px;right:72px;display:flex;align-items:center;justify-content:center} .cr-vbajar svg{width:20px;height:20px}
   .cr-vpie{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font-size:13px;opacity:.85}
   .cr-fotos img[src]{cursor:zoom-in}
   .cr-ayuda{width:26px;height:26px;border-radius:999px;border:1px solid var(--linea);background:var(--blanco);color:var(--gris);font-weight:700;font-size:13px;cursor:pointer}
@@ -6303,7 +6304,7 @@ function sxTrozos(texto, terminos) {
   return partes;
 }
 /* <<< COMPARTIDO buscar */
-/* >>> COMPARTIDO adjuntos huella=a21d3d7cb4bf */
+/* >>> COMPARTIDO adjuntos huella=f5e5699d330d */
 /* =====================================================================
    Adjuntos (pieza común, 21/12/2026; nació en la Oficina). Lo mismo en el panel y en la Oficina:
      · qué archivos pueden instalar o ejecutar algo (no se abren y avisan antes de bajarlos);
@@ -6311,14 +6312,40 @@ function sxTrozos(texto, terminos) {
 
    sxPeligroso(nombre)   ¿puede instalar o ejecutar algo? (.exe, .js, macros de Office…)
    sxNombreArchivo(nombre) nombre que se puede guardar (sin carpetas ni \\ / : * ? " < > |)
+   sxNombreAdjunto(nombre, tipo) lo mismo para un adjunto, con su extensión; si llegó sin nombre («adjunto_0»), uno según su tipo
    sxZip([{ nombre, bytes: Uint8Array }]) → Blob application/zip (dos con el mismo nombre: «x (2).pdf»; nombres con sxNombreArchivo)
    ===================================================================== */
 const SX_PELIGROSOS = /\.(exe|scr|js|jse|vbs|vbe|bat|cmd|com|msi|msp|jar|ps1|psm1|hta|lnk|iso|img|vhd|reg|cpl|wsf|wsh|apk|dmg|docm|xlsm|pptm|dotm|xlam)$/i;
 // Sin los puntos y espacios del final: Windows los quita al guardar («factura.exe.» acaba siendo .exe).
-function sxPeligroso(nombre) { return SX_PELIGROSOS.test(String(nombre || '').replace(/[\s.]+$/, '')); }
+// Se mira el nombre que llega y también el que se guarda, ya limpio: «factura.exe*» se guardaría como «factura.exe» (23/12).
+function sxPeligroso(nombre) { return [String(nombre || '').replace(/[\s.]+$/, ''), sxNombreArchivo(nombre)].some((n) => SX_PELIGROSOS.test(n)); }
 // Nombre de archivo sin carpetas ni caracteres que Windows no admite: dentro del .zip, «..\\x.pdf» no sale de su sitio.
 function sxNombreArchivo(nombre) {
-  return String(nombre || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').trim().slice(0, 180) || 'archivo';
+  // Fuera también los signos que no se ven (podrían disfrazar la extensión) y medio emoji suelto (rompe el enlace de descarga).
+  const n = sxSinMedios(String(nombre || '').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').trim();
+  if (n.length <= 180) return n || 'archivo';
+  const ext = (n.match(SX_EXTENSION) || [''])[0];   // un nombre larguísimo se acorta sin perder la extensión
+  return sxSinMedios(n.slice(0, 180 - ext.length)).trimEnd() + ext;
+}
+function sxSinMedios(t) { return t.replace(/[\ud800-\udbff](?![\udc00-\udfff])/g, ''); }
+// 23/12/2026: los adjuntos que llegan sin nombre (invitaciones, correos devueltos) se guardaban como «adjunto_0», sin
+// extensión, y el ordenador no sabía abrirlos.
+const SX_EXTENSION = /\.[a-z][a-z0-9]{1,4}$/i;
+const SX_TIPOS = {
+  'text/calendar': ['invitación', 'ics'], 'application/ics': ['invitación', 'ics'], 'message/rfc822': ['correo', 'eml'],
+  'message/delivery-status': ['aviso de entrega', 'txt'], 'text/rfc822-headers': ['cabeceras del correo', 'txt'], 'text/plain': ['texto', 'txt'],
+  'application/pdf': ['documento', 'pdf'], 'image/jpeg': ['imagen', 'jpg'], 'image/jpg': ['imagen', 'jpg'], 'image/png': ['imagen', 'png'],
+  'image/gif': ['imagen', 'gif'], 'image/webp': ['imagen', 'webp'], 'text/csv': ['tabla', 'csv'], 'application/zip': ['archivos', 'zip'],
+  'application/msword': ['documento', 'doc'], 'application/vnd.ms-excel': ['tabla', 'xls'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['documento', 'docx'],
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['tabla', 'xlsx'],
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['presentación', 'pptx'],
+};
+function sxNombreAdjunto(nombre, tipo) {
+  const [base, ext] = SX_TIPOS[String(tipo || '').split(';')[0].trim().toLowerCase()] || ['archivo', ''];
+  const n = String(nombre || '').trim();
+  const limpio = !n || /^adjunto_\d+$/i.test(n) ? base : sxNombreArchivo(n);
+  return ext && !SX_EXTENSION.test(limpio) ? sxNombreArchivo(limpio + '.' + ext) : limpio;
 }
 
 const SX_TABLA_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -6408,7 +6435,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-22k · Chat web: «Contestar en el panel», desde el correo del aviso, abre la conversación (SQL 633)';
+const VERSION = '2026-12-22l · Correo: cada adjunto y cada foto se guardan con su nombre';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -13567,7 +13594,7 @@ function crFotos(bo, ed){
     <div class="cr-fotos"${ed ? ` data-crfed="${esc(bo.id)}"` : ''}>${fs.map((f, i) => {
       const k = crClaveFoto(bo, f, i), url = CR_FOTOS.get(k), nombre = f.nombre || 'Foto del despacho';
       const img = url === '' ? `<div class="cr-fimg cr-fmal">No se ha podido cargar la foto</div>`
-        : `<img class="cr-fimg" data-crfoto="${esc(bo.id)}" data-n="${i}" data-k="${esc(k)}" alt="${esc(nombre)}" draggable="false" ${url ? `src="${url}"` : ''}>`;
+        : `<img class="cr-fimg" data-crfoto="${esc(bo.id)}" data-n="${i}" data-k="${esc(k)}" data-nombre="${esc(nombre)}" alt="${esc(nombre)}" draggable="false" ${url ? `src="${url}"` : ''}>`;
       return ed
         ? `<figure class="cr-foto ed${sel.has(i) ? ' sel' : ''}" tabindex="0" data-crfsel="${esc(bo.id)}" data-n="${i}" aria-pressed="${sel.has(i)}" aria-label="${esc(nombre)}. Pulsa Supr para quitarla.">${img}
           <button class="cr-fquitar" type="button" data-cr="bo-quitarfoto" data-b="${esc(bo.id)}" data-n="${i}" aria-label="Quitar la foto ${esc(nombre)}" title="Quitar esta foto">✕</button>
@@ -13590,7 +13617,8 @@ function fetchN8n(url, opciones = {}, ms = 30000){
 }
 const N8N_ADJUNTO = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/correo/adjunto';
 const CR_ADJ = new Map();     // 'mensaje|n' -> URL del blob, '' si no se pudo, null pidiéndose
-const crEsImagen = a => /^image\/(jpeg|jpg|png|gif|webp)$/i.test(a?.tipo || '');
+// Un «foto.exe» que dice ser imagen no es una foto: va a la lista de adjuntos, con su aviso (23/12).
+const crEsImagen = a => /^image\/(jpeg|jpg|png|gif|webp)$/i.test(a?.tipo || '') && !sxPeligroso(a.nombre);
 const crImagenesDe = m => (m.adjuntos || []).map((a, i) => ({ ...a, i })).filter(a => crEsImagen(a) && Number(a.bytes || 0) >= 12000 && !CR_HTML.get(m.id)?.dentro?.includes(a.i));
 /* 21/12 (SQL 608, Notion: tarea del Correo): los adjuntos que no son imagen se DESCARGAN. Los baja «[MT] Correo ·
    Adjunto» del buzón con &d=1, en solo lectura y sin guardar copia, hasta 10 MB. Los que pueden instalar algo
@@ -13614,7 +13642,7 @@ function crTamano(bytes){
   return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
 }
 function crAdjBoton(m, a){
-  const nombre = a.nombre || a.tipo || 'Adjunto', peligro = sxPeligroso(a.nombre);
+  const nombre = sxNombreAdjunto(a.nombre, a.tipo), peligro = sxPeligroso(a.nombre);
   return `<button type="button" class="cr-adjb${peligro ? ' peligro' : ''}" data-cr="adj-bajar" data-id="${esc(m.id)}" data-n="${a.i}"
       title="Descargar ${esc(nombre)}${peligro ? ' (puede instalar algo en el ordenador)' : ''}">${crIco('descargar')}<span class="cr-adjn">${esc(nombre)}</span><span class="cr-adjt">${crTamano(a.bytes)}</span></button>`;
 }
@@ -13661,7 +13689,7 @@ async function crBajarAdjunto(mid, n, el){
   if (el?.getAttribute('aria-busy') === 'true') return;
   const a = crMensajeId(mid)?.adjuntos?.[n];
   if (!a) return coAviso('Este correo ha cambiado: vuelve a abrirlo para descargar sus adjuntos.', false, 6000);
-  const nombre = a.nombre || 'adjunto';
+  const nombre = sxNombreAdjunto(a.nombre, a.tipo);
   if (window.__DEMO) return coAviso(`Demo: aquí se descargaría «${nombre}».`);
   if (n > CR_ADJ_N_MAX) return coAviso(`«${nombre}»: este correo trae demasiados adjuntos para bajarlos desde aquí; ábrelo desde tu buzón.`, false, 6000);
   if (Number(a.bytes || 0) > CR_ADJ_MAX) return coAviso(`«${nombre}» es demasiado grande para descargarlo desde aquí (más de 10 MB): ábrelo desde tu buzón.`, false, 6000);
@@ -13690,7 +13718,7 @@ async function crBajarTodos(mid, el){
   try {
     for (const [k, a] of lista.entries()){   // de uno en uno: cada uno abre una conexión al buzón
       const t = el?.isConnected && el.querySelector('.cr-adjn'); if (t && lista.length > 1) t.textContent = `Descargando ${k + 1} de ${lista.length}…`;
-      try { archivos.push({ nombre: a.nombre || 'adjunto', bytes: await crTraerAdjunto(mid, a.i) }); }
+      try { archivos.push({ nombre: sxNombreAdjunto(a.nombre, a.tipo), bytes: await crTraerAdjunto(mid, a.i) }); }
       catch (e) { mal.push(`«${a.nombre || 'adjunto'}» (${e.message})`); }
     }
     if (archivos.length) crGuardarArchivo(sxZip(archivos), `Adjuntos - ${String(m.asunto || 'correo').slice(0, 60)}.zip`);
@@ -13704,7 +13732,7 @@ function crAdjuntosMsg(m){
       const url = CR_ADJ.get(m.id + '|' + a.i);
       return `<figure class="cr-foto">${url === '' ? `<div class="cr-fimg cr-fmal">No se ha podido cargar la imagen</div>`
         : `<a ${url ? `href="${url}"` : ''} target="_blank" rel="noopener" data-cradja="${esc(m.id)}|${a.i}" title="Abrir en grande">
-             <img class="cr-fimg" data-cradj="${esc(m.id)}" data-n="${a.i}" alt="${esc(a.nombre || 'Imagen del correo')}" ${url ? `src="${url}"` : ''}></a>`}
+             <img class="cr-fimg" data-cradj="${esc(m.id)}" data-n="${a.i}" data-nombre="${esc(sxNombreAdjunto(a.nombre, a.tipo))}" alt="${esc(a.nombre || 'Imagen del correo')}" ${url ? `src="${url}"` : ''}></a>`}
         ${a.nombre ? `<figcaption title="${esc(a.nombre)}">${esc(a.nombre)}</figcaption>` : ''}</figure>`; }).join('')}</div>` : ''}
     ${otros.length ? `<div class="cr-adjs" role="group" aria-label="Adjuntos">${otros.map(a => crAdjBoton(m, a)).join('')}${crAdjParaZip(m).length > 1
         ? `<button type="button" class="cr-adjb cr-adjzip" data-cr="adj-zip" data-id="${esc(m.id)}">${crIco('descargar')}<span class="cr-adjn">Descargar todos (.zip)</span></button>` : ''}</div>` : ''}
@@ -13733,8 +13761,8 @@ async function crCargarAdjuntos(){
       try {
         const r = await fetchN8n(`${N8N_ADJUNTO}?m=${encodeURIComponent(mid)}&n=${encodeURIComponent(n)}`, { headers:{ 'Authorization':'Bearer ' + token } });
         if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw new Error(r.status);
-        const url = window.URL.createObjectURL(await r.blob());   // window.URL: aquí «URL» es la de Supabase
-        CR_ADJ.set(k, url); poner(k, url);
+        const b = await r.blob(), url = window.URL.createObjectURL(b);   // window.URL: aquí «URL» es la de Supabase
+        CR_FOTO_TIPO.set(url, b.type); CR_ADJ.set(k, url); poner(k, url);
       } catch (e) { CR_ADJ.set(k, ''); poner(k, ''); }
     }
   };
@@ -13758,8 +13786,8 @@ async function crCargarFotos(){
         { headers:{ 'Authorization':'Bearer ' + token } });
       if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw new Error(r.status);
       // window.URL: en este archivo «URL» es la dirección de Supabase.
-      const url = window.URL.createObjectURL(await r.blob());
-      CR_FOTOS.set(k, url);
+      const b = await r.blob(), url = window.URL.createObjectURL(b);
+      CR_FOTO_TIPO.set(url, b.type); CR_FOTOS.set(k, url);
       document.querySelectorAll(`img[data-k="${CSS.escape(k)}"]`).forEach(x => { x.src = url; });
     } catch (e) {
       CR_FOTOS.set(k, '');
@@ -15025,7 +15053,7 @@ document.addEventListener('click', e => {
   const sel = CO.crFotoSel[bid] || (CO.crFotoSel[bid] = new Set());
   if (sel.has(n) && sel.size === 1 && !e.ctrlKey && !e.metaKey && !e.shiftKey){
     const todas = [...fig.closest('.cr-fotos').querySelectorAll('img[src]')], img = fig.querySelector('img[src]');
-    if (img) crVisor(todas.map(x => ({ src: x.src, alt: x.alt })), todas.indexOf(img));
+    if (img) crVisor(todas.map(crFotoVisor), todas.indexOf(img));
     return;
   }
   if (e.ctrlKey || e.metaKey || e.shiftKey) sel.has(n) ? sel.delete(n) : sel.add(n);
@@ -15641,13 +15669,22 @@ function crVisor(imgs, i){
   CR_VISOR = { imgs, i: (i + imgs.length) % imgs.length };
   let v = $('#crvisor');
   if (!v){ v = document.createElement('div'); v.id = 'crvisor'; v.className = 'cr-visor'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Foto en grande'); document.body.append(v);
-    v.addEventListener('click', e => { const b = e.target.closest('[data-crvis]'); if (b){ crVisor(CR_VISOR.imgs, CR_VISOR.i + Number(b.dataset.crvis)); } else if (e.target === v || e.target.closest('.cr-vcerrar')) crCerrarVisor(); }); }
-  const { src, alt } = CR_VISOR.imgs[CR_VISOR.i];
+    v.addEventListener('click', e => { const b = e.target.closest('[data-crvis]'); if (b){ crVisor(CR_VISOR.imgs, CR_VISOR.i + Number(b.dataset.crvis)); } else if (e.target.closest('.cr-vbajar')) crBajarFoto(CR_VISOR.imgs[CR_VISOR.i]); else if (e.target === v || e.target.closest('.cr-vcerrar')) crCerrarVisor(); }); }
+  const { src, alt, nombre } = CR_VISOR.imgs[CR_VISOR.i];
   v.innerHTML = `<img src="${src}" alt="${esc(alt || '')}">
     ${imgs.length > 1 ? `<button type="button" class="cr-vant" data-crvis="-1" aria-label="Foto anterior">‹</button><button type="button" class="cr-vsig" data-crvis="1" aria-label="Foto siguiente">›</button>` : ''}
     <div class="cr-vpie">${esc(alt || '')}${imgs.length > 1 ? ` · ${CR_VISOR.i + 1} de ${imgs.length}` : ''}</div>
+    <button type="button" class="cr-vbajar" aria-label="Descargar ${esc(nombre || alt || 'la foto')}" title="Descargar">${crIco('descargar')}</button>
     <button type="button" class="cr-vcerrar" aria-label="Cerrar">×</button>`;
   v.style.display = 'flex';
+}
+// La foto con su nombre: «Guardar imagen como» del navegador le pone el código de «blob:» (23/12).
+const CR_FOTO_TIPO = new Map();   // URL del blob -> su tipo (para la extensión, si la foto llega sin ella)
+const crFotoVisor = x => ({ src: x.src, alt: x.alt, nombre: x.dataset.nombre });
+function crBajarFoto(f){
+  const a = document.createElement('a');
+  a.href = f.src; a.download = sxNombreAdjunto(f.nombre || f.alt, CR_FOTO_TIPO.get(f.src)); a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
 }
 function crCerrarVisor(){ CR_VISOR = null; const v = $('#crvisor'); if (v) v.style.display = 'none'; }
 document.addEventListener('click', e => {
@@ -15655,7 +15692,7 @@ document.addEventListener('click', e => {
   if (img.closest('.cr-foto.ed')) return;   // en la respuesta que se edita, el clic elige la foto (crFotoClic)
   e.preventDefault();
   const todas = [...img.closest('.cr-fotos').querySelectorAll('img[src]')];
-  crVisor(todas.map(x => ({ src: x.src, alt: x.alt })), todas.indexOf(img));
+  crVisor(todas.map(crFotoVisor), todas.indexOf(img));
 }, true);
 
 /* =====================================================================
