@@ -9,7 +9,11 @@
      · cada botón, y cada fila del buscador de Configuración, lleva a
        algo que existe. En diciembre mandaban a cinco apartados que
        ya no estaban;
-     · en producción no se habla de planes ni de guías.
+     · en producción no se habla de planes ni de guías, ni se llama a la IA;
+     · en staging, lo que no entiende va a la IA sin ningún nombre, correo
+       ni teléfono, y lo que contesta se enseña con los datos del panel
+       (la función de verdad se prueba en simpliaspain/contexto:
+       proyecto/supabase/functions/asistente-panel).
 
    Al cambiar una pantalla del panel, se cambia su tema en ASIS_TEMAS
    (staging/index.html) y, si hace falta, aquí.
@@ -48,7 +52,7 @@ const PLANES = [
   { codigo: 'centro', nombre: 'Centro', modulos: ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'formularios_web', 'socios', 'correo_ia'] },
   { codigo: 'red', nombre: 'Red', modulos: ['chat_web', 'panel', 'conocimiento', 'whatsapp', 'leads', 'avisos_equipo', 'agenda', 'seguimiento', 'formularios_web', 'socios', 'correo_ia', 'portales', 'formularios_ads', 'conecta_crm', 'encuestas'] },
   { codigo: 'a_medida', nombre: 'A medida', modulos: null }];
-const LLAMADAS = [];
+const LLAMADAS = [], INCIDENCIAS = [], IA = {};   // IA: lo que contesta la función de Claude, de mentira
 function servidor(o){
   const mods = PLANES.find(p => p.codigo === o.plan)?.modulos, tiene = k => !mods || mods.includes(k);
   return fn => {
@@ -94,10 +98,10 @@ async function abrir(o){
   w.HTMLDialogElement.prototype.showModal ||= function(){ this.setAttribute('open', ''); };
   w.HTMLDialogElement.prototype.close = function(){ this.removeAttribute('open'); };
   w.fetch = async () => { throw new Error('sin red'); };
-  w.supabase = { functions: { invoke: async n => { LLAMADAS.push('fn:' + n); return { data: null, error: { message: 'no' } }; } },
+  w.supabase = { functions: { invoke: async (n, x) => { LLAMADAS.push('fn:' + n); IA.cuerpo = x?.body; if (IA.lanza) throw new Error('sin red'); return IA.dice ? { data: IA.dice, error: null } : { data: null, error: { message: 'no', context: { status: IA.estado || 404 } } }; } },
     auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }), signOut: async () => ({}) },
     channel: () => { const c = { on: () => c, subscribe: () => c }; return c; }, removeChannel(){}, realtime: { setAuth: async () => {} }, storage: { from: () => ({}) },
-    rpc: async fn => { const r = rpc(fn); return r === undefined ? { data: [], error: null } : { data: r, error: null }; } };
+    rpc: async (fn, x) => { if (fn === 'mt_registrar_incidencia') INCIDENCIAS.push(x.p_codigo); const r = rpc(fn); return r === undefined ? { data: [], error: null } : { data: r, error: null }; } };
   const capa = () => { const c = { addTo: () => c, on: () => c, remove(){}, bindTooltip(){}, setStyle(){}, getElement: () => null, getLayers: () => [], getBounds: () => ({}) }; return c; };
   w.L = { map: () => ({ on(){}, remove(){}, fitBounds(){}, invalidateSize(){}, getContainer(){}, scrollWheelZoom: { enable(){}, disable(){} } }), tileLayer: capa, layerGroup: capa, circleMarker: capa, featureGroup: capa };
   w.eval(js + '\n;window.__x = s => eval(s);');
@@ -159,7 +163,7 @@ const LISTA = [
   ['subir mis clientes con un excel', /Descargar plantilla/, { free: NO }], ['quiero darme de baja', /info@simpliaspain/, AUTO(/Darme de baja/)],
   // sueltas, como las escribe la gente
   ['no puedo entrar', /Has olvidado/], ['enséñame cómo mover un lead', /Mover a/], ['qué significa atrasado', /«Atrasados» \(se pasó/], ['que es un lead', /Un lead es/], ['el bot dice que el precio es otro', /Avisar de un fallo/, AUTO(/Corregir/)],
-  ['quiero que el asistente deje de escribir a un cliente', /Parar al asistente/, { free: NO }], ['quiero hablar yo con el cliente', /respuesta rápida/, { free: NO }], ['quién viene mañana', /Mañana no hay/], ['tengo alguna cita el jueves', /^El jueves.* (no hay|hay 1)/],
+  ['quiero que el asistente deje de escribir a un cliente', /Parar al asistente/, { free: NO }], ['un señor me dice que ya no quiere que le escribamos más', /Parar al asistente/, { free: NO }], ['quiero hablar yo con el cliente', /respuesta rápida/, { free: NO }], ['quién viene mañana', /Mañana no hay/], ['tengo alguna cita el jueves', /^El jueves.* (no hay|hay 1)/],
   ['cuántos mensajes ha contestado el asistente', /tiempo de respuesta/], ['que es lo que mas preguntan', /lo que más preguntan/], ['me llegan demasiados avisos', /a qué horas no quieres/], ['cómo quito los avisos por la noche', /a qué horas no quieres/], ['no quiero recibir tantos correos', /Avisos del servicio/],
   ['leads perdidos', /1 lead perdido: Pedro Gil/], ['quién no tiene siguiente paso', /sin siguiente paso: /], ['teléfono de Marta Sanz', /Marta Sanz[\s\S]*600 ?00 ?00 ?03/], ['dame los datos de Luis', /Luis Gómez/], ['cómo marco que ha firmado', /Mover a/], ['cómo apunto cuánto paga', /cuánto paga/],
   ['cómo elimino a un usuario', NO, { equipo: /Invitar a alguien/ }], ['quiero llamar a un lead', /«Llamar»/], ['funciona en instagram', /no llegan al panel/, { free: NO, individual: NO }], ['sugerencia para mejorar el panel', /Avisar de un fallo/], ['ayuda', /Te digo cómo/], ['qué tal va todo', /para hoy/],
@@ -180,6 +184,45 @@ const LISTA = [
   // lo general
   ['qué es el latido', /^Latido\. /], ['dónde veo las conversaciones', /^WhatsApp\. /, { free: NO }], ['agenda', /^Agenda\. /], ['xyzzy', /Eso no lo sé responder desde aquí/]
 ];
+/* ---------- la IA (solo en staging) ---------- */
+async function probarIA(p, o){
+  const dice = async (q, d) => { IA.dice = d; const r = await p.pregunta(q); IA.dice = null; return r; }, bien = (t, r, re) => comprobar('IA · ' + t, re.test(r.txt), r.txt), sin = 'zzz ';
+  const f = x => ({ tipo: 'leads', leads: { vista: 'todos', etapa: '', canal: '', servicio: '', centro: '', desde: '', hasta: '', orden: '', ...x } });
+  // Lo que sale hacia fuera
+  await p.pregunta('busca a Luis');
+  await dice(sin + 'ha pagado ya ana ruiz o Pedro Gil, el del 34600000003 y eva@x.es, en Serrano', { tipo: 'nose' });
+  const c = IA.cuerpo, todo = JSON.stringify(c).replace('mueve a Ana Ruiz a cliente', ''), datos = /.{0,60}(Ruiz|G[oó]mez|Sanz|Torres|\bGil\b|Le[oó]n\b|Nora|Rosa|60000000).{0,40}/;
+  comprobar('IA · la pregunta sale sin nombres, teléfonos ni correos', c.pregunta === 'zzz ha pagado ya [P3] o [P4], el del [P2] y [P1], en Serrano', c.pregunta);
+  comprobar('IA · ni la ayuda ni lo hablado llevan datos de los leads', !datos.test(todo), todo.match(datos)?.[0]);
+  comprobar('IA · va la empresa abierta y la ayuda entera, con lo que no tiene marcado', c.slug === o.slug && c.ayuda.length > 75 && c.ayuda.every(a => a.t && a.txt && a.t.length <= 90 && a.txt.length <= 900) && c.ayuda.some(a => a.no) && !/undefined|\$\{|\[object/.test(todo), c.ayuda.length + ' ' + c.ayuda.filter(a => a.t.length > 90 || a.txt.length > 900).map(a => a.t));
+  if (process.env.AYUDA) fs.writeFileSync(process.env.AYUDA + '-' + o.slug + '.json', JSON.stringify(c, null, 1));
+  // Lo que se enseña con cada respuesta
+  bien('un tema sale con sus pasos', await dice(sin, { tipo: 'tema', temas: ['Cancelar o cambiar una visita'] }), o.plan === 'gratis' ? NO : /1\. Entra en Agenda[\s\S]*Reagendar/);
+  bien('un tema que no existe no se enseña', await dice(sin, { tipo: 'tema', temas: ['Inventado'] }), /Eso no lo sé/);
+  if (o.plan === 'gratis') bien('lo que el plan no trae se dice', await dice(sin, { tipo: 'tema', temas: ['Conectar tu CRM'] }), NO);
+  let r = await dice(sin + 'Luis', { tipo: 'texto', respuesta: 'Sí, [P1] sigue ahí.', temas: ['Recibir avisos en el móvil', 'Inventado'] });
+  comprobar('IA · un texto: vuelve el nombre y salen solo los botones que existen', r.txt === 'Sí, Luis sigue ahí.' && r.acc.length === 1, r.txt + r.acc.map(a => a.t));
+  p.ultimo().querySelector('[data-asis]').click(); await espera(60); comprobar('IA · su botón abre ese tema', /Recibir avisos en este móvil/.test(p.ultimo().textContent), p.ultimo().textContent);
+  bien('una persona', await dice(sin + 'marta sanz', { tipo: 'persona', nombre: '[P1]' }), /Marta Sanz está en/);
+  r = await dice(sin + 'Eva León', { tipo: 'mover', nombre: '[P1]', etapa: 'perdido' }); comprobar('IA · mover se propone, no se hace', /Confírmalo/.test(r.txt) && /Eva León a «Perdido»/.test(r.prop), r.txt + r.prop);
+  bien('leads por etapa', await dice(sin, f({ etapa: 'datos', servicio: 'despachos', centro: 'serrano' })), /Hay 1 persona \(en «Dio sus datos», buscan «despachos», en «serrano»\): Ana Ruiz/);
+  bien('leads que no hay', await dice(sin, f({ servicio: 'parking' })), /Ningún lead tiene apuntado/); bien('nadie así', await dice(sin, f({ canal: 'meta' })), /No hay nadie así: por Meta Ads/);
+  bien('los que más pagan', await dice(sin, f({ orden: 'valor' })), /Hay 1 persona[\s\S]*Eva León, 450 €/); bien('los que llevan más sin hablar', await dice(sin, f({ vista: 'abiertos', orden: 'antiguos' })), /más tiempo sin hablar:\n· /);
+  bien('por fechas', await dice(sin, f({ desde: dia(0), hasta: dia(0) })), /Hay 1 persona \(llegaron el .*\): Marta/); bien('perdidos «este mes»', await dice(sin, f({ etapa: 'perdido', desde: dia(0) })), /Por fechas no lo separo\. En total, hay 1 persona \(en «Perdido»\): Pedro Gil/); bien('una vista', await dice(sin, f({ vista: 'atrasados' })), /Luis Gómez/); bien('lista de espera', await dice(sin, f({ vista: 'espera' })), /1 persona esperando/);
+  const agenda = re => p.ev("asisVe('agenda')") ? re : NO;
+  bien('visitas entre fechas', await dice(sin, { tipo: 'visitas', visitas: { desde: dia(30), hasta: dia(45), centro: 'serrano' } }), agenda(/En «serrano»\. Del .* hay 1 visita:[\s\S]*Ana Torres/));
+  bien('visitas pendientes', await dice(sin, { tipo: 'visitas', visitas: {} }), agenda(/Hay 1 visita pendiente/)); bien('visitas en un centro sin ninguna', await dice(sin, { tipo: 'visitas', visitas: { centro: 'Gasset' } }), agenda(/No encuentro visitas/));
+  bien('lo que no es del panel', await dice(sin, { tipo: 'fuera' }), /Solo te puedo ayudar con tu panel/); bien('el tope del día', await dice(sin, { error: 'tope' }), /máximo de preguntas/);
+  // Si falla, contestan las reglas y queda apuntado; si está apagada a propósito o sin publicar, no se avisa
+  INCIDENCIAS.length = 0;
+  for (const d of [{ error: 'apagado' }, { error: 'sin_acceso' }, { tipo: 'nose' }, { tipo: 'raro' }, null]) bien('sin respuesta, las reglas: ' + JSON.stringify(d), await dice(sin, d), /Eso no lo sé/);
+  comprobar('IA · apagada no molesta', !INCIDENCIAS.length, INCIDENCIAS.join());
+  IA.lanza = true; bien('sin red', await p.pregunta(sin), /Eso no lo sé/); IA.lanza = false; comprobar('IA · un fallo queda apuntado', INCIDENCIAS.includes('asistente_panel_ia'));
+  // El botón abre en Leads lo que se ha contado
+  await dice(sin, f({ etapa: 'datos', servicio: 'despacho' })); p.ultimo().querySelector('[data-asis]').click(); await espera(200);
+  comprobar('IA · el botón pone el mismo filtro', p.ev("CRM.etapa === 'datos' && CRM.servicio.join() === 'despacho'") && p.$$('#crm-tabla .crm-fila:not(.crm-th)').length === 1, p.$('#crm-tabla')?.textContent.slice(0, 200));
+  p.ev("Object.assign(CRM, { vista: 'abiertos', etapa: null, servicio: [] })"); LLAMADAS.length = 0;
+}
 const A_MEDIDA = { medida: { slug: 'm', plan: 'a_medida' }, chat: { slug: 'c', plan: 'a_medida', chat: true } };
 const PERFILES = { siempre: { slug: 'oficinasya', correo: true }, ...A_MEDIDA, ...(EN_RAIZ ? {} : { free: { slug: 'f', plan: 'gratis', auto: true, chat: true }, individual: { slug: 'i', plan: 'centro', auto: true, chat: true }, equipo: { slug: 'e', plan: 'red', auto: true, chat: true } }) };
 
@@ -198,7 +241,9 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   if (!o.auto){ const x = todo.match(/.{0,40}(plan (Free|Individual|Equipo)|Plan y uso|créditos|[Gg]uías?\b).{0,20}/);
     comprobar('sin plan público no habla de planes, créditos ni guías', !x || (!EN_RAIZ && /guía/i.test(x[1])), x?.[0]); }
   comprobar('el cambio de etapa se propone y no se hace solo', !LLAMADAS.some(f => /^mt_(mover_lead|embudo_mar(car|ca)$)/.test(f)));
-  comprobar('sin IA: no llama a la función de Claude', !LLAMADAS.includes('fn:asistente-panel'));
+  const alaIA = LLAMADAS.filter(f => f === 'fn:asistente-panel').length;
+  comprobar(EN_RAIZ ? 'en producción no llama a la función de Claude' : 'solo va a Claude lo que las reglas no saben', EN_RAIZ ? !alaIA : alaIA > 0 && alaIA < 4, alaIA);
+  if (!EN_RAIZ) await probarIA(p, o);
 
   // Cada tema con título contesta a su propio título: es lo que se ofrece cuando no entiende algo
   const cruzados = p.ev("ASIS_TEMAS.filter(x => x.t && (!x.cuando || x.cuando()) && asisBusca(asisNorm(x.t)) !== x).map(x => x.t + ' → ' + asisBusca(asisNorm(x.t))?.t)");
