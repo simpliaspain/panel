@@ -194,11 +194,11 @@ comprobar "todos los patrones son regex válidas" \
 comprobar "ningún patrón de lugares lleva acento" \
   "$(q "select count(*) from mt_lugares where patron ~ 'ñ|á|é|í|ó|ú'")" "0"
 $SQL "$P -f /tmp/t101.sql postgres" >/dev/null 2>&1
-comprobar "Almudena: interés sí"        "$(q "select senal_interes from mt_conversaciones where user_ref like '34618986467%'")" "t"
-comprobar "Almudena: contacto sí"       "$(q "select senal_contacto from mt_conversaciones where user_ref like '34618986467%'")" "t"
-comprobar "Almudena: 'no supo' NO (era el falso positivo)" \
-  "$(q "select senal_sin_respuesta from mt_conversaciones where user_ref like '34618986467%'")" "f"
-$SQL "$P -c \"insert into mt_contactos (tenant_id,canal,user_ref,nombre,email) select id,'whatsapp_evolution','34618986467@s.whatsapp.net','Almudena','a@b.com' from mt_tenants where slug='oficinasya'\" postgres" >/dev/null 2>&1
+comprobar "Contacto A: interés sí"        "$(q "select senal_interes from mt_conversaciones where user_ref like '34600000118%'")" "t"
+comprobar "Contacto A: contacto sí"       "$(q "select senal_contacto from mt_conversaciones where user_ref like '34600000118%'")" "t"
+comprobar "Contacto A: 'no supo' NO (era el falso positivo)" \
+  "$(q "select senal_sin_respuesta from mt_conversaciones where user_ref like '34600000118%'")" "f"
+$SQL "$P -c \"insert into mt_contactos (tenant_id,canal,user_ref,nombre,email) select id,'whatsapp_evolution','34600000118@s.whatsapp.net','Contacto A','a@b.com' from mt_tenants where slug='oficinasya'\" postgres" >/dev/null 2>&1
 $SQL "$P -c \"select mt_recalcular_lugares(id), mt_sincronizar_embudo(id) from mt_tenants where slug='oficinasya'\" postgres" >/dev/null 2>&1
 comprobar "el servicio detectado es el correcto" \
   "$(q "select servicio from mt_embudo limit 1")" "Saladereuniones"
@@ -208,7 +208,7 @@ comprobar "el alta figura una sola vez en el historial" \
   "$(q "select count(*) from mt_embudo_eventos where tipo='alta'")" "1"
 comprobar "mt_leads del técnico sigue vacía e intacta" \
   "$(q "select count(*) from mt_leads")" "0"
-$SQL "$P -c \"insert into mt_reservas (tenant_id, uid, evento, user_ref, inicio) select id,'u1','booking.created','34618986467@s.whatsapp.net', now()+interval '3 days' from mt_tenants where slug='oficinasya'\" postgres" >/dev/null 2>&1
+$SQL "$P -c \"insert into mt_reservas (tenant_id, uid, evento, user_ref, inicio) select id,'u1','booking.created','34600000118@s.whatsapp.net', now()+interval '3 days' from mt_tenants where slug='oficinasya'\" postgres" >/dev/null 2>&1
 $SQL "$P -c \"select mt_sincronizar_embudo((select id from mt_tenants where slug='oficinasya'))\" postgres" >/dev/null 2>&1
 comprobar "una reserva futura sube la etapa a visita" \
   "$(q "select etapa from mt_embudo limit 1")" "visita_agendada"
@@ -224,7 +224,7 @@ comprobar "102 aplica dos veces sin errores" \
   "$($SQL "PGPORT=5433 /usr/lib/postgresql/16/bin/psql -v ON_ERROR_STOP=1 -q -f /tmp/m102.sql postgres" 2>&1 | grep -c ERROR)" "0"
 $SQL "$P -f /tmp/real.sql postgres" >/dev/null 2>&1
 comprobar "'dónde tenéis oficinas' = interés (fallaba antes)" \
-  "$(q "select senal_interes from mt_conversaciones where user_ref like '34601755607%'")" "t"
+  "$(q "select senal_interes from mt_conversaciones where user_ref like '34600000107%'")" "t"
 for frase in "busco una oficina en madrid" "necesitamos un despacho para 4" "queria saber precios" "me interesaria ver el espacio" "lo necesito cuanto antes"; do
   comprobar "detecta: $frase" \
     "$(q "select count(*)>0 from mt_senales s where s.activo and s.tipo='interes' and s.sobre='cliente' and mt_normaliza('$frase') ~ s.patron")" "t"
@@ -365,7 +365,7 @@ comprobar "antes contaba 16 personas"        "$ANTES" "16"
 comprobar "después cuenta solo las 4 reales" "$(q "select personas from mt_resumen('oficinasya',720)")" "4"
 comprobar "reconoce auto-XXXXXXXX-N"         "$(q "select mt_es_prueba('auto-514f96b3-11')")" "t"
 comprobar "reconoce el teléfono del probador" "$(q "select mt_es_prueba('34000000000@s.whatsapp.net')")" "t"
-comprobar "NO marca un número real"          "$(q "select mt_es_prueba('34601755607@s.whatsapp.net')")" "f"
+comprobar "NO marca un número real"          "$(q "select mt_es_prueba('34600000107@s.whatsapp.net')")" "f"
 comprobar "NO marca un nombre que empieza por auto" \
   "$(q "select mt_es_prueba('automocion@s.whatsapp.net')")" "f"
 $SQL "$P -c \"insert into mt_chat_histories (session_id, message) values ('oficinasya:whatsapp_evolution:auto-99aabbcc-1','{\\\"type\\\":\\\"human\\\",\\\"content\\\":\\\"precios\\\"}'),('oficinasya:whatsapp_evolution:34611223344@s.whatsapp.net','{\\\"type\\\":\\\"human\\\",\\\"content\\\":\\\"busco oficina\\\"}')\" postgres" >/dev/null 2>&1
