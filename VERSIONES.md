@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 13 · 23/12/2026
+Correo: cada adjunto se descarga con su nombre, y los que llegan sin nombre reciben uno que se puede abrir. Las fotos abiertas en grande tienen un botón para descargarlas. Un archivo que puede instalar algo avisa antes, aunque venga disfrazado de foto o de PDF.
+
 ## Panel 12 · 22/12/2026
 Chat web, para las empresas que lo tengan encendido: el equipo puede tomar el control de una conversación y contestar en persona, también por correo a quien ya se ha ido, y se ve quién ha pedido hablar con una persona. En Correo, al archivar o tirar el correo abierto se abre el siguiente.
 
