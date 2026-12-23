@@ -6435,7 +6435,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-22l · Correo: cada adjunto y cada foto se guardan con su nombre';
+const VERSION = '2026-12-22m · Correo: los correos nuevos salen al momento, sin esperar al refresco (SQL 640)';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7674,6 +7674,7 @@ async function rtConectar(){
       .on('broadcast', { event: 'mensaje' }, m => { avLlega('mensaje', m); clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
       .on('broadcast', { event: 'lead' }, m => { avLlega('lead', m); clearTimeout(RT_T); RT_T = setTimeout(rtLlega, 350); })
       .on('broadcast', { event: 'aviso' }, () => { clearTimeout(AVP.rt); AVP.rt = setTimeout(avpCargar, 400); })   // 21/12 (SQL 593): la campana
+      .on('broadcast', { event: 'correo' }, crTocaMirar)   // 23/12 (SQL 640): el correo, al momento
       .subscribe();
     avpCargar();
   } catch (e) { RT = null; RT_SLUG = null; }
@@ -15661,6 +15662,13 @@ async function crSondear(){
   finally { CR_SONDEANDO = false; }
 }
 setInterval(crSondear, 30000);
+// 23/12 (SQL 640): al entrar un correo, clasificarse o tener respuesta llega la señal «correo» y se mira
+// ya. Varias seguidas, una sola vez; si se está mirando, se mira otra vez al acabar. Los 30 s, de respaldo.
+let CR_TOCA = 0;
+function crTocaMirar(){
+  clearTimeout(CR_TOCA);
+  CR_TOCA = setTimeout(() => CR_SONDEANDO ? crTocaMirar() : crSondear(), 600);
+}
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ CR_SIN_VER = 0; crTitulo(); crSondear(); } });
 
 // --- Visor de fotos con ← → (las del correo y las que se adjuntarían).
