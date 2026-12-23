@@ -58,7 +58,7 @@ async function entrar(S, { ancho = 1400, vista = 'correo' } = {}){
   w.CSS = w.CSS || {}; w.CSS.escape ||= s => String(s).replace(/[^\w-]/g, c => '\\' + c);
   w.setInterval = () => 0;   // los refrescos los provoca la prueba
   w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}), text: async () => '' });
-  const canal = { on: () => canal, subscribe: () => canal };
+  const oyentes = {}, canal = { on: (_, f, fn) => { oyentes[f?.event] = fn; return canal; }, subscribe: () => canal };
   w.supabase = { createClient: () => w.supabase, functions: { invoke: async () => ({ data: null, error: null }) }, channel: () => canal, removeChannel(){}, realtime: { setAuth: async () => {} },
     auth: { getSession: async () => ({ data: { session: null }, error: null }), signOut: async () => ({ error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }) },
     rpc: async (fn, a) => { try { return { data: await S.rpc(fn, a), error: null }; } catch (error) { return { data: null, error }; } } };
@@ -68,7 +68,7 @@ async function entrar(S, { ancho = 1400, vista = 'correo' } = {}){
   await ev('arrancar()'); await espera(60);
   ev(`irA('${vista}')`); await espera(80);
   if (vista === 'correo'){ $('#cocuerpo .co-carp[data-id="todos"]')?.click(); await espera(20); }
-  const p = { w, $, ev,
+  const p = { w, $, ev, señal: (que, m = {}) => oyentes[que]?.(m),
     lista: () => [...w.document.querySelectorAll('#cocuerpo .co-fila[data-id]')].map(f => f.dataset.id),
     abierto: () => $('#cocuerpo .co-lector')?.dataset.crmarcoDe || null,
     marcada: () => $('#cocuerpo .co-fila.on')?.dataset.id || null,
@@ -98,6 +98,21 @@ await caso('Archivar el correo abierto', async () => {
   const S = servidor(['x']), p = await entrar(S);
   await p.abrir('x'); await p.boton('m-archivar');
   comprobar('el único: queda la lista vacía, sin nada abierto', [p.lista(), p.abierto(), /Elige un correo/.test(p.$('.co-lector').textContent)], [[], null, true]);
+  p.w.close();
+});
+
+await caso('Correo nuevo al momento (señal «correo», SQL 640)', async () => {
+  const S = servidor(CINCO), rpc = S.rpc; let miradas = 0, lenta = 0;
+  S.rpc = async (fn, a) => { if (fn === 'mt_correo_panel' && a?.p_desde){ miradas++; if (lenta) await espera(lenta); } return rpc(fn, a); };
+  const p = await entrar(S);
+  await p.ev('rtConectar()'); await p.abrir('c'); miradas = 0;
+  S.extra = ['n1']; p.señal('correo'); p.señal('correo'); p.señal('correo');
+  await espera(900);
+  comprobar('sale solo, sin esperar a los 30 s, y tres señales son una mirada', [p.lista()[0], miradas], ['n1', 1]);
+  comprobar('el que se estaba leyendo sigue abierto', p.abierto(), 'c');
+  lenta = 900; S.extra = ['n2', 'n1']; p.señal('correo'); await espera(700);
+  S.extra = ['n3', 'n2', 'n1']; p.señal('correo'); lenta = 0; await espera(2200);
+  comprobar('uno que llega mientras se está mirando no se queda sin salir', p.lista().slice(0, 3), ['n3', 'n2', 'n1']);
   p.w.close();
 });
 
