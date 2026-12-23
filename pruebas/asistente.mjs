@@ -73,7 +73,7 @@ function servidor(o){
       case 'mt_panel_correo_estado': return { ok: true, modulo: tiene('correo_ia'), puede: true, buzones: [] };
       case 'mt_crm_estado': return { ok: true, modulo: o.plan === 'red', disponible: false };
       case 'mt_integraciones_leer': return { puede_editar: true, entradas: [], integraciones: [] };
-      case 'mt_resumen_estado': return { ok: true, tipo: 'diario', activo: true, cuando: 'Cada día', para: ['a@x.es'], puede_cambiar: true };
+      case 'mt_resumen_estado': return { ok: true, tipo: { gratis: null, centro: 'mensual' }[o.plan] === undefined ? 'diario' : { gratis: null, centro: 'mensual' }[o.plan], activo: true, cuando: 'Cada día', para: ['a@x.es'], puede_cambiar: true };
       case 'mt_panel_reenganche': return { ok: true, plan: true, puede: true, pasos: [3], desde: '09:00', hasta: '20:00', tope: 23 };
       case 'mt_equipo': return { ok: true, manda: true, hay: 1, max: 5, personas: [{ user_id: 'u1', nombre: 'Ana', email: 'ana@x.es', principal: true, yo: true, entro: true, rol: 'editar' }] };
       case 'mt_panel_avisos': return { ok: true, avisos: [], tipos: { lead_nuevo: { nombre: 'Leads nuevos' } }, quiere: {} };
@@ -134,7 +134,7 @@ const LISTA = [
   ['quién ha pedido hablar con una persona', /aviso/, { ...AUTO(/Nora/), chat: /Nora/ }],
   // avisos
   ['como activo los avisos en el movil', /Recibir avisos en este móvil/], ['no me llegan las notificaciones al móvil', /bloqueados/], ['hay app para el iphone', /Añadir a pantalla de inicio/], ['donde esta la campana de avisos', /campana/],
-  ['cómo cambio el resumen diario por correo', /«Resumen por correo»/], ['a qué correo llegan los avisos', /Avisos del servicio/],
+  ['cómo cambio el resumen diario por correo', /«Resumen por correo»/, { free: /va en los planes/ }], ['a qué correo llegan los avisos', /Avisos del servicio/],
   // conexiones y agenda
   ['cómo conecto slack', /Enviar prueba/, AUTO(NO)], ['como conecto mi crm hubspot', /CRM/, { free: NO, individual: NO }], ['se puede conectar con nexudus', /Pedir conexión/, AUTO(NO)],
   ['como conecto google calendar', /calendario/, { free: NO, individual: /dirección secreta iCal/, equipo: /dirección secreta iCal/ }], ['quiero añadir la visita a mi calendario', /pulsa la visita/], ['cómo cancelo una visita', /Reagendar/],
@@ -142,7 +142,7 @@ const LISTA = [
   // WhatsApp
   ['como creo una plantilla de whatsapp', /plantillas de WhatsApp aún no/], ['por qué no me deja enviar un wasap', /24 horas/, { free: NO }], ['han pasado 24 horas y no puedo escribir', /24 horas/, { free: NO }],
   ['cuanto tiempo se calla el asistente cuando escribo yo', /durante 2 horas/, { free: NO }], ['cómo cambio cuándo reengancha el asistente', /Si deja de contestar/, { free: NO }], ['quiero parar al asistente con un cliente', /Reactivar/, { free: NO }],
-  ['el asistente no contesta', /En pausa/], ['cómo escribo a un lead por whatsapp', /respuesta rápida/, { free: NO }],
+  ['el asistente no contesta', /vuelve solo/], ['cómo escribo a un lead por whatsapp', /respuesta rápida/, { free: NO }],
   // lo que dice el asistente
   ['el asistente ha contestado mal, qué hago', /Avisar de un fallo/, AUTO(/Corregir/)], ['cómo cambio los precios que da el asistente', /los cambiamos nosotros/, AUTO(/Lo que sabe/)],
   ['cómo tomo el control del chat', NO, { ...AUTO(/Tomar el control/), chat: /Tomar el control/ }], ['poner el chat en mi web', NO, AUTO(/Copiar la línea/)], ['quiero probar el asistente', /por WhatsApp/, AUTO(/15 créditos/)], ['cambiar el color del chat', NO, AUTO(/logo/)],
@@ -160,13 +160,19 @@ const LISTA = [
   // sueltas, como las escribe la gente
   ['no puedo entrar', /Has olvidado/], ['enséñame cómo mover un lead', /Mover a/], ['qué significa atrasado', /«Atrasados» \(se pasó/], ['que es un lead', /Un lead es/], ['el bot dice que el precio es otro', /Avisar de un fallo/, AUTO(/Corregir/)],
   ['quiero que el asistente deje de escribir a un cliente', /Parar al asistente/, { free: NO }], ['quiero hablar yo con el cliente', /respuesta rápida/, { free: NO }], ['quién viene mañana', /Mañana no hay/], ['tengo alguna cita el jueves', /^El jueves.* (no hay|hay 1)/],
-  ['cuántos mensajes ha contestado el asistente', /tiempo de respuesta/], ['que es lo que mas preguntan', /lo que más preguntan/], ['me llegan demasiados avisos', /a qué horas no quieres/], ['cómo quito los avisos por la noche', /a qué horas no quieres/], ['no quiero recibir tantos correos', /Resumen por correo/],
+  ['cuántos mensajes ha contestado el asistente', /tiempo de respuesta/], ['que es lo que mas preguntan', /lo que más preguntan/], ['me llegan demasiados avisos', /a qué horas no quieres/], ['cómo quito los avisos por la noche', /a qué horas no quieres/], ['no quiero recibir tantos correos', /Avisos del servicio/],
   ['leads perdidos', /1 lead perdido: Pedro Gil/], ['quién no tiene siguiente paso', /sin siguiente paso: /], ['teléfono de Marta Sanz', /Marta Sanz[\s\S]*600 ?00 ?00 ?03/], ['dame los datos de Luis', /Luis Gómez/], ['cómo marco que ha firmado', /Mover a/], ['cómo apunto cuánto paga', /cuánto paga/],
   ['cómo elimino a un usuario', NO, { equipo: /Invitar a alguien/ }], ['quiero llamar a un lead', /«Llamar»/], ['funciona en instagram', /no llegan al panel/, { free: NO, individual: NO }], ['sugerencia para mejorar el panel', /Avisar de un fallo/], ['ayuda', /Te digo cómo/], ['qué tal va todo', /para hoy/],
   ['mandar un whatsapp a todos los leads', /de uno en uno/], ['crear una campaña', /de uno en uno/], ['el asistente entiende audios', /entiende los audios/], ['cambiar el idioma del panel', /solo en español/], ['quiero otro número de whatsapp', /WhatsApp/, { free: NO }], ['cómo busco un correo', /Buscar en el correo/, SIN_CORREO],
   ['quiero que el asistente envíe los correos solo', /Cómo salen las respuestas/, SIN_CORREO], ['cómo veo un correo enviado', /Enviados/, SIN_CORREO], ['he borrado un correo sin querer', /Papelera/, SIN_CORREO],
   ['a cuántas personas ha atendido hoy', /tiempo de respuesta/], ['quién me ha escrito esta mañana', /^Hoy ha llegado 1/], ['quiero posponer un lead', /Siguiente paso/], ['quién ha movido este lead', /la historia/], ['escribe a Marta Sanz', /Marta Sanz está/], ['llama a Luis', /Luis Gómez está/], ['borra a Pedro Gil', /la borramos/],
   ['me sale una pantalla en blanco', /Avisar de un fallo/], ['mandar fotos a un cliente', /respuesta rápida/, { free: NO }], ['dónde veo las reservas', /^Agenda\. /], ['no me llegan los correos', /contraseña/, SIN_CORREO], ['quiero pasar a Individual', /./, AUTO(/Plan y uso/)], ['buenos días, ¿me dices qué tengo hoy?', /para hoy: Ana Ruiz/],
+  // de la revisión del 23/12: preguntas que recibían la respuesta de otra
+  ['cuántas conversaciones ha habido hoy', /tiempo de respuesta/], ['facturas pendientes', /info@|proveedor|Gestionar pago/], ['correos pendientes', /^Correo\. /, SIN_CORREO], ['cuántas visitas hubo la semana pasada', /^La semana pasada no hubo/], ['qué visitas tuve ayer', /^Ayer no hubo/],
+  ['cuántos leads llegaron ayer', /^Ayer no llegó nadie/], ['cuántos leads han venido de google', /filtra por «Canal»/], ['cuántos leads este mes', /^Este mes/], ['cuántos clientes he cerrado este mes', /En total, tienes 1 cliente/],
+  ['gracias pero no funciona', /Avisar de un fallo/], ['vale y cómo lo cambio', /^(?!De nada)/], ['ok, y el horario', /horario/i], ['ok gracias', /De nada/],
+  ['no me suena el móvil cuando entra un lead', /avisos en este móvil/], ['descargar la factura', /info@/, AUTO(/Gestionar pago/)], ['cómo quito a alguien de la lista de espera', /En espera/], ['cambiar el número de teléfono de un cliente', /Corregir/],
+  ['no me llega el correo de la contraseña', /Has olvidado/], ['cómo cambio la contraseña del correo', /cambias la contraseña/, SIN_CORREO],
   // lo general
   ['qué es el latido', /^Latido\. /], ['dónde veo las conversaciones', /^WhatsApp\. /, { free: NO }], ['agenda', /^Agenda\. /], ['xyzzy', /Eso no lo sé responder desde aquí/]
 ];
@@ -197,7 +203,7 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   // Cada botón a Configuración y cada fila de su buscador llevan a un bloque que existe
   await p.ev("irA('ajustes')"); await espera(120);
   const esta = tab => !!p.$(`.aj2-menu [data-aj="${tab}"]`);
-  const indice = [...p.ev('AJ_INDICE')].filter(([, tab]) => tab !== 'conexiones' && esta(tab));
+  const indice = [...p.ev('AJ_INDICE')].filter(([, tab]) => tab !== 'conexiones' && esta(tab)).filter(([, , sel]) => sel !== '#aj-resumen' || p.ev('asisResumen()'));
   const botones = [...p.ev('ASIS_TEMAS.filter(t => (!t.cuando || t.cuando()) && (!t.va || asisVe(t.va)) && (!t.si || t.si())).flatMap(t => (asisV(t.acc) || []).filter(a => a.hacer.aj).map(a => [t.t || t.re.source, a.hacer.aj, a.hacer.sel]))')];
   for (const [t, tab, sel] of [...indice, ...botones]){
     if (sel === 'Horario de tu equipo' && p.ev('plHorarioEnAgenda()')) continue;   // en esos planes está en Agenda
@@ -210,6 +216,7 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   }
   const busca = t => { p.$('#aj-buscar').value = t; p.$('#aj-buscar').dispatchEvent(new p.w.Event('input')); return p.$('#aj-res').textContent; };
   comprobar('buscar «notificaciones» encuentra los avisos al móvil', /Avisos al móvil/.test(busca('notificaciones')), p.$('#aj-res').textContent);
+  comprobar('el buscador solo ofrece el resumen por correo a quien lo tiene', /Resumen por correo/.test(busca('resumen')) === (nombre !== 'free'));
   comprobar('buscar «firma» ya no manda a un sitio que no existe', /Sin resultados/.test(busca('firma')));
 
   // Los botones, pulsados de verdad
@@ -217,6 +224,13 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   comprobar('en Leads sigue contando igual', /4 leads abiertos/.test((await p.pregunta('cuántos leads tengo')).txt));
   await p.pulsar('hay un fallo', 80); comprobar('«Avisar de un fallo» abre la ventana', !!p.$('.af-capa')); p.$('.af-x')?.click();
   await p.pulsar('abre la campana', 80); comprobar('«Abrir los avisos» abre la campana y se queda abierta', !!p.$('#avp-caja'));
+  // Con un filtro puesto en Leads, el botón enseña lo mismo que se ha contado
+  p.ev("CRM.servicio = ['Despacho']"); await p.pulsar('cuántos leads tengo', 200); comprobar('«Ver los abiertos» quita los filtros', p.ev('CRM.servicio.length') === 0);
+  // Otra empresa: ni la conversación, ni lo propuesto, ni los leads, ni la respuesta que venía de camino
+  p.ev('asisAbrir(true)'); await p.pregunta('mueve a Ana Ruiz a cliente');
+  p.ev("window.__va = asisPreguntar('cuándo es la próxima visita')"); p.ev('leadsReiniciar()'); await p.ev('window.__va');
+  comprobar('al cambiar de empresa se empieza de cero', !p.$$('.asis-m').length && !p.$('.asis-prop') && !!p.$('#asis-hola') && p.$('#asis').hidden);
+  comprobar('al cambiar de empresa no quedan leads, citas ni propuestas', p.ev('LEADS.length + EMB_CITAS.length + EMB_MARCAS.size + ASIS.props.size + ASIS.hist.length') === 0);
   p.w.close();
 
   // Sin conexión se dice; no se inventa un cero
