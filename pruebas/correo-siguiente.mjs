@@ -116,6 +116,43 @@ await caso('Correo nuevo al momento (señal «correo», SQL 640)', async () => {
   p.w.close();
 });
 
+/* 23/12: al leer un correo baja el número de su carpeta, también en la ventana (móvil) y con un refresco a la vez. */
+const num = p => p.$('#cocuerpo .co-carp[data-id="todos"] .cr-nl')?.textContent || '';
+for (const ancho of [1400, 800]) await caso('Leer un correo, ancho ' + ancho, async () => {
+  const S = servidor(CINCO), p = await entrar(S, { ancho });
+  comprobar('cinco sin leer', num(p), '5');
+  await p.abrir('a'); if (ancho < 1100) p.ev('cerrar()');
+  comprobar('número y fila tras leerlo', [num(p), p.fila('a').classList.contains('nuevo')], ['4', false]);
+  p.w.close();
+});
+await caso('Refresco que ya estaba en camino al leer', async () => {
+  const S = servidor(CINCO), rpc = S.rpc, p = await entrar(S); let lenta = false;
+  S.rpc = async (fn, a) => { if (lenta && fn === 'mt_correo_marcas'){ const r = await rpc(fn, a); await espera(200); return r; } return rpc(fn, a); };
+  lenta = true; const s = p.ev('crSondear()'); await espera(20); await p.abrir('a'); await s; await espera(300); p.ev('coPintarReal()');
+  comprobar('sigue leído', [num(p), p.fila('a').classList.contains('nuevo')], ['4', false]);
+  p.w.close();
+});
+await caso('Refresco que lee mientras se guarda', async () => {
+  const S = servidor(CINCO), rpc = S.rpc, p = await entrar(S);
+  S.rpc = async (fn, a) => { if (fn === 'mt_correo_marcar_leido') await espera(200); return rpc(fn, a); };
+  await p.abrir('a'); await p.ev('crSondear()'); 
+  comprobar('sigue leído', [num(p), p.fila('a').classList.contains('nuevo')], ['4', false]);
+  p.w.close();
+});
+await caso('Recargar mientras se lee', async () => {
+  const S = servidor(CINCO), rpc = S.rpc, p = await entrar(S);
+  S.rpc = async (fn, a) => { const r = await rpc(fn, a); if (fn === 'mt_correo_marcas') await espera(200); return r; };
+  const c = p.ev('coCargarReal()'); await espera(20); await p.abrir('a'); await c; p.ev('coPintarReal()');
+  comprobar('sigue leído', [num(p), p.fila('a').classList.contains('nuevo')], ['4', false]);
+  p.w.close();
+});
+await caso('Si no se puede guardar, vuelve a sin leer', async () => {
+  const S = servidor(CINCO), rpc = S.rpc, p = await entrar(S);
+  S.rpc = async (fn, a) => { if (fn === 'mt_correo_marcar_leido') throw { message: 'sin conexión' }; return rpc(fn, a); };
+  await p.abrir('a'); await espera(60);
+  comprobar('vuelve el número', num(p), '5'); p.w.close();
+});
+
 await caso('Quitar varios seguidos', async () => {
   const S = servidor(CINCO), p = await entrar(S);
   await p.abrir('b');

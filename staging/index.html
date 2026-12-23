@@ -6435,7 +6435,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23b · Correo: cada adjunto y cada foto se guardan con su nombre';
+const VERSION = '2026-12-23b2 · Correo: al leer un correo baja también el número de su carpeta';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -14077,7 +14077,7 @@ async function crCargarTextos(){
   }
 }
 async function coCargarReal(){
-  const slug = crSlug();
+  const slug = crSlug(), v = CO.crMarcasV, leyendo = CO.crLeyendo;
   try {
     const [b, d, f, mk, dv] = await Promise.all([
       supabase.rpc('mt_correo_panel_buzones', { p_slug: slug }),
@@ -14092,8 +14092,10 @@ async function coCargarReal(){
     if (b.error){ CO.real = null; CO.realEstado = 'error'; coBadge(); return false; }
     if (!b.data?.buzones?.length){ CO.real = null; CO.realEstado = 'sin'; coBadge(); return false; }
     if (d.error){ CO.real = null; CO.realEstado = 'error'; coBadge(); return false; }
+    // 23/12: si mientras cargaba se ha leído algo, esas marcas son de antes y volvería a salir sin leer: valen las de aquí.
+    const deAqui = (v !== CO.crMarcasV || leyendo || CO.crLeyendo) && CO.real?.slug === slug && CO.real.marcas;
     CO.real = { slug, ...b.data, ...d.data, mejorar: f.error ? null : f.data,
-      marcas: mk.error || !mk.data ? null : crMarcasDe(mk.data), devueltos: crDevueltosDe(dv?.error ? null : dv?.data) };
+      marcas: deAqui || (mk.error || !mk.data ? null : crMarcasDe(mk.data)), devueltos: crDevueltosDe(dv?.error ? null : dv?.data) };
     setTimeout(crConfVer, 0);
     CO.crSel.clear();
     // 16/11 noche (pedido del usuario): fuera de la pantalla los correos de los
@@ -14348,7 +14350,7 @@ async function crCargarMarcas(slug){
     const { data, error } = await supabase.rpc('mt_correo_marcas', { p_slug: slug });
     if (error || !data || !CO.real || CO.real.slug !== slug) return false;
     // Se contestó mientras venía esta carga: es vieja y volvería a sacar el aviso.
-    if (v !== CO.crMarcasV) return false;
+    if (v !== CO.crMarcasV || CO.crLeyendo) return false;
     CO.real.marcas = crMarcasDe(data);
     crConfVer();
     return true;
@@ -14374,6 +14376,15 @@ const crSelIds = () => { const vis = new Set(crLista().map(h => h.id)); return [
 const crIdsAccion = el => el?.dataset?.id ? [el.dataset.id] : crSelIds();
 const crNombreCarpeta = (id, ideal) => !id ? (ideal ? 'Mensajes' : 'su carpeta') : CR_CARPETAS.find(k => k.id === id)?.nombre || id;
 
+// 23/12: al leerlo en la ventana (móvil, tableta), la lista de detrás también: la fila y el número de su carpeta.
+function crListaAlDia(ids){
+  if (!crVistaReal()) return;
+  for (const id of ids){
+    const h = CO.real.hilos.find(x => x.id === id);
+    if (h) $(`#cocuerpo .co-fila[data-id="${CSS.escape(id)}"]`)?.classList.toggle('nuevo', crNoLeido(h));
+  }
+  const cs = $('#cocuerpo .co-carps'); if (cs) cs.innerHTML = crCarpetas();
+}
 async function crMarcarLeido(ids, leido, { silencio = false } = {}){
   const mk = crMarcas();
   if (crSoloMirar()){ if (!silencio) coAviso('Estás en «Solo mirar»: no se cambia nada.'); return false; }
@@ -14382,8 +14393,11 @@ async function crMarcarLeido(ids, leido, { silencio = false } = {}){
   const antes = ids.map(id => [id, mk.leidos[id]]);
   const ahora = new Date().toISOString();
   ids.forEach(id => { mk.leidos[id] = { leido, en: ahora }; });
-  if (!silencio) crRepintar();
-  const { error } = await supabase.rpc('mt_correo_marcar_leido', { p_slug: CO.real.slug, p_hilos: ids, p_leido: leido });
+  if (!silencio) crRepintar(); else if (!coLector()) crListaAlDia(ids);
+  // 23/12: las marcas que se pidan antes de que esto quede guardado son viejas: devolvían el «sin leer».
+  CO.crMarcasV = (CO.crMarcasV || 0) + 1; CO.crLeyendo = (CO.crLeyendo || 0) + 1;
+  const { error } = await Promise.resolve(supabase.rpc('mt_correo_marcar_leido', { p_slug: CO.real.slug, p_hilos: ids, p_leido: leido }))
+    .catch(error => ({ error })).finally(() => { CO.crLeyendo--; CO.crMarcasV++; });
   if (error){
     antes.forEach(([id, v]) => { if (v) mk.leidos[id] = v; else delete mk.leidos[id]; });
     crRepintar();
