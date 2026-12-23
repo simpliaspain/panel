@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 18 · 23/12/2026
+«Pregúntame» entiende más formas de preguntar: en los planes Individual, Equipo y A medida, lo que no reconoce lo interpreta una IA y te enseña el dato o los pasos. No cambia nada sin que lo confirmes.
+
 ## Panel 17 · 23/12/2026
 Seguridad: los textos y el mapa del Latido que vienen de los ajustes se enseñan siempre como texto.
 
