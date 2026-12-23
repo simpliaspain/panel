@@ -31,6 +31,8 @@ jobs:
         run: node comprobar.mjs staging/index.html index.html maestro.html
       - name: Staging · navegador
         run: node pruebas/navegador.mjs staging/index.html maestro.html
+      - name: Staging · Pregúntame (cada plan, y como en producción)
+        run: node pruebas/asistente.mjs staging/index.html && RAIZ=1 node pruebas/asistente.mjs staging/index.html
       - name: Staging · refresco
         run: node pruebas/refresco.mjs staging/index.html
       - name: Staging · correo (grupos, descargar adjuntos y abrir el siguiente)

@@ -2739,6 +2739,7 @@ body[data-vista="convs"] #pdetalle .wa-comp{background:var(--blanco);border:1px 
   padding:8px 8px 8px 16px;border-radius:12px;background:rgba(255,255,255,.96);
   border:1px solid var(--vidrio-borde);box-shadow:var(--sombra-3);font-size:13px;line-height:1.4;animation:entra97 220ms var(--ease-out)}
 .ph-aviso a{color:var(--azul-texto);font-weight:600;white-space:nowrap}
+@media(min-width:901px){body:has(#asis:not([hidden])) .ph-aviso{left:auto;right:20px;transform:none}}   /* 23/12: con Pregúntame abierto tapaba el botón de enviar */
 .ph-btns{display:flex;gap:6px} .ph-btns .cbtn{min-width:0}
 /* 04/12 (usuario): «Aceptar» en azul y «Rechazar» blanco con borde y letra oscura; mismo ancho, alto y letra (norma AEPD: rechazar igual de fácil) */
 .ph-btns{display:grid;grid-template-columns:1fr 1fr}
@@ -6446,7 +6447,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23c · Chat web: se abre en «Probar y publicar» hasta publicarlo; guardar o salir sin guardar; el dictado no tapa el texto';
+const VERSION = '2026-12-23d · Chat web: se abre en «Probar y publicar» hasta publicarlo; guardar o salir sin guardar; el dictado no tapa el texto';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7841,38 +7842,21 @@ addEventListener('beforeunload', e => { if (VISTA === 'ajustes' && (AJ_SUCIO || 
 // 02/12 (usuario: «la Ayuda es muy básica y no ayuda»): buscador, una tarjeta por pantalla
 // con «Ir», guías paso a paso al día y, si no está, el asistente o escribirnos.
 const AYUDA_PESTANAS = {
-  latido: ['Latido', 'El resumen: personas atendidas, mensajes, tiempo de respuesta, lo que más preguntan, el mapa de demanda y «Tus números» (lo que ha traído el asistente). Arriba eliges el periodo.'],
-  convs: ['WhatsApp', 'Todas las conversaciones del asistente. Pulsa una persona para leerla, escribirle desde la caja de abajo, llamarla o parar al asistente con ella.'],
-  correo: ['Correo', 'El correo del buzón, ordenado por carpetas. En «Nuevos clientes» el asistente deja la respuesta preparada: la revisas, la cambias si quieres y la envías tú.'],
-  idealista: ['Portales', 'Los mensajes de idealista, Fotocasa y otros portales, con la respuesta propuesta lista para copiar y pegar en el portal.'],
+  latido: ['Latido', 'El resumen de lo que hace tu asistente: personas atendidas, mensajes, tiempo de respuesta, lo que más preguntan, cuándo escriben, el mapa de demanda y «Tus números». Arriba eliges el periodo.'],
+  convs: ['WhatsApp', 'Las conversaciones del asistente. Pulsa una persona para leerla, escribirle, llamarla o parar al asistente con ella.'],
+  correo: ['Correo', 'El correo de tu buzón, ordenado por carpetas. En «Nuevos clientes» el asistente deja la respuesta preparada para que la revises. Pulsa ? para ver los atajos.'],
+  idealista: ['Portales', 'Los mensajes de idealista, Fotocasa y otros portales, con la respuesta lista para copiar y pegar en el portal.'],
   formularios: ['Formularios', 'Lo que llega por el formulario de tu web, Google Ads, Meta Ads y Facebook: qué preguntó, de qué campaña viene y botones para llamar o escribir.'],
-  embudo: ['Leads', 'Todas las personas en una lista, con su etapa (Preguntó, Dio sus datos, Visitó, Cliente o Perdido), lo que buscan y el siguiente paso, que se hace con un clic.'],
-  agenda: ['Agenda', 'Las visitas en calendario (día, semana, mes o lista), con el color de cada centro. Pulsa una para llamar, escribir o añadirla a tu calendario.'],
-  ajustes: ['Configuración', 'Los datos que usa el asistente y cómo funciona el panel. Todo se guarda solo. En «Puesta a punto» ves lo que le falta al asistente.'],
-  asistente: ['Tu asistente', 'Lo que sabe tu asistente: los datos de tu centro y un texto con todo lo demás, que cambias y guardas. Se prueba y se pone en tu web desde «Chat web».'],
-  chatweb: ['Chat web', 'El chat de tu web: las conversaciones de cada visitante y, en «Probar y publicar», la prueba, la línea para tu web y cómo se ve.'],
-  conexiones: ['Conexiones', 'Cómo está cada canal y qué falta para conectarlo: chat de la web, WhatsApp, correo, agenda de visitas, avisos a Slack, Teams o un webhook, calendario, canales de entrada y tu software.'],
-  plan: ['Plan y uso', 'Tu plan, los créditos de IA que llevas este mes y en qué se han ido, los usuarios y centros, y cómo cambiar de plan.'],
+  embudo: ['Leads', 'Todas las personas en una lista, con su etapa (Preguntó, Dio sus datos, Visitó, Cliente o Perdido) y el siguiente paso. Las vistas de arriba separan lo de hoy, lo atrasado y lo nuevo. Pulsa una persona para abrir su ficha.'],
+  agenda: ['Agenda', 'Las visitas por día, semana, mes o en lista, con el color de cada centro. Pulsa una para llamar, escribir, ver su ficha o añadirla a tu calendario.'],
+  ajustes: ['Configuración', 'Los datos que usa el asistente y cómo funciona el panel. Casi todo se guarda solo, y arriba tienes un buscador de ajustes.'],
+  asistente: ['Tu asistente', 'Lo que sabe tu asistente: los datos de tu centro y un texto con todo lo demás, que cambias y guardas.'],
+  chatweb: ['Chat web', 'El chat de tu web: lees cada conversación, tomas el control cuando hace falta y corriges respuestas.'],
+  conexiones: ['Conexiones', 'Cómo está cada canal y cada programa conectado, y qué falta para conectar los demás.'],
+  plan: ['Plan y uso', 'Tu plan, los créditos de IA que llevas este mes y en qué se han ido, y cómo cambiar de plan.'],
   cuentas: ['Cuentas', 'Quién puede entrar en el panel de cada empresa (solo el equipo de SimpliaSpain).']
 };
-const AYUDA_COMO = [
-  ['Escribir a alguien por WhatsApp', ['Entra en WhatsApp y pulsa la persona (o en Leads, pulsa su canal «WhatsApp»).', 'Escribe abajo o usa una respuesta rápida: «¿Te llamo?», «Confirmar visita»…', 'Pulsa «Enviar»: sale del WhatsApp de la empresa. Si se abre WhatsApp con el texto, pulsa enviar allí.']],
-  ['Parar el asistente con una persona', ['Entra en WhatsApp y pulsa la persona.', 'Pulsa «Parar al asistente» y elige cuánto tiempo.', 'Para que vuelva a contestar, pulsa «Quitar la pausa».']],
-  ['Hacer el siguiente paso de un lead', ['Entra en Leads.', 'En la columna «Siguiente paso» pulsa el botón: Reenganchar, Proponer visita, Confirmar visita, Llamar, Revisar respuesta o ¿Cerró?.', 'Queda apuntado en su historial y el próximo contacto se pone solo.']],
-  ['Cambiar a alguien de etapa', ['En Leads, pulsa la pastilla de su etapa.', 'Elige la nueva en «Mover a…».', 'Si pasa a «Cliente», apunta qué alquiló y cuánto paga: así cuenta en tus números.']],
-  ['Ver solo algunos leads', ['En Leads, usa las etapas de arriba o las vistas (Abiertos, Para hoy, Nuevos, En espera, Todos).', 'En Canal, Servicio o Centro marca una o varias casillas.', '«Quitar filtros» lo deja como al principio.']],
-  ['Contestar un correo', ['Entra en Correo y abre el correo (en «Nuevos clientes» o en «Bandeja de entrada»).', 'Revisa la respuesta que ha preparado el asistente y cámbiala si quieres.', 'Pulsa «Enviar». Durante 10 segundos puedes pulsar «Deshacer».']],
-  ['Encontrar un correo archivado o en la papelera', ['En Correo, abre «Más» en la lista de carpetas.', 'Ahí están Enviados, Archivados, Spam y Papelera.']],
-  ['Quitar una foto de una respuesta', ['Pulsa la ✕ de la foto, o pulsa la foto y después la tecla Supr.', 'Si te equivocas, pulsa «Deshacer» en el aviso de abajo.']],
-  ['Responder lo que le falta al asistente', ['Entra en Configuración › General › «Puesta a punto».', 'Contesta cada pregunta con «Responder aquí».', 'La respuesta se guarda y el asistente la tendrá en cuenta.']],
-  ...(!PLANES_ABIERTOS ? [] : [['Probar tu asistente', ['Entra en Chat web › «Probar y publicar».', 'Escribe en «Pruébalo» lo que te preguntaría un cliente. Cada conversación de prueba gasta 15 créditos.']],
-  ['Poner el chat en tu web', ['Entra en Chat web › «Probar y publicar».', 'Copia la línea y pégala en tu web, o pulsa «Enviar script» para mandársela a quien lleve tu web.']]]),
-  ['Cambiar el horario de tu equipo', PLANES_ABIERTOS ? ['Con Agenda (Individual y Equipo): entra en Agenda › «Conecta tu calendario o ajusta tus horarios» y pulsa «Cambiar».', 'Sin Agenda: Configuración › General › «Horario de tu equipo». Se guarda solo.'] : ['Entra en Configuración › General › «Horario de tu equipo».', 'Cámbialo: se guarda solo.']],
-  ['Añadir una visita a tu calendario', ['Entra en Agenda y pulsa la visita.', 'Pulsa «Añadir a mi calendario».']],
-  ['Fijar o soltar el menú de la izquierda', ['Pulsa la chincheta junto al logotipo.', 'Suelto, el menú solo enseña los iconos y se abre al pasar el ratón.']],
-  ['He olvidado la contraseña', ['Pulsa «Salir».', 'En la pantalla de entrada, pulsa «¿Has olvidado la contraseña?» y escribe tu correo.', 'Te llegará un enlace para poner una nueva.']]
-];
-// 09/12 (usuario): sin botón «Ayuda»: lo hace «Pregúntame» (los «Cómo hago…» de arriba y las guías de la web, ver asisAyuda).
+// 09/12 (usuario): sin botón «Ayuda»: lo hace «Pregúntame». 23/12: los «Cómo hago…» están en ASIS_TEMAS, con el asistente.
 /* ============================================================
    TU ASISTENTE · CHAT DE LA WEB · CONEXIONES · PLAN Y USO
    Fase 6 de los planes (02/12/2026). Guía:
@@ -23996,6 +23980,7 @@ const RG = { d: null };
 function leadsReiniciar(){
   SG.gen++; SG.ok = false; SG.leido = 0; SG.por = new Map(); SG.usuarios = [];
   CAN.datos = {}; CAN.abierto = false; HIS.todo.clear(); RG.d = null;
+  LEADS = []; EMB_CITAS = []; EMB_MARCAS = new Map(); ESPERA = null; asisReiniciar();   // 23/12: «Pregúntame» los usa desde cualquier pantalla
 }
 // 21/12 · SQL 613: el segundo, al menos «separacion» horas después del primero (3; sin el 613, 1).
 const rgSep = () => Number(RG.d?.separacion) || 1;
@@ -24601,28 +24586,224 @@ const DICTADO_ACTIVO = true;
 // Paso 7 (01/12): lo que las reglas no saben lo contesta la función de Supabase «asistente-panel»
 // (Claude Haiku 5.5, solo lectura, con la sesión de quien pregunta, tope diario). Sin desplegar, solo reglas.
 const ASIS_IA = false;   // 01/12: apagado en staging hasta instalar el SQL 258 y la función «asistente-panel»
-const ASIS = { abierto: false, hist: [], props: new Map(), n: 0 };
-const ASIS_SITIOS = [
-  { re: /lista de espera|en espera|esperando hueco|despacho libre/, v: 'embudo', vista: 'espera', txt: 'Quien espera un despacho libre está en Leads › «En espera». El asistente le avisa solo cuando queda uno.' },
-  { re: /horario|hora(s)? de(l)? equipo|fuera de horario/, v: 'ajustes', aj: 'general', sel: 'Horario de tu equipo', get txt(){ return plHorarioEnAgenda() ? 'El horario de tu equipo está en Agenda › «Conecta tu calendario o ajusta tus horarios». Tu asistente da citas dentro de él y el Latido cuenta lo que entra cuando no hay nadie.' : 'El horario de tu equipo está en Configuración › General › «Horario de tu equipo». Sirve para contar lo que entra cuando no hay nadie.'; } },
-  { re: /par[aá]metro|ticket|coste.*hora|minutos por/, v: 'ajustes', aj: 'general', sel: '#parametros', txt: 'Los parámetros de cálculo (cuota media, minutos por conversación y coste por hora) están en Configuración › General › «Parámetros».' },
-  { re: /aviso|notifica|correos? para/, v: 'ajustes', aj: 'general', sel: 'Avisos del servicio', txt: 'Las direcciones a las que os avisamos están en Configuración › General › «Avisos del servicio».' },
-  { re: /falta|no sab(e|ía)|pregunta(s)? (que|sin)|informaci[oó]n/, v: 'ajustes', aj: 'general', sel: '#aj-puesta', txt: 'Lo que le falta al asistente sale en Configuración › General. Puedes contestarlo pregunta a pregunta con «Responder aquí».', accion: 'cuestionario' },
-  { re: /firma/, v: 'ajustes', aj: 'correo', sel: 'Firma', txt: 'La firma de los correos está en Configuración › Correo › «Firma».' },
-  { re: /carpeta/, v: 'ajustes', aj: 'correo', sel: 'Vuestras carpetas', txt: 'Las carpetas del correo se cambian en Configuración › Correo › «Vuestras carpetas».' },
-  { re: /documento|pdf|adjunt/, v: 'ajustes', aj: 'correo', sel: 'Documentos', txt: 'Los documentos que adjunta el asistente están en Configuración › Correo › «Documentos».' },
-  { re: /foto/, v: 'ajustes', aj: 'correo', sel: 'Fotos de los espacios', txt: 'Las fotos de los espacios están en Configuración › Correo › «Fotos de los espacios».' },
-  { re: /buz[oó]n|conectar.*correo/, v: 'ajustes', aj: 'correo', sel: 'Buzones', txt: 'Los buzones conectados están en Configuración › Correo › «Buzones».' },
-  { re: /canal(es)? de entrada|conectar|activar/, v: 'conexiones', sel: 'Canales de entrada', get txt(){ return cxEnPantallas() ? 'Cada canal se conecta desde su pantalla (WhatsApp, Formularios, Agenda…). El correo, los avisos y tus clientes, en Configuración.' : 'Los canales (WhatsApp, correo, formularios…) se conectan en Conexiones.'; } },
-  { re: /formulario|meta ads|facebook|instagram|google ads|anuncio/, v: 'formularios', txt: 'Lo que llega por los formularios (web, Google Ads, Meta Ads y Facebook) está en Canales › Formularios.' },
-  { re: /pausa|parar|apagar.*asistente|intervenir/, v: 'convs', txt: 'Para parar al asistente con una persona, abre su conversación en WhatsApp y pulsa «Parar al asistente». Vuelve a responder cuando la reactives.' },
-  { re: /agenda|cita|visita|calendario/, v: 'agenda', txt: 'Las visitas están en Agenda: por día, semana, mes o en lista. Pulsa una para llamar, escribir o añadirla a tu calendario.' },
-  { re: /lead|embudo|cliente(s)? potencial|seguimiento/, v: 'embudo', txt: 'Todos los leads están en Leads. Arriba, el embudo por etapas (pulsa una para filtrar) y vistas como «Para hoy».' },
-  { re: /whatsapp|conversaci/, v: 'convs', txt: 'Las conversaciones de WhatsApp están en la pestaña WhatsApp, con buscador y filtros.' },
-  { re: /idealista|fotocasa|habitaclia|portal/, v: 'idealista', txt: 'Los mensajes de los portales (idealista, Fotocasa…) están en Canales › Portales.' },
-  { re: /correo|email|mail/, v: 'correo', txt: 'El correo está en Canales › Correo: el asistente propone la respuesta y siempre la envía una persona.' },
-  { re: /cifra|latido|resumen|estad[ií]stica|n[uú]mero/, v: 'latido', txt: 'El resumen está en Latido: personas atendidas, mensajes, respuestas de la IA y tiempo de respuesta.' },
-  { re: /contrase[nñ]a|clave|google|entrar|sesi[oó]n/, txt: 'Para cambiar la contraseña, sal del panel y pulsa «¿Has olvidado la contraseña?» en la entrada: te llega un enlace por correo.' }
+const ASIS = { abierto: false, hist: [], props: new Map(), n: 0, gen: 0, datos: null };
+/* 23/12: lo que sabe explicar «Pregúntame», en una sola lista (antes, AYUDA_COMO y ASIS_SITIOS, que se desfasaban por
+   separado). Se mira en orden y contesta el primero que encaja: lo concreto va antes que lo general.
+     re     con qué preguntas encaja (texto ya pasado por asisNorm: minúsculas, sin tildes ni signos)
+     t      título de los pasos y propuesta cuando no se entiende la pregunta (tiene que encajar con su propio «re»)
+     va/mod la pantalla o el módulo del plan que hace falta; si la empresa no lo tiene, se dice y no se explica
+     cuando si no se cumple, como si el tema no estuviera
+     si/no  otra condición, y qué se contesta si no se cumple
+     txt, pasos, acc, g   la respuesta, los pasos, los botones y la guía de la web
+   Al cambiar una pantalla del panel se cambia aquí su tema. Lo comprueba pruebas/asistente.mjs. */
+const asisAj = (aj, sel, t = 'Llévame') => [{ t, hacer: { ir: 'ajustes', aj, sel } }];
+const asisIr = (v, t = 'Llévame', mas) => [{ t, hacer: { ir: v, ...mas } }];
+const ASIS_FALLO = { t: 'Avisar de un fallo', hacer: { fallo: true } };
+const ASIS_ESCRIBE = 'escríbenos a info@simpliaspain.com';
+const asisPublicar = t => [{ t, hacer: { publicar: true } }];
+const asisCorreoAj = () => cxEnPantallas() ? asisAj('cx-correo') : [{ t: 'Llévame', hacer: { conex: 'correo' } }];
+const asisCorreoDonde = () => cxEnPantallas() ? 'Configuración › Correo' : 'Conexiones › Correo';
+const asisResumen = () => !PL.ver || PL.info?.plan !== 'gratis';   // el SQL 531 no se lo da al Free
+const ASIS_TEMAS = [
+  /* ---------- avisos ---------- */
+  { t: 'Enviar un mensaje a mucha gente a la vez', re: /masiv|difusion|newsletter|(crear|hacer|mandar|enviar|lanzar).*campana|(escrib|envi|mand)\w* .*(a todos|a todas|a la vez|mucha gente)/, txt: `Desde el panel se escribe de uno en uno. Si quieres mandar algo a mucha gente, ${ASIS_ESCRIBE} y lo vemos.` },
+  { t: 'Elegir qué avisos te llegan', re: /(quit|apag|menos|demasiad|muchos|tantos|elegir|silenci|parar|no quiero|dejar de).*(aviso|notificaci|alerta)|(aviso|notificaci|alerta).*(noche|a que hora|molest|silenci)|(no quiero|dejar de|menos|tantos|demasiados).*recibir.*correo|(recib|llegan).*(tantos|demasiados|muchos) correo/, si: () => !AVP.falta, no: 'Los correos a los que avisamos están en Configuración › General › «Avisos del servicio». El resumen por correo se apaga ahí mismo, en «Resumen por correo».',
+    txt: () => `En Configuración › «Avisos al móvil» eliges qué te llega al móvil y a qué horas no quieres avisos.\nLos que llegan por correo se cambian en Configuración › General: «Avisos del servicio»${asisResumen() ? ' y «Resumen por correo»' : ''}.`, acc: () => [...asisAj('movil', '', 'Avisos al móvil'), ...asisAj('general', 'Avisos del servicio', 'Avisos por correo')] },
+  { t: 'Sonidos y avisos del correo', re: /sonido|campanilla|(aviso|notificaci).*correo nuevo/, si: () => correoPermitido() && !plCorreoDelPlan(), no: 'Los avisos nuevos salen en «Avisos», el botón de la campana.',
+    txt: 'Está en Configuración › Correo › «Avisos y sonidos». Se guarda en este navegador, así que cada persona elige lo suyo.', acc: () => asisAj('correo') },
+  { t: 'A qué correo llegan los avisos', re: /correo.*(llega|manda|envia|recib).*aviso|(aviso|notificaci).*(correo|quien)/, txt: 'Los correos a los que os avisamos están en Configuración › General › «Avisos del servicio».', acc: () => asisAj('general', 'Avisos del servicio') },
+  { t: 'Recibir avisos en el móvil', re: /(aviso|notificaci|alerta|push).*(movil|telefono|iphone|android)|(movil|telefono|iphone|android).*(aviso|notificaci|alerta)|no (me )?(suena|vibra)\b|no me avisa\b|(instal|poner|descarg|bajar|hay|tene).*(app|aplicacion|pantalla de inicio)|panel.*movil/,
+    si: () => !AVP.falta, no: `Los avisos al móvil aún no están en tu cuenta. Si los quieres, ${ASIS_ESCRIBE}.`,
+    pasos: ['Abre el panel en el móvil. En iPhone, primero: Safari › Compartir › «Añadir a pantalla de inicio», y entra desde ese icono.', 'Ve a Configuración › «Avisos al móvil» y pulsa «Recibir avisos en este móvil».', 'Pulsa «Mandarme un aviso de prueba» para comprobarlo.', 'Debajo eliges qué te llega y a qué horas no quieres avisos.'],
+    fin: 'Si no llegan, mira que no estén bloqueados en los ajustes del móvil (en iPhone: Ajustes › Notificaciones › Simplia).', acc: () => asisAj('movil', 'En este móvil') },
+  { t: 'Ver los avisos de la campana', re: /campana|donde.*(aviso|notificaci)|(ver|borrar|leer).*(los |mis )?(avisos|notificaci)/, si: () => !AVP.falta, no: 'Los correos a los que avisamos están en Configuración › General › «Avisos del servicio».',
+    txt: 'Tus avisos están en «Avisos», el botón de la campana: lo que hay que hacer, lo más nuevo arriba. Al pulsar uno te lleva a su sitio.', acc: [{ t: 'Abrir los avisos', hacer: { avisos: true } }] },
+  { t: 'Resumen por correo', si: asisResumen, no: 'El resumen por correo va en los planes Individual (cada mes) y Equipo (cada día).', accNo: () => asisIr('plan', 'Ver los planes'), re: /(resumen|informe|reporte).*(correo|diario|mensual|del dia|del mes|cada dia)|correo.*(resumen|informe)|(quitar|apagar|activar|recibir).*(resumen|informe)/,
+    txt: 'El resumen por correo se enciende o se apaga en Configuración › General › «Resumen por correo». Ahí pone cuándo sale y a quién llega. Lo cambia quien administra la cuenta.', acc: () => asisAj('general', '#aj-resumen') },
+
+  /* ---------- integraciones ---------- */
+  { t: 'Conectar Slack, Teams o Google Chat', re: /slack|teams|google chat|webhook|zapier|\bmake\b/, cx: 'avisos', nombre: 'Avisos a Slack, Teams y otros',
+    pasos: () => [cxEnPantallas() ? 'Entra en Configuración › Avisos.' : 'Entra en Conexiones y elige Slack, Teams, Google Chat o Webhook.', 'Pulsa «Conectar» y pega la dirección que te da ese programa. Al lado pone dónde sacarla.', 'Pulsa «Enviar prueba» para comprobar que llega.'], acc: [{ t: 'Llévame', hacer: { conex: 'Avisos' } }] },
+  { t: 'Conectar tu CRM', re: /\bcrm\b|hubspot|pipedrive|salesforce|zoho/, cx: 'crm', nombre: 'Conectar tu CRM',
+    txt: () => cxEnPantallas() ? 'Lo tienes en Configuración › CRM: ahí ves cómo está y qué se puede conectar.' : 'En Conexiones, busca tu CRM y pulsa «Pedir conexión». Lo conectamos nosotros y te escribimos.', acc: [{ t: 'Llévame', hacer: { conex: 'crm' } }] },
+  { t: 'Conectar tu programa de gestión o facturación', re: /nexudus|officernd|office rnd|cobot|optix|spacebring|holded|gocardless|stripe|(conect|integr).*(programa|software|facturacion|gestion)/,
+    si: () => asisVe('conexiones'), no: `Para conectar tu programa de gestión o de facturación, ${ASIS_ESCRIBE} y te decimos cómo.`,
+    txt: 'En Conexiones está la lista de programas. Busca el tuyo y pulsa «Pedir conexión»: lo conectamos nosotros y te escribimos.', acc: asisIr('conexiones') },
+
+  /* ---------- agenda ---------- */
+  { t: 'Añadir una visita a tu calendario', re: /(anad|pasar|guardar|meter|poner|apuntar).*(visita|cita).*calendario/, va: 'agenda',
+    pasos: ['Entra en Agenda y pulsa la visita.', 'Pulsa «Calendario» y se añade al tuyo.'], acc: asisIr('agenda') },
+  { t: 'Conectar tu calendario de Google, Outlook o Apple', re: /(google|outlook|apple|icloud|ical).*calend|calend.*(google|outlook|apple|icloud|conect|sincroni)|(conect|sincroni|vincul).*(calendario|agenda)/, va: 'agenda', cx: 'agenda', nombre: 'Agenda de visitas', g: 'agenda',
+    pasos: () => !cxEnPantallas() ? ['Entra en Conexiones › Calendario de visitas.', 'Copia la dirección y añádela en Google Calendar, Outlook o Apple como calendario por URL.', 'Las visitas nuevas y los cambios te salen allí solos.']
+      : PL.conex?.agenda?.usa_calcom ? [`Tus visitas van con Cal.com. Para conectar o cambiar un calendario, ${ASIS_ESCRIBE}.`]
+      : ['Entra en Agenda › «Conecta tu calendario o ajusta tus horarios».', 'Pulsa «Sí, conectar mi calendario» (o «Editar» en tu centro).', 'Pega la dirección secreta iCal. En «Dónde la encuentro» pone cómo sacarla en Google, Outlook e iCloud.', 'Pulsa «Guardar». Tu asistente mira tu calendario cada 15 minutos y solo da citas en tus huecos libres.'],
+    acc: () => cxEnPantallas() ? [{ t: 'Llévame', hacer: { conex: 'agenda' } }] : [{ t: 'Llévame', hacer: { conex: 'Calendario de visitas' } }] },
+  { t: 'Cancelar o cambiar una visita', re: /(cancel|anul|cambi|reagend|reprogram|mover|modific|borr|retras|aplaz).*(visita|cita)/, va: 'agenda',
+    pasos: ['Entra en Agenda y pulsa la visita.', 'Si es para otro día, pulsa «Reagendar» (sale si la reserva tiene enlace para cambiarla).', 'Si no va a venir, escríbele o llámale desde ahí mismo.'],
+    fin: `Cancelar no se puede desde el panel. Si hay que quitar una visita, ${ASIS_ESCRIBE}.`, acc: asisIr('agenda') },
+  { t: 'Si alguien no vino a la visita', re: /no (vino|ha venido|se presento|aparecio|asistio)|\bvino\b|no show|plant(on|ado)/, va: 'embudo',
+    pasos: ['Entra en Leads y abre su ficha.', 'Apúntalo en «Notas»: se guarda solo.', 'En «Siguiente paso» pon qué harás y cuándo, por ejemplo proponerle otro día.'], acc: asisIr('embudo') },
+  { t: 'Apuntar una visita a mano', re: /(crear|anad|apunt|reserv|meter|poner|nueva|agendar|dar de alta).*(visita|cita)/, va: 'agenda',
+    txt: 'Desde el panel no se apuntan visitas a mano. Entran solas cuando el asistente da una cita o la persona reserva con el enlace.\nLo que sí puedes hacer es poner la fecha en su ficha: Leads › la persona › «Siguiente paso».', acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Si el asistente contesta fuera de horario', re: /fuera de horario|de noche|fin(es)? de semana|domingo|24\/7/, txt: 'Tu asistente contesta a cualquier hora, también de noche y en festivos. Las visitas las da dentro de tu horario. En el Latido ves cuánta gente escribió cuando tu equipo no estaba.', acc: () => asisIr('latido', 'Ir al Latido') },
+  { t: 'Cambiar el horario de tu equipo', re: /horario|(horas|dias|huecos).*(visita|cita)|dias que trabaj|a que hora(s)? (abr|cerr|trabaj)|festivo|vacaciones/, g: 'agenda',
+    pasos: () => plHorarioEnAgenda() ? ['Entra en Agenda › «Conecta tu calendario o ajusta tus horarios».', 'En «Horario de tu equipo» pulsa «Cambiar», pon los días y las horas y guarda.'] : ['Entra en Configuración › General › «Horario de tu equipo».', 'Marca los días y las horas. Se guarda solo.'],
+    fin: () => plHorarioEnAgenda() ? 'Tu asistente contesta a cualquier hora; este horario es para dar citas y para contar lo que entra cuando no hay nadie.' : 'Tu asistente contesta a cualquier hora; este horario sirve para contar lo que entra cuando no hay nadie.', acc: () => asisAj('general', 'Horario de tu equipo') },
+  { t: 'Añadir otro centro a la agenda', re: /(anad|nuevo|otro|crear|dar de alta).*(centro|sede|ubicacion)|duracion.*visita|cuanto dura.*visita/, va: 'agenda', mod: 'agenda', si: () => cxEnPantallas() && !PL.conex?.agenda?.usa_calcom,
+    no: `Los centros los añadimos nosotros: ${ASIS_ESCRIBE} con el nombre, la dirección y las horas de visita.`,
+    pasos: ['Entra en Agenda › «Conecta tu calendario o ajusta tus horarios».', 'Pulsa «Añadir centro» (o «Editar» en uno que ya tengas).', 'Pon el nombre, la dirección, el correo para los avisos y cuánto dura una visita, y guarda.'], acc: [{ t: 'Llévame', hacer: { conex: 'agenda' } }] },
+  { t: 'Encender o apagar la agenda', re: /(encend|apag|activ|desactiv|quitar).*(agenda|citas|visitas)/, va: 'agenda', mod: 'agenda', si: () => cxEnPantallas() && !PL.conex?.agenda?.usa_calcom, no: `Para que tu asistente empiece o deje de dar citas, ${ASIS_ESCRIBE}.`,
+    pasos: ['Entra en Agenda › «Conecta tu calendario o ajusta tus horarios».', 'Usa el interruptor de «Agenda de visitas». Apagada, tu asistente no da citas.'], acc: [{ t: 'Llévame', hacer: { conex: 'agenda' } }] },
+
+  /* ---------- WhatsApp ---------- */
+  { t: 'Plantilla de Excel para subir clientes', re: /excel.*client|(subir|import|carg).*(client|excel)|plantilla.*(excel|client)|cumplean|felicit|resena/, cx: 'clientes', nombre: 'Tus clientes', g: 'excel-clientes',
+    pasos: () => [cxEnPantallas() ? 'Entra en Configuración › Tus clientes.' : 'Entra en Conexiones › «Tus clientes».', 'Pulsa «Descargar plantilla» y rellénala.', 'Pulsa «Subir Excel». Debajo están las felicitaciones de cumpleaños y las reseñas.'], acc: [{ t: 'Llévame', hacer: { conex: 'clientes' } }] },
+  { t: 'Crear una plantilla de WhatsApp', re: /plantilla/, si: () => wapSale(), no: `Las plantillas de WhatsApp aún no están en tu cuenta. Si las necesitas, ${ASIS_ESCRIBE}.`,
+    pasos: ['Entra en Configuración › «Plantillas de WhatsApp» y pulsa «Nueva plantilla».', 'Pon el nombre, elige Utilidad o Marketing y escribe el texto. Con «Añadir variable» metes el nombre u otro dato.', 'Pon un ejemplo de cada variable y pulsa «Enviar a Meta».'],
+    fin: 'Meta la revisa antes de aprobarla. De momento no se pueden cambiar ni borrar desde el panel.', acc: () => asisAj('plantillas') },
+  { t: 'Por qué no me deja escribir por WhatsApp', re: /24 ?h|veinticuatro|no (me )?(deja|puedo|se puede).*(enviar|escrib|contest|mandar|responder)|no se (envia|manda)|no (le |les )?(llega|recibe)n? .*(respuesta|mensaje|whatsapp)/, va: 'convs',
+    txt: 'WhatsApp solo deja escribir libremente durante las 24 horas siguientes al último mensaje de esa persona. Pasado ese tiempo, espera a que vuelva a escribir o llámala desde su conversación.', acc: [...asisIr('convs', 'Ir a WhatsApp'), ASIS_FALLO] },
+  { t: 'Cuánto tiempo se calla el asistente cuando escribo yo', re: /(cuanto|tiempo).*(call|pausa|parad)|(call|para|pausa|contesta|responde).*cuando.*(escrib|contest|respond)|si (escribo|contesto|respondo) yo/, va: 'convs',
+    txt: () => PAUSA_H === 0 && PAUSA_H_SLUG === TENANT?.slug ? 'En tu cuenta, el asistente sigue contestando aunque escribas tú. Para que calle, pulsa «Parar al asistente» en la conversación.'
+      : `Cuando escribes tú, el asistente deja de contestar a esa persona durante ${PAUSA_H > 0 && PAUSA_H_SLUG === TENANT?.slug ? waDuracion(PAUSA_H) : 'unas horas'}. Después vuelve solo. Si quieres que calle más tiempo, pulsa «Parar al asistente».`, acc: asisIr('convs', 'Ir a WhatsApp') },
+  { t: 'Si alguien deja de contestar (reenganche)', re: /reengan|dej(a|an|o|aron) de (contest|respond|escrib)|no (me )?(han )?(contesta|responde)n? (el|un|los) (cliente|lead)|volver a escribirle/, va: 'convs',
+    txt: 'Si alguien deja de contestar, el asistente le escribe una vez más, o dos, sin salirse de las 24 horas. Las horas están en Configuración › WhatsApp › «Si deja de contestar».', acc: () => asisAj('whatsapp', '#aj-reeng') },
+  { t: 'El asistente no contesta', re: /(asistente|agente|bot|laura|\bia\b|chat|whatsapp).*\bno (me )?(contest|respond|funciona|va\b|salud)|no (contest|respond)\w* (el |mi |a nadie|en )/,
+    txt: () => 'Lo más normal es que esté parado con esa persona: abre su conversación y mira si pone «En pausa». Si lo paraste tú, pulsa «Reactivar». Si es porque alguien del equipo le contestó a mano, vuelve solo; ahí mismo pone cuándo.' + (PL.ver ? '\nMira también en «Plan y uso» si se han acabado los créditos del mes.' : '') + '\nSi no es nada de esto, avísanos y lo miramos.',
+    acc: () => [...(asisVe('convs') ? asisIr('convs', 'Ir a WhatsApp') : []), ...(asisVe('plan') ? asisIr('plan', 'Plan y uso') : []), ASIS_FALLO] },
+  { t: 'Apagar las respuestas automáticas del correo', re: /(automatic|sol[oa]s?\b).*correo|correo.*(automatic|sol[oa]s?\b)|(parar|apagar|quitar|desactivar).*correo/, va: 'correo',
+    txt: () => `En ${asisCorreoDonde()}, en «Cómo salen las respuestas», eliges si las envía tu equipo o salen solas. Con «Parar todo» dejan de salir al momento. Si ese apartado no te sale, es que las respuestas las envía siempre tu equipo.`, acc: asisCorreoAj, g: 'correo' },
+  { t: 'Parar el asistente con una persona', re: /pausa|\bpar(ar|o|e|arlo|alo)\b|\bpara (a|al) (asistente|agente|bot|laura)|intervenir|enfad|queja|reactiv|(apag|desactiv|call|quit|deten|silenci|encend|activ).*(asistente|agente|bot|laura|\bia\b)|que (deje de|no) (contestar|responder)|dej(ar|e) de (contestar|responder|escribir|hablar)|que .*\bno (hable|conteste|escriba|responda)/, va: 'convs',
+    pasos: ['Entra en WhatsApp y pulsa la persona.', 'Pulsa «Parar al asistente» y elige: 2 horas, un día o hasta que lo reactives.', 'Para que vuelva a contestar, pulsa «Reactivar».'],
+    fin: `Para apagarlo del todo, ${ASIS_ESCRIBE}.`, acc: asisIr('convs', 'Ir a WhatsApp') },
+  { t: 'Que alguien no cuente en las cifras', re: /no (cuente|contar|cuenten)|(quitar|sacar|excluir).*(cifras|numeros|estadistic|latido)|contactado por fuera/, va: 'convs',
+    pasos: ['Entra en WhatsApp y pulsa la persona.', 'Abre «Más acciones» y pulsa «No contar en las cifras».', 'Se deshace con «Volver a contar».'], acc: asisIr('convs', 'Ir a WhatsApp') },
+  { t: 'Cambiar cómo se ve la pestaña WhatsApp', re: /(orden|filtro|marca|como se ve|vista).*whatsapp|whatsapp.*(orden|filtro|marca|como se ve)/, va: 'convs',
+    txt: 'En Configuración › WhatsApp › «Cómo se ve la pestaña WhatsApp» eliges el orden, si se abre la más reciente al entrar, los filtros y las marcas.', acc: () => asisAj('whatsapp', 'Cómo se ve la pestaña WhatsApp') },
+  { t: 'Conectar WhatsApp', re: /(conect|vincul|activ|cambi|poner|pon|dar de alta|tener)(?!.*\b(de|del|a|al) (un |una |el |la |mi )?(lead|client|persona|contacto)).*(whatsapp|numero)|(otro|nuevo) numero|whatsapp.*(conect|activ|vincul)/, va: 'convs', g: 'whatsapp',
+    txt: () => cxEnPantallas() ? 'Entra en WhatsApp › «Ajustes de WhatsApp». Ahí ves si está conectado y, si no, se pide desde ahí.' : `Tu WhatsApp lo conectamos nosotros. Para conectar o cambiar un número, ${ASIS_ESCRIBE}.`, acc: () => cxEnPantallas() ? [{ t: 'Llévame', hacer: { conex: 'wa' } }] : [] },
+  { t: 'Escribir a alguien por WhatsApp', re: /(escrib|envi|mand|contest|respond).*(whatsapp|mensaje)|(envi|mand)\w* .* a (el |un |una |mi )?(cliente|lead|persona)|respuestas? rapida|(escrib|contest|respond|habl)\w* (yo )?(a|al|con) (el |un |una |mi )?(alguien|cliente|lead|persona)/, va: 'convs',
+    pasos: ['Entra en WhatsApp y pulsa la persona.', 'Escribe abajo o usa una respuesta rápida: «¿Te llamo?», «Confirmar visita», «Seguimiento» o «Dirección».', 'Pulsa «Enviar» (o Ctrl+Intro). Sale del WhatsApp de la empresa y el asistente se calla un rato con esa persona.'], acc: asisIr('convs', 'Ir a WhatsApp') },
+
+  /* ---------- lo que contesta el asistente ---------- */
+  { t: 'Responder lo que le falta al asistente', re: /(respond|contest|rellen|complet|ver).*(falta|preguntas? sin)|preguntas? (que no|sin)|(que|lo que) (le )?falta|no (sabe|supo|ha sabido)|puesta a punto/,
+    si: () => correoPermitido() && !plCorreoDelPlan(), no: () => asisVe('asistente') ? 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar». Añádelo en «Tu asistente» › «Lo que sabe».' : 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar».',
+    accNo: () => asisIr('latido', 'Ir al Latido').concat(asisVe('asistente') ? asisIr('asistente', 'Tu asistente') : []),
+    txt: () => { const n = CO.real?.slug === crSlug() ? cqPendientes().length : 0;
+      return `${n ? (n === 1 ? 'Hay 1 pregunta que el asistente no supo responder. ' : `Hay ${n} preguntas que el asistente no supo responder. `) : ''}Te las enseño una a una: escribes la respuesta y se guarda. También están en Configuración › General › «Puesta a punto».`; },
+    acc: () => [{ t: 'Empezar', hacer: { cuestionario: true } }, ...asisAj('general', '#aj-puesta')] },
+  { t: 'Tomar el control de un chat de la web', re: /tom\w* el control|(contest|respond|escrib|habl|entrar|interven).*(chat|web)|devolver al asistente/, va: 'chatweb',
+    pasos: ['Entra en Chat web y abre la conversación.', 'Pulsa «Tomar el control» (o «Contestar», si esa persona ya se ha ido y dejó su correo).', 'Escribe abajo. El asistente se calla mientras tanto.', 'Al acabar, pulsa «Devolver al asistente». Si no lo haces, vuelve solo a los 10 minutos.'], acc: asisIr('chatweb', 'Ir a Chat web') },
+  { t: 'Corregir una respuesta del asistente', re: /(contest|respond|dic|dicho|respuesta|sabe|informa).*(mal|error|incorrect|equivoc|mentira|falso)|corregir.*(respuesta|asistente|agente|contest)|(asistente|agente|bot|laura) (ha dicho|dijo|dice) .*(otro|otra|distint|no es)|se (ha )?(equivoc|invent)|ensenar.*(asistente|agente)/, g: 'alta',
+    txt: () => (asisVe('chatweb') && PL.auto ? 'En Chat web, abre la conversación y pulsa «Corregir» debajo de la respuesta: escribes la buena y la usará desde entonces.\n' : '')
+      + (asisVe('asistente') ? 'Si el dato está mal en lo que sabe (un precio, un horario…), cámbialo en «Tu asistente» › «Lo que sabe» y guarda.' : 'Pulsa «Avisar de un fallo» y pega lo que contestó y lo que tenía que decir. Lo corregimos nosotros.'),
+    acc: () => [...(asisVe('chatweb') && PL.auto ? asisIr('chatweb', 'Ir a Chat web') : []), ...(asisVe('asistente') ? asisIr('asistente', 'Tu asistente') : [ASIS_FALLO])] },
+  { t: 'Que el asistente no dé precios', re: /no (de|diga|dar|decir)\b.*precio|(quitar|ocultar|esconder).*precio/, si: () => asisVe('asistente'), no: `Eso lo ajustamos nosotros: ${ASIS_ESCRIBE} y lo cambiamos.`,
+    pasos: ['Entra en Tu asistente.', 'Debajo de «Lo que sabe», enciende «Que no dé precios» y guarda.'], fin: 'Desde entonces pide los datos a quien pregunta y le contestas tú.', acc: asisIr('asistente') },
+  { t: 'Volver a leer tu web', re: /(leer|releer|lee|actualiz).*web|(cambi).*(mi|la|tu|de) web|he cambiado (mi|la) web/, si: () => asisVe('asistente'), no: `Tu asistente no se actualiza desde el panel: ${ASIS_ESCRIBE} con lo que ha cambiado.`, g: 'alta',
+    pasos: ['Entra en Tu asistente.', 'Pulsa «Volver a leer» (o «Cambiar mi web», si es otra dirección).'], fin: () => `Gasta ${plMil(PL.alta?.lectura_creditos || 100)} créditos y tarda un par de minutos. Hay 5 lecturas al día.`, acc: asisIr('asistente') },
+  { t: 'Cambiar los precios o lo que sabe el asistente', re: /(cambi|actualiz|modific|anad|poner|edit|correg|subir|bajar).*(precio|tarifa|servicio|informacion|datos del centro|lo que sabe|direccion|oferta|promocion)|lo que sabe|(que|donde) sabe (el|mi)|(dar|dale|anadir) informacion|entrenar/, si: () => asisVe('asistente'),
+    no: `Los precios y los datos que da tu asistente los cambiamos nosotros: ${ASIS_ESCRIBE} con el cambio.`, g: 'alta',
+    pasos: ['Entra en Tu asistente.', 'Cambia los datos del centro o el texto de «Lo que sabe»: qué ofreces, precios, ubicaciones y lo que más te preguntan.', 'Pulsa «Guardar» abajo. Puedes probarlo en Chat web › «Probar y publicar».'], acc: asisIr('asistente') },
+  { t: 'Probar tu asistente', re: /\bprob(ar|arlo|amos|ador)\b|conversacion de prueba|hacer una prueba/, si: () => asisVe('chatweb') && PL.auto, no: 'Para probarlo, escríbele tú por WhatsApp desde tu móvil, como si fueras un cliente.', g: 'chat-web',
+    pasos: () => ['Entra en Chat web › «Probar y publicar».', `Escribe en la prueba lo que te preguntaría un cliente. Cada conversación gasta ${Number(PL.prueba?.creditos ?? 15)} créditos.`], acc: () => asisPublicar('Probarlo') },
+  { t: 'Enseñar tu chat al equipo sin ponerlo en la web', re: /vista previa|ensenar.*(chat|equipo)|enlace.*(prueba|chat)/, va: 'chatweb', si: () => PL.auto, no: `Para eso, ${ASIS_ESCRIBE}.`,
+    txt: 'En Chat web › «Probar y publicar» está «Copiar enlace de vista previa». Quien lo tenga abre tu chat tal cual, sin que esté en tu web.', acc: () => asisPublicar('Llévame') },
+  { t: 'Cambiar el color y el logo del chat', re: /(color|logo|aspecto|fondo|boton|diseno|tutear|trato|usted).*(chat|asistente|web)|(chat|asistente).*(color|logo|aspecto|fondo|boton|diseno|tute|usted)|como se ve (mi|el) chat|\blogo(tipo)?\b/, va: 'chatweb', si: () => PL.auto, no: `El aspecto del chat lo cambiamos nosotros: ${ASIS_ESCRIBE}.`, g: 'chat-web',
+    txt: 'En Chat web › «Probar y publicar» cambias el color, el logo, el fondo, el lado de la pantalla, el texto del botón y si habla de tú o de usted.', acc: () => asisPublicar('Llévame') },
+  { t: 'Poner el chat en tu web', re: /(poner|pon|instal|pegar|anad|public|activ|meter|conect).*(chat|script|widget|linea)|chat.*(en (mi|tu|la|nuestra) web|wordpress|wix|webflow)|wordpress|\bwix\b|webflow/, va: 'chatweb', si: () => PL.auto, no: `Para poner el chat en tu web, ${ASIS_ESCRIBE} y te mandamos la línea.`, g: 'chat-web',
+    pasos: ['Entra en Chat web › «Probar y publicar».', 'Pulsa «Copiar la línea» y pégala en tu web. Debajo pone cómo hacerlo en WordPress, Wix, Webflow u otra.', 'Si la web te la lleva otra persona, pulsa «Enviar script» y se la mandas.'], acc: () => asisPublicar('Llévame') },
+  { t: 'Cambiar el idioma del panel', re: /(idioma|ingles|catalan).*panel|panel.*(idioma|ingles|catalan)/, txt: 'El panel está solo en español, de momento. El asistente sí contesta en el idioma en que le escriben.' },
+  { t: 'En qué idioma contesta el asistente', re: /idioma|ingles|frances|aleman|catalan|extranjer/, txt: 'Contesta en el idioma en que le escriben, sin que tengas que tocar nada.' },
+
+  /* ---------- correo ---------- */
+  { t: 'Audios y fotos que mandan los clientes', re: /audio|nota(s)? de voz|(manda|envia)n? (una |la )?(foto|imagen)/, txt: 'Tu asistente entiende los audios y las fotos que le mandan por WhatsApp, y contesta por escrito.' },
+  { t: 'Cambiar la firma de los correos', re: /\bfirmas?\b/, va: 'correo', txt: `La firma se añade sola al enviar. Desde el panel no se puede cambiar: ${ASIS_ESCRIBE} con la nueva y la ponemos.` },
+  { t: 'Cambiar mi nombre o el nombre de la empresa', re: /(cambi|correg|mal).*(mi nombre|mi usuario|mi correo de acceso|nombre de (la|mi) empresa)/, txt: `Eso lo cambiamos nosotros: ${ASIS_ESCRIBE} con el dato nuevo.` },
+  { t: 'Conectar tu correo', re: /(conect|vincul|configur|anad|otro|activ|cambi).*(correo|buzon|gmail)|(correo|buzon|gmail).*(conect|vincul|imap|smtp)|(cambi|poner|nueva).*(contrasena|clave).*(correo|buzon)|^(?!.*no (me )?(ha )?lleg).*((correo|buzon).*(contrasena|clave)|(contrasena|clave) (de|del|de mi) (correo|buzon))|imap|smtp|no (me )?(llega|entra)n? .*correo(?!.*(contrasena|clave|invitacion))/, va: 'correo', g: 'correo',
+    pasos: () => [`Entra en ${asisCorreoDonde()}.`, 'Pon el correo y su contraseña y pulsa «Conectar». Si ya está conectado, ahí mismo cambias la contraseña, lo compruebas o lo desconectas.', 'Con Gmail hace falta una «contraseña de aplicación».'], acc: asisCorreoAj },
+  { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: () => !plCorreoDelPlan(), no: 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.', accNo: () => asisIr('plan', 'Plan y uso'),
+    txt: 'En Configuración › Correo ves cuántas respuestas ha preparado hoy el asistente y su tope. Al llegar, deja de escribir borradores hasta mañana.', acc: () => asisAj('correo') },
+  { t: 'Cambiar las fotos o los documentos que adjunta', re: /(foto|documento|pdf|adjunt|dossier).*(respuesta|correo|asistente|cambi|anad|subir|quitar|borrar|manda|envia)|(cambi|anad|subir|quitar|borrar|donde).*(foto|documento|pdf|adjunt|dossier)/, va: 'correo',
+    txt: `En una respuesta, quita una foto con su ✕ (o selecciónala y pulsa Supr). Si te equivocas, pulsa «Deshacer».\nPara cambiar las fotos o los documentos que usa el asistente, ${ASIS_ESCRIBE}.`, acc: asisIr('correo', 'Ir a Correo') },
+  { t: 'Atajos de teclado del correo', re: /atajo|teclado|tecla/, va: 'correo', txt: 'En Correo, pulsa ? y salen todos. Los más útiles: flechas para moverte, Intro para abrir, E para archivar, Supr para la papelera, U para leído o no leído y Ctrl+Z para deshacer.', acc: asisIr('correo', 'Ir a Correo') },
+  { t: 'Buscar un correo', re: /busc.*correo/, va: 'correo', txt: 'En Correo, escribe en «Buscar en el correo», arriba. Con la tecla / vas directo.', acc: asisIr('correo', 'Ir a Correo') },
+  { t: 'Facturas de proveedores', re: /proveedor/, va: 'correo', txt: 'Las que llegan a tu correo están en Correo › «Proveedores y facturas».', acc: asisIr('correo', 'Ir a Correo') },
+  { t: 'Encontrar un correo archivado o en la papelera', re: /archivad|papelera|spam|enviados|correo.*(enviado|borrad|desaparec|perdid)|(borrad|desaparec|perdid|recuper).*correo/, va: 'correo',
+    pasos: ['En Correo, abre «Más» en la lista de carpetas: ahí están Enviados, Archivados, Spam y Papelera.', 'Abre el correo y pulsa «Sacar de…» para devolverlo a la bandeja (en Spam, «No es spam»).'], acc: asisIr('correo', 'Ir a Correo') },
+  { t: 'Archivar o borrar un correo', re: /(archiv|borr|elimin|tirar|mover|carpeta|clasific|etiquet).*(correo|carpeta|mensaje)|carpeta/, va: 'correo',
+    txt: 'Abre el correo y usa los botones de arriba: «Archivar» (tecla E), «Papelera» (Supr) o «Mover a…» para cambiarlo de carpeta. Se deshace con Ctrl+Z. Las carpetas son fijas: no se crean nuevas desde el panel.', acc: asisIr('correo', 'Ir a Correo') },
+  { t: 'Escribir un correo nuevo', re: /(correo|mensaje) nuevo|nuevo correo|programar.*correo|(redact|mandar|enviar|escribir) un correo/, va: 'correo',
+    txt: 'En el panel se contestan los correos que entran, y salen al momento (no se programan). Para empezar uno nuevo, usa tu programa de correo de siempre.\nSi te ha llegado algo por otro sitio, con «Pegar un correo» el asistente te prepara la respuesta.', acc: asisIr('correo', 'Ir a Correo') },
+  { t: 'Contestar un correo', re: /(contest|respond|revis|envi).*correo|correo.*(contest|respond|propuest)/, va: 'correo', g: 'correo',
+    pasos: ['Entra en Correo y abre el correo, por ejemplo en «Nuevos clientes».', 'Lee la respuesta que ha preparado el asistente y cámbiala si quieres.', 'Pulsa «Enviar» y tienes 10 segundos para «Deshacer». Si no te sale, usa «Copiar respuesta» y pégala en tu correo.'], acc: asisIr('correo', 'Ir a Correo') },
+
+  /* ---------- portales y formularios ---------- */
+  { t: 'Ver los mensajes de idealista y otros portales', re: /idealista|fotocasa|habitaclia|portal(es)?\b/, va: 'idealista',
+    txt: 'Los mensajes de idealista, Fotocasa y otros portales están en Portales, con la respuesta lista para copiar y pegar en el portal. Entran por tu buzón: con el correo conectado, salen solos.', acc: asisIr('idealista', 'Ir a Portales') },
+  { t: 'Conectar los formularios de Meta Ads o Facebook', re: /meta ads|\bmeta\b|facebook|instagram|lead ads/, va: 'formularios', cx: 'meta', nombre: 'Formularios de Meta Ads', g: 'meta-ads',
+    txt: () => `Se conectan en ${cxEnPantallas() ? 'Formularios › «Conectar formularios»' : 'Conexiones'}, en la tarjeta de Meta Ads. Quien rellene un anuncio entra como lead y sale en Formularios. Los mensajes directos de Instagram o Messenger no llegan al panel.`, acc: [{ t: 'Llévame', hacer: { conex: 'meta' } }] },
+  { t: 'Conectar el formulario de tu web o de Google Ads', re: /(conect|poner|activ|anad|enlaz|llegu).*(formulario|google ads)|google ads|formulario.*(conect|web|lleg)/, va: 'formularios', cx: 'formularios', nombre: 'Formularios',
+    pasos: () => cxEnPantallas() ? ['Entra en Formularios › «Conectar formularios».', 'En «Formulario de tu web» o «Google Ads», pulsa «Conectar» y sigue los 3 pasos (unos 2 minutos).', 'Pulsa «Mandar un lead de prueba» para comprobarlo.'] : ['Entra en Conexiones y filtra por «Formularios».', 'Elige el tuyo y sigue lo que pone.'], acc: [{ t: 'Llévame', hacer: { conex: 'Canales de entrada' } }] },
+  { t: 'Ver lo que llega por los formularios', re: /formulario|anuncio|campana de/, va: 'formularios', txt: 'En Formularios está lo que llega por tu web, Google Ads, Meta Ads y Facebook: qué preguntó, de qué campaña viene y botones para llamar o escribir.', acc: asisIr('formularios') },
+
+  /* ---------- Leads ---------- */
+  { t: 'Qué significa cada etapa y cada vista de Leads', re: /(que|como) (es|son|significan?|quiere decir) (un |una |el |la |los |las |eso de |estar |esta |cada )?(lead|etapa|vista|cualificad|pregunto|dio sus datos|visito|cliente|perdid|atrasad|parad|para hoy|mios|abierto|en espera)|que etapas/, va: 'embudo',
+    txt: () => 'Un lead es una persona que se ha interesado por tu empresa.\nEtapas: «Preguntó» (ha escrito), «Dio sus datos» (sabemos quién es y qué busca), «Visitó», «Cliente» y «Perdido».\nVistas: «Para hoy» (siguiente paso o visita de hoy), «Nuevos» (últimos 7 días)' + (SG.ok ? `, «Atrasados» (se pasó la fecha del siguiente paso) y «Parados» (sin movimiento en ${asisN(SG.dias, 'día', 'días')})` : '') + '.', acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Llamar a un lead', re: /\bllam(ar|o|arle|arlo|arla)\b/, va: 'embudo', txt: 'En Leads, abre la ficha de la persona y pulsa «Llamar». Se abre el teléfono de tu móvil u ordenador.', acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Apuntar el siguiente paso de un lead', re: /siguiente paso|recordatorio|pospon|aplaz|recuerd|proximo contacto|(poner|apuntar).*(fecha|seguimiento)|hacer seguimiento/, va: 'embudo',
+    pasos: ['Entra en Leads y abre la ficha.', 'En «Siguiente paso» escribe qué vas a hacer y elige cuándo: Mañana, En 3 días, En una semana u Otro día.', 'Ese día sale en «Para hoy»; si se pasa, en «Atrasados».'], acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Añadir un lead a mano', re: /(anad|crear|meter|apunt|nuevo|dar de alta|import).*(lead|contacto|persona)/, va: 'embudo',
+    txt: 'Los leads entran solos: por WhatsApp, chat, correo, portales y formularios. A mano no se pueden añadir desde el panel.', acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Asignar un lead a alguien del equipo', re: /asign|responsable|quien (lo |la )?lleva|me lo quedo|repart/, va: 'embudo',
+    pasos: ['Entra en Leads y abre la ficha.', 'En «Responsable», pulsa «Me lo quedo». Con «Soltar» lo dejas libre.'], fin: 'Cada persona se asigna los suyos: no se puede poner a otra. Sale cuando hay más de una persona en tu equipo, y en la vista «Míos» ves los tuyos.', acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Ver la historia y las notas de un lead', re: /historia|quien (lo |la )?(ha )?(movid|cambiad|movio|cambio)|\bnotas?\b|que ha pasado con|ficha/, va: 'embudo', txt: 'En Leads, pulsa la persona y se abre su ficha: lo que sabemos, tus notas (se guardan solas), la historia con todo lo que ha pasado y «Ver conversación».', acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Cambiar a alguien de etapa', re: /etapa|\b(marc(ar?|o)|marque|pas(ar?|o|e)|move?r|muev[oea]|pon(er|go|e)?)(l[oae]s?)?\b .*(lead|cliente|perdid|ganad|visit)|cuanto paga|(firmado|cerrado|alquilado|contratado)|apuntar.*(cuota|alquiler|importe)/, va: 'embudo',
+    pasos: ['En Leads, pulsa la pastilla de su etapa.', 'Elige la nueva en «Mover a…».', 'Si pasa a «Cliente», apunta qué alquiló y cuánto paga: así cuenta en tus números.'], fin: 'También puedes pedírmelo: «mueve a Ana Ruiz a cliente». Te lo enseño y tú confirmas.', acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Corregir los datos de un lead', re: /(correg|cambi|edit|modific|mal).*(nombre|telefono|numero|datos|lead|contacto)/, va: 'embudo', pasos: ['Entra en Leads y abre la ficha.', 'En «Lo que sabemos», pulsa «Corregir», cambia lo que esté mal y guarda.'], acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'De dónde vienen los leads', re: /de donde (vienen|llegan|salen)|origen|que canal|mejor canal|por donde (entran|llegan)/, va: 'embudo', txt: 'En Leads, debajo de la lista, abre «De dónde vienen y cuántos alquilan»: por cada canal, cuántos llegan, cuántos visitan y cuántos acaban siendo clientes.', acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Borrar un contacto', re: /(borr|elimin|suprim|quitar).*(contacto|lead|persona|cliente|datos|conversaci)|^borra(r|me)? a\b|rgpd|derecho al olvido|proteccion de datos/,
+    txt: `Desde el panel no se borra a una persona. ${ASIS_ESCRIBE[0].toUpperCase() + ASIS_ESCRIBE.slice(1)} con su nombre y su teléfono y la borramos.\nSi solo quieres que no cuente en tus números: WhatsApp › la persona › «Más acciones» › «No contar en las cifras».` },
+  { t: 'Exportar tus datos a Excel', re: /descarg(?!.*(factura|recibo|adjunt|foto))|export|imprim|\bcsv\b|copia de seguridad|(sacar|bajar|pasar|llevar).*(datos|leads|excel|contactos)|excel/,
+    pasos: ['Entra en Configuración › «Tus datos».', 'Pulsa «Descargar mis datos». Baja un ZIP con archivos que se abren en Excel: leads y su historia, contactos, conversaciones, visitas y clientes.'], fin: 'Solo puede hacerlo quien administra la cuenta.', acc: () => asisAj('datos') },
+  { t: 'Filtrar la lista de leads', re: /filtr|ver solo|(orden|buscar).*lead/, va: 'embudo', pasos: ['En Leads, pulsa una etapa de arriba o una vista: Abiertos, Para hoy, Nuevos…', 'En Canal, Servicio y Centro marca una o varias casillas.', '«Quitar filtros» lo deja como al principio.'], acc: asisIr('embudo', 'Ir a Leads') },
+
+  /* ---------- Latido y números ---------- */
+  { t: 'Cómo se calculan tus números', re: /(como|de donde).*(calcul|sale|sacan|cuenta).*|ventas estimadas|tiempo liberado|estimad|ahorrad|parametro|ticket|pago medio|coste.*hora|minutos por/,
+    txt: 'En el Latido, «Tus números» suma tres cosas: ventas cerradas, contactos que llegaron cuando tu equipo no estaba y el tiempo que os ha ahorrado. Pasa el ratón por cada una para ver la cuenta.\nSe calcula con el pago medio de un cliente, los minutos por conversación y el coste por hora. Los cambias en Configuración › General › «Parámetros de cálculo».', acc: () => [...asisIr('latido', 'Ir al Latido'), ...asisAj('general', '#parametros', 'Cambiar los valores')] },
+
+  /* ---------- equipo, cuenta y plan ---------- */
+  { t: 'La lista de espera', re: /lista de espera/, va: 'embudo', txt: `Quienes esperan un despacho libre salen en Leads, en la vista «En espera», si tu cuenta la usa. El asistente les avisa cuando queda uno. Para quitar a alguien, ${ASIS_ESCRIBE}.`, acc: asisIr('embudo', 'Ir a Leads') },
+  { t: 'Invitar a alguien de tu equipo', re: /invit|(anad|dar|crear|nuevo|otro|quit|elimin|borr|alta).*(usuario|companer|acceso|emplead|comercial|alguien)|mi equipo|tu equipo|permiso|solo mirar|quien (puede )?entra/, si: () => plEquipoSale(), nombre: 'Tu equipo', modEquipo: true,
+    no: `Los accesos al panel los damos nosotros: ${ASIS_ESCRIBE} con el nombre y el correo de esa persona.`,
+    pasos: ['Entra en Configuración › «Tu equipo».', 'En «Invitar a alguien» pon su nombre y su correo, y elige «Puede editar» o «Solo mirar».', 'Pulsa «Mandar la invitación». Le llega un correo para entrar.'], fin: 'Invita la persona principal de la cuenta. Desde ahí también se cambia lo que puede hacer cada uno o se le quita.', acc: () => asisAj('equipo') },
+  { t: 'Privacidad y seguridad de los datos', re: /segur(o|a|os|as|idad)\b|privacidad|quien (puede )?ve(r)? mis datos|donde se guardan/, txt: `Para cualquier duda sobre privacidad o seguridad, ${ASIS_ESCRIBE} y te contesta una persona.` },
+  { t: 'Cambiar mi contraseña', re: /contrasena|\bclave\b|cambiar.*acceso|no (me )?(puedo|puede|deja) (entrar|acceder)/, pasos: ['Pulsa «Salir».', 'En la pantalla de entrada, pulsa «¿Has olvidado la contraseña?» y escribe tu correo.', 'Te llega un enlace para poner una nueva.'] },
+  { t: 'Salir del panel', re: /cerrar sesion|\bsalir\b|desconectarme/, txt: 'Pulsa «Salir», en el menú.' },
+  { t: 'Modo oscuro', re: /oscuro|modo noche|tema claro/, txt: 'El panel solo tiene el tema claro, de momento.' },
+  { t: 'Fijar o soltar el menú de la izquierda', re: /menu|chincheta|barra lateral/, pasos: ['Pulsa la chincheta junto al logotipo.', 'Suelto, el menú solo enseña los iconos y se abre al pasar el ratón.'] },
+  { t: 'Darse de baja', re: /baja|cancelar.*(plan|suscrip|cuenta)|dejar de pagar/, cuando: () => PL.ver, g: 'plan', txt: 'En «Plan y uso», abajo, pulsa «Darme de baja» (o «No renovar», si pagas por años). Sigues con tu plan hasta que acabe lo pagado y ese día pasas a Free, sin perder nada.', acc: asisIr('plan', 'Plan y uso') },
+  { t: 'Ver mis facturas o cambiar la tarjeta', re: /factura|recibo|tarjeta|\bpag(o|os|ar)\b|\biva\b/, cuando: () => PL.ver, g: 'plan', txt: 'En «Plan y uso», pulsa «Gestionar pago y facturas»: ahí están tus facturas y la tarjeta. El botón sale en los planes de pago.', acc: asisIr('plan', 'Plan y uso') },
+  { t: 'Qué pasa si se acaban los créditos', re: /(acab|agot|sin|pas[oa]).*credito|credito.*(acab|agot|que es|que son)|que (es|son) .*credito|comprar.*credito|mas creditos/, cuando: () => PL.ver, g: 'plan', txt: () => `Los créditos son lo que gasta la IA al contestar. Si se acaban, ${PL.info?.plan === 'gratis' ? 'el chat da tu teléfono y tu correo' : 'el asistente contesta sin IA y avisa a tu equipo'} hasta el día 1, que vuelven a empezar. En «Plan y uso» ves en qué se han ido.`, acc: asisIr('plan', 'Plan y uso') },
+  { t: 'Cambiar de plan', re: /\bplan(es)?\b|suscrip|precio|upgrade|\b(free|individual)\b|cuanto cuesta/, cuando: () => PL.ver, g: 'plan', txt: 'En «Plan y uso» están los planes, lo que trae cada uno y el botón para cambiar.', acc: asisIr('plan', 'Ver los planes') },
+  { t: 'Mi plan y mis facturas', cuando: () => !PL.ver, re: /\bplan(es)?\b|suscrip|factura|\bpag(o|os|ar)\b|tarjeta|credito|\bbaja\b|cuanto cuesta/, txt: `Lo de tu cuenta (condiciones, facturas y cambios) lo llevamos contigo: ${ASIS_ESCRIBE}.` },
+  { t: 'Hablar con SimpliaSpain', re: /soporte|simplia|hablar con (vosotros|una persona|alguien)|contactar|ayuda humana|atencion al cliente/, txt: 'Escríbenos a info@simpliaspain.com y te contesta una persona del equipo. Si algo no va bien, usa «Avisar de un fallo»: nos llega con la pantalla en la que estás.', acc: [ASIS_FALLO] },
+  { t: 'Avisar de un fallo', re: /\b(error|errores|fallo|fallos|falla|bug|problema|roto)\b|no (me )?(funciona|va|carga|abre|sale)\b|pantalla en blanco|(se )?(queda|quedado) (colgad|cargando|en blanco)|va (muy )?lento|sugerencia|propuesta de mejora/,
+    pasos: ['Pulsa «Avisar de un fallo», en el menú.', 'Cuenta qué hacías y qué ha pasado. Puedes pegar una captura con Ctrl+V.', 'Pulsa «Enviar»: nos llega al momento, con la pantalla en la que estás.'], fin: 'Antes prueba a recargar la página: muchas veces se arregla así.', acc: [ASIS_FALLO] },
+
+  { t: 'Cuánto contesta y qué le preguntan al asistente', re: /cuant.*(mensaje|conversaci|contest|respond|tarda)|(mas|que) (me |le |nos )?preguntan|preguntan mas|tiempo de respuesta|atendid|\bzonas?\b|piden/, va: 'latido', txt: 'Eso está en el Latido: personas atendidas, mensajes, tiempo de respuesta y lo que más preguntan. Arriba eliges el periodo.', acc: asisIr('latido', 'Ir al Latido') },
+
+  /* ---------- lo general: qué es y dónde está cada pantalla ---------- */
+  { re: /aviso|notifica/, txt: 'Lo que tienes que saber sale en «Avisos», el botón de la campana. En Configuración eliges qué te llega al móvil y qué te llega por correo.', acc: () => [...asisAj('movil', '', 'Avisos al móvil'), ...asisAj('general', 'Avisos del servicio', 'Avisos por correo')] },
+  { re: /chat|visitante/, va: 'chatweb', vista: 'chatweb' },
+  { re: /agenda|reserva|\bcitas?\b|visitas?\b|calendario/, va: 'agenda', vista: 'agenda' },
+  { re: /whatsapp|conversaci|mensaje/, va: 'convs', vista: 'convs' },
+  { re: /correo|bandeja|buzon/, va: 'correo', vista: 'correo' },
+  { re: /lead|embudo|cliente|contacto|seguimiento/, va: 'embudo', vista: 'embudo' },
+  { re: /latido|cifra|resumen|estadistic|numeros|grafic|mapa|metrica|que preguntan/, va: 'latido', vista: 'latido' },
+  { re: /integraci|conexion|conectar|canal(es)?\b/, si: () => asisVe('conexiones'), no: 'Cada canal se conecta desde su pantalla (WhatsApp, Formularios, Agenda…). El correo, los avisos y tus clientes, en Configuración.', accNo: () => asisIr('ajustes', 'Ir a Configuración'), vista: 'conexiones' },
+  { re: /asistente|agente/, si: () => asisVe('asistente'), no: 'Tu asistente contesta solo a quien escribe. En WhatsApp lees lo que dice y lo paras con quien quieras; en el Latido ves todo lo que ha hecho.', accNo: () => [...(asisVe('convs') ? asisIr('convs', 'Ir a WhatsApp') : []), ...asisIr('latido', 'Ir al Latido')], vista: 'asistente' },
+  { re: /ajuste|configura/, vista: 'ajustes' }
 ];
 // Logotipo oficial (la «S» de simpliaspain.com) y los iconos de la portada del asistente.
 const SX_LOGO = '<span class="sx-mini" aria-hidden="true"><b>Simplia</b><b>Spain</b></span>';   // el logotipo de SimpliaSpain, en pequeño (01/12: nada de la «S» sola)
@@ -24635,11 +24816,11 @@ const ASIS_ICO = {
   ir: '<path d="M7 17 17 7M9 7h8v8"/>'
 };
 const asisIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ASIS_ICO[k]}</svg>`;
-const ASIS_OPCIONES = [['hoy', '¿Qué tengo para hoy?'], ['visita', '¿Cuándo es la próxima visita?'], ['valor', '¿Cuánto ha traído el asistente?'], ['falta', 'Responder lo que le falta al asistente'], ['guia', 'Ver las guías de ayuda']];
-// Los planes públicos no tienen «Puesta a punto»: ven las guías; las empresas de siempre, como estaba.
-const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k !== (typeof PL !== 'undefined' && PL.ver ? 'falta' : 'guia'));
+const ASIS_OPCIONES = [['hoy', '¿Qué tengo para hoy?'], ['visita', '¿Cuándo es la próxima visita?'], ['valor', '¿Cuánto ha traído el asistente?'], ['falta', 'Responder lo que le falta al asistente'], ['guia', 'Ver las guías de ayuda'], ['ir', '¿Qué puedo hacer en esta pantalla?']];
+// Los planes públicos no tienen «Puesta a punto» con preguntas: ven las guías; las empresas de siempre, solo si llevan Correo (de ahí salen).
+const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver && correoPermitido() && !plCorreoDelPlan() : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
 /* 09/12 (usuario): «Pregúntame» hace de ayuda. Si la pregunta es de un tema con guía en la web, ofrece abrirla;
-   si es un «cómo hago…» (AYUDA_COMO), da los pasos aquí. Las guías: web /ayuda/<slug> (las mismas de «Ver guía»). */
+   si es un «cómo hago…» (ASIS_TEMAS), da los pasos aquí. Las guías: web /ayuda/<slug> (las mismas de «Ver guía»). */
 const ASIS_GUIAS = !PLANES_ABIERTOS ? [] : [   // en producción no hay guías hasta que la web las tenga
   [/whatsapp/, 'whatsapp', 'Conecta tu WhatsApp'],
   [/meta ads|facebook|instagram|anuncio/, 'meta-ads', 'Formularios de Meta Ads'],
@@ -24650,33 +24831,20 @@ const ASIS_GUIAS = !PLANES_ABIERTOS ? [] : [   // en producción no hay guías h
   [/chat|script|wordpress|wix|webflow|pegar|linea|en mi web|en tu web/, 'chat-web', 'El chat en tu web'],
   [/alta|empezar|lo que sabe|revisar|mi web|tu web|agente|asistente/, 'alta', 'Alta y revisar tu asistente']
 ];
-function asisAyuda(q, r){
-  if (PLANES_ABIERTOS && /guia|ayuda|manual|tutorial|instrucciones/.test(q) && !r){
-    const g = ASIS_GUIAS.find(([re]) => re.test(q));
+function asisGuia(q){
+  if (PLANES_ABIERTOS && /\bguias?\b|manual|tutorial|\bver ayuda\b/.test(q)){
+    const g = ASIS_GUIAS.find(([re]) => re.test(q.replace(/guias? de ayuda/, '')));
     return { txt: g ? `Esta guía lo explica paso a paso: «${g[2]}».` : 'Aquí están todas las guías, paso a paso: alta, chat en tu web, WhatsApp, correo, agenda, Excel de clientes y plan.',
       acc: g ? [{ t: 'Abrir la guía', hacer: { guia: g[1] } }, { t: 'Todas las guías', hacer: { guia: '' } }] : [{ t: 'Abrir las guías', hacer: { guia: '' } }] };
   }
-  if (!r && /cookie/.test(q) && phActiva()) return { txt: `Las cookies de análisis están ${phDecision() === 'si' ? 'aceptadas' : phDecision() === 'no' ? 'rechazadas' : 'sin decidir'}.`, acc: [{ t: 'Cambiar', hacer: { cookies: true } }] };
-  if (!r){
-    // «Cómo hago…»: el que comparte más palabras con la pregunta
-    const pal = new Set(q.split(/[^a-z0-9ñ]+/).filter(w => w.length > 3));
-    let mejor = null, nota = 1;
-    for (const [t, pasos] of AYUDA_COMO){
-      const n = coNorm(t).split(/[^a-z0-9ñ]+/).filter(w => w.length > 3 && pal.has(w)).length;
-      if (n > nota){ nota = n; mejor = [t, pasos]; }
-    }
-    if (mejor) return { txt: `${mejor[0]}:` + mejor[1].map((x, k) => `\n${k + 1}. ${x}`).join('') };   // los pasos ya bastan: sin guía
-  }
-  const g = ASIS_GUIAS.find(([re]) => re.test(q));
-  if (g && !(r?.acc || []).some(a => a.hacer?.guia !== undefined))
-    r = r ? { ...r, acc: [...(r.acc || []), { t: 'Ver la guía', hacer: { guia: g[1] } }] } : { txt: `Te lo explica esta guía paso a paso: «${g[2]}».`, acc: [{ t: 'Abrir la guía', hacer: { guia: g[1] } }] };
-  return r;
+  if (/cookie/.test(q) && phActiva()) return { txt: `Las cookies de análisis están ${phDecision() === 'si' ? 'aceptadas' : phDecision() === 'no' ? 'rechazadas' : 'sin decidir'}.`, acc: [{ t: 'Cambiar', hacer: { cookies: true } }] };
+  return null;
 }
 function asisPortada(){
   return `<div class="asis-hola" id="asis-hola">
     <span class="sx-marca grande" aria-hidden="true">Simplia<span>Spain</span></span>
     <h3>¿En qué te ayudo?</h3>
-    <button type="button" class="asis-pri" data-asisq="ayuda">${asisIco('ir')}<span><b>Buscar un apartado</b><span>Dime qué quieres hacer y te llevo.</span></span></button>
+    <button type="button" class="asis-pri" data-asisq="ayuda">${asisIco('ir')}<span><b>Te digo cómo se hace</b><span>Dime qué quieres hacer y te llevo.</span></span></button>
     <div class="asis-ops">${asisOpciones().map(([k, t]) => `<button type="button" data-asisq="${esc(t)}">${asisIco(k)}<span>${esc(t)}</span></button>`).join('')}</div>
   </div>`;
 }
@@ -24690,9 +24858,9 @@ function asisMarcar(){
         <button type="button" id="asis-nueva" aria-label="Nueva conversación" data-tip="Nueva conversación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
         <button type="button" id="asis-x" aria-label="Cerrar" data-tip="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
       <div class="asis-msgs" id="asis-msgs" aria-live="polite">${asisPortada()}</div>
-      <form class="asis-pie" id="asis-f"><div class="asis-in"><input id="asis-in" autocomplete="off" placeholder="Pregunta lo que quieras sobre tu panel…" aria-label="Pregunta">
+      <form class="asis-pie" id="asis-f"><div class="asis-in"><input id="asis-in" autocomplete="off" maxlength="300" placeholder="Pregunta lo que quieras sobre tu panel…" aria-label="Pregunta">
         <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
-        <p class="asis-aviso">La IA puede cometer errores.${phActiva() ? ' · <button type="button" class="cr-link" data-phcambiar>Cookies</button>' : ''}</p></form>
+        ${ASIS_IA || phActiva() ? `<p class="asis-aviso">${[ASIS_IA && 'La IA puede cometer errores.', phActiva() && '<button type="button" class="cr-link" data-phcambiar>Cookies</button>'].filter(Boolean).join(' · ')}</p>` : ''}</form>
     </section>`);
   $('#asis-btn').addEventListener('click', () => asisAbrir(!ASIS.abierto));
   $('#asis-nav')?.addEventListener('click', () => asisAbrir(!ASIS.abierto));   // 02/12: el asistente en el menú (opción A)
@@ -24710,17 +24878,27 @@ function asisMarcar(){
   $('#asis-msgs').addEventListener('click', e => {
     const q = e.target.closest('[data-asisq]');
     if (q){
-      if (q.dataset.asisq === 'ayuda'){ $('#asis-hola')?.remove(); asisDecir('el', 'Dime qué quieres hacer. Por ejemplo: «cambiar el horario», «ver los leads de hoy» o «dónde están las fotos».'); $('#asis-in').focus(); return; }
+      if (q.dataset.asisq === 'ayuda'){ $('#asis-hola')?.remove(); asisDecir('el', 'Dime qué quieres hacer. Por ejemplo: «cambiar el horario», «parar al asistente con una persona» o el nombre de un lead.'); $('#asis-in').focus(); return; }
       return asisPreguntar(q.dataset.asisq);
     }
     const pb = e.target.closest('[data-asisprop]'); if (pb) return asisConfirmar(pb.dataset.asisprop, pb.dataset.v === 'si');
     const b = e.target.closest('[data-asis]'); if (b) asisHacer(JSON.parse(b.dataset.asis));
   });
 }
+// Al cambiar de empresa: lo hablado, lo propuesto y lo que aún se esté contestando es de la anterior.
+function asisReiniciar(){
+  ASIS.gen++; ASIS.datos = null; ASIS.hist = []; ASIS.props.clear();
+  if ($('#asis-msgs')) $('#asis-msgs').innerHTML = asisPortada();
+  if (ASIS.abierto) asisAbrir(false);
+}
 function asisAbrir(si){
   ASIS.abierto = si; $('#asis').hidden = !si; $('#asis-btn').setAttribute('aria-expanded', String(si));
   const nav = $('#asis-nav'); if (nav){ nav.setAttribute('aria-expanded', String(si)); nav.classList.toggle('on', si); }
-  if (si) setTimeout(() => $('#asis-in')?.focus(), 60);
+  if (si){
+    if ($('#asis-hola')) $('#asis-hola').outerHTML = asisPortada();
+    waPausaCargar().catch(() => {});   // para decir cuánto se calla el asistente en esta empresa
+    setTimeout(() => $('#asis-in')?.focus(), 60);
+  }
 }
 function asisDecir(quien, txt, acciones, propuestas){
   ASIS.hist.push({ quien, txt });
@@ -24761,23 +24939,28 @@ function asisCerrarAnimado(){
 async function asisHacer(h){
   if (h.guia !== undefined){ if (PLANES_ABIERTOS) window.open(PL_AYUDA_BASE + h.guia, '_blank', 'noopener'); return; }
   if (h.cookies){ asisAbrir(false); phGuardar(null); phAviso(); return; }
-  if (h.ir && h.sel === 'Horario de tu equipo' && plHorarioEnAgenda()){ asisCerrarAnimado(); return plIrHorario(); }
+  if (h.pregunta) return asisPreguntar(h.pregunta);
+  // Con setTimeout: el mismo clic, al llegar al documento, cerraría lo que se abre.
+  if (h.avisos){ asisCerrarAnimado(); setTimeout(() => avpAbrirCaja(true), 0); return; }
+  if (h.fallo){ asisCerrarAnimado(); const b = $('#fallo'); return b ? setTimeout(() => b.click(), 0) : coAviso('Escríbenos a info@simpliaspain.com.'); }
+  if (h.conex){ asisCerrarAnimado(); return plIrConexiones(h.conex); }
+  if (h.publicar){ asisCerrarAnimado(); return plIrPublicar(); }
+  if (h.ir === 'ajustes' && h.aj){
+    asisCerrarAnimado();
+    if (h.sel === 'Horario de tu equipo' && plHorarioEnAgenda()) return plIrHorario();
+    if (VISTA !== 'ajustes'){ AJ_TAB = h.aj; AJ_LISTA = false; await irA('ajustes'); if (VISTA !== 'ajustes') return; }
+    return ajIrA(h.aj, h.sel || '');
+  }
   if (h.ir){
     asisCerrarAnimado();
-    if (h.aj){ AJ_TAB = h.aj; AJ_LISTA = false; }
     if (h.vista){
       // Las vistas que repetían una etapa ya no existen: van a su etapa (01/12).
       const comoEtapa = { clientes: 'ganado', perdidos: 'perdido', visitas: 'visito' }[h.vista];
       if (comoEtapa){ CRM.vista = 'todos'; CRM.etapa = comoEtapa; } else { CRM.vista = h.vista; CRM.etapa = null; }
+      Object.assign(CRM, { busca: h.busca || '', canal: [], servicio: [], centro: [], periodo: 0, lim: 50 });
     }
-    if (h.busca !== undefined){ CRM.busca = h.busca; }
     await irA(h.ir);
-    if (h.sel) setTimeout(() => {
-      const el = h.sel.startsWith('#') ? $(h.sel) : [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === h.sel);
-      const p = el?.closest('.panel') || el; if (!p) return;
-      p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
-      p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
-    }, 700);
+    if (h.ficha && VISTA === 'embudo') crmAbrir(h.ficha);
   }
   if (h.cuestionario){
     if (!CO.real || CO.real.slug !== crSlug()){ await irA('ajustes'); await coCargarReal?.(); }
@@ -24785,14 +24968,15 @@ async function asisHacer(h){
   }
 }
 async function asisPreguntar(t){
+  const gen = ASIS.gen;
   $('#asis-hola')?.remove();
   const previo = ASIS.hist.slice(-6);   // lo hablado antes de esta pregunta
   asisDecir('yo', t);
-  const q = crmNorm(t);
+  const q = asisNorm(t);
   const pensando = asisDecir('el', ''); pensando.innerHTML = '<span class="asis-esc" aria-label="Pensando"><i></i><i></i><i></i></span>';
   let r;
-  try { r = await asisLocal(q, t); } catch (e) { r = null; }
-  try { r = asisAyuda(q, r) || r; } catch (e) { /* sigue sin ayuda */ }
+  try { r = asisGuia(q) || await asisLocal(q, t); }
+  catch (e) { r = ASIS_SIN_DATOS; reportar('asistente_panel', 'El asistente del panel ha fallado al contestar', { error: String(e?.message || e).slice(0, 200) }); }
   if (!r && ASIS_IA && supabase.functions?.invoke){
     try {
       const { data, error } = await supabase.functions.invoke('asistente-panel', { body: { pregunta: t, vista: VISTA, historial: previo } });
@@ -24800,9 +24984,12 @@ async function asisPreguntar(t){
         prop: veEscritura() && Array.isArray(data.propuestas) ? data.propuestas : [] };
     } catch (e) { /* sin la función: se dice abajo */ }
   }
+  if (gen !== ASIS.gen) return;   // se ha cambiado de empresa mientras contestaba
   pensando.remove(); ASIS.hist.pop();
-  if (!r) r = { txt: 'Eso no lo sé responder desde aquí. Puedo decirte dónde está un ajuste, qué tienes para hoy o cuándo es la próxima visita' + (PLANES_ABIERTOS ? ', o abrirte las guías' : '') + '. Para lo demás, escribe a SimpliaSpain.',
-    acc: PLANES_ABIERTOS ? [{ t: 'Abrir las guías', hacer: { guia: '' } }] : [] };
+  if (!r){
+    const p = asisParecidos(q);
+    r = { txt: 'Eso no lo sé responder desde aquí. ' + (p.length ? '¿Es alguna de estas cosas?' : `Prueba con otras palabras o ${ASIS_ESCRIBE}.`), acc: p.length ? p : [ASIS_FALLO, ...(PLANES_ABIERTOS ? [{ t: 'Abrir las guías', hacer: { guia: '' } }] : [])] };
+  }
   asisDecir('el', r.txt, r.acc, r.prop);
 }
 // Confirmar o cancelar un cambio propuesto por el asistente. Lo hace el panel, como el botón «Mover».
@@ -24815,6 +25002,7 @@ async function asisConfirmar(id, si){
   if (!veEscritura()){ card.querySelector('.asis-propb').textContent = 'Con esta cuenta solo se puede consultar'; return; }
   // Los leads cargados, para que el cambio llegue también a la ficha (mt_mover_lead).
   if (!LEADS.some(l => l.id === pr.lead_id)){ const a = await supabase.rpc('mt_mis_leads'); if (a?.data) LEADS = a.data; }
+  if (ASIS.props.get(id) !== pr) return;   // se ha cambiado de empresa mientras tanto
   const k = 'w' + pr.lead_id;
   await embMover(k, pr.etapa);
   const ok = EMB_MARCAS.get(embClave(k))?.etapa === pr.etapa;
@@ -24830,43 +25018,196 @@ async function asisPropuestaLocal(original){
   const etapa = ASIS_ETAPA_PALABRA.find(([re]) => re.test(crmNorm(m[6])))?.[1];
   if (!etapa) return null;
   if (!veEscritura()) return { txt: 'Con esta cuenta solo se puede consultar: no puedes mover leads.' };
-  if (!LEADS.length){ const a = await supabase.rpc('mt_mis_leads'); if (a?.data) LEADS = a.data; }
+  if (!(await asisCargar())) return ASIS_SIN_DATOS;
   const q = crmNorm(m[3].replace(/^(el|la|lead)\s+/i, ''));
   const c = LEADS.filter(l => crmNorm(l.nombre).includes(q));
   if (!c.length) return { txt: `No encuentro a «${m[3]}» entre tus leads de WhatsApp. Prueba con el nombre como sale en Leads.` };
   if (c.length > 1) return { txt: `Hay ${c.length} con ese nombre: ${c.slice(0, 3).map(l => l.nombre).join(', ')}${c.length > 3 ? '…' : ''}. Dime el nombre completo.` };
   return { txt: `¿Lo cambio? Confírmalo abajo.`, prop: [{ tipo: 'mover_lead', lead_id: c[0].id, nombre: c[0].nombre, etapa }] };
 }
+/* ---------- entender la pregunta y montar la respuesta (sin IA) ---------- */
+const asisNorm = t => crmNorm(t).replace(/[¿?¡!.,;:«»"'()]/g, ' ')
+  .replace(/\b(wasaps?|wassaps?|guasaps?|whats ?apps?|whatsaps?|wsp|wpp)\b/g, 'whatsapp').replace(/\b(e ?-?mails?|mails?|correos|gmail|hotmail)\b/g, 'correo')
+  .replace(/\s+/g, ' ').trim();
+// ¿Tiene esta empresa esa pantalla? Manda el menú, que ya sale según el plan.
+const asisVe = v => { const b = document.querySelector(`nav button[data-v="${v}"]`); return !!b && !b.hidden && !plFueraDelPlan(v) && (!['correo', 'idealista'].includes(v) || correoPermitido()); };
+const asisV = x => typeof x === 'function' ? x() : x;
+function asisNoTiene(t){
+  const nombre = t.nombre || AYUDA_PESTANAS[t.va]?.[0] || 'eso', m = t.mod || PL_MODULO_VISTA[t.va];
+  const p = !PL.ver ? null : t.modEquipo ? 'red' : m && (PL.info?.planes || []).find(x => x.codigo !== PL.info.plan && Array.isArray(x.modulos) && x.modulos.includes(m))?.codigo;
+  if (p) return { txt: `«${nombre}» va en el plan ${PL_PLAN[p]}.`, acc: asisIr('plan', 'Ver los planes') };
+  return { txt: `Tu cuenta no tiene «${nombre}». Si lo quieres, ${ASIS_ESCRIBE}.` };
+}
+const ASIS_CX_MOD = { formularios: 'formularios_web', meta: 'formularios_ads', agenda: 'agenda', crm: 'conecta_crm', clientes: 'socios' };
+const asisBusca = q => ASIS_TEMAS.find(x => (!x.cuando || x.cuando()) && x.re.test(q));
+async function asisTema(q){
+  const t = asisBusca(q); if (!t) return null;
+  if (t.va && !asisVe(t.va)) return asisNoTiene(t);
+  if (t.cx && PL.ver && PL.info?.plan !== 'a_medida'){   // en los planes, cada conexión sale o no según lo que trae
+    const m = ASIS_CX_MOD[t.cx];
+    if (!cxEnPantallas() || m && !cxMod(m)) return asisNoTiene({ ...t, mod: m });
+    if (!PL.conex) await cxCargar(PL.slug);
+    if (PL.conex && !cxFilas().some(f => f.id === t.cx)) return asisNoTiene({ ...t, mod: m });
+  }
+  if (t.mod && PL.ver && !cxMod(t.mod)) return asisNoTiene(t);
+  if (t.si && !t.si()) return t.modEquipo && PL.ver ? asisNoTiene(t) : { txt: asisV(t.no), acc: asisV(t.accNo) };
+  if (t.vista){ const [n, d] = AYUDA_PESTANAS[t.vista]; return { txt: `${n}. ${d}`, acc: t.vista === VISTA ? [] : asisIr(t.vista) }; }
+  const pasos = asisV(t.pasos), fin = asisV(t.fin);
+  const txt = pasos ? (pasos.length > 1 ? `${t.t}:` + pasos.map((x, k) => `\n${k + 1}. ${x}`).join('') : pasos[0]) + (fin ? `\n${fin}` : '') : asisV(t.txt);
+  return { txt, acc: [...(asisV(t.acc) || []), ...(t.g && PLANES_ABIERTOS ? [{ t: 'Ver la guía', hacer: { guia: t.g } }] : [])] };
+}
+// Sin respuesta: los temas que más palabras comparten con la pregunta, para pulsarlos.
+function asisParecidos(q){
+  const raiz = w => w.slice(0, 5), pal = new Set(q.split(' ').filter(w => w.length > 3).map(raiz));
+  return ASIS_TEMAS.filter(x => x.t && (!x.cuando || x.cuando()) && (!x.va || asisVe(x.va)) && (!x.si || x.si())).map(x => [x.t, asisNorm(x.t).split(' ').filter(w => w.length > 3 && pal.has(raiz(w))).length])
+    .filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => ({ t, hacer: { pregunta: t } }));
+}
+/* ---------- los datos de la empresa abierta: los mismos que enseña Leads ---------- */
+const ASIS_SIN_DATOS = { txt: 'No he podido leer tus datos ahora mismo. Prueba otra vez en un momento.' };
+const asisLee = fn => supabase.rpc(fn).then(x => x, () => ({ error: true }));
+async function asisCargar(){
+  const slug = TENANT?.slug, gen = ASIS.gen;
+  if (VISTA === 'embudo' && $('#emb-tablero') && LEADS.length) return true;   // ya están al día en pantalla
+  if (ASIS.datos?.slug === slug && Date.now() - ASIS.datos.t < 30000 && LEADS.length) return true;
+  const [a, e, ci, mk, sg] = await Promise.all([asisLee('mt_mis_leads'), asisLee('mt_mi_lista_espera'), asisLee('mt_mis_citas'), asisLee('mt_embudo_marcas_leer'), sgLeer()]);
+  if (gen !== ASIS.gen || !a || a.error || ci?.error || mk?.error) return false;
+  LEADS = a.data || []; EMB_CITAS = ci?.data || []; embPonerMarcas(mk); aplicaEspera(e); sgPoner(sg);
+  ASIS.esperaMal = !!e?.error && !sinFuncion(e.error, 'mt_mi_lista_espera');
+  embCargarCorreo();   // quien escribe por correo también es un lead: se espera un poco a que llegue
+  for (let i = 0; i < 25 && CO.realPedidoPara === crSlug() && CO.realEstado === 'cargando'; i++) await new Promise(r => setTimeout(r, 200));
+  if (gen !== ASIS.gen) return false;
+  ASIS.datos = { slug, t: Date.now() };
+  return true;
+}
+const asisQuien = p => p.nombre || p.email || telVer(p.tel) || 'sin nombre';
+const asisNombres = (l, n = 3) => l.slice(0, n).map(asisQuien).join(', ') + (l.length > n ? '…' : '');
+const asisDeVista = k => crmPersonas().filter(CRM_VISTAS.find(x => x[0] === k)[2]);
+const asisN = (n, uno, varios) => `${nf.format(n)} ${n === 1 ? uno : varios}`;
+const asisLeads = (vista, t) => ({ t, hacer: { ir: 'embudo', vista } });
+// Las visitas, una por persona y hora (Cal.com manda dos filas) y sin las canceladas: como en Agenda.
+async function asisCitas(){
+  const r = await asisLee('mt_mis_citas'); if (!r || r.error) return null;
+  const m = new Map();
+  for (const c of r.data || []){
+    const ini = c.cuando ?? c.inicio; if (!ini) continue;
+    const k = [c.user_ref || c.telefono || c.email || c.nombre, c.centro || '', ini].join('|'), mal = /CANCEL|REJECT/i.test(c.evento || '') || c.estado === 'cancelada';
+    const ya = m.get(k); if (!ya) m.set(k, { ...c, ini: new Date(ini).getTime(), mal }); else if (mal) ya.mal = true;
+  }
+  return [...m.values()].filter(c => !c.mal).sort((a, b) => a.ini - b.ini);
+}
+const asisDia = t => new Date(t).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
+const asisCita = (c, dia) => `${dia ? asisDia(c.ini) + ', ' : ''}${crmHora(c.ini)}, ${c.nombre || 'un contacto'}${c.centro ? ' en ' + c.centro : ''}`;
+const asisMas = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+// «ayer», «la semana pasada», «este mes»… → [desde, hasta, cómo se dice, si ya pasó]
+function asisRango(q){
+  const hoy = hoyMadrid(), lunes = asisMas(hoy, -((new Date(hoy + 'T12:00:00Z').getUTCDay() + 6) % 7)), mes = hoy.slice(0, 8);
+  const fin = asisMas(mes + '01', -1), sig = asisMas(mes + '28', 4).slice(0, 8);   // el último día del mes pasado y el mes que viene
+  return /pasado manana/.test(q) ? [asisMas(hoy, 2), asisMas(hoy, 2), 'Pasado mañana'] : /(anteayer|antes de ayer)/.test(q) ? [asisMas(hoy, -2), asisMas(hoy, -2), 'Anteayer', true] : /\bayer\b/.test(q) ? [asisMas(hoy, -1), asisMas(hoy, -1), 'Ayer', true]
+    : /semana (pasada|anterior)/.test(q) ? [asisMas(lunes, -7), asisMas(lunes, -1), 'La semana pasada', true] : /mes (pasado|anterior)/.test(q) ? [fin.slice(0, 8) + '01', fin, 'El mes pasado', true]
+    : /\bhoy\b|esta (manana|tarde|noche)/.test(q) ? [hoy, hoy, 'Hoy'] : /\bmanana\b/.test(q) ? [asisMas(hoy, 1), asisMas(hoy, 1), 'Mañana']
+    : /fin de semana pasado|finde pasado/.test(q) ? [asisMas(lunes, -2), asisMas(lunes, -1), 'El fin de semana pasado', true] : /fin de semana|\bfinde\b/.test(q) ? [asisMas(lunes, 5), asisMas(lunes, 6), 'Este fin de semana']
+    : /semana (que viene|proxima)|(proxima|siguiente) semana/.test(q) ? [asisMas(lunes, 7), asisMas(lunes, 13), 'La semana que viene'] : /semana/.test(q) ? [lunes, asisMas(lunes, 6), 'Esta semana'] : /mes que viene|(proximo|siguiente) mes/.test(q) ? [sig + '01', sig + '31', 'El mes que viene'] : /\bmes\b/.test(q) ? [mes + '01', mes + '31', 'Este mes'] : null;
+}
+async function asisVisitas(q){
+  const l = await asisCitas(); if (!l) return ASIS_SIN_DATOS;
+  const abrir = asisIr('agenda', 'Abrir la agenda'), hoy = hoyMadrid();
+  const fut = l.filter(c => c.ini > Date.now());
+  if (/proxim[ao]s? (visita|cita)|siguiente (visita|cita)|cuando/.test(q)) return fut.length
+    ? { txt: `La próxima visita es el ${asisDia(fut[0].ini)} a las ${crmHora(fut[0].ini)}, con ${fut[0].nombre || 'un contacto'}${fut[0].centro ? ' en ' + fut[0].centro : ''}.`, acc: abrir } : { txt: 'No hay ninguna visita pendiente ahora mismo.', acc: abrir };
+  const sem = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'].findIndex(d => q.split(' ').includes(d)), antes = /\btuv|hubo|habido|pasado/.test(q),
+    alDia = asisMas(hoy, (sem - new Date(hoy + 'T12:00:00Z').getUTCDay() + 7) % 7 - (antes ? 7 : 0));
+  const [d1, d2, nombre, paso] = sem > -1 ? [alDia, alDia, `El ${asisDia(alDia + 'T12:00:00Z')}`, antes] : asisRango(q) || [null, null, ''];
+  const en = d1 ? l.filter(c => { const d = crmDiaMadrid(c.ini); return d >= d1 && d <= d2; }) : fut;
+  if (!en.length) return { txt: d1 ? `${nombre} no ${paso ? 'hubo' : 'hay'} ninguna visita.` : 'No hay ninguna visita pendiente ahora mismo.', acc: abrir };
+  const quedan = en.filter(c => c.ini > Date.now()), ver = quedan.length ? quedan : en;
+  return { txt: (d1 ? `${nombre} ${paso ? 'hubo' : 'hay'} ${asisN(en.length, 'visita', 'visitas')}${!paso && quedan.length !== en.length ? `; ${quedan.length === 1 ? 'queda' : 'quedan'} ${quedan.length}` : ''}:` : `Hay ${asisN(en.length, 'visita pendiente', 'visitas pendientes')}:`)
+    + ver.slice(0, 5).map(c => '\n· ' + asisCita(c, d1 !== d2 || !d1)).join('') + (ver.length > 5 ? `\nY ${ver.length - 5} más.` : ''), acc: abrir };
+}
+// Buscar a alguien por nombre, correo o teléfono y contar cómo está
+async function asisPersona(nom, callado){
+  const n = asisNorm(nom), num = nom.replace(/\D/g, ''); if (n.length < 3) return null;
+  if (!asisVe('embudo')) return null;
+  if (!(await asisCargar())) return callado ? null : ASIS_SIN_DATOS;
+  const c = crmPersonas().filter(p => (p.nombre && ` ${asisNorm(p.nombre)}`.includes(' ' + n)) || (n.includes('@') && crmNorm(p.email) === crmNorm(nom).trim()) || (num.length >= 6 && String(p.tel || '').replace(/\D/g, '').includes(num)));
+  if (!c.length) return callado ? null : { txt: `No encuentro a «${nom}» en tus leads. Prueba con el nombre como sale en Leads, su correo o su teléfono.`, acc: asisIr('embudo', 'Ir a Leads') };
+  if (c.length > 1) return { txt: `Hay ${c.length} que encajan: ${asisNombres(c, 4)}`, acc: [{ t: 'Verlos en Leads', hacer: { ir: 'embudo', vista: 'todos', busca: nom } }] };
+  const p = c[0], sig = crmSig(p);
+  return { txt: `${asisQuien(p)} está en «${CRM_NOMBRE[crmEtapa(p)] || 'Leads'}».${p.que ? ` Busca: ${p.que}.` : ''}${p.tel || p.email ? '\n' + [telVer(p.tel), p.email].filter(Boolean).join(' · ') : ''}${sig.urg > -1 && sig.txt ? `\nSiguiente paso: ${sig.txt}.` : p.cerrado ? '' : '\nNo tiene siguiente paso apuntado.'}`,
+    acc: [{ t: 'Abrir su ficha', hacer: { ir: 'embudo', vista: 'todos', ficha: p.k } }] };
+}
+async function asisUso(){
+  if (!PL.ver) return null;   // sin plan público: lo contesta el tema «Mi plan y mis facturas»
+  const slug = PL.slug, i = await plRpc('mt_mi_plan', { p_slug: slug }); if (!i.ok || PL.slug !== slug) return ASIS_SIN_DATOS;
+  const u = plUsoDatos(i, i.plan);
+  return { txt: `Tienes el plan ${PL_PLAN[i.plan] || i.nombre || ''}. ` + (u.lim == null ? `Este mes llevas ${plMil(u.us)} ${u.que}.` : `Este mes llevas ${plMil(u.us)} de ${plMil(u.lim)} ${u.que} y te quedan ${plMil(u.quedan)}. El día 1 vuelven a empezar.`),
+    acc: asisIr('plan', 'Plan y uso') };
+}
+async function asisPiden(){
+  if (!asisVe('chatweb')) return { txt: 'Cuando alguien pide hablar con una persona, tu equipo recibe un aviso. La conversación está en WhatsApp.', acc: asisVe('convs') ? asisIr('convs', 'Ir a WhatsApp') : [] };
+  const r = await plRpc('mt_mis_chats_web', { p_slug: PL.slug, p_desde: null, p_limite: 100 }); if (!r.ok) return ASIS_SIN_DATOS;
+  const l = (r.conversaciones || []).filter(c => c.espera || (c.en_linea && c.pide));
+  return { txt: l.length ? `En el chat de tu web ${l.length === 1 ? 'hay 1 persona esperando' : `hay ${l.length} personas esperando`}: ${l.slice(0, 3).map(c => c.lead?.nombre || c.lead?.email || 'un visitante').join(', ')}. Ábrela y pulsa «Tomar el control».` : 'Ahora mismo nadie está esperando a una persona en el chat de tu web.', acc: asisIr('chatweb', 'Ir a Chat web') };
+}
 async function asisLocal(q, original){
   // Cambios: solo propuestas para confirmar (nunca se hacen solos).
   const pr = await asisPropuestaLocal(original); if (pr) return pr;
-  // 1) Datos de la cuenta.
-  if (/hoy|pendiente|toca|llamar/.test(q) && /lead|hoy|tengo|toca|llamar|pendiente/.test(q)){
-    if (!LEADS.length) { const a = await supabase.rpc('mt_mis_leads'); if (a?.data) LEADS = a.data; }
-    const p = crmPersonas(), hoy = p.filter(x => crmSig(x).urg >= 1), venc = hoy.filter(x => crmSig(x).urg === 2).length;
-    return { txt: hoy.length ? `Tienes ${hoy.length} ${hoy.length === 1 ? 'persona' : 'personas'} para hoy${venc ? `, ${venc} con el seguimiento vencido` : ''}. Las primeras: ${hoy.slice(0, 3).map(x => x.nombre || x.email || telVer(x.tel)).join(', ')}.` : 'Hoy no tienes ningún seguimiento ni visita pendiente.',
-      acc: [{ t: 'Ver «Para hoy»', hacer: { ir: 'embudo', vista: 'hoy' } }] };
+  // Trato
+  if (/^(hola|buenas|buenos dias|hey|que tal)( (que tal|buenas|tardes|noches|simplia|asistente))*$/.test(q)) return { txt: 'Hola. Dime qué quieres hacer o qué quieres saber de tu cuenta.' };
+  if (/^(vale |ok |perfecto |genial |estupendo )?((muchas |mil )?gracias|perfecto|genial|vale|ok|okey|estupendo)( (por todo|por la ayuda|a ti|simplia|asistente))?$/.test(q)) return { txt: 'De nada. Aquí estoy si necesitas algo más.' };
+  if (/^(ayuda|ayudame|necesito ayuda|no se( que (hacer|preguntar))?)$|quien eres|que (sabes|puedes) hacer|en que (me )?(puedes )?ayud|para que sirves/.test(q)) return { txt: 'Te digo cómo se hace cada cosa del panel y te llevo hasta allí. También te cuento qué tienes para hoy, tus visitas, cómo va un lead (dime su nombre) y cuántos tienes. Puedo mover un lead de etapa si me lo pides: tú lo confirmas.' };
+  if (/(que es|para que (sirve|vale)|que (puedo )?(hago|hacer|se hace)|como funciona|explica\w*).*\b(aqui|est[ea] (pantalla|pagina|pestana|seccion|apartado)|esto)\b/.test(q) && AYUDA_PESTANAS[VISTA]) return { txt: `Estás en ${AYUDA_PESTANAS[VISTA].join('. ')}` };
+  const m = original.match(/^\s*¿?\s*(?:busca(?:r|me)?|encuentra|escr[ií]be(?:le)?(?= a)|ll[aá]ma(?:r|le)?(?= a)|contacta(?:r)?(?= con)|abre(?:me)? (?:a|la ficha)|(?:la )?ficha|qui[eé]n es|qu[eé] sabemos|c[oó]mo (?:va|est[aá])|qu[eé] (?:pasa|tal|hay) con|(?:dame |dime |cu[aá]l es |p[aá]same )?(?:el |los |la )?(?:tel[eé]fono|correo|datos|n[uú]mero) (?=del? ))\s*(?:de\s+|a\s+|con\s+)?(.+?)\s*[?.!]*$/i);
+  if (m){ const r = await asisPersona(m[1], !/^\s*(busca|encuentra)/i.test(original)); if (r) return r; }
+  // «Cómo…» y «quiero…» piden pasos; lo demás puede pedir un dato
+  const como = /^(como (?!(va|vamos)\b)|puedo|se puede|que (significa|quiere decir|es (un|una|el|la|los|las|eso|estar)\b)|quiero|quisiera|necesito|donde (se|puedo)|para (?!hoy))/.test(q);
+  if (!como){
+    if (asisVe('agenda') && (/quien viene|viene(n)? alguien/.test(q) || /(visita|cita)s?\b/.test(q)) && /viene|proxim|siguiente|cuando|ayer|hubo|tuv[eo]|hoy|manana|semana|finde|\bmes\b|pendiente|cuant|tengo|que (visita|cita)/.test(q) && !/cancel|anul|cambi|reagend|mover|vino|anad|apunt|calendario|horari|enlace/.test(q)) return asisVisitas(q);
+    if (/(pide|pedido|esperando|quiere|quien).*(persona|humano|alguien del equipo|atencion)/.test(q)) return asisPiden();
+    if (/cuant[oa]s? .*credito|credito.*(queda|gast|llevo|tengo)|(que|cual) .*\bplan\b.*(tengo|tenemos|es)|(que|cual) es mi plan|cuant.*(gastado|consumid|consumo)/.test(q)){ const u = await asisUso(); if (u) return u; }
+    if (asisVe('embudo')){
+      const hoy = /(que|quien|cuant|tengo|toca|hay).*\bhoy\b|para hoy|\bme toca\b|tareas|pendientes?$|^(como|que tal) (va|van|vamos)( todo| la cosa| el dia| hoy)?$/.test(q) && !/escrit|entrad|llegad|nuev|atendid|contestad|conversaci|chat|mensaje|correo|factura|whatsapp|formulario/.test(q);
+      let lista = /atendid|contestad/.test(q) ? null : hoy ? 'hoy' : /atrasad|vencid|retrasad/.test(q) ? 'atrasados' : /(lead|persona|contacto|quien|cual).*parad|parad[oa]s$/.test(q) ? 'parados' : /(sin|no tienen?) (el )?siguiente paso/.test(q) ? 'sinpaso' : /\b(mios|mis leads)\b/.test(q) && !/cuant/.test(q) ? 'mios'
+        : /lista de espera|en espera|esperando (hueco|despacho)|despacho libre/.test(q) ? 'espera' : /(lead|persona|contacto|gente|cliente).*(nuev|hoy|semana|entrad|llegad)|nuev[oa]s (lead|persona|contacto)|(quien|alguien).*(escrito|entrado)|escrito alguien/.test(q) ? 'nuevos' : null;
+      const valor = /(cuant|que).*(traido|aportado|valor|ganado|facturado|vendido|ventas)|clientes? (cerrad|ganad)|cuantos clientes/.test(q), perdidos = /(lead|persona|cliente|contacto|quien).*perdid/.test(q), total = /(cuant|numero de|total de).*(lead|persona|contacto|gente|perdid|client.*nuev)/.test(q) && !/atendid|contestad/.test(q);
+      if (lista || valor || total || perdidos){
+        if (!(await asisCargar())) return ASIS_SIN_DATOS;
+        const p = crmPersonas();
+        if (lista === 'espera'){ const n = esperando().length;
+          return ESPERA === null ? ASIS.esperaMal ? ASIS_SIN_DATOS : { txt: 'Tu cuenta no tiene lista de espera.' } : { txt: `${n ? `Hay ${asisN(n, 'persona', 'personas')} esperando un despacho libre.` : 'Ahora no hay nadie esperando un despacho libre.'} El asistente les avisa cuando queda uno.`, acc: [asisLeads('espera', 'Ver «En espera»')] }; }
+        if (lista && lista !== 'hoy' && lista !== 'nuevos' && !crmVistaSale(lista)) return { txt: 'Esa vista no está en tu cuenta. En Leads puedes usar «Para hoy» y «Nuevos».', acc: asisIr('embudo', 'Ir a Leads') };
+        if (lista === 'hoy'){
+          const h = asisDeVista('hoy'), at = SG.ok ? asisDeVista('atrasados') : [];
+          return { txt: !h.length && !at.length ? 'Hoy no tienes ningún seguimiento ni visita pendiente.' : (h.length ? `Tienes ${asisN(h.length, 'persona', 'personas')} para hoy: ${asisNombres(h)}.` : 'Para hoy no tienes nada.') + (at.length ? `\nY ${asisN(at.length, 'atrasada', 'atrasadas')}: ${asisNombres(at)}.` : ''),
+            acc: [asisLeads('hoy', 'Ver «Para hoy»'), ...(at.length ? [asisLeads('atrasados', 'Ver «Atrasados»')] : [])] };
+        }
+        if (lista === 'nuevos' && (valor || perdidos)) lista = null;   // «clientes nuevos», «perdidos hoy»: se contesta el total y se dice
+        const rango = asisRango(q), canal = /google|facebook|instagram|meta\b|idealista|fotocasa|portal|formulario|whatsapp|correo|\bchat\b|\bweb\b|canal/.test(q);
+        if (canal && (total || lista === 'nuevos')) return { txt: 'Por canal no te lo puedo decir desde aquí. En Leads, filtra por «Canal», o abre «De dónde vienen y cuántos alquilan», debajo de la lista.', acc: asisIr('embudo', 'Ir a Leads') };
+        if (rango && !valor && !perdidos && (total || lista === 'nuevos') && (rango[3] || rango[2] === 'Este mes')){
+          const l = p.filter(x => { const d = crmDiaMadrid(x.lead?.primera || x.ultima); return d >= rango[0] && d <= rango[1]; });
+          return { txt: l.length ? `${rango[2]} ${l.length === 1 ? 'llegó' : 'llegaron'} ${asisN(l.length, 'persona nueva', 'personas nuevas')}: ${asisNombres(l)}.` : `${rango[2]} no llegó nadie nuevo.`, acc: [asisLeads('todos', 'Ir a Leads')] };
+        }
+        if (lista === 'nuevos'){
+          const de = /\bhoy\b|esta (manana|tarde|noche)/.test(q), l = de ? p.filter(x => crmDiaMadrid(x.lead?.primera || x.ultima) === hoyMadrid()) : asisDeVista('nuevos');
+          return { txt: l.length ? `${de ? 'Hoy' : 'En los últimos 7 días'} ${l.length === 1 ? 'ha' : 'han'} llegado ${asisN(l.length, 'persona nueva', 'personas nuevas')}: ${asisNombres(l)}.` : de ? 'Hoy no ha llegado nadie nuevo.' : 'En los últimos 7 días no ha llegado nadie nuevo.', acc: [asisLeads('nuevos', 'Ver «Nuevos»')] };
+        }
+        if (lista){
+          const l = asisDeVista(lista), dias = asisN(SG.dias, 'día', 'días');
+          const [n, tit, nadie] = { atrasados: [asisN(l.length, 'persona', 'personas') + ' con el siguiente paso atrasado', 'Atrasados', 'No tienes a nadie atrasado.'], parados: [asisN(l.length, 'persona', 'personas') + ` sin movimiento en ${dias}`, 'Parados', `No hay nadie parado: todos se han movido en ${dias} o tienen algo pendiente.`],
+            sinpaso: [asisN(l.length, 'persona', 'personas') + ' sin siguiente paso', 'Sin siguiente paso', 'Todos tienen siguiente paso.'], mios: [asisN(l.length, 'lead abierto', 'leads abiertos') + ' a tu nombre', 'Míos', 'No tienes ningún lead a tu nombre. En la ficha, pulsa «Me lo quedo».'] }[lista];
+          return { txt: l.length ? `Hay ${n}: ${asisNombres(l)}.` : nadie, acc: [asisLeads(lista, `Ver «${tit}»`)] };
+        }
+        const de = k => p.filter(x => crmEtapa(x) === k).length;
+        if (perdidos) return { txt: de('perdido') ? `${rango ? 'Por fechas no lo separo. En total, tienes' : 'Tienes'} ${asisN(de('perdido'), 'lead perdido', 'leads perdidos')}: ${asisNombres(p.filter(x => crmEtapa(x) === 'perdido'))}.` : 'No tienes ningún lead perdido.', acc: [asisLeads('perdidos', 'Ver los perdidos')] };
+        if (valor) return { txt: `${rango ? 'Por fechas no lo separo. En total, tienes' : 'Tienes'} ${asisN(de('ganado'), 'cliente cerrado', 'clientes cerrados')}, que suman ${nf.format(embSumaMes(p))} € al mes (solo cuentan los que tienen la cuota apuntada).`, acc: [asisLeads('clientes', 'Ver los clientes')] };
+        const ab = asisDeVista('abiertos').length;
+        return { txt: `Tienes ${asisN(ab, 'lead abierto', 'leads abiertos')}: ${['pregunto', 'datos', 'visito'].map(k => `${de(k)} en «${CRM_NOMBRE[k]}»`).join(', ')}.\nAdemás, ${asisN(de('ganado'), 'cliente', 'clientes')} y ${asisN(de('perdido'), 'perdido', 'perdidos')}. Nuevos en 7 días: ${asisDeVista('nuevos').length}.`, acc: [asisLeads('abiertos', 'Ver los abiertos'), asisLeads('nuevos', 'Ver los nuevos')] };
+      }
+    }
   }
-  if (/proxima (visita|cita)|cuando.*(visita|cita)|siguiente (visita|cita)/.test(q)){
-    const { data } = await supabase.rpc('mt_mis_citas');
-    const c = (data || []).filter(x => x.inicio && !/CANCEL|REJECT/i.test(x.evento || '') && new Date(x.inicio) > Date.now()).sort((a, b) => new Date(a.inicio) - new Date(b.inicio))[0];
-    return c ? { txt: `La próxima visita es ${new Date(c.inicio).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })} a las ${crmHora(c.inicio)}, con ${c.nombre || 'un contacto'}${c.centro ? ' en ' + c.centro : ''}.`, acc: [{ t: 'Abrir la agenda', hacer: { ir: 'agenda' } }] }
-      : { txt: 'No hay ninguna visita pendiente ahora mismo.', acc: [{ t: 'Abrir la agenda', hacer: { ir: 'agenda' } }] };
-  }
-  if (/(cuanto|que).*(traido|aportado|valor|ganado|facturado)|clientes? (cerrados|ganados)/.test(q)){
-    if (!LEADS.length) { const a = await supabase.rpc('mt_mis_leads'); if (a?.data) LEADS = a.data; }
-    const p = crmPersonas(), g = p.filter(x => x.cerrado === 'ganado');
-    return { txt: `Con el asistente se han cerrado ${g.length} ${g.length === 1 ? 'cliente' : 'clientes'}, que suman ${nf.format(embSumaMes(p))} € al mes (con la cuota apuntada).`, acc: [{ t: 'Ver los clientes', hacer: { ir: 'embudo', vista: 'clientes' } }] };
-  }
-  if (/^(busca|buscar|encuentra|donde esta) /.test(q) && !/ajuste|configur/.test(q)){
-    const nom = original.replace(/^\s*(busca|buscar|encuentra|dónde está|donde esta)\s+(a\s+)?/i, '').trim();
-    if (nom) return { txt: `Busco «${nom}» en tus leads.`, acc: [{ t: 'Ver resultados', hacer: { ir: 'embudo', vista: 'todos', busca: nom } }] };
-  }
-  if (/responder|contestar|rellenar/.test(q) && /falta|pregunta/.test(q) || /^responder lo que le falta/.test(q)) return { txt: 'Te abro las preguntas que el asistente no ha sabido responder, una a una.', acc: [{ t: 'Empezar', hacer: { cuestionario: true } }] };
-  // 2) Dónde está cada cosa.
-  const s = ASIS_SITIOS.find(x => x.re.test(q));
-  if (s) return { txt: s.txt, acc: [ ...(s.v ? [{ t: 'Llévame', hacer: { ir: s.v, aj: s.aj, sel: s.sel, vista: s.vista } }] : []), ...(s.accion === 'cuestionario' ? [{ t: 'Responder aquí', hacer: { cuestionario: true } }] : []) ] };
-  return null;
+  const r = await asisTema(q); if (r) return r;
+  // Lo último: ¿ha escrito solo el nombre de alguien?
+  return q.split(' ').length <= 4 ? asisPersona(original.replace(/[¿?¡!]/g, '').trim(), true) : null;
 }
 
 /* =====================================================================
@@ -25604,42 +25945,55 @@ document.addEventListener('click', async e => {
   }
 });
 
-/* ---------- Buscar un ajuste ---------- */
+/* ---------- Buscar un ajuste ----------
+   [lo que se lee, pestaña, bloque ('' = la pestaña entera), otras palabras con las que se busca]. Solo sale lo de las pestañas
+   que tiene la empresa. 23/12: fuera Firma, Carpetas, Fotos, Documentos, Buzones y Respuestas automáticas: eran de la maqueta. */
 const AJ_INDICE = [
-  ['Puesta a punto', 'general', '#aj-puesta'], ['Preguntas sin responder', 'general', '#aj-puesta'],
-  ['Correos para avisos', 'general', 'Avisos del servicio'], ['Horario de tu equipo', 'general', 'Horario de tu equipo'],
-  ['Parámetros de cálculo', 'general', '#parametros'], ['Pago medio de un cliente', 'general', '#parametros'], ['Coste por hora', 'general', '#parametros'],
-  ['Filtros y marcas de WhatsApp', 'whatsapp', 'Cómo se ve la pestaña WhatsApp'],
-  ['Firma de los correos', 'correo', 'Firma'], ['Carpetas del correo', 'correo', 'Vuestras carpetas'], ['Fotos de los espacios', 'correo', 'Fotos de los espacios'],
-  ['Documentos que adjunta el asistente', 'correo', 'Documentos'], ['Buzones conectados', 'correo', 'Buzones'], ['Respuestas automáticas', 'correo', 'Respuestas automáticas'],
-  ['Seguimiento de leads por correo', 'correo', 'Seguimiento de leads'], ['Avisos y sonidos del correo', 'correo', 'Avisos'],
-  ['Avisos de portales (idealista, Fotocasa)', 'idealista', 'Avisos de portales'], ['Canales de entrada: formularios, Meta Ads, Facebook, portales', 'conexiones', 'Canales de entrada'],
+  ['Puesta a punto', 'general', '#aj-puesta', 'falta'], ['Preguntas sin responder', 'general', '#aj-puesta', 'no sabe'],
+  ['Correos para avisos', 'general', 'Avisos del servicio', 'notificaciones email'], ['Resumen por correo', 'general', '#aj-resumen', 'diario mensual informe email'],
+  ['Horario de tu equipo', 'general', 'Horario de tu equipo', 'dias horas'],
+  ['Parámetros de cálculo', 'general', '#parametros', 'numeros'], ['Pago medio de un cliente', 'general', '#parametros', 'ticket cuota'], ['Coste por hora', 'general', '#parametros', 'sueldo'],
+  ['Filtros y marcas de WhatsApp', 'whatsapp', 'Cómo se ve la pestaña WhatsApp', 'orden'], ['Si deja de contestar', 'whatsapp', '#aj-reeng', 'reenganche seguimiento'],
+  ['Plantillas de WhatsApp', 'plantillas', '', 'meta mensajes'],
+  ['Avisos y sonidos del correo', 'correo', '', 'notificaciones'], ['Tope diario del correo', 'correo', '#cr-tope', 'limite'], ['Estado del buzón', 'correo', '', 'correo conectado'],
+  ['Avisos de portales (idealista, Fotocasa)', 'idealista', 'Avisos de portales', 'notificaciones'],
+  ['Tu equipo: invitar y permisos', 'equipo', '', 'usuarios personas acceso compañero'],
+  ['Conectar tu correo', 'cx-correo', '', 'buzon contraseña gmail'], ['Cómo salen las respuestas del correo', 'cx-correo', '', 'automaticas envio seguimiento'],
+  ['Subir clientes con un Excel', 'cx-clientes', '', 'cumpleaños reseñas'], ['Conectar tu CRM', 'cx-crm', '', 'hubspot pipedrive'],
+  ['Avisos al móvil', 'movil', 'En este móvil', 'notificaciones telefono iphone android push'], ['Horas sin avisos en el móvil', 'movil', 'Qué te llega al móvil', 'noche silencio molestar'],
+  ['Descargar mis datos', 'datos', '', 'exportar excel csv copia'],
+  ['Canales de entrada: formularios, Meta Ads, Facebook, portales', 'conexiones', 'Canales de entrada', 'google ads instagram'],
   ['Slack', 'conexiones', 'Avisos'], ['Microsoft Teams', 'conexiones', 'Avisos'], ['Google Chat', 'conexiones', 'Avisos'], ['Zapier, Make y webhooks', 'conexiones', 'Avisos'],
-  ['Calendario de visitas (Google, Outlook)', 'conexiones', 'Calendario de visitas'], ['Clientes cerrados desde la facturación o el CRM', 'conexiones', 'Cuando alguien paga o firma']
+  ['Calendario de visitas (Google, Outlook)', 'conexiones', 'Calendario de visitas', 'apple icloud'], ['Clientes cerrados desde la facturación o el CRM', 'conexiones', 'Cuando alguien paga o firma', 'stripe holded']
 ];
+// Lleva a un bloque de Configuración y lo resalta. Algunos llegan después que la pantalla (resumen, reenganche): se esperan un poco.
+function ajResaltar(sel, vez = 0){
+  if (!sel || VISTA !== 'ajustes') return;
+  const el = sel.startsWith('#') ? $(sel) : [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === sel);
+  const p = el?.closest('.panel') || el?.closest('.pp') || el?.querySelector?.('.panel, .pp') || el;
+  if (!p || p.hidden || !p.childElementCount) return vez < 20 ? void setTimeout(() => ajResaltar(sel, vez + 1), 200) : undefined;
+  p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
+  p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
+  p.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled])')?.focus({ preventScroll: true });
+}
 function ajIrA(tab, sel){
   if (sel === 'Horario de tu equipo' && plHorarioEnAgenda()) return plIrHorario();   // 15/12: está en Agenda
   if (tab === 'conexiones') return plIrConexiones(sel);   // 03/12: las integraciones están en Conexiones
   const repintar = AJ_TAB !== tab || (AJ_LISTA && ajMovil());
+  if (repintar) ajVaciar();   // lo que estaba a punto de guardarse solo se guarda antes de cambiar, como en ajAbrir
   AJ_TAB = tab; AJ_LISTA = false;
-  Promise.resolve(repintar ? pintarAjustes(true) : null).then(() => setTimeout(() => {
-    const el = sel.startsWith('#') ? $(sel) : [...document.querySelectorAll('#vista h3')].find(x => x.textContent.trim() === sel);
-    const p = el?.closest('.panel') || el?.closest('.pp') || el; if (!p) return;
-    p.scrollIntoView({ behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth', block: 'center' });
-    p.classList.remove('resalta'); void p.offsetWidth; p.classList.add('resalta');
-    p.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled])')?.focus({ preventScroll: true });
-  }, repintar ? 60 : 0));
+  Promise.resolve(repintar ? pintarAjustes(true) : null).then(() => setTimeout(() => ajResaltar(sel), repintar ? 60 : 0));
 }
 function ajBuscarEnlazar(){
   const inp = $('#aj-buscar'), res = $('#aj-res'); if (!inp || !res) return;
   const hay = new Set([...document.querySelectorAll('.aj2-menu [data-aj]')].map(b => b.dataset.aj).concat('conexiones'));
   // 15/12: en los planes, de lo que estaba en Conexiones solo sale lo que trae el plan, y se dice dónde está
   const cxId = sel => CX_IR[sel] || sel, cxVa = sel => !cxEnPantallas() || !!PL.conex && cxFilas().some(f => f.id === cxId(sel));
-  const donde = (tab, sel) => sel === 'Horario de tu equipo' && plHorarioEnAgenda() ? 'Agenda' : tab !== 'conexiones' || !cxEnPantallas() ? ({ general: 'General', whatsapp: 'WhatsApp', correo: 'Correo', idealista: 'Idealista', conexiones: 'Conexiones' })[tab]
+  const donde = (tab, sel) => sel === 'Horario de tu equipo' && plHorarioEnAgenda() ? 'Agenda' : tab !== 'conexiones' || !cxEnPantallas() ? ({ conexiones: 'Conexiones' })[tab] || document.querySelector(`.aj2-menu [data-aj="${tab}"] span`)?.textContent || 'Configuración'
     : ({ formularios: 'Formularios', meta: 'Formularios', agenda: 'Agenda', wa: 'WhatsApp', portales: 'Portales' })[cxId(sel)] || CX_AJ[cxId(sel)] || 'Configuración';
   const pintar = () => {
     const q = crmNorm(inp.value.trim());
-    const l = q ? AJ_INDICE.filter(([t, tab, sel]) => hay.has(tab) && (tab !== 'conexiones' || cxVa(sel)) && crmNorm(t).includes(q)).slice(0, 7) : [];
+    const l = q ? AJ_INDICE.filter(([t, tab, sel, mas]) => hay.has(tab) && (tab !== 'conexiones' || cxVa(sel)) && (sel !== '#aj-resumen' || asisResumen()) && q.split(/\s+/).every(w => crmNorm(t + ' ' + (mas || '')).includes(w))).slice(0, 7) : [];
     res.hidden = !q;
     res.innerHTML = l.length ? l.map(([t, tab, sel], i) => `<button type="button" role="option" data-ajir="${i}" data-tab="${tab}" data-sel="${esc(sel)}">
       <span>${esc(t)}</span><small>${esc(donde(tab, sel))}</small></button>`).join('')
