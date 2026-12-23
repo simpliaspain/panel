@@ -2169,6 +2169,70 @@ await seccion('Panel 10 · tocar un aviso con otra página abierta', async () =>
   }
 });
 
+// 23/12 (SQL 670): «Contratos». La pantalla es contratar/equipo.js (se prueba en el repo de contexto, probar-paginas.mjs);
+// aquí, lo que pone el panel: quién la ve, el número, el enlace de los correos, atrás y adelante, y que no quede nada al salir.
+if (!EN_RAIZ) await seccion('Contratos: menú, enlace de los correos y navegación', async () => {
+  const ID = '11111111-1111-4111-8111-111111111111', AJENA = '22222222-2222-4222-8222-222222222222';
+  let info = { ok: true, ver: true, toca: 3, slug: 'oficinasya' };
+  const rpc = (fn, a) => fn !== 'mt_contratos_info' ? rpcCliente(fn, a)
+    : !a.p_id ? info : info?.ok ? { ...info, slug: a.p_id === ID && info.ver ? 'oficinasya' : null } : info;
+  const nuevo = async (con = rpc) => {
+    const p = await entrarCliente(1400, con), hechos = [];
+    p.w.montarContratos = (raiz, op) => { p.op = op; const di = q => (...a) => { hechos.push([q, ...a].join(' ').trim()); };
+      return { lista: di('lista'), ver: di('ver'), refrescar(){}, quitar: di('quitar') }; };
+    p.ev('CT.js = Promise.resolve()');                      // jsdom no descarga ni el programa ni los estilos
+    p.lista = async () => { await hasta(() => p.$('#ct')?.shadowRoot?.querySelector('link')); p.$('#ct').shadowRoot.querySelector('link').onload?.(); await espera(40); };
+    p.boton = p.$('nav button[data-v="contratos"]'); p.hechos = hechos; return p;
+  };
+  let p = await nuevo(); await hasta(() => !p.boton.hidden);
+  comprobar('quien puede la ve en el menú, con lo que espera', [p.boton.hidden, p.$('#navcontratos').textContent].join(), 'false,3');
+  p.boton.click(); await p.lista();
+  comprobar('abre la lista de su empresa', [p.hechos.join('|'), p.op.slug].join(), 'lista true,oficinasya');
+  p.op.toca(2); comprobar('el número baja al resolver una', p.$('#navcontratos').textContent, '2');
+  p.op.toca(0); comprobar('sin nada pendiente no hay número', p.$('#navcontratos').hidden, true);
+  p.op.ir(ID); comprobar('abrir una se apunta en el historial', p.w.history.state.ct, ID);
+  p.w.history.back(); await espera(120);
+  comprobar('atrás vuelve a la lista sin salir', [p.hechos.at(-1), p.ev('VISTA')].join(), 'lista true,contratos');
+  p.w.history.forward(); await espera(120); comprobar('adelante vuelve a abrirla', p.hechos.at(-1), 'ver ' + ID + '  true');
+  await ir(p, 'convs'); comprobar('al salir se quita y no deja nada abierto', [p.hechos.at(-1), p.ev('CT.v'), p.ev('CT.id')].join(), 'quitar,,');
+  p.hechos.length = 0; p.w.location.hash = '#contratos=' + ID; await p.lista();
+  comprobar('el enlace del correo abre esa solicitud', [p.hechos.at(-1), p.ev('VISTA'), p.w.location.hash].join(), 'ver ' + ID + '  true,contratos,');
+  await ir(p, 'convs'); p.w.location.hash = '#contratos=' + AJENA; await hasta(() => /No puedes ver ese contrato/.test(p.w.document.body.textContent), 2000);
+  comprobar('uno que no puede ver: se dice y no se abre', [/No puedes ver ese contrato/.test(p.w.document.body.textContent), p.ev('VISTA')].join(), 'true,convs');
+  p.w.location.hash = '#contratos=<img>'; await espera(80); comprobar('una dirección rara no hace nada', p.ev('VISTA'), 'convs');
+  pararReloj(p); p.w.close();
+
+  info = { ok: true, ver: false, toca: 0, slug: null }; p = await nuevo(); await espera(80);
+  comprobar('un empleado, o una empresa sin contratos, no la ve', p.boton.hidden, true);
+  pararReloj(p); p.w.close();
+  // Un corte de red al entrar no la esconde para toda la sesión.
+  info = { __fallo: 'red' }; p = await nuevo(); await espera(80); const alCortar = p.boton.hidden;
+  info = { ok: true, ver: true, toca: 1, slug: 'oficinasya' }; adelantar(p, 60000); await hasta(() => !p.boton.hidden, 3000);
+  comprobar('si la primera pregunta falla, se repite y aparece', [alCortar, p.boton.hidden].join(), 'true,false');
+  pararReloj(p); p.w.close();
+
+  // El equipo de Simplia cambia de empresa: nada de la anterior se abre dentro de la nueva.
+  let en = 'oficinasya'; const tiene = new Set(['oficinasya', 'otra']);
+  const rpcOp = (fn, a) => fn === 'mt_ver_como' ? (en = a.p_slug, true)
+    : fn === 'mt_mi_config' ? [{ slug: en, nombre: en, rol: 'operador', es_operador: true, puede_escribir: false, zona_horaria: 'Europe/Madrid', ajustes: {} }]
+    : fn === 'mt_mis_clientes' ? [...tiene, 'sin'].map(s => ({ slug: s, nombre: s, activo: true, personas: 0, mensajes: 0 }))
+    : fn === 'mt_contratos_info' ? (a.p_id ? { ok: true, ver: true, toca: 1, slug: 'oficinasya' } : tiene.has(a.p_slug) ? { ok: true, ver: true, toca: 1, slug: a.p_slug } : { ok: true, ver: false, toca: 0 })
+    : rpcCliente(fn, a);
+  const deA = async () => { en = 'oficinasya'; const q = await nuevo(rpcOp); await hasta(() => !q.boton.hidden); q.boton.click(); await q.lista(); q.op.ir(ID); q.op.ir(null); return q; };
+  p = await deA(); p.hechos.length = 0; await p.ev("opEntrar('otra')"); await espera(80);
+  comprobar('al cambiar de empresa se para lo de la anterior', [p.hechos.join('|'), p.ev('CT.v')].join(), 'quitar,');
+  p.boton.click(); await p.lista(); p.hechos.length = 0; p.w.history.back(); await espera(120); p.w.history.back(); await espera(150);
+  comprobar('atrás no abre en esta empresa un contrato de la otra', p.hechos.some(h => h.includes(ID)), false);
+  pararReloj(p); p.w.close();
+  p = await deA(); await p.ev("opEntrar('sin')"); await espera(80); p.hechos.length = 0; p.w.history.back(); await espera(150);
+  comprobar('y si la nueva no tiene Contratos, atrás no la abre', [p.ev('VISTA'), p.hechos.length, p.boton.hidden].join(), 'latido,0,true');
+  pararReloj(p); p.w.close();
+
+  info = { __fallo: 'sinfuncion' }; p = await nuevo(); await espera(80);
+  comprobar('sin el SQL puesto, el panel sigue igual y sin «Contratos»', [p.boton.hidden, p.ev('VISTA')].join(), 'true,latido');
+  pararReloj(p); p.w.close();
+});
+
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);
 if (MAL) console.log('  Algo se pierde al refrescar. NO despliegues.\n');
 process.exit(MAL ? 1 : 0);

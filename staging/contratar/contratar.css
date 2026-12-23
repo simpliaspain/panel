@@ -1,7 +1,7 @@
 /* Contratar una oficina virtual: estilos de la página del cliente y de la del equipo.
    Identidad de SimpliaSpain, igual para todas las empresas. De cada una solo cambian el logo y las fotos (marcas/<empresa>/). */
 @font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(inter-latin.woff2) format('woff2')}
-:root{--marca:#0080FF;--boton:#0070E0;--boton2:#0062C4;--tinta:#0C0F14;--t2:#434950;--gris:#62686F;--linea:#E6E7E3;--marco:#DFE0DC;--borde:#C7CAC5;--tenue:#F3F8FE;--suave:#E3EFFC;--fondo:#F7F8F6;--hueco:#F0F1EE;--rojo:#B42318;--ease:cubic-bezier(.23,1,.32,1)}
+:root,:host{--marca:#0080FF;--boton:#0070E0;--boton2:#0062C4;--tinta:#0C0F14;--t2:#434950;--gris:#62686F;--linea:#E6E7E3;--marco:#DFE0DC;--borde:#C7CAC5;--tenue:#F3F8FE;--suave:#E3EFFC;--fondo:#F7F8F6;--hueco:#F0F1EE;--rojo:#B42318;--ease:cubic-bezier(.23,1,.32,1)}
 *,*::before,*::after{box-sizing:border-box}*{margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font:400 16px/1.55 Inter,system-ui,sans-serif;color:var(--tinta);background:#fff;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
@@ -75,12 +75,16 @@ main{flex:1}
 .eq{max-width:1120px;margin:auto;padding:42px 24px 80px;width:100%}.fc{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
 .em{display:grid;grid-template-columns:repeat(5,1fr);margin-top:30px;border:1px solid var(--marco);border-radius:12px;overflow:hidden}.em div{padding:16px 20px;border-left:1px solid var(--linea)}.em div:first-child{border-left:0}.em b{display:block;font-size:30px;letter-spacing:-.045em;line-height:1.15;font-variant-numeric:tabular-nums}.em div:last-child b{color:var(--marca)}.em span{font-size:14px;color:var(--gris)}
 .ta{display:flex;gap:26px;margin:34px 0 0;border-bottom:1px solid var(--marco);overflow-x:auto;scrollbar-width:none}.ta button{flex:none;padding:12px 0;font-weight:600;color:var(--gris);border-bottom:2px solid transparent;margin-bottom:-1px}.ta button b{font-weight:500;margin-left:6px}.ta button[aria-pressed=true]{color:var(--tinta);border-color:var(--boton)}.ta button[aria-pressed=true] b{color:var(--boton2)}.ta button:focus-visible{outline-offset:-2px}
-.re{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.7fr) auto;gap:20px;align-items:center;padding:17px 0;border-bottom:1px solid var(--linea)}.re>div{min-width:0}.re>div>b{font-weight:600;display:block;overflow-wrap:anywhere}.re .ac{display:flex;gap:8px;justify-content:flex-end}
+.re{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.7fr) auto;gap:20px;align-items:center;padding:17px 0;border-bottom:1px solid var(--linea)}.re>div{min-width:0}.re>div>b{font-weight:600;display:block;overflow-wrap:anywhere}.re .ac{display:flex;gap:8px;justify-content:flex-end;min-width:190px}
 .ab{font-weight:600;text-align:left;overflow-wrap:anywhere;display:block}.ab:hover{text-decoration:underline;text-underline-offset:3px}
 .es{display:inline-block;font-size:13.5px;font-weight:600;border-radius:7px;padding:3px 9px;background:var(--hueco);color:var(--t2)}.es.t{background:var(--suave);color:var(--boton2)}.es.r{background:#FBE9E7;color:var(--rojo)}
 .rv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;margin-top:28px;align-items:start}.vi{border:1px solid var(--marco);border-radius:12px;background:var(--fondo);padding:0 16px 16px;position:sticky;top:96px}.vi .ta{margin:0 -16px 16px;padding:0 16px;gap:20px}
 .vi img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:8px;background:#fff}.vi iframe{display:block;width:100%;height:70vh;border:0;border-radius:8px;background:#fff}.vi .caja{font-size:15px}
 .ck{display:flex;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid var(--linea);cursor:pointer}.ck:first-child{border-top:0}.ck:hover{background:var(--fondo)}.ck input{width:22px;height:22px;accent-color:var(--boton);flex:none}.ck b{font-weight:600;overflow-wrap:anywhere}.ck span{display:block;font-size:14px;color:var(--gris)}
+
+/* el equipo, dentro del panel (Shadow DOM: ni sus estilos entran aquí ni estos salen). La letra la pone el panel. */
+:host{display:block;font:400 16px/1.55 'Inter Variable',Inter,system-ui,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
+:host .eq{max-width:none;margin:0;padding:0}:host h1{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.03em}:host .em{margin-top:22px}:host .vi{top:calc(var(--cohdr,0px) + 16px)}
 
 @media(prefers-reduced-motion:reduce){.pant{animation:none}.prog i,.btn,.op{transition:none}}
 @media(max-width:860px){

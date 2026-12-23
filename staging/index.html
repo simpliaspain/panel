@@ -3002,6 +3002,7 @@ details[open]::details-content{block-size:auto}
 .crm{display:block}
 .crm-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 16px}
 .crm-cab h2{font-size:24px;letter-spacing:-.03em;font-weight:700;line-height:1.1}
+#ct{min-height:50vh}
 .crm-cab p{color:var(--gris);font-size:13px;margin-top:4px}
 /* etapas: una sola tira; cada etapa filtra. La marca de cada una dice por dónde va (--n de 4), no un color distinto */
 .crm-etapas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0 0 16px;border:1px solid var(--marco);border-radius:var(--r);background:var(--blanco);overflow:hidden}
@@ -5587,6 +5588,7 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
       <span class="navg">Ventas</span>
       <button data-v="embudo"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span class="nav-t">Leads</span></button>
       <button data-v="agenda"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="nav-t">Agenda</span></button>
+      <button data-v="contratos" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17c1.2-2.4 2-2.4 2.6-1 .5 1.2 1.2 1.2 2 0 .7-1 1.3-.6 1.7.3"/></svg><span class="nav-t">Contratos</span> <span class="navn" id="navcontratos" hidden></span></button>
       <span class="navg pl-navg" hidden>Asistente</span>
       <button class="pl-nav" data-v="asistente" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="8" width="15" height="11" rx="3.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 12.5v1.5M14.5 12.5v1.5M2.5 12.5v3M21.5 12.5v3"/></svg><span class="nav-t">Tu asistente</span></button>
       <button class="pl-nav" data-v="conexiones" hidden><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg><span class="nav-t">Conexiones</span></button>
@@ -6451,7 +6453,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23j · Leads de formulario: su fecha es la del día que entraron';
+const VERSION = '2026-12-23k · Contratos: revisar, aprobar y firmar las oficinas virtuales sin salir del panel';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7721,6 +7723,7 @@ function tic30(){
   rtConectar();
   if (document.hidden) return;
   if (Date.now() - AVP.t > 120000) avpCargar();   // 21/12 (SQL 593): la campana, por si el canal se cae
+  if (VISTA !== 'contratos' && (CT.sabe ? CT.ver && Date.now() - CT.t > 120000 : Date.now() - CT.t > 55000)) ctInfo();   // 23/12: el número de «Contratos»; si no contestó, se repite
   // Correo: se mira siempre, para que el número de la pestaña esté al día.
   // Solo cambia la lista: lo que se esté escribiendo no se toca.
   // 25/11: con datos reales lo hace crSondear (antes se recargaba y repintaba todo cada 20 s: la pantalla vibraba).
@@ -7736,6 +7739,7 @@ function tic30(){
   if (VISTA === 'convs' && !$('#buscar')?.value) return refrescarConvs();
   if (VISTA === 'embudo') return refrescarEmbudoVista();
   if (VISTA === 'agenda') return pintarAgenda(true);
+  if (VISTA === 'contratos') return CT.v?.refrescar();   // solo la lista: lo que se esté revisando no se toca
   if (VISTA === 'formularios') return pintarFormularios(true);
   if (PL_VISTAS.includes(VISTA)) return plTic();
 }
@@ -7788,13 +7792,14 @@ try { SITIO = JSON.parse(sessionStorage.getItem(CLAVE_SITIO) || 'null'); session
 window.addEventListener('pagehide', () => {
   if (SIN_SITIO || !TENANT) return;
   try { sessionStorage.setItem(CLAVE_SITIO, JSON.stringify({ slug: TENANT.slug, quien: USUARIO_EMAIL, v: VISTA, aj: AJ_TAB,
-    carpeta: CO.realCarpeta, idcarp: CO.realIdCarp, abierto: CO.realAbierto })); } catch {}
+    carpeta: CO.realCarpeta, idcarp: CO.realIdCarp, abierto: CO.realAbierto, ct: CT.id })); } catch {}
 });
 async function volverAlSitio(){
   const x = SITIO; SITIO = null;
   if (!x || x.slug !== TENANT?.slug || (x.quien && USUARIO_EMAIL && x.quien !== USUARIO_EMAIL) || !x.v || x.v === 'latido') return false;
   const deCorreo = x.v === 'correo' || x.v === 'idealista';
   if (x.v === 'cuentas' ? !OP.activo : deCorreo ? !correoPermitido() : !document.querySelector(`nav button[data-v="${CSS.escape(x.v)}"]`)) return false;
+  if (x.v === 'contratos'){ await CT.lee; if (!CT.ver) return false; CT.entra = x.ct; }
   if (x.aj) AJ_TAB = x.aj;
   if (deCorreo){
     if (CR_CARPETAS.some(k => k.id === x.carpeta)) CO.realCarpeta = x.carpeta;
@@ -7852,6 +7857,7 @@ const AYUDA_PESTANAS = {
   idealista: ['Portales', 'Los mensajes de idealista, Fotocasa y otros portales, con la respuesta lista para copiar y pegar en el portal.'],
   formularios: ['Formularios', 'Lo que llega por el formulario de tu web, Google Ads, Meta Ads y Facebook: qué preguntó, de qué campaña viene y botones para llamar o escribir.'],
   embudo: ['Leads', 'Todas las personas en una lista, con su etapa (Preguntó, Dio sus datos, Visitó, Cliente o Perdido) y el siguiente paso. Las vistas de arriba separan lo de hoy, lo atrasado y lo nuevo. Pulsa una persona para abrir su ficha.'],
+  contratos: ['Contratos', 'Quién ha pedido una oficina virtual y en qué punto está. Aquí se comprueban sus papeles y el dinero, se aprueba y se firma. Solo lo ven los administradores.'],
   agenda: ['Agenda', 'Las visitas por día, semana, mes o en lista, con el color de cada centro. Pulsa una para llamar, escribir, ver su ficha o añadirla a tu calendario.'],
   ajustes: ['Configuración', 'Los datos que usa el asistente y cómo funciona el panel. Casi todo se guarda solo, y arriba tienes un buscador de ajustes.'],
   asistente: ['Tu asistente', 'Lo que sabe tu asistente: los datos de tu centro y un texto con todo lo demás, que cambias y guardas.'],
@@ -12357,7 +12363,8 @@ document.addEventListener('keydown', e => {
 /* 22/12 (revisión): «atrás» del móvil o del navegador salía del panel. Ahora vuelve a la pantalla de antes, y
    si hay algo abierto encima (la hoja «Más», la campana, la ficha de un lead), solo lo cierra. */
 let NAV_ATRAS = false, NAV_PROPIO = 0;
-const navEstado = extra => ({ panelVista: VISTA, aj: AJ_TAB, ajDetalle: VISTA === 'ajustes' && !AJ_LISTA, ...extra });
+const navEstado = extra => ({ panelVista: VISTA, aj: AJ_TAB, ajDetalle: VISTA === 'ajustes' && !AJ_LISTA, ct: VISTA === 'contratos' ? CT.id : null, ctDe: TENANT?.slug, ...extra });
+const navCt = st => (st.ctDe === TENANT?.slug && st.ct) || null;   // un contrato de la empresa anterior no se abre dentro de esta
 function navApuntar(antes){
   if (NAV_ATRAS || antes.v === 'elegir') return;
   try {
@@ -12381,11 +12388,14 @@ function navVolver(e){
   if ($('#crm-cajon.on')){ navReponer(); return crmCerrarCajon(); }
   if (st.panelVista === VISTA){
     if (VISTA === 'ajustes' && !st.ajDetalle && !AJ_LISTA && ajMovil()) ajVolver(true);
+    if (VISTA === 'contratos' && CT.v && navCt(st) !== CT.id){ CT.id = navCt(st); CT.id ? CT.v.ver(CT.id, '', true) : CT.v.lista(true); }
     return;
   }
+  if (st.panelVista === 'contratos' && !CT.ver){ try { history.replaceState(navEstado(), ''); } catch {} return; }   // esta empresa no lo tiene, o esta persona no lo ve
   NAV_ATRAS = true;
   try {
     if (st.panelVista === 'ajustes'){ AJ_TAB = st.aj || AJ_TAB; AJ_LISTA = ajMovil() && !st.ajDetalle; }
+    CT.entra = navCt(st);
     irA(st.panelVista);
   } finally { NAV_ATRAS = false; }
   if (VISTA === st.panelVista) return;
@@ -12419,6 +12429,7 @@ function irA(v){
     x.classList.toggle('on', x.dataset.v === v));
   const deDonde = { v: VISTA, aj: AJ_TAB };
   if (VISTA === 'chatweb' && v !== 'chatweb') PL.cwTab = null;
+  if (VISTA === 'contratos') ctSalir();
   VISTA = v;
   document.body.dataset.vista = v;
   if (cambiaVista) navApuntar(deDonde);
@@ -12437,6 +12448,7 @@ function irA(v){
   if (v === 'convs')  return pintarConvs();
   if (v === 'embudo') return CO.embudoCanal === 'correo' && correoPermitido() && CO_MAQUETA ? pintarEmbudoCorreo() : pintarEmbudo();
   if (v === 'agenda') return pintarAgenda();
+  if (v === 'contratos') return pintarContratos();
   if (v === 'formularios') return pintarFormularios();
   // Al pasar de Correo a Idealista (o al revés) la búsqueda empieza de cero.
   if ((v === 'correo' || v === 'idealista') && CO.realVista !== v){ CO.realBusca = ''; CO.realVista = v; }
@@ -12822,6 +12834,68 @@ async function pintarCorreoSinConectar(){
   PCO.slug = PL.slug;
   pintaEn(`<div class="crm-cab"><h2>Correo</h2></div><div class="cx-solo">${pcoCaja(PCO.datos)}${pcEntrada()}</div>`);
   await pcoCargar();
+}
+/* ============================================================
+   CONTRATOS (23/12, SQL 670)
+
+   Las oficinas virtuales que se contratan desde la página de cada empresa: revisar los papeles, aprobar y firmar.
+   La pantalla es contratar/equipo.js con sus estilos, dentro de un Shadow DOM: ni los suyos salen ni los del panel entran.
+   Quién la ve lo decide la base (mt_contratos_info): administradores de la empresa que lo tenga activado y Simplia.
+   ============================================================ */
+const CT = { ver: false, sabe: false, toca: 0, slug: null, t: 0, lee: null, v: null, id: null, entra: null, turno: 0, de: null, js: null };
+async function ctInfo(){
+  const slug = TENANT?.slug; if (!slug) return;
+  if (CT.slug !== slug){ CT.slug = slug; CT.ver = CT.sabe = false; CT.toca = 0; ctMenu(); }
+  CT.t = Date.now();
+  let r = null; try { r = (await supabase.rpc('mt_contratos_info', { p_slug: slug })).data; } catch {}
+  if (!r || CT.slug !== slug || TENANT?.slug !== slug) return;   // sin respuesta: el menú se queda como estaba
+  CT.sabe = true; CT.ver = r.ver === true; CT.toca = Number(r.toca) || 0; ctMenu();
+}
+function ctMenu(){
+  const b = document.querySelector('nav button[data-v="contratos"]'), n = $('#navcontratos');
+  if (b) b.hidden = !CT.ver;
+  if (n){ n.textContent = CT.toca; n.hidden = !CT.toca; n.style.display = CT.toca ? '' : 'none'; }
+}
+// De qué empresa es la solicitud de un enlace. {} = no la puede ver; null = no ha contestado.
+async function ctDeQuien(id){
+  if (!id) return null;
+  if (CT.de?.id === id) return CT.de;
+  let r = null; try { r = (await supabase.rpc('mt_contratos_info', { p_id: id })).data; } catch {}
+  return r ? (CT.de = { id, slug: r.slug || null }) : null;
+}
+function ctSalir(){ CT.turno++; CT.v?.quitar(); CT.v = null; CT.id = null; }
+const ctCargar = () => CT.js ||= new Promise((ok, mal) => {
+  const s = document.createElement('script'); s.src = 'contratar/equipo.js?v=' + VERSION.split(' · ')[0];
+  s.onload = ok; s.onerror = () => { CT.js = null; s.remove(); mal(new Error('sin contratar/equipo.js')); }; document.head.append(s);
+});
+async function pintarContratos(){
+  ctSalir(); const turno = CT.turno, id = CT.entra; CT.entra = null; CT.id = id;
+  try { if (id && history.state?.panelVista === 'contratos') history.replaceState(navEstado(), ''); } catch {}
+  pintaEn('<div class="crm-cab"><h2>Contratos</h2></div><div id="ct" data-ph-bloquear></div>');
+  const caja = $('#ct'), dentro = caja.attachShadow({ mode: 'open' });
+  // Lo que se escribe dentro no llega a los atajos de teclado del panel.
+  for (const e of ['keydown', 'keyup', 'keypress']) caja.addEventListener(e, x => { if (x.composedPath()[0]?.matches?.('input, textarea')) x.stopPropagation(); });
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'contratar/contratar.css?v=' + VERSION.split(' · ')[0];
+  const main = document.createElement('main'); main.id = 'main'; main.hidden = true;
+  const conCss = new Promise((ok, mal) => { css.onload = ok; css.onerror = () => mal(new Error('sin contratar/contratar.css')); });
+  dentro.append(css, main);
+  try { await Promise.all([ctCargar(), conCss]); }
+  catch {
+    if (turno !== CT.turno) return;
+    caja.outerHTML = '<div class="panel"><div class="vacio"><strong>No se ha podido abrir «Contratos».</strong><br>Revisa la conexión y prueba otra vez.<div style="margin-top:14px"><button class="btn corto" type="button" id="ctreint">Reintentar</button></div></div></div>';
+    $('#ctreint').onclick = () => { CT.entra = id; pintarContratos(); };
+    return;
+  }
+  if (turno !== CT.turno) return;
+  main.hidden = false;
+  CT.v = window.montarContratos(dentro, {
+    slug: TENANT.slug, fija: true, candado: 'Estás en «Solo mirar». Para decidir, abre el candado de arriba.',
+    rpc: async (f, a) => { try { const { data, error } = await supabase.rpc(f, a); return error ? { ok: false, motivo: 'red' } : data; } catch { return { ok: false, motivo: 'red' }; } },
+    archivo: async ruta => { try { return (await supabase.storage.from('contratacion-docs').createSignedUrl(ruta, 300)).data?.signedUrl || null; } catch { return null; } },
+    ir: x => { CT.id = x; try { history.pushState(navEstado(), ''); } catch {} },
+    toca: n => { CT.toca = n; CT.t = Date.now(); ctMenu(); }
+  });
+  return id ? CT.v.ver(id, '', true) : CT.v.lista(true);
 }
 function coBadge(){
   // Con datos reales (modo sombra) no hay nada que revisar ni enviar: sin número.
@@ -18016,13 +18090,14 @@ async function opCandado(){
   CO.real = null; CO.realPedidoPara = null;
   opFranja();
   coAviso(abrir ? 'Candado abierto: los cambios que hagas son reales en esta empresa.' : 'Candado cerrado: solo mirar.');
+  if (VISTA === 'contratos') CT.entra = CT.id;
   irA(VISTA);
 }
 
 async function opElegir(){
   OP.elegir = false;
   // 22/12 (revisión): el refresco de la empresa anterior volvía a pintar su pantalla encima de la lista.
-  clearInterval(TIMER); VISTA = 'elegir';
+  clearInterval(TIMER); ctSalir(); CT.entra = null; VISTA = 'elegir';
   document.body.classList.add('eligiendo');
   $('#opfranja').hidden = true;
   $('#vista').innerHTML = esqueleto('latido');
@@ -18186,18 +18261,18 @@ async function opEntrar(slug){
   CO.cliente = slug; CO.real = null; CO.realPedidoPara = null; CO.realAbierto = null; CO.historial = [];
   document.body.classList.remove('eligiendo');
   SITIO = null;
-  VISTA = 'latido';
+  ctSalir(); CT.entra = null; VISTA = 'latido';
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === 'latido'));
   $('#vista').innerHTML = esqueleto('latido');
   await arrancar();
 }
 
 /* ---------- carga ---------- */
-/* 22/12: los enlaces de los correos y de las notificaciones (#chat, #aviso, #tope, #c). Con «Entrar con Google» se pierde lo de
+/* 22/12: los enlaces de los correos y de las notificaciones (#chat, #aviso, #tope, #contratos, #c). Con «Entrar con Google» se pierde lo de
    detrás del #: se apunta aquí al abrir y se repone al llegar, una vez y durante media hora. */
 const IR_ENLACE = 'simplia-ir-enlace';
 function enlaceApuntar(){
-  if (!TENANT && /^#(chat|aviso|tope|c)=/.test(location.hash)) try { sessionStorage.setItem(IR_ENLACE, JSON.stringify({ h: location.hash, t: Date.now() })); } catch {}
+  if (!TENANT && /^#(chat|aviso|tope|contratos|c)=/.test(location.hash)) try { sessionStorage.setItem(IR_ENLACE, JSON.stringify({ h: location.hash, t: Date.now() })); } catch {}
 }
 enlaceApuntar(); addEventListener('hashchange', enlaceApuntar);
 function enlaceReponer(){
@@ -18248,7 +18323,7 @@ async function arrancar(){
     OP.activo = true;
     coCargarClientes();   // 30/11: nombres del selector del Correo
     // Desde el enlace del aviso del tope, o de un contacto del chat (22/12), se entra directo en esa empresa.
-    const tope = leerTope() || leerChat()?.slug;
+    const tope = leerTope() || leerChat()?.slug || (await ctDeQuien(leerContrato()))?.slug;
     if (tope && t.slug !== tope && OP.enlace !== tope){
       OP.elegir = false; OP.enlace = tope;   // un solo intento
       try { if (await opEntrar(tope) !== false) return; } finally { OP.enlace = null; }
@@ -18295,6 +18370,7 @@ async function arrancar(){
   CFG.rol = t.rol;
   CFG.ajustes = t.ajustes || {};
   correoAcceso();
+  CT.lee = ctInfo();   // 23/12 (SQL 670): si esta empresa tiene «Contratos» y cuántos esperan
   // `nombre`, no `name`: mt_mi_config devuelve la columna en
   // castellano como todo el esquema, y aquí se leía en inglés. En la
   // cabecera del panel ponía literalmente "undefined".
@@ -18382,6 +18458,11 @@ function leerChat(){
   const p = new URLSearchParams(String(location.hash || '').replace(/^#/, '')), id = (p.get('chat') || '').trim().toLowerCase();
   return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id) ? { id, slug: (p.get('t') || '').trim() } : null;
 }
+/* 23/12 (SQL 670): el aviso de una oficina virtual por revisar o por firmar: …/#contratos=<solicitud>. */
+function leerContrato(){
+  const id = (new URLSearchParams(String(location.hash || '').replace(/^#/, '')).get('contratos') || '').trim().toLowerCase();
+  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id) ? id : null;
+}
 async function abrirDesdeEnlace(){
   // 21/12 (SQL 593): se ha tocado una notificación del móvil (…/#aviso=<id>&t=<slug>).
   const av = avpLeerHash();
@@ -18414,6 +18495,28 @@ async function abrirDesdeEnlace(){
     if (ch.slug && TENANT?.slug !== ch.slug){ coAviso('Esa conversación es de otra empresa: entra en ella para verla.', false, 6000); return false; }
     PL.chatIr = ch.id;
     await avIr({ web: true, chat: ch.id });
+    return true;
+  }
+  const ct = leerContrato();
+  if (ct){
+    if ((plEnAsis() && plHayCambios()) || (VISTA === 'ajustes' && AJ_SUCIO)){
+      if (!await salirConCambios('Antes de abrir ese contrato, ¿los guardamos?', VISTA === 'ajustes' ? ajGuardarYa : plGuardarYa, () => { plDescartar(); AJ_SUCIO = false; })){
+        history.replaceState(null, '', location.pathname + location.search); return true;
+      }
+    }
+    const de = await ctDeQuien(ct);
+    if (de?.slug && OP.activo && (TENANT?.slug !== de.slug || document.body.classList.contains('eligiendo')) && !AVP.entrando){
+      AVP.entrando = true;
+      try { if (await opEntrar(de.slug) !== false) return true; } finally { AVP.entrando = false; }
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!de?.slug || de.slug !== TENANT?.slug){
+      coAviso(!de ? 'No se ha podido abrir ese contrato. Prueba otra vez desde el correo.' : de.slug ? 'Ese contrato es de otra empresa: entra en ella para verlo.' : 'No puedes ver ese contrato: ya no está o solo lo ven los administradores de la empresa.', false, 7000);
+      return false;
+    }
+    await CT.lee; if (!CT.ver){ CT.ver = true; ctMenu(); }   // la base acaba de decir que puede verlo
+    CT.entra = ct;
+    await irA('contratos');
     return true;
   }
   const tope = leerTope();
@@ -18492,6 +18595,7 @@ async function refrescar(){
   else if (VISTA === 'convs')   await refrescarConvs();
   else if (VISTA === 'embudo')  await refrescarEmbudoVista();
   else if (VISTA === 'agenda')  await pintarAgenda(true);
+  else if (VISTA === 'contratos') await CT.v?.refrescar();
   else if (VISTA === 'formularios') await pintarFormularios(true);
   else if (VISTA === 'correo')  coRefrescar(true);
   else {
@@ -24642,6 +24746,10 @@ const ASIS_TEMAS = [
   { t: 'Conectar tu programa de gestión o facturación', re: /nexudus|officernd|office rnd|cobot|optix|spacebring|holded|gocardless|stripe|(conect|integr).*(programa|software|facturacion|gestion)/,
     si: () => asisVe('conexiones'), no: `Para conectar tu programa de gestión o de facturación, ${ASIS_ESCRIBE} y te decimos cómo.`,
     txt: 'En Conexiones está la lista de programas. Busca el tuyo y pulsa «Pedir conexión»: lo conectamos nosotros y te escribimos.', acc: asisIr('conexiones') },
+
+  /* ---------- contratos ---------- */
+  { t: 'Revisar y firmar una oficina virtual', cuando: () => asisVe('contratos'), re: /oficinas? virtual|domicilia(cion|r)|(aprob|revis|firm|rechaz).*(solicitud|contrato|\bdni\b|garantia)|(donde|ver|como).*\bcontratos\b/,
+    pasos: ['Entra en Contratos: arriba sale lo que os toca.', 'Pulsa «Revisar» y marca lo que coincide con sus papeles y con el dinero recibido.', 'Pulsa «Aprobar» y después «Leer y firmar». Si algo falla, «Pedir cambios».'], fin: 'En «A medias» ves quién se ha quedado por el camino y puedes escribirle o llamarle.', acc: () => asisIr('contratos') },
 
   /* ---------- agenda ---------- */
   { t: 'Añadir una visita a tu calendario', re: /(anad|pasar|guardar|meter|poner|apuntar).*(visita|cita).*calendario/, va: 'agenda',
