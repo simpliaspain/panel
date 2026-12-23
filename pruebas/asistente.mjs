@@ -196,6 +196,12 @@ async function probarIA(p, o){
   comprobar('IA · ni la ayuda ni lo hablado llevan datos de los leads', !datos.test(todo), todo.match(datos)?.[0]);
   comprobar('IA · va la empresa abierta y la ayuda entera, con lo que no tiene marcado', c.slug === o.slug && c.ayuda.length > 75 && c.ayuda.every(a => a.t && a.txt && a.t.length <= 90 && a.txt.length <= 900) && c.ayuda.some(a => a.no) && !/undefined|\$\{|\[object/.test(todo), c.ayuda.length + ' ' + c.ayuda.filter(a => a.t.length > 90 || a.txt.length > 900).map(a => a.t));
   if (process.env.AYUDA) fs.writeFileSync(process.env.AYUDA + '-' + o.slug + '.json', JSON.stringify(c, null, 1));
+  const sale = async q => { await dice(sin + q, { tipo: 'nose' }); return IA.cuerpo.pregunta.slice(4); }, tapada = async (q, x) => { const s = await sale(q); comprobar('IA · tapa: ' + q, s === x, s); };
+  await tapada('ha pagado ya Ana', 'ha pagado ya [P1]'); await tapada('lo de Ruiz y lo de ana', 'lo de [P1] y lo de [P2]'); await tapada('ha pagado ya Go\u0301mez', 'ha pagado ya [P1]');
+  await tapada('de quien es el 600\u00a000\u00a000\u00a003', 'de quien es el [P1]'); await tapada('y el (611) 11-11-11', 'y el [P1]'); await tapada('del 2026-12-01 al 2026-12-24', 'del 2026-12-01 al 2026-12-24');
+  // Sin alguna de las listas de nombres, la pregunta no sale
+  for (const [t, pon, quita] of [['la lista de espera', 'ASIS.esperaMal = true', 'ASIS.esperaMal = false'], ...(o.correo ? [['el correo', "window.__co = CO.real, CO.real = null, CO.realEstado = 'error'", "CO.real = window.__co, CO.realEstado = 'ok'"]] : [])]){
+    p.ev(pon); LLAMADAS.length = 0; await dice(sin + 'algo', { tipo: 'fuera' }); comprobar('IA · si no se ha leído ' + t + ', la pregunta no sale', !LLAMADAS.includes('fn:asistente-panel')); p.ev(quita); }
   // Lo que se enseña con cada respuesta
   bien('un tema sale con sus pasos', await dice(sin, { tipo: 'tema', temas: ['Cancelar o cambiar una visita'] }), o.plan === 'gratis' ? NO : /1\. Entra en Agenda[\s\S]*Reagendar/);
   bien('un tema que no existe no se enseña', await dice(sin, { tipo: 'tema', temas: ['Inventado'] }), /Eso no lo sé/);
@@ -208,7 +214,7 @@ async function probarIA(p, o){
   bien('leads por etapa', await dice(sin, f({ etapa: 'datos', servicio: 'despachos', centro: 'serrano' })), /Hay 1 persona \(en «Dio sus datos», buscan «despachos», en «serrano»\): Ana Ruiz/);
   bien('leads que no hay', await dice(sin, f({ servicio: 'parking' })), /Ningún lead tiene apuntado/); bien('nadie así', await dice(sin, f({ canal: 'meta' })), /No hay nadie así: por Meta Ads/);
   bien('los que más pagan', await dice(sin, f({ orden: 'valor' })), /Hay 1 persona[\s\S]*Eva León, 450 €/); bien('los que llevan más sin hablar', await dice(sin, f({ vista: 'abiertos', orden: 'antiguos' })), /más tiempo sin hablar:\n· /);
-  bien('por fechas', await dice(sin, f({ desde: dia(0), hasta: dia(0) })), /Hay 1 persona \(llegaron el .*\): Marta/); bien('perdidos «este mes»', await dice(sin, f({ etapa: 'perdido', desde: dia(0) })), /Por fechas no lo separo\. En total, hay 1 persona \(en «Perdido»\): Pedro Gil/); bien('una vista', await dice(sin, f({ vista: 'atrasados' })), /Luis Gómez/); bien('lista de espera', await dice(sin, f({ vista: 'espera' })), /1 persona esperando/);
+  bien('por fechas', await dice(sin, f({ desde: dia(0), hasta: dia(0) })), /Hay 1 persona \(llegaron el .*\): Marta/); bien('perdidos «este mes»', await dice(sin, f({ etapa: 'perdido', desde: dia(0) })), /Por fechas no lo separo\. En total, hay 1 persona \(en «Perdido»\): Pedro Gil/); bien('una vista', await dice(sin, f({ vista: 'atrasados' })), /Luis Gómez/); bien('la espera no se separa por centro', await dice(sin, f({ vista: 'espera', centro: 'Gasset' })), /no la separo por eso\. En total, hay 1/); bien('lista de espera', await dice(sin, f({ vista: 'espera' })), /1 persona esperando/);
   const agenda = re => p.ev("asisVe('agenda')") ? re : NO;
   bien('visitas entre fechas', await dice(sin, { tipo: 'visitas', visitas: { desde: dia(30), hasta: dia(45), centro: 'serrano' } }), agenda(/En «serrano»\. Del .* hay 1 visita:[\s\S]*Ana Torres/));
   bien('visitas pendientes', await dice(sin, { tipo: 'visitas', visitas: {} }), agenda(/Hay 1 visita pendiente/)); bien('visitas en un centro sin ninguna', await dice(sin, { tipo: 'visitas', visitas: { centro: 'Gasset' } }), agenda(/No encuentro visitas/));
@@ -218,6 +224,12 @@ async function probarIA(p, o){
   for (const d of [{ error: 'apagado' }, { error: 'sin_acceso' }, { tipo: 'nose' }, { tipo: 'raro' }, null]) bien('sin respuesta, las reglas: ' + JSON.stringify(d), await dice(sin, d), /Eso no lo sé/);
   comprobar('IA · apagada no molesta', !INCIDENCIAS.length, INCIDENCIAS.join());
   IA.lanza = true; bien('sin red', await p.pregunta(sin), /Eso no lo sé/); IA.lanza = false; comprobar('IA · un fallo queda apuntado', INCIDENCIAS.includes('asistente_panel_ia'));
+  // «Oficina virtual» y «Oficina» son cosas distintas
+  p.ev("window.__l = LEADS.map(l => l.servicio); LEADS[1].servicio = 'Oficina'; LEADS[2].servicio = 'Oficina'; LEADS[3].servicio = 'Oficina virtual'");
+  bien('oficina virtual', await dice(sin, f({ servicio: 'oficina virtual' })), /Hay 1 persona .*: Eva León/); bien('oficina', await dice(sin, f({ servicio: 'oficinas' })), /Hay 2 personas/); p.ev('LEADS.forEach((l, i) => { l.servicio = window.__l[i]; })');
+  // «Nueva conversación» mientras contesta: la respuesta vieja no aparece en la nueva
+  IA.dice = { tipo: 'fuera' }; const va = p.pregunta(sin).catch(() => 0); p.$('#asis-nueva').click(); await va; await espera(60); IA.dice = null;
+  comprobar('IA · la respuesta que venía no cae en la conversación nueva', !p.$$('.asis-m.el').length && p.ev('ASIS.hist.length') === 0, p.$('#asis-msgs').textContent.slice(0, 200));
   // El botón abre en Leads lo que se ha contado
   await dice(sin, f({ etapa: 'datos', servicio: 'despacho' })); p.ultimo().querySelector('[data-asis]').click(); await espera(200);
   comprobar('IA · el botón pone el mismo filtro', p.ev("CRM.etapa === 'datos' && CRM.servicio.join() === 'despacho'") && p.$$('#crm-tabla .crm-fila:not(.crm-th)').length === 1, p.$('#crm-tabla')?.textContent.slice(0, 200));

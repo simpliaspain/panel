@@ -6447,7 +6447,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23e · Pregúntame: lo que no entiende lo contesta la IA, sin que salgan datos de los leads';
+const VERSION = '2026-12-23e · Pregúntame: lo que no entiende lo contesta la IA, con los nombres de los leads tapados';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -24584,8 +24584,8 @@ const DICTADO_ACTIVO = true;
    Solo lee y lleva: los cambios los hace siempre la persona.
    ===================================================================== */
 // 23/12: lo que las reglas no entienden va a la función de Supabase «asistente-panel» (Claude Haiku 5.5, SQL 650). Claude solo
-// dice QUÉ enseñar (un tema, un filtro de Leads, unas visitas…) y lo enseña el panel, con sus datos. No le llegan los leads: los
-// nombres, correos y teléfonos de la pregunta van tapados (asisTapar). Si no contesta, siguen las reglas. Encendido solo en staging.
+// dice QUÉ enseñar (un tema, un filtro de Leads, unas visitas…) y lo enseña el panel, con sus datos. No le llegan los leads, y si la
+// pregunta nombra a uno, su nombre, correo y teléfono van tapados (asisTapar); uno mal escrito o que no esté en Leads, no. Si no contesta, siguen las reglas. Encendido solo en staging.
 const ASIS_IA = !(location.hostname === 'panel.simpliaspain.com' && !location.pathname.startsWith('/staging'));
 const ASIS = { abierto: false, hist: [], props: new Map(), n: 0, gen: 0, datos: null };
 /* 23/12: lo que sabe explicar «Pregúntame», en una sola lista (antes, AYUDA_COMO y ASIS_SITIOS, que se desfasaban por
@@ -24674,7 +24674,7 @@ const ASIS_TEMAS = [
     acc: () => [...(asisVe('convs') ? asisIr('convs', 'Ir a WhatsApp') : []), ...(asisVe('plan') ? asisIr('plan', 'Plan y uso') : []), ASIS_FALLO] },
   { t: 'Apagar las respuestas automáticas del correo', re: /(automatic|sol[oa]s?\b).*correo|correo.*(automatic|sol[oa]s?\b)|(parar|apagar|quitar|desactivar).*correo/, va: 'correo',
     txt: () => `En ${asisCorreoDonde()}, en «Cómo salen las respuestas», eliges si las envía tu equipo o salen solas. Con «Parar todo» dejan de salir al momento. Si ese apartado no te sale, es que las respuestas las envía siempre tu equipo.`, acc: asisCorreoAj, g: 'correo' },
-  { t: 'Parar el asistente con una persona', re: /\bno quier\w* que (le|les|lo|la|se le) (escrib|contact|mand|moleste)|no quier\w* (recibir )?(mas|nuestros) (mensajes|whatsapp)|pausa|\bpar(ar|o|e|arlo|alo)\b|\bpara (a|al) (asistente|agente|bot|laura)|intervenir|enfad|queja|reactiv|(apag|desactiv|call|quit|deten|silenci|encend|activ).*(asistente|agente|bot|laura|\bia\b)|que (deje de|no) (contestar|responder)|dej(ar|e) de (contestar|responder|escribir|hablar)|que .*\bno (hable|conteste|escriba|responda)/, va: 'convs',
+  { t: 'Parar el asistente con una persona', re: /\bno quier\w* que (le|les|lo|la|se le) (escrib|contact|mand|moleste)|pausa|\bpar(ar|o|e|arlo|alo)\b|\bpara (a|al) (asistente|agente|bot|laura)|intervenir|enfad|queja|reactiv|(apag|desactiv|call|quit|deten|silenci|encend|activ).*(asistente|agente|bot|laura|\bia\b)|que (deje de|no) (contestar|responder)|dej(ar|e) de (contestar|responder|escribir|hablar)|que .*\bno (hable|conteste|escriba|responda)/, va: 'convs',
     pasos: ['Entra en WhatsApp y pulsa la persona.', 'Pulsa «Parar al asistente» y elige: 2 horas, un día o hasta que lo reactives.', 'Para que vuelva a contestar, pulsa «Reactivar».'],
     fin: `Para apagarlo del todo, ${ASIS_ESCRIBE}.`, acc: asisIr('convs', 'Ir a WhatsApp') },
   { t: 'Que alguien no cuente en las cifras', re: /no (cuente|contar|cuenten)|(quitar|sacar|excluir).*(cifras|numeros|estadistic|latido)|contactado por fuera/, va: 'convs',
@@ -24869,7 +24869,7 @@ function asisMarcar(){
   // 02/12 (usuario): empezar de cero. La conversación de antes se va con una animación corta.
   $('#asis-nueva').addEventListener('click', () => {
     const m = $('#asis-msgs');
-    const limpiar = () => { ASIS.hist = []; ASIS.props.clear(); m.innerHTML = asisPortada(); m.scrollTop = 0; $('#asis-in').value = ''; $('#asis-in').focus(); };
+    const limpiar = () => { ASIS.gen++; ASIS.hist = []; ASIS.props.clear(); m.innerHTML = asisPortada(); m.scrollTop = 0; $('#asis-in').value = ''; $('#asis-in').focus(); };
     if (MOV_REDUCIDO.matches || !m.animate || !m.querySelector('.asis-m')) return limpiar();
     m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 160, easing: 'ease-in' }).onfinish = () => {
       limpiar(); m.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
@@ -24975,13 +24975,13 @@ async function asisPreguntar(t){
   const previo = ASIS.hist.slice(-6);   // lo hablado antes de esta pregunta
   asisDecir('yo', t);
   const q = asisNorm(t);
-  const pensando = asisDecir('el', ''); pensando.innerHTML = '<span class="asis-esc" aria-label="Pensando"><i></i><i></i><i></i></span>';
+  const pensando = asisDecir('el', ''), hueco = ASIS.hist.at(-1); pensando.innerHTML = '<span class="asis-esc" aria-label="Pensando"><i></i><i></i><i></i></span>';
   let r;
   try { r = asisGuia(q) || await asisLocal(q, t); }
   catch (e) { r = ASIS_SIN_DATOS; reportar('asistente_panel', 'El asistente del panel ha fallado al contestar', { error: String(e?.message || e).slice(0, 200) }); }
   if (!r && ASIS_IA) r = await asisIA(t, previo).catch(e => { reportar('asistente_panel_ia', 'La IA de «Pregúntame» ha fallado', { error: String(e?.message || e).slice(0, 200) }); return null; });
   if (gen !== ASIS.gen) return;   // se ha cambiado de empresa mientras contestaba
-  pensando.remove(); ASIS.hist.pop();
+  pensando.remove(); ASIS.hist = ASIS.hist.filter(x => x !== hueco);
   if (!r){
     const p = asisParecidos(q);
     r = { libre: true, txt: 'Eso no lo sé responder desde aquí. ' + (p.length ? '¿Es alguna de estas cosas?' : `Prueba con otras palabras o ${ASIS_ESCRIBE}.`), acc: p.length ? p : [ASIS_FALLO, ...(PLANES_ABIERTOS ? [{ t: 'Abrir las guías', hacer: { guia: '' } }] : [])] };
@@ -24992,17 +24992,18 @@ async function asisPreguntar(t){
 /* ---------- lo que las reglas no entienden: Claude dice qué enseñar y se enseña aquí ---------- */
 // Tapa los nombres, correos y teléfonos de los leads y las visitas: «¿ha pagado Ana Ruiz?» sale como «¿ha pagado [P1]?».
 function asisTapar(ayuda, nombres){
-  const raiz = w => crmNorm(w), trozos = t => String(t || '').match(/[\p{L}\p{N}]+/gu) || [];
-  const comun = new Set(ayuda.flatMap(a => trozos(a.t + ' ' + a.txt).map(raiz))), enteros = new Set(), sueltos = new Set();
+  const raiz = w => crmNorm(w), trozos = t => String(t || '').normalize('NFC').match(/[\p{L}\p{N}]+/gu) || [];
+  // Palabras corrientes: las que la ayuda escribe en minúscula («Ana Ruiz», de un ejemplo, no lo es) y las de dos letras
+  const comun = new Set([...ayuda.flatMap(a => trozos(a.t + ' ' + a.txt).filter(w => w === w.toLowerCase()).map(raiz)), ...'al da de di el en es ha he ir la le lo me mi ni no os se si su te ti tu un va ve vi ya yo'.split(' ')]), enteros = new Set(), sueltos = new Set();
   for (const n of nombres){
     const p = trozos(n).map(raiz); if (!p.length) continue;
     if (p.length > 1) enteros.add(p.join(' '));
-    p.forEach(w => { if (w.length > 2 && !comun.has(w)) sueltos.add(w); });   // «Sala» o «Centro» en un nombre no tapan esa palabra
+    p.forEach(w => { if (w.length > 1 && !comun.has(w)) sueltos.add(w); });   // «Sala» o «Centro» en un nombre no tapan esa palabra
   }
   const largo = Math.max(1, ...[...enteros].map(e => e.split(' ').length)), vistos = [];
   const codigo = x => { let i = vistos.findIndex(v => crmNorm(v) === crmNorm(x)); if (i < 0) i = vistos.push(x) - 1; return `[P${i + 1}]`; };
   const tapar = t => {
-    t = String(t || '').replace(/[^\s@«»"',;]+@[^\s@«»"',;]+/g, codigo).replace(/\+?\d[\d .-]{7,}\d/g, x => x.replace(/\D/g, '').length > 8 ? codigo(x) : x);
+    t = String(t || '').normalize('NFC').replace(/[^\s@«»"',;]+@[^\s@«»"',;]+/g, codigo).replace(/\+?\(?\d[\d\s().-]{7,}\d/g, x => x.replace(/\D/g, '').length > 8 ? codigo(x) : x);
     const w = [...t.matchAll(/\[P\d+\]|[\p{L}\p{N}]+/gu)].map(m => ({ i: m.index, f: m.index + m[0].length, n: m[0][0] === '[' ? '' : raiz(m[0]) }));
     let sale = '', fin = 0;
     for (let i = 0; i < w.length;){
@@ -25031,13 +25032,14 @@ async function asisIA(pregunta, previo){
   const gen = ASIS.gen;
   // Sin los nombres no se puede tapar la pregunta: entonces no sale de aquí.
   if (asisVe('embudo') && !(await asisCargar())) return null;
+  if (ASIS.esperaMal || correoPermitido() && CO.real?.slug !== crSlug() && CO.realEstado !== 'sin') return null;
   const ayuda = await asisAyuda(); if (gen !== ASIS.gen) return null;
   const { tapar, destapar } = asisTapar(ayuda, [...crmPersonas(), ...EMB_CITAS, ...(ESPERA || [])].map(p => p.nombre));
   const cuerpo = { slug: TENANT?.slug, pregunta: tapar(pregunta), vista: AYUDA_PESTANAS[VISTA]?.[0] || '', canales: [...new Set(crmPersonas().map(p => p.canal))],
     ayuda: ayuda.map(({ t, txt, no }) => ({ t, txt, ...(no && { no }) })),
     historial: previo.filter(h => h.txt).map(h => ({ quien: h.quien, txt: h.quien === 'yo' || h.libre ? tapar(h.txt) : '(le he enseñado datos de su cuenta)' })) };
   const { data, error } = await Promise.race([supabase.functions.invoke('asistente-panel', { body: cuerpo }), new Promise(r => setTimeout(() => r({ error: { message: 'sin respuesta en 25 s' } }), 25000))]);
-  if (error?.context?.status === 404){ console.warn('La función asistente-panel no está publicada: contestan las reglas.'); return null; }
+  if (error?.context?.status === 404 || error && !error.context?.status && await waPublicada('asistente-panel') === false){ console.warn('La función asistente-panel no está publicada: contestan las reglas.'); return null; }
   const mal = error ? String(error.message || error) : data?.error;
   if (mal === 'tope') return { libre: true, txt: 'Por hoy has llegado al máximo de preguntas de este tipo. Mañana puedes seguir. Los pasos de la ayuda, tus leads y tus visitas te los sigo contestando.' };
   if (mal && !['apagado', 'sin_acceso', 'vacia'].includes(mal)) reportar('asistente_panel_ia', 'La IA de «Pregúntame» no contesta', { error: mal, codigo: data?.detalle || '' });
@@ -25069,13 +25071,13 @@ async function asisLeadsDe(f){
   if (!asisVe('embudo')) return asisNoTiene({ va: 'embudo' });
   if (!(await asisCargar())) return ASIS_SIN_DATOS;
   const ir = asisIr('embudo', 'Ir a Leads'), todas = crmPersonas(), vista = CRM_VISTAS.some(([k]) => k === f.vista) ? f.vista : 'todos';
-  if (vista === 'espera'){ const n = esperando().length; return ESPERA === null ? { txt: 'Tu cuenta no tiene lista de espera.' } : { txt: n ? `Hay ${asisN(n, 'persona', 'personas')} esperando un despacho libre.` : 'Ahora no hay nadie esperando un despacho libre.', acc: [asisLeads('espera', 'Ver «En espera»')] }; }
+  if (vista === 'espera'){ const n = esperando().length, mas = f.centro || f.servicio || f.canal || f.etapa || f.desde || f.hasta; return ESPERA === null ? ASIS.esperaMal ? ASIS_SIN_DATOS : { txt: 'Tu cuenta no tiene lista de espera.' } : { txt: n ? `${mas ? 'La lista de espera no la separo por eso. En total, hay' : 'Hay'} ${asisN(n, 'persona', 'personas')} esperando un despacho libre.` : 'Ahora no hay nadie esperando un despacho libre.', acc: [asisLeads('espera', 'Ver «En espera»')] }; }
   if (!crmVistaSale(vista)) return { txt: 'Esa vista no está en tu cuenta. En Leads puedes usar «Para hoy» y «Nuevos».', acc: ir };
   // Se sabe qué día llegó cada uno, no qué día se cerró o se perdió
   const cierre = ['ganado', 'perdido'].includes(f.etapa) && !!(f.desde || f.hasta); if (cierre) f = { ...f, desde: '', hasta: '' };
   // Lo que se pide con palabras se busca entre los valores que hay de verdad en Leads
   const tipo = t => CRM_BUSCA.find(([re]) => re.test(crmNorm(t)))?.[1];
-  const valores = (campo, t) => !t ? [] : [...new Set(todas.map(p => crmNorm(p.lead?.[campo])))].filter(v => asisPega(v, t) || campo === 'servicio' && v && tipo(v) && tipo(v) === tipo(t));
+  const valores = (campo, t) => !t ? [] : [...new Set(todas.map(p => crmNorm(p.lead?.[campo])))].filter(v => campo === 'servicio' && v && tipo(v) && tipo(t) ? tipo(v) === tipo(t) : asisPega(v, t));
   const servicio = valores('servicio', f.servicio), centro = valores('ubicacion', f.centro), canal = f.canal ? [f.canal] : [];
   if (f.servicio && !servicio.length) return { txt: `Ningún lead tiene apuntado que busca «${f.servicio}».`, acc: ir };
   if (f.centro && !centro.length) return { txt: `Ningún lead tiene apuntado «${f.centro}» como centro o zona.`, acc: ir };
@@ -25097,8 +25099,9 @@ async function asisLeadsDe(f){
   return { txt: `${hay} ${n}: ${asisNombres(l, 5)}.`, acc };
 }
 async function asisVerTema(titulo){
-  $('#asis-hola')?.remove(); asisDecir('yo', titulo);
+  const gen = ASIS.gen; $('#asis-hola')?.remove(); asisDecir('yo', titulo);
   const x = (await asisAyuda()).find(a => a.t === titulo), r = x ? await asisPintar(x.tema) : ASIS_SIN_DATOS;
+  if (gen !== ASIS.gen) return;
   asisDecir('el', r.txt, r.acc); ASIS.hist.at(-1).libre = !!r.libre;
 }
 // Confirmar o cancelar un cambio propuesto por el asistente. Lo hace el panel, como el botón «Mover».
@@ -25700,9 +25703,9 @@ function waBoton(contact){
   b.disabled = en; if (t) t.textContent = en ? 'Enviando…' : 'Enviar';
 }
 // Sin publicar, la función contesta 404 y el navegador lo cuenta como un corte: así se distingue de estar sin red.
-async function waPublicada(){
+async function waPublicada(fn = 'enviar-whatsapp'){
   const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
-  try { return (await fetch(SUPA_URL + '/functions/v1/enviar-whatsapp', { cache: 'no-store', signal: c.signal })).status !== 404; }
+  try { return (await fetch(SUPA_URL + '/functions/v1/' + fn, { cache: 'no-store', signal: c.signal })).status !== 404; }
   catch { return null; } finally { clearTimeout(t); }
 }
 // 22/12: mientras la función no esté publicada (o si un día se cae del todo), «Enviar» abre el WhatsApp de la empresa
