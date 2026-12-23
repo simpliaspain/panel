@@ -9,8 +9,9 @@
      · cada botón, y cada fila del buscador de Configuración, lleva a
        algo que existe. En diciembre mandaban a cinco apartados que
        ya no estaban;
-     · en producción no se habla de planes ni de guías, ni se llama a la IA;
-     · en staging, lo que no entiende va a la IA sin ningún nombre, correo
+     · en producción no se habla de planes ni de guías;
+     · la IA contesta solo en Individual, Equipo y A medida: en Free y sin plan no se la llama nunca;
+     · con IA, lo que no entiende va a la IA sin ningún nombre, correo
        ni teléfono, y lo que contesta se enseña con los datos del panel
        (la función de verdad se prueba en simpliaspain/contexto:
        proyecto/supabase/functions/asistente-panel).
@@ -237,7 +238,22 @@ async function probarIA(p, o){
   p.ev("Object.assign(CRM, { vista: 'abiertos', etapa: null, servicio: [] })"); LLAMADAS.length = 0;
 }
 const A_MEDIDA = { medida: { slug: 'm', plan: 'a_medida' }, chat: { slug: 'c', plan: 'a_medida', chat: true } };
-const PERFILES = { siempre: { slug: 'oficinasya', correo: true }, ...A_MEDIDA, ...(EN_RAIZ ? {} : { free: { slug: 'f', plan: 'gratis', auto: true, chat: true }, individual: { slug: 'i', plan: 'centro', auto: true, chat: true }, equipo: { slug: 'e', plan: 'red', auto: true, chat: true } }) };
+const PERFILES = { siempre: { slug: 'oficinasya', plan: 'a_medida', correo: true }, ...A_MEDIDA, ...(EN_RAIZ ? { individualcerrado: { slug: 'ic', plan: 'centro' }, equipocerrado: { slug: 'ec', plan: 'red' } } : { free: { slug: 'f', plan: 'gratis', auto: true, chat: true }, individual: { slug: 'i', plan: 'centro', auto: true, chat: true }, equipo: { slug: 'e', plan: 'red', auto: true, chat: true } }) };
+
+// La IA, solo en los planes que la tienen. A los demás les contestan las reglas y no gastan nada.
+async function mirarIA(p, o, veces){
+  const conIA = ['centro', 'red', 'a_medida'].includes(o.plan), aviso = p.$('#asis-aviso');
+  if (veces !== null) comprobar(conIA ? 'solo va a Claude lo que las reglas no saben' : 'sin IA: no llama a la función de Claude', conIA ? veces > 0 && veces < 4 : !veces, veces);
+  LLAMADAS.length = 0; IA.dice = { tipo: 'fuera' }; const r = await p.pregunta('zzz algo muy raro'); IA.dice = null;
+  comprobar(conIA ? 'con IA: una pregunta rara va a Claude' : 'sin IA: a una pregunta rara contestan las reglas', LLAMADAS.includes('fn:asistente-panel') === conIA && (conIA ? /Solo te puedo ayudar/ : /Eso no lo sé/).test(r.txt), r.txt);
+  comprobar('el aviso de la IA sale solo donde la hay', /La IA puede/.test(aviso.textContent) === conIA && aviso.hidden === !aviso.textContent, aviso.outerHTML);
+  LLAMADAS.length = 0; return conIA;
+}
+for (const o of [{ slug: 's' }, { slug: 'x', plan: 'raro' }, { slug: 'fc', plan: 'gratis' }]){
+  if (process.env.PERFIL) break;
+  console.log(`\n=== sin IA: ${o.plan || 'sin plan'} ===`);
+  await mirarIA(await abrir(o), o, null);
+}
 
 for (const [nombre, o] of Object.entries(PERFILES)){
   if (process.env.PERFIL && process.env.PERFIL !== nombre) continue;
@@ -255,8 +271,8 @@ for (const [nombre, o] of Object.entries(PERFILES)){
     comprobar('sin plan público no habla de planes, créditos ni guías', !x || (!EN_RAIZ && /guía/i.test(x[1])), x?.[0]); }
   comprobar('el cambio de etapa se propone y no se hace solo', !LLAMADAS.some(f => /^mt_(mover_lead|embudo_mar(car|ca)$)/.test(f)));
   const alaIA = LLAMADAS.filter(f => f === 'fn:asistente-panel').length;
-  comprobar(EN_RAIZ ? 'en producción no llama a la función de Claude' : 'solo va a Claude lo que las reglas no saben', EN_RAIZ ? !alaIA : alaIA > 0 && alaIA < 4, alaIA);
-  if (!EN_RAIZ) await probarIA(p, o);
+  const conIA = await mirarIA(p, o, alaIA);
+  if (conIA) await probarIA(p, o);
 
   // Cada tema con título contesta a su propio título: es lo que se ofrece cuando no entiende algo
   const cruzados = p.ev("ASIS_TEMAS.filter(x => x.t && (!x.cuando || x.cuando()) && asisBusca(asisNorm(x.t)) !== x).map(x => x.t + ' → ' + asisBusca(asisNorm(x.t))?.t)");
