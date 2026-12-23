@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 15 · 23/12/2026
+Correo: al leer un correo, el número de su carpeta baja en el momento, también en el móvil. Antes podía seguir saliendo como no leído.
+
 ## Panel 14 · 23/12/2026
 Correo: los correos nuevos aparecen en la bandeja a los pocos segundos de llegar, sin esperar a que se refresque la pantalla. También salen al momento los mensajes de WhatsApp, los leads y los avisos de la campana.
 
