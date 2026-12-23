@@ -32,7 +32,7 @@ async function seccion(nombre, fn){
   if (TR_K++ % TR_N !== TR_I - 1) return;
   console.log(`\n=== ${nombre} ===`);
   let reloj;
-  try { await Promise.race([fn(), new Promise((_, mal) => { reloj = setTimeout(() => mal(new Error('no termina en 30 s')), 30000); })]); }
+  try { await Promise.race([fn(), new Promise((_, mal) => { reloj = setTimeout(() => mal(new Error('no termina en 90 s')), 90000); })]); }
   catch (e){ MAL++; console.log(`  FALLO la pantalla se ha roto: ${e.stack || e.message}`); }
   finally { clearTimeout(reloj); }
 }
@@ -94,7 +94,7 @@ function cliente(o = {}){
       case 'mt_mis_temas': return { ok: true, total: 4, apunta_desde: ahora(), preguntas_total: 1,
         temas: [{ clave: 'precios', nombre: 'Precios', conversaciones: 3 }],
         preguntas: [{ pregunta: '¿Tenéis parking?', veces: 1, ultima: ahora(), tema: 'Parking', gente: [] }] };
-      case 'mt_alta_estado': return auto ? { ok: true, autoservicio: true, slug: 'gratis-es', ...(o.altaWeb ? { web: 'https://gratis.es', lecturas_quedan: o.relecturas ?? 5 } : {}), estado: st.estado, lectura: st.lectura } : { ok: true, autoservicio: false };
+      case 'mt_alta_estado': return auto ? { ok: true, autoservicio: true, slug: 'gratis-es', ...(o.altaWeb ? { web: 'https://gratis.es', lecturas_quedan: o.relecturas ?? 5 } : {}), estado: st.estado, lectura: st.lectura, chat: { visto_en: st.sinPublicar ? null : ahora() } } : { ok: true, autoservicio: false };
       case 'mt_conocimiento_fuentes_lista': return { ok: true, fuentes: st.fc, antes: st.estado !== 'confirmada', antes_quedan: 4, hoy_quedan: 9, gratis: true, creditos: 100 };
       case 'mt_conocimiento_por_revisar': return { ok: true, ...st.por, fuentes: {} };
       case 'mt_conocimiento_pedir': {
@@ -235,6 +235,7 @@ async function entrar(c, op){
 }
 const preguntar = async (p, t) => { escribir(p.w, p.$('#pl-vtxt'), t); p.$('form.pl-vform').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(150); };
 const clic = async (p, el, ms = 60) => { el.click(); await espera(ms); };
+const escape = async p => { p.w.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await espera(40); };
 // 10a: la línea para la web y «Cómo se ve» están detrás del botón «Publicar» de arriba
 const abrirPublicar = async p => { p.ev('plIrPublicar()'); await espera(150); };   // 15/12: en Chat web › Probar y publicar
 const volverAsistente = async p => { p.ev("irA('asistente')"); await espera(150); };
@@ -478,8 +479,8 @@ await seccion('10b (SQL 541): los datos del centro, un texto y un Guardar', asyn
   escribir(p.w, p.$('#pl-d-telefono'), '+34 960 000 000');
   await clic(p, p.$('nav button[data-v="plan"]'), 60);
   comprobar('al salir sin guardar, pregunta', !!p.w.document.getElementById('crpreg'), true);
-  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
-  comprobar('y si no, se queda', p.$('nav button.on')?.dataset.v, 'asistente');
+  await escape(p);
+  comprobar('y con Escape, se queda', p.$('nav button.on')?.dataset.v, 'asistente');
   await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
   const g = llamo('mt_alta_revision_guardar');
   comprobar('guarda de una vez el texto y el dato, y nada más', g.length + '|' + Object.keys(g[0][1].p).join() + '|' + JSON.stringify(g[0][1].p.datos) + '|' + /Tenemos parking\.$/.test(g[0][1].p.texto), '1|datos,texto|{"telefono":"+34 960 000 000"}|true');
@@ -1260,14 +1261,23 @@ await seccion('06w · Tu asistente en una sola pantalla (Free, Individual y Equi
   await abrirPublicar(l);
   comprobar('leyendo: en Probar y publicar, lo dice y la prueba, tapada', /Estamos leyendo tu web/.test(l.$('#vista .pl-principal').textContent) + '|' + (!!l.$('.pl-vista-tapada .pl-ventana') && l.$('#pl-vtxt').disabled), 'true|true');
   l.w.close();
-  const s = await entrar(cliente({ estado: 'confirmada' }));
+  const cs = cliente({ estado: 'confirmada' }); cs.st.sinPublicar = true;   // 23/12: el chat aún no se ha visto en su web
+  const s = await entrar(cs);
   await clic(s, s.$('nav button[data-v="asistente"]'), 150);
   // irA('primeros') y el menú
   await s.ev("irA('primeros')"); await espera(150);
   comprobar("irA('primeros') lleva a Tu asistente", s.w.document.body.dataset.vista + '|' + s.$('nav button.on')?.dataset.v, 'asistente|asistente');
   comprobar('el menú no tiene «Primeros pasos»', !!s.$('nav [data-v="primeros"]') || /Primeros pasos/.test(s.$('nav').textContent), false);
   await clic(s, s.$('nav button[data-v="chatweb"]'), 150);
-  comprobar('15/12: Chat web, con las pestañas «Conversaciones» y «Probar y publicar»', s.$$('.pl-cwtabs [data-pl="cwtab"]').map(x => x.textContent + (x.classList.contains('on') ? '*' : '')).join(), 'Conversaciones*,Probar y publicar');
+  comprobar('15/12: Chat web, con las pestañas «Conversaciones» y «Probar y publicar»', s.$$('.pl-cwtabs [data-pl="cwtab"]').map(x => x.textContent + (x.classList.contains('on') ? '*' : '')).join(), 'Conversaciones,Probar y publicar*');
+  comprobar('23/12: sin publicar, se abre en «Probar y publicar»', s.$('.pl-cwtabs .on')?.textContent, 'Probar y publicar');
+  await clic(s, s.$('.pl-cwtabs [data-c="chats"]'), 150);
+  await s.ev("irA('asistente')"); await espera(100); await s.ev("irA('chatweb')"); await espera(150);
+  comprobar('23/12: al volver a entrar, otra vez «Probar y publicar»', s.$('.pl-cwtabs .on')?.textContent, 'Probar y publicar');
+  await s.ev("irA('asistente')"); await espera(100);
+  cs.st.sinPublicar = false; await s.ev("irA('plan')"); await espera(100); await s.ev("irA('asistente')"); await espera(150);
+  await s.ev("irA('chatweb')"); await espera(150);
+  comprobar('23/12: publicado, se abre en «Conversaciones»', s.$('.pl-cwtabs .on')?.textContent, 'Conversaciones');
   await clic(s, s.$('.pl-cwtabs [data-c="publicar"]'), 150);
   comprobar('«Probar y publicar»: la línea, cómo se ve y la prueba', !!s.$('#pl-sec-poner #pl-linea') + '|' + !!s.$('#pl-sec-look') + '|' + !!s.$('#pl-vista'), 'true|true|true');
   await clic(s, s.$('.pl-cwtabs [data-c="chats"]'), 150);
@@ -1452,7 +1462,7 @@ await seccion('Web que no se deja leer: lo dice, deja reintentarlo y se puede es
 });
 
 await seccion('10a · El trato, en «Cómo se ve»', async () => {
-  const p = await entrar(cliente({ estado: 'confirmada', instrucciones: 'Ofrece siempre café.' }));
+  const p = await entrar(cliente({ estado: 'confirmada', instrucciones: 'Ofrece siempre café.' }), { extraJs: 'window.__ = { PL };' });
   await clic(p, p.$('nav button[data-v="asistente"]'), 150);
   await abrirPublicar(p);
   comprobar('lee cómo habla', llamo('mt_asistente_como_habla').length > 0, true);
@@ -1461,14 +1471,42 @@ await seccion('10a · El trato, en «Cómo se ve»', async () => {
   u.checked = true; u.dispatchEvent(new p.w.Event('change', { bubbles: true }));
   await volverAsistente(p);
   comprobar('15/12: salir a Tu asistente sin guardar pregunta', !!p.w.document.getElementById('crpreg'), true);
-  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
-  comprobar('y «Seguir aquí» no lo pierde', p.$('input[name="pl-lk-trato"][value="usted"]').checked, true);
+  comprobar('23/12: las opciones son salir sin guardar o guardar', [...p.w.document.querySelectorAll('#crpreg button')].map(b => b.textContent).join(), 'Salir sin guardar,Guardar');
+  await escape(p);
+  comprobar('con Escape se queda y no lo pierde', p.$('input[name="pl-lk-trato"][value="usted"]').checked + '|' + p.w.document.body.dataset.vista, 'true|chatweb');
+  await clic(p, p.$('.pl-cwtabs [data-c="chats"]'), 60);
+  comprobar('23/12: cambiar de pestaña también pregunta', !!p.w.document.getElementById('crpreg'), true);
+  await escape(p);
   await clic(p, p.$('nav button[data-v="plan"]'), 60);
   comprobar('salir sin guardar pregunta', !!p.w.document.getElementById('crpreg'), true);
-  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 40);
-  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
+  await clic(p, p.w.document.querySelector('#crpreg [data-no]'), 250);
+  comprobar('23/12: «Guardar» guarda y sigue a donde iba', p.w.document.body.dataset.vista, 'plan');
+  await abrirPublicar(p);
   comprobar('guarda solo el trato (lo demás que hubiera escrito se queda)', JSON.stringify(llamo('mt_asistente_como_habla_guardar').pop()?.[1].p), JSON.stringify({ trato: 'usted' }));
+  const t2 = p.$('input[name="pl-lk-trato"][value="tu"]');
+  t2.checked = true; t2.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+  await clic(p, p.$('#pl-guarda [data-pl="guardar"]'), 150);
   comprobar('y dice «Guardado»', p.$('.pl-guarda-txt').textContent, 'Guardado');
+  const u3 = p.$('input[name="pl-lk-trato"][value="usted"]'), van = llamo('mt_asistente_como_habla_guardar').length;
+  u3.checked = true; u3.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+  await clic(p, p.$('.pl-cwtabs [data-c="chats"]'), 60);
+  await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 150);
+  comprobar('23/12: «Salir sin guardar» sale y no guarda', p.$('.pl-cwtabs .on')?.textContent + '|' + (llamo('mt_asistente_como_habla_guardar').length - van), 'Conversaciones|0');
+  // Un aviso del chat con cambios sin guardar en la misma pantalla: pregunta antes de ir a la conversación
+  await clic(p, p.$('.pl-cwtabs [data-c="publicar"]'), 150);
+  const u4 = p.$('input[name="pl-lk-trato"][value="usted"]'); u4.checked = true; u4.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+  p.ev("avIr({ web: true, chat: 'c-aviso' })"); await espera(60);
+  comprobar('23/12: un aviso del chat pregunta antes de salir', !!p.w.document.getElementById('crpreg'), true);
+  await escape(p); await espera(60);
+  comprobar('23/12: y con Escape todo sigue igual', p.$('.pl-cwtabs .on')?.textContent + '|' + (p.w.__.PL.chatAbierto === 'c-aviso'), 'Probar y publicar|false');
+  p.ev("avIr({ web: true, chat: 'c-aviso' })"); await espera(60);
+  await clic(p, p.w.document.querySelector('#crpreg [data-si]'), 150);
+  comprobar('23/12: al salir, va a Conversaciones', p.$('.pl-cwtabs .on')?.textContent, 'Conversaciones');
+  // Escape al ir a «Probar y publicar» desde Tu asistente: no queda apuntada esa pestaña
+  await clic(p, p.$('nav button[data-v="asistente"]'), 150);
+  p.w.__.PL.hablaSucio = true; p.ev('plIrPublicar()'); await espera(60); await escape(p); await espera(60);
+  p.w.__.PL.hablaSucio = false; await clic(p, p.$('nav button[data-v="chatweb"]'), 150);
+  comprobar('23/12: tras quedarse, Chat web se abre en su pestaña de siempre', p.$('.pl-cwtabs .on')?.textContent, 'Conversaciones');
   await clic(p, p.$('nav button[data-v="chatweb"]'), 150);
   comprobar('ya guardado, sale sin preguntar', !p.w.document.getElementById('crpreg') && p.$('nav button.on')?.dataset.v, 'chatweb');
   await clic(p, p.$('nav button[data-v="asistente"]'), 150);

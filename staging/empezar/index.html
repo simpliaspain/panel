@@ -16,7 +16,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>SimpliaSpain · Crea tu cuenta</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230080FF%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231B7CFF%22%2F%3E%3Cpath%20d%3D%22M9%2034h9.5l5-13.5L32%2047l6-18%204.5%205H55%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="../iconos/icono-180.png">
 <meta name="theme-color" content="#F6F8FB">
 <meta name="description" content="Da de alta el asistente de tu centro en SimpliaSpain: leemos tu web, revisas lo que sabe y lo pones en marcha.">
 <meta name="robots" content="noindex, nofollow">
@@ -335,6 +336,9 @@
   .ph-aviso a{color:var(--azul-texto);font-weight:600;white-space:nowrap}
   .ph-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px} .ph-btns .btn{min-width:0}  /* 04/12: «Aceptar» azul, «Rechazar» con borde, mismo tamaño */
 
+  /* 23/12: del alta al panel, un fundido corto en vez del salto en blanco */
+  @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
     .rueda,.rueda-mini,.btn .rueda-btn,.fase.activa .marca-fase{animation:gira 2.4s linear infinite!important}
@@ -343,6 +347,7 @@
   /* Paso 1 (cuenta, código y completar): la misma cara que la entrada del panel de staging (04d, decisión del usuario 04/12):
      logo grande y tarjeta centrados, fondo azulado de arriba abajo, título dentro de la tarjeta, botón azul a todo lo ancho. */
   .marca-centro{display:none}
+  html{overflow-x:clip}
   body.auth{background:linear-gradient(180deg,#F7FAFF 0%,#E5EFFE 55%,#DBEAFE 100%) fixed;min-height:100vh}
   body.auth .cab{position:absolute;top:auto;right:0;left:0;justify-content:flex-end}
   body.auth .cab .marca{display:none}
@@ -407,9 +412,9 @@
       <h1 id="tInicio">Crea el asistente de tu centro</h1>
       <p class="sub">Lee tu web y aprende tus servicios, precios y horarios. En unos minutos le puedes preguntar.</p>
       <div class="campo"><label for="web0">Web de tu centro</label>
-        <input class="entrada" id="web0" type="text" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="www.tucentro.es" maxlength="300"></div>
+        <input class="entrada" id="web0" type="text" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="tucentro.es" maxlength="300"></div>
       <div class="botones"><button class="btn ancho" type="submit">Crear mi asistente</button></div>
-      <p class="nota centro"><span id="inicioGratis">Gratis y sin tarjeta. </span><button class="enlace" id="bSinWeb" type="button">No tengo web</button></p>
+      <p class="nota centro"><span id="inicioGratis">Gratis y sin tarjeta. Leer tu web gasta 100 de tus 3.000 créditos de cada mes. </span><button class="enlace" id="bSinWeb" type="button">No tengo web</button></p>
     </form>
     <p class="nota centro">¿Ya tienes cuenta? <a class="aPanel" href="https://panel.simpliaspain.com">Entra en el panel</a></p>
   </section>
@@ -529,7 +534,7 @@
     <form id="fWeb" class="tarjeta" novalidate>
       <div class="campo"><label for="web2">Web de tu centro</label>
         <div class="url" id="urlCaja"><span aria-hidden="true">https://</span>
-          <input id="web2" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.tucentro.es" maxlength="300" required></div></div>
+          <input id="web2" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="tucentro.es" maxlength="300" required></div></div>
       <ul class="sabra" aria-label="Lo que buscamos en tu web">
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Servicios y precios, para contestar «¿cuánto cuesta?»</li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Direcciones, horarios y forma de contacto</li>
@@ -660,7 +665,7 @@
 <!-- supabase-js, la misma copia que el panel (/lib), con su huella -->
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script type="module">
-const VERSION = '2026-12-22a · Lo primero, la web del centro (el asistente la lee al entrar); +34 en España aunque el navegador esté en inglés; antes 15a: Sin ciudad y condiciones en una línea; antes 06f: Fases de la lectura que no vuelven atrás y acaban una a una; azul de marca en vez de verde; antes 06e: Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
+const VERSION = '2026-12-23a · Transición entre pantallas, la web sin «www.» y el icono; antes 22a: Lo primero, la web del centro (el asistente la lee al entrar); +34 en España aunque el navegador esté en inglés; antes 15a: Sin ciudad y condiciones en una línea; antes 06f: Fases de la lectura que no vuelven atrás y acaban una a una; azul de marca en vez de verde; antes 06e: Un teléfono, una cuenta (SQL 512): si el número ya tiene cuenta, el aviso sale en el teléfono; antes 06d: La ciudad sale una vez (la provincia solo si es otra); antes 06c: todo a la vista: Google arriba, dos columnas, sin «País» (sale del prefijo del teléfono) y «Ciudad» a secas; antes 06b: desde staging, Stripe vuelve al panel de staging; antes 06a: alta sin web (SQL 500): nombre, empresa y país; Individual y Equipo pagan al acabar (planes-mejorar); se entra en el panel por «Primeros pasos»; antes 04g: «Dárselo de otra forma» encendido en la pantalla de fallo (lleva a Tu asistente › Lo que sabe); antes 04f: el paso 1 con la cara de la entrada del panel (04d): logo y tarjeta centrados, fondo azulado; antes 04e: prefijo con banderas, ciudad con buscador, código en 6 casillas, espera viva y pantalla de fallo';
 console.info('Alta SimpliaSpain · versión', VERSION);
 
 const URL_SB = 'https://gwibsjohvfxasslcrxuq.supabase.co';
@@ -722,6 +727,16 @@ const PANTALLAS = ['pInicio', 'pPedir', 'pCodigo', 'pDatos', 'pMandado', 'pPlan'
 const PASO = { pInicio: 1, pPedir: 1, pCodigo: 1, pDatos: 1, pMandado: 1, pPlan: 2, pWeb: 2, pLeyendo: 2, pFallo: 2, pRevisar: 2 };
 const ANCHAS = ['pRevisar', 'pListo'];
 let PANTALLA = null;
+// 23/12 (usuario): al cambiar de pantalla, la nueva entra desde el lado hacia el que se va (atrás, desde la izquierda).
+// «Cargando» espera 150 ms: si se tarda menos, no llega a parpadear. Con «reducir movimiento», solo un fundido.
+function entrar(id, antes){
+  const s = $(id); if (!antes || antes === id || !s.animate) return;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (id === 'pCargando'){ s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 150, fill: 'backwards', easing: 'ease-out' }); return; }
+  const dir = antes === 'pCargando' ? 0 : PANTALLAS.indexOf(id) < PANTALLAS.indexOf(antes) ? -1 : 1;
+  const desde = quieto ? {} : { transform: dir ? `translateX(${dir * 20}px)` : 'translateY(8px)' };
+  s.animate([{ opacity: 0, ...desde }, { opacity: 1, transform: 'none' }], { duration: quieto ? 150 : 280, easing: 'cubic-bezier(.23,1,.32,1)' });
+}
 function ver(id){
   for (const p of PANTALLAS) $(p).classList.toggle('oculto', p !== id);
   if (id !== 'pCargando'){
@@ -740,6 +755,7 @@ function ver(id){
   const sitio = $(id).querySelector('[data-aviso]') || $('avisoArriba');
   if ($('aviso').parentElement !== sitio) sitio.append($('aviso'));
   if (PANTALLA !== id) window.scrollTo(0, 0);
+  entrar(id, PANTALLA);
   PANTALLA = id;
 }
 function aviso(texto, tipo = 'mal'){
@@ -1906,7 +1922,7 @@ function planPintar(){
   escs.forEach((c) => ce.append(el('button', { type: 'button', class: 'rg' + (c === PLAN.escalon ? ' on' : ''), role: 'radio', 'aria-checked': c === PLAN.escalon ? 'true' : 'false',
     text: milesEs(c) + ' créditos', onClick: () => { PLAN.escalon = c; planPintar(); } })));
   const pr = planPrecio();
-  const libres = co.plazas_lanzamiento ? Math.max(0, (co.plazas_lanzamiento.max || 15) - (co.plazas_lanzamiento.usadas || 0)) : 0;
+  const libres = co.plazas_lanzamiento ? Math.max(0, (co.plazas_lanzamiento.max ?? 15) - (co.plazas_lanzamiento.usadas || 0)) : 0;
   if (conCobro){
     $('planPrecio').textContent = pr ? `${eur(pr.importe_eur)} al ${PLAN.periodo === 'anual' ? 'año' : 'mes'} + IVA` : '';
     $('planNota').textContent = que === 'centro' && PLAN.escalon ? `Con ${milesEs(PLAN.escalon)} créditos de IA al mes. Puedes cambiar de escalón desde tu panel.` : '';
@@ -1914,7 +1930,7 @@ function planPintar(){
     $('bPagar').disabled = !pr;
   } else {
     $('planPrecio').textContent = 'Sin cobro mientras dure el lanzamiento';
-    $('planNota').textContent = libres ? `Quedan ${libres} de ${co.plazas_lanzamiento.max || 15} plazas de lanzamiento.` : 'Ya no quedan plazas de lanzamiento: de momento sigues con el plan Free y te avisamos.';
+    $('planNota').textContent = libres ? `Quedan ${libres} de ${co.plazas_lanzamiento.max ?? 15} plazas de lanzamiento.` : 'Ya no quedan plazas de lanzamiento: de momento sigues con el plan Free y te avisamos.';
     $('bPagar').textContent = 'Pedir mi plaza y entrar en mi panel';
     $('bPagar').disabled = !libres;
   }
@@ -1964,7 +1980,7 @@ $('fWeb').addEventListener('submit', async (ev) => {
   ev.preventDefault(); aviso(''); limpiarErrores($('fWeb'));
   const web = $('web2').value.trim().replace(/^https?:\/\//i, '');
   if (!web){ errorCampo('web2', 'Escribe la dirección de la web de tu centro.'); return irAlFallo('web2'); }
-  if (!/^[^\s/]+\.[a-z]{2,}([/?#].*)?$/i.test(web)){ errorCampo('web2', 'Escríbela como la ves en el navegador, por ejemplo www.tucentro.es.'); return irAlFallo('web2'); }
+  if (!/^[^\s/]+\.[a-z]{2,}([/?#].*)?$/i.test(web)){ errorCampo('web2', 'Escríbela como la ves en el navegador, por ejemplo tucentro.es.'); return irAlFallo('web2'); }
   // El contrato ya se aceptó en el paso 1 (con sesión); solo los enlaces de antes del 451 lo piden aquí
   const confirmar = MODO_WEB === 'confirmar';
   if (confirmar && !$('acepto2').checked){ errorCampo('acepto2', ACEPTAR); return; }
@@ -2437,7 +2453,7 @@ if (DEMO){
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const D = { sesion: ['web', 'leyendo', 'fallo', 'revisar', 'listo'].includes(DEMO), cuenta: DEMO !== 'cuenta' && DEMO !== 'codigo',
     alta: ['leyendo', 'fallo', 'revisar', 'listo'].includes(DEMO), estado: DEMO === 'listo' ? 'confirmada' : DEMO === 'revisar' ? 'revisar' : 'leyendo',
-    ok: DEMO !== 'fallo', desde: Date.now(), dura: DEMO === 'fallo' ? 9000 : 32000, pedidos: 0, web: 'www.tucentro.es', id: 100 };
+    ok: DEMO !== 'fallo', desde: Date.now(), dura: DEMO === 'fallo' ? 9000 : 32000, pedidos: 0, web: 'tucentro.es', id: 100 };
   if (DEMO === 'fallo') D.web = 'www.wecowork.es';
   const lectura = () => D.ok
     ? { ok: true, paginas: 9, util: 7, intento: 1, ...(D.archivo ? { archivo: '2026-10-14', motivo: 'Hemos leído la copia de tu web guardada en web.archive.org el 14/10/2026: revisa sobre todo precios y horarios.' } : { motivo: '' }), lista: [{ u: 'https://' + D.web + '/', t: 'Inicio' }, { u: 'https://' + D.web + '/tarifas', t: 'Tarifas' },
@@ -2549,7 +2565,7 @@ $('web0').addEventListener('input', () => errorCampo('web0', ''));
 $('fInicio').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const web = $('web0').value.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-  if (!WEB_VALE.test(web)){ errorCampo('web0', web ? 'Escríbela como la ves en el navegador, por ejemplo www.tucentro.es.' : 'Escribe la web de tu centro.'); return irAlFallo('web0'); }
+  if (!WEB_VALE.test(web)){ errorCampo('web0', web ? 'Escríbela como la ves en el navegador, por ejemplo tucentro.es.' : 'Escribe la web de tu centro.'); return irAlFallo('web0'); }
   $('web0').value = web;
   try { localStorage.setItem('simplia-alta-web', JSON.stringify({ web, ok: true, t: Date.now() })); } catch {}
   ph('alta_web_escrita'); verCuenta(web);

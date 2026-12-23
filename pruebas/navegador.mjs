@@ -1947,6 +1947,27 @@ await seccion('Revisión 22/12 · WhatsApp: un mensaje no sale dos veces ni se p
   comprobar('sin saber si salió, no dice «no se ha enviado»', /No sabemos/.test(leerTexto(p, '#cotoast')) && !/no se ha enviado/.test(leerTexto(p, '#cotoast')), true);
   p.w.supabase.functions.invoke = inv; await espera(30); p.w.close();
 });
+// 23/12: «Guardar» al salir guarda solo lo tocado, y nunca dice que está guardado lo que no lo está.
+await seccion('Configuración · «Guardar» al salir', async () => {
+  limpiarDemo(); AJUSTES = { email_avisos: [] }; NUMEROS_SIN_PARAMS = true;
+  const mandado = [];
+  const p = await entrarCliente(1400, async (fn, a) => { if (/^mt_guardar_(ajustes|parametros)/.test(fn)) mandado.push(a); return rpcDemo(fn, a); });
+  p.w.Element.prototype.scrollIntoView = function(){};   // jsdom no lo trae
+  await ir(p, 'ajustes'); await espera(150);
+  const preg = () => p.w.document.getElementById('crpreg');
+  comprobar('Puesta a punto pide el correo', !!p.$('#pp-mail'), true);
+  escribir(p.w, p.$('#pp-mail'), 'ana@empresa'); await ir(p, 'latido'); await espera(60);
+  comprobar('un correo a medias: pregunta', !!preg(), true);
+  preg().querySelector('[data-no]').click(); await espera(200);
+  comprobar('«Guardar» con el correo a medias: se queda y no manda nada', p.w.document.body.dataset.vista + '|' + mandado.length + '|' + p.$('#pp-mail')?.value, 'ajustes|0|ana@empresa');
+  escribir(p.w, p.$('#pp-mail'), 'ana@empresa.es'); await ir(p, 'latido'); await espera(60);
+  preg()?.querySelector('[data-no]').click(); await espera(400);
+  comprobar('con el correo bien: guarda solo eso y sale', p.w.document.body.dataset.vista + '|' + JSON.stringify(mandado), 'latido|' + JSON.stringify([{ p_ajustes: { email_avisos: ['ana@empresa.es'] } }]));
+  await cerrarLimpio(p);
+});
+// 23/12: el micrófono deja 44px libres en el campo; las copias que dan la altura o el subrayado, también.
+comprobar('dictado: el borrador de Correo y «Lo que sabe» parten las líneas igual que su copia',
+  /\.con-dictado \.cr-bocaja::after,\s*\.con-dictado \.pl-txt[^{]*\.pl-txt-f\{padding-right:44px!important\}/.test(fs.readFileSync(INDEX, 'utf8')), true);
 await seccion('Revisión 22/12 · lo que no se guarda, se dice', async () => {
   limpiarDemo();
   let p = await entrarCliente(1400, async (fn, a) => fn === 'mt_guardar_ajustes' ? SINRED : rpcDemo(fn, a));

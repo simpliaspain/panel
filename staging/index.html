@@ -2956,6 +2956,10 @@ dialog::backdrop{background:rgba(12,15,20,.32);}
 
 /* --- 4 · cambio de pestaña con dirección: ver irA (Web Animations) --- */
 
+/* 23/12: del alta al panel, un fundido corto en vez del salto en blanco */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+
 /* --- 5 · altura automática suave en los desplegables --- */
 details::details-content{block-size:0;overflow:clip;transition:block-size 260ms var(--ease-out),content-visibility 260ms allow-discrete}
 details[open]::details-content{block-size:auto}
@@ -2966,6 +2970,8 @@ details[open]::details-content{block-size:auto}
 .vista-llega>*{animation:llega 260ms var(--ease-out) both}
 .vista-llega>*:nth-child(2){animation-delay:30ms}.vista-llega>*:nth-child(3){animation-delay:60ms}
 .vista-llega>*:nth-child(4){animation-delay:90ms}.vista-llega>*:nth-child(n+5){animation-delay:120ms}
+/* 23/12: si la cabecera es la misma que ya estaba, se queda quieta y solo entra lo de debajo */
+.vista-llega.vista-sigue>:is(.crm-cab,.crm-vistas){animation:none}
 @keyframes llega{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* --- fotos: llenan el círculo, centradas en la cara, y aparecen sin saltar --- */
@@ -4426,6 +4432,11 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .dict-btn{position:fixed;z-index:2147483000;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;
   background:var(--blanco,#fff);color:var(--tinta-suave,var(--tinta-suave));border:1px solid var(--linea,var(--linea));box-shadow:none;cursor:pointer}
 .dict-btn[hidden]{display:none}
+/* 23/12 (usuario): el campo deja libre la franja del botón, para que no tape lo escrito. «Lo que sabe» y el borrador de
+   Correo llevan una copia del texto (.pl-txt-f, .cr-bocaja::after) que tiene que partir las líneas igual. */
+.con-dictado :is(textarea,input[data-dictar]):not(#cofhtml,[data-nodictar],[readonly]),
+.con-dictado .cr-bocaja::after,
+.con-dictado .pl-txt:not(:has(#pl-texto[readonly])) .pl-txt-f{padding-right:44px!important}
 .dict-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dict-btn:hover{color:var(--pulso-texto,var(--pulso-texto));border-color:var(--pulso,var(--pulso))}
 .dict-btn:focus-visible{outline:2px solid var(--pulso,var(--pulso));outline-offset:2px}
@@ -6435,7 +6446,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23b2 · Correo: al leer un correo baja también el número de su carpeta';
+const VERSION = '2026-12-23c · Chat web: se abre en «Probar y publicar» hasta publicarlo; guardar o salir sin guardar; el dictado no tapa el texto';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7108,7 +7119,15 @@ async function avIr(x){
     return;
   }
   if (x.web){
-    if (PL.cwTab === 'publicar' && !plHayCambios()) PL.cwTab = 'chats';
+    // 23/12: con cambios sin guardar en «Probar y publicar», primero se pregunta; si se queda, todo sigue como estaba.
+    if (VISTA === 'chatweb' && PL.cwTab === 'publicar' && plHayCambios()){
+      const abierto = PL.chatAbierto, msgs = PL.chatMsgs;
+      if (x.chat && x.chat !== abierto){ PL.chatAbierto = x.chat; PL.chatMsgs = null; }
+      await plCwTab('chats');
+      if (PL.cwTab === 'publicar'){ PL.chatAbierto = abierto; PL.chatMsgs = msgs; }
+      return;
+    }
+    PL.cwTab = 'chats';
     if (x.chat && x.chat !== PL.chatAbierto){ PL.chatAbierto = x.chat; PL.chatMsgs = null; }   // 22/12: directo a su conversación
     return irA('chatweb');
   }
@@ -7784,10 +7803,38 @@ async function volverAlSitio(){
    y se sale sin guardar (otra pestaña o cerrar), el panel lo pregunta. Cuenta como
    guardado al pulsar uno de sus botones de guardar. */
 let AJ_SUCIO = false;
+// 23/12: «Guardar» al salir. Casi todo se guarda solo; lo que queda pendiente es lo que no valía (un correo a medias) o lo que
+// falló. Solo se guarda lo que se ha tocado (AJ_TOCADOS): lo demás son valores por defecto que nadie ha elegido.
+const AJ_TOCADOS = new Set();
+const ajBotonDe = el => el.closest('#emails') ? 'guardar' : el.closest('#dias') || ['hi', 'hf'].includes(el.id) ? 'guardarhor' : ['tk', 'mn', 'ch'].includes(el.id) ? 'guardarpar' : null;
+async function ajGuardarYa(){
+  const tocados = [...AJ_TOCADOS].filter(el => el.isConnected);
+  const correo = el => el.closest('#emails') || el.id === 'pp-mail';
+  const mal = tocados.find(el => correo(el) && el.value?.trim() && !correoValido(el.value));
+  if (mal){ irAFalta(mal); coAviso('Revisa ese correo: no parece una dirección válida.'); return false; }
+  // Un apartado con su propio «Guardar» a la vista: se le lleva allí, no se da por guardado.
+  const suyo = tocados.find(el => !ajBotonDe(el) && el.id !== 'pp-mail' && !el.closest('.pp-q')
+    && [...(el.closest('.panel, form')?.querySelectorAll('button') || [])].some(b => /^\s*Guardar/.test(b.textContent)));
+  if (suyo){ irAFalta(suyo); coAviso('Pulsa «Guardar» en ese apartado para no perderlo.'); return false; }
+  for (const id of new Set(tocados.map(ajBotonDe).filter(Boolean))){
+    const b = document.getElementById(id); if (!b) continue;
+    await ajEspera(b); b.click(); await ajEspera(b);
+    if (b.disabled || b.closest('.panel')?.querySelector('.msg-err:not(:empty)')){ AJ_SUCIO = true; coAviso('No se ha podido guardar. Mira lo que está en rojo.'); return false; }
+  }
+  for (const q of new Set(tocados.map(el => el.closest('.pp-q')).filter(Boolean))) if (await ppResponder(q) === false) return false;
+  const pp = tocados.find(el => el.id === 'pp-mail' && el.isConnected && el.value.trim());
+  if (pp){
+    clearTimeout(ajPuestaPintar.t);
+    if (!await ppGuardarAjustes({ email_avisos: [pp.value.trim()] }, 'Guardado ✓')){ AJ_SUCIO = true; return false; }
+  }
+  AJ_SUCIO = false; AJ_TOCADOS.clear();
+  return true;
+}
+const ajEspera = async b => { for (let i = 0; b.isConnected && b.disabled && i < 150; i++) await new Promise(ok => setTimeout(ok, 100)); };
 const ajGuardarIds = ['guardar', 'guardarhor', 'guardarpar'];
-document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo], #aj-equipo, #aj-plantillas, #cx-det') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
-document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('#aj-equipo, #aj-plantillas, #cx-det') && e.target.id !== 'aj-buscar') AJ_SUCIO = true; });
-document.addEventListener('click', e => { const b = e.target.closest?.('#vista button'); if (VISTA === 'ajustes' && b && (ajGuardarIds.includes(b.id) || /^\s*Guardar/.test(b.textContent))) AJ_SUCIO = false; }, true);
+document.addEventListener('input', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('[data-crbo], #aj-equipo, #aj-plantillas, #cx-det') && e.target.id !== 'aj-buscar'){ AJ_SUCIO = true; AJ_TOCADOS.add(e.target); } });
+document.addEventListener('change', e => { if (VISTA === 'ajustes' && e.target.closest?.('#vista') && !e.target.closest('#aj-equipo, #aj-plantillas, #cx-det') && e.target.id !== 'aj-buscar'){ AJ_SUCIO = true; AJ_TOCADOS.add(e.target); } });
+document.addEventListener('click', e => { const b = e.target.closest?.('#vista button'); if (VISTA === 'ajustes' && b && (ajGuardarIds.includes(b.id) || /^\s*Guardar/.test(b.textContent))){ AJ_SUCIO = false; if (e.isTrusted) AJ_TOCADOS.clear(); } }, true);
 addEventListener('beforeunload', e => { if (VISTA === 'ajustes' && (AJ_SUCIO || (WAP.abierto && (WAP.borrador?.cuerpo || WAP.borrador?.nombre)))){ e.preventDefault(); e.returnValue = ''; } });
 // 30/11 (auditoría, fase 4, decisión del usuario): un botón «Ayuda» en vez de un
 // recorrido: qué es cada pestaña (solo las que se ven) y «cómo hago…».
@@ -8112,11 +8159,29 @@ async function plPrimeraVez(){
   await irA('asistente');
   return true;
 }
+// 23/12 (usuario): con cambios sin guardar, las opciones son «Salir sin guardar» o «Guardar» (guarda y sigue).
+// Devuelve true si se puede salir. Con Escape, o si no se ha podido guardar, se queda donde estaba.
+async function salirConCambios(texto, guardar, descartar){
+  const r = await crPreguntar({ titulo: 'Tienes cambios sin guardar', texto, si: 'Salir sin guardar', no: 'Guardar', guardar: true });
+  if (r === 'guardar') return (await guardar()) === true;
+  if (r) descartar();
+  return r;
+}
+const plDescartar = () => { PL.cambios = null; PL.hablaSucio = PL.aspSucio = false; };
+async function plGuardarYa(){
+  const slug = PL.slug;
+  for (let i = 0; PL.guardando && i < 150; i++) await new Promise(ok => setTimeout(ok, 100));   // ya se estaba guardando
+  if (plHayCambios()) await plBotonGuardar();
+  return PL.slug === slug && !PL.guardando && !plHayCambios();
+}
 // Salir de «Lo que sabe» con cambios sin guardar: se pregunta (como en Configuración).
 function plFrenar(v){
   if (!plEnAsis() || v === VISTA || !plHayCambios()) return false;
-  crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado tu asistente y no lo has guardado. Si sales ahora, se pierde.',
-    si: 'Salir sin guardar', no: 'Seguir aquí' }).then(salir => { if (salir){ PL.cambios = null; PL.hablaSucio = PL.aspSucio = false; irA(v); } });
+  const de = VISTA;
+  salirConCambios('Has cambiado tu asistente y no lo has guardado.', plGuardarYa, plDescartar).then(si => {
+    if (si && VISTA === de) irA(v);
+    else if (VISTA === de && de !== 'chatweb') PL.cwTab = PL.ir = null;   // se queda: la próxima vez, la pestaña de siempre
+  });
   return true;
 }
 addEventListener('beforeunload', e => { if (plEnAsis() && plHayCambios()){ e.preventDefault(); e.returnValue = ''; } });
@@ -8127,7 +8192,10 @@ function plPintar(v, silencioso){
     return pintaEn(`<div class="crm-cab"><h2>${t}</h2></div><div class="panel"><div class="vacio">Esta pantalla no está en tu cuenta.</div></div>`);
   }
   if (v === 'asistente') return plAsistente(silencioso);
-  if (v === 'chatweb') return PL.auto && PL.cwTab === 'publicar' ? plAsistente(silencioso) : plChats(silencioso);
+  if (v === 'chatweb'){
+    if (PL.auto && !PL.cwTab) PL.cwTab = plPublicado() ? 'chats' : 'publicar';
+    return PL.auto && PL.cwTab === 'publicar' ? plAsistente(silencioso) : plChats(silencioso);
+  }
   if (v === 'conexiones') return plConexiones(silencioso);
   return plPlan(silencioso);
 }
@@ -8152,6 +8220,9 @@ const plEstadoPill = () => { const conf = PL.alta?.estado === 'confirmada', si =
   return PL.alta ? `<span class="pl-estado ${si ? 'az' : ''}">${si ? 'En marcha' : conf ? (PL.alta.chat?.interruptor === 'pruebas' ? 'En pruebas' : 'Apagado') : 'Sin poner en marcha'}</span>` : ''; };
 // 15/12 (usuario): «Tu asistente» es solo para configurar lo que sabe. Probarlo y ponerlo en la web está en «Chat web»,
 // pestaña «Probar y publicar» (PL.cwTab), que usa lo mismo que antes era «Publicar» en Tu asistente.
+// 23/12 (usuario): «Chat web» se abre en «Probar y publicar» hasta que el chat se ha visto en su web; después, en
+// «Conversaciones». La pestaña elegida se queda mientras no se sale de la pantalla (irA la olvida al salir).
+const plPublicado = () => !!(PL.alta?.chat?.visto_en || PL.inst?.detectado);
 const plParte = () => VISTA === 'chatweb' ? 'publicar' : 'sabe';
 const plEnAsis = () => VISTA === 'asistente' || (VISTA === 'chatweb' && PL.cwTab === 'publicar' && !!PL.auto);
 const plCwCab = () => `<div class="crm-cab pl-cab"><h2>Chat de la web</h2>${PL.auto ? plEstadoPill() : ''}${plGuia('chat-web')}</div>
@@ -8167,9 +8238,9 @@ function plIrParte(p){ if (p === 'probar') return plIrPublicar('probar'); return
 // Cambiar de pestaña en «Chat web» (con cambios sin guardar en el aspecto, se pregunta)
 async function plCwTab(t){
   if (t === (PL.cwTab || 'chats')) return;
-  if (PL.cwTab === 'publicar' && plHayCambios() && !(await crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado cómo se ve tu chat y no lo has guardado. Si sales ahora, se pierde.',
-    si: 'Salir sin guardar', no: 'Seguir aquí' }))) return;
-  if (PL.cwTab === 'publicar'){ PL.hablaSucio = PL.aspSucio = false; }
+  if (PL.cwTab === 'publicar' && plHayCambios()
+    && !(await salirConCambios('Has cambiado cómo se ve tu chat y no lo has guardado.', plGuardarYa, plDescartar))) return;
+  if (VISTA !== 'chatweb') return;   // mientras se guardaba se ha ido a otra pantalla
   PL.cwTab = t; window.scrollTo(0, 0);
   if (t !== 'publicar') pintaEn(plCwCab() + esqueleto('lista'));
   return t === 'publicar' ? plAsistente() : plChats();
@@ -8396,10 +8467,10 @@ function plWebFila(mal){
       <div class="pv-ftx"><b>${esc(plWebCorta(a.web))}</b><p>${esc(dice)}</p></div>
       ${puede && !PL.webForm ? '<div class="pl-web-b"><button class="cbtn sec" type="button" data-pl="releer">Volver a leer</button><button class="cbtn sec" type="button" data-pl="webcambiar">Cambiar mi web</button></div>' : ''}</div>
     ${puede && PL.webForm ? `<div class="pl-web-form"><form class="pp-fila" data-pp="webform" novalidate>
-        <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.tucentro.es" maxlength="300" aria-label="Tu web nueva">
+        <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="tucentro.es" maxlength="300" aria-label="Tu web nueva">
         <button class="cbtn sec" type="button" data-pl="webno">Cancelar</button><button class="btn corto" type="submit" data-pp="web">Leer esta web</button></form>
       <p class="pp-err" id="pp-web-err" role="alert"></p>
-      <p class="pl-meta">El chat pasará a funcionar solo en la web nueva. Lo que has escrito tú se queda. ${a.web_cambio_gratis ? 'Este primer cambio no gasta créditos.' : `Gasta ${plMil(a.lectura_creditos || 100)} créditos, solo si podemos leerla.`}</p></div>` : ''}</section>`;
+      <p class="pl-meta">El chat pasará a funcionar solo en la web nueva. Lo que has escrito tú se queda. Gasta ${plMil(a.lectura_creditos || 100)} créditos, solo si podemos leerla.</p></div>` : ''}</section>`;
 }
 function plWebPintar(){ const v = $('#pl-estweb'); if (v) v.outerHTML = plEstWeb(); }
 async function plWebCambiar(abre){
@@ -8427,9 +8498,9 @@ function plWebCaja(){
   const puede = veEscritura();
   const previa = plWebDelEnlace();
   return `<div class="panel pp-web" id="pl-estweb"><h3>Pon tu web</h3>
-    <p class="pl-meta">La leemos y en un par de minutos tu asistente se sabe tus servicios, precios y horarios.</p>
+    <p class="pl-meta">La leemos y en un par de minutos tu asistente se sabe tus servicios, precios y horarios. Gasta ${plMil(PL.alta?.lectura_creditos || 100)} créditos, solo si podemos leerla.</p>
     ${puede ? `<form class="pp-fila" data-pp="webform" novalidate>
-      <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="www.tucentro.es" maxlength="300" aria-label="Web de tu centro"${previa ? ` value="${esc(previa)}"` : ''}>
+      <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="tucentro.es" maxlength="300" aria-label="Web de tu centro"${previa ? ` value="${esc(previa)}"` : ''}>
       <button class="btn corto" type="submit" data-pp="web">Leer mi web</button></form>
       <p class="pp-err" id="pp-web-err" role="alert">${esc(PL.webFallo || '')}</p>
       ${PL.alta?.sin_web ? '' : '<button type="button" class="pp-enlace" data-pp="sinweb">No tengo web: lo escribo yo</button>'}`
@@ -8995,8 +9066,8 @@ async function plLogoPoner(ruta){
 const PL_GUIAS = {
   wordpress: ['WordPress', ['En el escritorio de WordPress, ve a Plugins › Añadir nuevo e instala «WPCode».',
     'Entra en Code Snippets › Header & Footer.', 'Pega la línea en «Footer» y pulsa «Save Changes».']],
-  wix: ['Wix', ['En el panel de tu web, ve a Ajustes › Avanzado › Código personalizado.',
-    'Pulsa «Añadir código», pega la línea y elige «Todas las páginas» y «Body: fin».', 'Pulsa «Aplicar». Hace falta un plan de pago de Wix con dominio propio.']],
+  wix: ['Wix', ['En el panel de tu web, ve a Ajustes › Desarrollo e integraciones › Código personalizado.',
+    'Pulsa «Añadir código», pega la línea y elige «Todas las páginas» y «Cuerpo - final».', 'Pulsa «Aplicar». Hace falta un plan de pago de Wix con dominio propio.']],
   webflow: ['Webflow', ['Abre Site settings › Custom code.', 'Pega la línea en «Footer code».', 'Guarda y publica el sitio. Hace falta un plan de sitio de pago.']],
   otra: ['Otra web', ['Pega la línea justo antes de </body>, en todas las páginas (o en la plantilla que comparten).', 'Sube los cambios a tu web.']]
 };
@@ -10298,7 +10369,7 @@ function plBotonPlan(p, plan, puede){
   // 504: no se baja con más personas de las que caben.
   const sobran = p.usuarios != null ? Number(i.usuarios_usados || 0) - Number(p.usuarios) : 0;
   if (sobran > 0) return { aviso: `Tu plan nuevo incluye ${p.usuarios} ${Number(p.usuarios) === 1 ? 'usuario' : 'usuarios'}: quita a ${sobran} ${sobran === 1 ? 'persona' : 'personas'} antes de cambiar.` };
-  const l = co.plazas_lanzamiento, sinPlazas = !co.con_cobro && !!l && (l.max || 15) - (l.usadas || 0) <= 0;
+  const l = co.plazas_lanzamiento, sinPlazas = !co.con_cobro && !!l && (l.max ?? 15) - (l.usadas || 0) <= 0;
   const wb = PL_WEB?.planes.find(x => x.codigo === p.codigo)?.boton;   // 06t: el texto de /precios
   return { texto: wb || (co.con_cobro ? 'Cambiar a ' : 'Empezar con ') + plNombrePlan(p.codigo, p.nombre), ...(sinPlazas ? { off: true } : {}) };
 }
@@ -12095,7 +12166,7 @@ async function plWebPoner(b){
   PL.webFallo = '';
   i?.removeAttribute('aria-invalid');
   if (!web || !/^[^\s/]+\.[a-z]{2,}([/?#].*)?$/i.test(web)){
-    if (err) err.textContent = web ? 'Escríbela como la ves en el navegador, por ejemplo www.tucentro.es.' : 'Escribe la dirección de tu web.';
+    if (err) err.textContent = web ? 'Escríbela como la ves en el navegador, por ejemplo tucentro.es.' : 'Escribe la dirección de tu web.';
     i?.setAttribute('aria-invalid', 'true'); i?.focus(); return;
   }
   b.disabled = true;
@@ -12340,11 +12411,11 @@ function irA(v){
   if (v === 'conexiones' && cxEnPantallas()) v = 'ajustes';   // 15/12: los enlaces viejos a Conexiones
   if (plFrenar(v)) return;   // fase 6: «Lo que sabe» con cambios sin guardar
   if (VISTA === 'ajustes' && v !== 'ajustes' && AJ_SUCIO && !ajVaciar()){
-    crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Has cambiado algo en Configuración y no lo has guardado. Si sales ahora, se pierde.',
-      si: 'Salir sin guardar', no: 'Seguir aquí' }).then(salir => { if (salir){ AJ_SUCIO = false; irA(v); } });
+    salirConCambios('Has cambiado algo en Configuración y no lo has guardado.', ajGuardarYa, () => { AJ_SUCIO = false; })
+      .then(si => { if (si && VISTA === 'ajustes') irA(v); else if (VISTA === 'ajustes') PL.cwTab = PL.ir = null; });
     return;
   }
-  if (v === 'ajustes') AJ_SUCIO = false;
+  if (v === 'ajustes'){ AJ_SUCIO = false; AJ_TOCADOS.clear(); }
   // CRM 2026: la vista nueva entra desde el lado hacia el que se va en el menú;
   // al salir de Leads se cierra el cajón y en cualquier cambio, los menús.
   const ORDEN_NAV = [...document.querySelectorAll('nav button[data-v]')].map(b => b.dataset.v);
@@ -12359,6 +12430,7 @@ function irA(v){
   document.querySelectorAll('nav button').forEach(x =>
     x.classList.toggle('on', x.dataset.v === v));
   const deDonde = { v: VISTA, aj: AJ_TAB };
+  if (VISTA === 'chatweb' && v !== 'chatweb') PL.cwTab = null;
   VISTA = v;
   document.body.dataset.vista = v;
   if (cambiaVista) navApuntar(deDonde);
@@ -14972,7 +15044,8 @@ async function crBorradorGuardar(id, el){
 /* 30/11 (auditoría): ventana para preguntar antes de algo que cuesta deshacer.
    El botón principal (y el que tiene el foco) es el que NO hace nada; Esc
    o pulsar fuera = «no». Devuelve true solo si se pulsa el de hacerlo. */
-function crPreguntar({ titulo, texto = '', si, no = 'No, dejarlo' }){
+// guardar: true → tres respuestas: true («si»), 'guardar' (el botón de la derecha) y false (Escape o pulsar fuera)
+function crPreguntar({ titulo, texto = '', si, no = 'No, dejarlo', guardar = false }){
   return new Promise(fin => {
     crPreguntar.cerrar?.(false);   // si quedaba otra abierta, cuenta como «no»
     const v = document.createElement('div'); v.id = 'crpreg'; v.className = 'cr-confv';
@@ -14993,7 +15066,7 @@ function crPreguntar({ titulo, texto = '', si, no = 'No, dejarlo' }){
       else if (e.key === 'Tab'){ const bs = [...v.querySelectorAll('button')], i = bs.indexOf(document.activeElement); e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); }
       else if (e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation();   // que no salten los atajos del correo
     };
-    v.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-si]')) cerrarla(true); else if (e.target.closest('[data-no]') || e.target === v) cerrarla(false); });
+    v.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-si]')) cerrarla(true); else if (e.target.closest('[data-no]')) cerrarla(guardar && 'guardar'); else if (e.target === v) cerrarla(false); });
     addEventListener('keydown', tecla, true);
     document.body.append(v); v.querySelector('[data-no]').focus();
   });
@@ -18334,10 +18407,9 @@ async function abrirDesdeEnlace(){
       coAviso('Esa conversación es de otra empresa.', false, 6000); return false;
     }
     if ((plEnAsis() && plHayCambios()) || (VISTA === 'ajustes' && AJ_SUCIO)){
-      if (!await crPreguntar({ titulo: 'Tienes cambios sin guardar', texto: 'Si abres esa conversación ahora, se pierden.', si: 'Abrir sin guardar', no: 'Seguir aquí' })){
+      if (!await salirConCambios('Antes de abrir esa conversación, ¿los guardamos?', VISTA === 'ajustes' ? ajGuardarYa : plGuardarYa, () => { plDescartar(); AJ_SUCIO = false; })){
         history.replaceState(null, '', location.pathname + location.search); return true;
       }
-      PL.cambios = null; PL.hablaSucio = PL.aspSucio = AJ_SUCIO = false;
     }
     if (ch.slug && OP.activo && (TENANT?.slug !== ch.slug || document.body.classList.contains('eligiendo')) && !AVP.entrando){
       AVP.entrando = true;
@@ -18651,7 +18723,9 @@ function esqueleto(tipo){
 
 function pintaEn(html, silencioso){
   const y = window.scrollY;
+  const cab = () => $('#vista > .crm-cab h2')?.textContent || '', antes = cab();
   $('#vista').innerHTML = html;
+  $('#vista').classList?.toggle('vista-sigue', !!antes && antes === cab());
   if (!silencioso && VISTA !== 'correo') vistaLlega();   // CRM 2026: lo que llega, escalonado
   if (silencioso) window.scrollTo({ top: y, behavior: 'instant' });
 }
@@ -24407,6 +24481,7 @@ const DICTADO_ACTIVO = true;
   const aviso = document.createElement('div');
   aviso.className = 'dict-aviso'; aviso.hidden = true; aviso.setAttribute('role', 'status'); aviso.setAttribute('aria-live', 'polite');
   document.body.append(btn, aviso);
+  document.documentElement.classList.add('con-dictado');
   let campo = null, rec = null, escuchando = false, tAviso = 0, tOcultar = 0;
 
   const pintar = () => {
@@ -24419,11 +24494,13 @@ const DICTADO_ACTIVO = true;
     if (!campo || !campo.isConnected){ ocultar(); return; }
     const r = campo.getBoundingClientRect();
     if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight){ btn.hidden = true; return; }
-    // Dentro del campo, abajo a la derecha, sin tapar el tirador de tamaño.
-    // Campo de una línea: centrado en vertical. Más alto: a 6 px del borde de abajo.
-    const y = r.height < 44 ? r.top + (r.height - 30) / 2 : Math.min(r.bottom, innerHeight) - 36;
+    // Abajo a la derecha, en la franja que el campo deja libre (.con-dictado). Campo bajo: centrado en vertical.
+    // Más alto: a 6 px del borde de abajo, o a 22 si tiene tirador de tamaño, para no taparlo.
+    const tirador = campo.tagName === 'TEXTAREA' && getComputedStyle(campo).resize !== 'none';
+    const y = r.height < 62 ? r.top + (r.height - 30) / 2 : Math.min(r.bottom, innerHeight) - (tirador ? 52 : 36);
     btn.style.top = Math.max(4, y) + 'px';
-    btn.style.left = Math.max(4, Math.min(r.right - (campo.tagName === 'TEXTAREA' ? 50 : 36), innerWidth - 34)) + 'px';
+    const barra = campo.tagName === 'TEXTAREA' ? Math.max(0, campo.offsetWidth - campo.clientWidth - 2) : 0;   // la barra de desplazamiento, si sale
+    btn.style.left = Math.max(4, Math.min(r.right - barra - 37, innerWidth - 34)) + 'px';
     btn.hidden = false;
     if (!aviso.hidden) colocarAviso();
   };
@@ -25473,11 +25550,13 @@ function ajPuestaPintar(){
 }
 async function ppGuardarAjustes(cambio, ok){
   const { data, error } = await supabase.rpc('mt_guardar_ajustes', { p_ajustes: cambio });
-  if (error) return coAviso('No se ha podido guardar: ' + (mensajeError(error) || 'error'));
+  if (error){ coAviso('No se ha podido guardar: ' + (mensajeError(error) || 'error')); return false; }
   if (data) CFG.ajustes = data;
   if (CFG.ajustes?.horario) CFG.horario = CFG.ajustes.horario;
   coAviso(ok);
-  pintarAjustes(true);   // General se pone al día con lo nuevo
+  AJ_SUCIO = false;   // 23/12: ya está guardado: salir no tiene que preguntar
+  if (VISTA === 'ajustes') pintarAjustes(true);   // General se pone al día con lo nuevo
+  return true;
 }
 // Una respuesta: se guarda al salir del campo (o con Ctrl+Enter) y va sola a la hoja.
 async function ppResponder(q){
@@ -25492,7 +25571,7 @@ async function ppResponder(q){
     if (est) est.textContent = /PGRST202|Could not find|does not exist/i.test(String(error.message || '') + (error.code || ''))
       ? 'Aún no está activo' : 'No se ha podido guardar';
     q.classList.remove('sacude'); void q.offsetWidth; q.classList.add('sacude');
-    return;
+    return false;
   }
   if (d) d.estado = 'respondido';
   q.classList.add('pp-hecha'); if (est) est.textContent = '✓ Se lo hemos pasado al asistente';
