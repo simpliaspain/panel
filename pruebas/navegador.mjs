@@ -1207,13 +1207,17 @@ await seccion('Conversaciones · Formularios', async () => {
   const FORMS = [
     { id: 91, user_ref: 'form:a1', nombre: 'Alicia Romero', email: 'alicia@correo-prueba.es', telefono: '34612345678', canal: 'meta', etapa: 'entrada',
       servicio: 'Despacho privado', ubicacion: 'Chamberí', ultimo_texto: 'Quiero un despacho para 2', primera: ahora(), ultima: ahora() },
-    { id: 92, user_ref: 'form:a2', nombre: 'Pedro Lorenzo', canal: 'web', etapa: 'entrada', ultimo_texto: 'Sala para 10', primera: ahora(), ultima: ahora() }];
+    { id: 92, user_ref: 'form:a2', nombre: 'Pedro Lorenzo', canal: 'web', etapa: 'entrada', ultimo_texto: 'Sala para 10', primera: ahora(), ultima: ahora() },
+    { id: 93, user_ref: 'form:a3', nombre: 'Sin Fecha', canal: 'google', etapa: 'entrada', primera: null, ultima: null }];
   const rpc = (fn, a) => fn === 'mt_mis_leads' ? [...PERSONAS.map(x => ({ ...x, ultima: ahora() })), ...FORMS] : rpcCliente(fn, a);
   const p = await entrarCliente(1400, rpc);
   comprobar('sale «Formularios» en el menú', !!p.$('nav button[data-v="formularios"]'), true);
   await ir(p, 'formularios'); await espera(60);
-  comprobar('lista los formularios, no las conversaciones de WhatsApp', p.w.document.querySelectorAll('.fm-it').length, 2);
-  comprobar('con filtro por origen', [...p.w.document.querySelectorAll('[data-fmorigen]')].map(b => b.dataset.fmorigen).join(), 'todos,web,meta');
+  comprobar('lista los formularios, no las conversaciones de WhatsApp', p.w.document.querySelectorAll('.fm-it').length, 3);
+  comprobar('con filtro por origen', [...p.w.document.querySelectorAll('[data-fmorigen]')].map(b => b.dataset.fmorigen).join(), 'todos,web,google,meta');
+  p.$('[data-fmk="93"]').click(); await espera(60);
+  comprobar('sin fecha, no se inventa el 1 de enero de 1970', /Sin Fecha/.test(leerTexto(p, '#fm-det')) && !/1 ene|a las/.test(leerTexto(p, '#fm-det')), true);
+  p.$('[data-fmk="92"]').click(); await espera(60);
   comprobar('el primero se abre al lado con lo que escribió', /Quiero un despacho para 2|Sala para 10/.test(leerTexto(p, '#fm-det')), true);
   p.$('[data-fmk="91"]').click(); await espera(60);
   comprobar('cada uno dice de dónde viene', /Meta Ads/.test(leerTexto(p, '#fm-det')) && /Quiero un despacho para 2/.test(leerTexto(p, '#fm-det')), true);

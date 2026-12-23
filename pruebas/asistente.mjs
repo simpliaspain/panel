@@ -215,6 +215,13 @@ async function probarIA(p, o){
   bien('leads por etapa', await dice(sin, f({ etapa: 'datos', servicio: 'despachos', centro: 'serrano' })), /Hay 1 persona \(en «Dio sus datos», buscan «despachos», en «serrano»\): Ana Ruiz/);
   bien('leads que no hay', await dice(sin, f({ servicio: 'parking' })), /Ningún lead tiene apuntado/); bien('nadie así', await dice(sin, f({ canal: 'meta' })), /No hay nadie así: por Meta Ads/);
   bien('los que más pagan', await dice(sin, f({ orden: 'valor' })), /Hay 1 persona[\s\S]*Eva León, 450 €/); bien('los que llevan más sin hablar', await dice(sin, f({ vista: 'abiertos', orden: 'antiguos' })), /más tiempo sin hablar:\n· /);
+  // Los de formulario no tienen conversación: su fecha es la de entrada (SQL 664). Si no llegara, sin fecha y al final, nunca «1 ene» de 1970
+  const eran = LEADS.length; LEADS.push(lead(8, 'Formulario Ayer', { user_ref: 'form:a', canal: 'meta', primera: hace(1), ultima: hace(1) }), lead(9, 'Formulario Sinfecha', { user_ref: 'form:b', canal: 'meta', primera: null, ultima: null })); p.ev("ASIS.datos = null");
+  const dc = new Date(hace(1)).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' });
+  r = await dice(sin, f({ canal: 'meta', orden: 'antiguos' }));
+  comprobar('IA · un lead de formulario sale con el día que entró, y sin fecha si no la hay', r.txt.includes('· Formulario Ayer, desde el ' + dc + '\n· Formulario Sinfecha') && !/Sinfecha, desde|1 ene\b/.test(r.txt.replace(dc, '')), r.txt);
+  bien('y cuenta como nuevo', await dice(sin, f({ canal: 'meta', vista: 'nuevos' })), /Hay 1 persona[\s\S]*Formulario Ayer/);
+  LEADS.length = eran; p.ev("ASIS.datos = null");
   bien('por fechas', await dice(sin, f({ desde: dia(0), hasta: dia(0) })), /Hay 1 persona \(llegaron el .*\): Marta/); bien('perdidos «este mes»', await dice(sin, f({ etapa: 'perdido', desde: dia(0) })), /Por fechas no lo separo\. En total, hay 1 persona \(en «Perdido»\): Pedro Gil/); bien('una vista', await dice(sin, f({ vista: 'atrasados' })), /Luis Gómez/); bien('la espera no se separa por centro', await dice(sin, f({ vista: 'espera', centro: 'Gasset' })), /no la separo por eso\. En total, hay 1/); bien('lista de espera', await dice(sin, f({ vista: 'espera' })), /1 persona esperando/);
   const agenda = re => p.ev("asisVe('agenda')") ? re : NO;
   bien('visitas entre fechas', await dice(sin, { tipo: 'visitas', visitas: { desde: dia(30), hasta: dia(45), centro: 'serrano' } }), agenda(/En «serrano»\. Del .* hay 1 visita:[\s\S]*Ana Torres/));

@@ -6451,7 +6451,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23i · Pregúntame: la IA, en Individual, Equipo y A medida';
+const VERSION = '2026-12-23j · Leads de formulario: su fecha es la del día que entraron';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -24128,7 +24128,7 @@ function formDetalle(l){
   return `<button type="button" class="fm-volver" data-fmvolver>‹ Formularios</button>
     <div class="fm-banda" style="--f:${m.fondo}">
       <div class="fm-bcab">${formSello(o, 'fm-sg')}<div><b>${esc(FORM_ORIGEN[o])}${plat ? ` · ${esc(plat)}` : ''}</b>
-        <span>${esc(m.tipo)} · ${esc(crmFecha(cuando))} a las ${esc(crmHora(cuando))}</span></div></div>
+        <span>${esc(m.tipo)}${cuando ? ` · ${esc(crmFecha(cuando))} a las ${esc(crmHora(cuando))}` : ''}</span></div></div>
       ${datos.length ? `<dl class="fm-bdatos">${datos.map(([t, x]) => `<div><dt>${t}</dt><dd>${esc(String(x))}</dd></div>`).join('')}</dl>` : ''}
     </div>
     <div class="fm-cab">${formAv(l)}<div><h2>${esc(l.nombre || l.email || 'Sin nombre')}</h2>
@@ -25113,8 +25113,8 @@ async function asisLeadsDe(f){
   if (!l.length) return { txt: que ? `No hay nadie así: ${que}.` : 'Todavía no hay nadie en Leads.', acc };
   const n = asisN(l.length, 'persona', 'personas') + (que ? ` (${que})` : ''), hay = cierre ? 'Por fechas no lo separo. En total, hay' : 'Hay';
   if (f.orden){
-    l.sort(f.orden === 'valor' ? (a, b) => b.lead.valor_mes - a.lead.valor_mes : (a, b) => new Date(a.ultima || 0) - new Date(b.ultima || 0));
-    return { txt: `${hay} ${n}. ${f.orden === 'valor' ? 'De mayor a menor' : 'Primero, quien lleva más tiempo sin hablar'}:` + l.slice(0, 5).map(p => `\n· ${asisQuien(p)}, ${f.orden === 'valor' ? nf.format(p.lead.valor_mes) + ' € al mes' : 'desde el ' + crmFecha(p.ultima)}`).join('') + (l.length > 5 ? `\nY ${l.length - 5} más.` : ''), acc };
+    l.sort(f.orden === 'valor' ? (a, b) => b.lead.valor_mes - a.lead.valor_mes : (a, b) => new Date(a.ultima || Date.now()) - new Date(b.ultima || Date.now()));   // sin fecha, al final
+    return { txt: `${hay} ${n}. ${f.orden === 'valor' ? 'De mayor a menor' : 'Primero, quien lleva más tiempo sin hablar'}:` + l.slice(0, 5).map(p => `\n· ${asisQuien(p)}${f.orden === 'valor' ? ', ' + nf.format(p.lead.valor_mes) + ' € al mes' : p.ultima ? ', desde el ' + crmFecha(p.ultima) : ''}`).join('') + (l.length > 5 ? `\nY ${l.length - 5} más.` : ''), acc };
   }
   return { txt: `${hay} ${n}: ${asisNombres(l, 5)}.`, acc };
 }
