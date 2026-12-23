@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 16 · 23/12/2026
+«Pregúntame» está al día: explica paso a paso todas las pantallas, te lleva al sitio exacto y contesta con los datos de tu cuenta (leads, visitas, plan y créditos). En Leads, los números de las vistas van en línea con su texto. En Configuración, si sales con cambios a medias puedes guardarlos o salir sin guardar, y el botón de dictado ya no tapa lo que escribes.
+
 ## Panel 15 · 23/12/2026
 Correo: al leer un correo, el número de su carpeta baja en el momento, también en el móvil. Antes podía seguir saliendo como no leído.
 
