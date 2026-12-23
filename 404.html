@@ -6451,7 +6451,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23h · Textos del Latido y mapa, siempre los del panel';
+const VERSION = '2026-12-23i · Pregúntame: la IA, en Individual, Equipo y A medida';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -7952,7 +7952,7 @@ async function plPreparar(){
     PL.auto = !!PL.alta;
     PL.ver = PL.auto || PLANES_ABIERTOS && ['gratis', 'centro', 'red'].includes(PL.info?.plan);
     PL.cw = !!cw;
-    plMenu();
+    plMenu(); asisAviso();
     if (PL.cw && VISTA === 'chatweb') plPintar('chatweb');   // se abrió desde un aviso antes de saberlo
     if (VISTA === 'ajustes' && !AJ_SUCIO) pintarAjustes(true);   // 15/12: «Tu equipo» de Configuración depende del plan, que llega ahora
     if (PL.ver && ['impago', 'lanzamiento'].includes(PL.info?.estado)) plCobroMirar();   // 555: la franja de «No hemos podido cobrarte»
@@ -24591,13 +24591,14 @@ const DICTADO_ACTIVO = true;
    Contesta dónde está cada cosa, lleva hasta allí y resalta el ajuste,
    y responde con los datos de la cuenta abierta (los mismos que ve la
    persona, con su sesión: nunca los de otra empresa). Lo que no sabe
-   resolver aquí se lo pregunta a Claude, si ASIS_IA está encendido.
+   resolver aquí se lo pregunta a Claude, salvo en el plan Free.
    Solo lee y lleva: los cambios los hace siempre la persona.
    ===================================================================== */
 // 23/12: lo que las reglas no entienden va a la función de Supabase «asistente-panel» (Claude Haiku 5.5, SQL 650). Claude solo
 // dice QUÉ enseñar (un tema, un filtro de Leads, unas visitas…) y lo enseña el panel, con sus datos. No le llegan los leads, y si la
-// pregunta nombra a uno, su nombre, correo y teléfono van tapados (asisTapar); uno mal escrito o que no esté en Leads, no. Si no contesta, siguen las reglas. Encendido solo en staging.
-const ASIS_IA = !(location.hostname === 'panel.simpliaspain.com' && !location.pathname.startsWith('/staging'));
+// pregunta nombra a uno, su nombre, correo y teléfono van tapados (asisTapar); uno mal escrito o que no esté en Leads, no. Si no contesta, siguen las reglas.
+// Solo en Individual, Equipo y A medida, en staging y en la raíz. En Free no se llama, y la base tampoco lo deja (SQL 663).
+const asisConIA = () => !!TENANT && PL.slug === TENANT.slug && ['centro', 'red', 'a_medida'].includes(PL.info?.plan);
 const ASIS = { abierto: false, hist: [], props: new Map(), n: 0, gen: 0, datos: null };
 /* 23/12: lo que sabe explicar «Pregúntame», en una sola lista (antes, AYUDA_COMO y ASIS_SITIOS, que se desfasaban por
    separado). Se mira en orden y contesta el primero que encaja: lo concreto va antes que lo general.
@@ -24872,7 +24873,7 @@ function asisMarcar(){
       <div class="asis-msgs" id="asis-msgs" aria-live="polite">${asisPortada()}</div>
       <form class="asis-pie" id="asis-f"><div class="asis-in"><input id="asis-in" autocomplete="off" maxlength="300" placeholder="Pregunta lo que quieras sobre tu panel…" aria-label="Pregunta">
         <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
-        ${ASIS_IA || phActiva() ? `<p class="asis-aviso">${[ASIS_IA && 'La IA puede cometer errores.', phActiva() && '<button type="button" class="cr-link" data-phcambiar>Cookies</button>'].filter(Boolean).join(' · ')}</p>` : ''}</form>
+        <p class="asis-aviso" id="asis-aviso" hidden></p></form>
     </section>`);
   $('#asis-btn').addEventListener('click', () => asisAbrir(!ASIS.abierto));
   $('#asis-nav')?.addEventListener('click', () => asisAbrir(!ASIS.abierto));   // 02/12: el asistente en el menú (opción A)
@@ -24903,10 +24904,17 @@ function asisReiniciar(){
   if ($('#asis-msgs')) $('#asis-msgs').innerHTML = asisPortada();
   if (ASIS.abierto) asisAbrir(false);
 }
+// Depende del plan, que llega después de pintar la ventana: se mira al abrirla, al llegar el plan y al preguntar.
+function asisAviso(){
+  const e = $('#asis-aviso'); if (!e) return;
+  const l = [asisConIA() && 'La IA puede cometer errores.', phActiva() && '<button type="button" class="cr-link" data-phcambiar>Cookies</button>'].filter(Boolean);
+  e.innerHTML = l.join(' · '); e.hidden = !l.length;
+}
 function asisAbrir(si){
   ASIS.abierto = si; $('#asis').hidden = !si; $('#asis-btn').setAttribute('aria-expanded', String(si));
   const nav = $('#asis-nav'); if (nav){ nav.setAttribute('aria-expanded', String(si)); nav.classList.toggle('on', si); }
   if (si){
+    asisAviso();
     if ($('#asis-hola')) $('#asis-hola').outerHTML = asisPortada();
     waPausaCargar().catch(() => {});   // para decir cuánto se calla el asistente en esta empresa
     setTimeout(() => $('#asis-in')?.focus(), 60);
@@ -24990,7 +24998,8 @@ async function asisPreguntar(t){
   let r;
   try { r = asisGuia(q) || await asisLocal(q, t); }
   catch (e) { r = ASIS_SIN_DATOS; reportar('asistente_panel', 'El asistente del panel ha fallado al contestar', { error: String(e?.message || e).slice(0, 200) }); }
-  if (!r && ASIS_IA) r = await asisIA(t, previo).catch(e => { reportar('asistente_panel_ia', 'La IA de «Pregúntame» ha fallado', { error: String(e?.message || e).slice(0, 200) }); return null; });
+  asisAviso();
+  if (!r && asisConIA()) r = await asisIA(t, previo).catch(e => { reportar('asistente_panel_ia', 'La IA de «Pregúntame» ha fallado', { error: String(e?.message || e).slice(0, 200) }); return null; });
   if (gen !== ASIS.gen) return;   // se ha cambiado de empresa mientras contestaba
   pensando.remove(); ASIS.hist = ASIS.hist.filter(x => x !== hueco);
   if (!r){
