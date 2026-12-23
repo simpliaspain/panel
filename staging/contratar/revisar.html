@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Contratar una oficina virtual: la revisión del equipo (23/12/2026). Usa la sesión del panel (misma clave de
+     almacenamiento). Solo administradores de la empresa y operadores: lo decide la base (mt_contratacion_permiso).
+     ?c=<empresa> y, para abrir una, &id=<solicitud>. Diseño: entregas/2026-12-23-contratar-oficina-virtual/DISENO.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Contrataciones de oficina virtual</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="contratar.css" rel="stylesheet">
+</head>
+<body class="revisar">
+<header class="cab"><div class="marca">Oficinas virtuales</div><div class="dudas" id="volver"></div></header>
+<main id="main"><div class="giro"></div><p class="nota">Cargando…</p></main>
+<script src="/lib/supabase-js-2.117.3.js"></script>
+<script type="module">
+'use strict';
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const q = new URLSearchParams(location.search), slug = q.get('c') || '', $ = (s, d = document) => d.querySelector(s), main = $('#main');
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const euros = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: Number(n) % 1 ? 2 : 0 }).format(Number(n));
+const fecha = (f) => (f ? new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const cuando = (f) => new Date(f).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const enCuatro = (s) => String(s || '').replace(/(.{4})/g, '$1 ').trim();
+
+// La sesión es la del panel: misma clave y mismo sitio donde la guarda.
+const PANEL = location.pathname.startsWith('/staging') ? '/staging/' : '/';
+const almacen = {
+  getItem: (k) => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return null; } },
+  setItem: (k, v) => { try { (localStorage.getItem(k) !== null ? localStorage : sessionStorage).setItem(k, v); } catch {} },
+  removeItem: (k) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} }
+};
+const sb = LOCAL ? null : window.supabase.createClient('https://gwibsjohvfxasslcrxuq.supabase.co', 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81',
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'simplia-panel-sesion-' + (PANEL === '/' ? 'produccion' : 'staging'), storage: almacen } });
+async function rpc(f, args) {
+  try {
+    if (LOCAL) { const r = await fetch('/rest/v1/rpc/' + f, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); return await r.json(); }
+    const { data, error } = await sb.rpc(f, args); return error ? { ok: false, motivo: 'red' } : data;
+  } catch { return { ok: false, motivo: 'red' }; }
+}
+async function enlaceArchivo(ruta) {
+  if (LOCAL) return '/cajon/' + ruta;
+  const { data } = await sb.storage.from('contratacion-docs').createSignedUrl(ruta, 300); return data?.signedUrl || null;
+}
+const ESTADO = { borrador: 'Rellenando', preparando_firma: 'Preparando el contrato', firma: 'Falta su firma', pago: 'Falta la garantía', revision: 'Por revisar', cambios: 'Corrigiendo', aprobada: 'Falta vuestra firma', activa: 'Activa', rechazada: 'Rechazada', caducada: 'Caducada' };
+const chapa = (e) => `<span class="estado ${['revision', 'aprobada'].includes(e) ? 'toca' : e === 'activa' ? 'bien' : ''}">${ESTADO[e] || esc(e)}</span>`;
+const HIST = { abierta: 'Empieza la solicitud', enviada: 'Envía los datos', firma_lista: 'Contrato listo para firmar', firmado: 'Firmado por', pago_avisado: 'Dice que ha pagado la garantía', vista: 'Ha visto los datos', aprobada: 'Aprobada', cambios: 'Se piden cambios', papeles_corregidos: 'Corrige los papeles', rechazada: 'Rechazada', activa: 'Contrato activo', caducada: 'Caducada', cliente_no_firma: 'El cliente no ha querido firmar', sociedad_no_firma: 'La sociedad ha rechazado firmar', corrige_sin_firmar: 'Corrige sus datos antes de firmar', correo_cambiado: 'Cambia su correo', reintento: 'Se vuelve a intentar lo que había fallado' };
+const TAREA = { enlace: 'el correo con su enlace', crear_firma: 'el contrato para firmar', correo_firma: 'el correo para firmar', correo_firma2: 'el correo al segundo firmante', datos_pago: 'el correo con la cuenta', aviso_revision: 'el aviso de revisión', correo_cambios: 'el correo con los cambios', correo_rechazo: 'el correo de rechazo', firma_sociedad: 'el aviso para firmar', bienvenida: 'el correo de bienvenida', aviso_centro: 'el aviso al centro', aviso_administracion: 'el aviso a administración', recordatorio: 'un recordatorio', recordatorio_equipo: 'un recordatorio al equipo', archivar_firma: 'la anulación del contrato anterior', aviso_no_firma: 'un aviso al equipo', aviso_sociedad_no_firma: 'un aviso al equipo', aviso_caducada: 'un aviso al equipo', devolver_garantia: 'el aviso para devolver la garantía' };
+const fallo = (m) => ({ sin_permiso: 'No tienes permiso para ver esto. Hace falta ser administrador de la empresa.', solo_lectura: 'Estás en solo lectura. Abre el candado de esta empresa en el panel y vuelve.', red: 'No hay conexión. Inténtalo otra vez.',
+  faltan_comprobaciones: 'Marca las tres comprobaciones.', falta_texto: 'Escribe el motivo.', ha_cambiado: 'El cliente la ha vuelto a enviar mientras la mirabas. Repásala otra vez antes de decidir.', sin_firma: 'No hay un contrato firmado en vigor. Pide cambios para que firme otro.' })[m] || 'No se ha podido hacer. Recarga la página.';
+const mensaje = (t, extra = '') => { main.innerHTML = `<div class="tarjeta"><h1>${esc(t)}</h1>${extra}</div>`; };
+
+async function verLista() {
+  $('#volver').textContent = ''; history.replaceState(null, '', `?c=${encodeURIComponent(slug)}`);
+  const r = await rpc('mt_contrataciones_lista', { p_slug: slug }); if (!r?.ok) return mensaje(fallo(r?.motivo));
+  main.innerHTML = `<h1>Contrataciones</h1><p class="sub">${r.filas.filter((f) => f.estado === 'revision').length || 'Ninguna'} por revisar</p>` + (r.filas.length
+    ? `<div class="tarjeta"><table class="tabla"><thead><tr><th>Cliente</th><th>Centro</th><th>Empieza</th><th>Estado</th></tr></thead><tbody>${r.filas.map((f) => `<tr><td><button data-id="${f.id}">${esc(f.nombre)}</button>${f.numero ? `<div class="nota">${esc(f.numero)}</div>` : ''}</td><td>${esc(f.centro)}</td><td>${fecha(f.fecha_inicio)}</td><td>${chapa(f.estado)}</td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="tarjeta"><p>Todavía no hay ninguna.</p></div>');
+  main.querySelectorAll('[data-id]').forEach((b) => { b.onclick = () => verUna(b.dataset.id); });
+}
+
+async function verUna(id, nota) {
+  const c = await rpc('mt_contratacion_ver', { p_id: id }); if (!c?.ok) return mensaje(fallo(c?.motivo));
+  history.replaceState(null, '', `?c=${encodeURIComponent(slug)}&id=${id}`); $('#volver').innerHTML = '<button class="enlace">Ver todas</button>'; $('#volver button').onclick = verLista;
+  const d = c.datos || {}, k = c.contrato || {}, emp = d.tipo === 'empresa', fs = (d.firmantes || []).slice(0, emp ? 2 : 1), quien = emp ? d.empresa?.razon_social : fs[0]?.nombre;
+  const decide = ['preparando_firma', 'firma', 'pago', 'revision'].includes(c.estado), aprueba = ['pago', 'revision'].includes(c.estado) && c.firma_vale, puede = c.permiso === 'editar';
+  const f = (a, b) => (b ? `<dt>${a}</dt><dd>${b}</dd>` : '');
+  main.innerHTML = `${nota ? `<div class="aviso rojo" role="alert">${esc(nota)}</div>` : ''}${c.prueba ? '<div class="aviso ambar">Es una prueba. No es un contrato de verdad.</div>' : ''}
+  ${(c.fallos || []).map((x) => `<div class="aviso rojo">No ha salido ${esc(TAREA[x.tipo] || x.tipo)}. Simplia ya está avisada.</div>`).join('')}${(c.fallos || []).length && puede ? '<div class="botones" style="margin:0 0 18px"><button class="btn claro" id="repetir">Volver a intentarlo</button></div>' : ''}
+  <h1>${esc(quien || c.email)}</h1><p class="sub">${chapa(c.estado)} ${c.numero ? '· contrato ' + esc(c.numero) : ''}</p>
+  ${c.cerrada_motivo ? `<div class="aviso">${esc(c.cerrada_motivo)}</div>` : ''}${c.cambios_texto ? `<div class="aviso ambar">Le habéis pedido: ${esc(c.cambios_texto)}</div>` : ''}
+  <div class="tarjeta"><h2 style="margin-top:0">Papeles</h2><ul class="archivos">${c.documentos.map((o) => `<li><span><b>${esc(o.papel)}${fs.length > 1 && /^dni2?$/.test(o.tipo) ? ' de ' + esc(fs[o.tipo === 'dni' ? 0 : 1].nombre) : ''}</b><br><span class="nota">${esc(o.nombre)}</span></span><button class="btn claro" data-r="${esc(o.ruta)}">Abrir</button></li>`).join('') || '<li>No hay ninguno.</li>'}</ul>
+    ${d.sin_036 ? '<p class="nota" style="margin-top:10px">Dice que todavía no tiene el modelo 036.</p>' : ''}</div>
+  <div class="tarjeta"><h2 style="margin-top:0">Datos</h2><dl class="datos">
+    ${emp ? f('Empresa', esc(d.empresa?.razon_social)) + f('CIF', esc(d.empresa?.cif)) : ''}
+    ${fs.map((p, i) => f(fs.length > 1 ? `Firmante ${i + 1}` : 'Firma', `${esc(p.nombre)}<br>${esc(p.nif)}<br>${esc(p.telefono)}<br>${esc(p.email)}`)).join('')}
+    ${f('Actividad', esc(d.actividad))}${f('Domicilio', esc([d.domicilio, [d.cp, d.municipio].filter(Boolean).join(' '), d.provincia === d.municipio ? '' : d.provincia].filter(Boolean).join(', ')))}
+    ${f('IBAN de la cuota', esc(enCuatro(d.iban)))}${f('Cargo público', d.prp === true ? 'Sí, ha dicho que sí' : d.prp === false ? 'No' : '')}
+    ${f('Ofertas', d.ofertas ? 'Acepta recibirlas' : 'No')}${f('Pasar sus datos', d.cesion ? 'Acepta' : 'No')}</dl></div>
+  ${k.precio_mes ? `<div class="tarjeta"><h2 style="margin-top:0">Contrato</h2><dl class="datos">${f('Centro', esc(k.centro_nombre))}${f('Sociedad', esc(k.sociedad))}${f('Empieza', fecha(k.fecha_inicio))}${f('Cuota', euros(k.precio_mes) + ' + IVA')}${f('Garantía', euros(k.garantia))}${f('Firmado por', Object.entries(c.firmado || {}).map(([r, t]) => `${r === 'Sociedad' ? 'La sociedad' : esc(fs[r === 'Cliente 2' ? 1 : 0]?.nombre || r)}, ${cuando(t)}`).join('<br>'))}</dl></div>` : ''}
+  ${decide ? `<div class="tarjeta"><h2 style="margin-top:0">Decidir</h2>${c.estado === 'pago' ? '<p class="nota">El cliente todavía no ha dicho que haya pagado. Si ya ves el dinero, puedes aprobar.</p>' : ''}${['pago', 'revision'].includes(c.estado) ? (c.firma_vale ? '' : `<p class="nota">${fallo('sin_firma')}</p>`) : '<p class="nota">El cliente todavía no ha firmado. Puedes pedirle que corrija algo o rechazarla.</p>'}
+    ${puede ? '' : `<p class="nota">${fallo('solo_lectura')}</p>`}
+    ${aprueba ? `<label class="check"><input type="checkbox" data-k="papeles"><span>He abierto los papeles, se leen bien y coinciden con los datos</span></label>
+    <label class="check"><input type="checkbox" data-k="dinero"><span>Han llegado ${euros(k.garantia)} a la cuenta de ${esc(k.sociedad)} que acaba en ${esc(k.cuenta_fin)}, con el concepto ${esc(c.numero)}</span></label>
+    <label class="check"><input type="checkbox" data-k="titular"><span>La transferencia sale de una cuenta a nombre de ${esc(quien)}</span></label>` : ''}
+    <div class="botones">${aprueba ? '<button class="btn" id="aprobar" disabled>Aprobar</button>' : ''}<button class="btn claro" id="cambios" ${puede ? '' : 'disabled'}>Pedir cambios</button><button class="btn peligro" id="rechazar" ${puede ? '' : 'disabled'}>Rechazar</button></div>
+    <div id="motivo" hidden></div><p class="mal" id="mal" role="alert"></p></div>` : ''}
+  ${c.enlace_sociedad ? `<div class="tarjeta"><h2 style="margin-top:0">Falta la firma de ${esc(k.sociedad)}</h2><p class="nota">Tiene que firmar quien la representa. En cuanto firme, el cliente recibe su contrato.</p><div class="botones"><a class="btn" href="${esc(c.enlace_sociedad)}" target="_blank" rel="noopener">Leer y firmar</a></div></div>` : ''}
+  <div class="tarjeta"><h2 style="margin-top:0">Historial</h2><dl class="datos">${c.historial.slice().reverse().map((h) => `<dt>${cuando(h.cuando)}</dt><dd>${esc(HIST[h.que] || h.que)}${h.que === 'firmado' ? ' ' + esc({ Cliente: fs[0]?.nombre, 'Cliente 2': fs[1]?.nombre, Sociedad: 'la sociedad', todos: 'todos' }[h.detalle] || '') : ''}${h.quien ? `<br><span class="nota">${esc(h.quien)}</span>` : ''}</dd>`).join('')}</dl></div>`;
+  window.scrollTo(0, 0);
+  main.querySelectorAll('[data-r]').forEach((b) => { b.onclick = async () => {
+    // La pestaña se abre en el clic: si se espera al enlace, el navegador la bloquea.
+    const w = window.open('', '_blank'); if (w) w.opener = null; const u = await enlaceArchivo(b.dataset.r); if (u && w) w.location = u; else { w?.close(); b.textContent = 'No se ha podido abrir'; }
+  }; });
+  if ($('#repetir')) $('#repetir').onclick = async (e) => { e.target.disabled = true; const r = await rpc('mt_contratacion_repetir', { p_id: id }); verUna(id, r?.ok ? '' : fallo(r?.motivo)); };
+  if (!decide) return;
+  const caj = [...main.querySelectorAll('[data-k]')], ap = $('#aprobar'), mal = $('#mal');
+  caj.forEach((x) => { x.disabled = !puede; x.onchange = () => { ap.disabled = !caj.every((y) => y.checked); }; });
+  const decidir = async (que, datos, b) => {
+    b.disabled = true; mal.textContent = ''; const r = await rpc('mt_contratacion_decidir', { p_id: id, p_que: que, p_datos: { ...datos, version: c.version } });
+    if (r?.ok || r?.motivo === 'ya_decidida') return verUna(id);
+    if (r?.motivo === 'ha_cambiado') return verUna(id, fallo('ha_cambiado'));
+    b.disabled = false; mal.textContent = fallo(r?.motivo);
+  };
+  if (ap) ap.onclick = () => decidir('aprobar', Object.fromEntries(caj.map((x) => [x.dataset.k, x.checked])), ap);
+  const pide = (que) => {
+    const m = $('#motivo'), rech = que === 'rechazar'; m.hidden = false;
+    m.innerHTML = `<div class="campo" style="margin-top:20px"><label for="txt">${rech ? '¿Por qué se rechaza?' : '¿Qué tiene que cambiar?'}</label><textarea class="entrada" id="txt" maxlength="1500"></textarea><p class="ayuda">${rech ? 'Lo lee el cliente tal cual. Si ya ha pagado, administración recibe un aviso para devolverle la garantía.' : 'Lo lee el cliente tal cual.'}</p></div>
+      ${rech ? '' : c.firma_vale ? `<div class="opciones" role="radiogroup" aria-label="Qué hay que cambiar" style="margin-top:14px">${[['papeles', 'Solo papeles', 'El contrato firmado sigue valiendo'], ['datos', 'Datos del contrato', 'Los corrige y vuelve a firmar'], ['pago', 'Repetir la transferencia', 'Vuelve a ver la cuenta y el importe']].map(([v, t, a], i) => `<label class="opcion"><input type="radio" name="re" value="${v}" ${i ? '' : 'checked'}><span><b>${t}</b><span>${a}</span></span></label>`).join('')}</div>` : '<p class="nota" style="margin-top:14px">Corregirá sus datos y firmará un contrato nuevo.</p>'}
+      <div class="botones"><button class="btn ${rech ? 'peligro' : ''}" id="va">${rech ? 'Rechazar la solicitud' : 'Enviar al cliente'}</button><button class="btn claro" id="no">Cancelar</button></div>`;
+    $('#txt').focus(); $('#no').onclick = () => { m.hidden = true; mal.textContent = ''; };
+    $('#va').onclick = (e) => decidir(que, { texto: $('#txt').value, tipo: $('[name=re]:checked')?.value || 'datos' }, e.target);
+  };
+  $('#cambios').onclick = () => pide('cambios'); $('#rechazar').onclick = () => pide('rechazar');
+}
+
+(async () => {
+  if (!LOCAL) {
+    const { data } = await sb.auth.getSession();
+    if (!data?.session) return mensaje('Entra en el panel', `<p class="sub">Entra con tu usuario y vuelve a abrir el enlace del correo.</p><div class="botones" style="margin-top:0"><a class="btn" href="${PANEL}" target="_blank" rel="noopener">Abrir el panel</a><button class="btn claro" onclick="location.reload()">Ya he entrado</button></div>`);
+  }
+  /^[0-9a-f-]{36}$/.test(q.get('id') || '') ? verUna(q.get('id')) : verLista();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+/* Contratar una oficina virtual: estilos de las dos páginas (cliente y revisión). Los mismos tonos que /empezar. */
+:root{
+  --azul:#0080FF; --boton:#0066CC; --boton-hover:#0055AD; --azul-texto:#0058B3; --azul-suave:#EEF5FF; --azul-borde:#B9D7FF;
+  --tinta:#0A0E1A; --texto:#2F3A4C; --suave:#566175; --marcador:#6B7588; --linea:#E3E8EF; --campo:#CDD5E0; --campo-hover:#AEB9C8;
+  --fondo:#F6F8FB; --blanco:#FFFFFF; --hueco:#F2F5F9;
+  --ambar-texto:#93370D; --ambar-fondo:#FFFAEB; --ambar-borde:#FEDF89; --rojo:#B42318; --rojo-fondo:#FEF3F2; --rojo-borde:#FDA29B;
+  --sombra:0 1px 2px rgba(10,14,26,.04), 0 16px 40px -20px rgba(10,14,26,.22); --anillo:0 0 0 4px rgba(0,128,255,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--fondo);color:var(--tinta);font-size:15px;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;font-size:15px}
+a{color:var(--azul-texto);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.staging{background:#B54708;color:#fff;font-size:13px;font-weight:700;text-align:center;padding:7px 16px}
+.cab{max-width:680px;margin:0 auto;padding:22px 20px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marca{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.cab .dudas{font-size:14px;color:var(--suave)}
+main{max-width:680px;margin:0 auto;padding:26px 20px 96px}
+h1{font-size:27px;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h1:focus{outline:none}
+h2{font-size:17px;font-weight:700;margin:28px 0 4px}
+.sub{color:var(--texto);font-size:16px;margin:8px 0 22px;text-wrap:pretty}
+.nota{color:var(--suave);font-size:14px}
+.pasos{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 26px}
+.pasos li{font-size:13px;font-weight:600;color:var(--suave)}
+.pasos li::before{content:'';display:block;height:4px;border-radius:4px;background:var(--linea);margin-bottom:8px}
+.pasos li.hecho::before,.pasos li[aria-current]::before{background:var(--azul)}
+.pasos li[aria-current]{color:var(--tinta)}
+.tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:16px;padding:26px;box-shadow:var(--sombra)}
+.tarjeta + .tarjeta{margin-top:16px}
+
+.campo{margin-top:18px;min-width:0}
+.campo:first-child{margin-top:0}
+.campo > label,.etiqueta{display:block;font-weight:600;font-size:14px;margin-bottom:7px}
+.opcional{font-weight:500;color:var(--suave)}
+.entrada{width:100%;height:46px;padding:0 14px;border:1px solid var(--campo);border-radius:10px;background:var(--blanco);font-size:16px}
+textarea.entrada{height:auto;min-height:96px;padding:11px 14px;line-height:1.5;resize:vertical}
+.entrada:hover{border-color:var(--campo-hover)}
+.entrada:focus{outline:none;border-color:var(--azul);box-shadow:var(--anillo)}
+.entrada[aria-invalid=true]{border-color:var(--rojo)}
+.ayuda{color:var(--suave);font-size:13px;margin-top:6px}
+.mal{color:var(--rojo);font-size:13.5px;font-weight:500;margin-top:6px}
+.mal:empty{display:none}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:18px}
+.dos > .campo{margin-top:0}
+.dos + .dos,.dos + .campo{margin-top:18px}
+
+.opciones{display:grid;gap:10px}
+.opciones.par{grid-template-columns:1fr 1fr}
+.opcion{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--campo);border-radius:12px;padding:13px 14px;cursor:pointer;background:var(--blanco)}
+.opcion:hover{border-color:var(--campo-hover)}
+.opcion:has(input:checked){border-color:var(--azul);background:var(--azul-suave)}
+.opcion:has(input:focus-visible){outline:2px solid var(--azul);outline-offset:2px}
+.opcion input{margin-top:3px;width:18px;height:18px;accent-color:var(--boton);flex:none}
+.opcion b{display:block;font-weight:600}
+.opcion span span{display:block;color:var(--suave);font-size:13.5px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--texto);cursor:pointer}
+.check input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--boton)}
+
+.botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;background:var(--boton);color:#fff}
+.btn:hover{background:var(--boton-hover);color:#fff}
+.btn:disabled{background:#9DB3CC;cursor:default}
+.btn.claro{background:var(--blanco);color:var(--tinta);border:1px solid var(--campo)}
+.btn.claro:hover{background:var(--hueco)}
+.btn.claro:disabled{color:var(--marcador)}
+.btn.peligro{background:var(--blanco);color:var(--rojo);border:1px solid var(--rojo-borde)}
+.btn.peligro:hover{background:var(--rojo-fondo)}
+.enlace{color:var(--azul-texto);font-weight:600;font-size:14px;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}
+
+.papel{border:1px solid var(--linea);border-radius:12px;padding:16px;margin-top:12px}
+.papel.falta{border-color:var(--rojo-borde)}
+.papel h3{font-size:15px;font-weight:600}
+.archivos{list-style:none;margin-top:8px}
+.archivos li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;border-top:1px solid var(--linea)}
+.archivos span{min-width:0;overflow-wrap:anywhere}
+.papel .btn{margin-top:12px;min-height:44px}
+.papel input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.papel input[type=file]:focus-visible + .btn{outline:2px solid var(--azul);outline-offset:2px}
+
+dl.datos{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:8px 18px;font-size:15px}
+dl.datos dt{color:var(--suave)}
+dl.datos dd{overflow-wrap:anywhere;font-weight:500}
+.cuenta,dl.datos dd.cuenta{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;letter-spacing:.02em}
+.aviso{border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:14.5px;border:1px solid var(--azul-borde);background:var(--azul-suave);color:var(--tinta);white-space:pre-line;overflow-wrap:anywhere}
+.aviso.ambar{border-color:var(--ambar-borde);background:var(--ambar-fondo);color:var(--ambar-texto)}
+.aviso.rojo{border-color:var(--rojo-borde);background:var(--rojo-fondo);color:var(--rojo)}
+.giro{width:26px;height:26px;border:3px solid var(--azul-borde);border-top-color:var(--azul);border-radius:50%;animation:giro .9s linear infinite;margin-bottom:14px}
+@keyframes giro{to{transform:rotate(360deg)}}
+
+.tabla{width:100%;border-collapse:collapse;font-size:14.5px}
+.tabla th{text-align:left;font-size:13px;color:var(--suave);font-weight:600;padding:8px 10px}
+.tabla td{padding:12px 10px;border-top:1px solid var(--linea);vertical-align:top;overflow-wrap:anywhere}
+.tabla button{color:var(--azul-texto);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:28px}
+.estado{display:inline-block;font-size:13px;font-weight:600;border-radius:7px;padding:3px 9px;background:var(--hueco);color:var(--texto);white-space:nowrap}
+.estado.toca{background:var(--ambar-fondo);color:var(--ambar-texto)}
+.estado.bien{background:var(--azul-suave);color:var(--azul-texto)}
+.revisar main,.revisar .cab{max-width:900px}
+
+@media (max-width:560px){
+  main{padding:20px 14px 80px} .cab{padding:16px 14px 0} .tarjeta{padding:20px 16px;border-radius:14px} h1{font-size:24px}
+  .dos,.opciones.par{grid-template-columns:1fr} .dos > .campo + .campo{margin-top:18px}
+  .pasos li{font-size:12px}
+  dl.datos{grid-template-columns:1fr;gap:2px} dl.datos dd{margin-bottom:10px}
+  .botones .btn{flex:1 1 100%}
+  .tabla thead{display:none} .tabla tr{display:block;border-top:1px solid var(--linea);padding:10px 0} .tabla td{display:block;border:0;padding:3px 0}
+}
+@media (prefers-reduced-motion:reduce){ .giro{animation-duration:3s} }
