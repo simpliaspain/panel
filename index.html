@@ -6451,7 +6451,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23g · Correo: lo leído en el panel, leído también en el buzón';
+const VERSION = '2026-12-23h · Textos del Latido y mapa, siempre los del panel';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -19432,7 +19432,7 @@ const barra = (lab, n, t, pie, cl, tipo) => {
       <span class="blab">${lab}${g.ver}</span>
       <span class="bnum mono">${nf.format(n)} <small>de ${nf.format(t)}</small></span></div>
     <div class="btrack"><div class="bfill ${cl}" style="width:${Math.max(p,0.6).toFixed(1)}%"></div></div>
-    <div class="bpie">${pie}</div>
+    <div class="bpie">${esc(pie)}</div>
   </div>`;
 };
 
@@ -19642,7 +19642,7 @@ const TESELAS = {
 };
 
 function ponerTeselas(){
-  const cfg = CFG.mapas?.teselas || TESELAS.principal;
+  const cfg = TESELAS.principal;
   let fallos = 0, caido = false;
 
   const capa = L.tileLayer(cfg.url, {
@@ -19870,7 +19870,7 @@ function bloquePatron(d){
   const orden = [1,2,3,4,5,6,0];
   return `<div class="panel">
     <h3>Cuándo escriben</h3>
-    <p class="ph lat-dato"><strong>${pct}%</strong> llegan cuando tu equipo no está (${rango}).</p>
+    <p class="ph lat-dato"><strong>${pct}%</strong> llegan cuando tu equipo no está (${esc(rango)}).</p>
     <div class="mapa">
       <div class="mhoras"><span></span>${
         Array.from({length:24}, (_,h) => `<span class="mh">${h%6===0?h:''}</span>`).join('')}</div>

@@ -1307,6 +1307,16 @@ await seccion('Configuración · sin la 120 pero con la 119, guarda por el camin
   await cerrarLimpio(p);
 });
 
+await seccion('Latido · los textos de los ajustes se enseñan como texto', async () => {
+  limpiarDemo(); const etiquetas = { interes_desc: 'Precio <b id="negrita-ajuste">y</b> plazas' };
+  const p = await entrarCliente(1400, async (fn, a) => { const r = await rpcDemo(fn, a);
+    return fn === 'mt_mi_config' ? r.map(x => ({ ...x, ajustes: { ...x.ajustes, etiquetas } })) : r; });
+  await ir(p, 'latido'); await hasta(() => !!p.$('.bpie'));
+  comprobar('el texto sale tal cual', [...p.w.document.querySelectorAll('.bpie')].some(x => x.textContent.includes('<b id="negrita-ajuste">y</b>')), true);
+  comprobar('y no se convierte en una etiqueta', !!p.$('#negrita-ajuste'), false);
+  await cerrarLimpio(p);
+});
+
 await seccion('Configuración · si la base no tiene ni la 120 ni la 119, no dice «Guardado»', async () => {
   limpiarDemo(); SERVIDOR_119 = false; SERVIDOR_120 = false;
   const p = await entrarCliente(1400, rpcDemo);
