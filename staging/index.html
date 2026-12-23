@@ -5053,6 +5053,10 @@ body{font-family:'Inter Variable','Noto Sans Arabic',system-ui,sans-serif;font-f
 :is(.rg,.crm-vista){height:30px;padding:0 12px;border:0;border-radius:6px;font-size:13px;font-weight:500;color:var(--tinta-suave);background:none}
 :is(.rg,.crm-vista).on{background:var(--blanco);color:var(--tinta);font-weight:600;box-shadow:0 0 0 1px var(--marco)}
 .crm-vista em{background:none;padding:0;min-width:0;font-size:12px;font-weight:500;color:var(--gris)}
+/* El número es más pequeño que el texto: los dos se apoyan en la misma línea, y la línea va centrada (30 px con ratón, 44 en táctil) */
+.crm-vista{display:inline-grid;grid-auto-flow:column;justify-content:center;align-items:baseline;align-content:center;line-height:18px}
+.crm-vista em{line-height:1}
+.crm-vista .fm-sello{align-self:center}
 .crm-vista.on em{background:none;color:var(--pulso-texto)}
 
 /* --- Leads --- */
@@ -6447,7 +6451,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23e · Pregúntame: lo que no entiende lo contesta la IA, con los nombres de los leads tapados';
+const VERSION = '2026-12-23f · Leads: los números de las vistas, en línea con su texto';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -24903,7 +24907,7 @@ function asisAbrir(si){
 }
 function asisDecir(quien, txt, acciones, propuestas){
   ASIS.hist.push({ quien, txt });
-  const m = document.createElement('div'); m.className = 'asis-m ' + quien; m.textContent = txt;
+  const m = document.createElement('div'); m.className = 'asis-m ' + quien; m.textContent = txt = txt.replace(/…\./g, '…');
   if (acciones?.length){ const a = document.createElement('div'); a.className = 'asis-acc';
     a.innerHTML = acciones.map(x => `<button type="button" data-asis='${esc(JSON.stringify(x.hacer))}'>${esc(x.t)}</button>`).join(''); m.append(a); }
   // Un cambio propuesto: solo se hace si la persona pulsa «Confirmar» (con sus permisos de siempre).

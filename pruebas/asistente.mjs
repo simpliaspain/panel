@@ -226,7 +226,8 @@ async function probarIA(p, o){
   IA.lanza = true; bien('sin red', await p.pregunta(sin), /Eso no lo sé/); IA.lanza = false; comprobar('IA · un fallo queda apuntado', INCIDENCIAS.includes('asistente_panel_ia'));
   // «Oficina virtual» y «Oficina» son cosas distintas
   p.ev("window.__l = LEADS.map(l => l.servicio); LEADS[1].servicio = 'Oficina'; LEADS[2].servicio = 'Oficina'; LEADS[3].servicio = 'Oficina virtual'");
-  bien('oficina virtual', await dice(sin, f({ servicio: 'oficina virtual' })), /Hay 1 persona .*: Eva León/); bien('oficina', await dice(sin, f({ servicio: 'oficinas' })), /Hay 2 personas/); p.ev('LEADS.forEach((l, i) => { l.servicio = window.__l[i]; })');
+  bien('oficina virtual', await dice(sin, f({ servicio: 'oficina virtual' })), /Hay 1 persona .*: Eva León/); bien('oficina', await dice(sin, f({ servicio: 'oficinas' })), /Hay 2 personas/);
+  bien('sin punto tras los puntos suspensivos', await dice(sin, f({})), /^(?![\s\S]*…\.)[\s\S]*…$/); p.ev('LEADS.forEach((l, i) => { l.servicio = window.__l[i]; })');
   // «Nueva conversación» mientras contesta: la respuesta vieja no aparece en la nueva
   IA.dice = { tipo: 'fuera' }; const va = p.pregunta(sin).catch(() => 0); p.$('#asis-nueva').click(); await va; await espera(60); IA.dice = null;
   comprobar('IA · la respuesta que venía no cae en la conversación nueva', !p.$$('.asis-m.el').length && p.ev('ASIS.hist.length') === 0, p.$('#asis-msgs').textContent.slice(0, 200));
