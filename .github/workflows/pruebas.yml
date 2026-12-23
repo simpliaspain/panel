@@ -38,11 +38,15 @@ jobs:
       - name: Staging · correo (grupos, descargar adjuntos y abrir el siguiente)
         run: node pruebas/correo-grupos.mjs staging/index.html && node pruebas/correo-adjuntos.mjs staging/index.html && node pruebas/correo-siguiente.mjs staging/index.html
       # 22/12 (Panel 10): el mismo archivo en los dos sitios; las pruebas saben cuál es por la ruta.
+      # 23/12: si la raíz va por detrás de staging, sus pruebas son las de pruebas/produccion/ (como en publicar.yml);
+      # con las de staging fallaba por lo que aún no se ha publicado.
+      - name: Qué pruebas tocan a producción
+        run: if [ -d pruebas/produccion ]; then echo "D=pruebas/produccion"; else echo "D=pruebas"; fi | tee -a "$GITHUB_ENV"
       - name: Producción · navegador
-        run: node pruebas/navegador.mjs index.html maestro.html
+        run: node "$D/navegador.mjs" index.html maestro.html
       - name: Producción · refresco
-        run: node pruebas/refresco.mjs index.html
-      - name: Producción · descargar adjuntos
-        run: node pruebas/correo-adjuntos.mjs index.html
+        run: node "$D/refresco.mjs" index.html
+      - name: Producción · correo (grupos, descargar adjuntos y abrir el siguiente)
+        run: node "$D/correo-grupos.mjs" index.html && node "$D/correo-adjuntos.mjs" index.html && node "$D/correo-siguiente.mjs" index.html
       - name: Herramientas de versiones (montar y version)
         run: node --test herramientas/pruebas/*.test.mjs
