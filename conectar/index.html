@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Conectar un asistente (Claude, ChatGPT…) con el panel (24/12/2026). Supabase trae aquí a la persona con
+     ?authorization_id=… : entra con su cuenta, ve quién pide permiso y para qué, y decide. Sin ese dato, enseña
+     las apps que ya tiene conectadas y deja quitarlas. Servidor: proyecto/mcp-simplia del repositorio de contexto. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co; base-uri 'none'; form-action 'none'">
+<style id="sinmarco">html{display:none!important}</style>
+<script>if (window.self === window.top) document.getElementById('sinmarco').remove();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Conectar un asistente · SimpliaSpain</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="/iconos/icono-96.png">
+<style>
+@font-face{font-family:Inter;src:url(/lib/inter/inter-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--tinta:#0C0E12;--suave:#4D535B;--linea:#DFE0DC;--borde:#8A94A3;--azul:#0070E0;--azul-h:#005FC0;--aire:#E3EFFC;--fondo:#F6F7F5;--rojo:#B42318;--rojo-f:#FEF3F2}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--tinta);background:var(--fondo);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(24px,env(safe-area-inset-top)) 16px 40px}
+.marca{font-weight:700;font-size:20px;letter-spacing:-.02em;margin:0 0 24px}.marca b{color:#0080FF}
+main{width:100%;max-width:460px;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:clamp(22px,6vw,32px)}
+h1{font-size:25px;line-height:1.2;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+p{color:var(--suave)}h1+p{margin-top:10px}
+h2{font-size:15px;font-weight:600;margin:22px 0 8px}
+ul{list-style:none;padding:0;display:grid;gap:8px}li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:15px}
+li svg{width:20px;height:20px;margin-top:2px}
+.quien{background:var(--fondo);border-radius:10px;padding:12px 14px;margin-top:18px;font-size:14px;color:var(--suave);overflow-wrap:anywhere}.quien b{color:var(--tinta);font-weight:600}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;min-height:46px}
+button{font:inherit;font-weight:600;min-height:46px;border-radius:10px;border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:10px 16px;cursor:pointer}
+button:hover{background:var(--fondo)}button:disabled{opacity:.55;cursor:default}
+.p{background:var(--azul);border-color:var(--azul);color:#fff}.p:hover{background:var(--azul-h)}
+.bts{display:grid;gap:10px;margin-top:24px}.enl{border:0;background:none;color:#06C;padding:0;min-height:44px;font-weight:500;text-decoration:underline}
+:focus-visible{outline:3px solid #06C;outline-offset:2px}
+.mal{background:var(--rojo-f);color:var(--rojo);border-radius:10px;padding:11px 14px;margin-top:16px;font-size:15px}
+.app{display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--linea);padding:12px 0}.app span{font-size:14px;color:var(--suave);display:block}
+.o{text-align:center;font-size:14px;color:var(--suave);margin:16px 0 0}
+</style>
+</head>
+<body>
+<p class="marca">Simplia<b>Spain</b></p>
+<main aria-live="polite">
+  <section id="v-espera"><p>Un momento…</p></section>
+
+  <section id="v-entrar" hidden>
+    <h1>Entra con tu cuenta del panel</h1>
+    <p id="entrar-sub">Es la misma con la que entras en panel.simpliaspain.com.</p>
+    <form id="f-entrar">
+      <label for="correo">Correo</label><input id="correo" type="email" autocomplete="username" required>
+      <label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required>
+      <div class="bts"><button class="p">Entrar</button></div>
+    </form>
+    <form id="f-codigo" hidden>
+      <label for="codigo">Código de tu app de verificación</label><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <div class="bts"><button class="p">Comprobar</button></div>
+    </form>
+    <div id="con-google"><p class="o">o</p><div class="bts" style="margin-top:12px"><button type="button" id="google">Entrar con Google</button></div></div>
+  </section>
+
+  <section id="v-permiso" hidden>
+    <h1><span id="app"></span> quiere usar tu panel de Simplia</h1>
+    <h2>Podrá</h2>
+    <ul id="si"></ul>
+    <h2>No podrá</h2>
+    <ul id="no"></ul>
+    <p class="quien">Entras como <b id="cuenta"></b>. Al aceptar vuelves a <b id="destino"></b>. <span id="local" hidden>Es una app de tu ordenador: acepta solo si la acabas de abrir tú.</span></p>
+    <p style="font-size:14px;margin-top:14px">Lo que consultes pasa por esa app y lo trata según sus condiciones. Lleva datos de tus leads: conéctala solo si tu empresa lo permite.</p>
+    <div class="bts"><button class="p" id="aceptar">Permitir</button><button id="cancelar">Cancelar</button></div>
+    <button class="enl" id="otra">Usar otra cuenta</button>
+  </section>
+
+  <section id="v-apps" hidden>
+    <h1>Tus asistentes conectados</h1>
+    <p id="apps-sub">Quita los que ya no uses. Al quitarlos, dejan de ver tu panel en cuanto caduca su sesión (normalmente, en menos de una hora).</p>
+    <div id="apps" style="margin-top:20px"></div>
+  </section>
+
+  <section id="v-fin" hidden><h1 id="fin-t"></h1><p id="fin-p"></p></section>
+  <p class="mal" id="mal" role="alert" hidden></p>
+</main>
+
+<script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SUPA_URL = 'https://gwibsjohvfxasslcrxuq.supabase.co', KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
+// La misma sesión que el panel: si ya está dentro, no vuelve a pedir la contraseña.
+const CLAVE_SESION = 'simplia-panel-sesion-produccion', PENDIENTE = 'simplia-conectar-pendiente';
+const guardar = { getItem: k => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return null; } },
+  setItem: (k, v) => { try { (localStorage.getItem('simplia-panel-recordar-produccion') === '0' ? sessionStorage : localStorage).setItem(k, v); } catch {} },
+  removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} } };
+const sb = window.supabase.createClient(SUPA_URL, KEY, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: CLAVE_SESION, storage: guardar } });
+
+// A quién se puede dar permiso. El nombre lo ponemos nosotros por la dirección: el que manda la app se lo inventa quien quiera.
+const APPS = [[/^https:\/\/claude\.(ai|com)$/, 'Claude'], [/^https:\/\/(chatgpt\.com|chat\.openai\.com)$/, 'ChatGPT'], [/^cursor:/, 'Cursor'], [/^https:\/\/(insiders\.)?vscode\.dev$/, 'VS Code'],
+  [/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/, 'Una app de tu ordenador', true]];
+function quienEs(uri){
+  let u; try { u = new URL(uri); } catch { return null; }
+  if (u.username || u.password) return null;
+  const o = u.protocol === 'cursor:' ? 'cursor:' : u.origin, a = APPS.find(x => x[0].test(o));
+  return a ? { nombre: a[1], local: !!a[2], destino: u.protocol === 'cursor:' ? 'Cursor' : u.host } : null;
+}
+
+const VISTAS = ['espera', 'entrar', 'permiso', 'apps', 'fin'];
+const ver = v => { VISTAS.forEach(x => $('v-' + x).hidden = x !== v); fallo(''); };
+const fallo = t => { $('mal').textContent = t; $('mal').hidden = !t; };
+const fin = (t, p) => { ver('fin'); $('fin-t').textContent = t; $('fin-p').textContent = p; };
+const ocupado = async (b, fn) => { b.disabled = true; try { await fn(); } catch (e) { console.error(e); fallo('No hay conexión con el servidor. Inténtalo de nuevo.'); } finally { b.disabled = false; } };
+const icono = si => `<svg viewBox="0 0 20 20" fill="none" stroke="${si ? '#0070E0' : '#4D535B'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${si ? 'M4 10.5l4 4 8-9' : 'M5.5 5.5l9 9M14.5 5.5l-9 9'}"/></svg>`;
+const lista = (id, si, t) => $(id).innerHTML = t.map(x => `<li>${icono(si)}<span>${x}</span></li>`).join('');
+lista('si', true, ['Leer tus leads, conversaciones, visitas y notas', 'Cambiar la etapa de un lead y su siguiente paso', 'Añadir notas a su ficha']);
+lista('no', false, ['Enviar mensajes a nadie', 'Borrar datos', 'Tocar tu configuración, tu plan o tu equipo']);
+
+const q = new URLSearchParams(location.search);
+let ID = q.get('authorization_id');
+if (ID && !/^[\w-]{8,128}$/.test(ID)) ID = null;
+if (ID) try { sessionStorage.setItem(PENDIENTE, ID); } catch {}
+
+async function seguir(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session){ $('f-entrar').hidden = $('con-google').hidden = false; $('f-codigo').hidden = true; ver('entrar'); return; }
+  // Quien tenga segundo factor lo pone también aquí.
+  const { data: n } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (n && n.nextLevel === 'aal2' && n.currentLevel !== 'aal2'){ ver('entrar'); $('f-entrar').hidden = $('con-google').hidden = true; $('f-codigo').hidden = false; $('codigo').focus(); return; }
+  return ID ? permiso(session) : apps();
+}
+async function permiso(session){
+  const { data, error } = await sb.auth.oauth.getAuthorizationDetails(ID);
+  if (error || !data) return fin('Este permiso ya no vale', 'Ha caducado o ya se usó. Vuelve a tu asistente y pulsa otra vez «Conectar».');
+  const vuelta = data.redirect_uri || data.redirect_url, a = quienEs(vuelta);
+  if (!a) return fin('No conocemos esta aplicación', 'Por seguridad solo se puede conectar Claude, ChatGPT, Cursor, VS Code y las apps de tu ordenador. Si necesitas otra, escribe a info@simpliaspain.com.');
+  if (!data.authorization_id && data.redirect_url){ olvidar(); location.replace(data.redirect_url); return; }   // ya había dado permiso
+  $('app').textContent = a.nombre; $('destino').textContent = a.destino; $('local').hidden = !a.local; $('cuenta').textContent = session.user.email;
+  ver('permiso');
+}
+const olvidar = () => { try { sessionStorage.removeItem(PENDIENTE); } catch {} };
+const decidir = si => async () => {
+  const { data, error } = await sb.auth.oauth[si ? 'approveAuthorization' : 'denyAuthorization'](ID, { skipBrowserRedirect: true });
+  if (error || !data?.redirect_url || !quienEs(data.redirect_url)) return fin('No se ha podido completar', 'Vuelve a tu asistente y pulsa otra vez «Conectar».');
+  olvidar(); fin(si ? 'Listo, ya está conectado' : 'No se ha conectado', 'Volviendo a tu asistente…'); location.href = data.redirect_url;
+};
+$('aceptar').onclick = e => ocupado(e.currentTarget, decidir(true));
+$('cancelar').onclick = e => ocupado(e.currentTarget, decidir(false));
+$('otra').onclick = e => ocupado(e.currentTarget, async () => { await sb.auth.signOut({ scope: 'local' }); await seguir(); });
+
+async function apps(){
+  const { data, error } = await sb.auth.oauth.listGrants(); ver('apps');
+  if (error) return fallo('No se han podido leer tus conexiones. Recarga la página.');
+  const caja = $('apps'); caja.textContent = '';
+  if (!data?.length){ $('apps-sub').textContent = 'Todavía no has conectado ninguno. Se conecta desde Claude o ChatGPT: te explicamos cómo en simpliaspain.com/mcp.'; return; }
+  for (const g of data){
+    const f = document.createElement('div'), t = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
+    f.className = 'app'; t.textContent = g.client?.name || 'Aplicación'; s.textContent = 'Desde el ' + new Date(g.granted_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); t.append(s);
+    b.textContent = 'Quitar'; b.setAttribute('aria-label', 'Quitar ' + t.firstChild.textContent);
+    b.onclick = () => ocupado(b, async () => { const r = await sb.auth.oauth.revokeGrant({ clientId: g.client.id }); if (r.error) return fallo('No se ha podido quitar. Inténtalo de nuevo.'); await apps(); });
+    f.append(t, b); caja.append(f);
+  }
+}
+
+$('f-entrar').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('button'), async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $('correo').value.trim(), password: $('clave').value });
+  if (error) return fallo(/invalid/i.test(error.message) ? 'El correo o la contraseña no son correctos.' : 'No se ha podido entrar. Inténtalo de nuevo.');
+  $('clave').value = ''; await seguir(); }); };
+$('f-codigo').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('button'), async () => {
+  const { data } = await sb.auth.mfa.listFactors(), f = data?.totp?.[0];
+  const { error } = f ? await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: $('codigo').value.trim() }) : { error: true };
+  $('codigo').value = ''; if (error) return fallo('Ese código no vale. Prueba con el siguiente.'); await seguir(); }); };
+$('google').onclick = e => ocupado(e.currentTarget, async () => {
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/conectar/', queryParams: { prompt: 'select_account' } } });
+  if (error) fallo('No se ha podido abrir Google. Inténtalo de nuevo.'); });
+
+(async () => {
+  try {
+    if (q.get('code')){   // vuelta de Google
+      const { error } = await sb.auth.exchangeCodeForSession(q.get('code'));
+      try { ID ||= sessionStorage.getItem(PENDIENTE); } catch {}
+      history.replaceState(null, '', location.pathname + (ID ? '?authorization_id=' + encodeURIComponent(ID) : ''));
+      if (error){ await seguir(); return fallo('No se ha podido entrar con Google. Inténtalo de nuevo.'); }
+    }
+    await seguir();
+  } catch (e) { console.error(e); fin('No hay conexión', 'Recarga la página para intentarlo de nuevo.'); }
+})();
+}
+</script>
+</body>
+</html>
