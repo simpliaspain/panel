@@ -1441,7 +1441,9 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     },
     // CRM 2026 (local): el cuestionario de lo que le falta al asistente (SQL 251, sin instalar).
     mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
-      // En la demo, todos los canales de entrada activos (01/12: que se vean todas las opciones).
+      // 24/12 (SQL 698): los avisos de portales que han llegado por el correo.
+      portales: { idealista: { n: 38, ultimo: iso(Date.now() - 3 * HORA) }, fotocasa: { n: 11, ultimo: iso(Date.now() - 20 * HORA) }, habitaclia: { n: 4, ultimo: iso(Date.now() - 52 * HORA) } },
+      // «entradas» solo lo mira el panel de producción hasta que pase la galería nueva; entonces se quita.
       entradas: ['whatsapp', 'correo', 'idealista', 'fotocasa', 'habitaclia', 'web', 'google', 'meta', 'facebook'] }),
     mt_integracion_guardar: a => {
       if (!/^https:\/\//.test(a?.p_url || '') || (a.p_tipo === 'slack' && !/^https:\/\/hooks\.slack\.com\//.test(a.p_url)) || (a.p_tipo === 'google_chat' && !/^https:\/\/chat\.googleapis\.com\//.test(a.p_url)))

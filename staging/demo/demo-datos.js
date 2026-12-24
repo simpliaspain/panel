@@ -1441,7 +1441,9 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     },
     // CRM 2026 (local): el cuestionario de lo que le falta al asistente (SQL 251, sin instalar).
     mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
-      // En la demo, todos los canales de entrada activos (01/12: que se vean todas las opciones).
+      // 24/12 (SQL 698): los avisos de portales que han llegado por el correo.
+      portales: { idealista: { n: 38, ultimo: iso(Date.now() - 3 * HORA) }, fotocasa: { n: 11, ultimo: iso(Date.now() - 20 * HORA) }, habitaclia: { n: 4, ultimo: iso(Date.now() - 52 * HORA) } },
+      // «entradas» solo lo mira el panel de producción hasta que pase la galería nueva; entonces se quita.
       entradas: ['whatsapp', 'correo', 'idealista', 'fotocasa', 'habitaclia', 'web', 'google', 'meta', 'facebook'] }),
     mt_integracion_guardar: a => {
       if (!/^https:\/\//.test(a?.p_url || '') || (a.p_tipo === 'slack' && !/^https:\/\/hooks\.slack\.com\//.test(a.p_url)) || (a.p_tipo === 'google_chat' && !/^https:\/\/chat\.googleapis\.com\//.test(a.p_url)))
@@ -1644,13 +1646,13 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       correo: { modulo: true, conectado: true, email: BUZON_EMAIL, estado: 'ok', leido_en: iso(AHORA - 90000), pedido_en: null },
       agenda: { centros: PX.centros.length, tope_centros: PEQUIPO ? 10 : 1, usa_calcom: false, modulo: true, modo: PX.agenda } }),
     mt_conexion_pedir: () => ({ ok: true, ya: false, pedido_en: iso(Date.now()) }),
-    // 18/12: unos canales activos y otros no, para que se vea «Pedir activación» (la demo de siempre los da todos activos)
+    // 24/12 (SQL 698): unos portales con avisos y otros aún sin ninguno
     mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
-      entradas: ['whatsapp', 'correo', 'idealista', 'web', ...(PEQUIPO ? ['google', 'meta'] : [])] }),
+      portales: { idealista: { n: 38, ultimo: iso(Date.now() - 3 * HORA) }, workinspace: { n: 2, ultimo: iso(Date.now() - 50 * HORA) } } }),
     // 18/12: formularios de la web y de Google Ads. La clave es de mentira: no recibe nada.
     mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: PX.form.map(k => ({ ...k })) }),
     mt_panel_formulario_clave: a => {
-      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', acaba_en: pHex(4), leads: 0, ultimo_lead_en: null });
+      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', via: ['linkedin', 'tiktok', 'typeform'].includes(a?.p_fuente) ? a.p_fuente : null, acaba_en: pHex(4), leads: 0, ultimo_lead_en: null });
       return { ok: true, clave: 'demo_' + pHex(32), url: 'https://panel.simpliaspain.com/demo/sin-envio' };
     },
     mt_panel_formulario_probar: a => {
