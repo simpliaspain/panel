@@ -384,6 +384,9 @@ await seccion('24/12 · Galería con cosas conectadas', async () => {
   await abrir(p, 'e-linkedin');
   await clic(p, p.$('#cx-det [data-fw="crear"]'), 200);
   comprobar('LinkedIn: su clave y los cuatro pasos', llamo('mt_panel_formulario_clave').map(x => x[1].p_fuente).join() + '|' + p.$$('#cx-det .fw-paso').length + '|' + p.$('#fw-clave')?.value + '|' + p.$('#fw-url')?.value, 'linkedin|4|cl-linkedin|https://x.es/formulario');
+  const guia = () => p.$('#cx-det').textContent;
+  comprobar('LinkedIn: los nombres de Zapier y de Make', /New Lead Gen Form Response \(Sponsored content\)/.test(guia()) + '|' + /LinkedIn Lead Forms» y «Watch Form Responses/.test(guia()) + '|' + /undefined/.test(guia()), 'true|true|false');
+  comprobar('y el último paso dice dónde sale', /te llega el aviso y sale en «Formularios»/.test(guia()), true);
   comprobar('y ya sale «Falta probarlo»', heroDe(p), 'Falta probarlo');
   await clic(p, p.$('#aj-int [data-int="volver"]')); await abrir(p, 'e-linkedin');
   comprobar('la clave no se vuelve a enseñar', !!p.$('#fw-clave') + '|' + /zz99/.test(p.$('#cx-det').textContent), 'false|true');
@@ -399,6 +402,7 @@ await seccion('24/12 · Galería: HubSpot y Pipedrive, solo si están abiertos',
   await abrir(p, 's-hubspot');
   await clic(p, p.$('#cx-det [data-pl="crmelegir"][data-t="hubspot"]'), 100);
   comprobar('con su ventana', /Conectar HubSpot/.test(p.$('#mbox').textContent), true);
+  comprobar('HubSpot: clave de servicio y sus cuatro permisos', /Claves de servicio/.test(p.$('#mbox').textContent) + '|' + (p.$('#mbox').textContent.match(/crm\.objects\.(contacts|deals)\.(read|write)/g) || []).length + '|' + /privadas/.test(p.$('#mbox').textContent), 'true|4|false');
   p.$('#ccr-token').value = 'pat-de-prueba-123456';
   await clic(p, p.$('#mbox [data-pl="crmguardar"]'), 200);
   comprobar('al guardar, la ficha cambia sola', heroDe(p) + '|' + !!p.$('#cx-det [data-pl="crmprobar"]'), 'Sin probar|true');
@@ -465,6 +469,96 @@ await seccion('24/12 · Galería: lo de una empresa no se ve en otra', async () 
   p.w.close();
 });
 
+// 24/12 (2.ª revisión): «Conectado» solo cuando ha pasado algo de verdad, y lo que tarda no se pierde ni sale en otra empresa
+await seccion('24/12 · Galería: «Conectado» solo si lo está', async () => {
+  const conInt = (ints, meta) => { const c = cliente({ plan: 'a_medida', auto: false }), base = c.rpc;
+    c.rpc = (fn, a) => fn === 'mt_integraciones_leer' ? { puede_editar: true, portales: {}, integraciones: ints } : fn === 'mt_panel_meta_estado' && meta ? meta : base(fn, a); return c; };
+  const ver = async c => { const p = await entrar(c); await clic(p, p.$('nav button[data-v="conexiones"]'), 200); return p; };
+  const nuevas = [{ id: 's', tipo: 'slack', activo: true, eventos: [] }, { id: 'i', tipo: 'ical', secreto: 'x', activo: true }, { id: 'e', tipo: 'entrada', secreto: 'y', activo: true }];
+  let p = await ver(conInt(nuevas));
+  comprobar('recién creados: aviso, calendario y cobros', ['a-slack', 'calendario', 'cobros'].map(k => estDe(p, k)).join(), 'Falta probarlo|,Enlace creado|,Falta probarlo|');
+  comprobar('y no cuentan como conectados', p.$$('#intg-cuerpo .intg-t.on').length, 0);
+  p.w.close();
+  p = await ver(conInt(nuevas.map(i => ({ ...i, ultimo_ok: ahora() }))));
+  comprobar('cuando ha pasado algo, sí', ['a-slack', 'cobros'].map(k => estDe(p, k)).join(), 'Conectado|ok,Conectado|ok');
+  p.w.close();
+  const meta = { ok: true, modulo: true, puede: true, facebook: true, paginas: [], claves: [{ canal_id: 'm', acaba_en: 'mm11', leads: 2, ultimo_lead_en: ahora() }], modo: 'todos' };
+  p = await ver(conInt([], meta));
+  comprobar('con una clave de Make, Meta Ads sí y la página de Facebook no', estDe(p, 'e-meta') + ',' + estDe(p, 'e-facebook'), 'Conectado|ok,Sin conectar|');
+  p.w.close();
+  p = await ver(conInt([], { ...meta, modo: 'apagado', paginas: [{ id: 'p1', nombre: 'Mi página', estado: 'ok' }] }));
+  comprobar('con los formularios apagados, Meta lo dice', estDe(p, 'e-meta') + ',' + estDe(p, 'e-facebook'), 'Apagado|,Apagado|');
+  await abrir(p, 'e-meta');
+  comprobar('y dentro también', p.$('#pme .pl-estado')?.textContent + '|' + /no entra nada/.test(p.$('#pme').textContent), 'Apagado|true');
+  p.w.close();
+  // La lectura del correo falla, pero la de Conexiones sabe que el buzón está mal
+  const c = cliente({ plan: 'a_medida', auto: false }), base = c.rpc;
+  c.rpc = (fn, a) => { const r = base(fn, a); if (fn === 'mt_mis_conexiones') r.correo = { ...r.correo, conectado: true, estado: 'error', email: 'hola@centro.es' }; return fn === 'mt_panel_correo_estado' ? { ok: false } : r; };
+  p = await ver(c);
+  comprobar('el buzón que falla no sale «Conectado» aunque su lectura no conteste', estDe(p, 'e-correo'), 'Revisa la conexión|mal');
+  p.w.close();
+});
+
+await seccion('24/12 · Galería: salir de la ficha o de la empresa mientras se comprueba el correo', async () => {
+  const con = async bien => { const c = dosEmpresas(), base = c.rpc; c.conectar = 0;
+    c.rpc = async (fn, a) => { if (fn === 'mt_panel_correo_conectar'){ c.conectar++; return { ok: true, buzon: 'bz' }; }
+      if (fn === 'mt_panel_correo_estado') return { ok: true, modulo: true, puede: true, buzones: c.buzon && a.p_slug === 'gratis-es' ? [c.buzon] : [] };
+      return base(fn, a); };
+    const p = await entrar(c, { respuestaChat: async (u, b) => { c.probado = b.slug; await espera(700);
+      c.buzon = { id: 'bz', email: 'hola@centro.es', tiene_clave: true, modo: 'observar', estado: bien ? 'ok' : 'error', mensaje: 'x' };
+      return bien ? { ok: true } : { ok: false, codigo: 'clave', mensaje: 'La contraseña no es correcta.' }; } });
+    await p.ev("opEntrar('gratis-es')"); await espera(200);
+    await clic(p, p.$('nav button[data-v="conexiones"]'), 250); await abrir(p, 'e-correo');
+    for (const [k, v] of [['email', 'hola@centro.es'], ['clave', 'de-prueba'], ['ih', 'mail.centro.es'], ['sh', 'mail.centro.es']]) escribir(p.w, p.$('#pco-' + k), v);
+    await clic(p, p.$('#pco-ok'), 60);
+    return [p, c]; };
+  let [p, c] = await con(true);
+  await clic(p, p.$('#aj-int [data-int="volver"]'), 1100);
+  comprobar('vuelve a la lista: la tarjeta y los portales acaban bien', estDe(p, 'e-correo') + ',' + estDe(p, 'e-idealista'), 'Conectado|ok,77 avisos recibidos|ok');
+  p.w.close();
+  [p, c] = await con(false);
+  await clic(p, p.$('#aj-int [data-int="volver"]'), 40); await abrir(p, 'e-correo');
+  await clic(p, p.$('#pco-ok'), 30);
+  comprobar('si vuelve a entrar y pulsa, se le dice que espere', /Aún estamos comprobando/.test(p.w.document.body.textContent) + '|' + c.conectar, 'true|1');
+  await espera(1100);
+  comprobar('y si la contraseña era mala, se entera', /La contraseña no es correcta/.test(p.w.document.body.textContent), true);
+  // Cambiar la contraseña, en su ventana, y cerrarla antes de que acabe
+  await clic(p, p.$('#aj-int [data-int="volver"]'), 40); await abrir(p, 'e-correo');
+  p.ev('coAviso(" ")'); await clic(p, p.$('#pco [data-pco="abrir"]'), 60);
+  escribir(p.w, p.$('#mbox #pco-clave'), 'otra-de-prueba'); await clic(p, p.$('#mbox #pco-ok'), 60);
+  p.ev('cerrar()'); await espera(1100);
+  comprobar('si cierra la ventana antes de que acabe, también', c.conectar + '|' + /La contraseña no es correcta/.test([...p.w.document.body.children].filter(x => x.id !== 'modal').map(x => x.textContent).join(' ')), '2|true');
+  p.w.close();
+  [p, c] = await con(true);
+  await p.ev("opEntrar('empresa-b')"); await espera(100);
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 150); await abrir(p, 'e-correo');
+  escribir(p.w, p.$('#pco-email'), 'otra@b.es');
+  await espera(1100);
+  comprobar('si cambia de empresa, en la otra no se borra ni se dice nada', p.$('#pco-email')?.value + '|' + /Correo conectado/.test(p.w.document.body.textContent) + '|' + c.probado, 'otra@b.es|false|gratis-es');
+  p.w.close();
+});
+
+await seccion('24/12 · Galería: la clave de una empresa no se abre en otra y la recién creada no se pierde', async () => {
+  const c = dosEmpresas(), base = c.rpc; let falla = false;
+  const meta = { ok: true, modulo: true, puede: true, facebook: false, paginas: [], claves: [], modo: 'todos' };
+  c.rpc = async (fn, a) => {
+    if (fn === 'mt_panel_meta_estado') return meta;
+    if (fn === 'mt_panel_meta_clave'){ await espera(400); return { ok: true, clave: 'CLAVE-META-DE-A', url: 'https://x.es/f' }; }
+    if (fn === 'mt_panel_formulario_estado' && falla) return { ok: false };
+    return base(fn, a); };
+  const p = await entrar(c);
+  await p.ev("opEntrar('gratis-es')"); await espera(200);
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 250); await abrir(p, 'e-meta');
+  await clic(p, p.$('#pme [data-pme="clave"]'), 40);
+  await p.ev("opEntrar('empresa-b')"); await espera(700);
+  comprobar('la clave de Meta de A no se abre en B', /CLAVE-META-DE-A/.test(p.$('#mbox').innerHTML), false);
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 250); await abrir(p, 'e-typeform');
+  falla = true;
+  await clic(p, p.$('#cx-det [data-fw="crear"]'), 250);
+  comprobar('si la lectura siguiente falla, la clave nueva sigue ahí', p.$('#fw-clave')?.value + '|' + heroDe(p) + '|' + !!p.$('#cx-det [data-fw="quitar"]'), 'cl-typeform|Falta probarlo|true');
+  p.w.close();
+});
+
 await seccion('24/12 · Galería: lo que aún revisamos nosotros no sale «Conectado»', async () => {
   const claves = [{ canal_id: 'b', fuente: 'web', via: 'linkedin', acaba_en: '2222', leads: 3, ultimo_lead_en: ahora() }];
   const meta = { ok: true, modulo: true, puede: true, facebook: true, paginas: [{ id: 'p1', nombre: 'Mi página', estado: 'ok' }], claves: [] };
@@ -472,6 +566,9 @@ await seccion('24/12 · Galería: lo que aún revisamos nosotros no sale «Conec
   comprobar('en pruebas, aunque hayan entrado leads', ['e-linkedin', 'e-meta', 'e-web'].map(k => estDe(p, k)).join(), 'En pruebas|,En pruebas|,Sin conectar|');
   await abrir(p, 'e-linkedin');
   comprobar('y la ficha dice a quién le llegan', heroDe(p) + '|' + /nos llega a nosotros/.test(p.$('#cx-det').textContent), 'En pruebas|true');
+  comprobar('y que no salen en sus leads', /no sale en tus leads/.test(p.$('#cx-det').textContent), true);
+  await abrir(p, 'e-typeform'); await clic(p, p.$('#cx-det [data-fw="crear"]'), 200);
+  comprobar('y el último paso no promete que salga en el panel', /Aún no sale en tu panel/.test(p.$('#cx-det').textContent) + '|' + /sale en «Formularios»/.test(p.$('#cx-det').textContent), 'true|false');
   p.w.close();
   const a = await galeria({ modoForm: 'apagado', claves });
   await abrir(a, 'e-linkedin');
@@ -600,7 +697,7 @@ await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)'
   c.rpc = (fn, a) => {
     if (fn === 'mt_panel_formulario_estado'){ LLAMADAS.push([fn, a]); return fw; }
     if (fn === 'mt_whatsapp_solicitud'){ LLAMADAS.push([fn, a]); return { ok: true, plan_ok: true, estado: 'borrador', enviada_en: null, datos: {}, faltan: [], puede_cambiar: true }; }
-    if (fn === 'mt_panel_formulario_probar'){ LLAMADAS.push([fn, a]); return { ok: true, avisar: true, repetido: false, prueba: true }; }
+    if (fn === 'mt_panel_formulario_probar'){ LLAMADAS.push([fn, a]); return { ok: true, avisar: true, repetido: false, prueba: fw.modo === 'pruebas' }; }
     return base(fn, a);
   };
   const p = await entrar(c, { respuestaChat: (u, b) => b.prueba ? (/Despacho/.test(b.asunto)
@@ -691,6 +788,9 @@ await seccion('Probar desde cada pantalla: correo, WhatsApp y formularios (15d)'
     await clic(p, bf, 150);
     comprobar('llama a mt_panel_formulario_probar con su canal', llamo('mt_panel_formulario_probar').map(x => x[1].p_canal).join(), 'k1');
     comprobar('y avisa de que llega a Leads y al equipo', /Ya está en Leads y el aviso le llegará/.test(p.w.document.body.textContent), true);
+    fw.modo = 'pruebas'; await clic(p, p.$('[data-fw="probar"]'), 150);
+    comprobar('24/12: en pruebas dice que aún no sale en el panel', /De momento nos llega a nosotros; aún no sale en tu panel/.test(p.w.document.body.textContent), true);
+    delete fw.modo;
   }
   // 16/12: Pruébalo del chat web, dos Intro seguidos: una sola sesión
   const antes = llamo('mt_chat_web_prueba_sesion').length;
