@@ -1041,6 +1041,30 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     for (const k of Object.keys(c)) if (k[0] === '_') delete c[k];
     return c;
   }
+  const AV_TIPOS = { correo_revisar: { accion: true, nombre: 'Correos por revisar' }, portal_respuesta: { accion: true, nombre: 'Mensajes de los portales' },
+    correo_equipo: { accion: true, nombre: 'Correos para una persona del equipo' }, correo_dudoso: { accion: true, nombre: 'Correos que no se sabe si salieron' },
+    traspaso: { accion: true, nombre: 'Alguien quiere hablar con una persona' }, buzon_caido: { accion: true, nombre: 'Buzón de correo desconectado' },
+    lead_nuevo: { accion: false, nombre: 'Leads nuevos (los atiende el asistente)' }, mensaje_nuevo: { accion: false, nombre: 'Mensajes nuevos (los contesta el asistente)' } };
+  const AV_FUERA = new Set(), AV_LUEGO = new Map(), AV_IDS = new Map(), AV_PREFS = { push: {}, silencio_desde: null, silencio_hasta: null };
+  function avisosDemo() {
+    const l = [], pon = (clave, tipo, titulo, texto, ir_a, en) => {
+      if (!AV_IDS.has(clave)) AV_IDS.set(clave, AV_IDS.size + 1);
+      l.push({ id: AV_IDS.get(clave), tipo, titulo, texto, ir_a, cuantos: 1, creado_en: en, renovado_en: en });
+    };
+    const pila = t => String(t || '').replace(/<.*/, '').trim().split(' ')[0] || 'Alguien';
+    for (const h of HILOS.map(crVer).filter(Boolean)) {
+      const m = h.mensajes.filter(x => x.sentido === 'recibido').pop(), bo = h.borrador, viva = bo && ['propuesto', 'editado'].includes(bo.estado);
+      if (!m || h.respondido || h.mensajes[h.mensajes.length - 1].sentido === 'enviado' || Date.now() - new Date(m.fecha) > 4 * DIA) continue;
+      const portal = /idealista|fotocasa|habitaclia/i.test(m.de), nombre = portal ? (h.asunto.match(/mensaje de (\S+)/i) || [])[1] || 'Alguien' : pila(m.reply_to || m.de);
+      if (portal) pon('p' + h.id, 'portal_respuesta', 'Mensaje en idealista', nombre + ' te ha escrito', { v: 'idealista', hilo: h.id }, m.fecha);
+      else if (viva) pon('c' + h.id, 'correo_revisar', 'Correo por revisar', 'Respuesta a ' + nombre, { v: 'correo', hilo: h.id }, m.fecha);
+      else if (h.a_persona && !bo) pon('e' + h.id, 'correo_equipo', 'Correo para una persona del equipo', nombre + ' necesita que le conteste una persona', { v: 'correo', hilo: h.id }, m.fecha);
+    }
+    const c = vivas().filter(x => !CONTACTADOS.has(x.ref)).map(filaContacto).sort((x, y) => new Date(y.ultima) - new Date(x.ultima)).filter(x => x.nombre && x.telefono)[4];
+    const quien = AV_IDS.traspaso ||= c;
+    if (quien && !CONTACTADOS.has(quien.user_ref)) pon('t' + quien.user_ref, 'traspaso', 'Quiere hablar con una persona', pila(quien.nombre) + ' · WhatsApp', { v: 'convs', ref: quien.user_ref }, iso(AHORA - 40 * MIN));
+    return l.sort((x, y) => new Date(y.renovado_en) - new Date(x.renovado_en));
+  }
   // Los envíos cuyo plazo de 10 s ya pasó salen (de mentira).
   function crAlDia() {
     for (const [id, e] of ENVIOS) {
@@ -1339,6 +1363,17 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       buzones: [{ id: BUZON_ID, email: BUZON_EMAIL, host: 'mail.coworkingdemo.es', modo: 'borrador', estado: 'ok', tiene_clave: true,
         leido_en: iso(Date.now() - (Math.floor(Date.now() / 1000) % 75) * 1000 - 5000), ultimo_error: null, ultimo_error_ia: null, ultimo_error_ia_en: null,
         desde: iso(AHORA - 75 * DIA), carpetas_entrada: ['INBOX'], carpetas_enviados: ['Enviados'] }] }),
+    // «Por hacer» (SQL 593 y 695): sale de los correos y de quien pide una persona; lo que se quita o se deja para luego, solo aquí.
+    mt_panel_avisos_lista: () => {
+      const todos = avisosDemo(), vivo = todos.filter(x => !AV_FUERA.has(x.id));
+      return { avisos: vivo.filter(x => !((AV_LUEGO.get(x.id) || 0) > Date.now())), luego: vivo.filter(x => (AV_LUEGO.get(x.id) || 0) > Date.now()).length,
+        tipos: AV_TIPOS, rol: 'admin', prefs: AV_PREFS, quiere: Object.fromEntries(Object.entries(AV_TIPOS).map(([k, t]) => [k, k in AV_PREFS.push ? AV_PREFS.push[k] : t.accion])),
+        modo: 'todos', operador: false, dispositivos: 0 };
+    },
+    mt_panel_aviso_borrar: a => { AV_FUERA.add(Number(a?.p_id)); return { ok: true }; },
+    mt_panel_avisos_borrar_todos: () => { avisosDemo().forEach(x => AV_FUERA.add(x.id)); return { ok: true }; },
+    mt_panel_aviso_luego: a => { if (a?.p_hasta) AV_LUEGO.set(Number(a.p_id), +new Date(a.p_hasta)); else AV_LUEGO.delete(Number(a?.p_id)); return { ok: true, hasta: a?.p_hasta || null }; },
+    mt_panel_avisos_prefs_guardar: a => { Object.assign(AV_PREFS, a?.p || {}); return R.mt_panel_avisos_lista(); },
     mt_correo_marcas: () => ({ ...CR_MARCAS, solo_mirar: false }),
     mt_correo_pegar_estado: () => ({ puede: true, conectado: true, usados: PEGADOS, tope: 20 }),
     mt_correo_faltan: () => ({ puede_marcar: true, datos: FALTAN.map(d => ({ ...d })),

@@ -4661,22 +4661,75 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{ba
 .avp-t{white-space:nowrap}
 body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9'/%3E%3Cpath d='M10.5 20a2 2 0 0 0 3 0'/%3E%3C/svg%3E")}
 @media (min-width:1024px){body.lateral #avisos .avp-ico{display:none}}
-.avp-caja{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:1250;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;
-  overscroll-behavior:contain;background:var(--blanco);border:1px solid var(--linea);border-radius:12px;box-shadow:var(--sombra-3)}
+.avp-caja{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:1250;width:min(440px,calc(100vw - 32px));max-height:min(80vh,680px);overflow:auto;overscroll-behavior:contain;
+  background:var(--blanco);border:1px solid var(--linea);border-radius:12px;box-shadow:var(--sombra-3)}
 @media (min-width:1024px){body.lateral .avp-caja{left:calc(var(--lat) + 16px);right:auto;top:auto;bottom:16px}}
 .avp-cab{display:flex;align-items:center;gap:4px;padding:8px 6px 8px 16px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:var(--blanco);z-index:1}
 .avp-cab b{flex:1;font-size:15px;color:var(--tinta)}
 .avp-enl{background:none;border:0;color:var(--pulso-texto);font:inherit;font-size:13px;font-weight:600;padding:8px;border-radius:8px;cursor:pointer}
 .avp-lista{list-style:none;margin:0;padding:0}
-.avp-fila{display:flex;align-items:center;border-bottom:1px solid var(--linea)}
+.avp-fila{border-bottom:1px solid var(--linea);transition:opacity .18s ease,transform .18s ease}
 .avp-fila:last-child{border-bottom:0}
-.avp-ir{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;padding:11px 4px 11px 16px;font:inherit;color:var(--tinta);cursor:pointer}
+.avp-fila.fuera{opacity:0;transform:translateX(24px)}
+.avp-ir{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;background:none;border:0;padding:12px 16px;font:inherit;color:var(--tinta);cursor:pointer}
+.avp-ic{width:36px;height:36px;border-radius:999px;display:grid;place-items:center;background:var(--azul-suave);color:var(--pulso-texto)}
+.avp-ic .cr-ico{width:17px;height:17px}
+.avp-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
 .avp-ir b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .avp-ir small{font-size:13px;color:var(--tinta-suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.avp-ir time{font-size:12px;color:var(--gris)}
+.avp-fila.on .avp-ir small{white-space:normal}
+.avp-ir time{font-size:12px;color:var(--gris);align-self:start;padding-top:2px;white-space:nowrap}
 .avp-ir:hover b{color:var(--pulso-texto)}
+.avp-det{padding:0 16px 6px 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.avp-dice{margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--fondo);color:var(--tinta);font:inherit;font-size:14px;line-height:1.45;text-align:left;overflow-wrap:anywhere;width:100%}
+.avp-dice.mio{background:var(--azul-suave);width:auto;margin-left:24px}
+.avp-dice b{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+.avp-dice span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;color:var(--tinta-suave)}
+button.avp-dice{cursor:pointer}
+.avp-prop{border-left:3px solid var(--pulso);padding:2px 0 2px 12px;font-size:14px;line-height:1.5;color:var(--tinta);overflow-wrap:anywhere}
+.avp-prop > small{display:block;font-size:12px;font-weight:600;color:var(--pulso-texto);margin-bottom:4px}
+.avp-prop p{margin:0 0 8px}.avp-prop p:last-child{margin:0}
+.avp-nota{margin:0;font-size:14px;line-height:1.45;color:var(--tinta-suave)}
+.avp-acc{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--blanco)}   /* a mano aunque la respuesta sea larga */
+.avp-acc .cbtn{margin:0;display:inline-flex;align-items:center}
 .avp-vacio{padding:24px 16px;color:var(--tinta-suave);font-size:14px;text-align:center;margin:0}
-.avp-ir:focus-visible,.avp-enl:focus-visible{outline:2px solid var(--pulso);outline-offset:-2px}
+.avp-pie{margin:0;padding:12px 16px;font-size:13px;color:var(--gris);text-align:center;border-top:1px solid var(--linea)}
+.avp-ir:focus-visible,.avp-enl:focus-visible,.avp-dice:focus-visible{outline:2px solid var(--pulso);outline-offset:-2px}
+#crenvios{z-index:1260}
+.avp-dentro .co-toast{z-index:1260}
+@media (prefers-reduced-motion:reduce){.avp-fila{transition:none}}
+@media (max-width:1000px){
+  /* «Por hacer» a pantalla completa y con botones para el dedo */
+  .avp-dentro body{overflow:hidden}
+  .avp-caja{inset:0;width:auto;max-height:none;border:0;border-radius:0;box-shadow:none;padding-bottom:0}
+  .avp-cab{padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px 16px;min-height:56px;box-sizing:border-box}
+  .avp-cab b{font-size:20px;font-weight:700}
+  .avp-cab .av-x{width:44px;height:44px;margin:0;font-size:26px}
+  .avp-enl{min-height:44px;font-size:14px}
+  .avp-ir{padding:14px 16px;min-height:64px}
+  .avp-ir b,.avp-dice,.avp-prop,.avp-nota{font-size:15px}
+  .avp-ir small,.avp-dice b{font-size:14px}
+  .avp-det{padding:0 16px}
+  .avp-acc{padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 10px)}
+  .avp-acc .cbtn{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;justify-content:center;text-align:center;font-size:15px;line-height:1.2}
+  .avp-acc .cbtn.pri{flex:1 0 100%}
+  .avp-dentro .co-toast,.avp-dentro #crenvios{bottom:calc(env(safe-area-inset-bottom,0px) + 124px)}
+  /* Avisos que saltan: uno solo, en una línea y arriba */
+  .av-pila,.cr-avisos,body.contab .av-pila,body.contab .cr-avisos{left:12px;right:12px;width:auto;top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;z-index:1240}
+  .av-tarjeta{transform:translateY(-12px);touch-action:none}
+  .av-tarjeta .av-abrir{padding:8px 4px 8px 10px;gap:10px}
+  .av-tarjeta .av-abrir svg{width:30px;height:30px;padding:7px}
+  .av-tarjeta .av-txt{flex:1;flex-direction:row;align-items:baseline;gap:6px}
+  .av-tarjeta .av-txt b{flex:0 1 auto;max-width:55%}
+  .av-tarjeta .av-txt small{flex:1 1 0;min-width:0}
+  .cr-avisos{grid-template-columns:minmax(0,1fr)}
+  .cr-aviso{border-left-width:1px;border-radius:12px;align-items:center;touch-action:none}
+  .cr-aviso.sale{transform:translateY(-12px)}
+  .cr-aviso .cr-acab{display:none}
+  .cr-aviso .cr-aabrir{display:flex;align-items:baseline;gap:6px;padding:12px 4px 12px 14px}
+  .cr-aviso b{flex:0 1 auto;max-width:55%}
+  .cr-aviso .cr-aas{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 .avp-estado{font-size:15px;color:var(--tinta);margin:4px 0 10px;line-height:1.5}
 .avp-silencio{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:14px}
 .avp-silencio select{width:auto;height:36px;margin:0}
@@ -4693,7 +4746,6 @@ body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .ses-prim:disabled{opacity:.6;cursor:default}
 .ses-caja .ses-g{margin-top:10px}
 .ses-salir{margin-top:12px;align-self:center;border:0;background:none;color:var(--tinta-suave);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
-@media (max-width:640px){.av-pila{right:16px;left:16px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)}}
 @media (prefers-reduced-motion:reduce){.av-tarjeta{transition:none}}
 /* ================= 21/12 · BARRA DE PESTAÑAS DEL MÓVIL =================
    En el móvil el menú de arriba no cabía (tres filas) y «Avisar de un fallo» y «Salir» quedaban
@@ -4745,8 +4797,6 @@ body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   body.contab .asis{bottom:calc(76px + var(--tabh));height:min(620px,calc(100dvh - 110px - var(--tabh)))}
   body.contab :is(.co-toast,#crenvios,.co-regla){bottom:calc(24px + var(--tabh))}
   body.contab :is(.ph-aviso,.act-aviso){bottom:calc(20px + var(--tabh))}
-  body.contab .cr-avisos{bottom:calc(16px + var(--tabh))}
-  body.contab .av-pila{bottom:calc(76px + var(--tabh))}
 }
 /* «Más»: la hoja que sube desde abajo con el resto de apartados y la cuenta */
 .tb-hoja .pv-cab{padding:18px 16px 4px 20px}
@@ -5618,7 +5668,7 @@ html:has(#modal[style*="block"] .ch){overflow:hidden}
            día solo (ver autoRefresco) sin recargar la página. -->
       <div class="vivo"><span class="dot on"></span><span id="cliente">—</span></div>
       <!-- 21/12 (SQL 593): campana con lo que hay que hacer -->
-      <button class="salir avp-btn" id="avisos" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Avisos" hidden><svg class="avp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg><span class="avp-t">Avisos</span><span class="navn" id="avisos-n" hidden></span></button>
+      <button class="salir avp-btn" id="avisos" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Por hacer" hidden><svg class="avp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg><span class="avp-t">Por hacer</span><span class="navn" id="avisos-n" hidden></span></button>
       <button class="salir asisnav" id="asis-nav" type="button" aria-controls="asis" aria-expanded="false">Pregúntame</button>
       <!-- AVISAR DE UN FALLO --> <button class="salir" id="fallo" type="button" aria-haspopup="dialog">Avisar de un fallo</button>
       <button class="salir" id="salir">Salir</button>
@@ -7075,6 +7125,21 @@ function avPila(){
 // la misma de la Oficina. Aquí queda qué tarjeta sale y qué dice. AV.tarjetas guarda lo de cada una (n, x).
 const AV_PILA = sxPila({ zona: avPila, tarjetaMas: n => avMas(n), max: AV_MAX, ms: AV_MS, msAlSalir: AV_MS,
   nuevosArriba: false, siLlena: 'contar', entra: 'on', sale: '', masSeVa: false });
+/* 24/12 (usuario): en el móvil no se amontonan. Una sola tarjeta, de una línea y arriba: la nueva quita la
+   anterior (de mensajes o de correo). Se puede cerrar deslizándola hacia arriba. */
+const avMovil = () => innerWidth <= 1000;
+function avSolo(k){
+  if (!avMovil()) return;
+  for (const pila of [AV_PILA, CR_PILA]) for (const kk of pila.claves()) if (kk !== k) pila.quitar(kk);
+  document.querySelectorAll('.av-pila > *, .cr-avisos > *').forEach(e => e.remove());
+}
+function avDesliza(el, salir){
+  let y = null;
+  el.addEventListener('touchstart', e => { y = e.touches[0].clientY; el.style.transition = 'none'; }, { passive: true });
+  el.addEventListener('touchmove', e => { if (y != null) el.style.transform = `translateY(${Math.min(0, e.touches[0].clientY - y)}px)`; }, { passive: true });
+  const fin = e => { if (y == null) return; const d = (e.changedTouches?.[0]?.clientY ?? y) - y; y = null; el.style.transition = ''; if (d < -24) salir(); else el.style.transform = ''; };
+  el.addEventListener('touchend', fin); el.addEventListener('touchcancel', fin);
+}
 function avTarjeta(k, x){
   const ya = AV.tarjetas.get(k);
   if (ya && AV_PILA.tiene(k)){ ya.n++; avTexto(ya); AV_PILA.poner(k, ya.el); return; }
@@ -7085,6 +7150,7 @@ function avTarjeta(k, x){
   t.el.querySelector('.av-abrir').addEventListener('click', () => { avQuitar(k); avIr(x); });
   t.el.querySelector('.av-x').addEventListener('click', () => avQuitar(k));
   avTexto(t);
+  avSolo(k); avDesliza(t.el, () => avQuitar(k));
   if (!AV_PILA.poner(k, t.el)) return;   // ya hay 3: solo se cuenta en «Y n avisos más»
   for (const kk of AV.tarjetas.keys()) if (!AV_PILA.tiene(kk)) AV.tarjetas.delete(kk);   // las que la pila ya cerró sola
   AV.tarjetas.set(k, t);
@@ -7159,12 +7225,13 @@ async function avIr(x){
 }
 
 /* ================= 21/12 · CENTRO DE AVISOS Y AVISOS AL MÓVIL (SQL 593) =================
-   La campana de arriba («Avisos») lista lo que tienes que hacer: correos por revisar, mensajes
+   La campana de arriba («Por hacer») lista lo que tienes que hacer: correos por revisar, mensajes
    de los portales, alguien que pide una persona, el buzón desconectado… Lo abren y lo cierran
    los disparadores de la base (se va solo cuando se hace); aquí solo se pinta, se borra a mano y
    se lleva a su pantalla. Configuración › Avisos al móvil activa el push en este móvil (sw.js),
    elige qué llega y las horas de silencio. Si las funciones no están, la campana no sale. */
-const AVP = { d: null, abierta: false, falta: false, t: 0, slug: null, cargando: null, sw: null, rt: 0, aj: null };
+const AVP = { d: null, abierta: false, falta: false, t: 0, slug: null, cargando: null, sw: null, rt: 0, aj: null,
+  en: null, buscando: null, hechos: new Map(), leido: new Map() };   // el aviso abierto, el que se está buscando, los recién resueltos y lo último que dijo cada persona
 const avpSoporta = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const avpIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const avpInstalada = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
@@ -7186,7 +7253,7 @@ async function avpSub(){ const reg = await avpRegistro(); return reg ? avpTope(r
 async function avpCargar(){
   if (!TENANT?.slug || AVP.falta) return;
   const slug = TENANT.slug;
-  if (AVP.slug !== slug){ AVP.d = null; AVP.abierta = false; avpPintarCaja(); avpPintarBoton(); }
+  if (AVP.slug !== slug){ AVP.d = null; AVP.abierta = false; AVP.en = null; AVP.leido.clear(); avpPintarCaja(); avpPintarBoton(); }
   if (AVP.cargando && AVP.slug === slug) return AVP.cargando;
   AVP.slug = slug;
   const carga = AVP.cargando = (async () => {
@@ -7209,9 +7276,9 @@ async function avpCargar(){
 function avpPintarBoton(){
   const b = $('#avisos'); if (!b) return;
   b.hidden = AVP.falta || !AVP.d;
-  const n = AVP.d?.avisos?.length || 0, c = $('#avisos-n');
+  const n = avpLista().length, c = $('#avisos-n');
   if (c){ c.hidden = !n; c.textContent = n > 99 ? '99+' : String(n); }
-  b.setAttribute('aria-label', n ? `Avisos: ${n} pendiente${n === 1 ? '' : 's'}` : 'Avisos: nada pendiente');
+  b.setAttribute('aria-label', n ? `Por hacer: ${n} pendiente${n === 1 ? '' : 's'}` : 'Por hacer: nada pendiente');
   // El número en el icono del panel instalado (Android e iPhone).
   try { if (AVP.d && 'setAppBadge' in navigator && avpInstalada()) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch {}
 }
@@ -7225,7 +7292,7 @@ function avpFecha(ts){
   return d === 1 ? 'ayer' : `hace ${d} días`;
 }
 function avpAbrirCaja(on){
-  AVP.abierta = !!on;
+  AVP.abierta = !!on; AVP.en = null;
   avpPintarCaja();
   if (on){ avpCargar(); $('#avp-caja .avp-ir, #avp-caja [data-avp="cerrar"]')?.focus(); }
   else if (document.activeElement === document.body) $('#avisos')?.focus();
@@ -7233,41 +7300,197 @@ function avpAbrirCaja(on){
 function avpPintarCaja(){
   let c = $('#avp-caja');
   $('#avisos')?.setAttribute('aria-expanded', String(!!AVP.abierta));
+  document.documentElement.classList.toggle('avp-dentro', !!AVP.abierta);   // en el móvil ocupa la pantalla: lo de debajo no se mueve
   if (!AVP.abierta){ c?.remove(); return; }
   if (!c){
-    document.body.insertAdjacentHTML('beforeend', '<div class="avp-caja" id="avp-caja" role="dialog" aria-label="Avisos"></div>');
+    document.body.insertAdjacentHTML('beforeend', '<div class="avp-caja" id="avp-caja" role="dialog" aria-label="Por hacer"></div>');
     c = $('#avp-caja'); c.addEventListener('click', avpClic);
   }
-  const l = AVP.d?.avisos || [];
+  const l = avpLista(), luego = AVP.d?.luego || 0;
+  if (AVP.en && !l.some(a => Number(a.id) === AVP.en)) AVP.en = null;   // lo ha resuelto otra persona
   const f = c.contains(document.activeElement) ? document.activeElement : null;
   const foco = f ? `[data-avp="${f.dataset.avp || ''}"]${f.dataset.id ? `[data-id="${Number(f.dataset.id)}"]` : ''}` : null;
-  c.innerHTML = `<div class="avp-cab"><b>Avisos</b>
-      ${l.length ? '<button type="button" class="avp-enl" data-avp="todos">Borrar todos</button>' : ''}
+  c.innerHTML = `<div class="avp-cab"><b>Por hacer</b>
+      ${l.length > 1 ? '<button type="button" class="avp-enl" data-avp="todos">Quitar todos</button>' : ''}
       <button type="button" class="avp-enl" data-avp="ajustes">Ajustes</button>
       <button type="button" class="av-x" data-avp="cerrar" aria-label="Cerrar">×</button></div>
-    ${!AVP.d ? `<p class="avp-vacio">Cargando…</p>` : l.length ? `<ul class="avp-lista">${l.map(a => `<li class="avp-fila">
-      <button type="button" class="avp-ir" data-avp="ir" data-id="${Number(a.id)}"><b>${esc(a.titulo)}</b>${a.texto ? `<small>${esc(a.texto)}</small>` : ''}<time>${esc(avpFecha(a.renovado_en))}</time></button>
-      <button type="button" class="av-x" data-avp="borrar" data-id="${Number(a.id)}" aria-label="Borrar este aviso">×</button></li>`).join('')}</ul>`
-      : '<p class="avp-vacio">No tienes nada pendiente.</p>'}`;
-  if (foco) (c.querySelector(foco) || c.querySelector('[data-avp="cerrar"]'))?.focus();
+    ${!AVP.d ? `<p class="avp-vacio">Cargando…</p>` : l.length ? `<ul class="avp-lista">${l.map(avpFilaHtml).join('')}</ul>`
+      : '<p class="avp-vacio">No tienes nada pendiente.</p>'}
+    ${luego ? `<p class="avp-pie">${luego === 1 ? '1 aviso' : luego + ' avisos'} para luego</p>` : ''}`;
+  if (foco) (c.querySelector(foco) || c.querySelector('[data-avp="cerrar"]'))?.focus({ preventScroll: true });
 }
 async function avpClic(e){
   const b = e.target.closest('[data-avp]'); if (!b) return;
   const k = b.dataset.avp, id = Number(b.dataset.id);
   if (k === 'cerrar') return avpAbrirCaja(false);
   if (k === 'ajustes'){ avpAbrirCaja(false); return avpIrAjustes('movil'); }
-  if (k === 'ir'){ const a = AVP.d?.avisos?.find(x => Number(x.id) === id); avpAbrirCaja(false); if (a) await avpIr(a); return; }
-  if ((k === 'borrar' || k === 'todos') && AVP.d){
+  if (k === 'ver') return avpVer(AVP.en === id ? null : id);
+  if (k === 'ir'){ const a = avpDe(id); avpAbrirCaja(false); if (a) await avpIr(a); return; }
+  if (k === 'todos' && AVP.d){
+    if (!await crPreguntar({ titulo: '¿Quitar todos los avisos?', texto: 'Se quitan solo de tu lista. Los correos y las conversaciones siguen donde están.', si: 'Quitar todos', no: 'Dejarlos' })) return;
     const antes = AVP.d.avisos, slug = TENANT?.slug;
-    AVP.d.avisos = k === 'todos' ? [] : antes.filter(x => Number(x.id) !== id);
-    avpPintarBoton(); avpPintarCaja();
-    const { error } = await (k === 'todos' ? supabase.rpc('mt_panel_avisos_borrar_todos', { p_slug: slug })
-                                           : supabase.rpc('mt_panel_aviso_borrar', { p_slug: slug, p_id: id })).catch(err => ({ error: err }));
+    AVP.d.avisos = []; avpPintarBoton(); avpPintarCaja();
+    const { error } = await supabase.rpc('mt_panel_avisos_borrar_todos', { p_slug: slug }).then(r => r, err => ({ error: err }));
     if (error){
       if (TENANT?.slug === slug){ AVP.d.avisos = antes; avpPintarBoton(); avpPintarCaja(); }
-      coAviso('No se ha podido borrar. Inténtalo otra vez.', false, 4000);
+      coAviso('No se han podido quitar. Inténtalo otra vez.', false, 4000);
     } else avpLimpiarMovil();
+    return;
   }
+  const a = avpDe(id);
+  if (a) return avpHacer(k, a, b);
+}
+/* ---- 24/12 (usuario) · «Por hacer»: cada aviso se abre en la propia lista y se resuelve ahí ----
+   En el móvil ocupa la pantalla. Al resolver uno se abre el siguiente. «Luego» (SQL 695) lo esconde
+   solo a esta persona y vuelve a avisarle a esa hora; sin ese SQL, solo sale «Quitar de la lista». */
+const avpDe = id => (AVP.d?.avisos || []).find(x => Number(x.id) === Number(id));
+// Lo que se acaba de resolver tarda un momento en cerrarse en la base, y lo que se está enviando aún puede deshacerse.
+function avpLista(){
+  const ya = AVP.hechos, hoy = Date.now();
+  return (AVP.d?.avisos || []).filter(a => !(hoy - (ya.get(Number(a.id)) || 0) < 20000) && !(a.ir_a?.hilo && CO.crEnvios?.[a.ir_a.hilo]));
+}
+const avpEsCorreo = a => /^(correo_|portal_)/.test(a?.tipo || '') && !!a.ir_a?.hilo;
+const avpInforma = a => a.tipo === 'lead_nuevo' || a.tipo === 'mensaje_nuevo';   // no piden nada: se quitan sin más
+const avpHilo = a => crHiloDe(String(a?.ir_a?.hilo || ''));
+const avpIco = a => crIco({ correo_revisar: 'noleido', portal_respuesta: 'responder', correo_equipo: 'persona', correo_dudoso: 'enviar',
+  traspaso: 'chat', buzon_caido: 'bloqueo', lead_nuevo: 'euro', mensaje_nuevo: 'chat' }[a.tipo] || 'campana');
+const avpBot = (que, id, txt, pri) => `<button type="button" class="cbtn${pri ? ' pri' : ' sec'}" data-avp="${que}" data-id="${Number(id)}">${esc(txt)}</button>`;
+const avpNota = t => `<p class="avp-nota">${esc(t)}</p>`;
+
+function avpFilaHtml(a){
+  const id = Number(a.id), on = AVP.en === id;
+  return `<li class="avp-fila${on ? ' on' : ''}" data-fila="${id}">
+    <button type="button" class="avp-ir" data-avp="ver" data-id="${id}" aria-expanded="${on}"><span class="avp-ic">${avpIco(a)}</span>
+      <span class="avp-tx"><b>${esc(a.titulo)}</b>${a.texto ? `<small>${esc(a.texto)}</small>` : ''}</span><time>${esc(avpFecha(a.renovado_en))}</time></button>
+    ${on ? `<div class="avp-det">${avpDetalle(a)}</div>` : ''}</li>`;
+}
+function avpDetalle(a){
+  const id = Number(a.id), pie = (...b) => `<div class="avp-acc">${b.filter(Boolean).join('')}${avpBot('luego', id, 'Luego')}</div>`;
+  if (avpEsCorreo(a)) return avpDetCorreo(a, id, pie);
+  if (a.tipo === 'traspaso' && a.ir_a?.ref){
+    const c = chContacto(a.ir_a.ref), tel = a.ir_a.v === 'convs' ? chTel(c) : telefonoE164(c.telefono || ''), l = AVP.leido.get(a.ir_a.ref);
+    const dicho = a.ir_a.v !== 'convs' ? '' : !l ? '<p class="avp-dice cr-txtcarga">Leyendo la conversación…</p>'
+      : l.length ? l.map(m => `<p class="avp-dice${m.papel === 'human' ? '' : ' mio'}">${esc(chTexto(m))}</p>`).join('') : '';
+    return dicho + pie(avpBot('ir', id, 'Escribir', true),
+      tel ? `<a class="cbtn sec" href="tel:${esc(tel)}">Llamar</a>` : '', veEscritura() ? avpBot('contactado', id, 'Ya contactado') : '');
+  }
+  if (a.tipo === 'buzon_caido') return avpNota('Hasta que se vuelva a conectar, tu asistente no ve los correos que entran.') + pie(avpBot('ir', id, 'Volver a conectar', true));
+  return pie(avpBot('ir', id, 'Abrir', true), avpInforma(a) && avpBot('borrar', id, 'Quitar'));
+}
+function avpDetCorreo(a, id, pie){
+  if (!CO.real || CO.real.slug !== crSlug() || (!avpHilo(a) && AVP.buscando === id))
+    return (CO.realEstado === 'error' ? avpNota('No se han podido leer los correos.') : '<p class="avp-dice cr-txtcarga">Leyendo el correo…</p>') + pie(avpBot('ir', id, 'Abrir', true));
+  const h = avpHilo(a);
+  if (!h) return avpNota('Ese correo ya no está en la bandeja: puede que ya esté resuelto.') + pie(avpBot('borrar', id, 'Quitar', true));
+  const bo = h.borrador, viva = bo && ['propuesto', 'editado'].includes(bo.estado), puedo = crPuede(), portal = crEsIdealista(h);
+  const d = portal ? crIdealistaDatos(h) : null, asunto = d?.anuncio || h.asunto || '(sin asunto)';
+  const dice = String(d?.pregunta || crUltimoDe(h).texto || '').replace(/\s+/g, ' ').trim();
+  const recibido = `<button type="button" class="avp-dice" data-avp="ir" data-id="${id}" aria-label="Abrir el correo entero"><b>${esc(asunto)}</b>${dice ? `<span>${esc(dice)}</span>` : ''}</button>`;
+  const prop = viva ? `<div class="avp-prop"><small>Respuesta propuesta</small>${crBorrador(crTextoEdit(bo))}</div>` : '';
+  if (a.tipo === 'correo_dudoso') return recibido + avpNota('Se cortó al enviar tu respuesta y no sabemos si salió. Míralo en Enviados de tu correo.')
+    + pie(puedo && avpBot('salio', id, 'Sí, salió', true), puedo && avpBot('reenviar', id, 'Volver a enviar'), !puedo && avpBot('ir', id, 'Abrir', true));
+  if (!puedo) return recibido + prop + pie(avpBot('ir', id, 'Abrir', true));
+  if (portal) return recibido + prop + pie(viva && crVe() ? avpBot('copiar', id, 'Copiar y abrir', true) : avpBot('ir', id, 'Abrir', true), avpBot('respondido', id, 'Ya respondido'));
+  if (viva && a.tipo === 'correo_revisar') return recibido + prop + pie(avpBot('enviar', id, 'Enviar', true), avpBot('editar', id, 'Editar'), avpBot('descartar', id, 'Descartar'));
+  return recibido + pie(avpBot('ir', id, 'Responder', true), avpBot('respondido', id, 'Ya respondido'));
+}
+// Abre un aviso en la lista y busca lo que le falte (el correo o los últimos mensajes).
+async function avpVer(id){
+  const a = avpDe(id);
+  AVP.en = a ? Number(id) : null;
+  if (!a) return avpPintarCaja();
+  if (avpEsCorreo(a) && (!CO.real || CO.real.slug !== crSlug() || !avpHilo(a))){
+    AVP.buscando = Number(id); avpPintarCaja();
+    if (CO.real?.slug === crSlug()) await crSondear();   // acaba de entrar: basta con lo último
+    if (!avpHilo(a)) await coCargarReal().catch(() => false);
+    AVP.buscando = null;
+    if (AVP.en === Number(id)) avpPintarCaja();
+    return;
+  }
+  avpPintarCaja();
+  const ref = a.tipo === 'traspaso' && a.ir_a?.v === 'convs' ? a.ir_a.ref : null;
+  if (ref){
+    const l = await leerMensajes(ref).catch(() => null);
+    AVP.leido.set(ref, (l || []).filter(m => m.papel !== 'system' && chTexto(m)).slice(-3));
+    if (AVP.en === Number(id) && AVP.abierta) avpPintarCaja();
+  }
+}
+// Resuelto: se va de la lista y se abre el siguiente (el de debajo o, si era el último, el de arriba).
+function avpHecho(a){
+  const id = Number(a.id), l = avpLista(), i = l.findIndex(x => Number(x.id) === id);
+  AVP.hechos.set(id, Date.now());
+  const sig = l[i + 1] || l[i - 1], abierto = AVP.en === id;
+  if (abierto) AVP.en = null;
+  avpPintarBoton();
+  if (!AVP.abierta) return;
+  const li = $(`#avp-caja [data-fila="${id}"]`), sigue = () => {
+    if (!AVP.abierta) return;
+    if (abierto && sig && sig !== a) avpVer(sig.id).then(() => $(`#avp-caja [data-fila="${Number(sig.id)}"]`)?.scrollIntoView?.({ block: 'nearest' }));
+    else avpPintarCaja();
+    $('#avp-caja .avp-fila.on .avp-ir, #avp-caja [data-avp="cerrar"]')?.focus({ preventScroll: true });
+  };
+  if (li && !matchMedia('(prefers-reduced-motion:reduce)').matches){ li.classList.add('fuera'); setTimeout(sigue, 180); } else sigue();
+}
+function avpLuegoMenu(ancla, a){
+  const ya = new Date(), en = (dias, h) => { const d = new Date(ya); d.setDate(d.getDate() + dias); d.setHours(h, 0, 0, 0); return d; }, ops = [];
+  if (typeof AVP.d?.luego === 'number'){
+    ops.push({ ico: 'reloj', texto: 'En 1 hora', si: () => avpLuego(a, new Date(Date.now() + 3600e3)) });
+    if (ya.getHours() < 16) ops.push({ ico: 'reloj', texto: 'Esta tarde', nota: '17:00', si: () => avpLuego(a, en(0, 17)) });
+    ops.push({ ico: 'reloj', texto: 'Mañana', nota: '9:00', si: () => avpLuego(a, en(1, 9)) });
+    if (ya.getDay() === 5 || ya.getDay() === 6) ops.push({ ico: 'reloj', texto: 'El lunes', nota: '9:00', si: () => avpLuego(a, en(ya.getDay() === 5 ? 3 : 2, 9)) });
+  }
+  if (!avpInforma(a) || !ops.length) ops.push({ ico: 'papelera', texto: 'Quitar de la lista', si: () => avpBorrar(a) });
+  crMenu(ancla, 'Recordar luego', ops);
+}
+async function avpLuego(a, hasta){
+  const slug = TENANT?.slug, pon = h => supabase.rpc('mt_panel_aviso_luego', { p_slug: slug, p_id: Number(a.id), p_hasta: h ? h.toISOString() : null }).then(r => r, error => ({ error }));
+  const { error } = await pon(hasta);
+  if (error){ crSonar('error'); return coAviso('No se ha podido guardar. Inténtalo otra vez.', false, 4000); }
+  avpHecho(a);
+  const hoy = new Date().toDateString() === hasta.toDateString(), hora = hasta.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' });
+  CO.historial.push({ texto: 'Recordar luego', quedarse: true, deshecho: 'Vuelve a estar en la lista.', deshacer: async () => {
+    if ((await pon(null)).error) return coAviso('No se ha podido deshacer.', false, 4000);
+    AVP.hechos.delete(Number(a.id)); await avpCargar(); avpPintarBoton(); if (AVP.abierta) avpPintarCaja(); } });
+  coAviso(`Te lo recuerdo ${hoy ? 'a las ' + hora : hasta.toLocaleDateString('es-ES', { weekday: 'long' }) + ' a las ' + hora}`, true);
+  setTimeout(avpCargar, 400);
+}
+async function avpBorrar(a){
+  const slug = TENANT?.slug;
+  avpHecho(a);
+  const { error } = await supabase.rpc('mt_panel_aviso_borrar', { p_slug: slug, p_id: Number(a.id) }).then(r => r, error => ({ error }));
+  if (error){ AVP.hechos.delete(Number(a.id)); avpPintarBoton(); if (AVP.abierta) avpPintarCaja(); return coAviso('No se ha podido quitar. Inténtalo otra vez.', false, 4000); }
+  if (TENANT?.slug === slug && AVP.d) AVP.d.avisos = AVP.d.avisos.filter(x => Number(x.id) !== Number(a.id));
+  avpLimpiarMovil();
+}
+// Los botones de cada aviso usan lo mismo que sus pantallas (enviar, descartar, copiar…): aquí solo se mira si ha quedado hecho.
+async function avpHacer(que, a, b){
+  const h = avpHilo(a), hid = h?.id;
+  if (que === 'luego') return avpLuegoMenu(b, a);
+  if (que === 'borrar') return avpBorrar(a);
+  if (que === 'contactado'){
+    b.disabled = true;
+    const ok = await chHacer(a.ir_a.ref, 'mt_contactado_fuera_marcar', { p_user_ref: a.ir_a.ref, p_nota: null }, 'Marcado como contactado.');
+    b.disabled = false;
+    return ok ? avpHecho(a) : undefined;
+  }
+  if (!h) return;
+  if (que === 'editar'){
+    avpAbrirCaja(false); await avpAbrirHilo('correo', hid);
+    const t = document.getElementById('crbo-' + h.borrador?.id); t?.scrollIntoView?.({ block: 'center' }); t?.focus();
+    return;
+  }
+  const bots = [...b.parentNode.children]; bots.forEach(x => { x.disabled = true; });
+  const antes = b.textContent;
+  let hecho = false;
+  try {
+    if (que === 'enviar'){ b.textContent = 'Enviando…'; await crEnviarPedir(hid); hecho = !!CO.crEnvios[hid]?.envio; }
+    else if (que === 'descartar'){ await crBorradorDescartar(hid, true); hecho = crHiloDe(hid)?.borrador?.estado === 'descartado'; }
+    else if (que === 'respondido'){ await crRespondidoMarcar(hid, true); hecho = !!crRespondido(crHiloDe(hid)); }
+    else if (que === 'salio'){ await crEnvioSiSalio(hid); hecho = crHiloDe(hid)?.borrador?.estado === 'enviado'; }
+    else if (que === 'reenviar'){ await crEnvioReenviar(hid); hecho = !!CO.crEnvios[hid]?.envio || crHiloDe(hid)?.borrador?.estado === 'enviado'; }
+    else if (que === 'copiar') await crCopiarYAbrir(hid, String(crUltimoDe(h).id || ''));   // al volver pregunta si se ha respondido; con el sí, la base cierra el aviso
+  } finally { bots.forEach(x => { x.disabled = false; }); b.textContent = antes; }
+  if (hecho) avpHecho(a);
 }
 // A dónde lleva cada aviso (ir_a lo pone la base: {v, hilo | ref | lead | aj}).
 async function avpIr(a){
@@ -7340,8 +7563,7 @@ async function avpOlvidarMovil(){
 document.addEventListener('visibilitychange', () => { if (!document.hidden && TENANT && $('#app')?.style.display === 'block') avpCargar(); });
 document.addEventListener('click', e => {
   if (!AVP.abierta || !e.target.isConnected) return;
-  if (e.target.closest('#avisos')){ return; }
-  if (!e.target.closest('#avp-caja')) avpAbrirCaja(false);
+  if (!e.target.closest('#avisos, #avp-caja, .cr-confv, .cr-menuv, #crenvios, #cotoast')) avpAbrirCaja(false);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && AVP.abierta){ avpAbrirCaja(false); $('#avisos')?.focus(); } });
 $('#avisos')?.addEventListener('click', () => avpAbrirCaja(!AVP.abierta));
@@ -12412,6 +12634,7 @@ function navVolver(e){
   if (!st?.panelVista || !TENANT || $('#app').style.display !== 'block' || document.body.classList.contains('eligiendo')) return;
   const hoja = $('#tbHoja'), otra = document.querySelector('dialog[open]:not(#tbHoja)');
   if (document.querySelector('.cr-confv, #ses-velo, #fac-velo')) return navReponer();
+  if ($('#crmenu')){ navReponer(); return $('#crmenu').cerrar(); }
   if (hoja){ navReponer(); return tbCerrar(hoja); }
   if (AVP.abierta){ navReponer(); return avpAbrirCaja(false); }
   if (otra){ navReponer(); return otra.close(); }
@@ -16156,6 +16379,7 @@ function crAvisar(lista){
         <b>${esc(p.nombre)}${p.via ? ` · vía ${esc(p.via)}` : ''}</b><span class="cr-aas">${esc(tipo === 'equipo' ? crEquipo(h)[0] : h.asunto || '(sin asunto)')}</span></button>
       <button type="button" class="cr-acerrar" aria-label="Cerrar el aviso">×</button>`;
     crSeVa(el, () => CR_PILA.quitar(k));
+    avSolo(k); avDesliza(el, () => CR_PILA.quitar(k));
     CR_PILA.poner(k, el);
   }
 }
@@ -22146,12 +22370,13 @@ async function chVivo(){
 /* --- acciones de la conversación --- */
 async function chHacer(contact, fn, args, ok){
   const { error } = await supabase.rpc(fn, args).then(x => x, e => ({ error: e }));
-  if (error) return coAviso(mensajeError(error), false, 6000);
+  if (error){ coAviso(mensajeError(error), false, 6000); return false; }
   const { data } = await supabase.rpc('mt_mis_contactos'); if (Array.isArray(data)) CONTACTOS = data;
   await Promise.all([leerContactados(), chExtras(true)]);
   if ($('#pconvs') && VISTA === 'convs') render(BUSCA);   // la fila gana o pierde su marca
   const el = chCaja(contact); if (el) chCabeza(el, contact);
   coAviso(ok);
+  return true;
 }
 function chParar(ancla, contact){
   const una = (texto, h) => ({ ico: 'reloj', texto, si: () => chHacer(contact, 'mt_pausar', { p_user_ref: contact, p_horas: h }, 'El asistente no le responderá.') });
