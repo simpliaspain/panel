@@ -957,25 +957,29 @@ await seccion('10d: Plan y uso con las tarjetas de la web (/planes-panel)', asyn
   if (!fs.existsSync(ruta)){ console.log('  (sin web-repo/dist/planes.json: haz npm run build en web-repo)'); return; }
   PLANES_WEB = JSON.parse(fs.readFileSync(ruta, 'utf8'));
   const WEB = 'https://main.simpliaspain-web.pages.dev';
+  // 24/12: en staging, las tarjetas son la copia de prueba de staging/planes/ (mismo dominio que el panel)
+  let DE = '';
   // Lo que dice la página de los planes, y lo que le llega a ella
   const marco = p => {
     const f = p.$('#pl-marco'), llega = [];
     f.contentWindow.postMessage = (m, a) => llega.push([m, a]);
-    const dice = async (m, origin = WEB, source = f.contentWindow) => { p.w.dispatchEvent(new p.w.MessageEvent('message', { data: { simpliaPlanes: 1, ...m }, origin, source })); await espera(60); };
+    DE = p.w.location.origin;
+    const dice = async (m, origin = DE, source = f.contentWindow) => { p.w.dispatchEvent(new p.w.MessageEvent('message', { data: { simpliaPlanes: 1, ...m }, origin, source })); await espera(60); };
     return { f, llega, dice };
   };
   try {
     const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', conCobro: true }));
     await clic(p, p.$('nav button[data-v="plan"]'), 150);
     comprobar('lee planes.json de la web de staging', FETCH.some(([u]) => u === WEB + '/planes.json'), true);
-    comprobar('las tarjetas las pinta la web', p.$('#pl-marco')?.getAttribute('src') + '|' + p.$$('.pl-pcard').length, WEB + '/planes-panel|0');
+    comprobar('las tarjetas las pinta la web', p.$('#pl-marco')?.getAttribute('src') + '|' + p.$$('.pl-pcard').length, '/staging/planes/|0');
+    comprobar('y esa copia está en el repositorio, sin indexar', /<meta name="robots" content="noindex">/.test(fs.readFileSync(new URL('../staging/planes/index.html', import.meta.url), 'utf8')), true);
     const m = marco(p);
     await m.dice({ tipo: 'listo' }, 'https://otra.web');
-    await m.dice({ tipo: 'listo' }, WEB, p.w);
+    await m.dice({ tipo: 'listo' }, DE, p.w);
     comprobar('no hace caso a otra web ni a otra ventana', m.llega.length, 0);
     await m.dice({ tipo: 'listo' });
     const e = m.llega[0]?.[0]?.estado;
-    comprobar('le dice el plan, solo a ella', m.llega[0]?.[1] + '|' + e?.actual, WEB + '|centro');
+    comprobar('le dice el plan, solo a ella', m.llega[0]?.[1] + '|' + e?.actual, DE + '|centro');
     comprobar('el precio de Equipo sale de Stripe (89 €)', e?.precios?.red?.mensual, 89);
     comprobar('el botón de Equipo, con el texto de /precios', e?.botones?.red?.texto, PLANES_WEB.planes[2].boton);
     comprobar('ninguno para bajar a Free ni para el suyo', Object.keys(e?.botones || {}).join(), 'red');
@@ -1000,6 +1004,13 @@ await seccion('10d: Plan y uso con las tarjetas de la web (/planes-panel)', asyn
     await n.dice({ tipo: 'listo' });
     comprobar('«Ver el plan Equipo» lo marca', n.llega[0]?.[0].estado.marca, 'red');
     q.w.close();
+    // 24/12: en qué se han ido los créditos, tal como lo cuenta la base
+    const g = await entrar(cliente({ plan: 'centro', estado: 'confirmada', creditos: cr(3480, 10000, { conversaciones: { veces: 30, creditos: 3000 }, correo: { veces: 40, clasificados: 60, creditos: 460 }, resto: { veces: 2, creditos: 20 } }) }));
+    await clic(g, g.$('nav button[data-v="plan"]'), 150);
+    const h = marco(g);
+    await h.dice({ tipo: 'listo' });
+    comprobar('le dice en qué se han ido los créditos', JSON.stringify(h.llega[0]?.[0].estado.uso.gasto), '{"personas":{"veces":30,"creditos":3000},"correo":{"veces":40,"clasificados":60,"creditos":460},"resto":{"veces":2,"creditos":20}}');
+    g.w.close();
     const s = await entrar(cliente({ estado: 'confirmada', puede: false }));
     await clic(s, s.$('nav button[data-v="plan"]'), 150);
     const k = marco(s);

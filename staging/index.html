@@ -6453,7 +6453,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-23k · Contratos: revisar, aprobar y firmar las oficinas virtuales sin salir del panel';
+const VERSION = '2026-12-24a · Plan y uso: precios de prueba, en qué se van los créditos y packs';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -10200,7 +10200,10 @@ const PL_PLAN_CAB = '<div class="crm-cab"><h2>Plan y uso</h2></div>';
    las pinta la web, en /planes-panel, con el mismo componente que /precios (web: components/precios/Planes.tsx). Aquí solo
    se le dice qué plan tiene el cliente, lo que le queda y qué botones puede pulsar; cobrar y cambiar sigue siendo cosa de
    plMejorar y plPortal. Si la página no responde, las tarjetas de antes (planes.json). */
-const PL_MARCO_DE = PL_PLANES_URL.replace('/planes.json', ''), PL_MARCO_URL = PL_MARCO_DE + '/planes-panel';
+// 24/12 (usuario: precios nuevos «por ahora en staging»): aquí las tarjetas salen de staging/planes/, la copia de prueba que
+// monta la web (rama prueba-precios, vista-panel/). El panel real sigue leyendo /planes-panel de la web. Al llevar esto a la
+// raíz: PL_MARCO_DE = PL_PLANES_URL.replace('/planes.json', '') y PL_MARCO_URL = PL_MARCO_DE + '/planes-panel', como estaba.
+const PL_MARCO_DE = location.origin, PL_MARCO_URL = '/staging/planes/';
 const PL_MARCO_ID = { gratis: 'gratis', centro: 'centro', red: 'red', a_medida: 'medida' };
 const plMarcoVa = () => !!PL_WEB && !(PL.marcoFallo && Date.now() - PL.marcoFallo < 5 * 60e3);
 function plPlanPintar(silencioso){
@@ -10233,6 +10236,7 @@ function plMarcoEstado(){
   }
   return { actual: PL_MARCO_ID[plan] || null, botones, precios,
     uso: { cifra: u.lim == null ? `${plMil(u.us)} ${u.que}` : `${plMil(u.quedan)} de ${plMil(u.lim)} ${u.que}`, sinLimite: u.lim == null, pct: u.pct, aviso: u.aviso,
+      gasto: plGasto(i),
       sello: estado === 'impago' ? 'Pago pendiente' : '',
       detalle: !co.con_suscripcion || estado !== 'activo' || !co.periodo_fin || co.cancela_al_final ? '' : co.periodo === 'anual' ? `Pagado hasta el ${plDia(co.periodo_fin)}.` : `Siguiente cobro: ${plDia(co.periodo_fin)}.`,
       portal: !!(co.tiene_portal && puede) },
@@ -10241,6 +10245,14 @@ function plMarcoEstado(){
     fijoAnual: plPagaAnual(), noBaja: plPagaAnual() ? `Tu plan anual está pagado hasta el ${plDia(co.periodo_fin)}. Hasta entonces puedes subir, pero no bajar.` : '',
     creditosHoy: plEscalonYa(), cambiarCreditos: puede && !plPagoPendiente() && (!!co.con_cobro || estado === 'lanzamiento'), creditos: plEscalon() || null,
     marca: PL_MARCO_ID[PL.planMarca] || null };
+}
+// En qué se han ido los créditos del mes (`desglose` de mt_plan_uso). Sin créditos o sin desglose, no se enseña.
+function plGasto(i){
+  const d = i.desglose, n = v => Math.max(0, Number(v) || 0);
+  if (!plConCreditos(i) || !d) return undefined;
+  return { personas: { veces: n(d.conversaciones?.veces), creditos: n(d.conversaciones?.creditos) },
+    correo: { veces: n(d.correo?.veces), clasificados: n(d.correo?.clasificados), creditos: n(d.correo?.creditos) },
+    resto: { veces: n(d.resto?.veces), creditos: n(d.resto?.creditos) } };
 }
 function plMarcoEnviar(){
   const f = $('#pl-marco'); if (!f?.contentWindow || !PL.info) return;
