@@ -685,7 +685,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     const id = uid();
     const ms = o.m.map(([s, cuando, texto, x = {}]) => {
       const m = { id: uid(), sentido: s === 'r' ? 'recibido' : 'enviado', de: s === 'r' ? o.de : s === 'agente' ? `${EMPRESA} <${BUZON_EMAIL}>` : x.de,
-        para: s === 'r' ? (o.para || BUZON_EMAIL) : o.responder || (o.reply_to ? o.reply_to : o.de), cc: null,
+        para: s === 'r' ? (o.para || BUZON_EMAIL) : o.responder || (o.reply_to ? o.reply_to : o.de), cc: s === 'r' && x.cc || null,
         reply_to: s === 'r' ? (o.reply_to || null) : null, agente: s === 'agente', fecha: iso(cuando), asunto: (s === 'r' ? '' : 'Re: ') + o.asunto,
         texto: s === 'agente' ? conEnlaces(texto) + FIRMA_TXT : texto, adjuntos: x.adjuntos || [] };
       if (x.html) MSG_HTML.set(m.id, x.html);
@@ -990,7 +990,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   }
 
   // Lo que cada persona ha leído, las carpetas a mano y los «¿se respondió?» de idealista.
-  const CR_MARCAS = { desde: iso(AHORA - 3 * DIA), leidos: {}, carpetas: {}, confirmar: {} };
+  const CR_MARCAS = { desde: iso(AHORA - 3 * DIA), leidos: {}, carpetas: {}, confirmar: {}, tareas: {} };
   for (const h of HILOS) {
     const ultR = Math.max(...h.mensajes.filter(m => m.sentido === 'recibido').map(m => +new Date(m.fecha)), 0);
     if (!h._nl && !h._llega && ultR > AHORA - 3 * DIA) CR_MARCAS.leidos[h.id] = { leido: true, en: iso(Math.min(AHORA - MIN, ultR + entre(4, 40) * MIN)) };
@@ -1312,6 +1312,13 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_correo_pegar_estado: () => ({ puede: true, conectado: true, usados: PEGADOS, tope: 20 }),
     mt_correo_faltan: () => ({ puede_marcar: true, datos: FALTAN.map(d => ({ ...d })),
       hoja: { url: 'https://docs.google.com/spreadsheets/d/demo-coworking', pestanas: [{ clave: 'centros', gid: '0' }, { clave: 'tarifas', gid: '1' }, { clave: 'reglas', gid: '2' }] } }),
+    mt_correo_tarea_hecha: a => { if (a?.p_hecha) CR_MARCAS.tareas[a.p_borrador] = { quien: YO, en: iso(Date.now()) }; else delete CR_MARCAS.tareas[a?.p_borrador]; return { ok: true }; },
+    mt_correo_escribir_cancelar: a => { const e = ESCRITOS.get(a?.p_envio); if (!e || Date.now() > e.sale - 400) return { ok: false }; e.estado = 'cancelado'; return { ok: true }; },
+    mt_correo_escribir_estado: a => { const e = ESCRITOS.get(a?.p_envio); if (!e) return null;
+      if (e.estado === 'enviando' && Date.now() >= e.sale) Object.assign(e, { estado: 'enviado', enviado_en: iso(Date.now()) });
+      return { que: e.estado, error: null, enviado_en: e.enviado_en || null }; },
+    mt_correo_escribir_pendientes: () => [],
+    mt_correo_escribir_visto: () => ({ ok: true }),
     mt_correo_marcar_leido: a => { const en = iso(Date.now()); for (const id of a?.p_hilos || []) CR_MARCAS.leidos[id] = { leido: !!a.p_leido, en }; return { ok: true }; },
     mt_correo_mover: a => {
       for (const id of a?.p_hilos || []) {
@@ -1457,6 +1464,13 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       Object.assign(h.borrador, { estado: 'enviando', envio: id, quien: YO, error: null, reintento: false });
       return json({ envio: id, ms: 10000 });
     }
+    // Escribir (24/12, SQL 691): responder por libre, a todos, reenviar y correo nuevo. De mentira.
+    if (/\/correo\/escribir$/.test(u.pathname)) {
+      let b = {}; try { b = JSON.parse(o && o.body || '{}'); } catch (e) {}
+      const id = uid();
+      ESCRITOS.set(id, { ...b, sale: Date.now() + 10000, estado: 'enviando' });
+      return json({ ok: true, envio: id, ms: 10000 });
+    }
     // «Pegar un correo» (28/11): una respuesta inventada de Coworking Demo, tras unos segundos para que se vea el progreso.
     if (/\/correo\/pegar$/.test(u.pathname)) {
       let b = {}; try { b = JSON.parse(o && o.body || '{}'); } catch (e) {}
@@ -1484,6 +1498,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     return json({ ok: false, demo: true }, /\/correo\/(foto|adjunto)$/.test(u.pathname) ? 404 : 503);
   }
   let PEGADOS = 0;
+  const ESCRITOS = new Map();
   window.fetch = (u, o) => {
     const url = String(u && u.url || u);
     if (/easypanel\.host/.test(url)) return new Promise(r => setTimeout(() => r(n8n(url, o)), 180 + azar() * 220));
@@ -1521,9 +1536,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       background:#0F172A;color:#fff;font:600 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding:10px 16px;border-radius:10px;
       box-shadow:0 10px 30px rgba(15,23,42,.25);transition:opacity .2s ease,transform .2s ease;max-width:calc(100vw - 32px)}
     #demo-aviso.ver{opacity:1;transform:translate(-50%,0)}
-    /* «Mover a…» en el correo abierto: tan pequeño como los otros botones. */
-    .cr-accs .cr-mover{padding:0 4px 0 8px}
-    .cr-accs .cr-mover select{width:84px;text-overflow:ellipsis}`;
+`;
   document.head.appendChild(estilo);
   function marcar() {
     const c = document.getElementById('cliente');

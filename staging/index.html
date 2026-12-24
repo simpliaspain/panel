@@ -2410,9 +2410,7 @@
   .cr-acc:hover{border-color:var(--pulso);color:var(--pulso)}
   .cr-acc[aria-pressed="true"]{background:var(--aire);border-color:var(--pulso);color:var(--profundo)}
   .cr-acc:focus-visible{outline:2px solid var(--pulso);outline-offset:1px}
-  .cr-accs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .cr-accs .co-sel,.cr-selbar .co-sel,.cr-lder .co-sel{font-size:12px;padding:6px 10px;width:auto}
-  .cr-solopanel{margin-left:auto;font-size:12px}
+  .cr-lder .co-sel{font-size:12px;padding:6px 10px;width:auto}
   .cr-link{background:none;border:0;padding:0;font:inherit;color:var(--pulso);cursor:pointer;text-decoration:underline}
   .co-carp .cr-nl{font-size:12px;font-weight:700;color:#fff;background:var(--pulso);border-radius:999px;padding:1px 7px;margin-left:auto}
   .co-carp .cr-nl + .cn{margin-left:6px}
@@ -2437,19 +2435,13 @@
   @media(max-width:820px){ .cr-cgrupo{display:none} .co-real .cr-carp{white-space:nowrap} .co-real .cr-carp .cr-ico{width:16px;height:16px} }
   .co-real .cr-lcab{align-items:center}
   .co-real .cr-lcab h3{margin:0;line-height:1.2}
-  .cr-accs .cr-ctl,.cr-lder .cr-ctl{height:32px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;margin:0;
+  .cr-lder .cr-ctl{height:32px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;margin:0;
            padding:0 10px;font:inherit;font-size:12px;font-weight:600;line-height:1;border-radius:8px;border:1px solid var(--linea);
            background:var(--blanco);color:var(--tinta);width:auto;vertical-align:middle}
   .cr-lder select.cr-ctl{padding:0 8px}
-  .cr-accs .cr-ctl:hover,.cr-lder .cr-ctl:hover{border-color:var(--pulso);color:var(--pulso)}
+  .cr-lder .cr-ctl:hover{border-color:var(--pulso);color:var(--pulso)}
   .cr-lder .cr-ctl[aria-pressed="true"]{background:var(--aire);border-color:var(--pulso);color:var(--profundo)}
   .cr-ctl .cr-ico{width:15px;height:15px;flex:none}
-  .cr-accs .cr-mover{padding:0 6px 0 10px;cursor:pointer}
-  .cr-mover select{border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:inherit;height:30px;padding:0 2px;margin:0;outline:none;cursor:pointer}
-  .cr-mover:focus-within{outline:2px solid var(--pulso);outline-offset:1px}
-  .cr-accs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--linea)}
-  .cr-accs .cr-solopanel{margin-left:auto;font-size:12px;color:var(--gris);cursor:help}
-  .cr-mano{display:block;margin:-4px 0 10px;font-size:12px}
   .cr-marco{background:#fff;border-radius:8px;overflow:hidden}
   .cr-imgbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;padding:8px 12px;border-radius:8px;background:var(--fondo);font-size:14px;color:var(--gris)}
   .cr-marco iframe{display:block;width:100%;height:100%;border:0;background:#fff}
@@ -5492,6 +5484,89 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
 /* contraste de la hora en los mensajes del cliente, y lo escondido del menú lateral, escondido de verdad */
 #mbox .msg.h .hora,body[data-vista="convs"] #pdetalle .msg.h .hora{opacity:1}
 .hend > [hidden]{display:none!important}
+/* >>> CORREO COMO LA OFICINA (24/12): barra de acciones, menús, ventana de escribir y aviso de deshacer */
+.cr-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--linea)}
+.cr-bg{display:flex;align-items:center;gap:2px;min-width:0}
+.cr-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:36px;height:36px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--tinta-suave);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.cr-b .cr-ico{width:19px;height:19px;flex:none;stroke-width:1.8}
+.cr-b:hover{background:var(--fondo-hueco);color:var(--tinta)}
+.cr-b:focus-visible{outline:2px solid var(--pulso);outline-offset:-2px}
+.cr-b:disabled{opacity:.5;cursor:default}
+.cr-b.con{padding:0 12px;color:var(--azul-texto)}
+.cr-b.con:hover{background:var(--aire);color:var(--azul-texto)}
+.cr-selbar .cr-b{min-width:32px;height:32px}
+.cr-menuv{position:fixed;inset:0;z-index:1300}
+.cr-menu{position:fixed;width:280px;max-height:min(70vh,520px);overflow:auto;padding:6px;border:1px solid var(--marco);border-radius:12px;background:var(--blanco);box-shadow:0 12px 32px rgba(12,15,20,.14)}
+.cr-menut{padding:8px 10px 6px;font-size:12px;font-weight:700;color:var(--gris)}
+.cr-menug{padding:8px 10px 4px;font-size:12px;font-weight:600;color:var(--gris)}
+.cr-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--tinta);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.cr-menu button .cr-ico{width:18px;height:18px;flex:none;color:var(--gris);stroke-width:1.8}
+.cr-menu button:hover,.cr-menu button:focus-visible{background:var(--fondo-hueco);outline:0}
+.cr-menu button small{margin-left:auto;font-size:12px;color:var(--gris)}
+.cr-menup{margin:6px 10px;padding-top:8px;border-top:1px solid var(--linea);font-size:12px;line-height:1.45;color:var(--gris)}
+.cr-nuevo{display:inline-flex;align-items:center;gap:8px}
+.cr-nuevo .cr-ico{width:16px;height:16px}
+.cr-enviada{background:var(--azul-tenue);border-color:var(--azul-borde)}
+.cr-equipo .cr-acc2{margin-top:8px}
+#crescr{position:fixed;right:24px;bottom:0;z-index:900;display:flex;flex-direction:column;width:min(600px,calc(100vw - 48px));height:min(640px,calc(100dvh - 88px));border:1px solid var(--marco);border-bottom:0;border-radius:12px 12px 0 0;background:var(--blanco);box-shadow:0 12px 40px rgba(12,15,20,.18)}
+#crescr header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 20px;border-bottom:1px solid var(--linea)}
+#crescr header h3{margin:0;font-size:16px}
+#crescr header .cerrar{position:static;margin:0}
+.esc-cuerpo{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:0 20px 12px}
+.esc-l{display:flex;align-items:center;gap:12px;margin:0;border-bottom:1px solid var(--linea)}
+.esc-l span{flex:0 0 52px;font-size:13px;font-weight:600;color:var(--gris)}
+.esc-l :is(input,select){flex:1;min-width:0;width:auto;margin:0;padding:11px 0;border:0;border-radius:0;background:transparent;font:inherit;font-size:16px;color:var(--tinta);box-shadow:none;outline:0}
+.esc-l:focus-within{border-color:var(--pulso)}
+.esc-cc{align-self:flex-end;margin:8px 0;font-size:13px}
+.esc-asunto{margin:0;padding:12px 0;border-bottom:1px solid var(--linea);font-size:14px;font-weight:600}
+.esc-cuerpo .co-alerta{margin:12px 0 0}
+.esc-cuerpo textarea{flex:1 0 180px;margin:12px 0;padding:0;border:0;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.55;color:var(--tinta);box-shadow:none;outline:0}
+.esc-adj{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.esc-a{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 4px 4px 10px;border:1px solid var(--linea);border-radius:8px;font-size:13px}
+.esc-a .cr-ico{width:14px;height:14px;flex:none}
+.esc-a > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.esc-a button{width:28px;height:28px;border:0;border-radius:6px;background:transparent;font-size:16px;color:var(--gris);cursor:pointer}
+#crescr footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--linea)}
+#crescr footer .cbtn{min-height:40px;padding:0 16px;font-size:14px}
+#crescr footer [data-esc="enviar"]{background:var(--pulso);border-color:var(--pulso);color:#fff;font-weight:600}
+.esc-cuerpo .cr-firma{margin-bottom:10px}
+.esc-cred{font-weight:400;color:var(--gris)}
+.esc-tirar{margin-left:auto}
+.co-toast.accion{padding:8px 8px 8px 16px;font-size:14px}
+.co-toast.accion button{min-height:36px;padding:0 12px;font-size:14px;color:#fff;background:rgba(255,255,255,.14)}
+@media(max-width:820px){
+  .co-toast.accion{left:12px;right:12px;max-width:none;transform:translateY(12px);justify-content:space-between;border-radius:12px}
+  .co-toast.accion.on{transform:none}
+  .co-toast.accion button{min-height:44px;padding:0 16px}
+  #mbox .cr-det{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  #mbox .cr-idet{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  #mbox .cr-barra{position:fixed;z-index:30;left:0;right:0;bottom:0;margin:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--linea);background:var(--blanco)}
+  #mbox .cr-bg{gap:0}
+  .cr-barra .cr-b{min-width:44px;height:48px}
+  .cr-barra .cr-b.escri{display:none}
+  .cr-selbar .cr-b{min-width:44px;height:44px}
+  .cr-menuv{display:flex;align-items:flex-end;background:rgba(12,15,20,.4)}
+  .cr-menu{position:static;width:100%;max-height:78dvh;padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px));border:0;border-radius:16px 16px 0 0}
+  .cr-menu button{min-height:48px;font-size:16px}
+  .cr-menut{padding:12px 10px 8px;font-size:14px;color:var(--tinta)}
+  #crescr{inset:var(--vv-arriba,0px) 0 auto;width:auto;height:var(--vv-alto,100dvh);border:0;border-radius:0}
+  #crescr header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  body.con-crescr{overflow:hidden}
+}
+@media(prefers-reduced-motion:no-preference){ .cr-menu{animation:crmenu .12s ease-out} @keyframes crmenu{from{opacity:0;transform:translateY(4px)}} }
+.cr-swfondo{position:absolute;z-index:0;display:flex;align-items:center;gap:8px;padding:0 20px;background:var(--gris);color:#fff;font-size:14px;font-weight:600;pointer-events:none}
+.cr-swfondo .cr-ico{width:20px;height:20px}
+.cr-swfondo.izq{flex-direction:row-reverse}
+.cr-swfondo.listo{background:var(--pulso)}
+.cr-swfondo.rojo.listo{background:var(--rojo-texto)}
+.co-lscroll{position:relative}
+.co-fila.cr-desliza{z-index:1;transition:none}
+@media(max-width:820px){
+  #crenvios{left:12px;right:12px;transform:none}
+  #crenvios > *{justify-content:space-between}
+  body.contab:has(#mbox .cr-barra) :is(.co-toast,#crenvios){bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
+/* <<< CORREO COMO LA OFICINA */
 /* >>> COMPARTIDO (estilos) · piezas comunes. Fuente: compartido/ del repositorio de contexto. No se editan aquí. */
 /* >>> COMPARTIDO avisar-fallo (estilos) huella=e622e1328887 */
 /* Avisar de un fallo (03/12) · ventana propia, igual en el panel y en la Oficina (usa sus colores) */
@@ -12694,7 +12769,7 @@ function coAviso(txt, conDeshacer, ms){
   t.innerHTML = `<span>${esc(txt)}</span>${conDeshacer ? '<button data-deshacer>Deshacer</button><kbd>Ctrl+Z</kbd>' : ''}`;
   t.classList.toggle('accion', !!conDeshacer);
   t.classList.add('on');
-  clearTimeout(coAviso.t); coAviso.t = setTimeout(() => t.classList.remove('on'), ms || (conDeshacer ? 7000 : 2600));
+  clearTimeout(coAviso.t); coAviso.t = setTimeout(() => t.classList.remove('on'), ms || (conDeshacer ? 5000 : 2600));
 }
 
 /* ---- Deshacer: solo lo que se hace con los correos (mover, archivar,
@@ -14055,6 +14130,20 @@ function crRespondidoHTML(h){
   return `<span class="cr-resp"><span class="pill vd">${r.como === 'no_hace_falta' ? 'No hace falta responder' : 'Respondido'}</span> <span class="co-para">${quien ? quien + ' · ' : ''}${esc(crFecha(r.en))}</span>
     ${r.como !== 'correo' ? `<button class="co-editar" type="button" data-cr="respondido" data-id="${esc(h.id)}" data-v="">Deshacer</button>` : ''}</span>`;
 }
+async function crRespondidoMarcar(id, si, el){
+  const h = crHiloDe(id); if (!h) return;
+  if (crSoloMirar()) return coAviso(SOLO_MIRAR_AVISO);
+  if (el) el.disabled = true;
+  const { error } = await supabase.rpc('mt_correo_marcar_respondido', { p_slug: CO.real.slug, p_hilo: h.id, p_respondido: si });
+  if (el) el.disabled = false;
+  if (error){ crSonar('error'); return coAviso('No se ha podido guardar: ' + (error.message || 'error')); }
+  h.respondido = si ? { en: new Date().toISOString(), quien: USUARIO_EMAIL, como:'mano' } : null;
+  if (si && crMarcas()?.confirmar) delete crMarcas().confirmar[h.id];
+  crSonar('hecho');
+  coAviso(si ? 'Marcado como respondido.' : 'Vuelve a estar sin responder.');
+  if ($('#modal').style.display === 'block' && $('#mbox .co-det')) crAbrirVentana(h.id);
+  coPintarReal();
+}
 async function crCopiar(texto){
   try { await navigator.clipboard.writeText(texto); return true; }
   catch (e) {
@@ -14071,6 +14160,12 @@ async function crCopiar(texto){
    lo guarda 7 días en Redis. Antes (16/11) se ocultaban. */
 const crLimpiar = hilos => (hilos || []).filter(h => (h.mensajes || []).length);
 const N8N_TEXTO = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/correo/texto';
+// 24/12: el mensaje del hilo que es la respuesta del agente que se ve en su recuadro (para no enseñarla dos veces).
+function crMensajeDelBorrador(h){
+  const bo = h.borrador; if (bo?.estado !== 'enviado' || bo.enviado_como === 'otra') return null;
+  const t = +new Date(bo.enviado_en || 0), cand = crMensajes(h).filter(m => m.sentido === 'enviado' && m.agente);
+  return cand.filter(m => Math.abs(+new Date(m.fecha) - t) < 36e5).sort((a, b) => Math.abs(new Date(a.fecha) - t) - Math.abs(new Date(b.fecha) - t))[0] || null;
+}
 const crTextoDe = m => (m.texto != null && String(m.texto).trim()) ? m.texto : CR_HTML.get(m.id)?.texto;
 /* 25/11 (pedido del usuario): el correo se ve TAL CUAL llegó. El HTML se lee
    del buzón al abrirlo (f=html) y va en un marco aislado: sin scripts, sin
@@ -14089,7 +14184,7 @@ function crImgsConfiable(m){
 }
 const crImgsSi = m => CO.crImgsVer.has(m.id) || crImgsConfiable(m);
 function crTextoMsg(m){
-  const x = CR_HTML.get(m.id), id = esc(m.id);
+  const x = m.local ? { texto: m.texto } : CR_HTML.get(m.id), id = esc(m.id);   // local: acaba de salir de aquí y aún no está en el buzón
   if (x?.html) return (crImgsFuera(x.html) && !crImgsSi(m)
       ? `<div class="cr-imgbar"><span>Las imágenes de este correo están ocultas para proteger tu privacidad.</span><button class="cbtn sec" type="button" data-cr="ver-imgs" data-id="${id}">Mostrar imágenes</button></div>` : '')
     + `<div class="cr-marco" data-crmarco="${id}" style="height:${x.alto || 160}px"></div>`;
@@ -14242,7 +14337,7 @@ async function coCargarReal(){
     const deAqui = (v !== CO.crMarcasV || leyendo || CO.crLeyendo) && CO.real?.slug === slug && CO.real.marcas;
     CO.real = { slug, ...b.data, ...d.data, mejorar: f.error ? null : f.data,
       marcas: deAqui || (mk.error || !mk.data ? null : crMarcasDe(mk.data)), devueltos: crDevueltosDe(dv?.error ? null : dv?.data) };
-    setTimeout(crConfVer, 0);
+    setTimeout(crConfVer, 0); setTimeout(crNoSalieronPedir, 0);
     CO.crSel.clear();
     // 16/11 noche (pedido del usuario): fuera de la pantalla los correos de los
     // que no se guarda el texto (avisos, boletines, proveedores, spam, los que
@@ -14303,6 +14398,12 @@ const CR_ICO = {
   noleido: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6',
   leido: 'M20 6L9 17l-5-5',
   clip: 'M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48',
+  carpeta: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2zM9 14h6M12.5 11.5L15 14l-2.5 2.5',
+  responder: 'M9 17l-5-5 5-5M20 18v-2a4 4 0 0 0-4-4H4',
+  todos: 'M7 17l-5-5 5-5M12 17l-5-5 5-5M22 18v-2a4 4 0 0 0-4-4H7',
+  reenviar: 'M15 17l5-5-5-5M4 18v-2a4 4 0 0 1 4-4h12',
+  lapiz: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
+  mas: 'M5 12h.01M12 12h.01M19 12h.01',
   mover: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
   descargar: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'
 };
@@ -14329,7 +14430,37 @@ const crEquipo = h => (h.borrador?.equipo || []).filter(Boolean);
 // «Tarea del equipo» (29/11): solo cuando la respuesta propuesta deja algo por
 // hacer a una persona (contrato, reserva en firme…). La marca a_persona del
 // clasificador ya no pone la etiqueta: decidía antes de ver la respuesta.
-const crParaEquipo = h => crEquipo(h).length > 0;
+// 24/12 (SQL 690): la tarea se puede dar por hecha, y si contestó el equipo por su cuenta ya no cuenta.
+const crTareaHecha = h => h.borrador ? crMarcas()?.tareas?.[h.borrador.id] || null : null;
+function crTareaViva(h){
+  if (!crEquipo(h).length || crTareaHecha(h)) return false;
+  const r = crRespondido(h);
+  return !r || !!r.agente;
+}
+const crParaEquipo = h => crTareaViva(h);
+async function crTareaMarcar(id, hecha){
+  const h = crHiloDe(id), bo = h?.borrador, mk = crMarcas(); if (!bo || !mk) return;
+  if (!crPuede()) return coAviso(crSoloMirar() ? SOLO_MIRAR_AVISO : 'No puedes cambiar esto en esta empresa.');
+  const antes = mk.tareas[bo.id];
+  if (hecha) mk.tareas[bo.id] = { quien: USUARIO_EMAIL, en: new Date().toISOString() }; else delete mk.tareas[bo.id];
+  CO.crMarcasV = (CO.crMarcasV || 0) + 1; CO.crLeyendo = (CO.crLeyendo || 0) + 1;
+  crRepintar();
+  const { error } = await Promise.resolve(supabase.rpc('mt_correo_tarea_hecha', { p_borrador: bo.id, p_hecha: hecha }))
+    .catch(error => ({ error })).finally(() => { CO.crLeyendo--; CO.crMarcasV++; });
+  if (error){
+    if (antes) mk.tareas[bo.id] = antes; else delete mk.tareas[bo.id];
+    crRepintar(); crSonar('error'); return coAviso('No se ha podido guardar: ' + (error.message || 'error'));
+  }
+  if (!hecha) return;
+  crSonar('hecho');
+  CO.historial.push({ texto: 'Tarea hecha', quedarse: true, deshecho: 'La tarea vuelve a estar pendiente.', deshacer: () => crTareaMarcar(id, false) });
+  coAviso('Tarea hecha', true);
+}
+const crTareaHTML = h => !crTareaViva(h) ? '' : `<section class="co-msg cr-equipo" aria-label="Tarea para el equipo">
+  <div class="co-msgt">Tarea para el equipo</div>
+  <div class="cr-eqlista">${crEquipo(h).length > 1 ? `<ul>${crEquipo(h).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : `${esc(crEquipo(h)[0])}.`}</div>
+  ${crVe() ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="tarea" data-id="${esc(h.id)}">Hecha</button></div>` : ''}
+</section>`;
 // 23/11: la carpeta elegida a mano (SQL 120) manda sobre la del asistente.
 function crCarpetaDe(h){
   const m = crMano(h);
@@ -14398,7 +14529,11 @@ const crEnIdealista = () => VISTA === 'idealista';
    calcula aquí con lo cargado: h._sueltos son los mensajes que se le juntan y h._en dice
    en qué conversación se ve ahora ese envío. El buzón y Supabase no cambian. */
 const crCorreosDe = s => String(s || '').toLowerCase().match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/g) || [];
-const crMensajes = h => h._sueltos ? [...(h.mensajes || []), ...h._sueltos].sort((a, b) => new Date(a.fecha || 0) - new Date(b.fecha || 0)) : h.mensajes || [];
+// 24/12: y lo que se acaba de enviar desde aquí (crLocales) hasta que vuelve leído del buzón (alrededor de un minuto).
+function crMensajes(h){
+  const ms = h.mensajes || [], loc = (CO.crLocales?.[h.id] || []).filter(l => !ms.some(m => m.sentido === 'enviado' && Math.abs(new Date(m.fecha) - new Date(l.fecha)) < 3e5));
+  return h._sueltos || loc.length ? [...ms, ...(h._sueltos || []), ...loc].sort((a, b) => new Date(a.fecha || 0) - new Date(b.fecha || 0)) : ms;
+}
 function crJuntarSueltos(){
   const hs = CO.real?.hilos || [];
   for (const h of hs){ delete h._sueltos; delete h._en; }
@@ -14471,7 +14606,7 @@ function crLista(){
    carpeta elegida a mano es de la empresa y manda sobre la del asistente.
    Archivados y Papelera solo esconden el correo aquí. ---------- */
 const crMarcas = () => CO.real?.marcas || null;
-const crMarcasDe = d => ({ desde: d.desde, leidos: d.leidos || {}, carpetas: d.carpetas || {}, confirmar: d.confirmar || {}, alBuzon: d.al_buzon === true && !OP.activo });   // el equipo de Simplia no marca nada en el buzón (653)
+const crMarcasDe = d => ({ desde: d.desde, tareas: d.tareas || {}, leidos: d.leidos || {}, carpetas: d.carpetas || {}, confirmar: d.confirmar || {}, alBuzon: d.al_buzon === true && !OP.activo });   // el equipo de Simplia no marca nada en el buzón (653)
 // 24/11 (SQL 145): en «Solo mirar» no se guarda nada, ni lo que se lee. Con el
 // candado cerrado manda el candado; si no, el permiso de la persona.
 const crSoloMirar = () => OP.activo && !OP.abierto;
@@ -14488,6 +14623,10 @@ function crUltimoRecibido(h){
 function crNoLeido(h){
   const mk = crMarcas(); if (!mk) return false;
   const l = mk.leidos?.[h.id], ult = crUltimoRecibido(h);
+  // 24/12: lo que ya está contestado (por quien sea) no está sin leer para nadie, salvo que alguien lo marque
+  // «no leído» después de contestarlo. Si la persona vuelve a escribir, crRespondido deja de valer.
+  const r = crRespondido(h);
+  if (r && !(l && !l.leido && +new Date(l.en) > +new Date(r.en))) return false;
   if (l) return !l.leido || ult > +new Date(l.en);
   // Lo que llegó antes de que esta persona empezara a usarlo cuenta como leído.
   return ult > +new Date(mk.desde || 0);
@@ -14639,29 +14778,16 @@ async function crMover(ids, destino){
   CO.crSel.clear();
   if ($('#modal').style.display === 'block' && $('#mbox .co-det')) cerrar();
   crRepintarYSeguir();
-  const fuera = { conNuevo: [] };
-  const error = await crEnviarCarpetas(nuevo, fuera);
-  if (error){
-    crPonerCarpetas(viejo); crRepintar(); crSonar('error');
-    return coAviso(/No puedes cambiar/.test(error.message || '') ? 'No tienes permiso para mover correos en esta empresa.' : 'No se ha podido mover: ' + (error.message || 'error'));
-  }
-  // 14/12 (auditoría 2.5, SQL 563): lo que tiene un correo nuevo sin ver vuelve a su sitio y se recarga para verlo.
-  let avisoNuevo = '';
-  if (fuera.conNuevo.length){
-    const vuelta = {};
-    for (const id of fuera.conNuevo) if (id in nuevo){ vuelta[id] = viejo[id]; delete nuevo[id]; delete viejo[id]; }
-    crPonerCarpetas(vuelta); crRepintar();
-    avisoNuevo = crAvisoNuevo(fuera.conNuevo.length);
-    coRefrescar();
-    if (!Object.keys(nuevo).length){ crSonar('error'); return coAviso(avisoNuevo, false, 6000); }
-  }
-  const n = Object.keys(nuevo).length, que = n > 1 ? `${n} correos` : '';
-  const texto = destino === 'archivados' ? `Archivado${n > 1 ? 's ' + que : ''}`
-    : destino === 'papelera' ? `En la papelera${n > 1 ? ' (' + que + ')' : ''}`
-    : `Movido${n > 1 ? 's ' + que : ''} a ${crNombreCarpeta(destino, ideal)}`;
-  crSonar('hecho');
-  CO.historial.push({ texto, deshecho: 'Deshecho: vuelve a donde estaba.', deshacer: async () => {
+  // 24/12 (pedido del usuario): «Deshacer» sale al momento, sin esperar al servidor. Si se pulsa antes de que
+  // termine de guardarse, espera a que acabe y lo devuelve a su sitio.
+  const cuantos = Object.keys(nuevo).length;
+  const texto = destino === 'archivados' ? (cuantos > 1 ? `${cuantos} correos archivados` : 'Archivado')
+    : destino === 'papelera' ? (cuantos > 1 ? `${cuantos} correos en la papelera` : 'En la papelera')
+    : `${cuantos > 1 ? cuantos + ' correos movidos' : 'Movido'} a ${crNombreCarpeta(destino, ideal)}`;
+  const fuera = { conNuevo: [] }, guardando = crEnviarCarpetas(nuevo, fuera).catch(e => e || new Error('error'));
+  const paso = { texto, quedarse: true, deshecho: 'Vuelve a donde estaba', deshacer: async () => {
     crPonerCarpetas(viejo); crRepintar();
+    if (await guardando) return;                    // no llegó a guardarse: ya está en su sitio
     const f2 = { conNuevo: [] };
     const e2 = await crEnviarCarpetas(viejo, f2);
     if (e2){ crPonerCarpetas(nuevo); crRepintar(); coAviso('No se ha podido deshacer: ' + (e2.message || 'error')); }
@@ -14670,10 +14796,25 @@ async function crMover(ids, destino){
       const quedan = {}; for (const id of f2.conNuevo) if (id in nuevo) quedan[id] = nuevo[id];
       crPonerCarpetas(quedan); crRepintar(); coRefrescar(); coAviso(crAvisoNuevo(f2.conNuevo.length), false, 6000);
     }
-  } });
+  } };
+  CO.historial.push(paso);
   if (CO.historial.length > 30) CO.historial.shift();
-  coAviso(texto + (hs.some(h => h.id in nuevo && h.activo) ? '. En vuestro buzón se mueve en un par de minutos.' : '. Solo en el panel: vuestro buzón no cambia.')
-    + (avisoNuevo ? ' ' + avisoNuevo : ''), true);
+  crSonar('hecho'); coAviso(texto, true);
+  const olvidar = () => { const i = CO.historial.indexOf(paso); if (i >= 0) CO.historial.splice(i, 1); return i >= 0; };
+  const error = await guardando;
+  if (error){
+    olvidar();
+    crPonerCarpetas(viejo); crRepintar(); crSonar('error');
+    return coAviso(/No puedes cambiar/.test(error.message || '') ? 'No tienes permiso para mover correos en esta empresa.' : 'No se ha podido mover: ' + (error.message || 'error'));
+  }
+  // 14/12 (auditoría 2.5, SQL 563): lo que tiene un correo nuevo sin ver vuelve a su sitio y se recarga para verlo.
+  if (fuera.conNuevo.length){
+    const vuelta = {};
+    for (const id of fuera.conNuevo) if (id in nuevo){ vuelta[id] = viejo[id]; delete nuevo[id]; delete viejo[id]; }
+    crPonerCarpetas(vuelta); crRepintar(); coRefrescar();
+    if (!Object.keys(nuevo).length){ olvidar(); crSonar('error'); return coAviso(crAvisoNuevo(fuera.conNuevo.length), false, 6000); }
+    coAviso(crAvisoNuevo(fuera.conNuevo.length), CO.historial.at(-1) === paso, 6000);
+  }
 }
 
 /* ---------- 23/11: fotos de quien escribe (versión directa, sin guardar nada).
@@ -14757,27 +14898,78 @@ function crAccionesHTML(h){
   if (!crMarcas()) return '';
   const nl = crNoLeido(h), mano = crMano(h), ideal = crEsIdealista(h), id = esc(h.id);
   const fuera = CR_FUERA.includes(mano);
-  // 23/11 (b): arriba del todo y todo a la misma altura (el «Mover a…» iba descolgado).
-  const opciones = ideal ? '' : `<label class="cr-acc cr-ctl cr-mover" title="Mover a otra carpeta">${crIco('mover')}<select data-cr="mover" data-id="${id}" aria-label="Mover a otra carpeta">
-      <option value="">Mover a…</option>${CR_CARPETAS.filter(k => k.id !== 'sin' && k.id !== 'todos' && k.id !== crCarpetaDe(h)).map(k => `<option value="${k.id}">${esc(k.nombre)}</option>`).join('')}</select></label>`;
-  const manoTxt = mano && !fuera && !ideal
-    ? `<span class="co-para cr-mano">Movido a mano${crMarcas().carpetas[h.id]?.quien ? ' por ' + esc(crMarcas().carpetas[h.id].quien) : ''} · <button class="cr-link" data-cr="m-devolver" data-id="${id}">devolver a «${esc(crNombreCarpeta(crCarpetaIA(h)))}»</button></span>` : '';
-  return `<div class="cr-accs" role="toolbar" aria-label="Acciones del panel">
-      <button class="cr-acc cr-ctl" data-cr="${nl ? 'm-leido' : 'm-noleido'}" data-id="${id}" title="Tecla U">${crIco(nl ? 'leido' : 'noleido')}${nl ? 'Marcar como leído' : 'Marcar como no leído'}</button>
-      ${opciones}
-      ${!mano && crSpamServidor(h) ? `<button class="cr-acc cr-ctl" data-cr="m-noespam" data-id="${id}" title="Vuelve a la bandeja y lo clasifica el asistente">${crIco('bandeja')}No es spam</button>` : ''}
-      ${fuera ? `<button class="cr-acc cr-ctl" data-cr="m-devolver" data-id="${id}">${crIco('bandeja')}Sacar de ${esc(crNombreCarpeta(mano))}</button>`
-        : `<button class="cr-acc cr-ctl" data-cr="m-archivar" data-id="${id}" title="Tecla E">${crIco('archivo')}Archivar</button>
-           <button class="cr-acc cr-ctl" data-cr="m-papelera" data-id="${id}" title="Tecla Supr">${crIco('papelera')}Papelera</button>`}
-      ${crMarcas()?.alBuzon ? crDondeBuzon(h.activo) : h.activo ? '<span class="co-para cr-solopanel" title="Las carpetas y la papelera cambian también en vuestro buzón. El leído es de cada persona y solo del panel.">Carpetas: también en el buzón</span>'
-        : '<span class="co-para cr-solopanel" title="Leído, no leído y carpetas se guardan solo en el panel: vuestro buzón no cambia.">Solo en el panel</span>'}
-    </div>${manoTxt}`;
+  // 24/12 (pedido del usuario): como en la Oficina. A la izquierda lo que se hace con el correo, con icono; a la
+  // derecha, contestar. Lo que se usa poco va en «Más». En el móvil, la misma barra queda fija abajo.
+  const b = (cr, ico, texto, tecla, mas = '') => `<button type="button" class="cr-b ${mas}" data-cr="${cr}" data-id="${id}" aria-label="${esc(texto)}" title="${esc(texto)}${tecla ? ` (${tecla})` : ''}">${crIco(ico)}</button>`;
+  const escribe = !ideal && crEscribePuede(h);
+  return `<div class="cr-barra" role="toolbar" aria-label="Acciones del correo">
+      <div class="cr-bg">
+        ${fuera ? b('m-devolver', 'bandeja', 'Sacar de ' + crNombreCarpeta(mano, ideal))
+          : b('m-archivar', 'archivo', 'Archivar', 'E') + b('m-papelera', 'papelera', 'A la papelera', 'Supr')}
+        ${ideal ? '' : b('mover-menu', 'carpeta', 'Mover a una carpeta', 'M')}
+        ${b(nl ? 'm-leido' : 'm-noleido', nl ? 'leido' : 'noleido', nl ? 'Marcar como leído' : 'Marcar como no leído', 'U')}
+      </div>
+      <div class="cr-bg der">
+        ${escribe ? `<button type="button" class="cr-b con" data-cr="escribir" data-v="responder" data-id="${id}" title="Responder (R)">${crIco('responder')}<span>Responder</span></button>
+        ${crVariosPara(h) ? b('escribir', 'todos', 'Responder a todos', 'A', 'escri').replace('data-cr="escribir"', 'data-cr="escribir" data-v="todos"') : ''}
+        ${b('escribir', 'reenviar', 'Reenviar', 'F', 'escri').replace('data-cr="escribir"', 'data-cr="escribir" data-v="reenviar"')}` : ''}
+        ${b('mas-menu', 'mas', 'Más')}
+      </div>
+    </div>`;
 }
 
-// Qué llega al buzón cuando «leído» también va (SQL 653): las carpetas, solo en las conversaciones que lleva el asistente.
-const crDondeBuzon = activo => activo
-  ? '<span class="co-para cr-solopanel" title="Lo que leéis, las carpetas y la papelera cambian también en vuestro buzón. «No leído» es solo del panel.">También en el buzón</span>'
-  : '<span class="co-para cr-solopanel" title="Lo que leéis queda leído también en vuestro buzón. «No leído» y las carpetas son solo del panel.">Leído: también en el buzón</span>';
+/* ---------- Menús de la barra (24/12): en el ordenador, junto al botón; en el móvil, una hoja desde abajo.
+   opciones: [{ ico, texto, nota, si, fuerte }] · Con flechas, Intro y Escape. ---------- */
+function crMenu(ancla, titulo, opciones, pie = ''){
+  document.getElementById('crmenu')?.cerrar?.();
+  const v = document.createElement('div'); v.id = 'crmenu'; v.className = 'cr-menuv';
+  v.innerHTML = `<div class="cr-menu" role="menu" aria-label="${esc(titulo)}"><div class="cr-menut">${esc(titulo)}</div>
+    ${opciones.map((o, i) => o.grupo ? `<div class="cr-menug">${esc(o.grupo)}</div>` : `<button type="button" role="menuitem" data-i="${i}">${crIco(o.ico)}<span>${esc(o.texto)}</span>${o.nota ? `<small>${esc(o.nota)}</small>` : ''}</button>`).join('')}
+    ${pie ? `<p class="cr-menup">${esc(pie)}</p>` : ''}</div>`;
+  const cerrar = v.cerrar = (foco = true) => { removeEventListener('keydown', tecla, true); v.remove(); if (foco && ancla?.isConnected) ancla.focus({ preventScroll: true }); };
+  const tecla = e => {
+    const bs = [...v.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+    if (e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); e.stopImmediatePropagation(); cerrar(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); e.stopImmediatePropagation(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1) + (i < 0 && e.key === 'ArrowUp' ? 1 : 0)) % bs.length]?.focus(); }
+    else if (e.key.length === 1 && e.key !== ' '){ e.stopImmediatePropagation(); const l = coNorm(e.key), x = [...bs.slice(i + 1), ...bs.slice(0, i + 1)].find(b => coNorm(b.textContent).startsWith(l)); x?.focus(); }
+    else if (e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation();
+  };
+  v.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button[data-i]'); if (b){ cerrar(false); opciones[Number(b.dataset.i)].si(); } else if (e.target === v) cerrar(); });
+  addEventListener('keydown', tecla, true);
+  document.body.append(v);
+  const m = v.firstElementChild, r = ancla?.getBoundingClientRect?.();
+  if (r && innerWidth > 820){
+    m.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)) + 'px';
+    m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  }
+  m.querySelector('button')?.focus({ preventScroll: true });
+}
+function crMenuMover(el){
+  const ids = crIdsAccion(el); if (!ids.length) return;
+  const aqui = ids.length === 1 ? crCarpetaDe(crHiloDe(ids[0]) || {}) : null;
+  const vale = k => !['sin', 'todos'].includes(k.id) && k.id !== aqui;
+  const ir = id => () => { crGuardar('cr-mover-ult', [id, ...crLeer('cr-mover-ult', []).filter(x => x !== id)].slice(0, 2)); crMover(ids, id); };
+  const una = k => ({ ico: k.ico, texto: k.nombre, si: ir(k.id) });
+  const ult = crLeer('cr-mover-ult', []).map(id => CR_CARPETAS.find(k => k.id === id)).filter(k => k && vale(k));
+  crMenu(el, ids.length > 1 ? `Mover ${ids.length} correos a` : 'Mover a',
+    [...(ult.length ? [{ grupo: 'Las últimas' }, ...ult.map(una), { grupo: 'Todas' }] : []), ...CR_CARPETAS.filter(vale).map(una)]);
+}
+function crMenuMas(el){
+  const h = crHiloDe(el.dataset.id); if (!h) return;
+  const mano = crMano(h), ideal = crEsIdealista(h), ops = [], r = crRespondido(h);
+  if (!ideal && crEscribePuede(h)){
+    if (crVariosPara(h)) ops.push({ ico: 'todos', texto: 'Responder a todos', si: () => crEscribir('todos', h.id) });
+    ops.push({ ico: 'reenviar', texto: 'Reenviar', si: () => crEscribir('reenviar', h.id) });
+  }
+  if (!r) ops.push({ ico: 'leido', texto: 'Marcar como respondido', si: () => crRespondidoMarcar(h.id, true) });
+  else if (r.como !== 'correo') ops.push({ ico: 'leido', texto: 'Quitar «respondido»', si: () => crRespondidoMarcar(h.id, false) });
+  if (!mano && crSpamServidor(h)) ops.push({ ico: 'bandeja', texto: 'No es spam', si: () => crNoEsSpam([h.id]) });
+  if (mano && !CR_FUERA.includes(mano) && !ideal) ops.push({ ico: 'bandeja', texto: `Devolver a «${crNombreCarpeta(crCarpetaIA(h))}»`, si: () => crMover([h.id], '') });
+  if (matchMedia('(hover:hover)').matches) ops.push({ ico: 'otros', texto: 'Atajos de teclado', si: crAyudaAtajos });
+  const mk = crMarcas();
+  crMenu(el, 'Más', ops, h.activo ? (mk?.alBuzon ? 'Lo que leéis, archiváis o movéis cambia también en vuestro buzón.' : 'Lo que archiváis o movéis cambia también en vuestro buzón.')
+    : mk?.alBuzon ? 'Lo que leéis cambia también en vuestro buzón. Las carpetas, solo en el panel.' : 'Los cambios de este correo se guardan solo en el panel.');
+}
 
 // Conversaciones desplegadas en la lista (mientras no se cierre la pestaña).
 CO.crHilosAb = new Set();
@@ -14816,7 +15008,7 @@ function crFila(h){
   // 30/11 (auditoría): que se vea en la lista que la respuesta se descartó o la cambiaron en su programa de correo.
   else if (h.activo && h.borrador?.estado === 'descartado') eti.push('<span class="pill nt">Respuesta descartada</span>');
   else if (h.activo && h.borrador?.estado === 'editado') eti.push('<span class="pill am">Cambiada en el correo</span>');
-  else if (crParaEquipo(h)) eti.push('<span class="pill am">Tarea del equipo</span>');
+  if (crParaEquipo(h) && (resp || !eti.length)) eti.push('<span class="pill am">Tarea del equipo</span>');
   // Al buscar, la carpeta. Máximo dos etiquetas: el asunto se tiene que leer.
   if (CO.realBusca?.trim() && !crEnIdealista() && eti.length < 2)
     eti.push(`<span class="pill nt">${esc(CR_CARPETAS.find(k => k.id === crCarpetaDe(h))?.nombre || '')}</span>`);
@@ -14848,11 +15040,11 @@ function crListaCab(){
     const todosSel = lista.length > 0 && lista.every(h => CO.crSel.has(h.id));
     return `<div class="co-lcab cr-selbar">
       <span class="cr-seln">${sel.length} seleccionado${sel.length > 1 ? 's' : ''}</span>
-      <button class="cr-acc" data-cr="m-leido">Leído</button>
-      <button class="cr-acc" data-cr="m-noleido">No leído</button>
-      ${ideal ? '' : `<select class="co-sel" data-cr="mover" aria-label="Mover los seleccionados a"><option value="">Mover a…</option>${CR_CARPETAS.filter(k => k.id !== 'sin').map(k => `<option value="${k.id}">${esc(k.nombre)}</option>`).join('')}</select>`}
+      <button class="cr-b" data-cr="m-leido" aria-label="Marcar como leídos" title="Marcar como leídos (U)">${crIco('leido')}</button>
+      <button class="cr-b" data-cr="m-noleido" aria-label="Marcar como no leídos" title="Marcar como no leídos">${crIco('noleido')}</button>
       ${ideal && CO.realIdCarp ? '<button class="cr-acc" data-cr="m-devolver">Sacar de aquí</button>'
-        : `<button class="cr-acc" data-cr="m-archivar">Archivar</button><button class="cr-acc" data-cr="m-papelera">Papelera</button>`}
+        : `<button class="cr-b" data-cr="m-archivar" aria-label="Archivar" title="Archivar (E)">${crIco('archivo')}</button><button class="cr-b" data-cr="m-papelera" aria-label="A la papelera" title="A la papelera (Supr)">${crIco('papelera')}</button>`}
+      ${ideal ? '' : `<button class="cr-b" data-cr="mover-menu" aria-label="Mover a una carpeta" title="Mover a una carpeta (M)">${crIco('carpeta')}</button>`}
       <button class="co-editar" data-cr="selnada">Quitar selección</button></div>`;
   }
   // 23/11 (b): en Correo, sin «No leídos» ni casilla de todos (pedido del usuario); en Idealista, todo en una línea.
@@ -14941,7 +15133,7 @@ function crDetalleIdealista(h, enVentana){
             : `<button class="cbtn sec" type="button" data-cr="copiar" data-id="${esc(h.id)}">Copiar respuesta</button>`}
         </div>
         ${crConfHTML(h)}
-        ${equipo.length ? `<div class="co-alerta cr-ideq"><b>Tarea para el equipo:</b> ${equipo.map(esc).join(' · ')}.</div>` : ''}
+        ${crTareaViva(h) ? `<div class="co-alerta cr-ideq"><b>Tarea para el equipo:</b> ${equipo.map(esc).join(' · ')}.${crVe() ? ` <button class="cr-link" type="button" data-cr="tarea" data-id="${esc(h.id)}">Hecha</button>` : ''}</div>` : ''}
         <div class="co-orig">${crBorrador(bo.texto)}</div>
         ${crFotos(bo)}
         ${(bo.fotos || []).length ? `<p class="co-para">Las fotos no se copian: adjúntalas en el chat de ${esc(portalNom)}.</p>` : ''}
@@ -14957,15 +15149,20 @@ function crDetalle(h, enVentana){
   crVisto(h);   // 14/12 (auditoría 2.5, SQL 563)
   const bo = h.borrador;
   const p = crPersona(h);
-  const lado = !!bo && CO.vista === 'lado' && coLadoCabe(enVentana);
-  const equipo = crEquipo(h);
+  // 24/12 (pedido del usuario): si lo contestó el equipo, solo el correo y su respuesta (ni propuesta ni tarea).
+  // Si salió la del agente, el recuadro de la respuesta es «Respondido por el agente» y no se repite en el hilo.
+  const resp = crRespondido(h), delEquipo = !!resp && !resp.agente;
+  const salio = resp?.agente && bo ? crMensajeDelBorrador(h) : null;
+  const caja = bo && !delEquipo ? (h.activo ? crRespuestaHTML(h) : '') : '';
+  const derecha = bo && !delEquipo;
+  const lado = derecha && CO.vista === 'lado' && coLadoCabe(enVentana);
   return `
     <div class="co-det cr-det ${lado ? 'co-lado' : ''}">
       <div class="co-dcab">
         ${crAccionesHTML(h)}
         <div class="co-dtit">
           <h3>${esc(h.asunto || '(sin asunto)')}</h3>
-          ${bo ? `<div class="co-vistas" role="group" aria-label="Cómo ver el correo y la respuesta">
+          ${derecha ? `<div class="co-vistas" role="group" aria-label="Cómo ver el correo y la respuesta">
             <button class="co-vbtn ${lado ? '' : 'on'}" data-cr="vista" data-v="arriba" aria-pressed="${!lado}" title="Correo arriba y respuesta debajo">${CO_ICO_ARRIBA}</button>
             <button class="co-vbtn ${lado ? 'on' : ''}" data-cr="vista" data-v="lado" aria-pressed="${lado}" title="Correo a la izquierda y respuesta a la derecha">${CO_ICO_LADO}</button>
           </div>` : ''}
@@ -14977,25 +15174,20 @@ function crDetalle(h, enVentana){
             <span class="co-para">Para ${esc(h.buzon || '')} · ${esc(crFecha(crPrimero(h).fecha || h.ultimo_en))}</span>
             ${p.responder ? `<br><span class="co-para">La respuesta irá a <b title="${esc(p.responder)}">${esc(p.nota ? 'la ' + p.nota : p.responder)}</b></span>` : ''}</div>
         </div>
-        ${h.tipo === 'comercial' || h.tipo === 'cliente_actual' ? `<div class="cr-idestado cr-cestado">${crRespondidoHTML(h)}</div>` : ''}
+        ${(resp && resp.como !== 'correo') || crDevuelto(h) ? `<div class="cr-idestado cr-cestado">${crRespondidoHTML(h)}</div>` : ''}
       </div>
       <div class="co-par">
         <div class="cr-hilo">
-          ${msgs.map(m => `<section class="co-msg ${m.sentido === 'enviado' ? 'cr-env' : ''}" data-msg="${esc(m.id)}" aria-label="${m.sentido === 'enviado' ? (m.agente ? 'Respuesta del agente' : 'Respuesta del equipo') : 'Correo recibido'}">
+          ${msgs.filter(m => m !== salio).map(m => `<section class="co-msg ${m.sentido === 'enviado' ? 'cr-env' : ''}" data-msg="${esc(m.id)}" aria-label="${m.sentido === 'enviado' ? (m.agente ? 'Respuesta del agente' : 'Respuesta del equipo') : 'Correo recibido'}">
             ${msgs.length > 1 || m.sentido === 'enviado' ? `<div class="co-msgt">${m.sentido === 'enviado' ? (m.agente ? 'Respondido por el agente' : 'Respondió el equipo') : 'Recibido'}
               <span class="co-msgq">${esc(crRemite(m.de).nombre)} · ${esc(crFecha(m.fecha))}</span></div>` : ''}
             ${crTextoMsg(m)}
             ${crAdjuntosMsg(m)}
           </section>`).join('')}
         </div>
-        ${bo ? `<div class="cr-hilo">
-          ${equipo.length ? `<section class="co-msg cr-equipo" aria-label="Tarea para el equipo">
-            <div class="co-msgt">Tarea para el equipo</div>
-            <div class="cr-eqlista"><b>Lo que queda por hacer:</b>
-              ${equipo.length > 1 ? `<ul>${equipo.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ` ${esc(equipo[0])}.`}</div>
-            <p class="co-para">${h.activo ? 'La respuesta se puede enviar. Esto lo hace una persona después. También está en Borradores de vuestro correo.' : 'Esto lo hace una persona, no el asistente.'}</p>
-          </section>` : ''}
-          ${h.activo ? crRespuestaHTML(h) : `<section class="co-msg co-msgresp" aria-label="Respuesta propuesta">
+        ${derecha ? `<div class="cr-hilo">
+          ${crTareaHTML(h)}
+          ${h.activo ? caja : `<section class="co-msg co-msgresp" aria-label="Respuesta propuesta">
             <div class="co-msgt">Respuesta propuesta <span class="co-msgq">no se envía · modo sombra</span></div>
             <div class="co-orig">${crBorrador(bo.texto)}</div>
             ${crFirmaHTML()}
@@ -15007,7 +15199,7 @@ function crDetalle(h, enVentana){
             </div>` : ''}
           </section>`}
         </div>`
-          : h.tipo === 'comercial' ? `<p class="co-para">${crRedactando(h) ? 'El asistente está redactando la respuesta…' : 'El asistente todavía no ha preparado su respuesta.'}</p>` : ''}
+          : h.tipo === 'comercial' && !resp ? `<p class="co-para">${crRedactando(h) ? 'El asistente está redactando la respuesta…' : 'El asistente todavía no ha preparado su respuesta.'}</p>` : ''}
       </div>
     </div>`;
 }
@@ -15082,7 +15274,14 @@ function crRespuestaHTML(h){
   // 14/12 (auditoría 2.9 y 2.7, SQL 564): devuelto. Volver a enviarlo a la misma dirección no sirve: sin botón de Enviar.
   const dv = !resp && bo.estado === 'enviado' ? crDevuelto(h) : null;
   if (dv) return caja(cab('no ha llegado') + `<div class="co-alerta">El servidor de ${esc(dv.para || 'la persona')} lo ha devuelto${dv.motivo ? ': ' + esc(dv.motivo) : ''}. Comprueba la dirección y escríbele desde vuestro programa de correo, o llámale. Cuando esté resuelto, pulsa «Marcar como respondido».</div>` + ver);
-  if (resp) return caja(cab(bo.auto === 'enviar' && bo.estado === 'enviado' ? 'salió sola' : 'ya está respondido') + (bo.estado === 'enviado' && bo.error ? `<div class="co-alerta">${esc(bo.error)}</div>` : '') + ver + crSegHTML(h));
+  if (resp){
+    const m = crMensajeDelBorrador(h), envio = resp.quien?.includes('@') ? ', lo envió ' + esc(resp.quien.split('@')[0]) : '';
+    // La cita del correo anterior va debajo del texto enviado: aquí solo lo que se le ha contestado.
+    return `<section class="co-msg co-msgresp cr-hoja cr-enviada" ${m ? `data-msg="${esc(m.id)}"` : ''} aria-label="Respondido por el agente">
+      <div class="co-msgt">Respondido por el agente <span class="co-msgq">${esc(crFecha(resp.en))}${envio}</span></div>`
+      + (bo.estado === 'enviado' && bo.error ? `<div class="co-alerta">${esc(bo.error)}</div>` : '')
+      + `<div class="co-orig">${coParrafos(crCuerpo(crTextoCopiar(bo, false)))}</div>${crFirmaHTML()}${crFotos(bo)}` + crSegHTML(h) + '</section>';
+  }
   const deshacer = bo.envio && puede ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="bo-deshacer" data-id="${id}" data-v="${esc(bo.envio)}">No enviar</button></div>` : '';
   if (bo.estado === 'enviando' && bo.reintento) return caja(cab('se vuelve a intentar sola') + `<div class="co-alerta">El servidor de correo no la ha aceptado todavía. ${esc(bo.error || '')}</div>` + ver + deshacer);
   if (!env && bo.estado === 'enviando' && bo.auto === 'enviar' && !bo.quien) return caja(cab(bo.enviar_a ? 'sale sola a las ' + pcaHM(bo.enviar_a) : 'saliendo sola…') + ver + deshacer);   // 390
@@ -15139,7 +15338,7 @@ function crPreguntar({ titulo, texto = '', si, no = 'No, dejarlo', guardar = fal
       removeEventListener('keydown', tecla, true); v.remove(); crPreguntar.cerrar = null;
       // Si al repintar desapareció lo que tenía el foco, a la respuesta o a la fila abierta.
       (antes?.isConnected ? antes : document.querySelector('.cr-botxt, .co-fila.on, .co-fila[aria-current]'))?.focus?.({ preventScroll: true });
-      fin(r);
+      crPreguntar.ultimo = r; fin(r);
     };
     crPreguntar.cerrar = cerrarla;
     const tecla = e => {
@@ -15360,13 +15559,13 @@ async function crEnvioSeguir(id, envio, vueltas){   // 14/12 (auditoría 2.9 y 2
   else coAviso('Sigue en marcha: en un momento verás aquí cómo ha quedado.');
   crRepintar(); crSondear();
 }
-function crEnvioAviso(id, txt, deshacer){
+function crEnvioAviso(id, txt, deshacer){   // deshacer: true (la respuesta del agente) o una función
   let z = $('#crenvios'); if (!z){ z = document.createElement('div'); z.id = 'crenvios'; z.setAttribute('role', 'status'); document.body.append(z); }
   z.querySelector(`[data-e="${CSS.escape(id)}"]`)?.remove();
   if (!txt) return;
   const d = document.createElement('div'); d.dataset.e = id; d.className = 'cr-envio';
   d.innerHTML = `<span>${esc(txt)}</span>${deshacer ? '<button type="button">Deshacer</button>' : ''}`;
-  d.querySelector('button')?.addEventListener('click', () => { const x = CO.crEnvios[id]; if (x?.envio) crEnvioDeshacer(id, x.envio); });
+  d.querySelector('button')?.addEventListener('click', () => { if (typeof deshacer === 'function') return deshacer(); const x = CO.crEnvios[id]; if (x?.envio) crEnvioDeshacer(id, x.envio); });
   z.append(d);
 }
 document.addEventListener('input', e => {
@@ -15375,6 +15574,258 @@ document.addEventListener('input', e => {
   CO.crEdit[b] = e.target.value; e.target.parentNode.dataset.v = e.target.value;
   clearTimeout(crEditGuardarLocal['t' + b]); crEditGuardarLocal['t' + b] = setTimeout(() => crEditGuardarLocal(b), 400);
 });
+
+/* =====================================================================
+   ESCRIBIR (24/12, SQL 691): responder por libre, a todos, reenviar y correo nuevo.
+   Sale por el SMTP del buzón de la empresa: [MT] Correo · Escribir (webhook mt/correo/escribir), con 10 segundos
+   para pararlo, como la respuesta del agente. Lo escrito se guarda en este navegador hasta que sale, y si no sale,
+   el servidor lo guarda también (mt_correo_escribir_pendientes) y se puede volver a abrir.
+   ===================================================================== */
+const N8N_ESCRIBIR = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/correo/escribir';
+const CR_EMAIL = /^[^\s@<>()",;:\\]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
+CO.crEsc = null;            // lo que se está escribiendo ahora
+CO.crLocales = {};          // conversación → lo que acaba de salir y aún no ha vuelto del buzón
+CO.crNoSalieron = [];       // correos que no salieron (los guarda el servidor)
+const crBuzonesEscribe = () => (CO.real?.buzones || []).filter(b => ['borrador', 'auto'].includes(b.modo) && b.estado !== 'bloqueado');
+const crEscribePuede = h => crVe() && crBuzonesEscribe().some(b => !h || b.email === h.buzon);
+const crListaMail = t => String(t || '').split(/[,;\n]+/).map(x => (x.match(/<([^>]+)>/) || [, x])[1].trim()).filter(Boolean);
+const crUltimoSerio = h => [...(h.mensajes || [])].reverse().find(m => m.sentido === 'recibido') || (h.mensajes || []).at(-1) || {};
+function crDestinos(h, todos){
+  const m = crUltimoSerio(h), p = crPersona(h), nuestros = new Set((CO.real?.buzones || []).map(b => String(b.email).toLowerCase()));
+  const fuera = e => e && !nuestros.has(e.toLowerCase());
+  const principal = m.sentido === 'enviado' ? crCorreosDe(m.para).filter(fuera) : [p.responder || p.email || crRemite(m.reply_to || m.de).email].filter(fuera);
+  const para = principal.length ? [principal[0]] : [];
+  if (!todos) return { para, cc: [] };
+  const resto = [...crCorreosDe(m.para), ...crCorreosDe(m.cc), ...principal.slice(1)].filter(fuera);
+  return { para, cc: [...new Set(resto.map(e => e.toLowerCase()))].filter(e => !para.some(x => x.toLowerCase() === e)) };
+}
+const crVariosPara = h => crDestinos(h, true).cc.length > 0;
+const crEscClave = (tipo, hilo) => `simplia:correo:nuevo:${USUARIO_EMAIL}:${CO.real?.slug}:${tipo}:${hilo || ''}`;
+const crEscCaja = () => { try { return recordarSesion() && ALMACEN_SESION.getItem(CLAVE_SESION) ? localStorage : sessionStorage; } catch { return sessionStorage; } };
+function crEscGuardar(){
+  const x = CO.crEsc; if (!x) return;
+  const k = crEscClave(x.tipo, x.hilo), hay = x.texto.trim() || (x.tipo === 'nuevo' && (x.para.trim() || x.asunto.trim()));
+  if (!hay) return sxQuitarCopia(crEscCaja(), k);
+  sxGuardarCopia(crEscCaja(), k, { ...x, ocupada: undefined, error: undefined, f: Date.now() });
+}
+function crEscribir(tipo, id){
+  if (!crPuede()) return coAviso(crSoloMirar() ? SOLO_MIRAR_AVISO : 'No puedes enviar en esta empresa.');
+  const h = id ? crHiloDe(id) : null, bo = h?.borrador;
+  if (tipo !== 'nuevo' && !h) return;
+  // Con la respuesta del agente esperando, «Responder» es esa: se edita y se envía en su recuadro.
+  if (tipo === 'responder' && bo && h.activo && !crRespondido(h) && ['propuesto', 'editado'].includes(bo.estado) && bo.mensaje_id === crUltimoDe(h).id){
+    const t = document.querySelector(`[data-crbo="${CSS.escape(bo.id)}"]`);
+    if (t){ t.scrollIntoView({ block:'center', behavior:'smooth' }); t.focus({ preventScroll: true }); return; }
+  }
+  const k = crEscClave(tipo, h?.id), copia = sxLeerCopia(crEscCaja(), k, { dias: 7, valida: x => typeof x.texto === 'string' });
+  const m = h ? crUltimoSerio(h) : {}, d = h && tipo !== 'reenviar' ? crDestinos(h, tipo === 'todos') : { para: [], cc: [] };
+  const sin = String(m.asunto || h?.asunto || '').replace(/^\s*((re|rv|fw|fwd|rm)\s*:\s*)+/i, '').trim();
+  CO.crEsc = copia || { tipo, hilo: h?.id || null, mensaje: m.id || null, buzon: h?.buzon || crBuzonesEscribe()[0]?.email || '',
+    para: d.para.join(', '), cc: d.cc.join(', '), verCc: d.cc.length > 0, asunto: tipo === 'nuevo' ? '' : (tipo === 'reenviar' ? 'Fwd: ' : 'Re: ') + sin, texto: '', ia: false,
+    adjuntos: tipo === 'reenviar' ? (m.adjuntos || []).map((a, n) => ({ mensaje: m.id, n, nombre: a.nombre || 'adjunto', bytes: a.bytes || 0, en_linea: !!a.en_linea })).filter(a => !a.en_linea) : [] };
+  CO.crEsc.peticion = crypto.randomUUID();
+  crEscPintar(true);
+}
+function crEscPintar(foco){
+  const x = CO.crEsc; let v = $('#crescr');
+  if (!x){ v?.remove(); document.body.classList.remove('con-crescr'); return; }
+  if (!v){ v = document.createElement('section'); v.id = 'crescr'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Escribir un correo'); document.body.append(v); }
+  document.body.classList.add('con-crescr');
+  const tit = { nuevo: 'Correo nuevo', responder: 'Responder', todos: 'Responder a todos', reenviar: 'Reenviar' }[x.tipo], bz = crBuzonesEscribe();
+  const h = x.hilo ? crHiloDe(x.hilo) : null, pide = h && x.tipo !== 'reenviar' && String(crTextoDe(crUltimoSerio(h)) || '').trim().length >= 20;
+  v.innerHTML = `<header><h3>${tit}</h3><button type="button" class="cerrar" data-esc="cerrar" aria-label="Cerrar">×</button></header>
+    <div class="esc-cuerpo">
+      ${bz.length > 1 && x.tipo === 'nuevo' ? `<label class="esc-l"><span>De</span><select data-ese="buzon">${bz.map(b => `<option ${b.email === x.buzon ? 'selected' : ''}>${esc(b.email)}</option>`).join('')}</select></label>` : ''}
+      <label class="esc-l"><span>Para</span><input data-ese="para" type="text" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.para)}"></label>
+      ${x.verCc ? `<label class="esc-l"><span>Copia</span><input data-ese="cc" type="text" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.cc)}"></label>`
+        : '<button type="button" class="cr-link esc-cc" data-esc="cc">Añadir copia</button>'}
+      ${x.tipo === 'nuevo' ? `<label class="esc-l"><span>Asunto</span><input data-ese="asunto" type="text" maxlength="300" value="${esc(x.asunto)}"></label>` : `<p class="esc-asunto">${esc(x.asunto)}</p>`}
+      ${x.error ? `<div class="co-alerta" role="alert">${esc(x.error)}</div>` : ''}
+      <textarea data-ese="texto" aria-label="Texto del correo" placeholder="Escribe aquí">${esc(x.texto)}</textarea>
+      ${x.adjuntos.length ? `<div class="esc-adj">${x.adjuntos.map((a, i) => `<span class="esc-a">${crIco('clip')}<span>${esc(a.nombre)}</span><button type="button" data-esc="quitar" data-i="${i}" aria-label="Quitar ${esc(a.nombre)}">×</button></span>`).join('')}</div>` : ''}
+      ${crEscFirma(x.ia)}
+      ${x.tipo === 'nuevo' ? '' : `<p class="co-para">${x.tipo === 'reenviar' ? 'Debajo va el correo que reenvías.' : 'Debajo va el correo al que respondes.'}</p>`}
+    </div>
+    <footer><button type="button" class="cbtn" data-esc="enviar" ${x.ocupada ? 'disabled' : ''}>Enviar</button>
+      ${pide ? `<button type="button" class="cbtn sec" data-esc="ia" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'ia' ? 'Redactando…' : 'Que lo redacte el asistente <span class="esc-cred">· 10 créditos</span>'}</button>` : ''}
+      <button type="button" class="cr-b esc-tirar" data-esc="tirar" aria-label="Descartar" title="Descartar">${crIco('papelera')}</button></footer>`;
+  if (foco){ const q = x.tipo === 'nuevo' || x.tipo === 'reenviar' ? '[data-ese="para"]' : '[data-ese="texto"]'; const el = v.querySelector(q); el?.focus({ preventScroll: true }); if (el?.tagName === 'TEXTAREA') el.setSelectionRange(0, 0); }
+}
+// La firma, sin la línea de la IA si el texto lo ha escrito una persona.
+const crEscFirma = ia => ia ? crFirmaHTML() : crFirmaHTML().replace(/<div class="cr-fia">[\s\S]*?<\/div>/, '');
+function crEscCerrar(){ crEscGuardar(); const hay = !!CO.crEsc?.texto.trim(); CO.crEsc = null; crEscPintar(); if (hay) coAviso('Guardado aquí: al volver a abrirlo sigue como lo dejaste.', false, 4000); }
+function crEscMal(txt, foco){ const x = CO.crEsc; if (!x) return; x.error = txt; x.ocupada = ''; crEscPintar(); crSonar('error'); $('#crescr')?.querySelector(foco || '[data-ese="texto"]')?.focus(); }
+async function crEscEnviar(){
+  const x = CO.crEsc; if (!x || x.ocupada) return;
+  const para = crListaMail(x.para), cc = x.verCc ? crListaMail(x.cc) : [], mal = [...para, ...cc].find(e => !CR_EMAIL.test(e));
+  if (!para.length) return crEscMal('Falta a quién se lo envías.', '[data-ese="para"]');
+  if (mal) return crEscMal(`«${mal}» no parece una dirección de correo.`, cc.includes(mal) ? '[data-ese="cc"]' : '[data-ese="para"]');
+  if (para.length + cc.length > 20) return crEscMal('Como mucho, 20 personas por correo.', '[data-ese="para"]');
+  if (x.tipo === 'nuevo' && !x.asunto.trim()) return crEscMal('Falta el asunto.', '[data-ese="asunto"]');
+  if (!x.texto.trim() && x.tipo !== 'reenviar') return crEscMal('El correo está vacío.');
+  if (x.adjuntos.reduce((s, a) => s + Number(a.bytes || 0), 0) > 10 * 1048576) return crEscMal('Los adjuntos pasan de 10 MB. Quita alguno.');
+  x.error = ''; x.ocupada = 'enviar'; crEscGuardar(); crEscPintar();
+  const slug = CO.real.slug, clave = crEscClave(x.tipo, x.hilo), p = { slug, buzon: x.buzon, tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, para, cc,
+    asunto: x.asunto.trim(), texto: x.texto.trim() || ' ', ia: !!x.ia, adjuntos: x.adjuntos.map(({ mensaje, n, nombre }) => ({ mensaje, n, nombre })), peticion: x.peticion };
+  let r, j;
+  try {
+    const { data } = await supabase.auth.getSession();
+    r = await fetchN8n(N8N_ESCRIBIR, { method:'POST', headers:{ 'Authorization':'Bearer ' + (data?.session?.access_token || ''), 'Content-Type':'application/json' }, body: JSON.stringify(p) }, 45000);
+    j = await r.json().catch(() => ({}));
+  } catch { return CO.crEsc === x && crEscMal('Se ha cortado la conexión. Pulsa Enviar otra vez: si el primero llegó a salir, no se repite.'); }
+  if (r.status === 401 || r.status === 403) return crEscMal(j.error || 'Tu sesión ha caducado y el correo no se ha enviado. Vuelve a entrar: lo escrito sigue aquí.');
+  if (!r.ok || !j.envio) return crEscMal(j.error ? 'No se ha enviado. ' + j.error : 'No ha contestado el servidor. Pulsa Enviar otra vez: no se repite.');
+  if (CO.crEsc === x){ CO.crEsc = null; crEscPintar(); }
+  const id = 'esc-' + j.envio, quien = para[0] + (para.length + cc.length > 1 ? ` y ${para.length + cc.length - 1} más` : '');
+  const vuelve = err => { CO.crEsc = { ...x, ocupada: '', error: err || '', peticion: crypto.randomUUID() }; if (CO.real?.slug === slug) crEscPintar(true); };
+  let parado = false;
+  crEnvioAviso(id, `Se envía a ${quien} en 10 segundos`, async () => {
+    const { data, error } = await supabase.rpc('mt_correo_escribir_cancelar', { p_envio: j.envio });
+    if (error || !data?.ok) return coAviso('Ya no se puede parar: está saliendo.');
+    parado = true; crEnvioAviso(id, ''); vuelve(); coAviso('No se ha enviado.');
+  });
+  await new Promise(ok => setTimeout(ok, Number(j.ms) || 10000));
+  if (parado) return;
+  crEnvioAviso(id, 'Enviando…');
+  let e = null;
+  for (let n = 0; n < 60 && !parado; n++){
+    const { data } = await supabase.rpc('mt_correo_escribir_estado', { p_envio: j.envio });
+    e = data; if (e && !['enviando', 'reintento'].includes(e.que)) break;
+    await new Promise(ok => setTimeout(ok, 1000));
+  }
+  crEnvioAviso(id, '');
+  if (e?.que === 'enviado'){
+    try { sxQuitarCopia(crEscCaja(), clave); } catch {}
+    if (x.hilo && x.tipo !== 'reenviar'){
+      (CO.crLocales[x.hilo] ||= []).push({ id: 'local-' + j.envio, local: true, sentido: 'enviado', agente: false, de: x.buzon, para: para.join(', '), cc: cc.join(', '), fecha: e.enviado_en || new Date().toISOString(), asunto: x.asunto, texto: x.texto, adjuntos: [] });
+    }
+    crSonar('hecho'); coAviso('Enviado');
+    if (CO.real?.slug === slug) crRepintar();
+    return;
+  }
+  if (e?.que === 'cancelado') return;
+  if (e?.que === 'dudoso'){ crSonar('error'); crNoSalieronPedir(); return coAviso(e.error || 'No sabemos si ha salido. Míralo en Enviados antes de repetirlo.', false, 8000); }
+  if (e?.que === 'no_enviado') return vuelve(e.error || 'No se ha enviado.');
+  coAviso('Sigue saliendo. Si no llega a salir, te avisamos en Correo.', false, 6000);
+}
+async function crEscIA(){
+  const x = CO.crEsc, h = x?.hilo && crHiloDe(x.hilo); if (!h || x.ocupada) return;
+  if (x.texto.trim() && !await crPreguntar({ titulo: '¿Cambiar lo que has escrito?', texto: 'La respuesta del asistente sustituye a lo que hay en el cuadro.', si: 'Sí, cambiarlo', no: 'No, dejarlo' })) return;
+  const m = crUltimoSerio(h), p = crPersona(h), slug = CO.real.slug;
+  x.error = ''; x.ocupada = 'ia'; crEscPintar();
+  let r = null, j = null;
+  try {
+    const { data } = await supabase.auth.getSession();
+    r = await fetchN8n(N8N_PEGAR, { method:'POST', headers:{ 'Authorization':'Bearer ' + (data?.session?.access_token || ''), 'Content-Type':'application/json' },
+      body: JSON.stringify({ slug, texto: String(crTextoDe(m) || '').slice(0, 12000), de: `${p.nombre} <${p.responder || p.email}>`, asunto: m.asunto || h.asunto || '' }) }, 190000);
+    j = await r.json().catch(() => null);
+  } catch { r = null; }
+  const bien = r?.ok && typeof j?.respuesta === 'string' && j.respuesta.trim();
+  const cortado = bien || j?.error ? null : await crPegarCortado(slug);   // sin motivo: se anula para que no cobre
+  x.ocupada = '';
+  if (bien){ x.texto = crCuerpo(crTextoCopiar({ texto: j.respuesta }, false)); x.ia = true; crSonar('hecho'); }
+  else x.error = j?.error || (cortado?.ok ? 'No se ha podido redactar. No se ha gastado nada. Prueba otra vez.' : 'No se ha podido redactar. Prueba otra vez.');
+  plCreditosAlDia();
+  if (CO.crEsc !== x) return bien ? sxGuardarCopia(crEscCaja(), crEscClave(x.tipo, x.hilo), { ...x, f: Date.now() }) : null;
+  crEscGuardar(); crEscPintar(true);
+}
+document.addEventListener('input', e => {
+  const k = e.target?.dataset?.ese, x = CO.crEsc; if (!k || !x) return;
+  x[k] = e.target.value;
+  clearTimeout(crEscGuardar.t); crEscGuardar.t = setTimeout(crEscGuardar, 400);
+});
+document.addEventListener('keydown', e => {
+  if (!CO.crEsc || !e.target?.closest?.('#crescr')) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); crEscEnviar(); }
+  else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); crEscCerrar(); }
+}, true);
+document.addEventListener('click', async e => {
+  const b = e.target?.closest?.('#crescr [data-esc]'), x = CO.crEsc; if (!b || !x) return;
+  const que = b.dataset.esc;
+  if (que === 'cerrar') return crEscCerrar();
+  if (que === 'cc'){ x.verCc = true; crEscPintar(); return $('#crescr [data-ese="cc"]')?.focus(); }
+  if (que === 'quitar'){ x.adjuntos.splice(Number(b.dataset.i), 1); crEscGuardar(); return crEscPintar(); }
+  if (que === 'enviar') return crEscEnviar();
+  if (que === 'ia') return crEscIA();
+  if (que === 'tirar'){
+    if (x.texto.trim() && !await crPreguntar({ titulo: '¿Descartar este correo?', texto: 'Se pierde lo que has escrito.', si: 'Sí, descartarlo', no: 'No, seguir' })) return;
+    sxQuitarCopia(crEscCaja(), crEscClave(x.tipo, x.hilo)); CO.crEsc = null; crEscPintar();
+  }
+});
+// Los que no salieron (servidor caído, sesión cerrada a medias…): una tira arriba de la lista.
+async function crNoSalieronPedir(){
+  const slug = CO.real?.slug; if (!slug || !crEscribePuede()) return;
+  try {
+    const { data, error } = await supabase.rpc('mt_correo_escribir_pendientes', { p_slug: slug });
+    if (error || CO.real?.slug !== slug) return;
+    const antes = JSON.stringify(CO.crNoSalieron);
+    CO.crNoSalieron = (Array.isArray(data) ? data : []).filter(x => ['no_enviado', 'dudoso'].includes(x.que));
+    if (JSON.stringify(CO.crNoSalieron) !== antes && crEnLista()) crRepintar();
+  } catch {}
+}
+const crNoSalieronHTML = () => crEnIdealista() || !CO.crNoSalieron.length ? '' : `<div class="cr-tira" role="status">${CO.crNoSalieron.map(x =>
+  `<button type="button" data-cr="nosalio" data-id="${esc(x.envio)}"><b>${x.que === 'dudoso' ? 'No sabemos si salió' : 'No ha salido'}</b> · para ${esc((x.para || [])[0] || '')}</button>`).join('')}</div>`;
+async function crNoSalioAbrir(envio){
+  const x = CO.crNoSalieron.find(y => y.envio === envio); if (!x) return;
+  if (x.que === 'dudoso'){
+    if (!await crPreguntar({ titulo: '¿Le ha llegado este correo?', texto: `${x.error || ''} Míralo en Enviados. Si no está, ábrelo y vuelve a enviarlo.`, si: 'Abrirlo otra vez', no: 'Sí le ha llegado', guardar: true })) return;
+    if (crPreguntar.ultimo === 'guardar'){ supabase.rpc('mt_correo_escribir_visto', { p_envio: envio }); CO.crNoSalieron = CO.crNoSalieron.filter(y => y !== x); return crRepintar(); }
+  }
+  CO.crEsc = { tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, buzon: x.buzon, para: (x.para || []).join(', '), cc: (x.cc || []).join(', '), verCc: !!(x.cc || []).length,
+    asunto: x.asunto || '', texto: x.texto || '', ia: !!x.ia, adjuntos: x.adjuntos || [], error: x.que === 'dudoso' ? '' : x.error || '', peticion: crypto.randomUUID() };
+  supabase.rpc('mt_correo_escribir_visto', { p_envio: envio });
+  CO.crNoSalieron = CO.crNoSalieron.filter(y => y !== x);
+  crEscGuardar(); crRepintar(); crEscPintar(true);
+}
+
+/* Deslizar con el dedo (24/12: hasta hoy el gesto solo existía en la maqueta antigua). A la derecha archiva y a la
+   izquierda va a la papelera; pasado un tercio del ancho se hace al soltar, con «Deshacer». El fondo dice qué pasará. */
+{
+  let sw = null;
+  const accion = (h, dx) => {
+    const c = crMano(h);
+    if (dx > 0) return c === 'archivados' ? { a: '', t: 'Sacar de Archivados', i: 'bandeja' } : { a: 'archivados', t: 'Archivar', i: 'archivo' };
+    return c === 'papelera' ? { a: '', t: 'Sacar de la Papelera', i: 'bandeja' } : { a: 'papelera', t: 'Papelera', i: 'papelera' };
+  };
+  const limpiar = s => { s.fondo?.remove(); s.fila.style.transform = s.fila.style.transition = ''; s.fila.classList.remove('cr-desliza'); };
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || VISTA !== 'correo' || !CO.real || !crMarcas() || CO.crSel.size) return;
+    const fila = e.target.closest?.('#vista .co-fila[data-id]'), h = fila && crHiloDe(fila.dataset.id);
+    if (h) sw = { fila, h, x0: e.clientX, y0: e.clientY, dx: 0, id: e.pointerId };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+    if (!sw.fondo){
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ sw = null; return; }   // es scroll
+      if (Math.abs(dx) < 12) return;
+      try { sw.fila.setPointerCapture(e.pointerId); } catch {}
+      sw.fondo = document.createElement('div'); sw.fondo.className = 'cr-swfondo'; sw.fondo.setAttribute('aria-hidden', 'true');
+      Object.assign(sw.fondo.style, { top: sw.fila.offsetTop + 'px', left: sw.fila.offsetLeft + 'px', width: sw.fila.offsetWidth + 'px', height: sw.fila.offsetHeight + 'px' });
+      sw.fila.before(sw.fondo); sw.fila.classList.add('cr-desliza');
+    }
+    sw.dx = dx;
+    const x = accion(sw.h, dx), lado = dx > 0 ? 'der' : 'izq';
+    if (sw.lado !== lado){ sw.lado = lado; sw.fondo.className = `cr-swfondo ${lado}${x.a === 'papelera' ? ' rojo' : ''}`; sw.fondo.innerHTML = `${crIco(x.i)}<span>${x.t}</span>`; }
+    sw.fondo.classList.toggle('listo', Math.abs(dx) > sw.fila.offsetWidth / 3);
+    sw.fila.style.transform = `translateX(${dx}px)`;
+  });
+  const fin = async e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const s = sw; sw = null; if (!s.fondo) return;
+    CO.trasSwipe = true; setTimeout(() => { CO.trasSwipe = false; }, 350);
+    const ancho = s.fila.offsetWidth, va = e.type === 'pointerup' && Math.abs(s.dx) > ancho / 3;
+    s.fila.style.transition = 'transform .16s ease-out';
+    s.fila.style.transform = va ? `translateX(${s.dx > 0 ? ancho : -ancho}px)` : '';
+    await new Promise(ok => setTimeout(ok, 170));
+    // Si crMover ha preguntado y se ha dicho que no (o «Solo mirar»), la fila vuelve a su sitio.
+    try { if (va) await crMover([s.h.id], accion(s.h, s.dx).a); } finally { limpiar(s); }
+  };
+  document.addEventListener('pointerup', fin);
+  document.addEventListener('pointercancel', fin);
+  // Tras deslizar no se abre el correo (el dedo «hace clic» al soltar).
+  document.addEventListener('click', e => { if (CO.trasSwipe && e.target.closest?.('.co-fila')){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
 
 // ---------- Idealista: ¿se ha respondido? ----------
 const crConf = h => { const c = crMarcas()?.confirmar?.[h.id]; return c && !crRespondido(h) ? c : null; };
@@ -15488,7 +15939,7 @@ function crBandeja(){
           <input id="crbusca" type="search" value="${esc(CO.realBusca || '')}" placeholder="${ph}" aria-label="${ph}" title="${ideal ? ph : 'Palabras sueltas, o de:, para:, asunto:, en:carpeta, tiene:adjunto, es:no-leido, es:sin-responder'}" autocomplete="off" spellcheck="false" data-cr="busca">
         </div></div>
         ${crListaCab()}
-        ${ideal ? crConfTira() : ''}
+        ${ideal ? crConfTira() : crNoSalieronHTML()}
         <div class="co-lscroll ${crSelIds().length ? 'cr-haysel' : ''}" role="listbox" aria-label="${ideal ? 'Mensajes de idealista' : 'Correos'}">${crListaFilas()}</div>
       </div>
       <div class="panel co-lector" aria-live="polite" data-crmarco-de="${esc(abierto?.id || '')}">${abierto ? crDetalle(abierto, false) : '<div class="vacio">Elige un correo para verlo aquí.</div>'}</div>
@@ -15660,6 +16111,7 @@ function coPintarReal(){
         <div class="co-ctrl">
           ${crEnBorrador() ? '<span class="co-ej cr-sombra" tabindex="0" title="El asistente prepara la respuesta y la deja aquí y en Borradores. Solo sale cuando alguien del equipo le da a Enviar.">Borradores · los envía el equipo</span>'
             : '<span class="co-ej cr-sombra" tabindex="0" title="El asistente lee vuestro correo y prepara la respuesta que daría, pero no envía nada ni toca vuestro buzón.">Modo sombra · no se envía nada</span>'}
+          ${enBandeja && crEscribePuede() ? `<button type="button" class="cbtn cr-nuevo" data-cr="escribir" data-v="nuevo" title="Correo nuevo (N)">${crIco('lapiz')}<span>Escribir</span></button>` : ''}
           ${crVe() ? '<button type="button" class="cbtn sec" data-cr="pegar">Pegar un correo</button>' : ''}
           <button type="button" class="cr-ayuda" data-cr="atajos" title="Atajos de teclado (?)" aria-label="Atajos de teclado">?</button>
           ${esSimplia() && !OP.activo ? `<label class="co-chip co-cliente" title="Equipo de Simplia: ves todos los clientes">Cliente
@@ -16347,6 +16799,9 @@ function crAyudaAtajos(){
       <dt><kbd>Esc</kbd></dt><dd>Quitar la búsqueda o cerrar</dd>
       <dt><kbd>V</kbd></dt><dd>Respuesta debajo o al lado</dd>
       <dt><kbd>C</kbd></dt><dd>Copiar la respuesta propuesta (con la firma)</dd>
+      <dt><kbd>N</kbd></dt><dd>Correo nuevo</dd>
+      <dt><kbd>R</kbd> <kbd>A</kbd> <kbd>F</kbd></dt><dd>Responder, responder a todos, reenviar</dd>
+      <dt><kbd>M</kbd></dt><dd>Mover a una carpeta</dd>
       <dt><kbd>U</kbd></dt><dd>Marcar como leído o no leído</dd>
       <dt><kbd>X</kbd></dt><dd>Seleccionar o quitar de la selección</dd>
       <dt><kbd>E</kbd></dt><dd>Archivar</dd>
@@ -16391,7 +16846,7 @@ document.addEventListener('keydown', e => {
     // la persona estuviera con su respuesta (quería quitar una foto). Ahora Supr solo
     // actúa desde la lista (la fila con el foco o los marcados con casilla).
     if (k === 'delete' && !fila && !sel.length){
-      if (h) coAviso('Para mandar este correo a la papelera, usa el botón «Papelera» de arriba.');
+      if (h) coAviso('Para mandar este correo a la papelera, usa el botón de la papelera, arriba.');
       return;
     }
     const ids = sel.length ? sel : fila ? [fila.dataset.id] : h ? [h.id] : [];
@@ -16402,6 +16857,14 @@ document.addEventListener('keydown', e => {
     else if (k === 'e') crMover(ids, crEnIdealista() && CO.realIdCarp === 'archivados' ? '' : 'archivados');
     else crMover(ids, 'papelera');
   }
+  // 24/12: M mover, R responder, A a todos, F reenviar, N correo nuevo (como en la Oficina).
+  else if (!e.repeat && crMarcas() && !crEnIdealista() && /^[mM]$/.test(e.key) && (h || crSelIds().length)){
+    e.preventDefault(); crMenuMover($('#cocuerpo .cr-selbar [data-cr="mover-menu"]') || $('#cocuerpo .cr-barra [data-cr="mover-menu"]'));
+  }
+  else if (!e.repeat && !crEnIdealista() && /^[rRaAfF]$/.test(e.key) && h && crEscribePuede(h)){
+    e.preventDefault(); crEscribir({ r: 'responder', a: 'todos', f: 'reenviar' }[e.key.toLowerCase()], h.id);
+  }
+  else if (!e.repeat && !crEnIdealista() && /^[nN]$/.test(e.key) && crEscribePuede()){ e.preventDefault(); crEscribir('nuevo'); }
   else if (e.key === 'i' || e.key === 'I'){ e.preventDefault(); irA(crEnIdealista() ? 'correo' : 'idealista'); }
   else if (e.key === 'Escape' && CO.realBusca){ e.preventDefault(); CO.realBusca = ''; coPintarReal(); }
   else if ((e.key === 'v' || e.key === 'V') && h?.borrador){ e.preventDefault(); CO.vista = CO.vista === 'lado' ? 'arriba' : 'lado'; coGuardarVista(); coPintarReal(); }
@@ -16424,7 +16887,7 @@ document.addEventListener('keydown', e => {
 
 // Clics y cambios de la vista real (un solo oyente, se pone una vez).
 // Botones del correo que cambian algo: con el candado cerrado se ven, pero no hacen nada.
-const CR_CAMBIAN = new Set(['m-archivar','m-papelera','m-devolver','copiaryabrir','confresp',
+const CR_CAMBIAN = new Set(['tarea','escribir','m-archivar','m-papelera','m-devolver','copiaryabrir','confresp',
   'bo-enviar','bo-deshacer','bo-sisalio','bo-reenviar','bo-guardar','bo-descartar','bo-quitarfoto','bo-fotosvolver',
   'pegar','pegar-ir','respondido','tope','clave']);
 if (!window.__crOyentes){
@@ -16447,6 +16910,11 @@ if (!window.__crOyentes){
     if (que === 'm-leido' || que === 'm-noleido') return crMarcarLeido(crIdsAccion(el), que === 'm-leido');
     if (que === 'm-archivar') return crMover(crIdsAccion(el), 'archivados');
     if (que === 'm-papelera') return crMover(crIdsAccion(el), 'papelera');
+    if (que === 'tarea') return crTareaMarcar(el.dataset.id, true);
+    if (que === 'mover-menu') return crMenuMover(el);
+    if (que === 'mas-menu') return crMenuMas(el);
+    if (que === 'escribir') return crEscribir(el.dataset.v, el.dataset.id);
+    if (que === 'nosalio') return crNoSalioAbrir(el.dataset.id);
     if (que === 'm-devolver') return crMover(crIdsAccion(el), '');
     if (que === 'm-noespam') return crNoEsSpam(crIdsAccion(el));
     if (que === 'hilo'){ const id = el.dataset.id;
@@ -16515,20 +16983,7 @@ if (!window.__crOyentes){
       return coAviso(ok ? 'Respuesta copiada. Pégala en el chat de idealista y, cuando la envíes, márcala como respondida.' : 'No se ha podido copiar: selecciona el texto y cópialo a mano.');
     }
     // 18/11 noche: marcar o desmarcar como respondido (SQL 107). Lo ve todo el equipo.
-    if (que === 'respondido'){
-      const h = (CO.real.hilos || []).find(x => x.id === el.dataset.id); if (!h) return;
-      const si = el.dataset.v === '1';
-      el.disabled = true;
-      const { error } = await supabase.rpc('mt_correo_marcar_respondido', { p_slug: CO.real.slug, p_hilo: h.id, p_respondido: si });
-      el.disabled = false;
-      if (error){ crSonar('error'); return coAviso('No se ha podido guardar: ' + (error.message || 'error')); }
-      h.respondido = si ? { en: new Date().toISOString(), quien: USUARIO_EMAIL, como:'mano' } : null;
-      if (si && crMarcas()?.confirmar) delete crMarcas().confirmar[h.id];
-      crSonar('hecho');
-      coAviso(si ? 'Marcado como respondido.' : 'Vuelve a estar sin responder.');
-      if ($('#modal').style.display === 'block' && $('#mbox .co-det')) crAbrirVentana(h.id);
-      return coPintarReal();
-    }
+    if (que === 'respondido') return crRespondidoMarcar(el.dataset.id, el.dataset.v === '1', el);
     if (que === 'tope'){
       const tope = Math.round(Number($('#crtope')?.value));
       if (!(tope >= 1 && tope <= 1000)) return coAviso('El tope tiene que ser un número entre 1 y 1000.');
@@ -17768,48 +18223,6 @@ function coEnlazar(){
     const b = $('#cobusca'); if (b){ e.preventDefault(); b.focus(); b.select(); }
   });
 
-  /* Deslizar con el dedo (solo pantallas táctiles): el fondo dice qué pasará;
-     pasado un tercio del ancho, se hace al soltar (y se puede deshacer). */
-  let sw = null;
-  $('#vista').addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch' || VISTA !== 'correo') return;
-    const fila = e.target.closest('.co-fila'); if (!fila) return;
-    sw = { fila, caja: fila.parentElement, x0: e.clientX, y0: e.clientY, dx: 0, activo: false, id: e.pointerId };
-  });
-  $('#vista').addEventListener('pointermove', e => {
-    if (!sw || e.pointerId !== sw.id) return;
-    const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
-    if (!sw.activo){
-      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ sw = null; return; }   // es scroll
-      if (Math.abs(dx) < 12) return;
-      sw.activo = true; try { sw.fila.setPointerCapture(e.pointerId); } catch {}
-      sw.fila.style.transition = 'none';
-    }
-    sw.dx = dx;
-    const acc = dx > 0 ? CO.deslizar.der : CO.deslizar.izq;
-    sw.caja.dataset.acc = acc; sw.caja.classList.toggle('der', dx > 0); sw.caja.classList.toggle('izq', dx < 0);
-    sw.caja.classList.toggle('listo', Math.abs(dx) > sw.fila.offsetWidth / 3 && acc !== 'nada');
-    sw.fila.style.transform = `translateX(${dx}px)`;
-  });
-  const finSwipe = e => {
-    if (!sw || e.pointerId !== sw.id) return;
-    const { fila, caja, dx, activo } = sw; sw = null;
-    if (!activo) return;
-    CO.trasSwipe = true; setTimeout(() => { CO.trasSwipe = false; }, 350);
-    const acc = dx > 0 ? CO.deslizar.der : CO.deslizar.izq, ancho = fila.offsetWidth;
-    fila.style.transition = 'transform .15s ease';
-    if (Math.abs(dx) > ancho / 3 && acc !== 'nada'){
-      fila.style.transform = `translateX(${dx > 0 ? ancho : -ancho}px)`;
-      setTimeout(() => coMover([Number(fila.dataset.id)], acc, false), 160);
-    } else {
-      fila.style.transform = '';
-      setTimeout(() => { caja.classList.remove('der', 'izq', 'listo'); delete caja.dataset.acc; }, 160);
-    }
-  };
-  $('#vista').addEventListener('pointerup', finSwipe);
-  $('#vista').addEventListener('pointercancel', finSwipe);
-  // Tras deslizar no se abre el correo (el dedo «hace clic» al soltar).
-  $('#vista').addEventListener('click', e => { if (CO.trasSwipe && e.target.closest('.co-fila')){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 
   /* Arrastrar un correo de la lista a una carpeta (también Archivados y Papelera). */
   $('#vista').addEventListener('dragstart', e => {
