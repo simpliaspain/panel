@@ -1671,7 +1671,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_agenda_calendario_guardar: a => { const c = PX.centros.find(x => x.clave === a?.p_clave); if (c) c.calendario = !!a.p_url; return { ok: true }; },
 
     // Correo: el buzón de la demo ya está conectado; se puede cambiar la contraseña, conectar otro o desconectar (solo en esta pestaña)
-    mt_panel_correo_estado: () => ({ ok: true, modulo: true, puede: true, buzones: PX.buzones.map(b => ({ ...b, leido_en: b.estado === 'conectado' ? iso(Date.now() - 80000) : null })) }),
+    mt_panel_correo_estado: () => ({ ok: true, modulo: true, puede: true, tope: PEQUIPO ? 3 : 1, buzones: PX.buzones.map(b => ({ ...b, leido_en: b.estado === 'conectado' ? iso(Date.now() - 80000) : null })) }),
     mt_panel_correo_auto: () => ({ ok: true, abierto: false }),
     mt_panel_correo_conectar: a => {
       let b = PX.buzones.find(x => x.email === a?.p_email);

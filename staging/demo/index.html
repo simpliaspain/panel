@@ -4310,6 +4310,8 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .pco .acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .pco-buzon{padding:12px 0 0;margin-top:12px;border-top:1px solid var(--linea)}
 .pco-buzon:first-of-type{border-top:0;margin-top:4px;padding-top:0}
+.pco-tope{margin-top:16px!important;padding-top:14px;border-top:1px solid var(--linea);max-width:none!important}
+.pco-tope .pl-enlace{font-size:inherit}
 .pco-cab{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .pco-cab b{overflow-wrap:anywhere}
 .pco-pill{display:inline-flex;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--fondo-hueco);color:var(--tinta-suave);white-space:nowrap}
@@ -5709,7 +5711,7 @@ html:has(#modal[style*="block"] .ch){overflow:hidden}
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=f23e37c4a2"></script>
+<script src="demo-datos.js?v=d612887013"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -11349,7 +11351,7 @@ const pcoIco = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14
 const PCO_ERR = {
   sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.', sin_acceso: 'No tienes acceso a esta empresa.',
   sin_permiso: 'Solo quien administra la cuenta puede conectar el correo.', plan: 'El agente de correo va en los planes Individual y Equipo.',
-  buzon: 'Ese buzón ya no está. Recarga la página.', demasiados: 'Has hecho muchas comprobaciones seguidas. Espera unos minutos.',
+  buzon: 'Ese buzón ya no está. Recarga la página.', tope: 'Tu plan no incluye más buzones.', demasiados: 'Has hecho muchas comprobaciones seguidas. Espera unos minutos.',
   red: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.'
 };
 // Proveedores: lo que se rellena en «Datos del servidor». «d» es el dominio del correo.
@@ -11441,7 +11443,10 @@ function pcoCaja(d, co){
            <button class="cbtn" type="button" data-pco="quitar" data-id="${esc(b.id)}">Desconectar</button>`}</div>` : ''}
     </div>`;
   }).join('');
-  const otro = puede && bs.length < 5 ? '<div class="acc"><button type="button" class="pl-enlace" data-pco="abrir">Conectar otro buzón</button></div>' : '';
+  // 694: los que incluye el plan (sin número en A medida: siempre se puede añadir). Al llegar, se dice y no se ofrece.
+  const tope = 'tope' in d ? d.tope : 5, cabe = tope == null || conClave.length < tope;
+  const otro = !puede ? '' : cabe ? '<div class="acc pco-otro"><button type="button" class="cbtn sec" data-pco="abrir">Conectar otro buzón</button></div>'
+    : `<p class="pl-meta pco-tope">Tu plan incluye ${tope === 1 ? 'un buzón' : `${nf.format(tope)} buzones`}.${PL.info?.plan === 'centro' ? ' <button type="button" class="pl-enlace" data-pl="irplan" data-marca="red">Con Equipo puedes conectar más</button>' : ''}</p>`;
   return caja(estado, filas + otro + pcaCaja());   // + «Cómo salen las respuestas» (entregas/2026-12-03-correo-auto)
 }
 
@@ -25458,7 +25463,7 @@ const ASIS_TEMAS = [
   { t: 'Cambiar la firma de los correos', re: /\bfirmas?\b/, va: 'correo', txt: `La firma se añade sola al enviar. Desde el panel no se puede cambiar: ${ASIS_ESCRIBE} con la nueva y la ponemos.` },
   { t: 'Cambiar mi nombre o el nombre de la empresa', re: /(cambi|correg|mal).*(mi nombre|mi usuario|mi correo de acceso|nombre de (la|mi) empresa)/, txt: `Eso lo cambiamos nosotros: ${ASIS_ESCRIBE} con el dato nuevo.` },
   { t: 'Conectar tu correo', re: /(conect|vincul|configur|anad|otro|activ|cambi).*(correo|buzon|gmail)|(correo|buzon|gmail).*(conect|vincul|imap|smtp)|(cambi|poner|nueva).*(contrasena|clave).*(correo|buzon)|^(?!.*no (me )?(ha )?lleg).*((correo|buzon).*(contrasena|clave)|(contrasena|clave) (de|del|de mi) (correo|buzon))|imap|smtp|no (me )?(llega|entra)n? .*correo(?!.*(contrasena|clave|invitacion))/, va: 'correo', g: 'correo',
-    pasos: () => [`Entra en ${asisCorreoDonde()}.`, 'Pon el correo y su contraseña y pulsa «Conectar». Si ya está conectado, ahí mismo cambias la contraseña, lo compruebas o lo desconectas.', 'Con Gmail hace falta una «contraseña de aplicación».'], acc: asisCorreoAj },
+    pasos: () => [`Entra en ${asisCorreoDonde()}.`, 'Pon el correo y su contraseña y pulsa «Conectar». Si ya está conectado, ahí mismo cambias la contraseña, lo compruebas o lo desconectas.', 'Para añadir otro, pulsa «Conectar otro buzón». Si no sale, ya tienes todos los que incluye tu plan.', 'Con Gmail hace falta una «contraseña de aplicación».'], acc: asisCorreoAj },
   { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: () => !plCorreoDelPlan(), no: 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.', accNo: () => asisIr('plan', 'Plan y uso'),
     txt: 'En Configuración › Correo ves cuántas respuestas ha preparado hoy el asistente y su tope. Al llegar, deja de escribir borradores hasta mañana.', acc: () => asisAj('correo') },
   { t: 'Cambiar las fotos o los documentos que adjunta', re: /(foto|documento|pdf|adjunt|dossier).*(respuesta|correo|asistente|cambi|anad|subir|quitar|borrar|manda|envia)|(cambi|anad|subir|quitar|borrar|donde).*(foto|documento|pdf|adjunt|dossier)/, va: 'correo',
