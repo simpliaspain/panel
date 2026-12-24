@@ -156,10 +156,10 @@ await caso('Si no se puede guardar, vuelve a sin leer', async () => {
 /* 23/12 (SQL 653): lo leído llega al buzón solo donde está encendido, y el panel dice lo que pasa de verdad. */
 for (const encendido of [false, true]) await caso('Leído al buzón, ' + (encendido ? 'encendido' : 'apagado'), async () => {
   const S = servidor(CINCO); S.alBuzon = encendido; const p = await entrar(S); await p.abrir('a');
-  const cartel = () => p.$('#cocuerpo .co-lector .cr-solopanel');
+  const pie = async () => { await p.boton('mas-menu'); const t = p.$('#crmenu .cr-menup').textContent; p.$('#crmenu').cerrar(); return t; };
   const aviso = () => (p.w.document.body.textContent.match(/Marcado como (?:no )?leído[^.]*\.(?: Solo en el panel\.)?/g) || []).pop();
-  comprobar('el cartel del correo', [cartel().textContent, /«No leído»/.test(cartel().title), /vuestro buzón no cambia/.test(cartel().title)],
-    encendido ? ['Leído: también en el buzón', true, false] : ['Solo en el panel', false, true]);
+  comprobar('«Más» dice qué cambia en el buzón', await pie(),
+    encendido ? 'Lo que leéis cambia también en vuestro buzón. Las carpetas, solo en el panel.' : 'Los cambios de este correo se guardan solo en el panel.');
   await p.ev("crMarcarLeido(['b'], true)"); await espera(30); comprobar('al marcar leído', aviso(), encendido ? 'Marcado como leído.' : 'Marcado como leído. Solo en el panel.');
   await p.ev("crMarcarLeido(['b'], false)"); await espera(30); comprobar('al marcar no leído', aviso(), 'Marcado como no leído. Solo en el panel.');
   comprobar('al equipo de Simplia no se le dice que marca el buzón', p.ev("(() => { const a = OP.activo; OP.activo = true; try { return crMarcasDe({ al_buzon: true }).alBuzon; } finally { OP.activo = a; } })()"), false);
@@ -184,7 +184,7 @@ await caso('Mover, papelera y «No es spam»', async () => {
   const S = servidor(CINCO), p = await entrar(S);
   p.$('#cocuerpo .co-carp[data-id="nuevos"]').click(); await espera(20);
   await p.abrir('c');
-  const sel = p.$('#cocuerpo .co-lector select[data-cr="mover"]'); sel.value = 'clientes'; sel.dispatchEvent(new p.w.Event('change', { bubbles: true })); await espera(30);
+  await p.boton('mover-menu'); [...p.w.document.querySelectorAll('#crmenu button[data-i]')].find(b => b.textContent.includes('Clientes actuales')).click(); await espera(30);
   comprobar('mover a otra carpeta abre el siguiente', [p.abierto(), S.mover], ['d', [['c', 'clientes']]]);
   await p.boton('m-papelera');
   comprobar('la papelera también', p.abierto(), 'e');

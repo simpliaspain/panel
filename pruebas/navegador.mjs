@@ -71,6 +71,10 @@ async function seccion(nombre, fn){
   catch (e){ MAL++; console.log(`  FALLO la pantalla se ha roto: ${e.message}`); }
   finally { clearTimeout(reloj); }
 }
+// 24/12: los menús del panel (crMenu) y su pregunta (crPreguntar), como los usa una persona
+const opciones = p => [...p.w.document.querySelectorAll('#crmenu button[data-i]')];
+const elegir = async (p, texto) => { const b = opciones(p).find(x => x.textContent.includes(texto)); if (!b) throw new Error(`el menú no tiene «${texto}»: ${opciones(p).map(x => x.textContent.trim()).join(' · ')}`); b.click(); await espera(30); };
+const masDelChat = async (p, sitio = '#pdetalle') => { p.$(sitio + ' [data-ch="mas"]').click(); await espera(20); };
 // Un error que el panel deja escapar en segundo plano (un refresco que
 // revienta) es un fallo del panel. Sin esto, Node cerraba el proceso
 // entero a mitad de batería y no se veía el resumen.
@@ -1064,7 +1068,7 @@ await seccion('Demo · alguien escribe por primera vez con el panel abierto', as
   fila?.click();
   await espera(80);
   comprobar('su conversación se abre con su nombre, no con el número de WhatsApp',
-    textoDe(p, '#mbox .dcab h2').includes('Carmen'), true);
+    textoDe(p, '#mbox .ch-cab h2').includes('Carmen'), true);
   comprobar('y «Llamar» marca con el prefijo internacional',
     [...p.w.document.querySelectorAll('#mbox a[href^="tel:"]')].every(a => a.getAttribute('href') === 'tel:+34699999999'), true);
   await cerrarLimpio(p);
@@ -1084,8 +1088,44 @@ await seccion('Demo · «Ver conversación» desde el Embudo abre a ESA persona'
   await espera(1300);
   comprobar('se ve Conversaciones', !!p.$('#pconvs'), true);
   comprobar('con la conversación de Persona 8, no la de antes',
-    textoDe(p, '#pdetalle .dcab h2').includes('Persona 8'), true);
+    textoDe(p, '#pdetalle .ch-cab h2').includes('Persona 8'), true);
   await cerrarLimpio(p);
+});
+
+await seccion('Conversaciones · el refresco no cierra lo que se está leyendo', async () => {
+  limpiarDemo();
+  const [ANA, LUIS] = PERSONAS.map(x => x.user_ref), antes = MENSAJES, MSG = {
+    [ANA]: [{ papel: 'human', contenido: 'Hola, soy Ana y busco despacho', cuando: ahora() }, { papel: 'ai', contenido: 'Claro, ¿para cuántas personas?', cuando: ahora() }],
+    [LUIS]: [{ papel: 'human', contenido: 'Buenas, soy Luis', cuando: ahora() }] };
+  let cae = false;
+  const p = await entrarCliente(1400, async (fn, a) => /^mt_mensajes_contacto2?$/.test(fn) ? cae ? { __fallo: 'red' } : (MSG[a.p_user_ref] || []).map(m => ({ ...m })) : rpcDemo(fn, a));
+  const det = () => textoDe(p, '#pdetalle'), msgs = () => p.$('#pdetalle .ch-msgs'), tic = async () => { p.ev('void tic30()'); await espera(150); };
+  const abre = async ref => { p.$(`.pers[data-c="${ref}"]`).click(); await espera(60); };
+  pararReloj(p); await ir(p, 'convs'); await abre(ANA);
+  const columna = msgs(), primera = columna.children[1];
+  await tic();
+  comprobar('tras el refresco, la conversación sigue abierta, en el mismo elemento', /soy Ana y busco despacho/.test(det()) && msgs() === columna, true);
+  comprobar('sin cambios, no se rehace ningún mensaje', msgs().children[1] === primera, true);
+  comprobar('la fila de Ana sigue marcada en la lista', !!p.$(`.pers.on[data-c="${ANA}"]`), true);
+  const caja = p.$('#wa-txt'); caja.focus(); caja.value = 'Os espero el'; caja.dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  MSG[ANA].push({ papel: 'human', contenido: 'Somos cuatro, para enero', cuando: ahora() }); await tic();
+  comprobar('escribiéndole, su mensaje nuevo entra igual', /Somos cuatro, para enero/.test(det()) && /soy Ana y busco despacho/.test(det()), true);
+  comprobar('y la caja sigue siendo la misma, con lo escrito y el foco', p.$('#wa-txt') === caja && caja.value + '|' + (p.w.document.activeElement === caja), 'Os espero el|true');
+  comprobar('las burbujas de antes no se rehacen', msgs().children[1] === primera, true);
+  caja.blur(); escribir(p.w, caja, '');
+  cae = true; await tic(); cae = false;
+  comprobar('sin red, la conversación se queda como estaba', /Somos cuatro, para enero/.test(det()), true);
+  await p.ev('refrescar()'); await espera(150);
+  comprobar('el botón ⟳ tampoco la cierra', /soy Ana y busco despacho/.test(det()), true);
+  RETRASO = fn => /^mt_mensajes_contacto/.test(fn) ? 80 : 0;
+  p.$(`.pers[data-c="${LUIS}"]`).click(); p.ev('void tic30()'); await espera(300);
+  comprobar('un refresco a mitad de abrir no pisa a nadie', /soy Luis/.test(det()) && !/soy Ana/.test(det()), true);
+  p.$(`.pers[data-c="${ANA}"]`).click(); p.$(`.pers[data-c="${LUIS}"]`).click(); await espera(300);
+  comprobar('cambiando rápido de persona, gana la última', /soy Luis/.test(det()) + '|' + /soy Ana/.test(det()) + '|' + p.ev('ABIERTO'), 'true|false|' + LUIS);
+  RETRASO = () => 0;
+  await ir(p, 'latido'); await ir(p, 'convs'); await espera(100);
+  comprobar('al volver a la pestaña, sigue la que se estaba leyendo', /soy Luis/.test(det()), true);
+  MENSAJES = antes; await cerrarLimpio(p);
 });
 
 await seccion('Demo · «Abrir en Embudo» abre la ficha aunque la red vaya lenta', async () => {
@@ -1095,7 +1135,7 @@ await seccion('Demo · «Abrir en Embudo» abre la ficha aunque la red vaya lent
   p.$(`.pers[data-c="${PERSONAS[1].user_ref}"]`).click();
   await espera(60);
   RETRASO = fn => fn === 'mt_sincronizar' ? 900 : 0;
-  p.$('#verembudo').click();
+  await masDelChat(p); await elegir(p, 'Abrir en Leads');
   await espera(1300);
   comprobar('se abre la ficha de Persona 8 en la columna', textoDe(p, '#pficha .fcab h2').includes('Persona 8'), true);
   comprobar('y no en la ventana del móvil encima del ordenador', p.$('#modal').style.display === 'block', false);
@@ -1230,13 +1270,15 @@ await seccion('Conversaciones · Formularios', async () => {
 
 // 02/12 (usuario): debajo de la caja de WhatsApp, qué hace el asistente al escribir el equipo (SQL 262).
 await seccion('WhatsApp · la caja dice cuánto se calla el asistente', async () => {
-  for (const [valor, patron] of [[240, /deja de contestar a \S+ durante 4 horas/], [90, /durante 1 h 30 min/], [0, /sigue contestando/], [undefined, /durante unas horas/]]){
+  for (const [valor, patron] of [[240, /deja de contestarle 4 horas/], [90, /deja de contestarle 1 h 30 min/], [0, /sigue contestando/], [undefined, /deja de contestarle unas horas/]]){
     const rpc = (fn, a) => fn === 'mt_mi_pausa_humano' ? (valor === undefined ? { __fallo: 'sinfuncion' } : valor) : rpcCliente(fn, a);
     const p = await entrarCliente(1400, rpc);
     await ir(p, 'convs');
     p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
     await espera(120);
-    comprobar(`con ${valor === undefined ? 'la función sin instalar' : valor + ' min'}: «${patron.source.replace(/\\S\+/, 'X')}»`, patron.test(leerTexto(p, '#wa-nota')), true);
+    comprobar('sin escribir nada, dice quién contesta', leerTexto(p, '#wa-nota'), 'Contesta el asistente');
+    escribir(p.w, p.$('#wa-txt'), 'Hola'); await espera(20);
+    comprobar(`con ${valor === undefined ? 'la función sin instalar' : valor + ' min'}, al escribir: «${patron.source}»`, patron.test(leerTexto(p, '#wa-nota')), true);
     p.w.close();
   }
 });
@@ -1348,13 +1390,13 @@ await seccion('Demo · textos de la conversación', async () => {
   await ir(p, 'convs');
   p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
   await espera(80);
-  comprobar('la pausa automática dice cuándo vuelve, sin «vuelve hasta»',
-    // De noche la pausa acaba al día siguiente: «vuelve a responderle el 2 dic…».
-    /vuelve a responderle (a las|el )/.test(textoDe(p, '#pdetalle')) && !/vuelve hasta/.test(textoDe(p, '#pdetalle')), true);
+  comprobar('la pausa automática dice hasta cuándo contesta el equipo, y se puede quitar',
+    // De noche la pausa acaba al día siguiente: «hasta el 2 dic…».
+    /^Contestáis vosotros hasta (las|el) /.test(leerTexto(p, '#wa-nota')) + '|' + leerTexto(p, '#wa-nota + button'), 'true|Reactivar');
   comprobar('los saltos de línea del mensaje se conservan',
     p.$('#pdetalle .btxt')?.textContent, 'Tenemos:\nSala A\nSala B');
   comprobar('«Llamar» marca con +34',
-    p.$('#pdetalle .dacc a[href^="tel:"]')?.getAttribute('href'), 'tel:+34600000007');
+    p.$('#pdetalle .ch-acc a[href^="tel:"]')?.getAttribute('href'), 'tel:+34600000007');
   await cerrarLimpio(p);
 });
 
@@ -1365,10 +1407,12 @@ await seccion('Conversación · escribirle por WhatsApp o por correo', async () 
   p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click();
   await espera(80);
   const wa = p.$('#pdetalle #dwa');
+  await masDelChat(p);
   comprobar('sale «WhatsApp» en la cabecera y «Abrir en Leads» dentro de «Más»',
-    !!wa && !!p.$('#pdetalle .dmas .dmenu #verembudo') && wa.closest('.dacc') === p.$('#pdetalle #verembudo').closest('.dacc'), true);
+    !!wa?.closest('.ch-acc') && opciones(p).some(x => x.textContent.includes('Abrir en Leads')), true);
+  p.w.document.getElementById('crmenu').cerrar();
   comprobar('los iconos dicen qué hacen al lector de pantalla',
-    p.ev(`[...document.querySelectorAll('#pdetalle .dacc .ico')].every(x => !!x.getAttribute('aria-label'))`), true);
+    p.ev(`[...document.querySelectorAll('#pdetalle .ch-ib')].length > 3 && [...document.querySelectorAll('#pdetalle .ch-ib')].every(x => !!x.getAttribute('aria-label'))`), true);
   comprobar('abre el chat con su número, con prefijo', wa?.getAttribute('href'), 'https://wa.me/34600000007');
   comprobar('en otra pestaña', wa?.getAttribute('target'), '_blank');
   comprobar('sin correo, no sale «Correo»', !p.$('#pdetalle #dmail'), true);
@@ -1377,11 +1421,11 @@ await seccion('Conversación · escribirle por WhatsApp o por correo', async () 
   comprobar('con correo, «Correo» abre el correo con su dirección',
     p.$('#pdetalle #dmail')?.getAttribute('href'), 'mailto:p8@empresa.es');
   // Alguien del chat de la web: sin teléfono ni correo.
-  const h = p.ev(`htmlDetalle('h8imro4xgx68', [], false)`);
+  const h = p.ev(`chCab('h8imro4xgx68')`);
   comprobar('sin teléfono ni correo, no sale ninguno de los dos', /id="dwa"|id="dmail"/.test(h), false);
-  comprobar('pero sí «Abrir en Leads»', /id="verembudo"/.test(h), true);
+  comprobar('pero sí «Más»', /data-ch="mas"/.test(h), true);
   // Un identificador de WhatsApp que no es un teléfono (@lid) no da enlace.
-  const h2 = p.ev(`htmlDetalle('123456789012345@lid', [], false)`);
+  const h2 = p.ev(`chCab('123456789012345@lid')`);
   comprobar('un @lid de WhatsApp no da un enlace roto', /wa\.me/.test(h2), false);
   comprobar('un correo normal vale para «Correo»', p.ev(`correoValido('ana.lopez+info@empresa.es')`), true);
   comprobar('uno con «?cc=» no (abriría el borrador con otros destinatarios)',
@@ -1789,9 +1833,15 @@ await seccion('Cliente · campana de avisos (SQL 593)', async () => {
   p.$('#avisos').click(); await espera(60);
   comprobar('al pulsarla se abre la lista', p.w.document.querySelectorAll('#avp-caja .avp-fila').length, 3);
   comprobar('lo que viene de fuera va como texto', /Respuesta a <b>Olga<\/b>/.test(leerTexto(p, '#avp-caja')) && !p.$('#avp-caja small b'), true);
-  p.$('#avp-caja [data-avp="borrar"][data-id="13"]').click(); await espera(60);
+  p.$('#avp-caja [data-avp="ver"][data-id="11"]').click(); await espera(60);
+  comprobar('al tocar uno se despliega ahí mismo, con lo que se puede hacer',
+    [...p.w.document.querySelectorAll('#avp-caja .avp-fila.on .avp-acc .cbtn')].map(b => b.textContent).join(' · '), 'Escribir · Llamar · Ya contactado · Luego');
+  p.$('#avp-caja [data-avp="ver"][data-id="13"]').click(); await espera(120);
+  comprobar('y solo hay uno desplegado', p.w.document.querySelectorAll('#avp-caja .avp-fila.on').length + '|' + p.$('#avp-caja .avp-fila.on')?.dataset.fila, '1|13');
+  p.$('#avp-caja [data-avp="borrar"][data-id="13"]').click(); await espera(260);
   comprobar('borrar uno lo quita de la lista y de la base', p.w.document.querySelectorAll('#avp-caja .avp-fila').length === 2 && AVISOS.borrados.includes(13), true);
   comprobar('y baja el número', leerTexto(p, '#avisos-n'), '2');
+  comprobar('y se abre el siguiente, sin volver a pulsar', p.$('#avp-caja .avp-fila.on')?.dataset.fila, '12');
   p.$('#avp-caja [data-avp="ir"][data-id="12"]').click(); await espera(350);
   comprobar('un aviso de lead abre el lead en Leads', p.$('nav button[data-v="embudo"]')?.classList.contains('on') && !!p.$('#crm-cajon.on #f_notas'), true);
   comprobar('y la lista se cierra', !!p.$('#avp-caja'), false);
@@ -1802,10 +1852,12 @@ await seccion('Cliente · campana de avisos (SQL 593)', async () => {
   p.$('main')?.click(); await espera(40);
   comprobar('un clic fuera cierra la lista', !!p.$('#avp-caja'), false);
   p.$('#avisos').click(); await espera(40);
-  p.$('#avp-caja [data-avp="todos"]').click(); await espera(80);
-  comprobar('«Borrar todos» la deja vacía y sin número', /No tienes nada pendiente/.test(leerTexto(p, '#avp-caja')) && p.$('#avisos-n').hidden && AVISOS.borrados.includes('todos'), true);
+  p.$('#avp-caja [data-avp="todos"]').click(); await espera(30);
+  comprobar('«Quitar todos» pregunta antes', !!p.$('#crpreg') && !AVISOS.borrados.includes('todos'), true);
+  p.$('#crpreg [data-si]').click(); await espera(80);
+  comprobar('«Quitar todos» la deja vacía y sin número', /No tienes nada pendiente/.test(leerTexto(p, '#avp-caja')) && p.$('#avisos-n').hidden && AVISOS.borrados.includes('todos'), true);
   p.$('#avp-caja [data-avp="ajustes"]').click(); await espera(400);
-  comprobar('«Ajustes» lleva a Configuración › Avisos al móvil', p.$('[data-aj="movil"]')?.classList.contains('on') && !!p.$('#aj-movil .panel h3'), true);
+  comprobar('«Ajustes» lleva a Configuración › Avisos', p.$('[data-aj="avisos"]')?.classList.contains('on') && !!p.$('#aj-movil h3'), true);
   comprobar('sin un navegador que pueda, lo dice', /no puede recibir avisos|pantalla de inicio/.test(leerTexto(p, '#aj-movil')), true);
   comprobar('lo informativo, apagado por defecto', p.$('#aj-movil [data-avptipo="lead_nuevo"]')?.checked, false);
   const c = p.$('#aj-movil [data-avptipo="lead_nuevo"]'); c.checked = true; c.dispatchEvent(new p.w.Event('change', { bubbles: true })); await espera(80);
@@ -1836,7 +1888,7 @@ await seccion('Cliente · tocar una notificación del móvil (SQL 593)', async (
   comprobar('y enseña la lista de lo que queda', !!p.$('#avp-caja .avp-fila[data-id], #avp-caja .avp-fila'), true);
   p.w.close();
   p = await entrarConEnlace('#avisos=movil');
-  comprobar('el aviso de prueba lleva a Configuración › Avisos al móvil', p.$('[data-aj="movil"]')?.classList.contains('on'), true);
+  comprobar('el aviso de prueba lleva a Configuración › Avisos', p.$('[data-aj="avisos"]')?.classList.contains('on') && !!p.$('#aj-movil'), true);
   p.w.close();
   p = await entrarConEnlace('#aviso=21&t=otra-empresa');
   comprobar('de otra empresa, sin ser del equipo: lo dice y pinta el Latido', latidoPintado(p), true);
@@ -1849,7 +1901,8 @@ await seccion('Cliente · sin el SQL 593: sin campana ni pestaña', async () => 
   await espera(TIC);
   comprobar('sin las funciones, la campana no sale', p.$('#avisos').hidden, true);
   await ir(p, 'ajustes'); await espera(200);
-  comprobar('ni la pestaña Avisos al móvil', !!p.$('[data-aj="movil"]'), false);
+  p.$('[data-aj="avisos"]').click(); await espera(150);
+  comprobar('ni los avisos al móvil, pero sí los correos de la empresa', !!p.$('#aj-movil') + '|' + !!p.$('#ea0'), 'false|true');
   AVISOS.falta = false; p.w.close();
 });
 
@@ -1936,7 +1989,7 @@ await seccion('Revisión 22/12 · WhatsApp: un mensaje no sale dos veces ni se p
   p.w.supabase.functions.invoke = async (n, o) => { env.push(o.body); return new Promise(r => { suelta = r; }); };
   escribir(p.w, p.$('#wa-txt'), 'Hola, te llamo'); p.$('#wa-env').click(); await espera(30);
   MENSAJES[ref].push({ papel: 'human', contenido: 'escribe mientras sale', cuando: ahora() }); await espera(TIC * 3);
-  comprobar('si se repinta mientras sale, «Enviar» sigue parado', p.$('#wa-env').disabled, true);
+  comprobar('si se repinta mientras sale, se sigue viendo saliendo, con la caja libre', p.$('#wa-env').getAttribute('aria-busy') + '|' + p.$('#wa-txt').value, 'true|');
   p.$('#wa-env').click(); await espera(20);
   comprobar('y pulsar otra vez no lo manda dos veces', env.length, 1);
   suelta({ data: null, error: { name: 'FunctionsFetchError', message: 'Failed to send a request to the Edge Function' } }); await espera(60);
@@ -1986,6 +2039,7 @@ await seccion('Revisión 22/12 · lo que no se guarda, se dice', async () => {
   limpiarDemo();
   let p = await entrarCliente(1400, async (fn, a) => fn === 'mt_guardar_ajustes' ? SINRED : rpcDemo(fn, a));
   await ir(p, 'ajustes'); await espera(150);
+  p.$('[data-aj="avisos"]').click(); await espera(120);
   const i = p.$('#ea0'); i.value = 'nuevo@empresa.es'; i.dispatchEvent(new p.w.Event('input', { bubbles: true }));
   await ir(p, 'latido'); await espera(300);
   comprobar('Configuración: salir con un cambio que no se guarda', /Configuración no se ha guardado/.test(leerTexto(p, '#cotoast')), true);
@@ -2063,8 +2117,8 @@ await seccion('Panel 10 · WhatsApp sin la función publicada', async () => {
   const p = await entrarCliente(1400); let abierto = []; p.w.open = u => { abierto.push(u); return null; };
   p.w.fetch = async () => ({ status: 404 });
   await ir(p, 'convs'); p.$(`.pers[data-c="${PERSONAS[0].user_ref}"]`).click(); await espera(60);
-  comprobar('lo dice debajo de la caja', /Se abre el WhatsApp de la empresa/.test(leerTexto(p, '#wa-nota')), true);
-  INVOCADAS.length = 0; escribir(p.w, p.$('#wa-txt'), 'Hola & adiós');
+  INVOCADAS.length = 0; escribir(p.w, p.$('#wa-txt'), 'Hola & adiós'); await espera(20);
+  comprobar('al escribir, lo dice encima de la caja', /Se abre el WhatsApp de la empresa/.test(leerTexto(p, '#wa-nota')), true);
   p.$('#wa-env').click();
   comprobar('abre WhatsApp al momento, con el texto', abierto.length === 1 && /^https:\/\/wa\.me\/\d+\?text=Hola%20%26%20adi/.test(abierto[0]), true);
   comprobar('no llama a la función y la caja se vacía', INVOCADAS.length + '|' + p.$('#wa-txt').value, '0|');

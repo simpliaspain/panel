@@ -149,87 +149,9 @@ const tic = () => typeof tic30 === 'function' ? tic30()
 
 // Como tras entrar con una cuenta que puede escribir.
 TENANT = { slug:'oficinasya', nombre:'Oficinas YA!', rol:'admin', puede_escribir:true };
-const detalle = () => $$('pdetalle')?.innerHTML || '';
 
-console.log('\n=== Conversaciones: el refresco automático ===');
-VISTA = 'convs';
-await pintarConvs();
-await abrir(ANA);
-const nodoAntes = $$('pdetalle');
-comprobar('se abre la conversación de Ana', detalle().includes('soy Ana y busco despacho'), true);
-
-await tic();
-comprobar('tras el refresco, la conversación SIGUE abierta',
-  detalle().includes('soy Ana y busco despacho'), true);
-comprobar('y no ha vuelto a «Elige a alguien»',
-  /Elige a alguien/.test(detalle()), false);
-comprobar('la columna es el mismo elemento (no se ha recreado)',
-  $$('pdetalle') === nodoAntes, true);
-comprobar('la fila de Ana sigue marcada en la lista',
-  ($$('pconvs')?.innerHTML || '').includes(`class="pers on" data-c="${ANA}"`), true);
-
-console.log('\n=== Un mensaje nuevo entra sin cerrar nada ===');
-MSGS[ANA].push({ papel:'human', contenido:'Somos cuatro, para enero', cuando:ahora() });
-await tic();
-comprobar('el mensaje nuevo aparece', detalle().includes('Somos cuatro, para enero'), true);
-comprobar('y lo anterior sigue ahí', detalle().includes('soy Ana y busco despacho'), true);
-
-console.log('\n=== Sin cambios no se repinta ===');
-const htmlAntes = detalle();
-const gcajaAntes = $$('gcaja');
-await tic();
-comprobar('si nada ha cambiado, la columna no se toca',
-  $$('gcaja') === gcajaAntes && detalle() === htmlAntes, true);
-
-console.log('\n=== Lo que está a medio hacer no se borra ===');
-$$('gcaja').innerHTML = '<div class="gopc">¿Cuánto tiempo quieres que el asistente no le responda?</div>';
-const gcaja = $$('gcaja');
-MSGS[ANA].push({ papel:'ai', contenido:'Perfecto, te paso precios', cuando:ahora() });
-await tic();
-comprobar('con «Parar al asistente» abierto, el refresco espera',
-  $$('gcaja') === gcaja && gcaja.innerHTML.includes('gopc'), true);
-gcaja.innerHTML = '';
-await tic();
-comprobar('al cerrarlo, el refresco vuelve a traer lo nuevo',
-  detalle().includes('te paso precios'), true);
-
-console.log('\n=== Un fallo de red no vacía la conversación ===');
-FALLA.add('mt_mensajes_contacto');
-await tic();
-comprobar('sin red, la conversación se queda como estaba',
-  detalle().includes('te paso precios'), true);
-FALLA.delete('mt_mensajes_contacto');
-
-console.log('\n=== El botón ⟳ tampoco la cierra ===');
-await refrescar();
-comprobar('tras pulsar ⟳ sigue abierta', detalle().includes('soy Ana y busco despacho'), true);
-
-console.log('\n=== Cambiar rápido de persona ===');
-RETRASO[ANA] = 60;
-const pA = abrir(ANA);
-const pL = abrir(LUIS);
-await Promise.all([pA, pL]);
-comprobar('gana la ÚLTIMA elegida aunque la otra tarde más',
-  detalle().includes('soy Luis') && !detalle().includes('soy Ana'), true);
-comprobar('ABIERTO apunta a Luis', ABIERTO, LUIS);
-RETRASO = {};
-
-console.log('\n=== Un refresco a mitad de abrir no pisa a nadie ===');
-RETRASO[ANA] = 60;
-const pA2 = abrir(ANA);
-await tic();               // llega mientras Ana se está cargando
-await pA2;
-comprobar('se queda Ana, la que se pidió', detalle().includes('soy Ana'), true);
-RETRASO = {};
-
-console.log('\n=== Volver a la pestaña ===');
-VISTA = 'latido';
-VISTA = 'convs';
-await pintarConvs();
-await espera(5);
-await Promise.resolve();
-comprobar('al volver, sigue la conversación que se estaba leyendo',
-  detalle().includes('soy Ana'), true);
+// 24/12: la conversación abierta se prueba en navegador.mjs («Conversaciones · el refresco no cierra lo que se está
+// leyendo»), con una página completa: el chat cambia burbujas sueltas y este DOM mínimo no sabe hacerlo.
 
 console.log('\n=== Leads: la ficha abierta en el cajón ===');
 // Desde el 01/12 Leads es una sola lista (#crm-tabla) y la ficha va en el

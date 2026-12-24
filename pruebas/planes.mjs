@@ -255,6 +255,11 @@ const cx = async (p, id, ms = 150) => { if (p.$('#cx-lista')) return clic(p, p.$
 const filasCx = p => p.ev('cxFilas().map(f => f.id).join()');
 const llamo = fn => LLAMADAS.filter(x => x[0] === fn);
 
+const CREDITOS_PLANES = { gratis: { creditos_mes: 3000 }, centro: { creditos_mes: 5000 }, red: { creditos_mes: 30000 }, a_medida: { creditos_mes: null } };
+const ESCALONES = [5000, 10000, 15000].map((c, n) => ({ creditos: c, precio_mes_eur: [45, 55, 65][n] }));
+const cr = (usados, limite, d) => ({ creditos: limite, creditos_usados: usados, creditos_quedan: limite == null ? null : Math.max(0, limite - usados),
+  desglose: d, creditos_planes: CREDITOS_PLANES, escalones: ESCALONES, tarifa: { conversacion: 100, correo_borrador: 10, correo_clasificar: 1 } });
+
 await seccion('A medida con el chat de la web encendido: sale Chat web', async () => {
   const p = await entrar(cliente({ plan: 'a_medida', auto: false, chat: 'todos' }));
   comprobar('sale en el menú', visibles(p), 'chatweb,conexiones');
@@ -1029,10 +1034,6 @@ await seccion('10d: Plan y uso al agotar las conversaciones: sin «Pasar a…» 
 });
 
 // Créditos de IA (SQL 360, 03/12/2026): lo que devuelve mt_plan_uso con el 360 instalado.
-const CREDITOS_PLANES = { gratis: { creditos_mes: 3000 }, centro: { creditos_mes: 5000 }, red: { creditos_mes: 30000 }, a_medida: { creditos_mes: null } };
-const ESCALONES = [5000, 10000, 15000].map((c, n) => ({ creditos: c, precio_mes_eur: [45, 55, 65][n] }));
-const cr = (usados, limite, d) => ({ creditos: limite, creditos_usados: usados, creditos_quedan: limite == null ? null : Math.max(0, limite - usados),
-  desglose: d, creditos_planes: CREDITOS_PLANES, escalones: ESCALONES, tarifa: { conversacion: 100, correo_borrador: 10, correo_clasificar: 1 } });
 await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desglose', async () => {
   const d = { conversaciones: { veces: 30, creditos: 3000 }, correo: { veces: 40, clasificados: 60, creditos: 460 }, resto: { veces: 2, creditos: 20 } };
   const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', creditos: cr(3480, 10000, d) }));
@@ -1741,15 +1742,15 @@ await seccion('Tu equipo (Equipo): ver, cambiar acceso e invitar', async () => {
   p.w.close();
 });
 
-await seccion('Configuración › General: Resumen por correo (SQL 531)', async () => {
+await seccion('Configuración › Avisos: Resumen por correo (SQL 531)', async () => {
   const prueba = async (estado, puede) => {
     const c = cliente({ plan: 'centro', estado: 'confirmada' }), base = c.rpc;
     let st = { ok: true, tipo: estado, activo: true, cuando: 'El día 1 de cada mes a las 9:00', para: ['ana@gratis.es', 'luis@gratis.es'], puede_cambiar: puede };
     c.rpc = (fn, a) => fn === 'mt_resumen_estado' ? (LLAMADAS.push([fn, a]), st)
       : fn === 'mt_resumen_ajustar' ? (LLAMADAS.push([fn, a]), st = { ...st, activo: a.p_activo }) : base(fn, a);
     const p = await entrar(c);
-    p.ev("AJ_TAB = 'general'");
     await clic(p, p.$('nav button[data-v="ajustes"]'), 200);
+    await clic(p, p.$('[data-aj="avisos"]'), 200);
     return p;
   };
   let p = await prueba('mensual', true);

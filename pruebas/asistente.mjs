@@ -139,7 +139,7 @@ const LISTA = [
   ['quién ha pedido hablar con una persona', /aviso/, { ...AUTO(/Nora/), chat: /Nora/ }],
   // avisos
   ['como activo los avisos en el movil', /Recibir avisos en este móvil/], ['no me llegan las notificaciones al móvil', /bloqueados/], ['hay app para el iphone', /Añadir a pantalla de inicio/], ['donde esta la campana de avisos', /campana/],
-  ['cómo cambio el resumen diario por correo', /«Resumen por correo»/, { free: /va en los planes/ }], ['a qué correo llegan los avisos', /Avisos del servicio/],
+  ['cómo cambio el resumen diario por correo', /«Resumen por correo»/, { free: /va en los planes/ }], ['a qué correo llegan los avisos', /Avisos › «Correos para avisos»/],
   // conexiones y agenda
   ['cómo conecto slack', /Enviar prueba/, AUTO(NO)], ['como conecto mi crm hubspot', /CRM/, { free: NO, individual: NO }], ['se puede conectar con nexudus', /Pedir conexión/, AUTO(NO)],
   ['como conecto google calendar', /calendario/, { free: NO, individual: /dirección secreta iCal/, equipo: /dirección secreta iCal/ }], ['quiero añadir la visita a mi calendario', /pulsa la visita/], ['cómo cancelo una visita', /Reagendar/],
@@ -165,7 +165,7 @@ const LISTA = [
   // sueltas, como las escribe la gente
   ['no puedo entrar', /Has olvidado/], ['enséñame cómo mover un lead', /Mover a/], ['qué significa atrasado', /«Atrasados» \(se pasó/], ['que es un lead', /Un lead es/], ['el bot dice que el precio es otro', /Avisar de un fallo/, AUTO(/Corregir/)],
   ['quiero que el asistente deje de escribir a un cliente', /Parar al asistente/, { free: NO }], ['un señor me dice que ya no quiere que le escribamos más', /Parar al asistente/, { free: NO }], ['quiero hablar yo con el cliente', /respuesta rápida/, { free: NO }], ['quién viene mañana', /Mañana no hay/], ['tengo alguna cita el jueves', /^El jueves.* (no hay|hay 1)/],
-  ['cuántos mensajes ha contestado el asistente', /tiempo de respuesta/], ['que es lo que mas preguntan', /lo que más preguntan/], ['me llegan demasiados avisos', /a qué horas no quieres/], ['cómo quito los avisos por la noche', /a qué horas no quieres/], ['no quiero recibir tantos correos', /Avisos del servicio/],
+  ['cuántos mensajes ha contestado el asistente', /tiempo de respuesta/], ['que es lo que mas preguntan', /lo que más preguntan/], ['me llegan demasiados avisos', /a qué horas no quieres/], ['cómo quito los avisos por la noche', /a qué horas no quieres/], ['no quiero recibir tantos correos', /los correos a los que avisamos y el resumen/, { free: /los correos a los que avisamos\./ }],
   ['leads perdidos', /1 lead perdido: Pedro Gil/], ['quién no tiene siguiente paso', /sin siguiente paso: /], ['teléfono de Marta Sanz', /Marta Sanz[\s\S]*600 ?00 ?00 ?03/], ['dame los datos de Luis', /Luis Gómez/], ['cómo marco que ha firmado', /Mover a/], ['cómo apunto cuánto paga', /cuánto paga/],
   ['cómo elimino a un usuario', NO, { equipo: /Invitar a alguien/ }], ['quiero llamar a un lead', /«Llamar»/], ['funciona en instagram', /no llegan al panel/, { free: NO, individual: NO }], ['sugerencia para mejorar el panel', /Avisar de un fallo/], ['ayuda', /Te digo cómo/], ['qué tal va todo', /para hoy/],
   ['mandar un whatsapp a todos los leads', /de uno en uno/], ['crear una campaña', /de uno en uno/], ['el asistente entiende audios', /entiende los audios/], ['cambiar el idioma del panel', /solo en español/], ['quiero otro número de whatsapp', /WhatsApp/, { free: NO }], ['cómo busco un correo', /Buscar en el correo/, SIN_CORREO],
