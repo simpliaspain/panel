@@ -5384,9 +5384,9 @@ button.cq-q:hover b{color:var(--pulso-texto)}
 .cr-enviada{background:var(--azul-tenue);border-color:var(--azul-borde)}
 .cr-equipo .cr-acc2{margin-top:8px}
 #crescr{position:fixed;right:24px;bottom:0;z-index:900;display:flex;flex-direction:column;width:min(600px,calc(100vw - 48px));height:min(640px,calc(100dvh - 88px));border:1px solid var(--marco);border-bottom:0;border-radius:12px 12px 0 0;background:var(--blanco);box-shadow:0 12px 40px rgba(12,15,20,.18)}
-#crescr header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 20px;border-bottom:1px solid var(--linea)}
-#crescr header h3{margin:0;font-size:16px}
-#crescr header .cerrar{position:static;margin:0}
+#crescr .esc-cab{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 20px;border-bottom:1px solid var(--linea)}
+#crescr .esc-cab h3{margin:0;font-size:16px}
+#crescr .esc-cab .cerrar{position:static;margin:0}
 .esc-cuerpo{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:0 20px 12px}
 .esc-l{display:flex;align-items:center;gap:12px;margin:0;border-bottom:1px solid var(--linea)}
 .esc-l span{flex:0 0 52px;font-size:13px;font-weight:600;color:var(--gris)}
@@ -5401,9 +5401,9 @@ button.cq-q:hover b{color:var(--pulso-texto)}
 .esc-a .cr-ico{width:14px;height:14px;flex:none}
 .esc-a > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .esc-a button{width:28px;height:28px;border:0;border-radius:6px;background:transparent;font-size:16px;color:var(--gris);cursor:pointer}
-#crescr footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--linea)}
-#crescr footer .cbtn{min-height:40px;padding:0 16px;font-size:14px}
-#crescr footer [data-esc="enviar"]{background:var(--pulso);border-color:var(--pulso);color:#fff;font-weight:600}
+#crescr .esc-pie{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--linea)}
+#crescr .esc-pie .cbtn{min-height:40px;padding:0 16px;font-size:14px}
+#crescr .esc-pie [data-esc="enviar"]{background:var(--pulso);border-color:var(--pulso);color:#fff;font-weight:600}
 .esc-cuerpo .cr-firma{margin-bottom:10px}
 .esc-cred{font-weight:400;color:var(--gris)}
 .esc-tirar{margin-left:auto}
@@ -5425,7 +5425,7 @@ button.cq-q:hover b{color:var(--pulso-texto)}
   .cr-menu button{min-height:48px;font-size:16px}
   .cr-menut{padding:12px 10px 8px;font-size:14px;color:var(--tinta)}
   #crescr{inset:var(--vv-arriba,0px) 0 auto;width:auto;height:var(--vv-alto,100dvh);border:0;border-radius:0}
-  #crescr header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  #crescr .esc-cab{padding-top:calc(12px + env(safe-area-inset-top,0px))}
   body.con-crescr{overflow:hidden}
 }
 @media(prefers-reduced-motion:no-preference){ .cr-menu{animation:crmenu .12s ease-out} @keyframes crmenu{from{opacity:0;transform:translateY(4px)}} }
@@ -15856,7 +15856,7 @@ function crEscPintar(foco){
   document.body.classList.add('con-crescr');
   const tit = { nuevo: 'Correo nuevo', responder: 'Responder', todos: 'Responder a todos', reenviar: 'Reenviar' }[x.tipo], bz = crBuzonesEscribe();
   const h = x.hilo ? crHiloDe(x.hilo) : null, pide = h && x.tipo !== 'reenviar' && String(crTextoDe(crUltimoSerio(h)) || '').trim().length >= 20;
-  v.innerHTML = `<header><h3>${tit}</h3><button type="button" class="cerrar" data-esc="cerrar" aria-label="Cerrar">×</button></header>
+  v.innerHTML = `<div class="esc-cab"><h3>${tit}</h3><button type="button" class="cerrar" data-esc="cerrar" aria-label="Cerrar">×</button></div>
     <div class="esc-cuerpo">
       ${bz.length > 1 && x.tipo === 'nuevo' ? `<label class="esc-l"><span>De</span><select data-ese="buzon">${bz.map(b => `<option ${b.email === x.buzon ? 'selected' : ''}>${esc(b.email)}</option>`).join('')}</select></label>` : ''}
       <label class="esc-l"><span>Para</span><input data-ese="para" type="text" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.para)}" ${x.ocupada ? 'readonly' : ''}></label>
@@ -15869,9 +15869,9 @@ function crEscPintar(foco){
       ${crEscFirma(x.ia)}
       ${x.tipo === 'nuevo' ? '' : `<p class="co-para">${x.tipo === 'reenviar' ? 'Debajo va el correo que reenvías.' : 'Debajo va el correo al que respondes.'}</p>`}
     </div>
-    <footer><button type="button" class="cbtn" data-esc="enviar" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'enviar' ? 'Enviando…' : 'Enviar'}</button>
+    <div class="esc-pie"><button type="button" class="cbtn" data-esc="enviar" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'enviar' ? 'Enviando…' : 'Enviar'}</button>
       ${pide ? `<button type="button" class="cbtn sec" data-esc="ia" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'ia' ? 'Redactando…' : 'Que lo redacte el asistente <span class="esc-cred">· 10 créditos</span>'}</button>` : ''}
-      <button type="button" class="cr-b esc-tirar" data-esc="tirar" ${x.ocupada ? 'disabled' : ''} aria-label="Descartar" title="Descartar">${crIco('papelera')}</button></footer>`;
+      <button type="button" class="cr-b esc-tirar" data-esc="tirar" ${x.ocupada ? 'disabled' : ''} aria-label="Descartar" title="Descartar">${crIco('papelera')}</button></div>`;
   if (foco){ const q = x.tipo === 'nuevo' || x.tipo === 'reenviar' ? '[data-ese="para"]' : '[data-ese="texto"]'; const el = v.querySelector(q); el?.focus({ preventScroll: true }); if (el?.tagName === 'TEXTAREA') el.setSelectionRange(0, 0); }
 }
 // La firma, sin la línea de la IA si el texto lo ha escrito una persona.

@@ -5384,9 +5384,9 @@ button.cq-q:hover b{color:var(--pulso-texto)}
 .cr-enviada{background:var(--azul-tenue);border-color:var(--azul-borde)}
 .cr-equipo .cr-acc2{margin-top:8px}
 #crescr{position:fixed;right:24px;bottom:0;z-index:900;display:flex;flex-direction:column;width:min(600px,calc(100vw - 48px));height:min(640px,calc(100dvh - 88px));border:1px solid var(--marco);border-bottom:0;border-radius:12px 12px 0 0;background:var(--blanco);box-shadow:0 12px 40px rgba(12,15,20,.18)}
-#crescr header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 20px;border-bottom:1px solid var(--linea)}
-#crescr header h3{margin:0;font-size:16px}
-#crescr header .cerrar{position:static;margin:0}
+#crescr .esc-cab{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 20px;border-bottom:1px solid var(--linea)}
+#crescr .esc-cab h3{margin:0;font-size:16px}
+#crescr .esc-cab .cerrar{position:static;margin:0}
 .esc-cuerpo{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:0 20px 12px}
 .esc-l{display:flex;align-items:center;gap:12px;margin:0;border-bottom:1px solid var(--linea)}
 .esc-l span{flex:0 0 52px;font-size:13px;font-weight:600;color:var(--gris)}
@@ -5401,9 +5401,9 @@ button.cq-q:hover b{color:var(--pulso-texto)}
 .esc-a .cr-ico{width:14px;height:14px;flex:none}
 .esc-a > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .esc-a button{width:28px;height:28px;border:0;border-radius:6px;background:transparent;font-size:16px;color:var(--gris);cursor:pointer}
-#crescr footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--linea)}
-#crescr footer .cbtn{min-height:40px;padding:0 16px;font-size:14px}
-#crescr footer [data-esc="enviar"]{background:var(--pulso);border-color:var(--pulso);color:#fff;font-weight:600}
+#crescr .esc-pie{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--linea)}
+#crescr .esc-pie .cbtn{min-height:40px;padding:0 16px;font-size:14px}
+#crescr .esc-pie [data-esc="enviar"]{background:var(--pulso);border-color:var(--pulso);color:#fff;font-weight:600}
 .esc-cuerpo .cr-firma{margin-bottom:10px}
 .esc-cred{font-weight:400;color:var(--gris)}
 .esc-tirar{margin-left:auto}
@@ -5425,7 +5425,7 @@ button.cq-q:hover b{color:var(--pulso-texto)}
   .cr-menu button{min-height:48px;font-size:16px}
   .cr-menut{padding:12px 10px 8px;font-size:14px;color:var(--tinta)}
   #crescr{inset:var(--vv-arriba,0px) 0 auto;width:auto;height:var(--vv-alto,100dvh);border:0;border-radius:0}
-  #crescr header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  #crescr .esc-cab{padding-top:calc(12px + env(safe-area-inset-top,0px))}
   body.con-crescr{overflow:hidden}
 }
 @media(prefers-reduced-motion:no-preference){ .cr-menu{animation:crmenu .12s ease-out} @keyframes crmenu{from{opacity:0;transform:translateY(4px)}} }
@@ -7391,6 +7391,7 @@ function avpDetalle(a){
   return pie(avpBot('ir', id, 'Abrir', true), avpInforma(a) && avpBot('borrar', id, 'Quitar'));
 }
 function avpDetCorreo(a, id, pie){
+  if (CO.realEstado === 'sin' && AVP.buscando !== id) return avpNota('Ya no hay ningún correo conectado.') + pie(avpBot('borrar', id, 'Quitar', true));
   if (!CO.real || CO.real.slug !== crSlug() || (!avpHilo(a) && AVP.buscando === id))
     return (CO.realEstado === 'error' ? avpNota('No se han podido leer los correos.') : '<p class="avp-dice cr-txtcarga">Leyendo el correo…</p>') + pie(avpBot('ir', id, 'Abrir', true));
   const h = avpHilo(a);
@@ -7416,7 +7417,7 @@ async function avpVer(id){
     AVP.buscando = Number(id); avpPintarCaja();
     if (CO.real?.slug === crSlug()) await crSondear();   // acaba de entrar: basta con lo último
     if (!avpHilo(a)) await coCargarReal().catch(() => false);
-    AVP.buscando = null;
+    if (AVP.buscando === Number(id)) AVP.buscando = null;
     if (AVP.en === Number(id)) avpPintarCaja();
     return;
   }
@@ -7429,8 +7430,9 @@ async function avpVer(id){
   }
 }
 // Resuelto: se va de la lista y se abre el siguiente (el de debajo o, si era el último, el de arriba).
-function avpHecho(a){
-  const id = Number(a.id), l = avpLista(), i = l.findIndex(x => Number(x.id) === id);
+function avpHecho(a, orden){
+  const id = Number(a.id); let l = avpLista(), i = l.findIndex(x => Number(x.id) === id);
+  if (i < 0 && orden){ i = orden.indexOf(id); l = orden.map(n => l.find(x => Number(x.id) === n)); }   // al enviarse ya no está en la lista
   AVP.hechos.set(id, Date.now());
   const sig = l[i + 1] || l[i - 1], abierto = AVP.en === id;
   if (abierto) AVP.en = null;
@@ -7442,7 +7444,7 @@ function avpHecho(a){
     else avpPintarCaja();
     $('#avp-caja .avp-fila.on .avp-ir, #avp-caja [data-avp="cerrar"]')?.focus({ preventScroll: true });
   };
-  if (li && !matchMedia('(prefers-reduced-motion:reduce)').matches){ li.classList.add('fuera'); setTimeout(sigue, 180); } else sigue();
+  if (li && !MOV_REDUCIDO.matches){ li.classList.add('fuera'); setTimeout(sigue, 180); } else sigue();
 }
 function avpLuegoMenu(ancla, a){
   const ya = new Date(), en = (dias, h) => { const d = new Date(ya); d.setDate(d.getDate() + dias); d.setHours(h, 0, 0, 0); return d; }, ops = [];
@@ -7493,7 +7495,7 @@ async function avpHacer(que, a, b){
     return;
   }
   const bots = [...b.parentNode.children]; bots.forEach(x => { x.disabled = true; });
-  const antes = b.textContent;
+  const antes = b.textContent, orden = avpLista().map(x => Number(x.id));
   let hecho = false;
   try {
     if (que === 'enviar'){ b.textContent = 'Enviando…'; await crEnviarPedir(hid); hecho = !!CO.crEnvios[hid]?.envio; }
@@ -7503,7 +7505,7 @@ async function avpHacer(que, a, b){
     else if (que === 'reenviar'){ await crEnvioReenviar(hid); hecho = !!CO.crEnvios[hid]?.envio || crHiloDe(hid)?.borrador?.estado === 'enviado'; }
     else if (que === 'copiar') await crCopiarYAbrir(hid, String(crUltimoDe(h).id || ''));   // al volver pregunta si se ha respondido; con el sí, la base cierra el aviso
   } finally { bots.forEach(x => { x.disabled = false; }); b.textContent = antes; }
-  if (hecho) avpHecho(a);
+  if (hecho) avpHecho(a, orden);
 }
 // A dónde lleva cada aviso (ir_a lo pone la base: {v, hilo | ref | lead | aj}).
 async function avpIr(a){
@@ -7712,7 +7714,7 @@ async function avpProbar(btn){
   // 21/12: dice lo que pasa en cada momento: «Enviando…» al tocar (así se sabe que el toque ha llegado),
   // si Supabase lo ha puesto en la cola y, después, si el aviso ha salido de verdad hacia el móvil.
   const n = AVP.prueba = (AVP.prueba || 0) + 1, slug = TENANT?.slug;
-  const sigue = () => AVP.prueba === n && !!$('#aj-movil') && AJ_TAB === 'movil' && !document.querySelector('#vista .aj2.aj-lista') && TENANT?.slug === slug;
+  const sigue = () => AVP.prueba === n && !!$('#aj-movil') && AJ_TAB === 'avisos' && !document.querySelector('#vista .aj2.aj-lista') && TENANT?.slug === slug;
   const poner = t => { const m = $('#msgavpm'); if (m && AVP.prueba === n) m.textContent = t; };
   btn.disabled = true; poner('Enviando…');
   let sub = null, antes = {};
@@ -12653,6 +12655,7 @@ function navVolver(e){
   const hoja = $('#tbHoja'), otra = document.querySelector('dialog[open]:not(#tbHoja)');
   if (document.querySelector('.cr-confv, #ses-velo, #fac-velo')) return navReponer();
   if ($('#crmenu')){ navReponer(); return $('#crmenu').cerrar(); }
+  if (CO.crEsc){ navReponer(); return crEscCerrar(); }
   if (hoja){ navReponer(); return tbCerrar(hoja); }
   if (AVP.abierta){ navReponer(); return avpAbrirCaja(false); }
   if (otra){ navReponer(); return otra.close(); }
@@ -14530,6 +14533,7 @@ async function coCargarReal(){
     crJuntarSueltos();
     crVistoBase(slug);
     CO.realEstado = 'ok';
+    if (CO.crEsc && CO.crEsc.slug !== slug){ crEscSoltar(); crEscPintar(); }
     coBadge();
     return true;
   } catch (e) { CO.real = null; CO.realEstado = 'error'; return false; }
@@ -14645,7 +14649,7 @@ async function crTareaMarcar(id, hecha){
 const crTareaHTML = h => !crTareaViva(h) ? '' : `<section class="co-msg cr-equipo" aria-label="Tarea para el equipo">
   <div class="co-msgt">Tarea para el equipo</div>
   <div class="cr-eqlista">${crEquipo(h).length > 1 ? `<ul>${crEquipo(h).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : `${esc(crEquipo(h)[0])}.`}</div>
-  ${crVe() ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="tarea" data-id="${esc(h.id)}">Hecha</button></div>` : ''}
+  ${crVe() && crMarcas()?.tareasOk ? `<div class="cr-acc2"><button class="cbtn sec" type="button" data-cr="tarea" data-id="${esc(h.id)}">Hecha</button></div>` : ''}
 </section>`;
 // 23/11: la carpeta elegida a mano (SQL 120) manda sobre la del asistente.
 function crCarpetaDe(h){
@@ -14792,7 +14796,7 @@ function crLista(){
    carpeta elegida a mano es de la empresa y manda sobre la del asistente.
    Archivados y Papelera solo esconden el correo aquí. ---------- */
 const crMarcas = () => CO.real?.marcas || null;
-const crMarcasDe = d => ({ desde: d.desde, tareas: d.tareas || {}, leidos: d.leidos || {}, carpetas: d.carpetas || {}, confirmar: d.confirmar || {}, alBuzon: d.al_buzon === true && !OP.activo });   // el equipo de Simplia no marca nada en el buzón (653)
+const crMarcasDe = d => ({ desde: d.desde, tareas: d.tareas || {}, tareasOk: !!d.tareas, leidos: d.leidos || {}, carpetas: d.carpetas || {}, confirmar: d.confirmar || {}, alBuzon: d.al_buzon === true && !OP.activo });   // el equipo de Simplia no marca nada en el buzón (653)
 // 24/11 (SQL 145): en «Solo mirar» no se guarda nada, ni lo que se lee. Con el
 // candado cerrado manda el candado; si no, el permiso de la persona.
 const crSoloMirar = () => OP.activo && !OP.abierto;
@@ -15093,7 +15097,8 @@ function crAccionesHTML(h){
   return `<div class="cr-barra" role="toolbar" aria-label="Acciones del correo">
       <div class="cr-bg">
         ${fuera ? b('m-devolver', 'bandeja', 'Sacar de ' + crNombreCarpeta(mano, ideal))
-          : b('m-archivar', 'archivo', 'Archivar', 'E') + b('m-papelera', 'papelera', 'A la papelera', 'Supr')}
+          : (!mano && crSpamServidor(h) ? `<button type="button" class="cr-b con" data-cr="m-noespam" data-id="${id}" title="Vuelve a la bandeja y lo clasifica el asistente">${crIco('bandeja')}<span>No es spam</span></button>`
+            : b('m-archivar', 'archivo', 'Archivar', 'E')) + b('m-papelera', 'papelera', 'A la papelera', 'Supr')}
         ${ideal ? '' : b('mover-menu', 'carpeta', 'Mover a una carpeta', 'M')}
         ${b(nl ? 'm-leido' : 'm-noleido', nl ? 'leido' : 'noleido', nl ? 'Marcar como leído' : 'Marcar como no leído', 'U')}
       </div>
@@ -15152,7 +15157,6 @@ function crMenuMas(el){
   }
   if (!r) ops.push({ ico: 'leido', texto: 'Marcar como respondido', si: () => crRespondidoMarcar(h.id, true) });
   else if (r.como !== 'correo') ops.push({ ico: 'leido', texto: 'Quitar «respondido»', si: () => crRespondidoMarcar(h.id, false) });
-  if (!mano && crSpamServidor(h)) ops.push({ ico: 'bandeja', texto: 'No es spam', si: () => crNoEsSpam([h.id]) });
   if (mano && !CR_FUERA.includes(mano) && !ideal) ops.push({ ico: 'bandeja', texto: `Devolver a «${crNombreCarpeta(crCarpetaIA(h))}»`, si: () => crMover([h.id], '') });
   if (matchMedia('(hover:hover)').matches) ops.push({ ico: 'otros', texto: 'Atajos de teclado', si: crAyudaAtajos });
   const mk = crMarcas();
@@ -15322,7 +15326,7 @@ function crDetalleIdealista(h, enVentana){
             : `<button class="cbtn sec" type="button" data-cr="copiar" data-id="${esc(h.id)}">Copiar respuesta</button>`}
         </div>
         ${crConfHTML(h)}
-        ${crTareaViva(h) ? `<div class="co-alerta cr-ideq"><b>Tarea para el equipo:</b> ${equipo.map(esc).join(' · ')}.${crVe() ? ` <button class="cr-link" type="button" data-cr="tarea" data-id="${esc(h.id)}">Hecha</button>` : ''}</div>` : ''}
+        ${crTareaViva(h) ? `<div class="co-alerta cr-ideq"><b>Tarea para el equipo:</b> ${equipo.map(esc).join(' · ')}.${crVe() && crMarcas()?.tareasOk ? ` <button class="cr-link" type="button" data-cr="tarea" data-id="${esc(h.id)}">Hecha</button>` : ''}</div>` : ''}
         <div class="co-orig">${crBorrador(bo.texto)}</div>
         ${crFotos(bo)}
         ${(bo.fotos || []).length ? `<p class="co-para">Las fotos no se copian: adjúntalas en el chat de ${esc(portalNom)}.</p>` : ''}
@@ -15757,7 +15761,7 @@ function crEnvioAviso(id, txt, deshacer){   // deshacer: true (la respuesta del 
   if (!txt) return;
   const d = document.createElement('div'); d.dataset.e = id; d.className = 'cr-envio';
   d.innerHTML = `<span>${esc(txt)}</span>${deshacer ? '<button type="button">Deshacer</button>' : ''}`;
-  d.querySelector('button')?.addEventListener('click', () => { if (typeof deshacer === 'function') return deshacer(); const x = CO.crEnvios[id]; if (x?.envio) crEnvioDeshacer(id, x.envio); });
+  d.querySelector('button')?.addEventListener('click', e => { if (typeof deshacer === 'function') return deshacer(e.currentTarget); const x = CO.crEnvios[id]; if (x?.envio) crEnvioDeshacer(id, x.envio); });
   z.append(d);
 }
 document.addEventListener('input', e => {
@@ -15770,16 +15774,20 @@ document.addEventListener('input', e => {
 /* =====================================================================
    ESCRIBIR (24/12, SQL 691): responder por libre, a todos, reenviar y correo nuevo.
    Sale por el SMTP del buzón de la empresa: [MT] Correo · Escribir (webhook mt/correo/escribir), con 10 segundos
-   para pararlo, como la respuesta del agente. Lo escrito se guarda en este navegador hasta que sale, y si no sale,
-   el servidor lo guarda también (mt_correo_escribir_pendientes) y se puede volver a abrir.
+   para pararlo, como la respuesta del agente. Reglas, para que nada salga dos veces ni se pierda:
+   · Cada correo (x) lleva su empresa, su buzón y su copia en este navegador (x.clave): lo que pasa con uno nunca toca otro.
+   · x.peticion es la misma mientras no haya una respuesta clara del servidor (x.duda): repetir no lo manda dos veces.
+   · En cuanto el servidor lo tiene, la copia de aquí se borra: manda la suya (mt_correo_escribir_pendientes).
+   · El que vuelve (parado o rechazado) con otra ventana abierta espera en la tira de arriba de la lista.
    ===================================================================== */
 const N8N_ESCRIBIR = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/correo/escribir';
 const CR_EMAIL = /^[^\s@<>()",;:\\]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 CO.crEsc = null;            // lo que se está escribiendo ahora
 CO.crLocales = {};          // conversación → lo que acaba de salir y aún no ha vuelto del buzón
 CO.crNoSalieron = [];       // correos que no salieron (los guarda el servidor)
+CO.crEscOk = null;          // empresa en la que el servidor ya sabe escribir (SQL 691); sin eso, no se ofrece
 const crBuzonesEscribe = () => (CO.real?.buzones || []).filter(b => ['borrador', 'auto'].includes(b.modo) && b.estado !== 'bloqueado');
-const crEscribePuede = h => crVe() && crBuzonesEscribe().some(b => !h || b.email === h.buzon);
+const crEscribePuede = h => crVe() && !!CO.real && CO.crEscOk === CO.real.slug && crBuzonesEscribe().some(b => !h || b.email === h.buzon);
 const crListaMail = t => String(t || '').split(/[,;\n]+/).map(x => (x.match(/<([^>]+)>/) || [, x])[1].trim()).filter(Boolean);
 const crUltimoSerio = h => [...(h.mensajes || [])].reverse().find(m => m.sentido === 'recibido') || (h.mensajes || []).at(-1) || {};
 function crDestinos(h, todos){
@@ -15792,13 +15800,33 @@ function crDestinos(h, todos){
   return { para, cc: [...new Set(resto.map(e => e.toLowerCase()))].filter(e => !para.some(x => x.toLowerCase() === e)) };
 }
 const crVariosPara = h => crDestinos(h, true).cc.length > 0;
-const crEscClave = (tipo, hilo) => `simplia:correo:nuevo:${USUARIO_EMAIL}:${CO.real?.slug}:${tipo}:${hilo || ''}`;
+const crEscRaiz = slug => `simplia:correo:nuevo:${USUARIO_EMAIL}:${slug}:`;
+const crEscClave = (slug, tipo, hilo) => `${crEscRaiz(slug)}${tipo}:${hilo || ''}`;
+const crEscAparte = slug => `${crEscRaiz(slug)}aparte:${crypto.randomUUID()}`;   // el que volvió y espera en la tira
 const crEscCaja = () => { try { return recordarSesion() && ALMACEN_SESION.getItem(CLAVE_SESION) ? localStorage : sessionStorage; } catch { return sessionStorage; } };
-function crEscGuardar(){
-  const x = CO.crEsc; if (!x) return;
-  const k = crEscClave(x.tipo, x.hilo), hay = x.texto.trim() || (x.tipo === 'nuevo' && (x.para.trim() || x.asunto.trim()));
-  if (!hay) return sxQuitarCopia(crEscCaja(), k);
-  sxGuardarCopia(crEscCaja(), k, { ...x, ocupada: undefined, error: undefined, f: Date.now() });
+const crEscHay = x => !!(x.texto.trim() || (['nuevo', 'reenviar'].includes(x.tipo) && x.para.trim()) || (x.tipo === 'nuevo' && x.asunto.trim()));
+function crEscGuardar(x = CO.crEsc){
+  if (!x) return;
+  if (!crEscHay(x)) return sxQuitarCopia(crEscCaja(), x.clave);
+  sxGuardarCopia(crEscCaja(), x.clave, { ...x, ocupada: undefined, f: Date.now() });
+}
+const crEscLeer = k => sxLeerCopia(crEscCaja(), k, { dias: 7, valida: x => typeof x.texto === 'string' && !!x.peticion });
+// Los que volvieron y esperan en la tira (menos el que está abierto).
+function crEscApartes(slug){
+  const raiz = crEscRaiz(slug) + 'aparte:'; let ks = [];
+  try { ks = Object.keys(crEscCaja()).filter(k => k.startsWith(raiz) && k !== CO.crEsc?.clave); } catch {}
+  return ks.map(k => ({ ...crEscLeer(k), clave: k })).filter(x => x.texto != null);
+}
+// Deja lo que hay abierto guardado y libera la ventana. El que se está enviando sigue su camino solo.
+function crEscSoltar(){ const x = CO.crEsc; if (!x) return; clearTimeout(crEscGuardar.t); if (x.ocupada !== 'enviar') crEscGuardar(x); CO.crEsc = null; }
+function crEscAbrir(x){ crEscSoltar(); CO.crEsc = x; crEscGuardar(x); crEscPintar(true); }
+// Vuelve un correo que no ha salido: a la ventana si está libre; si no, a la tira.
+function crEscVuelve(x, err){
+  Object.assign(x, { ocupada: '', error: err || '', peticion: crypto.randomUUID(), duda: false, clave: crEscAparte(x.slug) });
+  crEscGuardar(x);
+  if (!CO.crEsc && CO.real?.slug === x.slug && VISTA === 'correo') crEscAbrir(x);
+  else { if (crEnLista()) crRepintar(); return false; }
+  return true;
 }
 function crEscribir(tipo, id){
   if (!crPuede()) return coAviso(crSoloMirar() ? SOLO_MIRAR_AVISO : 'No puedes enviar en esta empresa.');
@@ -15809,14 +15837,17 @@ function crEscribir(tipo, id){
     const t = document.querySelector(`[data-crbo="${CSS.escape(bo.id)}"]`);
     if (t){ t.scrollIntoView({ block:'center', behavior:'smooth' }); t.focus({ preventScroll: true }); return; }
   }
-  const k = crEscClave(tipo, h?.id), copia = sxLeerCopia(crEscCaja(), k, { dias: 7, valida: x => typeof x.texto === 'string' });
+  const slug = CO.real.slug, clave = crEscClave(slug, tipo, h?.id);
+  if (CO.crEsc?.clave === clave) return crEscPintar(true);   // ya está abierto
+  const copia = crEscLeer(clave);
   const m = h ? crUltimoSerio(h) : {}, d = h && tipo !== 'reenviar' ? crDestinos(h, tipo === 'todos') : { para: [], cc: [] };
   const sin = String(m.asunto || h?.asunto || '').replace(/^\s*((re|rv|fw|fwd|rm)\s*:\s*)+/i, '').trim();
-  CO.crEsc = copia || { tipo, hilo: h?.id || null, mensaje: m.id || null, buzon: h?.buzon || crBuzonesEscribe()[0]?.email || '',
+  const x = copia ? { ...copia, slug, clave } : { slug, clave, tipo, hilo: h?.id || null, mensaje: m.id || null, buzon: h?.buzon || crBuzonesEscribe()[0]?.email || '',
     para: d.para.join(', '), cc: d.cc.join(', '), verCc: d.cc.length > 0, asunto: tipo === 'nuevo' ? '' : (tipo === 'reenviar' ? 'Fwd: ' : 'Re: ') + sin, texto: '', ia: false,
+    peticion: crypto.randomUUID(), duda: false,
     adjuntos: tipo === 'reenviar' ? (m.adjuntos || []).map((a, n) => ({ mensaje: m.id, n, nombre: a.nombre || 'adjunto', bytes: a.bytes || 0, en_linea: !!a.en_linea })).filter(a => !a.en_linea) : [] };
-  CO.crEsc.peticion = crypto.randomUUID();
-  crEscPintar(true);
+  if (x.duda) x.error = 'No sabemos si este correo llegó a salir. Pulsa Enviar: si ya salió, no se repite.';
+  crEscAbrir(x);
 }
 function crEscPintar(foco){
   const x = CO.crEsc; let v = $('#crescr');
@@ -15825,85 +15856,115 @@ function crEscPintar(foco){
   document.body.classList.add('con-crescr');
   const tit = { nuevo: 'Correo nuevo', responder: 'Responder', todos: 'Responder a todos', reenviar: 'Reenviar' }[x.tipo], bz = crBuzonesEscribe();
   const h = x.hilo ? crHiloDe(x.hilo) : null, pide = h && x.tipo !== 'reenviar' && String(crTextoDe(crUltimoSerio(h)) || '').trim().length >= 20;
-  v.innerHTML = `<header><h3>${tit}</h3><button type="button" class="cerrar" data-esc="cerrar" aria-label="Cerrar">×</button></header>
+  v.innerHTML = `<div class="esc-cab"><h3>${tit}</h3><button type="button" class="cerrar" data-esc="cerrar" aria-label="Cerrar">×</button></div>
     <div class="esc-cuerpo">
       ${bz.length > 1 && x.tipo === 'nuevo' ? `<label class="esc-l"><span>De</span><select data-ese="buzon">${bz.map(b => `<option ${b.email === x.buzon ? 'selected' : ''}>${esc(b.email)}</option>`).join('')}</select></label>` : ''}
-      <label class="esc-l"><span>Para</span><input data-ese="para" type="text" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.para)}"></label>
-      ${x.verCc ? `<label class="esc-l"><span>Copia</span><input data-ese="cc" type="text" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.cc)}"></label>`
+      <label class="esc-l"><span>Para</span><input data-ese="para" type="text" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.para)}" ${x.ocupada ? 'readonly' : ''}></label>
+      ${x.verCc ? `<label class="esc-l"><span>Copia</span><input data-ese="cc" type="text" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.cc)}" ${x.ocupada ? 'readonly' : ''}></label>`
         : '<button type="button" class="cr-link esc-cc" data-esc="cc">Añadir copia</button>'}
-      ${x.tipo === 'nuevo' ? `<label class="esc-l"><span>Asunto</span><input data-ese="asunto" type="text" maxlength="300" value="${esc(x.asunto)}"></label>` : `<p class="esc-asunto">${esc(x.asunto)}</p>`}
+      ${x.tipo === 'nuevo' ? `<label class="esc-l"><span>Asunto</span><input data-ese="asunto" type="text" maxlength="300" value="${esc(x.asunto)}" ${x.ocupada ? 'readonly' : ''}></label>` : `<p class="esc-asunto">${esc(x.asunto)}</p>`}
       ${x.error ? `<div class="co-alerta" role="alert">${esc(x.error)}</div>` : ''}
-      <textarea data-ese="texto" aria-label="Texto del correo" placeholder="Escribe aquí">${esc(x.texto)}</textarea>
+      <textarea data-ese="texto" aria-label="Texto del correo" placeholder="${x.ocupada === 'ia' ? 'Redactando…' : 'Escribe aquí'}" ${x.ocupada ? 'readonly' : ''}>${esc(x.texto)}</textarea>
       ${x.adjuntos.length ? `<div class="esc-adj">${x.adjuntos.map((a, i) => `<span class="esc-a">${crIco('clip')}<span>${esc(a.nombre)}</span><button type="button" data-esc="quitar" data-i="${i}" aria-label="Quitar ${esc(a.nombre)}">×</button></span>`).join('')}</div>` : ''}
       ${crEscFirma(x.ia)}
       ${x.tipo === 'nuevo' ? '' : `<p class="co-para">${x.tipo === 'reenviar' ? 'Debajo va el correo que reenvías.' : 'Debajo va el correo al que respondes.'}</p>`}
     </div>
-    <footer><button type="button" class="cbtn" data-esc="enviar" ${x.ocupada ? 'disabled' : ''}>Enviar</button>
+    <div class="esc-pie"><button type="button" class="cbtn" data-esc="enviar" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'enviar' ? 'Enviando…' : 'Enviar'}</button>
       ${pide ? `<button type="button" class="cbtn sec" data-esc="ia" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'ia' ? 'Redactando…' : 'Que lo redacte el asistente <span class="esc-cred">· 10 créditos</span>'}</button>` : ''}
-      <button type="button" class="cr-b esc-tirar" data-esc="tirar" aria-label="Descartar" title="Descartar">${crIco('papelera')}</button></footer>`;
+      <button type="button" class="cr-b esc-tirar" data-esc="tirar" ${x.ocupada ? 'disabled' : ''} aria-label="Descartar" title="Descartar">${crIco('papelera')}</button></div>`;
   if (foco){ const q = x.tipo === 'nuevo' || x.tipo === 'reenviar' ? '[data-ese="para"]' : '[data-ese="texto"]'; const el = v.querySelector(q); el?.focus({ preventScroll: true }); if (el?.tagName === 'TEXTAREA') el.setSelectionRange(0, 0); }
 }
 // La firma, sin la línea de la IA si el texto lo ha escrito una persona.
 const crEscFirma = ia => ia ? crFirmaHTML() : crFirmaHTML().replace(/<div class="cr-fia">[\s\S]*?<\/div>/, '');
-function crEscCerrar(){ crEscGuardar(); const hay = !!CO.crEsc?.texto.trim(); CO.crEsc = null; crEscPintar(); if (hay) coAviso('Guardado aquí: al volver a abrirlo sigue como lo dejaste.', false, 4000); }
-function crEscMal(txt, foco){ const x = CO.crEsc; if (!x) return; x.error = txt; x.ocupada = ''; crEscPintar(); crSonar('error'); $('#crescr')?.querySelector(foco || '[data-ese="texto"]')?.focus(); }
+function crEscCerrar(){
+  const x = CO.crEsc; if (!x) return;
+  const hay = crEscHay(x), saliendo = x.ocupada === 'enviar';
+  crEscSoltar(); crEscPintar();
+  if (saliendo) coAviso('Se está enviando.'); else if (hay){ coAviso('Guardado aquí: al volver a abrirlo sigue como lo dejaste.', false, 4000); if (crEnLista()) crRepintar(); }
+}
+// Algo no vale: en su ventana si sigue abierta; si no, un aviso y el correo espera en la tira.
+function crEscMal(x, txt, foco){
+  crSonar('error');
+  if (CO.crEsc !== x){ crEscVuelve(x, txt); return coAviso(`No se ha enviado el correo a ${crListaMail(x.para)[0] || 'esa persona'}. ${txt}`, false, 9000); }
+  x.error = txt; x.ocupada = ''; crEscGuardar(x); crEscPintar(); $('#crescr')?.querySelector(foco || '[data-ese="texto"]')?.focus();
+}
 async function crEscEnviar(){
   const x = CO.crEsc; if (!x || x.ocupada) return;
   const para = crListaMail(x.para), cc = x.verCc ? crListaMail(x.cc) : [], mal = [...para, ...cc].find(e => !CR_EMAIL.test(e));
-  if (!para.length) return crEscMal('Falta a quién se lo envías.', '[data-ese="para"]');
-  if (mal) return crEscMal(`«${mal}» no parece una dirección de correo.`, cc.includes(mal) ? '[data-ese="cc"]' : '[data-ese="para"]');
-  if (para.length + cc.length > 20) return crEscMal('Como mucho, 20 personas por correo.', '[data-ese="para"]');
-  if (x.tipo === 'nuevo' && !x.asunto.trim()) return crEscMal('Falta el asunto.', '[data-ese="asunto"]');
-  if (!x.texto.trim() && x.tipo !== 'reenviar') return crEscMal('El correo está vacío.');
-  if (x.adjuntos.reduce((s, a) => s + Number(a.bytes || 0), 0) > 10 * 1048576) return crEscMal('Los adjuntos pasan de 10 MB. Quita alguno.');
-  x.error = ''; x.ocupada = 'enviar'; crEscGuardar(); crEscPintar();
-  const slug = CO.real.slug, clave = crEscClave(x.tipo, x.hilo), p = { slug, buzon: x.buzon, tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, para, cc,
-    asunto: x.asunto.trim(), texto: x.texto.trim() || ' ', ia: !!x.ia, adjuntos: x.adjuntos.map(({ mensaje, n, nombre }) => ({ mensaje, n, nombre })), peticion: x.peticion };
+  if (!para.length) return crEscMal(x, 'Falta a quién se lo envías.', '[data-ese="para"]');
+  if (mal) return crEscMal(x, `«${mal}» no parece una dirección de correo.`, cc.includes(mal) ? '[data-ese="cc"]' : '[data-ese="para"]');
+  if (para.length + cc.length > 20) return crEscMal(x, 'Como mucho, 20 personas por correo.', '[data-ese="para"]');
+  if (x.tipo === 'nuevo' && !x.asunto.trim()) return crEscMal(x, 'Falta el asunto.', '[data-ese="asunto"]');
+  if (!x.texto.trim() && x.tipo !== 'reenviar') return crEscMal(x, 'El correo está vacío.');
+  if (x.adjuntos.reduce((n, a) => n + Number(a.bytes || 0), 0) > 10 * 1048576 * 1.4) return crEscMal(x, 'Los adjuntos pasan de 10 MB. Quita alguno.');   // «bytes» es dentro del correo (base64)
+  Object.assign(x, { error: '', ocupada: 'enviar', duda: true }); crEscGuardar(x); crEscPintar();
+  const p = { slug: x.slug, buzon: x.buzon, tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, para, cc,
+    asunto: x.asunto.trim(), texto: x.texto.trim(), ia: !!x.ia, adjuntos: x.adjuntos.map(({ mensaje, n, nombre }) => ({ mensaje, n, nombre })), peticion: x.peticion };
   let r, j;
   try {
     const { data } = await supabase.auth.getSession();
     r = await fetchN8n(N8N_ESCRIBIR, { method:'POST', headers:{ 'Authorization':'Bearer ' + (data?.session?.access_token || ''), 'Content-Type':'application/json' }, body: JSON.stringify(p) }, 45000);
-    j = await r.json().catch(() => ({}));
-  } catch { return CO.crEsc === x && crEscMal('Se ha cortado la conexión. Pulsa Enviar otra vez: si el primero llegó a salir, no se repite.'); }
-  if (r.status === 401 || r.status === 403) return crEscMal(j.error || 'Tu sesión ha caducado y el correo no se ha enviado. Vuelve a entrar: lo escrito sigue aquí.');
-  if (!r.ok || !j.envio) return crEscMal(j.error ? 'No se ha enviado. ' + j.error : 'No ha contestado el servidor. Pulsa Enviar otra vez: no se repite.');
+    j = await r.json().catch(() => null);
+  } catch { r = null; }
+  if (!j?.envio){
+    // Con un motivo del servidor no ha salido: la próxima vez es otra petición. Sin él (o con «duda») no se sabe: se repite la misma.
+    const claro = (!!j?.error && !j.duda) || [401, 403, 404].includes(r?.status);
+    if (claro) Object.assign(x, { duda: false, peticion: crypto.randomUUID() });
+    const txt = j?.error || ([401, 403].includes(r?.status) ? 'Tu sesión ha caducado. Vuelve a entrar: lo escrito sigue aquí.'
+      : r?.status === 404 ? 'El envío de correos no está disponible ahora mismo.' : 'Se ha cortado la conexión. Pulsa Enviar otra vez: si ya salió, no se repite.');
+    if (claro || CO.crEsc === x) return crEscMal(x, txt);
+    // Cerrada y sin respuesta: se queda guardado con la misma petición, para no repetirlo.
+    x.ocupada = ''; x.error = txt; crEscGuardar(x); crSonar('error');
+    return coAviso(`No sabemos si ha salido el correo a ${para[0]}. Ábrelo otra vez y pulsa Enviar: si ya salió, no se repite.`, false, 9000);
+  }
+  // Ya lo tiene el servidor: aquí no queda copia, para que al volver a abrir no salga otro igual.
+  sxQuitarCopia(crEscCaja(), x.clave); x.ocupada = ''; x.duda = false;
   if (CO.crEsc === x){ CO.crEsc = null; crEscPintar(); }
   const id = 'esc-' + j.envio, quien = para[0] + (para.length + cc.length > 1 ? ` y ${para.length + cc.length - 1} más` : '');
-  const vuelve = err => { CO.crEsc = { ...x, ocupada: '', error: err || '', peticion: crypto.randomUUID() }; if (CO.real?.slug === slug) crEscPintar(true); };
   let parado = false;
-  crEnvioAviso(id, `Se envía a ${quien} en 10 segundos`, async () => {
-    const { data, error } = await supabase.rpc('mt_correo_escribir_cancelar', { p_envio: j.envio });
-    if (error || !data?.ok) return coAviso('Ya no se puede parar: está saliendo.');
-    parado = true; crEnvioAviso(id, ''); vuelve(); coAviso('No se ha enviado.');
+  crEnvioAviso(id, `Se envía a ${quien} en ${Math.max(1, Math.round((Number(j.ms) || 10000) / 1000))} segundos`, async b => {
+    if (b) b.disabled = true;
+    const { data, error } = await supabase.rpc('mt_correo_escribir_cancelar', { p_envio: j.envio }).then(q => q, error => ({ error }));
+    if (parado) return;
+    if (error){ if (b) b.disabled = false; return coAviso('No se ha podido parar. Inténtalo otra vez.'); }
+    if (!data?.ok) return coAviso('Ya no se puede parar: está saliendo.');
+    parado = true; crEnvioAviso(id, '');
+    coAviso(crEscVuelve(x) ? 'No se ha enviado.' : 'No se ha enviado. Está arriba, en «Sin enviar».', false, 5000);
   });
-  await new Promise(ok => setTimeout(ok, Number(j.ms) || 10000));
+  await new Promise(ok => setTimeout(ok, Number(j.ms) || (j.ms === 0 ? 0 : 10000)));
   if (parado) return;
   crEnvioAviso(id, 'Enviando…');
   let e = null;
   for (let n = 0; n < 60 && !parado; n++){
-    const { data } = await supabase.rpc('mt_correo_escribir_estado', { p_envio: j.envio });
+    const { data } = await supabase.rpc('mt_correo_escribir_estado', { p_envio: j.envio }).then(q => q, () => ({}));
     e = data; if (e && !['enviando', 'reintento'].includes(e.que)) break;
     await new Promise(ok => setTimeout(ok, 1000));
   }
   crEnvioAviso(id, '');
+  if (parado || e?.que === 'cancelado') return;
   if (e?.que === 'enviado'){
-    try { sxQuitarCopia(crEscCaja(), clave); } catch {}
     if (x.hilo && x.tipo !== 'reenviar'){
       (CO.crLocales[x.hilo] ||= []).push({ id: 'local-' + j.envio, local: true, sentido: 'enviado', agente: false, de: x.buzon, para: para.join(', '), cc: cc.join(', '), fecha: e.enviado_en || new Date().toISOString(), asunto: x.asunto, texto: x.texto, adjuntos: [] });
     }
-    crSonar('hecho'); coAviso('Enviado');
-    if (CO.real?.slug === slug) crRepintar();
+    crSonar(e.error ? 'error' : 'hecho'); coAviso(e.error ? 'Enviado, pero ' + e.error.charAt(0).toLowerCase() + e.error.slice(1) : 'Enviado', false, e.error ? 9000 : undefined);
+    if (CO.real?.slug === x.slug) crRepintar();
     return;
   }
-  if (e?.que === 'cancelado') return;
-  if (e?.que === 'dudoso'){ crSonar('error'); crNoSalieronPedir(); return coAviso(e.error || 'No sabemos si ha salido. Míralo en Enviados antes de repetirlo.', false, 8000); }
-  if (e?.que === 'no_enviado') return vuelve(e.error || 'No se ha enviado.');
+  crSonar('error');
+  if (e?.que === 'no_enviado'){
+    // Con la ventana libre vuelve a ella y se quita del servidor; si no, se queda en la tira tal como lo guarda él.
+    if (!CO.crEsc && CO.real?.slug === x.slug && VISTA === 'correo'){ crEscVisto(j.envio); return crEscVuelve(x, e.error || 'No se ha enviado.'); }
+    crNoSalieronPedir(); return coAviso(`No ha salido el correo a ${para[0]}. ${e.error || ''} Está en Correo, arriba.`, false, 9000);
+  }
+  if (e?.que === 'dudoso'){ crNoSalieronPedir(); return coAviso(e.error || 'No sabemos si ha salido. Míralo en Enviados antes de repetirlo.', false, 8000); }
   coAviso('Sigue saliendo. Si no llega a salir, te avisamos en Correo.', false, 6000);
 }
+const crEscVisto = envio => { Promise.resolve(supabase.rpc('mt_correo_escribir_visto', { p_envio: envio })).catch(() => {}); };
 async function crEscIA(){
   const x = CO.crEsc, h = x?.hilo && crHiloDe(x.hilo); if (!h || x.ocupada) return;
+  if (x.duda) return crEscMal(x, 'Antes pulsa Enviar: no sabemos si el de antes llegó a salir.');
   if (x.texto.trim() && !await crPreguntar({ titulo: '¿Cambiar lo que has escrito?', texto: 'La respuesta del asistente sustituye a lo que hay en el cuadro.', si: 'Sí, cambiarlo', no: 'No, dejarlo' })) return;
-  const m = crUltimoSerio(h), p = crPersona(h), slug = CO.real.slug;
+  const m = crUltimoSerio(h), p = crPersona(h), slug = x.slug;
   x.error = ''; x.ocupada = 'ia'; crEscPintar();
   let r = null, j = null;
   try {
@@ -15918,13 +15979,13 @@ async function crEscIA(){
   if (bien){ x.texto = crCuerpo(crTextoCopiar({ texto: j.respuesta }, false)); x.ia = true; crSonar('hecho'); }
   else x.error = j?.error || (cortado?.ok ? 'No se ha podido redactar. No se ha gastado nada. Prueba otra vez.' : 'No se ha podido redactar. Prueba otra vez.');
   plCreditosAlDia();
-  if (CO.crEsc !== x) return bien ? sxGuardarCopia(crEscCaja(), crEscClave(x.tipo, x.hilo), { ...x, f: Date.now() }) : null;
-  crEscGuardar(); crEscPintar(true);
+  crEscGuardar(x);
+  if (CO.crEsc === x) crEscPintar(true); else if (bien) coAviso('El asistente ya ha redactado la respuesta. Ábrela otra vez para verla.', false, 6000);
 }
 document.addEventListener('input', e => {
-  const k = e.target?.dataset?.ese, x = CO.crEsc; if (!k || !x) return;
+  const k = e.target?.dataset?.ese, x = CO.crEsc; if (!k || !x || x.ocupada) return;
   x[k] = e.target.value;
-  clearTimeout(crEscGuardar.t); crEscGuardar.t = setTimeout(crEscGuardar, 400);
+  clearTimeout(crEscGuardar.t); crEscGuardar.t = setTimeout(() => crEscGuardar(x), 400);
 });
 document.addEventListener('keydown', e => {
   if (!CO.crEsc || !e.target?.closest?.('#crescr')) return;
@@ -15935,39 +15996,52 @@ document.addEventListener('click', async e => {
   const b = e.target?.closest?.('#crescr [data-esc]'), x = CO.crEsc; if (!b || !x) return;
   const que = b.dataset.esc;
   if (que === 'cerrar') return crEscCerrar();
+  if (x.ocupada) return;
   if (que === 'cc'){ x.verCc = true; crEscPintar(); return $('#crescr [data-ese="cc"]')?.focus(); }
   if (que === 'quitar'){ x.adjuntos.splice(Number(b.dataset.i), 1); crEscGuardar(); return crEscPintar(); }
   if (que === 'enviar') return crEscEnviar();
   if (que === 'ia') return crEscIA();
   if (que === 'tirar'){
-    if (x.texto.trim() && !await crPreguntar({ titulo: '¿Descartar este correo?', texto: 'Se pierde lo que has escrito.', si: 'Sí, descartarlo', no: 'No, seguir' })) return;
-    sxQuitarCopia(crEscCaja(), crEscClave(x.tipo, x.hilo)); CO.crEsc = null; crEscPintar();
+    if (crEscHay(x) && !await crPreguntar({ titulo: '¿Descartar este correo?', texto: 'Se pierde lo que has escrito.', si: 'Sí, descartarlo', no: 'No, seguir' })) return;
+    clearTimeout(crEscGuardar.t); sxQuitarCopia(crEscCaja(), x.clave);
+    if (CO.crEsc === x){ CO.crEsc = null; crEscPintar(); }
+    if (crEnLista()) crRepintar();
   }
 });
 // Los que no salieron (servidor caído, sesión cerrada a medias…): una tira arriba de la lista.
 async function crNoSalieronPedir(){
-  const slug = CO.real?.slug; if (!slug || !crEscribePuede()) return;
+  const slug = CO.real?.slug; if (!slug) return;
+  if (CO.crNoSalieronDe !== slug) Object.assign(CO, { crNoSalieron: [], crNoSalieronDe: slug });
   try {
     const { data, error } = await supabase.rpc('mt_correo_escribir_pendientes', { p_slug: slug });
     if (error || CO.real?.slug !== slug) return;
-    const antes = JSON.stringify(CO.crNoSalieron);
+    const antes = CO.crEscOk + JSON.stringify(CO.crNoSalieron);
+    CO.crEscOk = slug;   // el servidor ya sabe: se ofrece escribir
     CO.crNoSalieron = (Array.isArray(data) ? data : []).filter(x => ['no_enviado', 'dudoso'].includes(x.que));
-    if (JSON.stringify(CO.crNoSalieron) !== antes && crEnLista()) crRepintar();
+    if (CO.crEscOk + JSON.stringify(CO.crNoSalieron) !== antes && ['correo', 'idealista'].includes(VISTA)) crRepintar();
   } catch {}
 }
-const crNoSalieronHTML = () => crEnIdealista() || !CO.crNoSalieron.length ? '' : `<div class="cr-tira" role="status">${CO.crNoSalieron.map(x =>
-  `<button type="button" data-cr="nosalio" data-id="${esc(x.envio)}"><b>${x.que === 'dudoso' ? 'No sabemos si salió' : 'No ha salido'}</b> · para ${esc((x.para || [])[0] || '')}</button>`).join('')}</div>`;
+function crNoSalieronHTML(){
+  const slug = CO.real?.slug; if (!slug || crEnIdealista()) return '';
+  const l = [...(CO.crNoSalieronDe === slug ? CO.crNoSalieron : []).map(x => ({ id: x.envio, t: x.que === 'dudoso' ? 'No sabemos si salió' : 'No ha salido', para: (x.para || [])[0] })),
+    ...crEscApartes(slug).map(x => ({ id: x.clave, t: 'Sin enviar', para: crListaMail(x.para)[0] }))];
+  return !l.length ? '' : `<div class="cr-tira" role="status">${l.map(x =>
+    `<button type="button" data-cr="nosalio" data-id="${esc(x.id)}"><b>${x.t}</b>${x.para ? ' · para ' + esc(x.para) : ''}</button>`).join('')}</div>`;
+}
 async function crNoSalioAbrir(envio){
+  if (!crPuede()) return coAviso(crSoloMirar() ? SOLO_MIRAR_AVISO : 'No puedes enviar en esta empresa.');
+  const slug = CO.real?.slug, aparte = crEscApartes(slug).find(y => y.clave === envio);
+  if (aparte){ crEscAbrir({ ...aparte, slug }); return crRepintar(); }
   const x = CO.crNoSalieron.find(y => y.envio === envio); if (!x) return;
+  const quitar = () => { crEscVisto(envio); CO.crNoSalieron = CO.crNoSalieron.filter(y => y.envio !== envio); };
   if (x.que === 'dudoso'){
     if (!await crPreguntar({ titulo: '¿Le ha llegado este correo?', texto: `${x.error || ''} Míralo en Enviados. Si no está, ábrelo y vuelve a enviarlo.`, si: 'Abrirlo otra vez', no: 'Sí le ha llegado', guardar: true })) return;
-    if (crPreguntar.ultimo === 'guardar'){ supabase.rpc('mt_correo_escribir_visto', { p_envio: envio }); CO.crNoSalieron = CO.crNoSalieron.filter(y => y !== x); return crRepintar(); }
+    if (crPreguntar.ultimo === 'guardar'){ quitar(); return crRepintar(); }
   }
-  CO.crEsc = { tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, buzon: x.buzon, para: (x.para || []).join(', '), cc: (x.cc || []).join(', '), verCc: !!(x.cc || []).length,
-    asunto: x.asunto || '', texto: x.texto || '', ia: !!x.ia, adjuntos: x.adjuntos || [], error: x.que === 'dudoso' ? '' : x.error || '', peticion: crypto.randomUUID() };
-  supabase.rpc('mt_correo_escribir_visto', { p_envio: envio });
-  CO.crNoSalieron = CO.crNoSalieron.filter(y => y !== x);
-  crEscGuardar(); crRepintar(); crEscPintar(true);
+  quitar();
+  crEscAbrir({ slug, clave: crEscAparte(slug), tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, buzon: x.buzon, para: (x.para || []).join(', '), cc: (x.cc || []).join(', '), verCc: !!(x.cc || []).length,
+    asunto: x.asunto || '', texto: x.texto || '', ia: !!x.ia, adjuntos: x.adjuntos || [], error: x.que === 'dudoso' ? '' : x.error || '', peticion: crypto.randomUUID(), duda: false });
+  crRepintar();
 }
 
 /* Deslizar con el dedo (24/12: hasta hoy el gesto solo existía en la maqueta antigua). A la derecha archiva y a la
@@ -17184,6 +17258,7 @@ if (!window.__crOyentes){
   });
   document.addEventListener('change', async e => {
     if (e.target?.dataset?.cr !== 'cliente' || !crVistaReal()) return;
+    crEscSoltar(); crEscPintar();
     CO.cliente = e.target.value; CO.realAbierto = null; CO.real = null; CO.realPedidoPara = null; CO.historial = [];
     CO.crSel.clear(); CO.realIdCarp = '';
     crEnIdealista() ? pintarIdealista() : pintarCorreo();
@@ -18839,6 +18914,7 @@ async function opEntrar(slug){
   const { data, error } = await supabase.rpc('mt_ver_como', { p_slug: slug, p_modo: 'lectura' });
   if (error || data !== true){ coAviso('No se ha podido entrar en esa empresa' + (error ? ': ' + mensajeError(error) : '.')); return false; }
   OP.slug = slug; OP.abierto = false; opAvisarPestanas();
+  crEscSoltar(); crEscPintar();   // lo que se estaba escribiendo es de la otra empresa
   CO.cliente = slug; CO.real = null; CO.realPedidoPara = null; CO.realAbierto = null; CO.historial = [];
   document.body.classList.remove('eligiendo');
   SITIO = null;
@@ -21741,7 +21817,8 @@ async function pintarAjustes(silencioso){
 // 01/12: también las de las migraciones del rediseño que pueden no estar instaladas (252, 257, 258, 260).
 function esOpcional(n){
   return ['mt_guardar_parametros', 'mt_mi_lista_espera', 'mt_parametros_rellenar', 'mt_integraciones_leer', 'mt_mi_pausa_humano', 'mt_whatsapp_envios',
-    'mt_integracion_guardar', 'mt_integracion_clave', 'mt_integracion_probar', 'mt_integracion_borrar', 'mt_integracion_pedir'].includes(n);
+    'mt_integracion_guardar', 'mt_integracion_clave', 'mt_integracion_probar', 'mt_integracion_borrar', 'mt_integracion_pedir',
+    'mt_chat_extras', 'mt_medios_chat', 'mt_correo_escribir_pendientes', 'mt_correo_tarea_hecha', 'mt_devolver_asistente', 'mt_panel_aviso_luego'].includes(n);
 }
 function sinFuncion(e, nombre = 'mt_guardar_parametros'){
   const m = String(e?.message || '');
@@ -22305,7 +22382,7 @@ function chTira(){
   else [t, b] = ['Contesta el asistente', ['parar', 'Parar']];
   if (b && !puedo && b[0] !== 'fuera') b = null;
   n.textContent = t;
-  const x = n.nextElementSibling; x.hidden = !b; if (b){ x.dataset.ch = b[0]; x.textContent = b[1]; }
+  const x = n.nextElementSibling; if (x) x.hidden = !b; if (x && b){ x.dataset.ch = b[0]; x.textContent = b[1]; }
 }
 function chAlDia(el, contact, msgs, abajo){ if (msgs) chGuardar(contact, msgs); chPonMensajes(el, contact, msgs, abajo); chCabeza(el, contact); waBoton(contact); }
 function chGuardar(contact, msgs){
@@ -22350,8 +22427,9 @@ async function chVivo(){
 }
 
 /* --- acciones de la conversación --- */
-async function chHacer(contact, fn, args, ok){
-  const { error } = await supabase.rpc(fn, args).then(x => x, e => ({ error: e }));
+async function chHacer(contact, fn, args, ok, vieja){
+  let { error } = await supabase.rpc(fn, args).then(x => x, e => ({ error: e }));
+  if (error && vieja && sinFuncion(error, fn)) ({ error } = await supabase.rpc(vieja, args).then(x => x, e => ({ error: e })));
   if (error){ coAviso(mensajeError(error), false, 6000); return false; }
   const { data } = await supabase.rpc('mt_mis_contactos'); if (Array.isArray(data)) CONTACTOS = data;
   await Promise.all([leerContactados(), chExtras(true)]);
@@ -22359,6 +22437,11 @@ async function chHacer(contact, fn, args, ok){
   const el = chCaja(contact); if (el) chCabeza(el, contact);
   coAviso(ok);
   return true;
+}
+// Sin el SQL 693, lo de siempre: quitar la pausa.
+function chDevolver(contact){
+  const p = { p_user_ref: contact, p_slug: TENANT?.slug };
+  return chHacer(contact, 'mt_devolver_asistente', p, 'El asistente vuelve a responderle.', 'mt_reanudar');
 }
 function chParar(ancla, contact){
   const una = (texto, h) => ({ ico: 'reloj', texto, si: () => chHacer(contact, 'mt_pausar', { p_user_ref: contact, p_horas: h }, 'El asistente no le responderá.') });
@@ -22452,7 +22535,7 @@ document.addEventListener('click', async e => {
   if (que === 'rapidas') return chRapidasMenu(b, contact);
   if (que === 'parar') return chParar(b, contact);
   if (que === 'fuera') return waAbrirFuera(contact, $('#wa-txt')?.value.trim() || '');
-  if (que === 'devolver') return chHacer(contact, 'mt_devolver_asistente', { p_user_ref: contact, p_slug: TENANT?.slug }, 'El asistente vuelve a responderle.');
+  if (que === 'devolver') return chDevolver(contact);
   if (que === 'contar') return chHacer(contact, 'mt_incluir', { p_user_ref: contact }, 'Vuelve a contar en las cifras.');
   if (que === 'nofuera') return chHacer(contact, 'mt_contactado_fuera_quitar', { p_user_ref: contact }, 'Marca quitada.');
 });
@@ -26853,7 +26936,7 @@ function actOcupado(){
   if (a && a !== document.body && a.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,[contenteditable="true"]')) return true;
   if ($('#modal')?.style.display === 'block' || document.querySelector('dialog[open], #embmenu, #ag-pop')) return true;
   try { if (AJ_SUCIO || Object.keys(AJ_T).length) return true; } catch {}
-  if (WA_ENV.size) return true;
+  if (WA_COLA.size || CO.crEsc) return true;   // un WhatsApp saliendo o un correo a medio escribir
   if (!WA_BORR_FIJO && [...WA_BORR.values()].some(v => String(v || '').trim())) return true;   // guardado en este navegador: recargar no lo pierde
   if ($('#asis-in')?.value.trim() || document.querySelector('#fguardar.on')) return true;
   return [...document.querySelectorAll('#vista textarea, #vista input[type=text], #vista input[type=email], #vista input[type=search], #crm-cajon textarea, #crm-cajon input[type=text]')]
