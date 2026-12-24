@@ -2106,6 +2106,7 @@ await seccion('Producción · los planes, cerrados', async () => {
       comprobar(`${plan}: ni los créditos en el menú`, p.$('#navcred')?.hidden ?? true, true);
       comprobar(`${plan}: ni guías, alta o Google`, [p.ev("plGuia('alta')"), !!p.$('#lpie'), p.$('#g-entrar').hidden].join(), ',false,true');
       comprobar(`${plan}: y WhatsApp y Leads siguen`, ['convs', 'embudo'].every(v => !p.$(`nav button[data-v="${v}"]`).hidden), true);
+      comprobar(`${plan}: los precios de prueba, solo en staging`, p.ev('PL_MARCO_URL'), 'https://main.simpliaspain-web.pages.dev/planes-panel');
       await ir(p, 'plan'); comprobar(`${plan}: aunque se fuerce la pantalla`, /no está en tu cuenta/.test(leerTexto(p, '#vista')), true);
     }
     p.w.close();
@@ -2225,8 +2226,9 @@ await seccion('Panel 10 · tocar un aviso con otra página abierta', async () =>
 
 // 23/12 (SQL 670): «Contratos». La pantalla es contratar/equipo.js (se prueba en el repo de contexto, probar-paginas.mjs);
 // aquí, lo que pone el panel: quién la ve, el número, el enlace de los correos, atrás y adelante, y que no quede nada al salir.
-if (!EN_RAIZ) await seccion('Contratos: menú, enlace de los correos y navegación', async () => {
+await seccion('Contratos: menú, enlace de los correos y navegación', async () => {
   const ID = '11111111-1111-4111-8111-111111111111', AJENA = '22222222-2222-4222-8222-222222222222';
+  comprobar('su pantalla está junto a este panel', ['equipo.js', 'contratar.css', 'inter-latin.woff2'].filter(f => !fs.existsSync(INDEX.replace(/[^/\\]*$/, 'contratar/' + f))).join(), '');
   let info = { ok: true, ver: true, toca: 3, slug: 'oficinasya' };
   const rpc = (fn, a) => fn !== 'mt_contratos_info' ? rpcCliente(fn, a)
     : !a.p_id ? info : info?.ok ? { ...info, slug: a.p_id === ID && info.ver ? 'oficinasya' : null } : info;

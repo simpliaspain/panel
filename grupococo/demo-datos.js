@@ -563,7 +563,30 @@
   });
 
   /* ---------- 8. Lo que el panel guarda y cambia (en memoria) ---------- */
-  const PAUSAS = new Map();         // user_ref → { hasta }
+  const PAUSAS = new Map();         // user_ref → { hasta, auto }
+  const ENVIOS_WA = [], LLEVA = new Map(), RAPIDAS = { lista: null, en: null };
+  const EQUIPO_WA = [
+    { id: 'e1', email: 'direccion@coworkingdemo.es', yo: true, nombre: 'Marta Vidal', foto: fotoDe('Marta Vidal', 100) },
+    { id: 'e2', email: 'andrea@coworkingdemo.es', yo: false, nombre: 'Andrea Campos', foto: null },
+    { id: 'e3', email: 'pablo@coworkingdemo.es', yo: false, nombre: 'Pablo Reyes', foto: fotoDe('Pablo Reyes', 100) }];
+  // La primera persona de la lista ha mandado una foto, un audio y un PDF, para ver cómo quedan.
+  const MEDIOS_WA = ref => {
+    const p = vivas().slice().sort((a, b) => b.convs.at(-1).ultima - a.convs.at(-1).ultima)[0]; if (!p || p.user_ref !== ref) return [];
+    const h = p.convs.flatMap(c => c.msgs).filter(m => m.papel === 'human').sort((a, b) => a.cuando - b.cuando), t = i => iso(h[Math.max(0, h.length - i)].cuando);
+    return [{ id: 'm1', tipo: 'imagen', mime: 'image/jpeg', bytes: 182000, ruta: 'demo/foto.jpg', estado: 'listo', recibido_en: t(1) },
+      { id: 'm2', tipo: 'audio', mime: 'audio/wav', bytes: 16000, segundos: 1, ruta: 'demo/audio.wav', estado: 'listo', recibido_en: t(2) },
+      { id: 'm3', tipo: 'documento', mime: 'application/pdf', nombre: 'CIF de la empresa.pdf', bytes: 348000, ruta: 'demo/cif.pdf', estado: 'listo', recibido_en: t(3) }];
+  };
+  const almacen = () => ({
+    createSignedUrls: async rutas => ({ data: rutas.map(path => ({ path, signedUrl: /jpg$/.test(path) ? 'https://picsum.photos/id/180/600/420' : /wav$/.test(path) ? 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=' : 'about:blank' })), error: null })
+  });
+  // «Enviar» desde la conversación: tarda un poco, se apunta y el asistente se calla cuatro horas con esa persona.
+  async function enviarWa(b) {
+    await new Promise(r => setTimeout(r, 900));
+    ENVIOS_WA.push({ ref: b.user_ref, texto: b.texto, en: iso(Date.now()), quien_email: YO });
+    PAUSAS.set(b.user_ref, { hasta: Date.now() + 4 * HORA, auto: true });
+    return { data: { ok: true }, error: null };
+  }
   const EXCLUIDOS = new Set();
   const CONTACTADOS = new Map();    // user_ref → { en, por, nota }
   const MARCAS = [];
@@ -685,7 +708,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     const id = uid();
     const ms = o.m.map(([s, cuando, texto, x = {}]) => {
       const m = { id: uid(), sentido: s === 'r' ? 'recibido' : 'enviado', de: s === 'r' ? o.de : s === 'agente' ? `${EMPRESA} <${BUZON_EMAIL}>` : x.de,
-        para: s === 'r' ? (o.para || BUZON_EMAIL) : o.responder || (o.reply_to ? o.reply_to : o.de), cc: null,
+        para: s === 'r' ? (o.para || BUZON_EMAIL) : o.responder || (o.reply_to ? o.reply_to : o.de), cc: s === 'r' && x.cc || null,
         reply_to: s === 'r' ? (o.reply_to || null) : null, agente: s === 'agente', fecha: iso(cuando), asunto: (s === 'r' ? '' : 'Re: ') + o.asunto,
         texto: s === 'agente' ? conEnlaces(texto) + FIRMA_TXT : texto, adjuntos: x.adjuntos || [] };
       if (x.html) MSG_HTML.set(m.id, x.html);
@@ -990,7 +1013,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   }
 
   // Lo que cada persona ha leído, las carpetas a mano y los «¿se respondió?» de idealista.
-  const CR_MARCAS = { desde: iso(AHORA - 3 * DIA), leidos: {}, carpetas: {}, confirmar: {} };
+  const CR_MARCAS = { desde: iso(AHORA - 3 * DIA), leidos: {}, carpetas: {}, confirmar: {}, tareas: {} };
   for (const h of HILOS) {
     const ultR = Math.max(...h.mensajes.filter(m => m.sentido === 'recibido').map(m => +new Date(m.fecha)), 0);
     if (!h._nl && !h._llega && ultR > AHORA - 3 * DIA) CR_MARCAS.leidos[h.id] = { leido: true, en: iso(Math.min(AHORA - MIN, ultR + entre(4, 40) * MIN)) };
@@ -1017,6 +1040,30 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     else if (v) c.actualizado_en = iso(Math.max(+new Date(h.actualizado_en), v.redacta));
     for (const k of Object.keys(c)) if (k[0] === '_') delete c[k];
     return c;
+  }
+  const AV_TIPOS = { correo_revisar: { accion: true, nombre: 'Correos por revisar' }, portal_respuesta: { accion: true, nombre: 'Mensajes de los portales' },
+    correo_equipo: { accion: true, nombre: 'Correos para una persona del equipo' }, correo_dudoso: { accion: true, nombre: 'Correos que no se sabe si salieron' },
+    traspaso: { accion: true, nombre: 'Alguien quiere hablar con una persona' }, buzon_caido: { accion: true, nombre: 'Buzón de correo desconectado' },
+    lead_nuevo: { accion: false, nombre: 'Leads nuevos (los atiende el asistente)' }, mensaje_nuevo: { accion: false, nombre: 'Mensajes nuevos (los contesta el asistente)' } };
+  const AV_FUERA = new Set(), AV_LUEGO = new Map(), AV_IDS = new Map(), AV_PREFS = { push: {}, silencio_desde: null, silencio_hasta: null };
+  function avisosDemo() {
+    const l = [], pon = (clave, tipo, titulo, texto, ir_a, en) => {
+      if (!AV_IDS.has(clave)) AV_IDS.set(clave, AV_IDS.size + 1);
+      l.push({ id: AV_IDS.get(clave), tipo, titulo, texto, ir_a, cuantos: 1, creado_en: en, renovado_en: en });
+    };
+    const pila = t => String(t || '').replace(/<.*/, '').trim().split(' ')[0] || 'Alguien';
+    for (const h of HILOS.map(crVer).filter(Boolean)) {
+      const m = h.mensajes.filter(x => x.sentido === 'recibido').pop(), bo = h.borrador, viva = bo && ['propuesto', 'editado'].includes(bo.estado);
+      if (!m || h.respondido || h.mensajes[h.mensajes.length - 1].sentido === 'enviado' || Date.now() - new Date(m.fecha) > 4 * DIA) continue;
+      const portal = /idealista|fotocasa|habitaclia/i.test(m.de), nombre = portal ? (h.asunto.match(/mensaje de (\S+)/i) || [])[1] || 'Alguien' : pila(m.reply_to || m.de);
+      if (portal) pon('p' + h.id, 'portal_respuesta', 'Mensaje en idealista', nombre + ' te ha escrito', { v: 'idealista', hilo: h.id }, m.fecha);
+      else if (viva) pon('c' + h.id, 'correo_revisar', 'Correo por revisar', 'Respuesta a ' + nombre, { v: 'correo', hilo: h.id }, m.fecha);
+      else if (h.a_persona && !bo) pon('e' + h.id, 'correo_equipo', 'Correo para una persona del equipo', nombre + ' necesita que le conteste una persona', { v: 'correo', hilo: h.id }, m.fecha);
+    }
+    const c = vivas().filter(x => !CONTACTADOS.has(x.ref)).map(filaContacto).sort((x, y) => new Date(y.ultima) - new Date(x.ultima)).filter(x => x.nombre && x.telefono)[4];
+    const quien = AV_IDS.traspaso ||= c;
+    if (quien && !CONTACTADOS.has(quien.user_ref)) pon('t' + quien.user_ref, 'traspaso', 'Quiere hablar con una persona', pila(quien.nombre) + ' · WhatsApp', { v: 'convs', ref: quien.user_ref }, iso(AHORA - 40 * MIN));
+    return l.sort((x, y) => new Date(y.renovado_en) - new Date(x.renovado_en));
   }
   // Los envíos cuyo plazo de 10 s ya pasó salen (de mentira).
   function crAlDia() {
@@ -1049,8 +1096,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       primera: iso(cs[0].primera), ultima: iso(cs[cs.length - 1].ultima),
       interes: cs.some(c => c.interes), friccion: cs.some(c => c.friccion), contacto: cs.some(c => c.contacto), sin_respuesta: cs.some(c => c.sin_respuesta),
       historico: false, cita: p.visita && p.visita > AHORA ? iso(p.visita) : null, fuera_del_recuento: EXCLUIDOS.has(p.user_ref),
-      pausado_hasta: pasa ? iso(pa.hasta) : null, pausado_por: pasa ? 'panel' : null,
-      pausa_pedida_hasta: pasa ? iso(pa.hasta) : null, pausa_aplicada: pasa ? true : null
+      pausado_hasta: pasa ? iso(pa.hasta) : null, pausado_por: pasa ? (pa.auto ? 'respuesta_humana' : 'panel') : null,
+      pausa_pedida_hasta: pasa && !pa.auto ? iso(pa.hasta) : null, pausa_aplicada: pasa && !pa.auto ? true : null
     };
   }
   // El panel manda el inicio del periodo (p_desde, SQL 175) o, el de antes, unas horas.
@@ -1172,6 +1219,14 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       return p.convs.flatMap(c => c.msgs).sort((x, y) => x.cuando - y.cuando)
         .map(m => ({ papel: m.papel, contenido: m.contenido, cuando: iso(m.cuando), latencia_ms: m.latencia_ms, reenganche: m.reenganche || null }));
     },
+    // 24/12: el chat nuevo. Lo que se escribe en la demo se queda en la pantalla: no sale a ningún sitio.
+    mt_whatsapp_envios: a => ENVIOS_WA.filter(x => x.ref === a?.p_user_ref).map(({ ref, ...x }) => x),
+    mt_mi_pausa_humano: () => 240,
+    mt_chat_extras: () => ({ ok: true, puede: true, asignar: true, rapidas: RAPIDAS.lista, rapidas_en: RAPIDAS.en, lleva: Object.fromEntries(LLEVA), equipo: EQUIPO_WA }),
+    mt_chat_rapidas_guardar: a => { RAPIDAS.lista = a?.p_lista || null; RAPIDAS.en = RAPIDAS.lista ? iso(Date.now()) : null; return { ok: true, lista: RAPIDAS.lista, en: RAPIDAS.en }; },
+    mt_contacto_llevar: a => { if (a?.p_user) LLEVA.set(a.p_user_ref, a.p_user); else LLEVA.delete(a?.p_user_ref); return { ok: true }; },
+    mt_devolver_asistente: a => { PAUSAS.delete(a?.p_user_ref); return { ok: true }; },
+    mt_medios_chat: a => MEDIOS_WA(a?.p_contacto),
     mt_mensajes_contacto: a => R.mt_mensajes_contacto2(a).map(({ reenganche, ...m }) => m),
     mt_buscar: a => {
       const q = sinTilde(String(a?.p_texto || '')).trim();
@@ -1308,10 +1363,28 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       buzones: [{ id: BUZON_ID, email: BUZON_EMAIL, host: 'mail.coworkingdemo.es', modo: 'borrador', estado: 'ok', tiene_clave: true,
         leido_en: iso(Date.now() - (Math.floor(Date.now() / 1000) % 75) * 1000 - 5000), ultimo_error: null, ultimo_error_ia: null, ultimo_error_ia_en: null,
         desde: iso(AHORA - 75 * DIA), carpetas_entrada: ['INBOX'], carpetas_enviados: ['Enviados'] }] }),
+    // «Por hacer» (SQL 593 y 695): sale de los correos y de quien pide una persona; lo que se quita o se deja para luego, solo aquí.
+    mt_panel_avisos_lista: () => {
+      const todos = avisosDemo(), vivo = todos.filter(x => !AV_FUERA.has(x.id));
+      return { avisos: vivo.filter(x => !((AV_LUEGO.get(x.id) || 0) > Date.now())), luego: vivo.filter(x => (AV_LUEGO.get(x.id) || 0) > Date.now()).length,
+        tipos: AV_TIPOS, rol: 'admin', prefs: AV_PREFS, quiere: Object.fromEntries(Object.entries(AV_TIPOS).map(([k, t]) => [k, k in AV_PREFS.push ? AV_PREFS.push[k] : t.accion])),
+        modo: 'todos', operador: false, dispositivos: 0 };
+    },
+    mt_panel_aviso_borrar: a => { AV_FUERA.add(Number(a?.p_id)); return { ok: true }; },
+    mt_panel_avisos_borrar_todos: () => { avisosDemo().forEach(x => AV_FUERA.add(x.id)); return { ok: true }; },
+    mt_panel_aviso_luego: a => { if (a?.p_hasta) AV_LUEGO.set(Number(a.p_id), +new Date(a.p_hasta)); else AV_LUEGO.delete(Number(a?.p_id)); return { ok: true, hasta: a?.p_hasta || null }; },
+    mt_panel_avisos_prefs_guardar: a => { Object.assign(AV_PREFS, a?.p || {}); return R.mt_panel_avisos_lista(); },
     mt_correo_marcas: () => ({ ...CR_MARCAS, solo_mirar: false }),
     mt_correo_pegar_estado: () => ({ puede: true, conectado: true, usados: PEGADOS, tope: 20 }),
     mt_correo_faltan: () => ({ puede_marcar: true, datos: FALTAN.map(d => ({ ...d })),
       hoja: { url: 'https://docs.google.com/spreadsheets/d/demo-coworking', pestanas: [{ clave: 'centros', gid: '0' }, { clave: 'tarifas', gid: '1' }, { clave: 'reglas', gid: '2' }] } }),
+    mt_correo_tarea_hecha: a => { if (a?.p_hecha) CR_MARCAS.tareas[a.p_borrador] = { quien: YO, en: iso(Date.now()) }; else delete CR_MARCAS.tareas[a?.p_borrador]; return { ok: true }; },
+    mt_correo_escribir_cancelar: a => { const e = ESCRITOS.get(a?.p_envio); if (!e || Date.now() > e.sale - 400) return { ok: false }; e.estado = 'cancelado'; return { ok: true }; },
+    mt_correo_escribir_estado: a => { const e = ESCRITOS.get(a?.p_envio); if (!e) return null;
+      if (e.estado === 'enviando' && Date.now() >= e.sale) Object.assign(e, { estado: 'enviado', enviado_en: iso(Date.now()) });
+      return { que: e.estado, error: null, enviado_en: e.enviado_en || null }; },
+    mt_correo_escribir_pendientes: () => [],
+    mt_correo_escribir_visto: () => ({ ok: true }),
     mt_correo_marcar_leido: a => { const en = iso(Date.now()); for (const id of a?.p_hilos || []) CR_MARCAS.leidos[id] = { leido: !!a.p_leido, en }; return { ok: true }; },
     mt_correo_mover: a => {
       for (const id of a?.p_hilos || []) {
@@ -1368,8 +1441,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     },
     // CRM 2026 (local): el cuestionario de lo que le falta al asistente (SQL 251, sin instalar).
     mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
-      // En la demo, todos los canales de entrada activos (01/12: que se vean todas las opciones).
-      entradas: ['whatsapp', 'correo', 'idealista', 'fotocasa', 'habitaclia', 'web', 'google', 'meta', 'facebook'] }),
+      // 24/12 (SQL 698): los avisos de portales que han llegado por el correo.
+      portales: { idealista: { n: 38, ultimo: iso(Date.now() - 3 * HORA) }, fotocasa: { n: 11, ultimo: iso(Date.now() - 20 * HORA) }, habitaclia: { n: 4, ultimo: iso(Date.now() - 52 * HORA) } } }),
     mt_integracion_guardar: a => {
       if (!/^https:\/\//.test(a?.p_url || '') || (a.p_tipo === 'slack' && !/^https:\/\/hooks\.slack\.com\//.test(a.p_url)) || (a.p_tipo === 'google_chat' && !/^https:\/\/chat\.googleapis\.com\//.test(a.p_url)))
         return { __error: { message: 'La dirección no es válida. ' + (a?.p_tipo === 'slack' ? 'Para Slack tiene que empezar por https://hooks.slack.com/' : a?.p_tipo === 'google_chat' ? 'Para Google Chat tiene que empezar por https://chat.googleapis.com/' : 'Tiene que empezar por https:// y ser una dirección pública.') } };
@@ -1387,6 +1460,35 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_correo_guardar_clave: () => ({ ok: true }),
     mt_cuentas_panel: () => ({ cuentas: [], empresas: [] })
   };
+
+  /* 24/12: «Conexiones» en la demo pública, como una empresa A medida con todo conectado. Se puede abrir todo; conectar,
+     quitar o probar enseña un aviso y no cambia nada. La demo de staging pone encima las suyas (demo/planes/demo-planes.js). */
+  const demoAviso = que => () => ({ ok: false, error: 'demo', mensaje: `Demo: aquí ${que}. No se cambia nada.` });
+  Object.assign(R, {
+    mt_mis_conexiones: () => ({ ok: true, slug: SLUG, plan: 'a_medida', puede_cambiar: true, autoservicio: false,
+      chat: { modulo: true, hay: true, interruptor: 'todos', confirmada: true, detectado: { origen: 'https://coworkingdemo.es', visto_en: iso(AHORA - 2 * HORA) } },
+      whatsapp: { modulo: true, conectado: true, ycloud: true, numero: '34910123456', pedido_en: null },
+      correo: { modulo: true, conectado: true, email: BUZON_EMAIL, estado: 'ok', leido_en: iso(AHORA - 90000), pedido_en: null },
+      agenda: { centros: CENTROS.length, tope_centros: 10, usa_calcom: true, modulo: true, modo: 'todos' } }),
+    mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: [
+      { canal_id: 'fw1', fuente: 'web', via: null, acaba_en: '7c2e', leads: 23, ultimo_lead_en: iso(AHORA - 5 * HORA) },
+      { canal_id: 'fw2', fuente: 'google_ads', via: null, acaba_en: 'b91a', leads: 11, ultimo_lead_en: iso(AHORA - 14 * HORA) }] }),
+    mt_panel_correo_estado: () => ({ ok: true, modulo: true, puede: true, tope: null, buzones: [{ id: 'bz-demo-1', email: BUZON_EMAIL, estado: 'conectado', modo: 'borrador',
+      tiene_clave: true, mensaje: null, imap_host: 'mail.coworkingdemo.es', imap_puerto: 993, smtp_host: 'mail.coworkingdemo.es', smtp_puerto: 465, usuario: BUZON_EMAIL,
+      clave: { accion: 'guardada', en: iso(AHORA - 9 * 24 * HORA), por: YO }, leido_en: iso(Date.now() - 80000) }] }),
+    mt_panel_meta_estado: () => ({ ok: true, modulo: true, puede: true, modo: 'todos', facebook: true, paginas: [], claves: [] }),
+    // Sin «interruptor»: la pantalla Chat web no sale en esta demo; solo la línea, desde Conexiones.
+    mt_chat_web_instalacion: () => ({ ok: true, clave: 'cw_demo', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_demo" async></script>',
+      detectado: { origen: 'https://coworkingdemo.es', visto_en: iso(AHORA - 2 * HORA) }, origenes: ['https://coworkingdemo.es'] }),
+    mt_conexion_pedir: demoAviso('se pediría esta conexión y te escribiríamos'),
+    mt_panel_formulario_clave: demoAviso('se crearía la clave de tu formulario'),
+    mt_panel_formulario_probar: demoAviso('se mandaría un lead de prueba'),
+    mt_panel_formulario_quitar: demoAviso('se quitaría la clave'),
+    mt_panel_correo_conectar: demoAviso('se conectaría tu buzón'),
+    mt_panel_correo_desconectar: demoAviso('se desconectaría el buzón'),
+    mt_panel_meta_inicio: demoAviso('se abriría Facebook para elegir la página de tus anuncios'),
+    mt_panel_meta_clave: demoAviso('se crearía la clave para Make o Zapier')
+  });
 
   /* ---------- 10. El cliente de Supabase de mentira ---------- */
   function respuesta(fn, args) {
@@ -1425,6 +1527,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
         updateUser: async () => ({ data: null, error: { message: 'No disponible en la demo' } })
       },
       rpc: async (fn, args) => { await espera(fn); return respuesta(fn, args); },
+      functions: { invoke: async (fn, o) => fn === 'enviar-whatsapp' ? enviarWa(o.body) : { data: null, error: { message: 'No disponible en la demo' } } },
+      storage: { from: almacen },
       from: () => { throw new Error('La demo no lee tablas'); },
       channel: () => ({ on() { return this; }, subscribe() { return this; } }),
       removeChannel: () => {}
@@ -1457,6 +1561,13 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       Object.assign(h.borrador, { estado: 'enviando', envio: id, quien: YO, error: null, reintento: false });
       return json({ envio: id, ms: 10000 });
     }
+    // Escribir (24/12, SQL 691): responder por libre, a todos, reenviar y correo nuevo. De mentira.
+    if (/\/correo\/escribir$/.test(u.pathname)) {
+      let b = {}; try { b = JSON.parse(o && o.body || '{}'); } catch (e) {}
+      const id = uid();
+      ESCRITOS.set(id, { ...b, sale: Date.now() + 10000, estado: 'enviando' });
+      return json({ ok: true, envio: id, ms: 10000 });
+    }
     // «Pegar un correo» (28/11): una respuesta inventada de Coworking Demo, tras unos segundos para que se vea el progreso.
     if (/\/correo\/pegar$/.test(u.pathname)) {
       let b = {}; try { b = JSON.parse(o && o.body || '{}'); } catch (e) {}
@@ -1484,6 +1595,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     return json({ ok: false, demo: true }, /\/correo\/(foto|adjunto)$/.test(u.pathname) ? 404 : 503);
   }
   let PEGADOS = 0;
+  const ESCRITOS = new Map();
   window.fetch = (u, o) => {
     const url = String(u && u.url || u);
     if (/easypanel\.host/.test(url)) return new Promise(r => setTimeout(() => r(n8n(url, o)), 180 + azar() * 220));
@@ -1521,9 +1633,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       background:#0F172A;color:#fff;font:600 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding:10px 16px;border-radius:10px;
       box-shadow:0 10px 30px rgba(15,23,42,.25);transition:opacity .2s ease,transform .2s ease;max-width:calc(100vw - 32px)}
     #demo-aviso.ver{opacity:1;transform:translate(-50%,0)}
-    /* «Mover a…» en el correo abierto: tan pequeño como los otros botones. */
-    .cr-accs .cr-mover{padding:0 4px 0 8px}
-    .cr-accs .cr-mover select{width:84px;text-overflow:ellipsis}`;
+`;
   document.head.appendChild(estilo);
   function marcar() {
     const c = document.getElementById('cliente');
