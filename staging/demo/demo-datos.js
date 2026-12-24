@@ -563,7 +563,30 @@
   });
 
   /* ---------- 8. Lo que el panel guarda y cambia (en memoria) ---------- */
-  const PAUSAS = new Map();         // user_ref → { hasta }
+  const PAUSAS = new Map();         // user_ref → { hasta, auto }
+  const ENVIOS_WA = [], LLEVA = new Map(), RAPIDAS = { lista: null, en: null };
+  const EQUIPO_WA = [
+    { id: 'e1', email: 'direccion@coworkingdemo.es', yo: true, nombre: 'Marta Vidal', foto: fotoDe('Marta Vidal', 100) },
+    { id: 'e2', email: 'andrea@coworkingdemo.es', yo: false, nombre: 'Andrea Campos', foto: null },
+    { id: 'e3', email: 'pablo@coworkingdemo.es', yo: false, nombre: 'Pablo Reyes', foto: fotoDe('Pablo Reyes', 100) }];
+  // La primera persona de la lista ha mandado una foto, un audio y un PDF, para ver cómo quedan.
+  const MEDIOS_WA = ref => {
+    const p = vivas().slice().sort((a, b) => b.convs.at(-1).ultima - a.convs.at(-1).ultima)[0]; if (!p || p.user_ref !== ref) return [];
+    const h = p.convs.flatMap(c => c.msgs).filter(m => m.papel === 'human').sort((a, b) => a.cuando - b.cuando), t = i => iso(h[Math.max(0, h.length - i)].cuando);
+    return [{ id: 'm1', tipo: 'imagen', mime: 'image/jpeg', bytes: 182000, ruta: 'demo/foto.jpg', estado: 'listo', recibido_en: t(1) },
+      { id: 'm2', tipo: 'audio', mime: 'audio/wav', bytes: 16000, segundos: 1, ruta: 'demo/audio.wav', estado: 'listo', recibido_en: t(2) },
+      { id: 'm3', tipo: 'documento', mime: 'application/pdf', nombre: 'CIF de la empresa.pdf', bytes: 348000, ruta: 'demo/cif.pdf', estado: 'listo', recibido_en: t(3) }];
+  };
+  const almacen = () => ({
+    createSignedUrls: async rutas => ({ data: rutas.map(path => ({ path, signedUrl: /jpg$/.test(path) ? 'https://picsum.photos/id/180/600/420' : /wav$/.test(path) ? 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=' : 'about:blank' })), error: null })
+  });
+  // «Enviar» desde la conversación: tarda un poco, se apunta y el asistente se calla cuatro horas con esa persona.
+  async function enviarWa(b) {
+    await new Promise(r => setTimeout(r, 900));
+    ENVIOS_WA.push({ ref: b.user_ref, texto: b.texto, en: iso(Date.now()), quien_email: YO });
+    PAUSAS.set(b.user_ref, { hasta: Date.now() + 4 * HORA, auto: true });
+    return { data: { ok: true }, error: null };
+  }
   const EXCLUIDOS = new Set();
   const CONTACTADOS = new Map();    // user_ref → { en, por, nota }
   const MARCAS = [];
@@ -1049,8 +1072,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       primera: iso(cs[0].primera), ultima: iso(cs[cs.length - 1].ultima),
       interes: cs.some(c => c.interes), friccion: cs.some(c => c.friccion), contacto: cs.some(c => c.contacto), sin_respuesta: cs.some(c => c.sin_respuesta),
       historico: false, cita: p.visita && p.visita > AHORA ? iso(p.visita) : null, fuera_del_recuento: EXCLUIDOS.has(p.user_ref),
-      pausado_hasta: pasa ? iso(pa.hasta) : null, pausado_por: pasa ? 'panel' : null,
-      pausa_pedida_hasta: pasa ? iso(pa.hasta) : null, pausa_aplicada: pasa ? true : null
+      pausado_hasta: pasa ? iso(pa.hasta) : null, pausado_por: pasa ? (pa.auto ? 'respuesta_humana' : 'panel') : null,
+      pausa_pedida_hasta: pasa && !pa.auto ? iso(pa.hasta) : null, pausa_aplicada: pasa && !pa.auto ? true : null
     };
   }
   // El panel manda el inicio del periodo (p_desde, SQL 175) o, el de antes, unas horas.
@@ -1172,6 +1195,14 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       return p.convs.flatMap(c => c.msgs).sort((x, y) => x.cuando - y.cuando)
         .map(m => ({ papel: m.papel, contenido: m.contenido, cuando: iso(m.cuando), latencia_ms: m.latencia_ms, reenganche: m.reenganche || null }));
     },
+    // 24/12: el chat nuevo. Lo que se escribe en la demo se queda en la pantalla: no sale a ningún sitio.
+    mt_whatsapp_envios: a => ENVIOS_WA.filter(x => x.ref === a?.p_user_ref).map(({ ref, ...x }) => x),
+    mt_mi_pausa_humano: () => 240,
+    mt_chat_extras: () => ({ ok: true, puede: true, asignar: true, rapidas: RAPIDAS.lista, rapidas_en: RAPIDAS.en, lleva: Object.fromEntries(LLEVA), equipo: EQUIPO_WA }),
+    mt_chat_rapidas_guardar: a => { RAPIDAS.lista = a?.p_lista || null; RAPIDAS.en = RAPIDAS.lista ? iso(Date.now()) : null; return { ok: true, lista: RAPIDAS.lista, en: RAPIDAS.en }; },
+    mt_contacto_llevar: a => { if (a?.p_user) LLEVA.set(a.p_user_ref, a.p_user); else LLEVA.delete(a?.p_user_ref); return { ok: true }; },
+    mt_devolver_asistente: a => { PAUSAS.delete(a?.p_user_ref); return { ok: true }; },
+    mt_medios_chat: a => MEDIOS_WA(a?.p_contacto),
     mt_mensajes_contacto: a => R.mt_mensajes_contacto2(a).map(({ reenganche, ...m }) => m),
     mt_buscar: a => {
       const q = sinTilde(String(a?.p_texto || '')).trim();
@@ -1787,7 +1818,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
         updateUser: async () => ({ data: null, error: { message: 'No disponible en la demo' } })
       },
       rpc: async (fn, args) => { await espera(fn); return respuesta(fn, args); },
-      functions: { invoke: demoInvocar },
+      functions: { invoke: (fn, o) => fn === 'enviar-whatsapp' ? enviarWa(o.body) : demoInvocar(fn, o) },
+      storage: { from: almacen },
       from: () => { throw new Error('La demo no lee tablas'); },
       channel: () => ({ on() { return this; }, subscribe() { return this; } }),
       removeChannel: () => {}

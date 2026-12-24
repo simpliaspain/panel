@@ -7,7 +7,7 @@
      solo de Supabase y de n8n; nada de plugins ni formularios hacia fuera. Las
      imágenes, de cualquier web https (fotos de perfil, mapas, iconos). Si se añade
      un servicio nuevo, hay que añadirlo aquí o no cargará. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://main.simpliaspain-web.pages.dev https://www.simpliaspain.com https://gwibsjohvfxasslcrxuq.supabase.co wss://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://eu.i.posthog.com https://eu-assets.i.posthog.com; frame-src 'self' blob: data: https://main.simpliaspain-web.pages.dev https://www.simpliaspain.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://eu-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://gwibsjohvfxasslcrxuq.supabase.co; connect-src 'self' https://main.simpliaspain-web.pages.dev https://www.simpliaspain.com https://gwibsjohvfxasslcrxuq.supabase.co wss://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host https://eu.i.posthog.com https://eu-assets.i.posthog.com; frame-src 'self' blob: data: https://main.simpliaspain-web.pages.dev https://www.simpliaspain.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- 30/11: ninguna otra web puede mostrar el panel dentro de la suya (engañar con
      clics escondidos). GitHub Pages no deja poner la cabecera que lo prohíbe, así
      que se hace aquí: dentro de un marco, la página no se ve y se va a la suya. -->
@@ -236,8 +236,6 @@
   .rejilla2:has(> .panel:only-child){grid-template-columns:minmax(0,1fr)}
   @media (max-width:820px){.rejilla2{grid-template-columns:minmax(0,1fr)}}
 
-  @media (max-width:820px){
-  }
 
   /* ---------- DEMANDA, en el Latido (30/11) ----------
      Lo que piden y no se puede dar. Una línea por petición, que al abrirse
@@ -340,37 +338,7 @@
   }
   .modal .cab{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
   .cerrar{background:none;font-size:24px;color:var(--gris);line-height:1;padding:0 6px}
-  .msg{display:flex;margin-bottom:11px}
-  /* ANCHURA DE LECTURA
-     La medida clásica son 45-75 caracteres por línea, con 66 como
-     óptimo. El tope va en `ch`, que mide el ancho del "0": en esta
-     fuente son ~0,6em, mientras que una minúscula media ocupa
-     ~0,5em. Así que 66 caracteres ≈ 33em ≈ 55ch.
-     Antes había 62ch, que son unos 74 caracteres: pasado de largo.
-
-     Y 15 px, no 13: 13 es tamaño de dato y una conversación se lee.
-     line-height 1.6 porque líneas largas necesitan más aire para
-     que el ojo encuentre el principio de la siguiente. */
-  .msg .burb{max-width:86%;max-width:min(86%, 55ch);padding:12px 16px;
-             border-radius:12px;font-size:15px;line-height:1.6;
-             overflow-wrap:anywhere}
-  /* Los saltos de línea de la respuesta (listas, precios por líneas) se
-     respetan. Solo en el texto: en la burbuja entera, el sangrado del
-     HTML que rodea la hora saldría como espacio en blanco. */
-  .msg .btxt{white-space:pre-wrap}
-  .msg.h{justify-content:flex-start}
-  .msg.h .burb{background:var(--aire);border-bottom-left-radius:4px}
-  .msg.a{justify-content:flex-end}
-  .msg.a .burb{background:var(--pulso);color:#fff;border-bottom-right-radius:4px}
   .hora{font-size:12px;color:var(--gris);margin-top:5px;opacity:.8}
-  .msg.a .hora{color:var(--azul-suave)}
-  /* Reenganche: el mismo azul, con un borde discontinuo y una etiqueta
-     técnica pequeña; se distingue sin llamar la atención */
-  .msg.reeng .burb{outline:1.5px dashed rgba(255,255,255,.55);outline-offset:-5px}
-  .msg .vlink{display:inline-block;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.2);
-    font-weight:600;font-size:.94em}
-  .msg.h .vlink{background:var(--fondo-hueco)}
-  .msg .rtag{font-size:11px;opacity:.78;margin-bottom:4px}
 
   .aviso{
     background:var(--ambar-tenue);border:1px solid var(--ambar-borde);border-radius:12px;
@@ -659,7 +627,6 @@
     .modal .box{margin:0;border-radius:0;min-height:100vh;padding:24px 20px}
     .modal .cab{position:sticky;top:0;background:var(--blanco);
                 padding-bottom:14px;margin-bottom:16px;z-index:2}
-    .msg .burb{max-width:88%}
     .rangos{width:100%;justify-content:space-between}
     .rg{flex:1;text-align:center}
     .cabpanel{gap:16px}
@@ -779,17 +746,6 @@
   @media (max-width:820px){.embudo2{grid-template-columns:minmax(0,1fr)}}
   .vacio-det{display:flex;align-items:center;justify-content:center;
              min-height:200px;color:var(--gris);font-size:13px;text-align:center}
-
-  .dcab{padding-bottom:16px;border-bottom:1px solid var(--linea);margin-bottom:16px}
-  .dcab h2{font-size:20px;letter-spacing:-.02em;line-height:1.2}
-  .dcab .dmeta{font-size:13px;color:var(--gris);margin-top:4px;overflow-wrap:anywhere}
-  .dcab .dacc{margin:16px 0 0;padding:0;border:0}
-
-  /* Gestión de un contacto: parar al asistente y dejarlo fuera del
-     recuento. Son dos cosas que cambian lo que ve el cliente, así
-     que el estado va escrito con palabras y no con un icono: "el
-     asistente no le responde" no se puede malinterpretar. */
-  .gest{margin:16px 0 0;display:flex;flex-direction:column;gap:8px}
   .gav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
        background:var(--fondo-hueco);border:1px solid var(--linea);
        border-radius:12px;padding:12px 16px;font-size:13px;
@@ -798,16 +754,6 @@
   .gav .gtx{flex:1 1 220px;min-width:0}
   .gav.al{background:var(--ambar-tenue);border-color:var(--ambar-borde);color:var(--ambar-texto)}
   .gav.al b{color:var(--ambar-oscuro)}
-  .gopc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
-        background:var(--blanco-tibio);border:1px solid var(--linea);
-        border-radius:12px;padding:12px 16px}
-  .gopc .glab{font-size:12px;font-weight:600;color:var(--gris);flex:1 1 100%}
-  .gopc input[type=text]{flex:1 1 160px;min-width:0;font-size:13px;
-        padding:8px 10px;border:1px solid var(--borde-fuerte);
-        border-radius:8px;font-family:inherit;color:var(--tinta)}
-  .gmsg{font-size:13px;font-weight:600;padding:0 4px}
-  .gmsg.ok{color:var(--verde-texto)}
-  .gmsg.err{color:var(--rojo-texto)}
 
   @media (max-width:1180px){
     .convs2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -1234,7 +1180,7 @@
      conversación larga, y no había otra forma de cerrarla. */
   @media(max-width:1000px){
     /* El nombre no se mete debajo de la × fija. */
-    #mbox .dcab h2,#mbox .fcab h2{padding-right:48px}
+    #mbox .fcab h2{padding-right:48px}
     /* La × va sobre su propia franja blanca: sin ella podía quedar encima
        de «Apuntar» y un toque en su borde cerraba la ficha. */
     #mbox{padding-top:60px}
@@ -1262,8 +1208,7 @@
     .dias{gap:4px;flex-wrap:nowrap}
     .dias button{flex:1 1 0;width:auto;min-width:0}
   }
-
-  /* ---------- CONVERSACIÓN: CABECERA FIJA Y COMPACTA (02/11) ----------
+/* ---------- CONVERSACIÓN: CABECERA FIJA Y COMPACTA (02/11) ----------
      En una conversación larga, el nombre y los botones (Llamar,
      WhatsApp, Contactado por fuera…) se iban arriba con el scroll y
      había que subir a buscarlos. Ahora se quedan fijos y solo se
@@ -1271,37 +1216,10 @@
      conversación sin bajar. La cabecera va de borde a borde (márgenes
      negativos del mismo tamaño que el relleno de su caja) para que los
      mensajes no asomen por los lados al pasar por debajo. */
-  .dcab{position:sticky;top:0;z-index:4;background:var(--blanco);
-        padding:12px 0 10px;margin-bottom:12px}
-  .dcab h2{font-size:17px;line-height:1.25}
-  .dcab .dmeta{font-size:13px;margin-top:2px}
-  .dcab .dacc{margin:8px 0 0;gap:6px}
-  .dcab .cbtn{padding:6px 10px}
-  .dcab .gest{margin:8px 0 0;gap:6px}
-  .dcab .gav{padding:6px 12px;border-radius:8px;font-size:13px;line-height:1.45;gap:8px}
-  .dcab .gav .cbtn{padding:5px 10px}
-  .dcab .gopc{padding:8px 12px;border-radius:8px;gap:6px}
-  .dcab .gopc input[type=text]{padding:6px 10px}
-  /* El «top» de sticky cuenta desde DENTRO del relleno de la caja que se
-     desplaza: con top:0 la cabecera se quedaba 24 px por debajo del borde
-     y los mensajes asomaban por encima. Por eso va en negativo. */
-  /* Columna de la derecha (ordenador): su caja tiene 24 px de relleno */
-  #pdetalle .dcab{top:0;margin:-24px -24px 12px;padding:14px 24px 10px;border-radius:0}
-  /* Ventana (ordenador, desde el Latido o la Agenda): la ventana tiene
-     24 px de relleno y la caja, 32 */
-  #mbox .dcab{top:-24px;margin:-32px -32px 12px;padding:16px 32px 10px;
-              border-radius:var(--r) var(--r) 0 0}
   /* Móvil y tableta: la cabecera se queda debajo de la franja fija de la ×
      (60 px), que tapa lo que pasa por encima. De 821 a 1000 px la ventana
      tiene 24 px de relleno y la caja 32 a los lados; desde 820 px, la
      ventana ninguno y la caja 20. */
-  @media(max-width:1000px){
-    #mbox .dcab{top:calc(36px + env(safe-area-inset-top));margin:0 -32px 12px;
-                padding:4px 32px 10px;border-radius:0}
-  }
-  @media(max-width:820px){
-    #mbox .dcab{top:calc(60px + env(safe-area-inset-top));margin:0 -20px 12px;padding:4px 20px 10px}
-  }
 
   /* ============================================================
      CORREO (maqueta 05/11)
@@ -2047,19 +1965,6 @@
   .ini{position:relative;overflow:hidden}
   .ini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
   .ini.foto{color:transparent}
-  .dcab .dfila{display:flex;align-items:center;gap:10px}
-  .dcab .dav{width:34px;height:34px;font-size:13px;flex:0 0 auto}
-  .dcab .dnom{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
-  .dcab .dnom .dmeta{margin-top:0}
-  .dcab .dfila .cerrar{margin-left:auto;align-self:flex-start}
-  .dmas{position:relative}
-  .dmas > summary{list-style:none;cursor:pointer;user-select:none}
-  .dmas > summary::-webkit-details-marker{display:none}
-  .dmas[open] > summary{background:var(--pulso);color:#fff}
-  .dmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;display:flex;flex-direction:column;gap:4px;
-         min-width:240px;background:var(--blanco);border:1px solid var(--linea);border-radius:12px;
-         padding:6px;box-shadow:var(--sombra-3)}
-  .dmenu .cbtn{text-align:left;width:100%}
   /* ---------- EQUIPO DE SIMPLIA: ELEGIR EMPRESA Y CANDADO (16/11) ---------- */
   .opfranja{position:sticky;top:var(--hdralto, 63px);z-index:19;display:flex;align-items:center;flex-wrap:wrap;
             gap:8px 14px;padding:8px 24px;background:var(--aire);border-bottom:1px solid var(--linea);font-size:13px}
@@ -2455,10 +2360,6 @@
   .cr-tabla th:first-child,.cr-tabla td:first-child{text-align:left}
   .cr-tabla th{font-size:12px;font-weight:700;color:var(--gris);}
   .cr-tabla tfoot td{font-weight:700;border-bottom:0}
-  #pdetalle .msg,#mbox .msg{margin-bottom:6px}
-  #pdetalle .msg .burb,#mbox .msg .burb{padding:8px 12px;font-size:14px;line-height:1.5;max-width:min(88%, 62ch)}
-  #pdetalle .hora,#mbox .hora{margin-top:2px;font-size:11px}
-  #pdetalle .sep{margin:12px 0 8px}
   @media(min-width:1001px){
     #pdetalle{max-height:calc(100vh - 168px)}
   }
@@ -2684,23 +2585,10 @@ body[data-vista="convs"] #plista .pers.on{background:var(--aire)}
 body[data-vista="convs"] #plista .pers.on .pnom{color:var(--tinta)}
 body[data-vista="convs"] #pdetalle{
   background:radial-gradient(75% 46% at 62% 40%,rgba(0,128,255,.10),transparent 72%),var(--blanco)}
-body[data-vista="convs"] #pdetalle .dcab{background:var(--blanco);border-bottom:1px solid var(--linea)}
-body[data-vista="convs"] #pdetalle .dcab .dav{width:40px;height:40px;font-size:14px}
-body[data-vista="convs"] #pdetalle .sep{justify-content:center}
-body[data-vista="convs"] #pdetalle .sep::before,body[data-vista="convs"] #pdetalle .sep::after{display:none}
-body[data-vista="convs"] #pdetalle .sep span{padding:3px 10px;border-radius:999px;background:var(--blanco);border:1px solid var(--linea);font-size:12px;font-weight:500;color:var(--gris)}
-body[data-vista="convs"] #pdetalle .msg .burb{border-radius:12px;position:relative}
-body[data-vista="convs"] #pdetalle .msg.h .burb{background:var(--fondo-hueco);color:var(--tinta);border:0;border-bottom-left-radius:4px}
-body[data-vista="convs"] #pdetalle .msg.a .burb{background:var(--pulso);border-bottom-right-radius:4px}
-body[data-vista="convs"] #pdetalle .msg .hora{opacity:.9}
-body[data-vista="convs"] #pdetalle .wa-comp{background:var(--blanco);border:1px solid var(--marco);box-shadow:none}
 /* WhatsApp: frase bajo la caja, lo que sube a la lista y el reenganche automático (02/12) */
 .wa-nota{margin:6px 2px 0;font-size:12px;line-height:1.45;color:var(--gris)}
 .wa-nota.mal{color:var(--rojo-texto);font-weight:600}
 .wa-env:disabled{opacity:.7;cursor:wait}
-/* Lo que escribe una persona del equipo, en tinta; lo del asistente, en azul */
-.msg.a.eq .burb{background:var(--tinta)!important}
-.msg.a.eq .rtag{font-size:12px;font-weight:600;opacity:.85;margin-bottom:4px}
 #plista .pers.llega{animation:persLlega 1.6s ease-out}
 @keyframes persLlega{0%{background:rgba(0,112,224,.16)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){#plista .pers.llega{animation:none}}
@@ -2709,9 +2597,6 @@ body[data-vista="convs"] #pdetalle .wa-comp{background:var(--blanco);border:1px 
 /* WhatsApp: el chat a toda altura y la caja de escribir pegada abajo (02/12, opción A) */
 @media (min-width:1001px){
   body[data-vista="convs"] #pdetalle{display:flex;flex-direction:column;padding:0 24px}
-  body[data-vista="convs"] #pdetalle .dcab{margin:0 -24px 12px;padding:14px 24px 12px}
-  body[data-vista="convs"] #pdetalle .wa-comp{position:sticky;bottom:0;margin:auto -24px 0;padding:12px 24px 14px;border-radius:0;border-width:1px 0 0}
-  body[data-vista="convs"] #pdetalle .wa-comp textarea{min-height:44px}
 }
 /* El asistente en el menú de la izquierda (02/12, opción A) */
 .asisnav{display:none}
@@ -3490,9 +3375,6 @@ button.btn.fb-btn{display:inline-flex;align-items:center;gap:9px;background:#187
 /* ================= WHATSAPP · escribir desde el panel ================= */
 .wa-comp{position:sticky;bottom:0;z-index:3;margin:12px -4px 0;padding:10px 12px 8px;border:1px solid var(--vidrio-linea);border-radius:12px;
   background:var(--vidrio-fuerte);box-shadow:var(--sombra-3)}
-.wa-rap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
-.wa-r{flex:none;background:var(--blanco);border:1px solid var(--linea);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--tinta-suave);white-space:nowrap}
-.wa-r:active{transform:scale(.97)}
 .wa-fila{display:flex;gap:8px;align-items:flex-end}
 .wa-fila textarea{flex:1 1 auto;width:100%;min-width:0;margin:0;resize:none;min-height:42px;max-height:120px;font:inherit;font-size:14px;line-height:1.45;padding:10px 12px;border:1px solid var(--linea);border-radius:12px;background:var(--blanco);field-sizing:content}
 .wa-env{flex:none;height:44px;padding:0 16px;border-radius:12px;background:var(--pulso);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;transition:transform 140ms var(--ease-out),filter .15s ease}
@@ -4957,34 +4839,6 @@ body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   .tabbar button svg{transition:transform 120ms var(--ease-out)}
 }
 @media (prefers-reduced-motion:reduce){.aj2 .co-interr input[type=checkbox],.aj2 .co-interr input[type=checkbox]::before{transition:none}}
-/* 22/12 (usuario: «simplifica y reduce el ruido»): una fila con quién es y qué hacer; el aviso, una línea;
-   fondo liso y burbujas planas. Todo lo que se podía hacer sigue: lo de menos uso, en «Más». */
-.dcab .dfila{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:0 12px}
-.dcab .dfila .dav{grid-row:1/3}
-.dcab .dnom{display:contents}
-.dcab .dnom h2{grid-area:1/2;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.dcab .dnom .dmeta{grid-area:2/2/3/-1;min-width:0;margin:0}
-.dcab .dfila .dacc{grid-area:1/3}
-.dcab .dfila .cerrar{grid-area:1/4}
-.dcab .dmeta,.dcab .dmeta .mono{font-family:inherit;font-variant-numeric:tabular-nums}
-.dcab .dmeta a{color:var(--gris)}
-.dcab .dmeta a:is(:hover,:focus-visible){color:var(--pulso-texto)}
-.dcab .dfila .dacc{flex:none;flex-wrap:nowrap;align-items:center;margin:0;gap:4px}
-.dcab .dacc .cbtn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;background:none;color:var(--tinta-suave);white-space:nowrap}
-.dcab .dacc #gpausar{padding:0 12px;border:1px solid var(--linea);margin-left:4px}
-.dcab .dacc .cbtn.ico{width:36px;padding:0}
-.dcab .dacc .cbtn.ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dcab .dacc .dmas > summary.ico svg{stroke-width:2.8}
-.dcab .dacc .cbtn:focus-visible{outline:2px solid var(--pulso);outline-offset:1px}
-@media (hover:hover) and (pointer:fine){.dcab .dacc .cbtn:hover{background:var(--fondo);color:var(--tinta)}}
-.dcab .dmas[open] > summary{background:var(--fondo);color:var(--tinta)}
-.dcab .dmenu{left:auto;right:0}
-.dcab .dmenu .cbtn{justify-content:flex-start;padding:0 12px}
-.dcab .gest:not(:has(.gav,.gopc,.gmsg:not(:empty),#gcaja > *)){display:none}
-.dcab .gav.vis{padding:0;border:0;background:none;color:var(--gris)}
-.dcab .gav.vis b{color:var(--tinta);font-weight:600}
-.dcab .gav.vis.al .gtx::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--tinta-suave);vertical-align:1px}
-.btxt.borrado{font-style:italic;opacity:.7}
 /* Probar y publicar en el móvil: primero el chat para probarlo, sin que «Pregúntame» tape su botón de enviar */
 @media (max-width:1099px){
   .pl-rejilla:not(.solo) > .pl-lado{order:-1}
@@ -4992,29 +4846,7 @@ body.lateral #avisos{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   #pl-lado,#pl-sec-poner{scroll-margin-top:72px}
 }
 body[data-vista="convs"] #pdetalle{background:var(--fondo)}
-body[data-vista="convs"] #pdetalle .dcab{background:rgba(255,255,255,.94);box-shadow:none}
-body[data-vista="convs"] #pdetalle .dcab .dav{width:40px;height:40px;box-shadow:none}
-body[data-vista="convs"] #pdetalle .msg.h .burb{box-shadow:none}
-body[data-vista="convs"] #pdetalle .msg.a .burb{background:var(--pulso-burb,var(--pulso));box-shadow:none}
-body[data-vista="convs"] #pdetalle .msg.a.eq .burb{box-shadow:none!important}
-body[data-vista="convs"] #pdetalle .msg .hora{opacity:.8}
-body[data-vista="convs"] #pdetalle .wa-comp{background:rgba(255,255,255,.96);box-shadow:none;border-color:var(--vidrio-linea)}
-.wa-r{border-color:transparent;background:var(--fondo);padding:6px 12px}
-@media (hover:hover) and (pointer:fine){.wa-r:hover{color:var(--pulso-texto)}}
 .wa-fila textarea:focus{outline:none;border-color:var(--pulso);box-shadow:0 0 0 3px rgba(0,112,224,.14)}
-/* Por el ancho de la columna, no de la pantalla: en un portátil pequeño la conversación es más estrecha que en un móvil grande */
-.dcab{container-type:inline-size}
-@container (max-width:470px){
-  .dcab .dfila .dacc{grid-area:3/1/4/-1;margin-top:8px}
-  .dcab .dfila .dav{grid-row:1/3}
-  .dcab .dacc #gpausar{margin-left:auto;flex:none}
-}
-@media (max-width:820px){
-  .dcab .dfila .dacc{gap:0}
-  .dcab .dacc .cbtn,.dcab .dacc .cbtn.ico{min-height:44px;min-width:44px}
-  .dcab .dacc #gpausar{padding:0 12px}
-}
-@container (max-width:300px){.dcab .dacc #gpausar{padding:0 6px;margin-left:0}}
 
 /* ================================================================
    22/12 · SISTEMA DE PIEZAS. Cada pieza, igual en todas las pantallas.
@@ -5038,7 +4870,6 @@ body{font-family:'Inter Variable','Noto Sans Arabic',system-ui,sans-serif;font-f
 .cbtn.pri:hover,.cbtn.on:hover{background:var(--pulso-texto);border-color:var(--pulso-texto);color:#fff}
 .btn{font-weight:600;border-radius:8px}
 .btn:hover{filter:none;background:var(--pulso-texto)}
-.dmenu .cbtn{border-color:transparent}
 .wa-env{background:var(--pulso)}
 
 /* --- selector de una opción (periodo, vista de agenda, filtros de Leads…): una sola pieza --- */
@@ -5228,16 +5059,10 @@ body nav.aj2-menu{border:0;background:none;padding:0;-webkit-mask-image:none;mas
   /* móvil: barra de abajo opaca; antes se leía el texto de detrás */
   .tabbar{background:var(--blanco)}
 }
-
-/* --- conversación en ventana (móvil y Leads): mismas burbujas que en WhatsApp --- */
-#mbox .msg.h .burb{background:var(--fondo-hueco);color:var(--tinta);border:0;border-radius:12px;border-bottom-left-radius:4px}
-#mbox .msg.a .burb{background:var(--pulso);color:#fff;border:0;border-radius:12px;border-bottom-right-radius:4px}
-#mbox .wa-comp{box-shadow:none;border:1px solid var(--marco);background:var(--blanco)}
 @media (max-width:820px){
   /* WhatsApp: la lista a lo ancho y, en cada persona, solo la etiqueta más avanzada */
   body[data-vista="convs"] .convs2 > .panel:first-child{border:0;border-radius:0;padding:0;box-shadow:none}
   .pmarcas .pill + .pill{display:none}
-  #mbox .wa-comp{margin-left:0;margin-right:0}
 }
 
 @media (max-width:820px){
@@ -5254,14 +5079,6 @@ body nav.aj2-menu{border:0;background:none;padding:0;-webkit-mask-image:none;mas
   .crm-etapa span::before{display:block;width:22px;height:4px;margin:3px 0 4px;-webkit-mask-size:auto;mask-size:auto}
   .crm-barra{gap:6px}.crm-busca{flex-basis:100%}
 }
-@media (max-width:640px){
-  /* conversación en el móvil: el aspa va en la fila del nombre, sin una franja vacía encima */
-  #mbox:has(> .dcab){padding-top:0}
-  #mbox:has(> .dcab)::before{display:none}
-  #mbox > .dcab{top:0;padding-top:calc(12px + env(safe-area-inset-top))}
-  #mbox > .dcab .dfila{padding-right:40px}
-  .dcab .gest .gav{padding:6px 10px}
-}
 /* Correo entre 1024 y 1279 px con el menú abierto: columnas más estrechas para que el correo se lea */
 @media (min-width:1024px) and (max-width:1279px){
   .co-bandeja:not(.cr-sincarps),.co-bandeja.co-ladov:not(.cr-sincarps){grid-template-columns:190px 260px minmax(0,1fr);gap:12px}
@@ -5276,8 +5093,6 @@ body nav.aj2-menu{border:0;background:none;padding:0;-webkit-mask-image:none;mas
 /* contraste AA en los textos pequeños */
 .cr-nl,.pl-estado.ok,.pco-pill.ok{color:var(--pulso-texto)}
 .crm-nada{color:var(--gris)}
-body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;opacity:1}
-.msg.a .vlink{background:rgba(0,0,0,.18)}
 /* ventanita de una visita */
 .ag-pop :is(a,button):not(.pri,.on){background:var(--blanco);color:var(--tinta);border:1px solid var(--marco)}
 /* el nombre de la empresa se corta con puntos, no se monta sobre lo de al lado */
@@ -5291,8 +5106,6 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
 
 /* quién lleva el lead: iniciales en gris */
 .crm-resp{background:var(--fondo-hueco);color:var(--tinta-suave)}
-/* «Más» de la conversación: se abre pegado a la derecha de los botones, siempre dentro del panel */
-.dcab .dacc{position:relative}.dcab .dmas{position:static}.dcab .dmenu{left:auto;right:0;max-width:100%}
 /* Safari en iPhone amplía la página si el campo tiene letra menor de 16 px */
 @media (pointer:coarse){
   input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea{font-size:16px!important}
@@ -5481,8 +5294,6 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
 .wap-form .pp-ayuda:not(:empty),#vista .aj2-cont .wap-form .pp-ayuda:not(:empty){margin-top:8px}
 .aj2-menu .rg > span{min-width:0}
 .wap-burb .muestra{color:var(--gris)}
-/* contraste de la hora en los mensajes del cliente, y lo escondido del menú lateral, escondido de verdad */
-#mbox .msg.h .hora,body[data-vista="convs"] #pdetalle .msg.h .hora{opacity:1}
 .hend > [hidden]{display:none!important}
 /* >>> CORREO COMO LA OFICINA (24/12): barra de acciones, menús, ventana de escribir y aviso de deshacer */
 .cr-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--linea)}
@@ -5567,6 +5378,136 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
   body.contab:has(#mbox .cr-barra) :is(.co-toast,#crenvios){bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 }
 /* <<< CORREO COMO LA OFICINA */
+/* >>> CHAT DE WHATSAPP (24/12, pedido del usuario): como WhatsApp o Mensajes de Apple.
+   Tres pisos: quién es, los mensajes (lo único que se mueve) y la caja de escribir. */
+.ch{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;background:var(--blanco)}
+body[data-vista="convs"] #pdetalle:has(> .ch){padding:0;overflow:hidden;background:var(--blanco)}
+#mbox:has(> .ch){display:flex;height:min(760px,calc(100dvh - 48px));padding:0;margin:0 auto;overflow:hidden}
+#mbox:has(> .ch)::before{display:none}
+html:has(#modal[style*="block"] .ch){overflow:hidden}
+.ch-ib{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:var(--tinta-suave);cursor:pointer;touch-action:manipulation}
+.ch-ib svg,.ch-env svg,.ch-bajar svg,.ch-h svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ch-ib:focus-visible,.ch-env:focus-visible,.ch-bajar:focus-visible,.ch-tb:focus-visible{outline:2px solid var(--pulso);outline-offset:1px}
+@media (hover:hover) and (pointer:fine){.ch-ib:hover{background:var(--fondo-hueco);color:var(--tinta)}}
+.ch-tb{flex:none;padding:4px 2px;border:0;background:none;color:var(--pulso-texto);font:inherit;font-weight:600;cursor:pointer}
+[data-ch="mas"] svg{stroke-width:2.8}
+/* quién es */
+.ch-cab{flex:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px 8px 20px;border-bottom:1px solid var(--linea);background:var(--blanco)}
+.ch-cab .ch-av{flex:none;width:40px;height:40px;font-size:14px}
+.ch-nom{flex:1 1 auto;min-width:0}
+.ch-nom h2{margin:0;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-nom p{display:flex;gap:0 10px;margin:1px 0 0;font-size:13px;line-height:1.35;color:var(--gris);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.ch-nom p a{color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis}
+.ch-nom p a:is(:hover,:focus-visible){color:var(--pulso-texto)}
+.ch-lleva{flex:none;display:inline-flex;align-items:center;gap:5px;color:var(--tinta-suave)}
+.ch-acc{flex:none;display:flex;align-items:center;gap:2px}
+.ch-atras{display:none}
+#pdetalle .ch-x{display:none}
+.ch-mini{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;overflow:hidden;background:var(--aire);color:var(--azul-texto);font-size:10px;font-weight:700;line-height:1;letter-spacing:0}
+.ch-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ch-avisos{flex:none}
+.ch-avisos .gav{display:flex;align-items:center;justify-content:center;gap:4px 12px;margin:0;padding:7px 16px;border:0;border-bottom:1px solid var(--linea);border-radius:0;background:var(--blanco);color:var(--tinta-suave);font-size:13px;line-height:1.4;text-align:center}
+.ch-avisos .gav .gtx{flex:0 1 auto;min-width:0}
+.ch-avisos .gav b{color:var(--tinta);font-weight:600}
+/* mensajes */
+.ch-cen{position:relative;flex:1 1 0;min-height:0}
+.ch-msgs{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:12px 20px 14px;outline:0}
+.ch-msgs::before{content:"";flex:1 1 auto}
+.ch-msgs > *{flex:none}
+.ch-dia{position:sticky;top:0;z-index:1;align-self:center;margin:14px 0 6px;pointer-events:none}
+.ch-dia span{display:block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid var(--linea);font-size:12px;font-weight:500;color:var(--gris)}
+.ch-m{display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;max-width:min(80%,56ch);margin-top:2px}
+.ch-m.prim{margin-top:12px}.ch-dia + .ch-m.prim{margin-top:4px}
+.ch-m.a{align-items:flex-end;align-self:flex-end}
+.ch-de{display:inline-flex;align-items:center;gap:5px;margin:0 6px 3px;font-size:12px;font-weight:600;color:var(--gris)}
+.ch-b{max-width:100%;padding:8px 13px;border-radius:18px;background:var(--fondo-hueco);color:var(--tinta);font-size:15px;line-height:1.42;overflow-wrap:anywhere}
+.ch-b::after{content:"";display:block;clear:both}
+.ch-m.a .ch-b{background:var(--aire)}
+.ch-m.eq .ch-b{background:var(--pulso);color:#fff}
+.ch-m.h.ult .ch-b{border-bottom-left-radius:5px}
+.ch-m.a.ult .ch-b{border-bottom-right-radius:5px}
+.ch-m.va .ch-b{opacity:.75}
+.ch-b .btxt{white-space:pre-wrap}
+.ch-b .btxt.borrado{font-style:italic;opacity:.7}
+.ch-b .btxt a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.ch-h{float:right;display:inline-flex;align-items:center;gap:3px;margin:7px -3px -3px 12px;font-size:11px;line-height:1.3;color:var(--gris);font-variant-numeric:tabular-nums}
+.ch-h svg{width:13px;height:13px;stroke-width:2.4}
+.ch-m.eq .ch-h{color:rgba(255,255,255,.92)}
+.ch-b .vlink{display:inline-block;padding:1px 9px;border-radius:999px;background:rgba(0,98,196,.12);color:var(--azul-texto);font-weight:600;font-size:.94em}
+.ch-m.eq .vlink{background:rgba(255,255,255,.22);color:#fff}
+.ch-b.con-medio{padding:5px}
+.ch-b.con-medio .btxt{display:block;padding:5px 8px 0}
+.ch-b.con-medio .ch-h{margin:4px 6px 2px 12px}
+.ch-foto{display:block;width:fit-content;max-width:300px;padding:0;border:0;border-radius:14px;overflow:hidden;background:rgba(12,15,20,.06);cursor:zoom-in}
+.ch-foto img{display:block;min-width:140px;min-height:110px;max-width:100%;max-height:340px;object-fit:cover}
+.ch-foto.st{background:none}.ch-foto.st img{min-width:0;min-height:0;width:130px;object-fit:contain}
+.ch-audio{display:block;width:min(270px,62vw);height:44px}
+.ch-video{display:block;max-width:min(300px,100%);max-height:340px;border-radius:14px;background:#0C0F14}
+.ch-doc{display:flex;align-items:center;gap:10px;max-width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--blanco);color:var(--tinta);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.ch-doc .cr-ico{flex:none;width:22px;height:22px;color:var(--pulso-texto);stroke-width:1.6}
+.ch-doc b{display:block;font-weight:600;overflow-wrap:anywhere}.ch-doc small{color:var(--gris);font-size:12px}
+.ch-sin{display:block;padding:5px 8px;font-size:14px;color:var(--gris)}
+.ch-espera{display:flex;flex-direction:column;gap:10px}
+.ch-espera i{width:52%;height:38px;border-radius:18px;background:var(--fondo-hueco);animation:chespera 1.2s ease-in-out infinite alternate}
+.ch-espera i:nth-child(even){align-self:flex-end;width:62%;background:var(--azul-tenue)}
+@keyframes chespera{to{opacity:.45}}
+.ch-bajar{position:absolute;right:16px;bottom:12px;display:inline-flex;align-items:center;gap:4px;min-width:40px;height:40px;padding:0 10px;justify-content:center;border:1px solid var(--marco);border-radius:999px;background:var(--blanco);color:var(--tinta-suave);box-shadow:0 2px 10px rgba(12,15,20,.12);cursor:pointer}
+.ch-bajar[hidden]{display:none}
+.ch-bajar b{font-size:13px;color:var(--pulso-texto)}.ch-bajar b:empty{display:none}
+/* escribir */
+.ch-comp{flex:none;padding:4px 12px 12px;border-top:1px solid var(--linea);background:var(--blanco)}
+.ch-tira{display:flex;align-items:center;justify-content:center;gap:2px 8px;min-height:28px;padding:2px 8px 4px;font-size:12px;line-height:1.35;color:var(--gris);text-align:center}
+.ch-tira p{margin:0;min-width:0}
+.ch-tira p.mal{color:var(--rojo-texto);font-weight:600}
+.ch-tb[hidden]{display:none}
+.ch-fila{display:flex;align-items:flex-end;gap:6px}
+.ch-fila .ch-ib{height:40px}
+.ch-fila textarea{flex:1 1 auto;min-width:0;width:100%;height:40px;max-height:132px;margin:0;padding:9px 15px;resize:none;overflow-y:auto;border:1px solid var(--marco);border-radius:20px;background:var(--blanco);color:var(--tinta);font:inherit;font-size:15px;line-height:20px;box-shadow:none}
+.ch-fila textarea:focus{outline:none;border-color:var(--pulso)}
+.ch-env{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--fondo-hueco);color:var(--gris);cursor:pointer;touch-action:manipulation;transition:background-color 120ms ease,color 120ms ease,transform 120ms ease}
+.ch-env.con{background:var(--pulso);color:#fff}
+.ch-env svg{stroke-width:2.2}
+.ch-env:active{transform:scale(.94)}
+.cr-menu button i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px;font-style:normal;font-size:12px;line-height:1.35;color:var(--gris)}
+.cr-pregc{width:100%;margin:14px 0 0;padding:10px 14px;border:1px solid var(--marco);border-radius:8px;font:inherit;font-size:15px}
+.ch-rapc{max-width:560px;max-height:min(86dvh,720px);display:flex;flex-direction:column}
+.ch-raps{overflow-y:auto;overscroll-behavior:contain;margin:14px -6px 8px;padding:0 6px}
+.ch-rap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 4px;padding:12px 0;border-top:1px solid var(--linea)}
+.ch-rap:first-child{border-top:0;padding-top:0}
+.ch-rap :is(input,textarea){width:100%;margin:0;padding:9px 12px;border:1px solid var(--marco);border-radius:8px;font:inherit;font-size:14px}
+.ch-rap input{font-weight:600}
+.ch-rap textarea{grid-column:1/-1;resize:none;line-height:1.45;min-height:62px;max-height:200px;field-sizing:content}
+.ch-mal{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--rojo-texto)}.ch-mal:empty{display:none}
+/* iniciales sin foto: tres tonos fríos, siempre el mismo para cada persona */
+.ini.t1,.cr-cara.t1{background:#E3EFFC;color:#0B58A8}
+.ini.t2,.cr-cara.t2{background:#E9EAF7;color:#464C93}
+.ini.t3,.cr-cara.t3{background:#E2ECF1;color:#305A6E}
+.ini.logo img{background:#fff;object-fit:contain;padding:18%}
+.ini img.cr-cargando{opacity:0}
+.pcuando .ch-mini{vertical-align:-4px;margin-right:5px}
+@media (max-width:1000px){
+  /* pantalla entera; se encoge con el teclado */
+  #modal:has(.ch){padding:0;overflow:hidden}
+  #mbox:has(> .ch){position:fixed;top:var(--vv-arriba,0px);left:0;right:0;width:100%;max-width:none;height:var(--vv-alto,100dvh);margin:0;border:0;border-radius:0}
+  .ch-atras{display:inline-flex;margin-right:-6px}
+  .ch-x,.ch-pc{display:none!important}
+  .ch-ib{width:44px;height:44px}
+  .ch-ib svg{width:23px;height:23px}
+  .ch-cab{gap:8px;min-height:0;padding:calc(6px + env(safe-area-inset-top)) 4px 6px 2px}
+  .ch-cab .ch-av{width:36px;height:36px;font-size:13px}
+  .ch-nom h2{font-size:16px}.ch-nom p{font-size:12px}
+  .ch-msgs{padding:8px 12px 10px}
+  .ch-m{max-width:84%}
+  .ch-b{font-size:16px;line-height:1.38}
+  .ch-comp{padding:2px 8px calc(8px + env(safe-area-inset-bottom)) 2px}
+  .teclado .ch-comp{padding-bottom:8px}
+  .ch-fila{gap:2px}.ch-fila .ch-ib{height:40px}
+  .ch-fila textarea{font-size:16px}
+  .ch-env{margin-left:6px}
+  .ch-tb{min-height:32px;padding:4px 6px}
+}
+@media (prefers-reduced-motion:reduce){.ch-espera i{animation:none}.ch-env{transition:none}}
+/* <<< CHAT DE WHATSAPP */
 /* >>> COMPARTIDO (estilos) · piezas comunes. Fuente: compartido/ del repositorio de contexto. No se editan aquí. */
 /* >>> COMPARTIDO avisar-fallo (estilos) huella=e622e1328887 */
 /* Avisar de un fallo (03/12) · ventana propia, igual en el panel y en la Oficina (usa sus colores) */
@@ -5706,7 +5647,7 @@ body[data-vista="convs"] #pdetalle .msg.a .hora,#mbox .msg.a .hora{color:#fff;op
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=093ac26a82"></script>
+<script src="demo-datos.js?v=9370295a9b"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -7783,6 +7724,7 @@ async function rtConectar(){
 // calla: sale «Hay cambios nuevos: actualizar» (avCambios) para ponerse al día cuando se quiera.
 function rtLlega(){
   if (document.hidden) return;
+  if (chToca()) return void chVivo();   // 24/12: con la conversación abierta o escribiendo, los mensajes nuevos también entran
   if ($('#modal').style.display === 'block' || escribiendo() || $('#vista .cx-en')) return avCambios(true);   // 15/12: la tarjeta de conectar no se tapa
   rtPonerAlDia();
 }
@@ -7802,6 +7744,7 @@ function tic30(){
   // Solo cambia la lista: lo que se esté escribiendo no se toca.
   // 25/11: con datos reales lo hace crSondear (antes se recargaba y repintaba todo cada 20 s: la pantalla vibraba).
   if (TENANT && correoPermitido() && !CO.real) coRefrescar(false);
+  if (chToca()) return void chVivo();
   if ($('#modal').style.display === 'block') return;
   if (escribiendo()) return;
   if ($('#vista .cx-en')) return;   // 15/12: la tarjeta de conectar no se tapa
@@ -14403,6 +14346,8 @@ const CR_ICO = {
   reenviar: 'M15 17l5-5-5-5M4 18v-2a4 4 0 0 1 4-4h12',
   lapiz: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
   mas: 'M5 12h.01M12 12h.01M19 12h.01',
+  reloj: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v5l3 2',
+  chat: 'M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z',
   mover: 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',
   descargar: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'
 };
@@ -14847,7 +14792,7 @@ function crCara(p, clase = ''){
   const { url, g } = crCaraUrl(p), estado = url ? CR_CARAS.get(url) : 'no';
   const img = url && estado !== 'no'
     ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-crcara="${esc(url)}" class="${g ? 'g' : ''} ${estado === 'ok' ? '' : 'cr-cargando'}">` : '';
-  return `<span class="co-av co-logo cr-cara ${clase}" aria-hidden="true" data-email="${esc(String(p.email || '').toLowerCase())}" data-n="${esc(p.nombre || '')}" data-via="${esc(p.via || '')}" data-clase="${esc(clase)}"><span>${ini}</span>${img}</span>`;
+  return `<span class="co-av co-logo cr-cara ${carTono(p.email || p.nombre)} ${clase}" aria-hidden="true" data-email="${esc(String(p.email || '').toLowerCase())}" data-n="${esc(p.nombre || '')}" data-via="${esc(p.via || '')}" data-clase="${esc(clase)}"><span>${ini}</span>${img}</span>`;
 }
 function crHashLuego(email){
   if (CR_HASHANDO.has(email) || !window.crypto?.subtle) return;
@@ -14857,6 +14802,7 @@ function crHashLuego(email){
     document.querySelectorAll('.cr-cara').forEach(el => {
       if (el.dataset.email === email) el.outerHTML = crCara({ nombre: el.dataset.n, email, via: el.dataset.via }, el.dataset.clase || '');
     });
+    if (CONTACTOS.some(c => chCorreo(c).toLowerCase() === email) && $('#pconvs') && !escribiendo()) render(BUSCA);   // 24/12: también en la lista de WhatsApp
   }).catch(() => {});
 }
 // Si la imagen carga y no es el icono genérico (16 px), se queda; si no, la inicial.
@@ -14924,7 +14870,7 @@ function crMenu(ancla, titulo, opciones, pie = ''){
   document.getElementById('crmenu')?.cerrar?.();
   const v = document.createElement('div'); v.id = 'crmenu'; v.className = 'cr-menuv';
   v.innerHTML = `<div class="cr-menu" role="menu" aria-label="${esc(titulo)}"><div class="cr-menut">${esc(titulo)}</div>
-    ${opciones.map((o, i) => o.grupo ? `<div class="cr-menug">${esc(o.grupo)}</div>` : `<button type="button" role="menuitem" data-i="${i}">${crIco(o.ico)}<span>${esc(o.texto)}</span>${o.nota ? `<small>${esc(o.nota)}</small>` : ''}</button>`).join('')}
+    ${opciones.map((o, i) => o.grupo ? `<div class="cr-menug">${esc(o.grupo)}</div>` : `<button type="button" role="menuitem" data-i="${i}">${crIco(o.ico)}<span>${esc(o.texto)}${o.sub ? `<i>${esc(o.sub)}</i>` : ''}</span>${o.nota ? `<small>${esc(o.nota)}</small>` : ''}</button>`).join('')}
     ${pie ? `<p class="cr-menup">${esc(pie)}</p>` : ''}</div>`;
   const cerrar = v.cerrar = (foco = true) => { removeEventListener('keydown', tecla, true); v.remove(); if (foco && ancla?.isConnected) ancla.focus({ preventScroll: true }); };
   const tecla = e => {
@@ -14939,7 +14885,8 @@ function crMenu(ancla, titulo, opciones, pie = ''){
   document.body.append(v);
   const m = v.firstElementChild, r = ancla?.getBoundingClientRect?.();
   if (r && innerWidth > 820){
-    m.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)) + 'px';
+    const sube = r.bottom + 14 + m.offsetHeight > innerHeight && r.top - 14 - m.offsetHeight > 0;
+    m.style.top = (sube ? r.top - 6 - m.offsetHeight : Math.max(8, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8))) + 'px';
     m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
   }
   m.querySelector('button')?.focus({ preventScroll: true });
@@ -15325,16 +15272,18 @@ async function crBorradorGuardar(id, el){
    El botón principal (y el que tiene el foco) es el que NO hace nada; Esc
    o pulsar fuera = «no». Devuelve true solo si se pulsa el de hacerlo. */
 // guardar: true → tres respuestas: true («si»), 'guardar' (el botón de la derecha) y false (Escape o pulsar fuera)
-function crPreguntar({ titulo, texto = '', si, no = 'No, dejarlo', guardar = false }){
+// campo: una línea para escribir (queda en crPreguntar.texto). suave: el botón de hacerlo es el principal, no el rojo.
+function crPreguntar({ titulo, texto = '', si, no = 'No, dejarlo', guardar = false, campo = '', suave = false }){
   return new Promise(fin => {
     crPreguntar.cerrar?.(false);   // si quedaba otra abierta, cuenta como «no»
     const v = document.createElement('div'); v.id = 'crpreg'; v.className = 'cr-confv';
     v.setAttribute('role', 'alertdialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-labelledby', 'crpregt');
     if (texto) v.setAttribute('aria-describedby', 'crpregd');
-    v.innerHTML = `<div class="cr-confc"><h3 id="crpregt">${esc(titulo)}</h3>${texto ? `<p class="co-para" id="crpregd">${esc(texto)}</p>` : ''}
-      <div class="cr-acc2"><button class="cbtn sec peligro" type="button" data-si>${esc(si)}</button><button class="cbtn" type="button" data-no>${esc(no)}</button></div></div>`;
+    v.innerHTML = `<div class="cr-confc"><h3 id="crpregt">${esc(titulo)}</h3>${texto ? `<p class="co-para" id="crpregd">${esc(texto)}</p>` : ''}${campo ? `<input type="text" class="cr-pregc" maxlength="200" aria-label="${esc(campo)}" placeholder="${esc(campo)}">` : ''}
+      <div class="cr-acc2"><button class="cbtn ${suave ? 'pri' : 'sec peligro'}" type="button" data-si>${esc(si)}</button><button class="cbtn" type="button" data-no>${esc(no)}</button></div></div>`;
     const antes = document.activeElement;
     const cerrarla = r => {
+      crPreguntar.texto = v.querySelector('.cr-pregc')?.value.trim() || '';
       removeEventListener('keydown', tecla, true); v.remove(); crPreguntar.cerrar = null;
       // Si al repintar desapareció lo que tenía el foco, a la respuesta o a la fila abierta.
       (antes?.isConnected ? antes : document.querySelector('.cr-botxt, .co-fila.on, .co-fila[aria-current]'))?.focus?.({ preventScroll: true });
@@ -15343,12 +15292,13 @@ function crPreguntar({ titulo, texto = '', si, no = 'No, dejarlo', guardar = fal
     crPreguntar.cerrar = cerrarla;
     const tecla = e => {
       if (e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); cerrarla(false); }
-      else if (e.key === 'Tab'){ const bs = [...v.querySelectorAll('button')], i = bs.indexOf(document.activeElement); e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); }
+      else if (e.key === 'Tab'){ const bs = [...v.querySelectorAll('input,button')], i = bs.indexOf(document.activeElement); e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); }
+      else if (e.target.matches?.('.cr-pregc')){ e.stopImmediatePropagation(); if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); cerrarla(true); } }
       else if (e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation();   // que no salten los atajos del correo
     };
     v.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-si]')) cerrarla(true); else if (e.target.closest('[data-no]')) cerrarla(guardar && 'guardar'); else if (e.target === v) cerrarla(false); });
     addEventListener('keydown', tecla, true);
-    document.body.append(v); v.querySelector('[data-no]').focus();
+    document.body.append(v); v.querySelector(campo ? '.cr-pregc' : '[data-no]').focus();
   });
 }
 
@@ -20621,7 +20571,7 @@ async function pintarConvs(silencioso){
   CONVS_EN_VUELO++;
   let data, error;
   // 30/11 (fase 3): contactos y marcas (contactados, visitas, fotos) a la vez, no uno detrás de otro.
-  try { [{ data, error }] = await Promise.all([supabase.rpc('mt_mis_contactos'), leerContactados()]); }
+  try { [{ data, error }] = await Promise.all([supabase.rpc('mt_mis_contactos'), leerContactados(), chExtras()]); }
   finally { CONVS_EN_VUELO--; }
   // Si mientras llegaba la respuesta se ha pedido otra carga, o se ha
   // cambiado de pestaña, no se pinta: escribiría encima de lo que hay.
@@ -20682,7 +20632,7 @@ async function refrescarConvs(){
 
   // Si mientras tanto alguien se ha puesto a escribir en el buscador,
   // repintar la lista le quitaría el foco a mitad de palabra.
-  if (!escribiendo()){ const antes = convsFoto(), alto = $('#plista')?.scrollTop || 0; render($('#buscar')?.value.trim() || ''); if ($('#plista')) $('#plista').scrollTop = alto; convsAnimar(antes); }   // la lista tiene su propio desplazamiento: se queda donde estaba
+  if (!escribiendo() || document.activeElement?.id === 'wa-txt'){ const antes = convsFoto(), alto = $('#plista')?.scrollTop || 0; render($('#buscar')?.value.trim() || ''); if ($('#plista')) $('#plista').scrollTop = alto; convsAnimar(antes); }   // la lista tiene su propio desplazamiento: se queda donde estaba
   await refrescarDetalle();
 }
 // 02/12 (usuario: «la animación no ha sido la mejor»): al ponerse al día, cada conversación
@@ -20960,7 +20910,7 @@ const filaC = c => {
       ${senales && waPref('marcas', true) ? `<div class="pmarcas">${senales}</div>` : ''}
     </div>
     <div class="pact">
-      <div class="pcuando${act.frio ? ' frio' : ''}">${esc(act.txt)}</div>
+      <div class="pcuando${act.frio ? ' frio' : ''}">${chLleva(c.user_ref) ? chCaraEquipo(chLleva(c.user_ref)) : ''}${esc(act.txt)}</div>
       <div class="pmsg">${nf.format(c.mensajes)} ${Number(c.mensajes) === 1 ? 'mensaje' : 'mensajes'}</div>
     </div>
   </div>`;
@@ -21697,57 +21647,15 @@ async function leerFotos(){
     FOTOS = new Map(Object.entries(data).filter(([, u]) => /^https:\/\//.test(String(u))));
   } catch (e) { /* sin fotos: las iniciales de siempre */ }
 }
-// El menú «Más» de la conversación se cierra al pulsar fuera de él.
-document.addEventListener('click', e => {
-  document.querySelectorAll('details.dmas[open]').forEach(d => { if (!d.contains(e.target)) d.removeAttribute('open'); });
-});
-// En el ordenador, «Más» se abre solo al pasar el ratón por encima y se
-// cierra al sacarlo (con un respiro de 300 ms, para cruzar el hueco
-// entre el botón y el menú sin que se cierre). Si además se pulsa, se
-// queda abierto hasta pulsar fuera o elegir una opción. En el móvil y
-// con el teclado funciona como siempre: se abre y se cierra pulsando.
-// Va por delegación en `document` porque el refresco rehace la cabecera.
-{
-  const conRaton = () => window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
-  const cierres = new WeakMap();
-  document.addEventListener('pointerover', e => {
-    if (e.pointerType !== 'mouse' || !conRaton()) return;
-    const d = e.target.closest?.('details.dmas'); if (!d) return;
-    clearTimeout(cierres.get(d));
-    if (!d.open){ d.open = true; d.dataset.porRaton = '1'; }
-  });
-  document.addEventListener('pointerout', e => {
-    if (e.pointerType !== 'mouse') return;
-    const d = e.target.closest?.('details.dmas'); if (!d) return;
-    if (e.relatedTarget && d.contains(e.relatedTarget)) return;   // sigue dentro
-    if (!d.dataset.porRaton) return;                            // lo abrió un clic
-    clearTimeout(cierres.get(d));
-    cierres.set(d, setTimeout(() => { d.open = false; }, 300));
-  });
-  // Pulsar «Más» cuando ya lo ha abierto el ratón lo deja fijo en vez de
-  // cerrarlo. Con el teclado (detail = 0) se abre y cierra como siempre.
-  document.addEventListener('click', e => {
-    const s = e.target.closest?.('details.dmas > summary'); if (!s) return;
-    const d = s.parentElement;
-    if (e.detail > 0 && d.open && d.dataset.porRaton){
-      e.preventDefault();
-      clearTimeout(cierres.get(d));
-      delete d.dataset.porRaton;
-    }
-  }, true);
-  // Cerrado por lo que sea: la próxima vez vuelve a empezar de cero.
-  document.addEventListener('toggle', e => {
-    const d = e.target;
-    if (d?.matches?.('details.dmas') && !d.open){ clearTimeout(cierres.get(d)); delete d.dataset.porRaton; }
-  }, true);
-}
-// El círculo de la persona: su foto de WhatsApp encima de la inicial. Si
-// la foto no carga (caducada, borrada), se quita y queda la inicial.
+// El círculo de la persona. WhatsApp no da la foto de perfil por su vía oficial: si hay una guardada se usa y, si no,
+// la de su correo (la foto pública de Gravatar o el logo de su empresa). Sin nada de eso, su inicial con su tono.
+const carTono = t => { let h = 0; for (const x of String(t || '')) h = (h * 31 + x.charCodeAt(0)) >>> 0; return 't' + (h % 4); };
 function avatar(c, clase){
-  const ini = inicialDe(c);
-  const url = FOTOS.get(c.user_ref);
-  return `<div class="${clase || 'ini'}${ini ? '' : ' anon'}${url ? ' foto' : ''}">${ini ? esc(ini) : '·'}${url
-    ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('foto');this.remove()">` : ''}</div>`;
+  const ini = inicialDe(c), url = FOTOS.get(c.user_ref), correo = url ? '' : chCorreo(c), cara = correo ? crCaraUrl({ email: correo }) : { url: '' };
+  const estado = cara.url ? CR_CARAS.get(cara.url) : 'no';
+  const img = url ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('foto');this.remove()">`
+    : cara.url && estado !== 'no' ? `<img src="${esc(cara.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-crcara="${esc(cara.url)}" class="${estado === 'ok' ? '' : 'cr-cargando'}">` : '';
+  return `<div class="${clase || 'ini'} ${carTono(c.user_ref)}${ini ? '' : ' anon'}${url ? ' foto' : ''}${cara.url && !cara.g ? ' logo' : ''}" aria-hidden="true">${ini ? esc(ini) : '·'}${img}</div>`;
 }
 async function leerSoloContactados(){
   try {
@@ -21838,6 +21746,9 @@ function txtMensaje(t, ref){
     const abierto = ap && String(ap.centro || '').toLowerCase() === cl
       ? ` · abierto ${esc(diaYHora(ap.primera_en))}` : '';
     return `<span class="vlink" title="Aquí le llegó el enlace para reservar la visita">Enlace de visita · ${esc(VISITA_CENTROS[cl] || k)}${abierto}</span>`;
+  }).replace(/\bhttps?:\/\/[^\s<>]+/g, u => {
+    const l = u.match(/^(?:(?!&(?:quot|lt|gt|#39|#x27);).)*/)[0].replace(/[.,;:!?)\]]+$/, '');
+    return `<a href="${l}" target="_blank" rel="noopener noreferrer nofollow">${l}</a>${u.slice(l.length)}`;
   });
 }
 
@@ -21848,184 +21759,22 @@ const D_ICO = {
   correo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>',
   mas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>'
 };
-function gestion(c){
-  const puedo  = veEscritura();
-  const pedida = c.pausa_pedida_hasta || null;
-  // Pausa que no ha pedido el panel: la que pone el sistema cuando
-  // alguien del equipo contesta a mano. Se enseña, pero no se toca.
-  const auto   = !pedida && c.pausado_hasta && c.pausado_por !== 'panel';
-
-  // Lo que se usa de vez en cuando va dentro de «Más»: en una línea de
-  // botones cabe más conversación debajo.
-  // 30/11 (auditoría, fase 4): «Parar al asistente» va a la vista, no dentro de «Más»:
-  // es lo que hace falta encontrar rápido cuando hay prisa.
-  const pausar = puedo && !pedida && !auto ? '<button class="cbtn" id="gpausar">Parar al asistente</button>' : '';
-  const extra = [
-    puedo && !c.fuera_del_recuento
-      ? '<button class="cbtn" id="gexcluir">No contar en las cifras</button>' : '',
-    puedo && CONTACTADOS_OK && !CONTACTADOS.has(c.user_ref)
-      ? '<button class="cbtn" id="gfuera">Contactado por fuera del sistema</button>' : ''
-  ].join('');
-  const botones = pausar + `<details class="dmas"><summary class="cbtn ico" aria-label="Más acciones" title="Más acciones">${D_ICO.mas}</summary>
-    <div class="dmenu"><button class="cbtn" id="verembudo">Abrir en Leads</button>${extra}</div></details>`;
-
-  const avisos = [];
-  const visita = avisoVisita(c);
-  if (visita) avisos.push(visita);
-  if (pedida && c.pausa_aplicada){
-    avisos.push(`<div class="gav"><span class="gtx">
-      <b>El asistente no le responde</b>, ${esc(hastaCuando(pedida))}.</span>
-      ${puedo ? '<button class="cbtn sec" id="greanudar">Reactivar</button>' : ''}</div>`);
-  } else if (pedida){
-    avisos.push(`<div class="gav al"><span class="gtx">
-      <b>La pausa está anotada pero no se está aplicando.</b>
-      El asistente puede seguir respondiéndole. Avísanos y lo revisamos.</span>
-      ${puedo ? '<button class="cbtn sec" id="greanudar">Quitar la pausa</button>' : ''}</div>`);
-  } else if (auto){
-    avisos.push(`<div class="gav"><span class="gtx">
-      <b>En pausa</b> porque alguien del equipo le ha contestado a mano.
-      ${esc(vuelveCuando(c.pausado_hasta))}</span></div>`);
-  }
-  if (c.fuera_del_recuento){
-    avisos.push(`<div class="gav"><span class="gtx">
-      <b>No cuenta en las cifras.</b> Sus conversaciones no entran en el Latido
-      ni en tus números. Puedes seguir leyéndolas.</span>
-      ${puedo ? '<button class="cbtn sec" id="gincluir">Volver a contar</button>' : ''}</div>`);
-  }
-
-  const marca = CONTACTADOS.get(c.user_ref);
-  if (marca){
-    // Corto, porque va en la cabecera fija: qué ha cambiado lo explica
-    // el cuadro al marcar, y aquí queda al pasar por encima.
-    avisos.push(`<div class="gav" title="El asistente no le escribirá por su cuenta para retomar la conversación. Si te escribe, le sigue respondiendo."><span class="gtx">
-      <b>Contactado por fuera del sistema</b>${marca.en ? ' el ' + esc(fecha(marca.en)) : ''}${marca.por ? ' por ' + esc(marca.por) : ''}${marca.nota ? ' · «' + esc(marca.nota) + '»' : ''}.</span>
-      ${puedo ? '<button class="cbtn sec" id="gfueraq">Quitar la marca</button>' : ''}</div>`);
-  }
-
-  const bloque = `<div class="gest">${avisos.join('')}
-    <div id="gcaja"></div>
-    <div id="gmsg" class="gmsg" role="status" aria-live="polite"></div></div>`;
-
-  return { botones, bloque };
-}
-
-// `recargar(aviso)` vuelve a pedir los contactos y repinta. El aviso
-// se pone DESPUÉS de repintar, porque repintar borra el anterior y el
-// mensaje de "hecho" desaparecía justo al conseguirlo.
-function enlazarGestion(contact, recargar){
-  const caja = $('#gcaja'), msg = $('#gmsg');
-  if (!caja || !msg) return;
-  // Al elegir una acción de «Más», el menú se cierra y sus opciones salen debajo.
-  document.querySelectorAll('.dmas .dmenu button').forEach(b =>
-    b.addEventListener('click', () => b.closest('details')?.removeAttribute('open')));
-  const limpiar = () => { caja.innerHTML = ''; msg.textContent = ''; msg.className = 'gmsg'; };
-
-  const llamar = async (fn, args, textoOk) => {
-    msg.textContent = 'Un momento…'; msg.className = 'gmsg';
-    try {
-      const { error } = await supabase.rpc(fn, args);
-      if (error) throw error;
-      await recargar(textoOk);
-    } catch (e) {
-      msg.textContent = e?.message ? mensajeError(e) : 'No se ha podido completar.';
-      msg.className = 'gmsg err';
-    }
-  };
-
-  $('#gpausar')?.addEventListener('click', () => {
-    caja.innerHTML = `<div class="gopc">
-      <span class="glab">¿Cuánto tiempo quieres que el asistente no le responda?</span>
-      <button class="cbtn" data-h="2">2 horas</button>
-      <button class="cbtn" data-h="24">Un día</button>
-      <button class="cbtn" data-h="">Hasta que lo reactive</button>
-      <button class="cbtn sec" data-no="1">Dejarlo</button>
-    </div>`;
-    caja.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () =>
-      llamar('mt_pausar',
-        { p_user_ref: contact,
-          p_horas: b.dataset.h === '' ? null : Number(b.dataset.h) },
-        'Hecho: el asistente no le responderá.')));
-    caja.querySelector('[data-no]')?.addEventListener('click', limpiar);
-  });
-
-  $('#greanudar')?.addEventListener('click', () =>
-    llamar('mt_reanudar', { p_user_ref: contact },
-           'El asistente vuelve a responderle.'));
-
-  $('#gexcluir')?.addEventListener('click', () => {
-    caja.innerHTML = `<div class="gopc">
-      <span class="glab">Sus conversaciones dejarán de contar en el Latido y en tus
-        números. Podrás seguir leyéndolas y deshacerlo cuando quieras.</span>
-      <input type="text" id="gmot" maxlength="120"
-             placeholder="Por qué, para acordarte (opcional)">
-      <button class="cbtn" data-si="1">Dejar fuera</button>
-      <button class="cbtn sec" data-no="1">Dejarlo</button>
-    </div>`;
-    caja.querySelector('[data-si]')?.addEventListener('click', () =>
-      llamar('mt_excluir',
-        { p_user_ref: contact,
-          p_motivo: ($('#gmot')?.value || '').trim() || null },
-        'Hecho: ya no cuenta en las cifras.'));
-    caja.querySelector('[data-no]')?.addEventListener('click', limpiar);
-  });
-
-  $('#gfuera')?.addEventListener('click', () => {
-    caja.innerHTML = `<div class="gopc">
-      <span class="glab">Queda claro que ya le habéis contactado y el asistente no le volverá
-        a escribir por su cuenta. Si te escribe, le seguirá respondiendo.</span>
-      <input type="text" id="gnota" maxlength="200"
-             placeholder="Cómo le contactasteis, para acordarte (opcional)">
-      <button class="cbtn" data-si="1">Marcar como contactado</button>
-      <button class="cbtn sec" data-no="1">Dejarlo</button>
-    </div>`;
-    caja.querySelector('[data-si]')?.addEventListener('click', () =>
-      llamar('mt_contactado_fuera_marcar',
-        { p_user_ref: contact,
-          p_nota: ($('#gnota')?.value || '').trim() || null },
-        'Hecho: queda como contactado por fuera del sistema.'));
-    caja.querySelector('[data-no]')?.addEventListener('click', limpiar);
-  });
-
-  $('#gfueraq')?.addEventListener('click', () =>
-    llamar('mt_contactado_fuera_quitar', { p_user_ref: contact },
-           'Marca quitada.'));
-
-  $('#gincluir')?.addEventListener('click', () =>
-    llamar('mt_incluir', { p_user_ref: contact },
-           'Vuelve a contar en las cifras.'));
-}
-
-/* ---------- detalle de un contacto ----------
-   Tres piezas, para que el refresco pueda poner al día una
-   conversación abierta SIN volver a abrirla:
-
-     abrir()            la abre: esqueleto, mensajes, pintado.
-     pintarDetalle()    escribe la conversación en su caja.
-     refrescarDetalle() la pone al día en su sitio, sin esqueleto,
-                        sin moverte de donde estabas leyendo y sin
-                        tocar nada si no ha cambiado.
-
-   Cada apertura lleva un turno. Si se pulsa a Ana y enseguida a
-   Luis, los mensajes de Ana pueden llegar después que los de Luis:
-   sin el turno se pintaban encima y la columna enseñaba a Ana con
-   la fila de Luis resaltada. Manda la última que se pidió. */
-let TURNO_DET = 0;
-// Lo último que se pintó en cada caja. Si el refresco trae lo mismo,
-// no se reescribe: reescribir mueve el foco y borra una selección.
-const PINTADO = new WeakMap();
-
 // mt_mensajes_contacto2 (SQL 54) trae además qué mensajes son del
 // reenganche, también los que salieron sin llegar a la memoria del
 // asistente. Si no está, la de siempre.
 async function leerMensajes(contact){
   const env = supabase.rpc('mt_whatsapp_envios', { p_user_ref: contact }).then(r => r, () => ({ error: true }));
+  const med = supabase.rpc('mt_medios_chat', { p_slug: TENANT?.slug || null, p_contacto: contact }).then(r => r, () => ({ error: true }));   // SQL 692
+  const antes = CH_CACHE.get(chK(contact)) || [];
   let { data, error } = await supabase.rpc('mt_mensajes_contacto2', { p_user_ref: contact });
   if (error) ({ data, error } = await supabase.rpc('mt_mensajes_contacto', { p_user_ref: contact }));
   if (error) return null;
   // 02/12 (SQL 263): lo que el equipo escribió desde el panel, como burbuja «Equipo».
-  const e = await env;
-  const equipo = !e?.error && Array.isArray(e?.data) ? e.data.filter(x => x && x.texto).map(x => ({ papel: 'equipo', contenido: x.texto, cuando: x.en, quien: x.quien_email })) : [];
-  return equipo.length ? [...(data || []), ...equipo].sort((a, b) => new Date(a.cuando || 0) - new Date(b.cuando || 0)) : (data || []);
+  // Si esa lectura falla, se quedan los que ya se veían: antes desaparecían un momento.
+  const e = await env, x = await med;
+  const equipo = !e?.error && Array.isArray(e?.data) ? e.data.filter(x => x && x.texto).map(x => ({ papel: 'equipo', contenido: x.texto, cuando: x.en, quien: x.quien_email })) : antes.filter(m => m.papel === 'equipo');
+  const todos = equipo.length ? [...(data || []), ...equipo].sort((a, b) => new Date(a.cuando || 0) - new Date(b.cuando || 0)) : (data || []);
+  return chConMedios(todos, !x?.error && Array.isArray(x?.data) ? x.data : []);
 }
 const GANCHOS_REENGANCHE = { pendiente: 'lo que quedó pendiente', siguiente_paso: 'el siguiente paso',
   objecion: 'lo que no le encajó', dato_util: 'un dato útil' };
@@ -22083,218 +21832,438 @@ function seguirColumnasYa(){
   window.addEventListener('resize', pedir, { passive: true });
 }
 
-// Pinta una conversación. En pantalla ancha va en la columna de la
-// derecha; en móvil, donde esa columna no cabe, se abre encima.
+/* ---------- La conversación de WhatsApp (24/12, pedido del usuario: como WhatsApp o Mensajes de Apple) ----------
+   Tres piezas que se ponen al día por separado: cabecera, mensajes y caja de escribir. Al llegar algo se añade
+   solo la burbuja nueva y la caja NO se toca: antes se rehacía todo y en el móvil se iban el teclado y el cursor.
+   En el móvil ocupa la pantalla entera y se encoge con el teclado (--vv-alto); el dedo solo mueve los mensajes.
+
+     abrir()            monta la conversación al momento (con lo último que se vio) y pide lo nuevo.
+     refrescarDetalle() pide los mensajes y llama a chAlDia().
+     chVivo()           lo llama el aviso en directo: también con la conversación abierta o escribiendo.
+
+   Cada apertura lleva un turno: si se pulsa a Ana y enseguida a Luis, los mensajes de Ana pueden llegar después. */
+let TURNO_DET = 0;
+const chK = ref => (TENANT?.slug || '') + '|' + ref;   // una misma persona puede escribir a dos empresas
+const CH_CACHE = new Map();   // chK → últimos mensajes leídos (hasta 40 conversaciones)
+const CH_LOC = new Map();     // chK → lo que está saliendo, hasta que vuelve del servidor
+const CH_ICO = {
+  atras: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
+  cerrar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  sumar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  subir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  bajar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  hecho: '<svg viewBox="0 0 24 24" aria-label="Enviado" role="img"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  reloj: '<svg viewBox="0 0 24 24" aria-label="Enviando" role="img"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+};
+
+/* Respuestas rápidas de la empresa, quién lleva cada conversación y el equipo con su foto (SQL 693).
+   Si no contesta, el chat funciona igual con las respuestas de siempre. */
+const chVacio = slug => ({ slug, t: 0, puede: false, asignar: false, rapidas: null, en: null, lleva: {}, equipo: [] });
+let CHX = chVacio(null);
+async function chExtras(forzar){
+  const slug = TENANT?.slug; if (!slug) return;
+  if (CHX.slug !== slug) CHX = chVacio(slug);   // nunca lo de otra empresa
+  if (!forzar && Date.now() - CHX.t < 60000) return;
+  const r = await supabase.rpc('mt_chat_extras', { p_slug: slug }).then(x => x, () => ({ error: true }));
+  if (r?.error || !r?.data?.ok || TENANT?.slug !== slug) return;
+  const d = r.data;
+  CHX = { slug, t: Date.now(), puede: !!d.puede, asignar: !!d.asignar, rapidas: Array.isArray(d.rapidas) ? d.rapidas : null, en: d.rapidas_en || null,
+    lleva: d.lleva || {}, equipo: Array.isArray(d.equipo) ? d.equipo : [] };
+}
+const chYo = () => CHX.equipo.find(p => p.yo);
+const chLleva = ref => CHX.equipo.find(p => p.id === CHX.lleva[ref]) || null;
+const chDeEquipo = email => CHX.equipo.find(p => String(p.email || '').toLowerCase() === String(email || '').toLowerCase()) || null;
+function chCaraEquipo(p, clase = ''){
+  const n = String(p?.nombre || p?.email || '?').trim();
+  return `<span class="ch-mini ${clase}" title="${esc(n)}">${esc(n.charAt(0).toUpperCase())}${/^https:\/\//.test(p?.foto || '')
+    ? `<img src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+}
+
+const chContacto = ref => CONTACTOS.find(x => x.user_ref === ref) || { user_ref: ref };
+const chTel = c => telefonoE164(c.telefono || c.user_ref);
+function chCorreo(c){   // el del contacto y, si no tiene, el de su lead (lo apuntó el equipo)
+  const lead = Array.isArray(LEADS) ? LEADS.find(x => x.user_ref === c.user_ref) : null;
+  return [c.email, lead?.email].map(x => String(x || '').trim()).find(correoValido) || '';
+}
+// La caja que de verdad enseña a esa persona: la columna del ordenador o la ventana, si está abierta.
+function chCaja(ref){
+  if (!ref) return null;
+  return ['#mbox', '#pdetalle'].map(s => $(s)).find(el => el && el.dataset.c === ref && el.querySelector('.ch')
+    && (el.id === 'pdetalle' || $('#modal').style.display === 'block')) || null;
+}
+
+function chCab(contact){
+  const c = chContacto(contact), tel = chTel(c), correo = chCorreo(c), l = chLleva(contact);
+  const quien = l ? `<span class="ch-lleva">${chCaraEquipo(l)}${l.yo ? 'Lo llevas tú' : 'Lo lleva ' + esc(l.nombre.split(/\s+/)[0])}</span>` : '';
+  const datos = [c.nombre ? (tel ? `<a href="tel:${esc(tel)}">${esc(telVer(tel))}</a>` : esc(telVer(c.telefono || contact))) : '',
+    correo ? `<a class="ch-pc" href="mailto:${esc(correo)}">${esc(correo)}</a>` : ''].filter(Boolean);
+  return `<button type="button" class="ch-ib ch-atras" data-ch="cerrar" aria-label="Volver">${CH_ICO.atras}</button>
+    ${avatar(c, 'ini ch-av')}
+    <div class="ch-nom"><h2>${nom(c.nombre, telVer(tel || c.telefono || contact))}</h2>${quien || datos.length ? `<p>${quien}${datos.join('')}</p>` : ''}</div>
+    <div class="ch-acc">
+      ${tel ? `<a class="ch-ib" href="tel:${esc(tel)}" aria-label="Llamar" title="Llamar">${D_ICO.tel}</a>
+      <a class="ch-ib ch-pc" id="dwa" href="https://wa.me/${esc(tel.slice(1))}" target="_blank" rel="noopener noreferrer" aria-label="Abrir en WhatsApp" title="Abrir en WhatsApp">${D_ICO.wa}</a>` : ''}
+      ${correo ? `<a class="ch-ib ch-pc" id="dmail" href="mailto:${esc(correo)}" aria-label="Escribirle un correo a ${esc(correo)}" title="Escribirle un correo">${D_ICO.correo}</a>` : ''}
+      <button type="button" class="ch-ib" data-ch="mas" aria-label="Más acciones" title="Más acciones" aria-haspopup="menu">${D_ICO.mas}</button>
+      <button type="button" class="ch-ib ch-x" data-ch="cerrar" aria-label="Cerrar">${CH_ICO.cerrar}</button>
+    </div>`;
+}
+// Lo que hay que saber de esta persona, en una línea cada cosa.
+function chAvisos(contact){
+  const c = chContacto(contact), puedo = veEscritura(), marca = CONTACTADOS.get(contact), av = [];
+  const visita = avisoVisita(c); if (visita) av.push(visita);
+  if (c.fuera_del_recuento) av.push(`<div class="gav"><span class="gtx"><b>No cuenta en las cifras.</b></span>${puedo ? '<button type="button" class="ch-tb" data-ch="contar">Volver a contar</button>' : ''}</div>`);
+  if (marca) av.push(`<div class="gav" title="El asistente no le escribirá por su cuenta para retomar la conversación. Si escribe, le sigue respondiendo."><span class="gtx"><b>Contactado por fuera del sistema</b>${marca.en ? ' el ' + esc(fecha(marca.en)) : ''}${marca.por ? ' por ' + esc(marca.por) : ''}${marca.nota ? ' · «' + esc(marca.nota) + '»' : ''}</span>${puedo ? '<button type="button" class="ch-tb" data-ch="nofuera">Quitar</button>' : ''}</div>`);
+  return av.join('');
+}
+
+/* --- mensajes --- */
+function chDia(d){
+  const f = new Date(d), dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), n = Math.round((dia(new Date()) - dia(f)) / 864e5);
+  if (n === 0) return 'Hoy';
+  if (n === 1) return 'Ayer';
+  if (n > 1 && n < 7) return f.toLocaleDateString('es-ES', { weekday: 'long' }).replace(/^./, l => l.toUpperCase());
+  return f.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', ...(f.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+}
+// Los del servidor más lo que se está enviando desde aquí y el servidor aún no enseña (l.n = cuántos iguales habrá al llegar).
+const chIguales = (msgs, t) => msgs.filter(m => m.papel === 'equipo' && String(m.contenido).trim() === t).length;
+const chLocales = (contact, msgs) => (CH_LOC.get(chK(contact)) || []).filter(l => chIguales(msgs, l.texto) < l.n);
+function chSale(contact, texto){
+  const k = chK(contact), l = CH_LOC.get(k) || [], msgs = CH_CACHE.get(k) || [];
+  l.push({ texto, en: new Date().toISOString(), estado: 'va', n: chIguales(msgs, texto) + l.filter(x => x.texto === texto).length + 1 });
+  CH_LOC.set(k, l); chRepinta(contact, true);
+}
+function chSalio(k, texto, bien){   // bien: ✓; si no, la burbuja se va (el texto vuelve a la caja)
+  const l = CH_LOC.get(k) || [], i = l.findIndex(x => x.estado === 'va' && x.texto === texto); if (i < 0) return;
+  if (bien) l[i].estado = 'ok'; else l.splice(i, 1);
+}
+function chRepinta(contact, abajo){ const el = chCaja(contact); if (el) chPonMensajes(el, contact, CH_CACHE.get(chK(contact)) || [], abajo); }
+function chLista(contact, msgs){
+  const loc = chLocales(contact, msgs);
+  return [...msgs, ...loc.map(l => ({ papel: 'equipo', contenido: l.texto, cuando: l.en, quien: USUARIO_EMAIL, va: l.estado === 'va' }))];
+}
+// Un elemento por pieza (día o burbuja): así, al llegar algo, solo se rehace desde la primera que cambia.
+function chPiezas(contact, msgs){
+  const out = [];
+  const ms = chLista(contact, msgs).map(m => {
+    const medio = m.medio || null, txt = chTexto(m);
+    if (!txt && !medio) return null;   // solo era la traza de una herramienta
+    const re = m.papel !== 'human' && m.reenganche && typeof m.reenganche === 'object' ? m.reenganche : null;
+    return { m, medio, txt, re, de: m.papel === 'human' ? 'h' : m.papel === 'equipo' ? 'eq:' + (m.quien || '') : re ? 're' : 'as', t: m.cuando ? new Date(m.cuando).getTime() : 0 };
+  }).filter(Boolean);
+  const conEquipo = ms.some(x => x.de.startsWith('eq:'));
+  const dia = x => x?.t ? new Date(x.t).toDateString() : null;
+  const junto = (a, b) => a && b && a.de === b.de && dia(a) === dia(b) && b.t - a.t < 600000;
+  ms.forEach((x, i) => {
+    const { m, re } = x;
+    if (dia(x) && dia(x) !== dia(ms[i - 1])) out.push(`<div class="ch-dia"><span>${esc(chDia(m.cuando))}</span></div>`);
+    const ini = !junto(ms[i - 1], x), fin = !junto(x, ms[i + 1]), h = x.de === 'h', eq = x.de.startsWith('eq:');
+    let quien = '';
+    if (ini && eq){ const p = chDeEquipo(m.quien) || { nombre: String(m.quien || 'Equipo').split('@')[0] }; quien = `<span class="ch-de">${chCaraEquipo(p)}${esc(p.nombre.split(/\s+/)[0])}</span>`; }
+    else if (ini && re) quien = '<span class="ch-de">Mensaje automático</span>';
+    else if (ini && !h && conEquipo) quien = '<span class="ch-de">Asistente</span>';
+    const tip = re ? 'Se le escribió porque dejó de contestar' + (GANCHOS_REENGANCHE[re.gancho] ? ` · ${GANCHOS_REENGANCHE[re.gancho]}` : '') : m.latencia_ms ? `Contestó en ${(m.latencia_ms / 1000).toFixed(1).replace('.', ',')} s` : '';
+    out.push(`<div class="ch-m ${h ? 'h' : 'a'}${eq ? ' eq' : ''}${ini ? ' prim' : ''}${fin ? ' ult' : ''}${m.va ? ' va' : ''}">${quien}<div class="ch-b${x.medio ? ' con-medio' : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${
+      x.medio ? x.medio.map(chMedioHTML).join('') : ''}${x.txt ? `<span class="btxt${x.txt === 'Mensaje eliminado' ? ' borrado' : ''}">${txtMensaje(x.txt, contact)}</span>` : ''}<span class="ch-h">${m.cuando ? hora(m.cuando) : 'sin hora'}${eq ? (m.va ? CH_ICO.reloj : CH_ICO.hecho) : ''}</span></div></div>`);
+  });
+  return out.length ? out : ['<div class="vacio">Todavía no hay mensajes.</div>'];
+}
+/* Fotos, audios y documentos que manda la persona (SQL 692). El archivo está en un almacén privado: el enlace
+   se pide al enseñarlo y caduca en una hora. */
+const CH_URL = new Map();   // ruta → { url, t }
+const CH_NOMBRE = { imagen: 'Foto', sticker: 'Sticker', audio: 'Audio', video: 'Vídeo', documento: 'Documento' };
+const CH_IMG = /^image\/(jpeg|png|webp|gif)$/i;
+// Cada archivo va con el mensaje en el que se apuntó: el primero de la persona desde que llegó.
+function chConMedios(msgs, medios){
+  if (!medios.length) return msgs;
+  const l = msgs.map(m => ({ ...m })), t = m => new Date(m.cuando || 0).getTime();
+  for (const x of medios){
+    const en = new Date(x.recibido_en).getTime(), m = l.find(y => y.papel === 'human' && t(y) >= en - 5000 && t(y) - en < 600000);
+    if (m) (m.medio ||= []).push(x); else l.push({ papel: 'human', contenido: '', cuando: x.recibido_en, medio: [x] });
+  }
+  return l.sort((a, b) => t(a) - t(b));
+}
+// Lo que el asistente vio en la foto sobra si se ve la foto; si no, se dice en claro.
+const CH_VISTA = /\[Imagen enviada por el cliente\.(?: Lo que se ve: ([\s\S]*?))?\](?=\s*(?:\n|$))/g;
+function chTexto(m){
+  const hay = m.medio?.some(x => x.ruta && ['imagen', 'sticker'].includes(x.tipo));
+  return String(limpiaMensaje(m.contenido) ?? '').replace(CH_VISTA, (_, v) => hay ? '' : v ? `Envió una foto: ${v.trim()}` : 'Envió una foto').trim();
+}
+function chMedioHTML(x){
+  const n = CH_NOMBRE[x.tipo] || 'Archivo', nombre = x.nombre || n, kb = Number(x.bytes) / 1024, peso = kb ? (kb < 1024 ? Math.max(1, Math.round(kb)) + ' KB' : (kb / 1024).toFixed(1).replace('.', ',') + ' MB') : '';
+  if (!x.ruta) return `<span class="ch-sin">${n}: ${x.estado === 'borrado' ? 'ya no se guarda (90 días)' : x.estado === 'demasiado_grande' ? 'es muy grande, míralo en WhatsApp' : 'no se ha podido guardar, míralo en WhatsApp'}</span>`;
+  const r = `data-ruta="${esc(x.ruta)}"`;
+  if (['imagen', 'sticker'].includes(x.tipo) && CH_IMG.test(String(x.mime || '').split(';')[0])) return `<button type="button" class="ch-foto${x.tipo === 'sticker' ? ' st' : ''}" data-ch="ver" ${r} aria-label="Ver la foto"><img alt="Foto que ha mandado"></button>`;
+  if (x.tipo === 'audio') return `<audio class="ch-audio" controls preload="none" ${r} aria-label="Audio${x.segundos ? ' de ' + x.segundos + ' segundos' : ''}"></audio>`;
+  if (x.tipo === 'video') return `<video class="ch-video" controls playsinline preload="metadata" ${r}></video>`;
+  return `<button type="button" class="ch-doc" data-ch="ver" ${r}>${crIco('documento')}<span><b>${esc(nombre)}</b>${peso ? `<small>${peso}</small>` : ''}</span></button>`;
+}
+async function chEnlaces(rutas){
+  const faltan = [...new Set(rutas)].filter(r => !(Date.now() - CH_URL.get(r)?.t < 3e6));
+  if (faltan.length){
+    const { data } = await supabase.storage.from('whatsapp-medios').createSignedUrls(faltan, 3600).then(x => x, () => ({}));
+    (data || []).forEach(d => { if (d?.signedUrl) CH_URL.set(d.path, { url: d.signedUrl, t: Date.now() }); });
+  }
+  return r => CH_URL.get(r)?.url || '';
+}
+async function chMediosPon(v){
+  const els = [...v.querySelectorAll('[data-ruta]:not([data-ok]):not(.ch-doc)')]; if (!els.length) return;
+  els.forEach(e => { e.dataset.ok = '1'; });
+  const url = await chEnlaces(els.map(e => e.dataset.ruta));
+  els.forEach(e => { const u = url(e.dataset.ruta), x = e.querySelector('img') || e; if (u) x.src = u; else chMedioMal(e); });
+}
+function chMedioMal(e){ const s = document.createElement('span'); s.className = 'ch-sin'; s.textContent = 'No se ha podido abrir aquí. Míralo en WhatsApp.'; e.replaceWith(s); }
+document.addEventListener('error', e => { const x = e.target.closest?.('.ch [data-ruta]'); if (x && (e.target.src || '').startsWith('http')) chMedioMal(x); }, true);
+for (const ev of ['load', 'loadedmetadata']) document.addEventListener(ev, e => { const v = e.target.closest?.('.ch-foto, .ch-video') && e.target.closest('.ch-msgs'); if (v?._pegado) chBajar(v); }, true);
+async function chVer(ruta){
+  const w = window.open('', '_blank'); if (w) w.opener = null;   // la ventana se abre al pulsar: después el navegador la bloquearía
+  const u = (await chEnlaces([ruta]))(ruta);
+  if (u && w) w.location.replace(u); else { w?.close(); coAviso(u ? 'El navegador no ha dejado abrirlo.' : 'No se ha podido abrir. Míralo en WhatsApp.'); }
+}
+const chAbajo = v => v.scrollHeight - v.scrollTop - v.clientHeight < 60;
+function chBajar(v){ v._pegado = true; v.scrollTop = v.scrollHeight; v._nuevos = 0; const b = v.parentElement?.querySelector('.ch-bajar'); if (b) b.hidden = true; }
+function chPonMensajes(el, contact, msgs, abajo){
+  const v = el.querySelector('.ch-msgs'); if (!v) return;
+  // Sin red se queda lo que había; si no había nada, se dice (los mensajes están: lo que ha fallado es traerlos).
+  if (msgs === null){ if (!v._p?.length) v.innerHTML = '<div class="vacio">No se han podido cargar los mensajes.<br><button type="button" class="cbtn" data-ch="otravez">Volver a intentarlo</button></div>'; return; }
+  const p = chPiezas(contact, msgs), a = v._p || [], pegado = abajo || v._pegado || chAbajo(v);
+  const cambia = p.map((x, i) => i).filter(i => a[i] !== p[i]);
+  if (!cambia.length && a.length === p.length && a.length){ if (abajo) chBajar(v); return; }
+  const sel = getSelection?.();   // si está copiando justo lo que cambiaría, se espera al siguiente
+  if (!abajo && sel && !sel.isCollapsed && [...v.children].some((n, i) => a[i] !== p[i] && n.contains(sel.anchorNode))) return;
+  const antes = v.querySelectorAll('.ch-m.h').length;
+  if (!a.length) v.replaceChildren(); else while (v.children.length > p.length) v.lastElementChild.remove();
+  // Si a una burbuja solo le cambia la forma (deja de ser la última), no se rehace: un audio sonando no se corta.
+  const dentro = x => x.replace(/^<div class="[^"]*">/, '');
+  for (const i of cambia){
+    if (i >= a.length || !v.children[i]) v.insertAdjacentHTML('beforeend', p[i]);
+    else if (dentro(a[i]) === dentro(p[i])) v.children[i].className = p[i].match(/^<div class="([^"]*)"/)[1];
+    else v.children[i].outerHTML = p[i];
+  }
+  v._p = p; chMediosPon(v);
+  if (pegado) return chBajar(v);
+  v._nuevos = (v._nuevos || 0) + Math.max(0, v.querySelectorAll('.ch-m.h').length - antes);
+  const b = el.querySelector('.ch-bajar'); if (b){ b.hidden = false; b.querySelector('b').textContent = v._nuevos || ''; }
+}
+
+/* --- la caja de escribir --- */
+// Lo que está saliendo ya no está en la caja, pero sigue guardado (delante de lo que se escribe) hasta que el servidor dice que sí.
+const waSaliendo = ref => (WA_COLA.get(chK(ref)) || []).join('\n');
+const waResto = ref => { const b = WA_BORR.get(ref) || '', va = waSaliendo(ref); return va && b.startsWith(va) ? b.slice(va.length).replace(/^\n/, '') : b; };
+function waApuntar(ref, v){ WA_BORR.set(ref, [waSaliendo(ref), v].filter(Boolean).join('\n')); waBorrGuardar(); }
+function waAlto(){ const t = $('#wa-txt'); if (!t) return; t.style.height = 'auto'; const h = t.scrollHeight + 2; t.style.height = Math.min(h, 132) + 'px'; t.style.overflowY = h > 132 ? 'auto' : 'hidden'; $('#wa-env')?.classList.toggle('con', !!t.value.trim()); }
+function chMontar(el, contact){
+  const c = chContacto(contact), { nombre } = waNombre(contact);
+  if (el.id === 'mbox') el.className = 'box';
+  el.dataset.c = contact;
+  el.innerHTML = `<div class="ch"><div class="ch-cab"></div><div class="ch-avisos"></div>
+    <div class="ch-cen"><div class="ch-msgs" role="log" aria-label="Conversación con ${esc(c.nombre || 'esta persona')}" tabindex="0"></div>
+      <button type="button" class="ch-bajar" data-ch="bajar" aria-label="Ir al último mensaje" hidden><b></b>${CH_ICO.bajar}</button></div>
+    ${chTel(c) ? `<div class="ch-comp" id="wa-comp" data-c="${esc(contact)}">
+      <div class="ch-tira"><p id="wa-nota" role="status"></p><button type="button" class="ch-tb" data-ch="" hidden></button></div>
+      <div class="ch-fila"><button type="button" class="ch-ib" data-ch="rapidas" aria-label="Respuestas rápidas" title="Respuestas rápidas" aria-haspopup="menu">${CH_ICO.sumar}</button>
+        <label class="sr" for="wa-txt">Mensaje para ${esc(nombre || 'esta persona')}</label>
+        <textarea id="wa-txt" rows="1" maxlength="4000" placeholder="Mensaje">${esc(waResto(contact))}</textarea>
+        <button type="button" class="ch-env" id="wa-env" aria-label="Enviar" title="Enviar desde el WhatsApp de la empresa">${CH_ICO.subir}</button></div></div>` : ''}</div>`;
+  const v = el.querySelector('.ch-msgs'), ya = CH_CACHE.get(chK(contact));
+  chCabeza(el, contact);
+  if (ya) chPonMensajes(el, contact, ya, true);
+  else v.innerHTML = '<div class="ch-espera" aria-label="Cargando los mensajes"><i></i><i></i><i></i><i></i></div>';
+  // Si estaba leyendo lo último, sigue viéndolo al salir el teclado o crecer la caja.
+  // Solo deja de estarlo si se sube con el dedo o la rueda: al cargar una foto crece lo de debajo y no cuenta.
+  let alto = 0, ult = 0; v._pegado = true;
+  v.addEventListener('scroll', () => { const y = v.scrollTop, sube = y < ult; ult = y; if (v.clientHeight !== alto) return; if (sube || chAbajo(v)) v._pegado = chAbajo(v); if (v._pegado && v._nuevos) chBajar(v); if (v._pegado) el.querySelector('.ch-bajar').hidden = true; }, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (v.clientHeight !== alto){ alto = v.clientHeight; if (v._pegado) v.scrollTop = v.scrollHeight; } }).observe(v);
+  waAlto(); waBoton(contact); waMirarPublicada();
+  if (PAUSA_H === undefined) waPausaCargar();
+}
+// Solo lo que cambia: reescribir mueve el foco y borra lo que se esté seleccionando.
+function chCabeza(el, contact){
+  for (const [s, html] of [['.ch-cab', chCab(contact)], ['.ch-avisos', chAvisos(contact)]]){
+    const x = el.querySelector(s); if (x && x._h !== html){ x.innerHTML = html; x._h = html; }
+  }
+  chTira();
+}
+/* La línea de encima de la caja: quién contesta a esta persona y qué pasa si se le escribe. */
+function chTira(){
+  const n = $('#wa-nota'), comp = $('#wa-comp'); if (!n || !comp || n.classList.contains('mal')) return;
+  const contact = comp.dataset.c, c = chContacto(contact), puedo = veEscritura(), hay = !!$('#wa-txt')?.value.trim();
+  const pedida = c.pausa_pedida_hasta || null, auto = !pedida && c.pausado_hasta && c.pausado_por !== 'panel';
+  const ult = (CH_CACHE.get(chK(contact)) || []).filter(m => m.papel === 'human' && m.cuando).at(-1);
+  let t, b = null;
+  if (WA_PUB !== false && ult && Date.now() - new Date(ult.cuando) > 864e5) [t, b] = ['Hace más de 24 horas que no escribe: WhatsApp solo deja escribirle desde vuestro móvil.', ['fuera', 'Abrir WhatsApp']];
+  else if (pedida && !c.pausa_aplicada) [t, b] = ['La pausa está anotada pero no se está aplicando: el asistente puede seguir respondiéndole.', ['devolver', 'Quitarla']];
+  else if (pedida || auto) [t, b] = [`${auto ? 'Contestáis vosotros' : 'El asistente no le responde'} ${hastaCuando(pedida || c.pausado_hasta)}`, ['devolver', 'Reactivar']];
+  else if (WA_PUB === false) t = hay ? 'Se abre el WhatsApp de la empresa con el texto listo: solo falta pulsar enviar allí.' : 'Contesta el asistente';
+  else if (hay) t = PAUSA_H === 0 ? 'El asistente sigue contestando aunque le escribas.' : `Si lo envías, el asistente deja de contestarle ${Number(PAUSA_H) > 0 ? waDuracion(PAUSA_H) : 'unas horas'}.`;
+  else [t, b] = ['Contesta el asistente', ['parar', 'Parar']];
+  if (b && !puedo && b[0] !== 'fuera') b = null;
+  n.textContent = t;
+  const x = n.nextElementSibling; x.hidden = !b; if (b){ x.dataset.ch = b[0]; x.textContent = b[1]; }
+}
+function chAlDia(el, contact, msgs, abajo){ if (msgs) chGuardar(contact, msgs); chPonMensajes(el, contact, msgs, abajo); chCabeza(el, contact); waBoton(contact); }
+function chGuardar(contact, msgs){
+  const k = chK(contact); CH_LOC.set(k, (CH_LOC.get(k) || []).filter(l => l.estado === 'va' || chIguales(msgs, l.texto) < l.n));
+  CH_CACHE.delete(k); CH_CACHE.set(k, msgs); if (CH_CACHE.size > 40) CH_CACHE.delete(CH_CACHE.keys().next().value);
+}
+
 async function abrir(contact){
-  const turno = ++TURNO_DET;
+  const turno = ++TURNO_DET, slug = TENANT?.slug;
   ABIERTO = contact;
   const ancho = window.innerWidth > 1000;   // el mismo umbral que el CSS
-  const caja = ancho && VISTA === 'convs' && $('#pdetalle') ? '#pdetalle' : '#mbox';
-
-  if (caja === '#mbox'){
-    $('#mbox').innerHTML = esqueleto('lista');
-    $('#modal').style.display = 'block';
-  } else {
-    $('#pdetalle').className = 'panel';
-    $('#pdetalle').innerHTML = esqueleto('lista');
-    seguirColumnas();
-  }
-  // Mientras carga, la caja no es de nadie: un refresco que llegue
-  // ahora no debe pintar encima del esqueleto.
-  delete $(caja).dataset.c;
-
-  // Se puede llegar aquí desde el Latido con alguien que acaba de
-  // escribir y aún no está en la lista: se vuelve a pedir.
+  const el = ancho && VISTA === 'convs' && $('#pdetalle') ? $('#pdetalle') : $('#mbox');
+  if (el.id === 'mbox') $('#modal').style.display = 'block'; else el.className = 'panel';
+  chMontar(el, contact);
+  document.querySelectorAll('.pers[data-c]').forEach(f => f.classList.toggle('on', f.dataset.c === contact));
+  seguirColumnas();
+  // Se puede llegar aquí desde el Latido con alguien que acaba de escribir y aún no está en la lista.
   if (!CONTACTOS.some(x => x.user_ref === contact)){
     const { data: cs, error: ec } = await supabase.rpc('mt_mis_contactos');
-    // Si falla, se queda la lista que había (antes la vaciaba).
-    if (!ec && Array.isArray(cs)) CONTACTOS = cs;
+    if (!ec && Array.isArray(cs)) CONTACTOS = cs;   // si falla, se queda la lista que había
   }
-
-  const [msgs] = await Promise.all([leerMensajes(contact), leerContactadosSiViejo()]);
-  if (turno !== TURNO_DET) return;          // ya se ha pedido a otra persona
-  pintarDetalle(caja, contact, msgs);
-  // Se abre por el final, como cualquier chat: lo último que se ha
-  // hablado es lo que se viene a ver. Antes se abría por el mensaje
-  // más antiguo, que podía ser de hace días.
-  const sc = caja === '#mbox' ? $('#modal') : $('#pdetalle');
-  if (sc) sc.scrollTop = sc.scrollHeight;
+  const [msgs] = await Promise.all([leerMensajes(contact), leerContactadosSiViejo(), chExtras()]);
+  if (turno !== TURNO_DET || slug !== TENANT?.slug || !el.isConnected || el.dataset.c !== contact) return;   // ya se ha pedido a otra persona
+  // La persona no estaba en la lista y no se sabía su teléfono: ahora sí, con su caja para escribir.
+  if (!el.querySelector('.ch-comp') && chTel(chContacto(contact))) chMontar(el, contact);
+  chAlDia(el, contact, msgs, true);
   seguirColumnas();
 }
-
-function htmlDetalle(contact, msgs, conCerrar){
-  const c = CONTACTOS.find(x => x.user_ref === contact) || {};
-  const tel = c.telefono || contact;
-  const marcar = telefonoE164(c.telefono || contact);
-  // El correo puede estar solo en el lead (lo apuntó el equipo en el
-  // Embudo): se usa el del contacto y, si no tiene, el del lead.
-  const lead = Array.isArray(LEADS) ? LEADS.find(x => x.user_ref === contact) : null;
-  const crudo = String(c.email || lead?.email || '').trim();
-  const correo = [c.email, lead?.email].map(x => String(x || '').trim()).find(correoValido) || '';
-  const mailOk = !!correo;
-  const G = gestion(c);
-  let dia = null;
-  return `
-    <div class="dcab">
-      <div class="dfila">
-        ${avatar(c, 'ini dav')}
-        <div class="dnom"><h2>${nom(c.nombre, telVer(tel))}</h2>
-      ${(() => {
-        // Teléfono y correo en una sola línea: la cabecera es fija y
-        // cada línea que ocupa es conversación que no se ve.
-        const partes = [
-          c.nombre ? (marcar
-            ? `<a href="tel:${esc(marcar)}" class="mono">${esc(telVer(marcar))}</a>`
-            : `<span class="mono">${esc(telVer(tel))}</span>`) : '',
-          mailOk ? `<a href="mailto:${esc(correo)}">${esc(correo)}</a>` : crudo ? esc(crudo) : ''
-        ].filter(Boolean);
-        return partes.length ? `<p class="dmeta">${partes.join(' · ')}</p>` : '';
-      })()}</div>
-        ${conCerrar
-          ? '<button class="cerrar" id="cx" aria-label="Cerrar">×</button>' : ''}
-      <div class="dacc">
-        ${marcar ? `<a class="cbtn ico" href="tel:${esc(marcar)}" aria-label="Llamar" title="Llamar">${D_ICO.tel}</a>` : ''}
-        ${marcar ? `<a class="cbtn ico" id="dwa" href="https://wa.me/${esc(marcar.slice(1))}"
-             target="_blank" rel="noopener noreferrer"
-             aria-label="Escribirle por WhatsApp" title="Abrir en WhatsApp">${D_ICO.wa}</a>` : ''}
-        ${mailOk ? `<a class="cbtn ico" id="dmail" href="mailto:${esc(correo)}"
-             aria-label="Escribirle un correo a ${esc(correo)}" title="Escribirle un correo">${D_ICO.correo}</a>` : ''}
-        ${G.botones}
-      </div>
-      </div>
-      ${G.bloque}
-    </div>
-    ${msgs === null
-      // Antes un fallo de red decía «Sin mensajes guardados», que es
-      // falso: los mensajes están, lo que ha fallado es traerlos.
-      ? `<div class="vacio">No se han podido cargar los mensajes.<br>
-           Vuelve a intentarlo con ⟳, arriba.</div>`
-      : msgs.length ? msgs.map(m => {
-      // Un mensaje que solo era la traza de una herramienta, o vacío,
-      // salía como una burbuja vacía con la hora. No se pinta.
-      const txt = String(limpiaMensaje(m.contenido) ?? '').trim();
-      if (!txt) return '';
-      // Separador por DÍA, no por sesión: el usuario piensa en
-      // "lo del martes", no en cuántas sesiones hubo.
-      let sep = '';
-      const f = m.cuando ? new Date(m.cuando).toDateString() : null;
-      if (f && f !== dia){ dia = f; sep = `<div class="sep"><span>${fecha(m.cuando)}</span></div>`; }
-      // Mensaje del reenganche: el asistente le escribió solo porque la
-      // conversación se había quedado parada. Marca discreta, no otro color.
-      const re = m.papel !== 'human' && m.reenganche && typeof m.reenganche === 'object' ? m.reenganche : null;
-      const reTip = re ? 'Reenganche automático: se le escribió porque dejó de contestar'
-        + (GANCHOS_REENGANCHE[re.gancho] ? ` · gancho: ${GANCHOS_REENGANCHE[re.gancho]}` : '') : '';
-      const eq = m.papel === 'equipo';
-      return sep + `<div class="msg ${m.papel === 'human' ? 'h' : eq ? 'a eq' : 'a'}${re ? ' reeng' : ''}">
-        <div class="burb"${re ? ` title="${esc(reTip)}"` : ''}>${re
-          ? '<div class="rtag mono" aria-label="Mensaje de reenganche automático">↻ reenganche · auto</div>' : ''}${eq
-          ? `<div class="rtag" aria-label="Escrito por el equipo">Equipo${m.quien ? ' · ' + esc(String(m.quien).split('@')[0]) : ''}</div>` : ''}<span class="btxt${txt === 'Mensaje eliminado' ? ' borrado' : ''}">${txtMensaje(txt, contact)}</span>
-          <div class="hora">${m.cuando ? hora(m.cuando) : 'sin hora'}${
-            m.latencia_ms ? `, ${(m.latencia_ms/1000).toFixed(1).replace('.', ',')} s` : ''}</div>
-        </div></div>`;
-    }).join('') : '<div class="vacio">Sin mensajes guardados.</div>'}`;
+async function refrescarDetalle(){
+  const contact = ABIERTO, el = chCaja(contact); if (!el) return;
+  const turno = TURNO_DET, slug = TENANT?.slug, msgs = await leerMensajes(contact);
+  if (turno !== TURNO_DET || slug !== TENANT?.slug || ABIERTO !== contact || !el.isConnected || el.dataset.c !== contact) return;
+  chAlDia(el, contact, msgs);
+}
+// En directo también con la conversación a pantalla completa o mientras se escribe: antes, en el móvil, los
+// mensajes nuevos no salían hasta cerrarla.
+const chToca = () => { const el = chCaja(ABIERTO); return !!el && ($('#modal').style.display === 'block' ? el.id === 'mbox' : document.activeElement?.id === 'wa-txt'); };
+async function chVivo(){
+  if (VISTA === 'convs' && $('#pconvs')) return refrescarConvs();
+  const { data } = await supabase.rpc('mt_mis_contactos'); if (Array.isArray(data)) CONTACTOS = data;
+  await refrescarDetalle();
 }
 
-function pintarDetalle(caja, contact, msgs, html){
-  const el = $(caja); if (!el) return;
-  html = html ?? htmlDetalle(contact, msgs, caja === '#mbox');
-  // CRM 2026: la caja para escribir por WhatsApp va debajo; se vuelve a poner con lo escrito y el cursor donde estaba.
-  const waTxt = document.activeElement?.id === 'wa-txt' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
-  el.innerHTML = html;
-  try { waComponer(el, contact, waTxt); } catch (e) { /* la conversación se ve igual sin la caja */ }
-  el.dataset.c = contact;          // de quién es lo que hay dentro
-  PINTADO.set(el, html);
-
-  // Marcar en la lista quién se está leyendo
-  document.querySelectorAll('.pers[data-c]').forEach(f =>
-    f.classList.toggle('on', f.dataset.c === contact));
-
-  $('#verembudo')?.addEventListener('click', async () => {
-    if (caja === '#mbox') cerrar();
-    // Que el Embudo no reabra al llegar la ficha que hubiera antes.
-    LABIERTO = null;
-    await irA('embudo');
-    if (VISTA !== 'embudo') return;      // se ha ido a otra pestaña mientras
-    const l = LEADS.find(x => x.user_ref === contact);
-    if (!l) return;
-    // Si la lista aún no está (otra carga más nueva la está pintando),
-    // se deja apuntada y esa carga la abre al terminar.
-    if (!$('#emb-tablero')){ EMB_PENDIENTE = l.id; return; }
-    crmAbrir('w' + l.id);
-  });
-
-  enlazarGestion(contact, async aviso => {
-    const { data } = await supabase.rpc('mt_mis_contactos');
-    if (data) CONTACTOS = data;
-    await leerContactados();
-    // La lista de la izquierda también cambia: la persona gana o
-    // pierde su marca de "en pausa" o "fuera del recuento".
-    if ($('#pconvs')) render(BUSCA);
-    // En su sitio y no con abrir(): abrir pasa por el esqueleto y
-    // la conversación parpadeaba justo al confirmar la acción.
-    await refrescarDetalle(true);
-    if (aviso){
-      const m = $('#gmsg');
-      if (m){ m.textContent = aviso; m.className = 'gmsg ok'; }
-      anunciar(aviso);
+/* --- acciones de la conversación --- */
+async function chHacer(contact, fn, args, ok){
+  const { error } = await supabase.rpc(fn, args).then(x => x, e => ({ error: e }));
+  if (error) return coAviso(mensajeError(error), false, 6000);
+  const { data } = await supabase.rpc('mt_mis_contactos'); if (Array.isArray(data)) CONTACTOS = data;
+  await Promise.all([leerContactados(), chExtras(true)]);
+  if ($('#pconvs') && VISTA === 'convs') render(BUSCA);   // la fila gana o pierde su marca
+  const el = chCaja(contact); if (el) chCabeza(el, contact);
+  coAviso(ok);
+}
+function chParar(ancla, contact){
+  const una = (texto, h) => ({ ico: 'reloj', texto, si: () => chHacer(contact, 'mt_pausar', { p_user_ref: contact, p_horas: h }, 'El asistente no le responderá.') });
+  crMenu(ancla, '¿Cuánto tiempo no le responde?', [una('2 horas', 2), una('Un día', 24), una('Hasta que lo reactive', null)]);
+}
+function chMas(ancla, contact){
+  const c = chContacto(contact), tel = chTel(c), correo = chCorreo(c), puedo = veEscritura(), movil = innerWidth <= 1000, ops = [];
+  const l = chLleva(contact), yo = chYo();
+  if (puedo && CHX.puede && CHX.asignar && CHX.equipo.length){
+    if (yo && l?.id !== yo.id) ops.push({ ico: 'persona', texto: 'Lo llevo yo', si: () => chHacer(contact, 'mt_contacto_llevar', { p_user_ref: contact, p_user: yo.id, p_slug: CHX.slug }, 'Lo llevas tú.') });
+    if (l) ops.push({ ico: 'persona', texto: l.yo ? 'Dejar de llevarlo' : `Que no lo lleve ${l.nombre.split(/\s+/)[0]}`, si: () => chHacer(contact, 'mt_contacto_llevar', { p_user_ref: contact, p_user: null, p_slug: CHX.slug }, 'Ya no lo lleva nadie.') });
+    if (CHX.equipo.some(p => !p.yo && p.id !== l?.id)) ops.push({ ico: 'usuarios', texto: 'Pasárselo a…', si: () => crMenu(ancla, '¿Quién lo lleva?', CHX.equipo.filter(p => !p.yo && p.id !== l?.id).map(p => ({ ico: 'persona', texto: p.nombre,
+      si: () => chHacer(contact, 'mt_contacto_llevar', { p_user_ref: contact, p_user: p.id, p_slug: CHX.slug }, `Lo lleva ${p.nombre}.`) }))) });
+  }
+  ops.push({ ico: 'euro', texto: 'Abrir en Leads', si: () => chLeads(contact) });
+  if (movil && tel) ops.push({ ico: 'chat', texto: 'Abrir en WhatsApp', si: () => open('https://wa.me/' + tel.slice(1), '_blank', 'noopener,noreferrer') });
+  if (movil && correo) ops.push({ ico: 'noleido', texto: 'Escribirle un correo', si: () => { location.href = 'mailto:' + correo; } });
+  if (puedo && CONTACTADOS_OK && !CONTACTADOS.has(contact)) ops.push({ ico: 'leido', texto: 'Contactado por fuera del sistema', si: async () => {
+    if (await crPreguntar({ titulo: 'Contactado por fuera del sistema', texto: 'El asistente no le volverá a escribir por su cuenta. Si te escribe, le sigue respondiendo.', campo: 'Cómo le contactasteis (opcional)', si: 'Marcar', no: 'Dejarlo', suave: true }))
+      chHacer(contact, 'mt_contactado_fuera_marcar', { p_user_ref: contact, p_nota: crPreguntar.texto || null }, 'Marcado como contactado por fuera.'); } });
+  if (puedo && !c.fuera_del_recuento) ops.push({ ico: 'bloqueo', texto: 'No contar en las cifras', si: async () => {
+    if (await crPreguntar({ titulo: 'No contar en las cifras', texto: 'Sus conversaciones dejan de contar en el Latido y en tus números. Puedes seguir leyéndolas y deshacerlo.', campo: 'Por qué, para acordarte (opcional)', si: 'No contarlo', no: 'Dejarlo', suave: true }))
+      chHacer(contact, 'mt_excluir', { p_user_ref: contact, p_motivo: crPreguntar.texto || null }, 'Ya no cuenta en las cifras.'); } });
+  crMenu(ancla, 'Más acciones', ops);
+}
+async function chLeads(contact){
+  if ($('#modal').style.display === 'block') cerrar();
+  LABIERTO = null;   // que Leads no reabra al llegar la ficha que hubiera antes
+  await irA('embudo');
+  if (VISTA !== 'embudo') return;      // se ha ido a otra pestaña mientras
+  const l = LEADS.find(x => x.user_ref === contact);
+  if (!l) return coAviso('Esta persona todavía no está en Leads.');
+  if (!$('#emb-tablero')){ EMB_PENDIENTE = l.id; return; }   // la carga que la está pintando la abre al terminar
+  crmAbrir('w' + l.id);
+}
+/* Respuestas rápidas: las de la empresa o, si no ha puesto ninguna, las de siempre. */
+const chRapidas = () => CHX.slug === TENANT?.slug && CHX.rapidas ? CHX.rapidas : WA_RAPIDAS.map(([t, x]) => ({ t, x }));
+function chRapidasMenu(ancla, contact){
+  const { nombre } = waNombre(contact), empresa = ($('#cliente')?.textContent || '').trim() || 'la empresa';
+  const poner = x => x.replaceAll('{nombre}', nombre).replaceAll('{empresa}', empresa).replace(/ +([,.!?])/g, '$1');
+  const ops = chRapidas().map(r => ({ ico: 'enviar', texto: r.t, sub: poner(r.x), si: () => {
+    const t = $('#wa-txt'); if (!t) return;
+    t.value = [t.value.trim(), poner(r.x)].filter(Boolean).join('\n'); t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); } }));
+  if (CHX.puede && veEscritura()) ops.push({ ico: 'lapiz', texto: 'Cambiar estas respuestas', si: chRapidasEditar });
+  crMenu(ancla, 'Respuestas rápidas', ops);
+}
+async function chRapidasEditar(){
+  await chExtras(true);
+  if (!CHX.puede) return coAviso('Solo quien puede editar cambia las respuestas rápidas.');
+  let lista = chRapidas().map(r => ({ ...r }));
+  const v = document.createElement('div'); v.id = 'chrap'; v.className = 'cr-confv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Respuestas rápidas');
+  const leer = () => { lista = [...v.querySelectorAll('.ch-rap')].map(f => ({ t: f.querySelector('input').value, x: f.querySelector('textarea').value })); };
+  const pinta = foco => {
+    v.innerHTML = `<div class="cr-confc ch-rapc"><h3>Respuestas rápidas</h3><p class="co-para">{nombre} y {empresa} se cambian solos por los datos de cada conversación.</p>
+      <div class="ch-raps">${lista.map((r, i) => `<div class="ch-rap"><input type="text" maxlength="40" value="${esc(r.t)}" placeholder="Nombre" aria-label="Nombre de la respuesta ${i + 1}"><button type="button" class="ch-ib" data-q="${i}" aria-label="Quitar ${esc(r.t || 'esta respuesta')}">${CH_ICO.cerrar}</button>
+        <textarea rows="2" maxlength="1000" placeholder="Texto" aria-label="Texto de la respuesta ${i + 1}">${esc(r.x)}</textarea></div>`).join('')}</div>
+      ${lista.length < 12 ? '<button type="button" class="cr-link" data-mas>Añadir otra</button>' : ''}<p class="ch-mal" role="alert"></p>
+      <div class="cr-acc2"><button type="button" class="cbtn pri" data-si>Guardar</button><button type="button" class="cbtn" data-no>Cancelar</button>${CHX.rapidas ? '<button type="button" class="cr-link" data-cero>Volver a las de siempre</button>' : ''}</div></div>`;
+    if (foco) v.querySelector('.ch-rap:last-child input')?.focus();
+  };
+  const fin = () => { removeEventListener('keydown', tecla, true); v.remove(); };
+  const tecla = e => { if (e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); fin(); } };
+  const guardar = async l => {
+    const b = v.querySelector('[data-si]'); b.disabled = true; b.textContent = 'Guardando…';
+    const { data, error } = await supabase.rpc('mt_chat_rapidas_guardar', { p_lista: l, p_en: CHX.en, p_slug: CHX.slug }).then(x => x, e => ({ error: e }));
+    if (error){ b.disabled = false; b.textContent = 'Guardar'; v.querySelector('.ch-mal').textContent = mensajeError(error); return; }
+    CHX.rapidas = data.lista || null; CHX.en = data.en || null; fin(); coAviso('Respuestas rápidas guardadas.');
+  };
+  v.addEventListener('click', e => {
+    e.stopPropagation(); const q = e.target.closest('[data-q]');
+    if (e.target === v || e.target.closest('[data-no]')) return fin();
+    if (q){ leer(); lista.splice(Number(q.dataset.q), 1); return pinta(); }
+    if (e.target.closest('[data-mas]')){ leer(); lista.push({ t: '', x: '' }); return pinta(true); }
+    if (e.target.closest('[data-cero]')) return guardar(null);
+    if (e.target.closest('[data-si]')){
+      leer(); const mal = lista.findIndex(r => !r.t.trim() !== !r.x.trim());
+      if (mal >= 0){ v.querySelector('.ch-mal').textContent = 'Cada respuesta necesita nombre y texto.'; return v.querySelectorAll('.ch-rap')[mal].querySelector(lista[mal].t.trim() ? 'textarea' : 'input').focus(); }
+      guardar(lista.filter(r => r.t.trim()));
     }
   });
-
-  $('#cx')?.addEventListener('click', cerrar);
+  pinta(); addEventListener('keydown', tecla, true); document.body.append(v); v.querySelector('input')?.focus();
 }
+document.addEventListener('click', async e => {
+  const b = e.target.closest?.('.ch [data-ch]'); if (!b) return;
+  const el = b.closest('[data-c]')?.closest('#mbox, #pdetalle') || b.closest('#mbox, #pdetalle'), contact = el?.dataset.c, que = b.dataset.ch; if (!contact) return;
+  if (que === 'cerrar') return cerrar();
+  if (que === 'bajar') return el.querySelector('.ch-msgs').scrollTo({ top: 1e7, behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth' });
+  if (que === 'ver') return chVer(b.dataset.ruta);
+  if (que === 'otravez') return refrescarDetalle();
+  if (que === 'mas') return chMas(b, contact);
+  if (que === 'rapidas') return chRapidasMenu(b, contact);
+  if (que === 'parar') return chParar(b, contact);
+  if (que === 'fuera') return waAbrirFuera(contact, $('#wa-txt')?.value.trim() || '');
+  if (que === 'devolver') return chHacer(contact, 'mt_devolver_asistente', { p_user_ref: contact, p_slug: TENANT?.slug }, 'El asistente vuelve a responderle.');
+  if (que === 'contar') return chHacer(contact, 'mt_incluir', { p_user_ref: contact }, 'Vuelve a contar en las cifras.');
+  if (que === 'nofuera') return chHacer(contact, 'mt_contactado_fuera_quitar', { p_user_ref: contact }, 'Marca quitada.');
+});
+// Al pulsar un botón de la caja no se va el teclado del móvil.
+document.addEventListener('mousedown', e => { if (e.target.closest?.('#wa-env')) e.preventDefault(); });
 
-// Algo a medio hacer dentro de la conversación: elegir cuánto pausar,
-// escribir el motivo de una exclusión, o tener texto seleccionado
-// para copiarlo. Repintar ahora lo borraría. Se espera al siguiente.
-function ocupadoDetalle(el){
-  if (($('#gcaja')?.innerHTML || '').trim()) return true;
-  if (el.querySelector?.('details.dmas[open]')) return true;   // el menú «Más» abierto
-  const sel = window.getSelection?.();
-  if (sel && !sel.isCollapsed && sel.anchorNode && el.contains?.(sel.anchorNode)) return true;
-  return false;
-}
-
-// `forzar` = después de pausar, excluir…: hay que enseñar el cambio
-// aunque el desplegable de opciones estuviera abierto, porque es
-// justo de ahí de donde viene.
-async function refrescarDetalle(forzar){
-  const contact = ABIERTO;
-  if (!contact) return;
-  // La caja que de verdad enseña a esa persona. La ventana del móvil
-  // solo cuenta si está abierta.
-  const caja = ['#pdetalle', '#mbox'].find(s => {
-    const el = $(s);
-    if (!el || el.dataset.c !== contact) return false;
-    return s === '#pdetalle' || $('#modal').style.display === 'block';
-  });
-  if (!caja) return;
-  const el = $(caja);
-  if (!forzar && ocupadoDetalle(el)) return;
-
-  const turno = TURNO_DET;
-  const msgs = await leerMensajes(contact);
-  // Sin red, se queda lo que había. Y si mientras tanto se ha abierto
-  // a otra persona o la caja ya no existe, esta respuesta llega tarde.
-  if (msgs === null || turno !== TURNO_DET || ABIERTO !== contact || $(caja) !== el) return;
-  if (!forzar && ocupadoDetalle(el)) return;
-
-  const html = htmlDetalle(contact, msgs, caja === '#mbox');
-  if (!forzar && PINTADO.get(el) === html) return;   // nada nuevo
-
-  // Se lee donde se estaba. Si se estaba al final, se sigue al final
-  // para ver lo que acaba de llegar, como en cualquier chat.
-  const y = el.scrollTop;
-  const alFinal = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
-  const gm = $('#gmsg');
-  const aviso = gm && gm.classList.contains('ok') ? gm.textContent : '';
-
-  pintarDetalle(caja, contact, msgs, html);
-
-  el.scrollTop = alFinal ? el.scrollHeight : y;
-  if (aviso && !forzar){
-    const m = $('#gmsg');
-    if (m){ m.textContent = aviso; m.className = 'gmsg ok'; }
-  }
+/* El alto que queda de verdad con el teclado del móvil abierto (en iPhone, 100dvh no lo descuenta).
+   Lo usan la conversación y la ventana de escribir un correo. */
+{
+  const vv = window.visualViewport, r = document.documentElement; let tope = 0, ancho = 0;
+  const medir = () => {
+    if (Math.abs(vv.scale - 1) > .02) return;   // con zoom de dedos no se toca
+    if (ancho !== innerWidth){ ancho = innerWidth; tope = 0; }
+    tope = Math.max(tope, vv.height);
+    r.style.setProperty('--vv-alto', Math.round(vv.height) + 'px'); r.style.setProperty('--vv-arriba', Math.round(vv.offsetTop) + 'px');
+    r.classList.toggle('teclado', tope - vv.height > 120);
+  };
+  if (vv){ vv.addEventListener('resize', medir); vv.addEventListener('scroll', medir); medir(); }
 }
 
 function cerrar(){
@@ -26215,10 +26184,9 @@ document.addEventListener('click', async e => {
 const WA_BORR = new Map();
 /* 22/12 (revisión): que nada se pierda ni salga dos veces.
    · Lo que está a medias se guarda por persona y empresa (como el correo) y vuelve al recargar.
-   · WA_ENV: lo que se está enviando ahora, fuera de la pantalla: el refresco volvía a pintar la caja con
-     «Enviar» encendido y se mandaba dos veces.
+   · WA_COLA: lo que se está enviando ahora (y lo que espera detrás), por empresa y persona.
    · WA_PET: cada mensaje lleva su número; si se repite por un corte, el servidor ve que es el mismo. */
-const WA_ENV = new Set(), WA_PET = new Map();
+const WA_COLA = new Map(), WA_PET = new Map();
 let WA_BORR_DE = null, WA_BORR_FIJO = false;
 const waClave = slug => USUARIO_EMAIL && slug ? `simplia:correo:wa:${USUARIO_EMAIL}:${slug}` : null;   // «Salir» borra «simplia:correo:…»
 const waCaja = () => recordarSesion() && haySesionGuardada() ? localStorage : sessionStorage;
@@ -26242,18 +26210,17 @@ function waBorrCargar(){
 // Un envío que acaba cuando ya se está en otra empresa: se quita de lo guardado de la suya.
 // Solo si sigue siendo lo que salió: lo que se haya escrito después se queda.
 function waBorrQuitar(k, contact, salio){
-  const es = t => String(t || '').trim() === salio;
-  if (k === WA_BORR_DE){ if (es(WA_BORR.get(contact))) WA_BORR.delete(contact); WA_PET.delete(contact); return waBorrGuardar(); }
+  const resto = t => { const x = String(t || ''); return x.trim() === salio ? '' : x.startsWith(salio + '\n') ? x.slice(salio.length + 1) : x; };
+  if (k === WA_BORR_DE){ const r = resto(WA_BORR.get(contact)); if (r) WA_BORR.set(contact, r); else WA_BORR.delete(contact); WA_PET.delete(contact); return waBorrGuardar(); }
   try {
     const v = k && sxLeerCopia(waCaja(), k, { valida: x => Array.isArray(x.b) }); if (!v) return;
-    v.b = v.b.filter(([c, t]) => c !== contact || !es(t)); v.p = (v.p || []).filter(([c]) => c !== contact);
+    v.b = v.b.map(([c, t]) => [c, c === contact ? resto(t) : t]).filter(([, t]) => t); v.p = (v.p || []).filter(([c]) => c !== contact);
     if (v.b.length) sxGuardarCopia(waCaja(), k, v); else sxQuitarCopia(waCaja(), k);
   } catch {}
 }
 function waBoton(contact){
   const b = $('#wa-env'); if (!b || $('#wa-comp')?.dataset.c !== contact) return;
-  const en = WA_ENV.has(TENANT?.slug + '|' + contact), t = b.querySelector('span');
-  b.disabled = en; if (t) t.textContent = en ? 'Enviando…' : 'Enviar';
+  b.setAttribute('aria-busy', String(WA_COLA.has(chK(contact))));
 }
 // Sin publicar, la función contesta 404 y el navegador lo cuenta como un corte: así se distingue de estar sin red.
 async function waPublicada(fn = 'enviar-whatsapp'){
@@ -26269,7 +26236,7 @@ async function waMirarPublicada(){
   WA_PUB_T = Date.now();
   const v = await waPublicada(); if (v === null) return;
   WA_PUB = v;
-  const n = $('#wa-nota'), c = $('#wa-comp'); if (n && c && !n.classList.contains('mal')) n.innerHTML = waNota(waNombre(c.dataset.c).nombre);
+  chTira();
 }
 function waAbrirFuera(contact, txt){
   const { c } = waNombre(contact), tel = telefonoE164(c.telefono || contact);
@@ -26277,7 +26244,7 @@ function waAbrirFuera(contact, txt){
   window.open('https://wa.me/' + tel.slice(1) + '?text=' + encodeURIComponent(txt), '_blank', 'noopener,noreferrer');
   WA_BORR.delete(contact); WA_PET.delete(contact); waBorrGuardar();
   const x = $('#wa-txt'); if (x) x.value = '';
-  const n = $('#wa-nota'); if (n){ n.classList.remove('mal'); n.innerHTML = waNota(waNombre(contact).nombre); }
+  $('#wa-nota')?.classList.remove('mal'); waAlto(); chTira();
   waAccApuntar(contact);
   anunciar('Mensaje abierto en WhatsApp');
   ph('whatsapp_escribir');
@@ -26303,53 +26270,24 @@ function waDuracion(min){
   if (!h) return `${m} minutos`;
   return h === 1 && !r ? '1 hora' : r ? `${h} h ${r} min` : `${h} horas`;
 }
-function waNota(nombre){
-  const quien = nombre ? esc(nombre.split(/\s+/)[0]) : 'esta persona';
-  if (WA_PUB === false) return 'Se abre el WhatsApp de la empresa con el texto listo: solo falta pulsar enviar allí.';
-  if (PAUSA_H === 0) return `Sale del WhatsApp de la empresa. El asistente sigue contestando a ${quien} aunque le escribas.`;
-  const t = Number(PAUSA_H) > 0 ? waDuracion(PAUSA_H) : 'unas horas';
-  return `Sale del WhatsApp de la empresa. Al enviarlo, el asistente deja de contestar a ${quien} durante ${t} (o hasta que quites la pausa).`;
-}
 async function waPausaCargar(){
   if (PAUSA_H_SLUG === TENANT?.slug && PAUSA_H !== undefined) return;
   PAUSA_H_SLUG = TENANT?.slug || null;
   const r = await supabase.rpc('mt_mi_pausa_humano', {}).then(x => x, () => ({ error: true }));
   const v = r?.data;
   PAUSA_H = !r?.error && (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v)))) ? Number(v) : null;
-  const n = $('#wa-nota'), c = $('#wa-comp'); if (n && c) n.innerHTML = waNota(waNombre(c.dataset.c).nombre);
+  chTira();
 }
-function waComponer(el, contact, foco){
-  if (!el?.insertAdjacentHTML) return;   // 01/12 (usuario): también la ve el equipo de Simplia (misma vista que el cliente)
-  const { c, nombre } = waNombre(contact);
-  const tel = telefonoE164(c.telefono || contact);
-  if (!tel) return;
-  el.insertAdjacentHTML('beforeend', `<div class="wa-comp" id="wa-comp" data-c="${esc(contact)}">
-    <div class="wa-rap" role="group" aria-label="Respuestas rápidas">${WA_RAPIDAS.map(([t], i) => `<button type="button" class="wa-r" data-war="${i}">${esc(t)}</button>`).join('')}</div>
-    <div class="wa-fila"><label class="sr" for="wa-txt">Mensaje</label>
-      <textarea id="wa-txt" rows="1" maxlength="4000" placeholder="Escribe a ${esc(nombre || 'esta persona')}…">${esc(WA_BORR.get(contact) || '')}</textarea>
-      <button type="button" class="wa-env" id="wa-env" data-tip="Se envía desde el WhatsApp de la empresa (Ctrl+Enter)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Enviar</span></button></div>
-    <p class="wa-nota" id="wa-nota">${waNota(nombre)}</p>
-  </div>`);
-  waBoton(contact);
-  waMirarPublicada();
-  if (PAUSA_H === undefined) waPausaCargar();
-  if (foco){ const t = $('#wa-txt'); t.focus({ preventScroll: true }); try { t.setSelectionRange(foco[0], foco[1]); } catch {} }
-}
-document.addEventListener('input', e => { if (e.target?.id === 'wa-txt'){ WA_BORR.set(e.target.closest('#wa-comp')?.dataset.c, e.target.value); waBorrGuardar(); } });
-document.addEventListener('click', e => {
-  const r = e.target.closest?.('[data-war]');
-  if (r){
-    const comp = r.closest('#wa-comp'), contact = comp.dataset.c, { nombre } = waNombre(contact);
-    const empresa = ($('#cliente')?.textContent || '').trim() || 'la empresa';
-    const t = WA_RAPIDAS[Number(r.dataset.war)][1].replace('{nombre}', nombre).replace(/Hola ,/, 'Hola,').replace('{empresa}', empresa);
-    const area = $('#wa-txt'); area.value = t; WA_BORR.set(contact, t); waBorrGuardar(); area.focus();
-    return;
-  }
-  if (e.target.closest?.('#wa-env')) waEnviar();
+document.addEventListener('input', e => {
+  if (e.target?.id !== 'wa-txt') return;
+  waApuntar(e.target.closest('#wa-comp')?.dataset.c, e.target.value);
+  $('#wa-nota')?.classList.remove('mal'); waAlto(); chTira();
 });
+document.addEventListener('click', e => { if (e.target.closest?.('#wa-env')) waEnviar(); });
+// Como en WhatsApp Web: Enter envía y Mayús+Enter baja de línea. En el móvil, Enter baja de línea.
 document.addEventListener('keydown', e => {
-  if (e.target?.id === 'wa-txt' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); waEnviar(); }
+  if (e.target?.id !== 'wa-txt' || e.key !== 'Enter' || e.isComposing) return;
+  if (e.ctrlKey || e.metaKey || (!e.shiftKey && matchMedia('(hover: hover) and (pointer: fine)').matches)){ e.preventDefault(); waEnviar(); }
 });
 // 02/12 (usuario): se envía como desde la bandeja de YCloud, por la función «enviar-whatsapp»
 // (SQL 263): sale del número de la empresa, cuenta en los 1.000 mensajes de servicio de Meta,
@@ -26360,60 +26298,71 @@ function waAccApuntar(contact){
   const prox = acc.tipo === 'confirmar' ? null : crmMasDias(3);
   supabase.rpc('mt_apuntar_toque', { p_id: acc.id, p_detalle: CRM_ACC_APUNTE[acc.tipo] || 'WhatsApp', p_proxima: prox }).then(() => refrescarEmbudo?.(), () => {});
 }
+/* 24/12: al enviar, el mensaje sale ya en la conversación con un reloj y la caja queda libre para el siguiente.
+   Los que se mandan seguidos esperan su turno (WA_COLA). Si uno falla, él y los que esperaban vuelven a la caja. */
 async function waEnviar(){
   const comp = $('#wa-comp'), area = $('#wa-txt'); if (!comp || !area) return;
-  const txt = area.value.trim(), contact = comp.dataset.c, slug = TENANT?.slug, enCurso = slug + '|' + contact, clave = waClave(slug);
-  if (WA_ENV.has(enCurso)) return;
+  const txt = area.value.trim(), contact = comp.dataset.c, slug = TENANT?.slug, k = chK(contact), clave = waClave(slug);
   const sacudir = () => { const x = $('#wa-txt'); if (!x) return; x.classList.remove('sacude'); void x.offsetWidth; x.classList.add('sacude'); };
   if (!txt){ sacudir(); area.focus(); return; }
   if (WA_PUB === false) return waAbrirFuera(contact, txt);
   // Lo que hay ahora en pantalla, no lo que había al pulsar: entre medias se ha podido repintar.
   const aqui = () => TENANT?.slug === slug && $('#wa-comp')?.dataset.c === contact;
-  const mal = (t, duda) => {   // duda: no se sabe si salió; decir «no se ha enviado» haría que se mandara dos veces
-    if (!aqui()) return coAviso((duda ? 'Tu último WhatsApp: ' : 'Tu WhatsApp no se ha enviado: ') + t, false, 9000);
-    const nota = $('#wa-nota'); if (nota){ nota.textContent = t; nota.classList.add('mal'); } sacudir(); anunciar(t);
-  };
-  if (WA_PET.get(contact)?.t !== txt) WA_PET.set(contact, { t: txt, id: crypto.randomUUID() });
-  const peticion = WA_PET.get(contact).id;
-  WA_BORR.set(contact, txt); waBorrGuardar();
-  WA_ENV.add(enCurso); waBoton(contact);
+  // Si el anterior quedó en duda y se ha escrito algo más debajo, salen por separado: el dudoso, con su mismo número.
+  const pet = WA_PET.get(contact), textos = pet?.duda && txt.startsWith(pet.t + '\n') ? [pet.t, txt.slice(pet.t.length + 1).trim()].filter(Boolean) : [txt];
+  const cola = WA_COLA.get(k);
+  if (cola) cola.push(...textos); else WA_COLA.set(k, textos);
+  area.value = ''; waApuntar(contact, ''); $('#wa-nota')?.classList.remove('mal');
+  textos.forEach(t => chSale(contact, t));
+  waAlto(); waBoton(contact); chTira();
+  if (cola) return;   // ya hay uno saliendo: cuando acabe, sale este
+  const l = WA_COLA.get(k);
+  while (l.length){
+    const r = await waMandar(contact, l[0], slug, clave);
+    if (r.mal){
+      l.forEach(t => chSalio(k, t, false)); WA_COLA.delete(k);
+      if (!aqui()){ coAviso((r.duda ? 'Tu último WhatsApp: ' : 'Tu WhatsApp no se ha enviado: ') + r.mal, false, 9000); return; }
+      const x = $('#wa-txt'); x.value = [...l, x.value].filter(Boolean).join('\n'); waApuntar(contact, x.value); waAlto(); waBoton(contact); chRepinta(contact);
+      const nota = $('#wa-nota'); nota.textContent = r.mal; nota.classList.add('mal'); nota.nextElementSibling.hidden = true; sacudir(); anunciar(r.mal);
+      return;
+    }
+    const salio = l.shift(); chSalio(k, salio, true);
+    if (!l.length) WA_COLA.delete(k);
+    waBorrQuitar(clave, contact, salio);
+    if (r.sin_apuntar) coAviso('Enviado, pero no hemos podido pausar al asistente con esta persona: puede que conteste él.', false, 9000);
+    if (TENANT?.slug === slug){ if (aqui()){ waBoton(contact); chRepinta(contact); anunciar('Enviado por WhatsApp'); } waAccApuntar(contact); }
+    ph('whatsapp_escribir');
+  }
+  if (aqui()){ chExtras(true); if (VISTA === 'convs' && $('#pconvs')) refrescarConvs(); else chVivo(); }
+}
+// Manda uno. Devuelve { mal, duda } si no ha salido (duda: no se sabe; decir «no se ha enviado» haría que se mandara dos veces).
+async function waMandar(contact, txt, slug, clave){
+  const mio = clave === WA_BORR_DE;   // si se ha cambiado de empresa, sus números ya no son estos
+  let pet = mio ? WA_PET.get(contact) : null;
+  if (pet?.t !== txt){ pet = { t: txt, id: crypto.randomUUID() }; if (mio) WA_PET.set(contact, pet); }
+  if (mio) waBorrGuardar();
   let r;
   try {
-    r = await Promise.race([supabase.functions.invoke('enviar-whatsapp', { body: { user_ref: contact, texto: txt, slug, peticion } }),
+    r = await Promise.race([supabase.functions.invoke('enviar-whatsapp', { body: { user_ref: contact, texto: txt, slug, peticion: pet.id } }),
       new Promise(ok => setTimeout(() => ok({ error: { name: 'tiempo' } }), 30000))]);
   } catch (e) { r = { error: e }; }
-  if (r?.error || !r?.data?.ok){
-    let cu = r?.data || null;
-    try { if (!cu?.error && r?.error?.context?.json) cu = await r.error.context.json(); } catch {}
-    let m = cu?.error || '', duda = ['dudoso', 'enviando'].includes(cu?.estado);
-    if (cu?.estado === 'dudoso') WA_PET.delete(contact);   // ya se le ha dicho que lo mire: si vuelve a pulsar, es que quiere mandarlo otra vez
-    if (!m){
-      const corte = r?.error?.name === 'tiempo' || /fetch|Failed to send|network|Load failed/i.test(String(r?.error?.message || r?.error?.name || ''));
-      const sinActivar = r?.error?.context?.status === 404 || (corte && navigator.onLine !== false && await waPublicada() === false);
-      duda = corte && !sinActivar;
-      if (sinActivar){ WA_PUB = false; WA_PUB_T = Date.now(); }
-      m = sinActivar ? 'Desde aquí no se puede enviar ahora. Pulsa «Enviar» otra vez y se abre el WhatsApp de la empresa con tu mensaje.'
-        : corte && navigator.onLine === false ? 'No hay conexión. Tu mensaje sigue aquí: envíalo cuando vuelva.'
-        : corte ? 'Se ha cortado y no sabemos si ha salido. Pulsa «Enviar» otra vez: si ya salió, no se repite.'
-        : 'No se ha podido enviar. Inténtalo en un momento.';
-    }
-    WA_ENV.delete(enCurso); waBoton(contact);
-    return mal(m, duda);
+  if (!r?.error && r?.data?.ok) return { sin_apuntar: r.data.sin_apuntar };
+  let cu = r?.data || null;
+  try { if (!cu?.error && r?.error?.context?.json) cu = await r.error.context.json(); } catch {}
+  let m = cu?.error || '', duda = ['dudoso', 'enviando'].includes(cu?.estado);
+  const repetir = cu?.estado === 'dudoso';   // ya se le ha dicho que lo mire: si vuelve a pulsar, es que quiere mandarlo otra vez
+  if (!m){
+    const corte = r?.error?.name === 'tiempo' || /fetch|Failed to send|network|Load failed/i.test(String(r?.error?.message || r?.error?.name || ''));
+    const sinActivar = r?.error?.context?.status === 404 || (corte && navigator.onLine !== false && await waPublicada() === false);
+    duda = corte && !sinActivar;
+    if (sinActivar){ WA_PUB = false; WA_PUB_T = Date.now(); }
+    m = sinActivar ? 'Desde aquí no se puede enviar ahora. Pulsa «Enviar» otra vez y se abre el WhatsApp de la empresa con tu mensaje.'
+      : corte && navigator.onLine === false ? 'No hay conexión. Tu mensaje sigue aquí: envíalo cuando vuelva.'
+      : corte ? 'Se ha cortado y no sabemos si ha salido. Pulsa «Enviar» otra vez: si ya salió, no se repite.'
+      : 'No se ha podido enviar. Inténtalo en un momento.';
   }
-  WA_ENV.delete(enCurso);
-  const x = aqui() ? $('#wa-txt') : null, sigue = x && x.value.trim() !== txt ? x.value : '';   // lo que se haya escrito mientras salía se queda
-  waBorrQuitar(clave, contact, txt);
-  if (x){
-    if (sigue){ WA_BORR.set(contact, sigue); waBorrGuardar(); } else x.value = '';
-    const nota = $('#wa-nota'); if (nota){ nota.classList.remove('mal'); nota.innerHTML = waNota(waNombre(contact).nombre); }
-    waBoton(contact);
-  }
-  if (r.data.sin_apuntar) coAviso('Enviado, pero no hemos podido pausar al asistente con esta persona: puede que conteste él.', false, 9000);
-  else coAviso('Enviado por WhatsApp.');
-  if (TENANT?.slug !== slug) return;
-  waAccApuntar(contact);
-  if (typeof refrescarDetalle === 'function') refrescarDetalle();
-  ph('whatsapp_escribir');
+  if (clave === WA_BORR_DE){ if (repetir) WA_PET.delete(contact); else pet.duda = duda; }
+  return { mal: m, duda };
 }
 
 /* =====================================================================

@@ -94,7 +94,7 @@ if (esStaging) {
   poner(/getSession: async \(\) => \(\{ data: \{ session: SESION \}, error: null \}\),/, 'getSession: async () => ({ data: { session: demoSesion() }, error: null }),');
   poner(/getUser: async \(\) => \(\{ data: \{ user: SESION\.user \}, error: null \}\),/, 'getUser: async () => ({ data: { user: demoSesion()?.user || null }, error: null }),');
   poner(/signInWithPassword: async \(\) => \(\{ data/, 'signInWithOAuth: demoGoogle,\n        signInWithPassword: async () => (demoEntrar(), { data');
-  poner(/rpc: async \(fn, args\) => \{ await espera\(fn\); return respuesta\(fn, args\); \},/, 'rpc: async (fn, args) => { await espera(fn); return respuesta(fn, args); },\n      functions: { invoke: demoInvocar },');
+  poner(/functions: \{ invoke: async \(fn, o\) => fn === 'enviar-whatsapp' \? enviarWa\(o\.body\) : \{[^\n]*\},/, 'functions: { invoke: (fn, o) => fn === \'enviar-whatsapp\' ? enviarWa(o.body) : demoInvocar(fn, o) },');
   antes(/if \(\/\\\/correo\\\/envio\$\/\.test\(u\.pathname\)\) \{/, "if (/\\/correo\\/probar$/.test(u.pathname)) return json({ ok: true });\n    ");
   fs.writeFileSync(path.join(destino, 'demo-datos.js'), d);
   // 18/12: con su huella en la dirección, para que el navegador no siga con el de antes (se guarda hasta 4 h)
