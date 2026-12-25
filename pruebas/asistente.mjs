@@ -84,7 +84,8 @@ function servidor(o){
       case 'mt_panel_avisos': return { ok: true, avisos: [], tipos: { lead_nuevo: { nombre: 'Leads nuevos' } }, quiere: {} };
       case 'mt_correo_panel_buzones': return { slug: o.slug, buzones: o.correo ? [{ id: 'b1', email: 'hola@x.es', estado: 'ok', modo: 'borrador', tiene_clave: true }] : [], tope: 50, usado_hoy: 3 };
       // 25/12 (SQL 707): de todos los canales, también sin buzón. «siempre» guarda en su hoja; los demás, en la base.
-      case 'mt_correo_faltan': return { puede_marcar: true, datos: o.sinPreguntas ? [] : [{ dato: '¿Hay parking?', veces: 2, canales: ['correo', 'whatsapp'], contactos: ['34600000001'] }, { dato: '¿Tenéis buzón?', veces: 1, canales: ['web'], contactos: [] }] };
+      case 'mt_correo_faltan': return o.correo ? { datos: [] } : null;
+      case 'mt_preguntas_por_responder': return { puede_marcar: true, datos: o.sinPreguntas ? [] : [{ dato: '¿Hay parking?', veces: 2, canales: ['correo', 'whatsapp'], contactos: ['34600000001'] }, { dato: '¿Tenéis buzón?', veces: 1, canales: ['web'], contactos: [] }] };
       case 'mt_asistente_responder': return { ok: true, en_hoja: !!o.correo, publicado: true };
       case 'mt_correo_panel': return o.correo ? { hilos: [] } : null;
     }
@@ -316,11 +317,28 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   p.ev("cqVer('¿Hay parking?')"); await espera(40);
   comprobar('la de WhatsApp lleva a su conversación', p.$('#aj-preguntas [data-cq="wa"]')?.dataset.ref === '34600000001', pant().slice(0, 400));
   comprobar('la respuesta admite 2.000 caracteres', p.$('#cq-r')?.getAttribute('maxlength') === '2000');
+  comprobar('la pregunta se puede cambiar', p.$('#cq-p')?.value === '¿Hay parking?');
+  p.$('#cq-p').value = '¿Tenéis parking propio?'; p.$('#cq-p').dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  // Un fallo que llega cuando la lista ya se ha repintado se ve igual, y mientras guarda no se puede pulsar dos veces
+  p.$('#cq-r').value = 'Sí, en el sótano.'; p.$('#cq-r').dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  p.ev("window.__rpc = supabase.rpc; window.__pedidas = []; supabase.rpc = (fn, x) => fn === 'mt_asistente_responder' ? (window.__pedidas.push(x), new Promise(r => { window.__suelta = r; })) : window.__rpc(fn, x)");
+  p.$('#aj-preguntas [data-cq="guardar"]').click(); await espera(20); p.ev('cqPintar()');
+  comprobar('mientras guarda, el botón está apagado aunque se repinte', p.$('#aj-preguntas [data-cq="guardar"]').disabled === true);
+  p.$('#aj-preguntas [data-cq="guardar"]').click(); p.ev("cqGuardar(cqFila('¿Hay parking?'))"); await espera(10);
+  comprobar('solo se envía una vez, con la pregunta cambiada', p.ev('window.__pedidas.length') === 1 && p.ev('window.__pedidas[0].p_pregunta') === '¿Tenéis parking propio?', p.ev('JSON.stringify(window.__pedidas)'));
+  p.ev("window.__suelta({ data: null, error: { message: 'Ya tienes 100 preguntas' } })"); await espera(30); p.ev('cqPintar()');
+  comprobar('el error se ve y lo escrito sigue ahí', !p.$('.cq-mal').hidden && /No se ha podido guardar/.test(p.$('.cq-mal').textContent) && p.$('#cq-r').value === 'Sí, en el sótano.' && !p.$('#aj-preguntas [data-cq="guardar"]').disabled, p.$('.cq-mal').outerHTML);
+  // Se cambia de empresa con un guardado en camino: en la otra no se borra nada
+  p.$('#aj-preguntas [data-cq="guardar"]').click(); await espera(20);
+  p.ev("window.__cr = [CQ.hechas, TENANT.slug, CO.cliente]; TENANT.slug = 'otra'; CO.cliente = 'otra'"); p.ev("window.__suelta({ data: { ok: true, en_hoja: false, publicado: true }, error: null })"); await espera(30);
+  comprobar('al cambiar de empresa mientras guarda, no se toca la otra', p.ev('CQ.hechas === window.__cr[0]') && p.ev("CQ.txt.get('¿Hay parking?')") === 'Sí, en el sótano.');
+  p.ev('TENANT.slug = window.__cr[1]; CO.cliente = window.__cr[2]; supabase.rpc = window.__rpc; cqPintar()');
   p.$('#cq-r').value = 'Sí, en el sótano.'; p.$('#cq-r').dispatchEvent(new p.w.Event('input', { bubbles: true }));
   p.$('#aj-preguntas [data-cq="guardar"]').click(); await espera(60);
   const aviso = p.w.document.body.textContent;
   comprobar('al guardar dice lo que ha pasado', (o.correo ? /Guardado, pendiente de pasar a la hoja/ : /Guardado\. Tu asistente lo sabrá en unos segundos/).test(aviso));
   comprobar('la guarda y queda una', LLAMADAS.includes('mt_asistente_responder') && p.ev('cqPendientes().length') === 1, p.ev('cqPendientes().length'));
+  comprobar('si eligió no dar precios, se le dice', /no dar precios/.test(p.ev('cqGuardada({ ok: true, en_hoja: false, publicado: true, sin_precios: true })')));
   comprobar('sin aviso al momento, no promete segundos', /unos minutos/.test(p.ev("cqGuardada({ ok: true, en_hoja: false, publicado: false })")));
   comprobar('si no se sabe qué ha pasado, no dice que ya lo sabe', /pendiente/.test(p.ev('cqGuardada(null)')));
 
@@ -346,7 +364,7 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   const q0 = await abrir({ ...o, sinPreguntas: true }), r0 = await q0.pregunta('responder lo que le falta al asistente');
   comprobar('sin preguntas pendientes lo dice y no ofrece empezar', /no hay ninguna pregunta/.test(r0.txt) && !r0.acc.length, r0.txt);
   q0.w.close();
-  const q1 = await abrir({ ...o, cae: fn => fn === 'mt_correo_faltan' });
+  const q1 = await abrir({ ...o, cae: fn => fn === 'mt_preguntas_por_responder' });
   q1.ev("AJ_TAB = 'preguntas'; irA('ajustes')"); await espera(200);
   comprobar('si no se pueden cargar las preguntas, lo dice', /No se han podido cargar/.test(q1.$('#aj-preguntas')?.textContent || ''), q1.$('#aj-preguntas')?.textContent);
   q1.w.close();

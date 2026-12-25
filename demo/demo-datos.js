@@ -1376,6 +1376,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_panel_avisos_prefs_guardar: a => { Object.assign(AV_PREFS, a?.p || {}); return R.mt_panel_avisos_lista(); },
     mt_correo_marcas: () => ({ ...CR_MARCAS, solo_mirar: false }),
     mt_correo_pegar_estado: () => ({ puede: true, conectado: true, usados: PEGADOS, tope: 20 }),
+    mt_preguntas_por_responder: () => ({ puede_marcar: true, datos: FALTAN.map(d => ({ ...d })) }),
     mt_correo_faltan: () => ({ puede_marcar: true, datos: FALTAN.map(d => ({ ...d })),
       hoja: { url: 'https://docs.google.com/spreadsheets/d/demo-coworking', pestanas: [{ clave: 'centros', gid: '0' }, { clave: 'tarifas', gid: '1' }, { clave: 'reglas', gid: '2' }] } }),
     mt_correo_tarea_hecha: a => { if (a?.p_hecha) CR_MARCAS.tareas[a.p_borrador] = { quien: YO, en: iso(Date.now()) }; else delete CR_MARCAS.tareas[a?.p_borrador]; return { ok: true }; },

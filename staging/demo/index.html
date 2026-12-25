@@ -5219,6 +5219,8 @@ button.cq-q{cursor:pointer}
 .cq-f.on .cq-q b{font-weight:650}
 button.cq-q:hover b{color:var(--pulso-texto)}
 .cq-r{padding:0 24px 18px}
+.cq-r label{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--gris)}
+.cq-r input{width:100%;box-sizing:border-box;height:40px;margin:0 0 12px;padding:0 12px;font:inherit;font-size:15px;color:var(--tinta);border:1px solid var(--linea);border-radius:10px;background:var(--blanco)}
 .cq-r textarea{width:100%;box-sizing:border-box;min-height:84px;margin:0;padding:10px 12px;resize:vertical;font:inherit;font-size:15px;line-height:1.45;border:1px solid var(--linea);border-radius:10px;background:var(--blanco);field-sizing:content}
 .cq-mal{margin:8px 0 0;font-size:13px;color:var(--rojo-texto)}
 .cq-bot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
@@ -5230,7 +5232,8 @@ button.cq-q:hover b{color:var(--pulso-texto)}
   .aj2-cont .panel.aj-fila,.aj2-cont .aj-linea{padding:14px 16px;min-height:52px}
   .cq-cab{display:none}   /* el título y volver ya van en la cabecera del apartado */
   .cq-g h4{padding:12px 16px 8px}.cq-q{padding:14px 16px;min-height:56px}.cq-q b{font-size:15px}.cq-r{padding:0 16px 16px}
-  .cq-r textarea{font-size:16px}
+  .cq-r :is(textarea,input){font-size:16px}
+  .cq-r input{height:44px}
   .cq-bot .cbtn{flex:1 1 0;min-height:44px;justify-content:center;font-size:15px}
   .cq-ver{flex:1 0 100%;margin:0;min-height:44px;text-align:center}
 }
@@ -5710,7 +5713,7 @@ html:has(#modal[style*="block"] .ch){overflow:hidden}
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=502b3dd309"></script>
+<script src="demo-datos.js?v=395cb62606"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -21708,7 +21711,7 @@ async function pintarAjustes(silencioso){
     b.addEventListener('click', () => ajAbrir(b.dataset.aj)));
   $('#vista [data-ajvolver]')?.addEventListener('click', ajVolver);
   if (ver('avisos')) avpAjustesCargar();   // 21/12 · SQL 593
-  if (ver('preguntas')){ if (CQ.slug !== crSlug()) Object.assign(CQ, { slug: crSlug(), en: null, hechas: 0, txt: new Map() }); AJ_ULT.puede = puedeEsc; cqPintar(); }
+  if (ver('preguntas')){ if (CQ.slug !== crSlug()) Object.assign(CQ, { slug: crSlug(), en: null, hechas: 0, txt: new Map(), preg: new Map(), mal: new Map() }); AJ_ULT.puede = puedeEsc; cqPintar(); }
   if (ver('general') || ver('preguntas')) cqCargar().then(() => { if (VISTA === 'ajustes') cqRepintar(); });   // 25/12 (707): aparte del correo
   if (ver('equipo')) plEquipo();   // 15/12: Tu equipo se trae al abrir su apartado
   if (ver('plantillas') && wapSale()){ if (WAP.abierto) wapFormVivo(); if (!WAP.lista && !WAP.err) wapCargar(); }   // 22/12 · SQL 626 (tras un error, solo con el botón)
@@ -25232,7 +25235,7 @@ try { const m = localStorage.getItem('ag_modo'); if (['dia', 'semana', 'mes', 'l
    Se abre una, se contesta y se abre la siguiente. La respuesta va a mt_asistente_responder
    (SQL 251 y 707); «No lo damos», a mt_correo_falta_marcar. Lo escrito a medias se queda en CQ.txt.
    ===================================================================== */
-const CQ = { slug: null, en: null, hechas: 0, txt: new Map(), d: null, de: null, estado: '', pidiendo: null };
+const CQ = { slug: null, en: null, hechas: 0, txt: new Map(), preg: new Map(), mal: new Map(), enviando: new Set(), d: null, de: null, estado: '', pidiendo: null };
 const CQ_TEMAS = [
   ['Precios', /precio|tarifa|coste|cuesta|cuanto vale|descuento|oferta|promo|€|\beuros?\b|\bbonos?\b/],
   ['Contratos y pagos', /contrat|fianza|matricula|garantia|permanencia|preaviso|pag[oa]|factur|domicili|\biva\b|cancel|devol|document|\bdni\b|\bcif\b|cuota|anual/],
@@ -25241,16 +25244,16 @@ const CQ_TEMAS = [
   ['Espacios', /disponib|libre|metros|m2|m²|capacidad|puesto|despacho|oficina|planta|ventana|luz|direccion|donde|zona|centro/]
 ];
 const cqTema = d => (CQ_TEMAS.find(([, re]) => re.test(coNorm(d))) || ['Otras'])[0];
-const cqTexto = d => { const t = String(d || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const cqTexto = d => { const t = String(d?.pregunta || d?.dato || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 const cqListo = () => CQ.de === crSlug() && !!CQ.d;
 const cqPendientes = () => (cqListo() ? CQ.d.datos || [] : []).filter(d => !d.estado || d.estado === 'vuelve');
-// Se piden aparte del correo: también las hay sin buzón. Devuelve false si no se han podido cargar.
+// mt_preguntas_por_responder (707): se piden aparte del correo, también las hay sin buzón. Devuelve false si no se han podido cargar.
 async function cqCargar(){
   const slug = crSlug(); if (!slug) return false;
   if (CQ.pidiendo?.slug === slug) return CQ.pidiendo.p;
   if (CQ.de !== slug){ CQ.de = slug; CQ.d = null; }
   if (!CQ.d) CQ.estado = 'cargando';
-  const p = supabase.rpc('mt_correo_faltan', { p_slug: slug }).then(r => r, error => ({ error })).then(({ data, error }) => {
+  const p = supabase.rpc('mt_preguntas_por_responder', { p_slug: slug }).then(r => r, error => ({ error })).then(({ data, error }) => {
     if (CQ.pidiendo?.p === p) CQ.pidiendo = null;
     if (crSlug() !== slug) return false;   // se ha cambiado de empresa mientras cargaba
     if (error || !data){ if (!CQ.d) CQ.estado = 'error'; return false; }
@@ -25273,14 +25276,15 @@ function cqGrupos(){
 const cqOrden = () => cqGrupos().flatMap(([, l]) => l.map(d => d.dato));
 function cqFilaHtml(d, ed){
   const on = CQ.en === d.dato, n = Number(d.veces) || 1, h = (d.hilos || []).map(crHiloDe).find(Boolean);
-  const wa = !h && (d.contactos || [])[0];
+  const wa = !h && (d.contactos || [])[0], mal = CQ.mal.get(d.dato) || '', env = CQ.enviando.has(crSlug() + '|' + d.dato) ? ' disabled' : '';
   const sub = `${cqCanales(d) ? cqCanales(d) + ' · ' : ''}${n === 1 ? 'Preguntado 1 vez' : `Preguntado ${nf.format(n)} veces`}${d.ultimo_en ? ' · ' + esc(avpFecha(d.ultimo_en)) : ''}`;
-  if (!ed) return `<li class="cq-f"><div class="cq-q"><b>${esc(cqTexto(d.dato))}</b><small>${sub}</small></div></li>`;
+  if (!ed) return `<li class="cq-f"><div class="cq-q"><b>${esc(cqTexto(d))}</b><small>${sub}</small></div></li>`;
   return `<li class="cq-f${on ? ' on' : ''}" data-cqdato="${esc(d.dato)}">
-    <button type="button" class="cq-q" data-cq="ver" aria-expanded="${on}"><b>${esc(cqTexto(d.dato))}</b><small>${sub}</small>${AJ_FLECHA}</button>
-    ${on ? `<div class="cq-r"><textarea id="cq-r" rows="3" maxlength="2000" placeholder="Escribe la respuesta como se la darías a un cliente" aria-label="Respuesta a: ${esc(cqTexto(d.dato))}">${esc(CQ.txt.get(d.dato) || '')}</textarea>
-      <p class="cq-mal" role="alert" hidden></p>
-      <div class="cq-bot"><button type="button" class="cbtn pri" data-cq="guardar">Guardar</button><button type="button" class="cbtn sec" data-cq="nodamos">No lo damos</button>
+    <button type="button" class="cq-q" data-cq="ver" aria-expanded="${on}"><b>${esc(cqTexto(d))}</b><small>${sub}</small>${AJ_FLECHA}</button>
+    ${on ? `<div class="cq-r"><label for="cq-p">Pregunta</label><input id="cq-p" type="text" maxlength="200" autocomplete="off" value="${esc(CQ.preg.get(d.dato) ?? cqTexto(d))}">
+      <label for="cq-r">Respuesta</label><textarea id="cq-r" rows="3" maxlength="2000" placeholder="Escríbela como se la darías a un cliente">${esc(CQ.txt.get(d.dato) || '')}</textarea>
+      <p class="cq-mal" role="alert"${mal ? '' : ' hidden'}>${esc(mal)}</p>
+      <div class="cq-bot"><button type="button" class="cbtn pri" data-cq="guardar"${env}>Guardar</button><button type="button" class="cbtn sec" data-cq="nodamos"${env}>No lo damos</button>
         ${h ? `<button type="button" class="cq-ver" data-cq="correo" data-hilo="${esc(h.id)}">Ver el correo de ${esc(crPersona(h).nombre.split(/\s+/)[0])}</button>` : wa ? `<button type="button" class="cq-ver" data-cq="wa" data-ref="${esc(wa)}">Ver la conversación</button>` : ''}</div></div>` : ''}</li>`;
 }
 function cqPintar(){
@@ -25312,21 +25316,38 @@ async function cqAbrir(){
 }
 // 707: se dice lo que ha pasado de verdad. Con hoja de cálculo hay que pasarlo a mano; si no se ha podido avisar, lo coge el repaso de cada 10 minutos.
 const cqGuardada = d => d?.en_hoja !== false ? 'Guardado, pendiente de pasar a la hoja. Hasta entonces tu asistente no lo sabe.'
+  : d.sin_precios ? 'Guardado. Tienes elegido no dar precios: tu asistente no dirá este hasta que lo cambies en «Tu asistente».'
   : d.publicado ? 'Guardado. Tu asistente lo sabrá en unos segundos, en todos los canales.' : 'Guardado. Tu asistente lo sabrá en unos minutos, en todos los canales.';
 // Guarda la respuesta (o «No lo damos») y abre la siguiente. false = no se ha guardado.
+// Lo que se está enviando y el error van en CQ, no en la fila: la lista se puede repintar mientras tanto.
+const cqFila = dato => [...document.querySelectorAll('#aj-preguntas .cq-f')].find(x => x.dataset.cqdato === dato);
+function cqMal(dato, t){
+  CQ.mal.set(dato, t);
+  const m = cqFila(dato)?.querySelector('.cq-mal');
+  if (m){ m.textContent = t; m.hidden = false; m.classList.remove('sacude'); void m.offsetWidth; m.classList.add('sacude'); }
+  else coAviso(t, false, 6000);
+  return false;
+}
 async function cqGuardar(f, noDamos){
-  const dato = f?.dataset.cqdato, d = cqPendientes().find(x => x.dato === dato); if (!d || f.dataset.enviando) return;
-  const mal = t => { const m = f.querySelector('.cq-mal'); if (m){ m.textContent = t; m.hidden = false; m.classList.remove('sacude'); void m.offsetWidth; m.classList.add('sacude'); } return false; };
-  const txt = (f.querySelector('#cq-r')?.value || '').trim();
-  if (crSoloMirar()) return mal(SOLO_MIRAR_AVISO);
-  if (!noDamos && txt.length < 3) return mal('Escribe la respuesta.');
-  f.dataset.enviando = '1'; f.querySelectorAll('button').forEach(b => { b.disabled = true; });
-  const orden = cqOrden(), i = orden.indexOf(dato), slug = crSlug();
+  const slug = crSlug(), dato = f?.dataset.cqdato, d = cqPendientes().find(x => x.dato === dato), clave = slug + '|' + dato;
+  if (!d || CQ.enviando.has(clave)) return;
+  const txt = (CQ.txt.get(dato) || '').trim(), preg = (CQ.preg.get(dato) ?? cqTexto(d)).trim();
+  if (crSoloMirar()) return cqMal(dato, SOLO_MIRAR_AVISO);
+  if (!noDamos && !preg) return cqMal(dato, 'Escribe la pregunta.');
+  if (!noDamos && txt.length < 3) return cqMal(dato, 'Escribe la respuesta.');
+  const botones = si => cqFila(dato)?.querySelectorAll('.cq-bot button').forEach(b => { b.disabled = si; });
+  CQ.enviando.add(clave); CQ.mal.delete(dato); botones(true);
+  const orden = cqOrden(), i = orden.indexOf(dato);
   const { data, error } = await (noDamos ? supabase.rpc('mt_correo_falta_marcar', { p_slug: slug, p_dato: dato, p_estado: 'no_damos' })
-    : supabase.rpc('mt_asistente_responder', { p_slug: slug, p_dato: dato, p_respuesta: txt })).then(r => r, error => ({ error }));
-  delete f.dataset.enviando; f.querySelectorAll('button').forEach(b => { b.disabled = false; });
-  if (error) return mal('No se ha podido guardar: ' + (mensajeError(error) || 'inténtalo otra vez'));
-  d.estado = noDamos ? 'no_damos' : 'respondido'; CQ.txt.delete(dato); if (!noDamos) CQ.hechas++;
+    : supabase.rpc('mt_asistente_responder', { p_slug: slug, p_dato: dato, p_respuesta: txt, p_pregunta: preg })).then(r => r, error => ({ error }));
+  CQ.enviando.delete(clave);
+  const fallo = error && 'No se ha podido guardar: ' + (mensajeError(error) || 'inténtalo otra vez');
+  // Se ha cambiado de empresa mientras guardaba: se dice y no se toca nada de la otra.
+  if (crSlug() !== slug){ coAviso(fallo || (noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data)), false, 5000); return !fallo; }
+  botones(false);
+  if (fallo) return cqMal(dato, fallo);
+  const viva = (CQ.d?.datos || []).find(x => x.dato === dato) || d;   // la lista ha podido llegar otra vez mientras tanto
+  viva.estado = d.estado = noDamos ? 'no_damos' : 'respondido'; CQ.txt.delete(dato); CQ.preg.delete(dato); if (!noDamos) CQ.hechas++;
   crSonar('hecho'); coAviso(noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data), false, 5000);
   if ($('#aj-preguntas')) cqVer(orden[i + 1] || orden[i - 1] || null, !noDamos);
   return true;
@@ -25340,7 +25361,7 @@ document.addEventListener('click', e => {
   if (k === 'wa') return avIr({ ref: b.dataset.ref });
   if (k === 'guardar' || k === 'nodamos') return cqGuardar(f, k === 'nodamos');
 });
-document.addEventListener('input', e => { if (e.target?.id === 'cq-r') CQ.txt.set(e.target.closest('.cq-f').dataset.cqdato, e.target.value); });
+document.addEventListener('input', e => { const m = { 'cq-r': CQ.txt, 'cq-p': CQ.preg }[e.target?.id]; if (m) m.set(e.target.closest('.cq-f').dataset.cqdato, e.target.value); });
 document.addEventListener('keydown', e => {
   if (e.target?.id === 'cq-r' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); cqGuardar(e.target.closest('.cq-f')); }
 });
