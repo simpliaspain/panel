@@ -183,15 +183,15 @@ function cliente(o = {}){
         (st.claves ||= [...(o.claves || [])]).push({ canal_id: 'k-' + a.p_fuente, fuente: v ? 'web' : a.p_fuente, via: v, acaba_en: 'zz99', se_ve: true, leads: 0 });
         return { ok: true, fuente: a.p_fuente, clave: 'cl-' + a.p_fuente, url: 'https://x.es/formulario', canal_id: 'k-' + a.p_fuente }; }
       // 25/12 (SQL 706): volver a ver la clave, y los programas (st.progs: las filas con «programa»)
-      case 'mt_panel_formulario_ver': return st.verFalla ? { ok: false, error: 'antigua', mensaje: 'Esta clave es de antes.' }
+      case 'mt_panel_formulario_ver': if (st.tardaVer) return espera(st.tardaVer).then(() => ({ ok: true, canal_id: a.p_canal, clave: 'tarde', url: 'https://x.es/formulario' })); return st.verFalla ? { ok: false, error: 'antigua', mensaje: 'Esta clave es de antes.' }
         : { ok: true, canal_id: a.p_canal, clave: 'otra-vez-' + a.p_canal, url: 'https://x.es/formulario' };
-      case 'mt_integracion_guardar': if (a.p_programa) (st.progs ||= [...(o.progs || [])]).push({ id: 'g-' + a.p_programa, tipo: 'webhook', programa: a.p_programa, nombre: a.p_nombre, url: a.p_url, eventos: a.p_eventos, activo: true, secreto: 's' }); return { ok: true, id: 'g-' + a.p_programa };
+      case 'mt_integracion_guardar': if (st.sin706) return { falla: 'Could not find the function public.mt_integracion_guardar(p_activo, p_programa) in the schema cache' }; if (a.p_programa) (st.progs ||= [...(o.progs || [])]).push({ id: 'g-' + a.p_programa, tipo: 'webhook', programa: a.p_programa, nombre: a.p_nombre, url: a.p_url, eventos: a.p_eventos, activo: true, secreto: 's' }); return { ok: true, id: 'g-' + a.p_programa };
       case 'mt_integracion_clave': { const de = a.p_programa || ''; st.progs ||= [...(o.progs || [])]; let i = st.progs.find(x => x.tipo === a.p_tipo && (x.programa || '') === de);
         if (!i) st.progs.push(i = { id: 'k-' + a.p_tipo + de, tipo: a.p_tipo, programa: a.p_programa || null, activo: true, eventos: [], recibidos: 0, con_lead: 0 });
-        if (!i.secreto || a.p_nueva) i.secreto = (a.p_nueva ? 'f' : 'e').repeat(64); return { ok: true, clave: i.secreto }; }
+        if (!i.secreto || a.p_nueva) i.secreto = (a.p_nueva ? 'f' : 'e').repeat(64); if (a.p_nueva) Object.assign(i, { ultimo_ok: null, recibidos: 0, con_lead: 0 }); return { ok: true, clave: i.secreto }; }
       case 'mt_integracion_borrar': st.progs = (st.progs || o.progs || []).filter(x => x.id !== a.p_id); return { ok: true };
-      case 'mt_integracion_probar': return { ok: true, evento: 1 };
-      case 'mt_integraciones_leer': if (st.intFalla) return null; return { puede_editar: st.puede, portales: o.portales || {}, integraciones: [
+      case 'mt_integracion_probar': { const i = (st.progs || []).find(x => x.id === a.p_id); if (i) i.pendientes = 1; return { ok: true, evento: 1 }; }
+      case 'mt_integraciones_leer': if (st.intFalla) return null; if (st.sinRed) return { falla: 'canceling statement due to statement timeout' }; return { puede_editar: st.puede, portales: o.portales || {}, integraciones: [
         { id: 'i1', tipo: 'slack', nombre: 'Canal de ventas', url: 'https://hooks.slack.com/x', activo: true, eventos: [], ultimo_ok: ahora() },
         ...(st.progs || o.progs || []).map(x => ({ ...x })),
         ...(st.pedidas || []).map(n => ({ id: 'p' + n, tipo: 'solicitud', nombre: n }))] };
@@ -343,7 +343,8 @@ const BUZON = { id: 'b1', email: 'hola@centro.es', tiene_clave: true, estado: 'c
 const estDe = (p, k) => { const e = p.$(`#aj-int .intg-t[data-k="${k}"] .intg-est`); return e ? e.textContent + '|' + e.className.replace('intg-est', '').trim() : null; };
 const heroDe = p => p.$('#aj-int .intg-hero .intg-est')?.textContent;
 async function galeria(o){
-  const p = await entrar(cliente({ plan: 'a_medida', auto: false, ...o }));
+  const cli = cliente({ plan: 'a_medida', auto: false, ...o }), p = await entrar(cli, { extraJs: 'window.__ = { INT_MIRA };' });
+  p.st = cli.st;
   await clic(p, p.$('nav button[data-v="conexiones"]'), 200);
   return p;
 }
@@ -402,10 +403,23 @@ await seccion('24/12 · Galería con cosas conectadas', async () => {
   comprobar('y ya sale «Falta probarlo»', heroDe(p), 'Falta probarlo');
   await clic(p, p.$('#aj-int [data-int="volver"]')); await abrir(p, 'e-linkedin');
   comprobar('al volver, la clave no está a la vista', !!p.$('#fw-clave') + '|' + /zz99/.test(p.$('#cx-det').textContent), 'false|true');
-  await clic(p, p.$('#cx-det [data-fw="ver"]'), 100);
+  p.$('#cx-det [data-fw="ver"]').focus(); await clic(p, p.$('#cx-det [data-fw="ver"]'), 100);
   comprobar('«Ver la clave»: los mismos pasos con la clave', llamo('mt_panel_formulario_ver').map(x => x[1].p_canal).join() + '|' + p.$$('#cx-det .fw-paso').length + '|' + p.$('#fw-clave')?.value, 'k-linkedin|4|otra-vez-k-linkedin');
-  await clic(p, p.$('#cx-det [data-fw="ocultar"]'), 60);
+  comprobar('y el foco va a los pasos, que salen encima', p.w.document.activeElement === p.$('#cx-det .fw-paso'), true);
+  p.$('#cx-det [data-fw="ocultar"]').focus(); await clic(p, p.$('#cx-det [data-fw="ocultar"]'), 60);
   comprobar('y «Ocultar» la quita', !!p.$('#fw-clave') + '|' + !!p.$('#cx-det [data-fw="ver"]'), 'false|true');
+  comprobar('con el foco en «Ver la clave»', p.w.document.activeElement?.dataset.fw, 'ver');
+  // Una respuesta lenta, y mientras se escribe en otra ficha
+  p.st.tardaVer = 300;
+  await clic(p, p.$('#cx-det [data-fw="ver"]'), 20);
+  await abrir(p, 's-holded'); escribir(p.w, p.$('#int-prog-url'), 'https://a-medias'); await espera(400);
+  comprobar('si llega tarde, no borra lo que se escribe en otra ficha', p.$('#int-prog-url')?.value + '|' + !!p.$('#fw-clave'), 'https://a-medias|false');
+  p.$('#int-prog-url').value = ''; p.st.tardaVer = 0;
+  await abrir(p, 'e-linkedin');
+  comprobar('ni sale sola al volver', !!p.$('#fw-clave'), false);
+  await clic(p, p.$('#cx-det [data-fw="ver"]'), 100);
+  await clic(p, p.$('nav button[data-v="latido"]'), 200); await clic(p, p.$('nav button[data-v="conexiones"]'), 250);
+  comprobar('al ir a otra pantalla y volver, la clave no sigue a la vista', !!p.$('#fw-clave'), false);
   await abrir(p, 'e-typeform');
   comprobar('una clave antigua, sin «Ver la clave»', !!p.$('#cx-det [data-fw="ver"]') + '|' + /por seguridad/.test(p.$('#cx-det').textContent), 'false|false');
   p.w.close();
@@ -421,18 +435,32 @@ await seccion('25/12 · Programas que conecta el cliente: les mandamos cada lead
   escribir(p.w, p.$('#int-prog-url'), 'hooks.zapier.com/x'); await clic(p, p.$('[data-int="prog-guardar"]'), 60);
   comprobar('una dirección a medias no se guarda y se dice', llamo('mt_integracion_guardar').length + '|' + /empieza por https/.test(p.$('#int-mal').textContent) + '|' + p.$('#int-mal').hidden, '0|true|false');
   escribir(p.w, p.$('#int-prog-url'), ' https://hooks.zapier.com/hooks/catch/1/a '); await clic(p, p.$('[data-int="prog-guardar"]'), 250);
-  comprobar('se guarda como suyo y solo con los leads nuevos', JSON.stringify(llamo('mt_integracion_guardar')[0]?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_id: null, p_tipo: 'webhook', p_url: 'https://hooks.zapier.com/hooks/catch/1/a', p_eventos: ['lead_nuevo'], p_activo: true, p_nombre: 'OfficeRnD', p_programa: 'officernd' }));
+  comprobar('se guarda como suyo y solo con los leads que ya tienen correo', JSON.stringify(llamo('mt_integracion_guardar')[0]?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_id: null, p_tipo: 'webhook', p_url: 'https://hooks.zapier.com/hooks/catch/1/a', p_eventos: ['lead_con_correo'], p_activo: true, p_nombre: 'OfficeRnD', p_programa: 'officernd' }));
   comprobar('y siguen los pasos: probar, añadir el programa y encender', heroDe(p) + '|' + p.$$('.intg-det .fw-paso').length + '|' + /«OfficeRnD» y «Create Opportunity»/.test(det()) + '|' + /«OfficeRnD Flex» y «Create a member»/.test(det()), 'Falta probarlo|3|true|true');
-  await clic(p, p.$('.intg-det [data-int="probar"]'), 80);
+  p.w.__.INT_MIRA.fill(60);
+  p.$('.intg-det [data-int="probar"]').focus(); await clic(p, p.$('.intg-det [data-int="probar"]'), 30);
   comprobar('«Enviar prueba» va a esa conexión', llamo('mt_integracion_probar').map(x => x[1].p_id).join(), 'g-officernd');
+  await espera(100);
+  comprobar('mientras no contesta: «Enviando…»', heroDe(p) + '|' + /Enviando la prueba/.test(det()), 'Enviando…|true');
+  comprobar('y el foco sigue en el botón', p.w.document.activeElement?.dataset.int, 'probar');
+  Object.assign(p.st.progs[0], { pendientes: 0, ultimo_ok: ahora(), recibidos: 0 }); await espera(150);
+  comprobar('cuando llega la prueba se dice solo, y aún no es «Conectado»', heroDe(p) + '|' + /La prueba ha llegado/.test(det()), 'Prueba recibida|true');
+  await clic(p, p.$('#aj-int [data-int="volver"]'));
+  comprobar('ni cuenta entre las conectadas', estDe(p, 's-officernd'), 'Prueba recibida|');
+  Object.assign(p.st.progs[0], { recibidos: 1 }); await p.ev('intCargar()'); await espera(60); await abrir(p, 's-officernd');
+  comprobar('con el primer lead de verdad, «Conectado»', heroDe(p) + '|' + /Se ha enviado 1 lead/.test(det()), 'Conectado|true');
   await abrir(p, 'a-webhook');
   comprobar('no sale mezclado en «Webhook»', heroDe(p) + '|' + p.$$('.intg-det .int-fila').length, 'Sin conectar|0');
   await abrir(p, 's-officernd');
   await clic(p, p.$('.intg-det [data-int="borrar"]'), 150);
   await clic(p, [...p.w.document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Quitar' && !x.dataset.int), 250);
   comprobar('«Quitar» lo quita', llamo('mt_integracion_borrar').map(x => x[1].p_id).join() + '|' + heroDe(p), 'g-officernd|Sin conectar');
+  comprobar('sin que el foco caiga al principio', p.$('#aj-int').contains(p.w.document.activeElement), true);
+  p.st.sin706 = true;
+  escribir(p.w, p.$('#int-prog-url'), 'https://hooks.zapier.com/hooks/catch/1/a'); await clic(p, p.$('[data-int="prog-guardar"]'), 150);
+  comprobar('si la base aún no lo trae, se entiende y no se pierde lo escrito', p.$('#int-mal').textContent + '|' + p.$('#int-prog-url').value, 'Aún no está disponible. Escríbenos a info@simpliaspain.com y lo miramos.|https://hooks.zapier.com/hooks/catch/1/a');
   p.w.close();
-  for (const [k, ev, re] of [['optix', 'lead_nuevo', /is_lead.*notify_user_by_email.*filtro/], ['spacebring', 'cliente_cerrado', /Invite Member.*tu propio correo.*filtro/], ['holded', 'cliente_cerrado', /Create Contact.*Create a Contact.*«Cliente»/]]){
+  for (const [k, ev, re] of [['optix', 'lead_con_correo', /is_lead.*notify_user_by_email.*aunque lo dé más tarde/], ['spacebring', 'cliente_cerrado', /Invite Member.*tu propio correo.*filtro/], ['holded', 'cliente_cerrado', /Create Contact.*Create a Contact.*«Cliente»/]]){
     const o = await galeria({});
     await abrir(o, 's-' + k);
     const sinMake = !/Make/.test(o.$('.intg-det').textContent);
@@ -446,10 +474,17 @@ await seccion('25/12 · Programas que conecta el cliente: les mandamos cada lead
 await seccion('25/12 · Programas que nos avisan a nosotros (Cobot y GoCardless)', async () => {
   const p = await galeria({}), det = () => p.$('.intg-det').textContent.replace(/\s+/g, ' ');
   await abrir(p, 's-cobot');
-  await clic(p, p.$('.intg-det [data-int="clave"]'), 250);
+  p.$('.intg-det [data-int="clave"]').focus(); await clic(p, p.$('.intg-det [data-int="clave"]'), 250);
   comprobar('Cobot pide su propia dirección', JSON.stringify(llamo('mt_integracion_clave')[0]?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_tipo: 'entrada', p_nueva: false, p_programa: 'cobot' }));
   comprobar('y la enseña en su paso', /entrada-cliente\/e{64}$/.test(p.$('#int-prog-dir')?.value || '') + '|' + p.$$('.intg-det .fw-paso').length + '|' + /«Membership Confirmed»/.test(det()) + '|' + /undefined|null/.test(det()), 'true|5|true|false');
   comprobar('falta probarlo', heroDe(p) + '|' + /Aún no ha llegado ningún aviso/.test(det()), 'Falta probarlo|true');
+  comprobar('y el foco, en los pasos', p.w.document.activeElement === p.$('.intg-det .fw-paso'), true);
+  Object.assign(p.st.progs[0], { recibidos: 3, con_lead: 1, ultimo_ok: ahora() }); await p.ev('intCargar()'); await espera(60);
+  comprobar('con avisos, «Conectado»', heroDe(p), 'Conectado');
+  await clic(p, p.$('.intg-det [data-int="nueva-clave"]'), 100); p.st.sinRed = true;
+  await clic(p, [...p.w.document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Cambiarla'), 250);
+  comprobar('al cambiar la dirección, la nueva se ve aunque falle la lectura, y vuelve a «Falta probarlo»', /entrada-cliente\/f{64}$/.test(p.$('#int-prog-dir')?.value || '') + '|' + heroDe(p), 'true|Falta probarlo');
+  p.st.sinRed = false; await p.ev('intCargar()'); await espera(60);
   await abrir(p, 'cobros');
   comprobar('«Cuando alguien paga o firma» sigue aparte', heroDe(p) + '|' + /e{64}/.test(p.$('#aj-int').innerHTML), 'Sin conectar|false');
   await abrir(p, 's-gocardless');
@@ -475,6 +510,10 @@ await seccion('25/12 · Meta Ads: «Ver la clave»', async () => {
   comprobar('solo en la que se puede ver', p.$$('#pme [data-pme="verclave"]').map(x => x.dataset.id).join(), 'm1');
   await clic(p, p.$('#pme [data-pme="verclave"]'), 120);
   comprobar('abre la ventana con la clave, sin «cópiala ahora»', p.$('#pme-clave')?.value + '|' + /por seguridad/.test(p.$('#mbox').textContent), 'otra-vez-m1|false');
+  await clic(p, p.$('#mbox .btn[data-pl="cerrar"]'), 60); p.$('#mbox').innerHTML = '';
+  p.st.tardaVer = 300; await clic(p, p.$('#pme [data-pme="verclave"]'), 20);
+  await clic(p, p.$('nav button[data-v="latido"]'), 500);
+  comprobar('si ya se ha ido a otra pantalla, no se abre encima', !!p.$('#pme-clave'), false);
   p.w.close();
 });
 

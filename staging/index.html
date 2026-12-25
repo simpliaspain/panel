@@ -4178,6 +4178,8 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .fw-lista li > span{flex:1 1 200px;min-width:0}
 .fw-acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 @media (max-width:640px){.fw-acc{justify-content:flex-start}}
+.fw-paso{scroll-margin-top:80px}
+.fw-paso:focus{outline:none}
 .fw-lista b{display:block;font-size:14px}
 .fw-lista small{color:var(--gris);font-size:13px}
 .nav-cred{display:grid;gap:4px;width:100%;margin-top:auto;padding:10px 12px;border:0;background:none;text-align:left;font:inherit;font-size:12px;line-height:1.35;color:var(--gris,var(--gris));cursor:pointer;flex:1 1 100%}
@@ -5223,6 +5225,8 @@ button.cq-q{cursor:pointer}
 .cq-f.on .cq-q b{font-weight:650}
 button.cq-q:hover b{color:var(--pulso-texto)}
 .cq-r{padding:0 24px 18px}
+.cq-r label{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--gris)}
+.cq-r input{width:100%;box-sizing:border-box;height:40px;margin:0 0 12px;padding:0 12px;font:inherit;font-size:15px;color:var(--tinta);border:1px solid var(--linea);border-radius:10px;background:var(--blanco)}
 .cq-r textarea{width:100%;box-sizing:border-box;min-height:84px;margin:0;padding:10px 12px;resize:vertical;font:inherit;font-size:15px;line-height:1.45;border:1px solid var(--linea);border-radius:10px;background:var(--blanco);field-sizing:content}
 .cq-mal{margin:8px 0 0;font-size:13px;color:var(--rojo-texto)}
 .cq-bot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
@@ -5234,7 +5238,8 @@ button.cq-q:hover b{color:var(--pulso-texto)}
   .aj2-cont .panel.aj-fila,.aj2-cont .aj-linea{padding:14px 16px;min-height:52px}
   .cq-cab{display:none}   /* el título y volver ya van en la cabecera del apartado */
   .cq-g h4{padding:12px 16px 8px}.cq-q{padding:14px 16px;min-height:56px}.cq-q b{font-size:15px}.cq-r{padding:0 16px 16px}
-  .cq-r textarea{font-size:16px}
+  .cq-r :is(textarea,input){font-size:16px}
+  .cq-r input{height:44px}
   .cq-bot .cbtn{flex:1 1 0;min-height:44px;justify-content:center;font-size:15px}
   .cq-ver{flex:1 0 100%;margin:0;min-height:44px;text-align:center}
 }
@@ -6536,7 +6541,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-25a · Integraciones: la clave se puede volver a ver, y OfficeRnD, Optix, Spacebring, Holded, Cobot y GoCardless los conecta el cliente';
+const VERSION = '2026-12-25c · Integraciones: la clave se puede volver a ver, y OfficeRnD, Optix, Spacebring, Holded, Cobot y GoCardless los conecta el cliente';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -9593,6 +9598,7 @@ async function plConexionesAm(cab, turno, silencioso){
   const slug = PL.slug, sigue = () => turno === PL.turno && slug === PL.slug && VISTA === 'conexiones';
   const pinta = sil => { pintaEn(cab + PL_INT_CAJA, sil); intPintar(); };
   const antes = !!PL.conex && PL.conexEn?.slug === slug && INT.slug === slug && INT.estado === 'ok';
+  if (!silencioso) PL.formNueva = null;   // la clave no se queda a la vista al volver
   if (!silencioso) antes ? pinta() : pintaEn(cab + PL_INT_CAJA);   // lo de antes, mientras llega lo nuevo
   const c = await cxCargar(slug, silencioso);
   if (!sigue() || !c) return;
@@ -9673,6 +9679,7 @@ const cxBoton = v => cxEnPantallas() && PL.conex && cxDe(v).length
   ? `<button type="button" class="cbtn cx-ir" data-pl="cxabrir" data-v="${v}">${CX_EN[v][3]}</button>` : '';
 function cxPintarEn(v){
   const [ids, titulo, volver] = CX_EN[v], hay = v === 'agenda' || cxDe(v).some(cxYa);
+  PL.formNueva = null;
   PL.cx = v === 'agenda' ? 'agenda' : (cxDe(v).map(f => f.id).join('+') || ids);
   pintaEn(`<div class="crm-cab"><h2>${titulo}</h2>${hay ? `<button type="button" class="cbtn" data-pl="cxcerrar" data-v="${v}">${volver}</button>` : ''}</div>
     <div class="cx-solo cx-en"><div id="cx-det"></div></div>`);
@@ -9910,7 +9917,7 @@ function fwCaja(k){
       + paso(2, 'Pega estos dos datos', dato('fw-url', 'URL del webhook', n.url) + dato('fw-clave', 'Clave', n.clave))
       + paso(3, 'Pulsa «Enviar datos de prueba»', '<p class="pl-meta">Si Google dice que ha ido bien, ya está.</p>');
   const lista = !ks.length ? '' : `<ul class="fw-lista">${ks.map(x => `<li><span><b>${!via && x.via ? esc(FW_VIA[x.via]?.t || x.via) + ' · c' : 'C'}lave acabada en ${esc(x.acaba_en || '…')}</b><small>${x.leads ? (x.leads === 1 ? '1 lead' : plMil(x.leads) + ' leads') + ', el último ' + esc(desdeEntonces(x.ultimo_lead_en).txt) : 'Aún no ha llegado ningún lead'}</small></span>
-      ${d.puede ? `<div class="fw-acc">${n?.canal === x.canal_id ? '<button class="cbtn" type="button" data-fw="ocultar">Ocultar</button>'
+      ${d.puede ? `<div class="fw-acc">${n?.canal === x.canal_id ? x.se_ve ? `<button class="cbtn" type="button" data-fw="ocultar" data-id="${esc(x.canal_id)}">Ocultar</button>` : ''
         : x.se_ve ? `<button class="cbtn" type="button" data-fw="ver" data-k="${k}" data-id="${esc(x.canal_id)}">Ver ${web && !x.via ? 'el código' : 'la clave'}</button>` : ''}<button class="cbtn" type="button" data-fw="probar" data-id="${esc(x.canal_id)}">Mandar un lead de prueba</button>
         <button class="cbtn sec" type="button" data-fw="quitar" data-id="${esc(x.canal_id)}">Quitar</button></div>` : ''}</li>`).join('')}</ul>`;
   const boton = !d.puede ? (ks.length ? '' : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>') : n || ks.length >= 3 ? ''
@@ -9927,6 +9934,13 @@ function fwHtml(){
     <h3>Recibe aquí todos tus formularios</h3>
     <p>Cada persona que rellena un formulario de tu web${ads ? ' o de tus anuncios' : ''} entra en tu panel como lead, y tu equipo recibe el aviso al momento.</p></div>`;
   return hero + (cxMod('formularios_web') ? fwCaja('web') : '') + (ads ? fwCaja('google_ads') : '');
+}
+// 25/12: al abrir o cerrar los pasos, el foco va a ellos (salen encima del botón) y no al principio de la página
+function fwFoco(cual){
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const el = $('#cx-det ' + cual); if (!el) return;
+  if (el.matches('.fw-paso')) el.tabIndex = -1;
+  el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: 'nearest' });
 }
 async function fwCargar(){
   const slug = PL.slug, r = await plRpc('mt_panel_formulario_estado', { p_slug: slug });
@@ -9946,29 +9960,31 @@ document.addEventListener('click', async e => {
   }
   if (a === 'crear'){
     b.disabled = true;
-    const slug = PL.slug, r = await plRpc('mt_panel_formulario_clave', { p_slug: slug, p_fuente: b.dataset.k });
+    const slug = PL.slug, cx = PL.cx, r = await plRpc('mt_panel_formulario_clave', { p_slug: slug, p_fuente: b.dataset.k });
     if (b.isConnected) b.disabled = false;
     if (slug !== PL.slug) return;
     if (!r.ok) return coAviso(r.mensaje || 'No se ha podido conectar. Inténtalo en un momento.');
     ph('formulario_conectado', { fuente: b.dataset.k });
     const k = b.dataset.k, via = !!FW_VIA[k];
-    PL.formNueva = { slug, fuente: k, canal: r.canal_id, clave: r.clave, url: r.url };
+    if (PL.cx === cx && $('#cx-det')) PL.formNueva = { slug, fuente: k, canal: r.canal_id, clave: r.clave, url: r.url };   // si ya se ha ido, está en «Ver la clave»
     if (PL.form?.ok) PL.form = { ...PL.form, claves: [...(PL.form.claves || []), { canal_id: r.canal_id, fuente: via ? 'web' : k, via: via ? k : null, acaba_en: String(r.clave || '').slice(-4), se_ve: true, leads: 0 }] };
-    return fwCargar();
+    await fwCargar();
+    return fwFoco('.fw-paso');
   }
   // 25/12 (SQL 706): los mismos pasos que al crearla, con su clave
   if (a === 'ver'){
     b.disabled = true;
-    const slug = PL.slug, r = await plRpc('mt_panel_formulario_ver', { p_slug: slug, p_canal: b.dataset.id });
+    const slug = PL.slug, cx = PL.cx, r = await plRpc('mt_panel_formulario_ver', { p_slug: slug, p_canal: b.dataset.id });
     if (b.isConnected) b.disabled = false;
-    if (slug !== PL.slug) return;
+    if (slug !== PL.slug || PL.cx !== cx || !$('#cx-det')) return;
     if (!r.ok || !r.clave) return coAviso(r.mensaje || 'No se ha podido ver la clave. Inténtalo en un momento.');
     const x = (PL.form?.claves || []).find(y => y.canal_id === b.dataset.id);
     // En los planes, lo de LinkedIn, TikTok y Typeform sale en la caja de la web: sus pasos son los suyos
     PL.formNueva = { slug, fuente: b.dataset.k, via: b.dataset.k === 'web' && x?.via || null, canal: b.dataset.id, clave: r.clave, url: r.url };
-    return cxDetPintar();
+    cxDetPintar();
+    return fwFoco('.fw-paso');
   }
-  if (a === 'ocultar'){ PL.formNueva = null; return cxDetPintar(); }
+  if (a === 'ocultar'){ PL.formNueva = null; cxDetPintar(); return fwFoco(`[data-fw="ver"][data-id="${b.dataset.id}"]`); }
   // 15/12 (parte C, SQL 580): un lead de prueba, como si alguien rellenara el formulario. Entra en Leads y avisa al equipo.
   if (a === 'probar'){
     b.disabled = true;
@@ -9987,7 +10003,8 @@ document.addEventListener('click', async e => {
     const r = await plRpc('mt_panel_formulario_quitar', { p_slug: PL.slug, p_canal: b.dataset.id });
     if (!r.ok) return coAviso(r.mensaje || 'No se ha podido quitar.');
     PL.formNueva = null; coAviso('Quitado.');
-    return fwCargar();
+    await fwCargar();
+    return fwFoco('[data-fw="crear"]');
   }
 });
 function plHorarioResumen(h){
@@ -12006,13 +12023,13 @@ document.addEventListener('click', async e => {
     }
     else if (a === 'clave'){
       const r = await plRpc('mt_panel_meta_clave', { p_slug: slug });
-      if (slug !== PL.slug) return;   // que la clave de una empresa no se abra encima de otra
+      if (slug !== PL.slug || !$('#pme')) return;   // que la clave de una empresa no se abra encima de otra, ni en otra pantalla
       if (r.ok) pmeVentanaClave(r);
       else coAviso(r.mensaje || PME_ERR[r.error] || 'No se ha podido crear la clave.');
     }
     else if (a === 'verclave'){
       const r = await plRpc('mt_panel_formulario_ver', { p_slug: slug, p_canal: id });
-      if (slug !== PL.slug) return;
+      if (slug !== PL.slug || !$('#pme')) return;
       if (r.ok && r.clave) pmeVentanaClave(r);
       else coAviso(r.mensaje || PME_ERR[r.error] || 'No se ha podido ver la clave.');
     }
@@ -21529,21 +21546,21 @@ async function pintarAjustes(silencioso){
     ...(wapSale() ? [['plantillas', 'Plantillas de WhatsApp']] : []),   // 22/12 · SQL 626: solo con WhatsApp por la app de Meta
     ...(conCorreo ? [['correo', 'Correo']] : cxP('correo')), ...(plEquipoSale() ? [['equipo', 'Tu equipo']] : []),
     ...cxP('clientes'), ...cxP('crm'), ['datos', 'Tus datos']];
-  if (!pestanas.some(([k]) => k === AJ_TAB) && !(AJ_TAB === 'preguntas' && conCorreo) && !(AJ_TAB.startsWith('cx-') && cxEnPantallas() && !cxFresco())
+  if (!pestanas.some(([k]) => k === AJ_TAB) && AJ_TAB !== 'preguntas' && !(AJ_TAB.startsWith('cx-') && cxEnPantallas() && !cxFresco())
       && !(AJ_TAB === 'plantillas' && WAP.pidiendo === TENANT?.slug)) AJ_TAB = 'general';   // 626: mientras se pregunta si sale, no se salta a General
   const ver = k => AJ_TAB === k;
   const correoListo = conCorreo && CO.real && CO.real.slug === crSlug();
   // 24/12: si ya se ha mirado y no hay buzón (o ha fallado), no se vuelve a pedir al repintar: era un bucle sin fin.
-  if (conCorreo && (ver('correo') || ver('preguntas')) && !correoListo
+  if (conCorreo && ver('correo') && !correoListo
       && !(CO.realPedidoPara === crSlug() && (CO.realEstado === 'cargando' || silencioso && ['sin', 'error'].includes(CO.realEstado)))){
     CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
     coCargarReal().then(() => { if (VISTA === 'ajustes') pintarAjustes(true); });
   }
   // En General solo se rellena su bloque: repintar todo borraría lo que se esté escribiendo.
-  if (conCorreo && ver('general') && !correoListo && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'cargando')){
+  if (conCorreo && (ver('general') || ver('preguntas')) && !correoListo && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'cargando')){
     CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
     coCargarReal().then(() => {
-      if (VISTA === 'ajustes') ajPuestaPintar();   // CRM 2026: las preguntas van en Puesta a punto
+      if (VISTA === 'ajustes') cqRepintar();   // con los correos ya cargados sale «Ver el correo de…»
     });
   }
   const prefAj = (k, t) => `<label class="co-interr"><input type="checkbox" data-crpref="${k}" ${crPref(k) ? 'checked' : ''}><span>${t}</span></label>`;
@@ -21732,7 +21749,8 @@ async function pintarAjustes(silencioso){
     b.addEventListener('click', () => ajAbrir(b.dataset.aj)));
   $('#vista [data-ajvolver]')?.addEventListener('click', ajVolver);
   if (ver('avisos')) avpAjustesCargar();   // 21/12 · SQL 593
-  if (ver('preguntas')){ if (CQ.slug !== crSlug()) Object.assign(CQ, { slug: crSlug(), en: null, hechas: 0, txt: new Map() }); AJ_ULT.puede = puedeEsc; cqPintar(); }
+  if (ver('preguntas')){ if (CQ.slug !== crSlug()) Object.assign(CQ, { slug: crSlug(), en: null, hechas: 0, txt: new Map(), preg: new Map(), mal: new Map() }); AJ_ULT.puede = puedeEsc; cqPintar(); }
+  if (ver('general') || ver('preguntas')) cqCargar().then(() => { if (VISTA === 'ajustes') cqRepintar(); });   // 25/12 (707): aparte del correo
   if (ver('equipo')) plEquipo();   // 15/12: Tu equipo se trae al abrir su apartado
   if (ver('plantillas') && wapSale()){ if (WAP.abierto) wapFormVivo(); if (!WAP.lista && !WAP.err) wapCargar(); }   // 22/12 · SQL 626 (tras un error, solo con el botón)
   if (cxVer && PL.conex){ PL.cx = cxVer; cxDetPintar(); }
@@ -25250,11 +25268,12 @@ try { const m = localStorage.getItem('ag_modo'); if (['dia', 'semana', 'mes', 'l
 
 /* =====================================================================
    PREGUNTAS POR RESPONDER (24/12, usuario) · Configuración › Tu empresa
-   Lo que os preguntan por correo y el asistente no sabe, en su pantalla y por temas.
+   Lo que os preguntan y el asistente no sabe, en su pantalla y por temas: correo, portales,
+   WhatsApp y chat web (25/12, SQL 707), cada una con su etiqueta. No hace falta tener buzón.
    Se abre una, se contesta y se abre la siguiente. La respuesta va a mt_asistente_responder
-   (SQL 251); «No lo damos», a mt_correo_falta_marcar. Lo escrito a medias se queda en CQ.txt.
+   (SQL 251 y 707); «No lo damos», a mt_correo_falta_marcar. Lo escrito a medias se queda en CQ.txt.
    ===================================================================== */
-const CQ = { slug: null, en: null, hechas: 0, txt: new Map() };
+const CQ = { slug: null, en: null, hechas: 0, txt: new Map(), preg: new Map(), mal: new Map(), enviando: new Set(), d: null, de: null, estado: '', pidiendo: null };
 const CQ_TEMAS = [
   ['Precios', /precio|tarifa|coste|cuesta|cuanto vale|descuento|oferta|promo|€|\beuros?\b|\bbonos?\b/],
   ['Contratos y pagos', /contrat|fianza|matricula|garantia|permanencia|preaviso|pag[oa]|factur|domicili|\biva\b|cancel|devol|document|\bdni\b|\bcif\b|cuota|anual/],
@@ -25263,10 +25282,28 @@ const CQ_TEMAS = [
   ['Espacios', /disponib|libre|metros|m2|m²|capacidad|puesto|despacho|oficina|planta|ventana|luz|direccion|donde|zona|centro/]
 ];
 const cqTema = d => (CQ_TEMAS.find(([, re]) => re.test(coNorm(d))) || ['Otras'])[0];
-const cqTexto = d => { const t = String(d || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
-const cqPendientes = () => (CO.real?.mejorar?.datos || []).filter(d => !d.estado || d.estado === 'vuelve');
-// Las preguntas salen de los correos (mt_correo_faltan): sin buzón conectado no hay ninguna.
-const cqHay = () => correoPermitido() && !plCorreoDelPlan() && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'sin');
+const cqTexto = d => { const t = String(d?.pregunta || d?.dato || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const cqListo = () => CQ.de === crSlug() && !!CQ.d;
+const cqPendientes = () => (cqListo() ? CQ.d.datos || [] : []).filter(d => !d.estado || d.estado === 'vuelve');
+// mt_preguntas_por_responder (707): se piden aparte del correo, también las hay sin buzón. Devuelve false si no se han podido cargar.
+async function cqCargar(){
+  const slug = crSlug(); if (!slug) return false;
+  if (CQ.pidiendo?.slug === slug) return CQ.pidiendo.p;
+  if (CQ.de !== slug){ CQ.de = slug; CQ.d = null; }
+  if (!CQ.d) CQ.estado = 'cargando';
+  const p = supabase.rpc('mt_preguntas_por_responder', { p_slug: slug }).then(r => r, error => ({ error })).then(({ data, error }) => {
+    if (CQ.pidiendo?.p === p) CQ.pidiendo = null;
+    if (crSlug() !== slug) return false;   // se ha cambiado de empresa mientras cargaba
+    if (error || !data){ if (!CQ.d) CQ.estado = 'error'; return false; }
+    CQ.d = data; CQ.estado = 'ok'; return true;
+  });
+  CQ.pidiendo = { slug, p };
+  return p;
+}
+const CQ_CANAL = { correo: 'Correo', portal: 'Portales', whatsapp: 'WhatsApp', web: 'Chat web' };
+const cqCanales = d => (Array.isArray(d.canales) ? d.canales : []).map(c => CQ_CANAL[c]).filter(Boolean).join(' y ');
+// Los ajustes del correo, para quien lo lleva desde Configuración y tiene buzón.
+const cqCorreo = () => correoPermitido() && !plCorreoDelPlan() && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'sin');
 // Por temas: primero el que más se pregunta y, dentro, la pregunta que más se repite.
 function cqGrupos(){
   const g = new Map(), veces = l => l.reduce((s, d) => s + Number(d.veces || 1), 0);
@@ -25277,22 +25314,29 @@ function cqGrupos(){
 const cqOrden = () => cqGrupos().flatMap(([, l]) => l.map(d => d.dato));
 function cqFilaHtml(d, ed){
   const on = CQ.en === d.dato, n = Number(d.veces) || 1, h = (d.hilos || []).map(crHiloDe).find(Boolean);
-  const sub = `${n === 1 ? 'Preguntado 1 vez' : `Preguntado ${nf.format(n)} veces`}${d.ultimo_en ? ' · ' + esc(avpFecha(d.ultimo_en)) : ''}`;
-  if (!ed) return `<li class="cq-f"><div class="cq-q"><b>${esc(cqTexto(d.dato))}</b><small>${sub}</small></div></li>`;
+  const wa = !h && (d.contactos || [])[0], mal = CQ.mal.get(d.dato) || '', env = CQ.enviando.has(crSlug() + '|' + d.dato) ? ' disabled' : '';
+  const sub = `${cqCanales(d) ? cqCanales(d) + ' · ' : ''}${n === 1 ? 'Preguntado 1 vez' : `Preguntado ${nf.format(n)} veces`}${d.ultimo_en ? ' · ' + esc(avpFecha(d.ultimo_en)) : ''}`;
+  if (!ed) return `<li class="cq-f"><div class="cq-q"><b>${esc(cqTexto(d))}</b><small>${sub}</small></div></li>`;
   return `<li class="cq-f${on ? ' on' : ''}" data-cqdato="${esc(d.dato)}">
-    <button type="button" class="cq-q" data-cq="ver" aria-expanded="${on}"><b>${esc(cqTexto(d.dato))}</b><small>${sub}</small>${AJ_FLECHA}</button>
-    ${on ? `<div class="cq-r"><textarea id="cq-r" rows="3" placeholder="Escribe la respuesta como se la darías a un cliente" aria-label="Respuesta a: ${esc(cqTexto(d.dato))}">${esc(CQ.txt.get(d.dato) || '')}</textarea>
-      <p class="cq-mal" role="alert" hidden></p>
-      <div class="cq-bot"><button type="button" class="cbtn pri" data-cq="guardar">Guardar</button><button type="button" class="cbtn sec" data-cq="nodamos">No lo damos</button>
-        ${h ? `<button type="button" class="cq-ver" data-cq="correo" data-hilo="${esc(h.id)}">Ver el correo de ${esc(crPersona(h).nombre.split(/\s+/)[0])}</button>` : ''}</div></div>` : ''}</li>`;
+    <button type="button" class="cq-q" data-cq="ver" aria-expanded="${on}"><b>${esc(cqTexto(d))}</b><small>${sub}</small>${AJ_FLECHA}</button>
+    ${on ? `<div class="cq-r"><label for="cq-p">Pregunta</label><input id="cq-p" type="text" maxlength="200" autocomplete="off" value="${esc(CQ.preg.get(d.dato) ?? cqTexto(d))}">
+      <label for="cq-r">Respuesta</label><textarea id="cq-r" rows="3" maxlength="2000" placeholder="Escríbela como se la darías a un cliente">${esc(CQ.txt.get(d.dato) || '')}</textarea>
+      <p class="cq-mal" role="alert"${mal ? '' : ' hidden'}>${esc(mal)}</p>
+      <div class="cq-bot"><button type="button" class="cbtn pri" data-cq="guardar"${env}>Guardar</button><button type="button" class="cbtn sec" data-cq="nodamos"${env}>No lo damos</button>
+        ${h ? `<button type="button" class="cq-ver" data-cq="correo" data-hilo="${esc(h.id)}">Ver el correo de ${esc(crPersona(h).nombre.split(/\s+/)[0])}</button>` : wa ? `<button type="button" class="cq-ver" data-cq="wa" data-ref="${esc(wa)}">Ver la conversación</button>` : ''}</div></div>` : ''}</li>`;
 }
 function cqPintar(){
   const c = $('#aj-preguntas'); if (!c) return;
-  const listo = CO.real && CO.real.slug === crSlug() && CO.real.mejorar, g = listo ? cqGrupos() : [], ed = AJ_ULT.puede;
+  const listo = cqListo(), g = listo ? cqGrupos() : [], ed = AJ_ULT.puede;
   c.innerHTML = `<div class="cq-cab"><button type="button" class="cq-volver" data-cq="volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Tu empresa</button><h3>Preguntas por responder</h3></div>`
-    + (!listo ? `<div class="panel"><div class="vacio">${CO.realEstado === 'cargando' ? 'Cargando…' : 'No se han podido cargar. Vuelve a entrar en un momento.'}</div></div>`
+    + (!listo ? `<div class="panel"><div class="vacio">${CQ.estado === 'error' ? 'No se han podido cargar. Vuelve a entrar en un momento.' : 'Cargando…'}</div></div>`
       : !g.length ? `<div class="panel"><div class="vacio">${CQ.hechas ? `Todo respondido. ${CQ.hechas === 1 ? 'Has guardado 1 respuesta' : `Has guardado ${nf.format(CQ.hechas)} respuestas`}.` : 'No falta ninguna. Cuando os pregunten algo que tu asistente no sabe, saldrá aquí.'}</div></div>`
       : g.map(([t, l]) => `<section class="panel cq-g"><h4>${t}<span>${nf.format(l.length)}</span></h4><ul>${l.map(d => cqFilaHtml(d, ed)).join('')}</ul></section>`).join(''));
+}
+// Al llegar los datos: la línea de «Puesta a punto» y la pantalla, sin pisar lo que se esté escribiendo.
+function cqRepintar(){
+  ajPuestaPintar();
+  if ($('#aj-preguntas') && !document.activeElement?.closest?.('#aj-preguntas .cq-r')) cqPintar();
 }
 function cqVer(dato, foco = true){
   CQ.en = dato || null; cqPintar();
@@ -25302,27 +25346,47 @@ function cqVer(dato, foco = true){
 }
 // Abre la pantalla con la primera sin responder (desde «Pregúntame»).
 async function cqAbrir(){
-  if (!CO.real || CO.real.slug !== crSlug()) await coCargarReal().catch(() => false);
+  if (!await cqCargar() && !cqListo()) return coAviso('No se han podido cargar las preguntas. Inténtalo otra vez.');
   if (!cqPendientes().length) return coAviso('No falta ninguna respuesta.');
   AJ_TAB = 'preguntas'; AJ_LISTA = false;
   await (VISTA === 'ajustes' ? pintarAjustes(true) : irA('ajustes'));
   cqVer(cqOrden()[0]);
 }
+// 707: se dice lo que ha pasado de verdad. Con hoja de cálculo hay que pasarlo a mano; si no se ha podido avisar, lo coge el repaso de cada 10 minutos.
+const cqGuardada = d => d?.en_hoja !== false ? 'Guardado, pendiente de pasar a la hoja. Hasta entonces tu asistente no lo sabe.'
+  : d.sin_precios ? 'Guardado. Tienes elegido no dar precios: tu asistente no dirá este hasta que lo cambies en «Tu asistente».'
+  : d.publicado ? 'Guardado. Tu asistente lo sabrá en unos segundos, en todos los canales.' : 'Guardado. Tu asistente lo sabrá en unos minutos, en todos los canales.';
 // Guarda la respuesta (o «No lo damos») y abre la siguiente. false = no se ha guardado.
+// Lo que se está enviando y el error van en CQ, no en la fila: la lista se puede repintar mientras tanto.
+const cqFila = dato => [...document.querySelectorAll('#aj-preguntas .cq-f')].find(x => x.dataset.cqdato === dato);
+function cqMal(dato, t){
+  CQ.mal.set(dato, t);
+  const m = cqFila(dato)?.querySelector('.cq-mal');
+  if (m){ m.textContent = t; m.hidden = false; m.classList.remove('sacude'); void m.offsetWidth; m.classList.add('sacude'); }
+  else coAviso(t, false, 6000);
+  return false;
+}
 async function cqGuardar(f, noDamos){
-  const dato = f?.dataset.cqdato, d = cqPendientes().find(x => x.dato === dato); if (!d || f.dataset.enviando) return;
-  const mal = t => { const m = f.querySelector('.cq-mal'); if (m){ m.textContent = t; m.hidden = false; m.classList.remove('sacude'); void m.offsetWidth; m.classList.add('sacude'); } return false; };
-  const txt = (f.querySelector('#cq-r')?.value || '').trim();
-  if (crSoloMirar()) return mal(SOLO_MIRAR_AVISO);
-  if (!noDamos && txt.length < 3) return mal('Escribe la respuesta.');
-  f.dataset.enviando = '1'; f.querySelectorAll('button').forEach(b => { b.disabled = true; });
-  const orden = cqOrden(), i = orden.indexOf(dato), slug = crSlug();
-  const { error } = await (noDamos ? supabase.rpc('mt_correo_falta_marcar', { p_slug: slug, p_dato: dato, p_estado: 'no_damos' })
-    : supabase.rpc('mt_asistente_responder', { p_slug: slug, p_dato: dato, p_respuesta: txt })).then(r => r, error => ({ error }));
-  delete f.dataset.enviando; f.querySelectorAll('button').forEach(b => { b.disabled = false; });
-  if (error) return mal('No se ha podido guardar: ' + (mensajeError(error) || 'inténtalo otra vez'));
-  d.estado = noDamos ? 'no_damos' : 'respondido'; CQ.txt.delete(dato); if (!noDamos) CQ.hechas++;
-  crSonar('hecho'); coAviso(noDamos ? 'Apuntado: no lo dais.' : 'Se lo hemos pasado al asistente.');
+  const slug = crSlug(), dato = f?.dataset.cqdato, d = cqPendientes().find(x => x.dato === dato), clave = slug + '|' + dato;
+  if (!d || CQ.enviando.has(clave)) return;
+  const txt = (CQ.txt.get(dato) || '').trim(), preg = (CQ.preg.get(dato) ?? cqTexto(d)).trim();
+  if (crSoloMirar()) return cqMal(dato, SOLO_MIRAR_AVISO);
+  if (!noDamos && !preg) return cqMal(dato, 'Escribe la pregunta.');
+  if (!noDamos && txt.length < 3) return cqMal(dato, 'Escribe la respuesta.');
+  const botones = si => cqFila(dato)?.querySelectorAll('.cq-bot button').forEach(b => { b.disabled = si; });
+  CQ.enviando.add(clave); CQ.mal.delete(dato); botones(true);
+  const orden = cqOrden(), i = orden.indexOf(dato);
+  const { data, error } = await (noDamos ? supabase.rpc('mt_correo_falta_marcar', { p_slug: slug, p_dato: dato, p_estado: 'no_damos' })
+    : supabase.rpc('mt_asistente_responder', { p_slug: slug, p_dato: dato, p_respuesta: txt, p_pregunta: preg })).then(r => r, error => ({ error }));
+  CQ.enviando.delete(clave);
+  const fallo = error && 'No se ha podido guardar: ' + (mensajeError(error) || 'inténtalo otra vez');
+  // Se ha cambiado de empresa mientras guardaba: se dice y no se toca nada de la otra.
+  if (crSlug() !== slug){ coAviso(fallo || (noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data)), false, 5000); return !fallo; }
+  botones(false);
+  if (fallo) return cqMal(dato, fallo);
+  const viva = (CQ.d?.datos || []).find(x => x.dato === dato) || d;   // la lista ha podido llegar otra vez mientras tanto
+  viva.estado = d.estado = noDamos ? 'no_damos' : 'respondido'; CQ.txt.delete(dato); CQ.preg.delete(dato); if (!noDamos) CQ.hechas++;
+  crSonar('hecho'); coAviso(noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data), false, 5000);
   if ($('#aj-preguntas')) cqVer(orden[i + 1] || orden[i - 1] || null, !noDamos);
   return true;
 }
@@ -25332,9 +25396,10 @@ document.addEventListener('click', e => {
   if (k === 'volver') return ajAbrir('general');
   if (k === 'ver') return cqVer(CQ.en === f.dataset.cqdato ? null : f.dataset.cqdato);
   if (k === 'correo') return avpAbrirHilo('correo', b.dataset.hilo);
+  if (k === 'wa') return avIr({ ref: b.dataset.ref });
   if (k === 'guardar' || k === 'nodamos') return cqGuardar(f, k === 'nodamos');
 });
-document.addEventListener('input', e => { if (e.target?.id === 'cq-r') CQ.txt.set(e.target.closest('.cq-f').dataset.cqdato, e.target.value); });
+document.addEventListener('input', e => { const m = { 'cq-r': CQ.txt, 'cq-p': CQ.preg }[e.target?.id]; if (m) m.set(e.target.closest('.cq-f').dataset.cqdato, e.target.value); });
 document.addEventListener('keydown', e => {
   if (e.target?.id === 'cq-r' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); cqGuardar(e.target.closest('.cq-f')); }
 });
@@ -25518,7 +25583,7 @@ const ASIS_TEMAS = [
   { t: 'Enviar un mensaje a mucha gente a la vez', re: /masiv|difusion|newsletter|(crear|hacer|mandar|enviar|lanzar).*campana|(escrib|envi|mand)\w* .*(a todos|a todas|a la vez|mucha gente)/, txt: `Desde el panel se escribe de uno en uno. Si quieres mandar algo a mucha gente, ${ASIS_ESCRIBE} y lo vemos.` },
   { t: 'Elegir qué avisos te llegan', re: /(quit|apag|menos|demasiad|muchos|tantos|elegir|silenci|parar|no quiero|dejar de).*(aviso|notificaci|alerta)|(aviso|notificaci|alerta).*(noche|a que hora|molest|silenci)|(no quiero|dejar de|menos|tantos|demasiados).*recibir.*correo|(recib|llegan).*(tantos|demasiados|muchos) correo/, si: () => !AVP.falta, no: 'Los correos a los que avisamos están en Configuración › Avisos › «Correos para avisos». El resumen por correo se apaga ahí mismo, en «Resumen por correo».',
     txt: () => `Está todo en Configuración › Avisos. En «A ti» eliges qué te llega al móvil y a qué horas no quieres avisos. En «A tu empresa», los correos a los que avisamos${asisResumen() ? ' y el resumen' : ''}.`, acc: () => asisAj('avisos') },
-  { t: 'Sonidos y avisos del correo', re: /sonido|campanilla|(aviso|notificaci).*correo nuevo/, si: cqHay, no: 'Los avisos nuevos salen en «Avisos», el botón de la campana.',
+  { t: 'Sonidos y avisos del correo', re: /sonido|campanilla|(aviso|notificaci).*correo nuevo/, si: cqCorreo, no: 'Los avisos nuevos salen en «Avisos», el botón de la campana.',
     txt: 'Está en Configuración › Avisos › «Con el panel abierto». Se guarda en este navegador, así que cada persona elige lo suyo.', acc: () => asisAj('avisos', 'Con el panel abierto') },
   { t: 'A qué correo llegan los avisos', re: /correo.*(llega|manda|envia|recib).*aviso|(aviso|notificaci).*(correo|quien)/, txt: 'Los correos a los que os avisamos están en Configuración › Avisos › «Correos para avisos».', acc: () => asisAj('avisos', 'Correos para avisos') },
   { t: 'Recibir avisos en el móvil', re: /(aviso|notificaci|alerta|push).*(movil|telefono|iphone|android)|(movil|telefono|iphone|android).*(aviso|notificaci|alerta)|no (me )?(suena|vibra)\b|no me avisa\b|(instal|poner|descarg|bajar|hay|tene).*(app|aplicacion|pantalla de inicio)|panel.*movil/,
@@ -25600,11 +25665,9 @@ const ASIS_TEMAS = [
 
   /* ---------- lo que contesta el asistente ---------- */
   { t: 'Responder lo que le falta al asistente', re: /(respond|contest|rellen|complet|ver).*(falta|preguntas? sin)|preguntas? (que no|sin)|(que|lo que) (le )?falta|no (sabe|supo|ha sabido)|puesta a punto/,
-    si: cqHay, no: () => asisVe('asistente') ? 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar». Añádelo en «Tu asistente» › «Lo que sabe».' : 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar».',
-    accNo: () => asisIr('latido', 'Ir al Latido').concat(asisVe('asistente') ? asisIr('asistente', 'Tu asistente') : []),
-    txt: () => { const n = CO.real?.slug === crSlug() ? cqPendientes().length : 0;
+    txt: () => { const n = cqPendientes().length; if (cqListo() && !n) return 'Ahora mismo no hay ninguna pregunta sin responder.';
       return `${n ? (n === 1 ? 'Hay 1 pregunta que el asistente no supo responder. ' : `Hay ${n} preguntas que el asistente no supo responder. `) : ''}Te las enseño una a una: escribes la respuesta y se guarda. También están en Configuración › Tu empresa.`; },
-    acc: () => [{ t: 'Empezar', hacer: { cuestionario: true } }] },
+    acc: () => cqListo() && !cqPendientes().length ? [] : [{ t: 'Empezar', hacer: { cuestionario: true } }] },
   { t: 'Tomar el control de un chat de la web', re: /tom\w* el control|(contest|respond|escrib|habl|entrar|interven).*(chat|web)|devolver al asistente/, va: 'chatweb',
     pasos: ['Entra en Chat web y abre la conversación.', 'Pulsa «Tomar el control» (o «Contestar», si esa persona ya se ha ido y dejó su correo).', 'Escribe abajo. El asistente se calla mientras tanto.', 'Al acabar, pulsa «Devolver al asistente». Si no lo haces, vuelve solo a los 10 minutos.'], acc: asisIr('chatweb', 'Ir a Chat web') },
   { t: 'Corregir una respuesta del asistente', re: /(contest|respond|dic|dicho|respuesta|sabe|informa).*(mal|error|incorrect|equivoc|mentira|falso)|corregir.*(respuesta|asistente|agente|contest)|(asistente|agente|bot|laura) (ha dicho|dijo|dice) .*(otro|otra|distint|no es)|se (ha )?(equivoc|invent)|ensenar.*(asistente|agente)/, g: 'alta',
@@ -25635,7 +25698,7 @@ const ASIS_TEMAS = [
   { t: 'Cambiar mi nombre o el nombre de la empresa', re: /(cambi|correg|mal).*(mi nombre|mi usuario|mi correo de acceso|nombre de (la|mi) empresa)/, txt: `Eso lo cambiamos nosotros: ${ASIS_ESCRIBE} con el dato nuevo.` },
   { t: 'Conectar tu correo', re: /(conect|vincul|configur|anad|otro|activ|cambi).*(correo|buzon|gmail)|(correo|buzon|gmail).*(conect|vincul|imap|smtp)|(cambi|poner|nueva).*(contrasena|clave).*(correo|buzon)|^(?!.*no (me )?(ha )?lleg).*((correo|buzon).*(contrasena|clave)|(contrasena|clave) (de|del|de mi) (correo|buzon))|imap|smtp|no (me )?(llega|entra)n? .*correo(?!.*(contrasena|clave|invitacion))/, va: 'correo', g: 'correo',
     pasos: () => [`Entra en ${asisCorreoDonde()}.`, 'Pon el correo y su contraseña y pulsa «Conectar». Si ya está conectado, ahí mismo cambias la contraseña, lo compruebas o lo desconectas.', 'Para añadir otro, pulsa «Conectar otro buzón». Si no sale, ya tienes todos los que incluye tu plan.', 'Con Gmail hace falta una «contraseña de aplicación».'], acc: asisCorreoAj },
-  { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: cqHay, no: () => plCorreoDelPlan() ? PL.ver ? 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.' : `Para saber tu tope o cambiarlo, ${ASIS_ESCRIBE}.` : 'Aún no has conectado tu correo. Cuando lo hagas, el tope sale en Configuración › Correo.',
+  { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: cqCorreo, no: () => plCorreoDelPlan() ? PL.ver ? 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.' : `Para saber tu tope o cambiarlo, ${ASIS_ESCRIBE}.` : 'Aún no has conectado tu correo. Cuando lo hagas, el tope sale en Configuración › Correo.',
     accNo: () => !plCorreoDelPlan() ? asisCorreoAj() : PL.ver ? asisIr('plan', 'Plan y uso') : [],
     txt: 'En Configuración › Correo ves cuántas respuestas ha preparado hoy el asistente y su tope. Al llegar, deja de escribir borradores hasta mañana.', acc: () => asisAj('correo') },
   { t: 'Cambiar las fotos o los documentos que adjunta', re: /(foto|documento|pdf|adjunt|dossier).*(respuesta|correo|asistente|cambi|anad|subir|quitar|borrar|manda|envia)|(cambi|anad|subir|quitar|borrar|donde).*(foto|documento|pdf|adjunt|dossier)/, va: 'correo',
@@ -25735,7 +25798,7 @@ const ASIS_ICO = {
 const asisIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ASIS_ICO[k]}</svg>`;
 const ASIS_OPCIONES = [['hoy', '¿Qué tengo para hoy?'], ['visita', '¿Cuándo es la próxima visita?'], ['valor', '¿Cuánto ha traído el asistente?'], ['falta', 'Responder lo que le falta al asistente'], ['guia', 'Ver las guías de ayuda'], ['ir', '¿Qué puedo hacer en esta pantalla?']];
 // Los planes públicos no tienen «Puesta a punto» con preguntas: ven las guías; las empresas de siempre, solo si llevan Correo (de ahí salen).
-const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver && cqHay() : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
+const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver || cqPendientes().length > 0 : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
 /* 09/12 (usuario): «Pregúntame» hace de ayuda. Si la pregunta es de un tema con guía en la web, ofrece abrirla;
    si es un «cómo hago…» (ASIS_TEMAS), da los pasos aquí. Las guías: web /ayuda/<slug> (las mismas de «Ver guía»). */
 const ASIS_GUIAS = !PLANES_ABIERTOS ? [] : [   // en producción no hay guías hasta que la web las tenga
@@ -25820,6 +25883,7 @@ function asisAbrir(si){
   if (si){
     asisAviso();
     if ($('#asis-hola')) $('#asis-hola').outerHTML = asisPortada();
+    if (!cqListo()) cqCargar();   // para decir cuántas preguntas hay sin responder
     waPausaCargar().catch(() => {});   // para decir cuánto se calla el asistente en esta empresa
     setTimeout(() => $('#asis-in')?.focus(), 60);
   }
@@ -26285,9 +26349,9 @@ const INT_EVENTOS = [['lead_nuevo', 'Lead nuevo'], ['visita_reservada', 'Visita 
 const INT_SOFTWARE = [
   ['Gestión del centro', [
     ['Nexudus', '#E5004C', 'Tus leads y tus clientes, en Nexudus sin copiarlos a mano.'],
-    ['OfficeRnD', '#2D3E50', 'Cada lead nuevo entra solo en tu OfficeRnD.'],
+    ['OfficeRnD', '#2D3E50', 'Cada lead que te deja su correo entra solo en tu OfficeRnD.'],
     ['Cobot', '#F2994A', 'Quien se hace miembro en Cobot pasa solo a «Cliente».'],
-    ['Optix', '#3B82F6', 'Cada lead nuevo entra solo en tu Optix.'],
+    ['Optix', '#3B82F6', 'Cada lead que te deja su correo entra solo en tu Optix.'],
     ['Spacebring', '#7C3AED', 'Quien pasa a «Cliente» queda dado de alta en Spacebring.']]],
   ['Facturación y cobros', [
     ['Stripe', '#635BFF', 'Quien paga la primera cuota pasa solo a «Cliente», con su cuota.'],
@@ -26299,11 +26363,12 @@ const INT_SOFTWARE = [
 ];
 /* 25/12 (usuario: «que se puedan hacer solos»): los programas que conecta el cliente con su Zapier o su Make (SQL 706).
    ev = el aviso que les mandamos (webhook propio); sin ev, son ellos los que nos avisan (dirección de entrada propia).
+   'lead_con_correo': cada persona una vez, cuando ya hay correo (por WhatsApp se entra sin él y se da más tarde).
    z y m = el paso en Zapier y en Make; m vacío = en Make no está. Nombres comprobados el 25/12 en la documentación de cada uno.
    El correo es lo único con lo que se casa al lead: Optix y Spacebring no admiten a nadie sin él. */
 const INT_PROG = {
-  officernd: { ev: 'lead_nuevo', z: '«OfficeRnD» y «Create Opportunity»', m: '«OfficeRnD Flex» y «Create a member»', campos: 'Elige tu organización y tu centro, y pon el nombre, el correo y el teléfono en sus casillas.' },
-  optix: { ev: 'lead_nuevo', z: '«Optix» y «Add User to Optix»', pide: 1,
+  officernd: { ev: 'lead_con_correo', z: '«OfficeRnD» y «Create Opportunity»', m: '«OfficeRnD Flex» y «Create a member»', campos: 'Elige tu organización y tu centro, y pon el nombre, el correo y el teléfono en sus casillas.' },
+  optix: { ev: 'lead_con_correo', z: '«Optix» y «Add User to Optix»',
     campos: 'Pon el correo, el nombre y el teléfono en sus casillas. En «is_lead» elige que sí, y en «notify_user_by_email» que no, para que Optix no le escriba.' },
   spacebring: { ev: 'cliente_cerrado', z: '«Spacebring» y «Invite Member»', pide: 1, campos: 'Pon el correo y el nombre en sus casillas. Spacebring puede mandarle su invitación: haz la primera prueba con tu propio correo.' },
   holded: { ev: 'cliente_cerrado', z: '«Holded» y «Create Contact»', m: '«Holded» y «Create a Contact»', campos: 'Pon el nombre, el correo y el teléfono en sus casillas.' },
@@ -26354,7 +26419,6 @@ function intLogo(c, l, k){
 }
 const intHace = d => d ? desdeEntonces(d).txt : '';
 // Ya no hace falta despertar a nadie: la base envía cada aviso en el momento en que se crea (SQL 257).
-function intDespertar(){}
 // Otra empresa: se vacía todo lo de la anterior, también sus claves y lo leído (24/12: por «Conectar mi correo» se veía lo de la otra)
 const intDe = slug => { if (INT.slug !== slug) Object.assign(INT, { slug, datos: null, estado: 'nada', ver: null, filtro: null, busca: '', form: null, claves: {}, accion: null }); };
 // Lo que hay conectado (sin pintar nada): lo usa también la lista de Conexiones.
@@ -26370,6 +26434,18 @@ async function intLeer(){
   } else { INT.estado = 'ok'; INT.datos = data || { puede_editar: false, integraciones: [] }; AJ_INT = INT.datos.integraciones || []; AJ_INT_SLUG = slug; }
 }
 // «suave»: no viene de pulsar nada aquí (la comprobación de una prueba, al rato). Lo que se esté escribiendo no se toca.
+// Lo que contesta el otro lado se apunta al minuto: se mira hasta saberlo (unos dos minutos), si se sigue en esta pantalla.
+const INT_MIRA = [2500, 15000, 25000, 25000, 30000, 30000];
+function intVigilar(id, k = 0){
+  const slug = crSlug();
+  clearTimeout(INT.mira);
+  INT.mira = setTimeout(async () => {
+    if (crSlug() !== slug || !$('#aj-int')) return;
+    await intCargar(true);
+    const i = (INT.datos?.integraciones || []).find(x => x.id === id);
+    if (crSlug() === slug && i?.pendientes && !intFalla(i) && INT_MIRA[k + 1]) intVigilar(id, k + 1);
+  }, INT_MIRA[k]);
+}
 async function intCargar(suave){
   if (!$('#aj-int')) return;
   const slug = crSlug();
@@ -26406,7 +26482,8 @@ const intProg = it => it.tipo === 'software' ? INT_PROG[it.logo] : null;
 const intProgFila = it => (INT.datos?.integraciones || []).find(i => i.programa === it.logo);
 function intProgEst(it){
   const i = intProgFila(it);
-  return !i ? intPedida(it.n) ? ['Pedida', 'pedido'] : ['Sin conectar', ''] : !i.activo ? ['Apagado', ''] : intFalla(i) ? ['Falla', 'mal'] : i.ultimo_ok ? ['Conectado', 'ok'] : ['Falta probarlo', ''];
+  return !i ? intPedida(it.n) ? ['Pedida', 'pedido'] : ['Sin conectar', ''] : !i.activo ? ['Apagado', ''] : intFalla(i) ? ['Falla', 'mal'] : Number(i.recibidos) ? ['Conectado', 'ok']
+    : i.pendientes ? ['Enviando…', ''] : i.ultimo_ok ? ['Prueba recibida', ''] : ['Falta probarlo', ''];   // con solo la prueba, aún no hay nada montado
 }
 // Pedírnoslo: «Pedido» si ya lo hizo; el botón grande en el detalle, el suave en las tarjetas
 const intPedirBtn = (n, txt = 'Pedir conexión', grande) => intPedida(n) ? '<span class="int-pedida">Pedido ✓ · te escribimos</span>'
@@ -26514,8 +26591,16 @@ function intCatalogo(){
   return r;
 }
 // Con data-partes (Conexiones, 11c: portales, avisos o calendario), solo esas; sin él (A medida), la galería.
+// Repintar sin soltar el foco: vuelve al mismo botón y, si ya no está, a «Todas las integraciones»
 function intPintar(){
   const caja = $('#aj-int'); if (!caja) return;
+  const era = caja.contains(document.activeElement) ? document.activeElement : null, claves = Object.keys(era?.dataset || {}).filter(k => k !== 'on');
+  intPinta(caja);
+  if (!era || !(era.id || claves.length) || caja.contains(document.activeElement)) return;
+  const igual = [...caja.querySelectorAll(era.tagName)].find(x => x.id === era.id && claves.every(k => x.dataset[k] === era.dataset[k]));
+  (igual || caja.querySelector('.intg-volver'))?.focus({ preventScroll: true });
+}
+function intPinta(caja){
   if (INT.estado === 'error' && !caja.dataset.partes){ caja.innerHTML = plFallo(null, 'No se han podido cargar las integraciones.'); return; }
   if (INT.estado === 'sin' || INT.estado === 'error'){
     caja.innerHTML = `<div class="panel"><h3>Integraciones</h3><div class="vacio">${INT.estado === 'sin'
@@ -26639,12 +26724,14 @@ function intProgHtml(it, ed){
   const fila = (txt, btns) => `<ul class="fw-lista"><li><span><b>${txt}</b>${i.ultimo_error && intFalla(i) ? `<small>El último envío falló (${esc(i.ultimo_error)}). Mira en Zapier o Make si sigue encendido.</small>` : ''}</span>${ed ? `<div class="fw-acc">${btns}${quitar}</div>` : ''}</li></ul>`;
   if (!i && !ed) return p('Lo conecta quien administra la cuenta.');
   if (g.ev){
-    const cada = g.ev === 'lead_nuevo' ? 'cada lead nuevo' : 'cada lead que pase a «Cliente»';
+    const cada = g.ev === 'cliente_cerrado' ? 'cada lead que pase a «Cliente»' : 'cada lead que te deje su correo, aunque lo dé más tarde,';
     if (!i) return p(cuenta)
       + fwPaso(1, `Empieza en Zapier${g.m ? ' o Make' : ''}`, p(`En Zapier, crea un Zap que empiece por «Webhooks by Zapier» y «Catch Hook».${g.m ? ' En Make, un escenario que empiece por «Webhooks» y «Custom webhook».' : ''} Te da una dirección.`))
       + fwPaso(2, 'Pega aquí esa dirección', `<div class="fw-dato"><div><input type="url" id="int-prog-url" inputmode="url" autocomplete="off" placeholder="https://…" aria-label="Dirección de Zapier${g.m ? ' o Make' : ''}"><button class="btn corto" type="button" data-int="prog-guardar" data-prog="${it.logo}">Conectar</button></div></div><p class="cq-mal" id="int-mal" hidden></p>`)
       + ayuda;
-    return fila(i.ultimo_ok ? 'Último envío: ' + esc(intHace(i.ultimo_ok)) : 'Aún no se ha enviado nada', `<button class="cbtn" type="button" data-int="probar" data-id="${esc(i.id)}">Enviar prueba</button>`)
+    const k = Number(i.recibidos || 0);
+    return fila(k ? `${k === 1 ? 'Se ha enviado 1 lead' : `Se han enviado ${nf.format(k)} leads`}. El último envío, ${esc(intHace(i.ultimo_ok))}`
+      : i.pendientes && !intFalla(i) ? 'Enviando la prueba… Tarda un minuto' : i.ultimo_ok ? 'La prueba ha llegado. Sigue con el paso 2' : 'Aún no se ha enviado nada', `<button class="cbtn" type="button" data-int="probar" data-id="${esc(i.id)}">Enviar prueba</button>`)
       + (!ed ? '' : fwPaso(1, 'Pulsa «Enviar prueba»', p(`Llega a Zapier${g.m ? ' o Make' : ''} un lead de ejemplo, «Prueba SimpliaSpain». En Zapier, pulsa «Test trigger» para verlo.`))
       + fwPaso(2, `Añade el paso de ${n}`, p(`En Zapier elige ${g.z}.${g.m ? ` En Make, ${g.m}.` : ''} ${g.campos} Salen de «datos»: nombre, email y telefono.`)
         + (g.pide ? p(`${n} no admite a nadie sin correo. Pon antes un filtro («Filter») para que solo siga si hay email.`) : ''))
@@ -26688,6 +26775,14 @@ document.addEventListener('input', e => {
   const hay = !!intBusca(INT.busca);
   document.querySelectorAll('#aj-int .intg-chip').forEach(c => { const on = !hay && c.dataset.on === '1'; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
 });
+const intError = (e, fn) => sinFuncion(e, fn) ? 'Aún no está disponible. Escríbenos a info@simpliaspain.com y lo miramos.' : mensajeError(e);
+// Tras pulsar, el botón puede ya no estar: el foco va al primero de estos que haya, no al principio de la página
+function intFoco(...cuales){
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const el = cuales.map(x => $('#aj-int ' + x)).find(Boolean); if (!el) return;
+  if (el.matches('.fw-paso')) el.tabIndex = -1;
+  el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: 'nearest' });
+}
 document.addEventListener('click', async e => {
   const cp = e.target.closest?.('[data-intcopia]');
   if (cp){ const i = cp.parentElement.querySelector('input'); try { await navigator.clipboard.writeText(i.value); coAviso('Copiado.'); } catch { i.select(); } return; }
@@ -26698,7 +26793,8 @@ document.addEventListener('click', async e => {
     b.disabled = true;
     const { error } = await supabase.rpc(fn, args);
     b.disabled = false;
-    if (error){ mal(mensajeError(error) || 'No se ha podido guardar.'); return false; }
+    if (b.isConnected && document.activeElement === document.body) b.focus({ preventScroll: true });   // al apagarse lo había soltado
+    if (error){ mal(intError(error, fn) || 'No se ha podido guardar.'); return false; }
     if (okTxt) coAviso(okTxt);
     return true;
   };
@@ -26742,11 +26838,11 @@ document.addEventListener('click', async e => {
     const deProg = lista.find(x => x.id === b.dataset.id)?.programa;
     const si = await crPreguntar(deProg ? { titulo: 'Quitar esta conexión', texto: 'Dejará de funcionar lo que tengas montado en Zapier o Make. Lo que ya ha pasado se queda como está.', si: 'Quitar', no: 'Dejarla' }
       : { titulo: 'Quitar este aviso', texto: 'Dejará de llegar ahí. Puedes volver a añadirlo cuando quieras.', si: 'Quitar', no: 'Dejarlo' });
-    if (si && await rpc('mt_integracion_borrar', { p_slug: crSlug(), p_id: b.dataset.id }, 'Quitado.')) await intCargar();
+    if (si && await rpc('mt_integracion_borrar', { p_slug: crSlug(), p_id: b.dataset.id }, 'Quitado.')){ b.blur(); await intCargar(); intFoco('.intg-volver', '[data-int="nueva"]'); }
     return;
   }
   if (a === 'probar'){
-    if (await rpc('mt_integracion_probar', { p_slug: crSlug(), p_id: b.dataset.id }, 'Prueba enviada. En un minuto debería llegar; aquí verás si ha ido bien.')){ intDespertar(); setTimeout(() => intCargar(true), 2500); }
+    if (await rpc('mt_integracion_probar', { p_slug: crSlug(), p_id: b.dataset.id }, 'Prueba enviada. En un minuto debería llegar; aquí verás si ha ido bien.'))intVigilar(b.dataset.id);
     return;
   }
   if (a === 'clave' || a === 'nueva-clave'){
@@ -26758,9 +26854,13 @@ document.addEventListener('click', async e => {
     const { data, error } = await supabase.rpc('mt_integracion_clave', { p_slug: slug, p_tipo: b.dataset.tipo, p_nueva: a === 'nueva-clave', ...(prog && { p_programa: prog }) });
     b.disabled = false;
     if (crSlug() !== slug) return;
-    if (error) return mal(mensajeError(error) || 'No se ha podido crear.');
+    if (error) return mal(intError(error, 'mt_integracion_clave') || 'No se ha podido crear.');
+    const f = prog && lista.find(i => i.programa === prog);
+    if (f && data?.clave) Object.assign(f, { secreto: data.clave, ...(a === 'nueva-clave' && { ultimo_ok: null, recibidos: 0, con_lead: 0 }) });
     if (!prog) INT.claves[b.dataset.tipo] = data?.clave || '';
-    return intCargar();
+    b.blur();   // este botón se repinta: el foco se pone abajo
+    await intCargar();
+    return a === 'nueva-clave' ? intFoco(`[data-int="nueva-clave"]${prog ? `[data-prog="${prog}"]` : `[data-tipo="${b.dataset.tipo}"]`}`) : intFoco('.fw-paso', '.int-copia button', '.intg-volver');
   }
   if (a === 'pedir' || a === 'pedir-otro'){
     const sis = a === 'pedir' ? b.dataset.sis : ($('#int-otro')?.value || '').trim();
@@ -27065,7 +27165,7 @@ function ajPuestaPintar(){
   const a = CFG.ajustes || AJ_ULT.a || {}, ed = AJ_ULT.puede;
   const mails = (Array.isArray(a.email_avisos) ? a.email_avisos : a.email_avisos ? [a.email_avisos] : []).map(String).filter(Boolean);
   const pars = ['ticket_medio_eur', 'minutos_por_conversacion', 'coste_hora_eur'].every(k => a[k] != null && a[k] !== '');
-  const n = cqHay() && CO.real?.slug === crSlug() ? cqPendientes().length : 0;
+  const n = cqPendientes().length;
   // Las preguntas tienen su pantalla: aquí, una línea (y solo si hay alguna).
   const linea = n ? `<button type="button" class="panel aj-linea" data-pp="preguntas"><b>${n === 1 ? '1 pregunta por responder' : nf.format(n) + ' preguntas por responder'}</b>${AJ_FLECHA}</button>` : '';
   if (AJ_INT_SLUG !== crSlug()){ AJ_INT = null; AJ_INT_SLUG = crSlug(); }   // otra empresa: se vuelve a mirar
@@ -27167,7 +27267,7 @@ function ajIrA(tab, sel){
 }
 function ajBuscarEnlazar(){
   const inp = $('#aj-buscar'), res = $('#aj-res'); if (!inp || !res) return;
-  const hay = new Set([...document.querySelectorAll('.aj2-menu [data-aj]')].map(b => b.dataset.aj).concat('conexiones', cqHay() ? 'preguntas' : []));
+  const hay = new Set([...document.querySelectorAll('.aj2-menu [data-aj]')].map(b => b.dataset.aj).concat('conexiones', 'preguntas'));
   // 15/12: en los planes, de lo que estaba en Conexiones solo sale lo que trae el plan, y se dice dónde está
   const cxId = sel => CX_IR[sel] || sel, cxVa = sel => !cxEnPantallas() || !!PL.conex && cxFilas().some(f => f.id === cxId(sel));
   const donde = (tab, sel) => sel === 'Horario de tu equipo' && plHorarioEnAgenda() ? 'Agenda' : tab !== 'conexiones' || !cxEnPantallas() ? ({ conexiones: 'Conexiones' })[tab] || document.querySelector(`.aj2-menu [data-aj="${tab}"] span`)?.textContent || 'Configuración'

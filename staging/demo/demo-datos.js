@@ -1022,10 +1022,10 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   }
   // Lo que el asistente no encontró en la hoja al contestar.
   const FALTAN = [
-    { dato: 'Precio del parking por mes en Las Tablas', veces: 3, ultimo_en: iso(haceMin(196)), estado: null },
-    { dato: 'Si se admiten mascotas en los centros', veces: 2, ultimo_en: iso(diaH(2, 12, 30)), estado: null },
-    { dato: 'Horario de recepción los sábados', veces: 2, ultimo_en: iso(diaH(4, 10, 5)), estado: null },
-    { dato: 'Fianza del puesto fijo', veces: 1, ultimo_en: iso(diaH(6, 17, 40)), estado: null }
+    { dato: 'Precio del parking por mes en Las Tablas', veces: 3, ultimo_en: iso(haceMin(196)), estado: null, canales: ['correo', 'whatsapp'] },
+    { dato: 'Si se admiten mascotas en los centros', veces: 2, ultimo_en: iso(diaH(2, 12, 30)), estado: null, canales: ['web'] },
+    { dato: 'Horario de recepción los sábados', veces: 2, ultimo_en: iso(diaH(4, 10, 5)), estado: null, canales: ['whatsapp'] },
+    { dato: 'Fianza del puesto fijo', veces: 1, ultimo_en: iso(diaH(6, 17, 40)), estado: null, canales: ['portal'] }
   ].map(d => ({ ...d, hilos: [], marcado_en: null }));
   let CR_TOPE = 50;
   const ENVIOS = new Map();          // envío → { h, texto, sale, previo }
@@ -1376,6 +1376,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_panel_avisos_prefs_guardar: a => { Object.assign(AV_PREFS, a?.p || {}); return R.mt_panel_avisos_lista(); },
     mt_correo_marcas: () => ({ ...CR_MARCAS, solo_mirar: false }),
     mt_correo_pegar_estado: () => ({ puede: true, conectado: true, usados: PEGADOS, tope: 20 }),
+    mt_preguntas_por_responder: () => ({ puede_marcar: true, datos: FALTAN.map(d => ({ ...d })) }),
     mt_correo_faltan: () => ({ puede_marcar: true, datos: FALTAN.map(d => ({ ...d })),
       hoja: { url: 'https://docs.google.com/spreadsheets/d/demo-coworking', pestanas: [{ clave: 'centros', gid: '0' }, { clave: 'tarifas', gid: '1' }, { clave: 'reglas', gid: '2' }] } }),
     mt_correo_tarea_hecha: a => { if (a?.p_hecha) CR_MARCAS.tareas[a.p_borrador] = { quien: YO, en: iso(Date.now()) }; else delete CR_MARCAS.tareas[a?.p_borrador]; return { ok: true }; },
@@ -1451,10 +1452,10 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       INTEG.push(i); return { ok: true, id: i.id };
     },
     mt_integracion_borrar: a => { const n = INTEG.findIndex(x => x.id === a?.p_id); if (n >= 0) INTEG.splice(n, 1); return { ok: n >= 0 }; },
-    mt_integracion_probar: a => { const i = INTEG.find(x => x.id === a?.p_id); if (i) i.ultimo_ok = iso(Date.now()); return { ok: true }; },
+    mt_integracion_probar: a => { const i = INTEG.find(x => x.id === a?.p_id); if (i){ i.pendientes = 1; setTimeout(() => { i.pendientes = 0; i.ultimo_ok = iso(Date.now()); }, 6000); } return { ok: true }; },
     mt_integracion_clave: a => { const pr = a?.p_programa || null; let i = INTEG.find(x => x.tipo === a?.p_tipo && (x.programa || null) === pr); if (!i){ i = { id: 'k' + a.p_tipo + (pr || ''), tipo: a.p_tipo, programa: pr, recibidos: 0, con_lead: 0, eventos: [], activo: true }; INTEG.push(i); } if (!i.secreto || a.p_nueva) i.secreto = intClave(); return { ok: true, clave: i.secreto }; },
     mt_integracion_pedir: a => { if (!INTEG.some(x => x.tipo === 'solicitud' && x.nombre.toLowerCase() === String(a?.p_sistema).toLowerCase())) INTEG.push({ id: 's' + Date.now(), tipo: 'solicitud', nombre: a.p_sistema, eventos: [], activo: true }); return { ok: true }; },
-    mt_asistente_responder: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = 'respondido'; d.marcado_en = iso(Date.now()); } return { ok: true }; },
+    mt_asistente_responder: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = 'respondido'; d.marcado_en = iso(Date.now()); } return { ok: true, en_hoja: false, publicado: true }; },
     mt_correo_falta_marcar: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = a.p_estado; d.marcado_en = iso(Date.now()); } return { ok: true }; },
     mt_correo_tope_cambiar: a => { CR_TOPE = Math.round(Number(a?.p_tope)) || CR_TOPE; return { ok: true }; },
     mt_correo_guardar_clave: () => ({ ok: true }),
