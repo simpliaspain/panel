@@ -36,7 +36,7 @@ input{width:100%;font:inherit;line-height:normal;color:var(--tinta);background:#
 input:focus{border-color:var(--pulso)}
 .pwcaja{position:relative;margin-bottom:16px}.pwcaja input{padding-right:92px;margin:0}
 .vercontra{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--pulso-texto);font-size:14px;font-weight:600;padding:8px 10px;min-height:40px}
-.recordar{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--suave);margin:-4px 0 18px;cursor:pointer}
+.recordar{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--suave);min-height:40px;margin:-14px 0 6px;cursor:pointer}
 .recordar input{width:16px;height:16px;margin:0;padding:0;flex:none;accent-color:var(--pulso);cursor:pointer}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:disabled{opacity:.55;cursor:default}
 .btn{width:100%;background:var(--pulso);color:#fff;padding:14px 16px;min-height:51px;border-radius:8px;font-weight:700;margin-top:4px;transition:filter .15s ease}.btn:hover{filter:brightness(.94)}
@@ -126,7 +126,8 @@ const SUPA_URL = 'https://gwibsjohvfxasslcrxuq.supabase.co', KEY = 'sb_publishab
 const CLAVE_SESION = 'simplia-panel-sesion-produccion', RECORDAR = 'simplia-panel-recordar-produccion', PENDIENTE = 'simplia-conectar-pendiente';
 const GOOGLE_ACTIVO = false;   // cerrado, como en la entrada del panel (GOOGLE_ACTIVO en index.html): abrir los dos a la vez
 const guardar = { getItem: k => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return null; } },
-  setItem: (k, v) => { try { (localStorage.getItem(RECORDAR) === '0' ? sessionStorage : localStorage).setItem(k, v); } catch {} },
+  // Como en el panel: se guarda en un sitio y se borra del otro, para no volver a encontrar la sesión de quien entró antes.
+  setItem: (k, v) => { try { const [si, no] = localStorage.getItem(RECORDAR) === '0' ? [sessionStorage, localStorage] : [localStorage, sessionStorage]; si.setItem(k, v); no.removeItem(k); } catch {} },
   removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} } };
 const sb = window.supabase.createClient(SUPA_URL, KEY, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: CLAVE_SESION, storage: guardar } });
 
@@ -203,6 +204,7 @@ async function apps(){
   }
 }
 
+try { $('recordar').checked = localStorage.getItem(RECORDAR) !== '0'; } catch {}   // quien eligió no recordarla no tiene que volver a decirlo
 $('vercontra').onclick = e => { const ve = $('clave').type === 'password'; $('clave').type = ve ? 'text' : 'password'; e.currentTarget.textContent = ve ? 'Ocultar' : 'Mostrar'; e.currentTarget.setAttribute('aria-pressed', ve); };
 // El mismo flujo que la entrada del panel. La respuesta es siempre la misma, tenga cuenta el correo o no.
 $('olvido').onclick = async e => {
@@ -212,16 +214,16 @@ $('olvido').onclick = async e => {
   try {
     const r = await fetch('https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/recuperar', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, base: location.origin + '/' }) });
     if (!r.ok) throw new Error(r.status);
-    m.textContent = `Si ${email} tiene acceso al panel, en unos minutos te llegará un correo con un enlace para poner una contraseña nueva. Después, vuelve a tu asistente y pulsa otra vez «Conectar».`;
+    m.textContent = `Si ${email} tiene acceso al panel, en unos minutos te llegará un correo con un enlace para poner una contraseña nueva. Mira también en el correo no deseado. Después, vuelve a tu asistente y pulsa otra vez «Conectar».`;
   } catch { m.textContent = 'No se ha podido pedir ahora. Revisa la conexión y vuelve a intentarlo en un momento.'; }
   setTimeout(() => { b.disabled = false; }, 30000);
 };
-$('f-entrar').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('button'), async () => {
+$('f-entrar').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('.btn'), async () => {
   try { localStorage.setItem(RECORDAR, $('recordar').checked ? '1' : '0'); } catch {}   // antes de entrar: así la sesión se guarda ya donde toca
   const { error } = await sb.auth.signInWithPassword({ email: $('correo').value.trim(), password: $('clave').value });
   if (error) return fallo(/invalid/i.test(error.message) ? 'El correo o la contraseña no son correctos.' : 'No se ha podido entrar. Inténtalo de nuevo.');
   $('clave').value = ''; await seguir(); }); };
-$('f-codigo').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('button'), async () => {
+$('f-codigo').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('.btn'), async () => {
   const { data } = await sb.auth.mfa.listFactors(), f = data?.totp?.[0];
   const { error } = f ? await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: $('codigo').value.trim() }) : { error: true };
   $('codigo').value = ''; if (error) return fallo('Ese código no vale. Prueba con el siguiente.'); await seguir(); }); };
