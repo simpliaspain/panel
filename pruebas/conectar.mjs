@@ -37,6 +37,9 @@ async function abrir({ busca = '?authorization_id=' + ID, detalles, sesion = tru
   return { va, hecho, pedido, $, almacen, w: dom.window, guardada: () => dom.window.sessionStorage.getItem('simplia-conectar-pendiente'),
     vista: () => ['espera', 'entrar', 'permiso', 'apps', 'fin'].find(v => !$('v-' + v).hidden), clic: async id => { $(id).click(); await rato(); } };
 }
+// Qué logos se ven en la tarjeta. El de la app sale por la dirección comprobada, nunca por el nombre que diga.
+const logos = p => p.$('union').dataset.ver + (p.$('union').classList.contains('listo') ? ' listo' : '');
+const alLado = p => p.$('lado').style.visibility !== 'hidden';   // los dos logos grandes, en el ordenador
 const pide = uri => ({ authorization_id: ID, redirect_uri: uri });
 const ok = t => console.log('  ok    ' + t);
 
@@ -49,7 +52,8 @@ for (const [uri, nombre] of [
   const p = await abrir({ detalles: pide(uri), respuesta: uri + '?code=abc&state=x%2Fy' });
   assert.equal(p.vista(), 'permiso', uri); assert.equal(p.$('app').textContent, nombre, uri); assert.ok(p.$('aviso').textContent.includes('cepta solo si'), 'el aviso sale siempre: ' + uri);
   assert.deepEqual(p.va, [], 'sin clic no va a ningún sitio');
-  await p.clic('aceptar'); assert.deepEqual(p.va, [uri + '?code=abc&state=x%2Fy'], uri); assert.equal(p.guardada(), null);
+  const suyo = { Claude: 'claude', ChatGPT: 'chatgpt' }[nombre] || ''; assert.equal(logos(p), suyo, 'logo de ' + uri); assert.equal(alLado(p), !!suyo, 'al lado: ' + uri);
+  await p.clic('aceptar'); assert.deepEqual(p.va, [uri + '?code=abc&state=x%2Fy'], uri); assert.equal(p.guardada(), null); assert.equal(logos(p), suyo + ' listo');
 }
 assert.match((await abrir({ detalles: pide('http://localhost:1/') })).$('aviso').textContent, /no mandes a nadie/);
 ok('Claude, ChatGPT, Cursor y las apps del ordenador se pueden conectar');
@@ -61,7 +65,7 @@ const MALAS = ['https://claude.com/redirect/https://atacante.example/c', 'https:
   'http://localhost@atacante.example/', 'https://localhost/', 'javascript:alert(1)//http://localhost/', 'data:text/html,x', '', undefined];
 for (const uri of MALAS) {
   const p = await abrir({ detalles: pide(uri), respuesta: 'https://claude.ai/api/mcp/auth_callback?code=a' });
-  assert.equal(p.vista(), 'fin', String(uri)); assert.match(p.$('fin-t').textContent, /No conocemos/, String(uri)); assert.deepEqual(p.va, []); assert.ok(!p.hecho.includes('permitir'));
+  assert.equal(p.vista(), 'fin', String(uri)); assert.match(p.$('fin-t').textContent, /No conocemos/, String(uri)); assert.equal(logos(p), '', 'sin logo que dé confianza'); assert.equal(alLado(p), false); assert.deepEqual(p.va, []); assert.ok(!p.hecho.includes('permitir'));
 }
 for (const uri of MALAS.filter(u => u && !u.includes('?next='))) {   // y aunque Supabase dijera después otra dirección, no se va allí
   const p = await abrir({ detalles: pide('https://claude.ai/api/mcp/auth_callback'), respuesta: uri + '?code=robado' });
@@ -89,10 +93,13 @@ ok('otra cuenta y volver de Google');
 
 p = await abrir({ busca: '', guardada: ID, apps: [{ client: { id: 'c', name: '<img src=x onerror=irA(1)>Claude' }, granted_at: '2026-12-25T10:00:00Z' }] });
 assert.equal(p.vista(), 'apps'); assert.equal(p.guardada(), null, 'una petición vieja no vuelve a salir'); assert.ok(p.$('apps').textContent.includes('Se presenta como «<img')); assert.equal(p.$('apps').querySelector('img'), null); assert.deepEqual(p.va, []);
-ok('la lista de apps no se fía del nombre');
+assert.equal(logos(p), ''); assert.equal(p.$('apps').querySelector('svg'), null, 'ni le pone un logo por llamarse así');
+p = await abrir({ detalles: { ...pide('http://localhost:1/'), client: { name: 'Claude', logo_uri: 'https://claude.ai/logo.png' } } }); assert.equal(logos(p), ''); assert.ok(!p.$('v-permiso').innerHTML.includes('logo.png'));
+p = await abrir({ detalles: pide('https://claude.ai/api/mcp/auth_callback'), respuesta: 'https://claude.ai/api/mcp/auth_callback?error=access_denied' }); await p.clic('cancelar'); assert.equal(logos(p), '', 'si cancela, no parece conectado');
+ok('la lista de apps no se fía del nombre, y los logos tampoco');
 // Entrar: lo mismo que la entrada del panel.
 p = await abrir({ sesion: false, detalles: pide('https://claude.ai/api/mcp/auth_callback') });
-assert.equal(p.vista(), 'entrar'); assert.equal(p.$('con-google').hidden, true, 'Google, cerrado como en el panel');
+assert.equal(p.vista(), 'entrar'); assert.equal(logos(p), 'todos'); assert.equal(alLado(p), true); assert.equal(p.$('con-google').hidden, true, 'Google, cerrado como en el panel');
 await p.clic('vercontra'); assert.equal(p.$('clave').type, 'text'); await p.clic('vercontra'); assert.equal(p.$('clave').type, 'password');
 await p.clic('olvido'); assert.match(p.$('olvmsg').textContent, /Escribe arriba/); assert.deepEqual(p.pedido, []);
 p.$('correo').value = 'ana@centro.test'; await p.clic('olvido');
