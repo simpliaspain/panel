@@ -12,16 +12,18 @@ assert.equal(html.match(SALIDA)?.length, 2); assert.ok(!/location\.(replace|assi
 const pagina = html.replace(SALIDA, 'irA($1);');
 const ID = 'peticion-12345678';
 
-async function abrir({ busca = '?authorization_id=' + ID, detalles, sesion = true, guardada, respuesta, apps = [] } = {}) {
-  const hecho = [], va = [], bien = async data => ({ data, error: null });
+async function abrir({ busca = '?authorization_id=' + ID, detalles, sesion = true, guardada, respuesta, apps = [], recuperar } = {}) {
+  const hecho = [], va = [], pedido = [], bien = async data => ({ data, error: null });
   let dentro = sesion;
   const decidir = que => async () => { hecho.push(que); return { data: { redirect_url: respuesta }, error: null }; };
   const dom = new JSDOM(pagina, { url: 'https://panel.simpliaspain.com/conectar/' + busca, runScripts: 'dangerously', virtualConsole: new VirtualConsole(),
     beforeParse(w) {
       if (guardada) w.sessionStorage.setItem('simplia-conectar-pendiente', guardada);
-      w.irA = u => va.push(u);
+      w.irA = u => va.push(u); w.AbortSignal.timeout ??= () => undefined;
+      w.fetch = async (u, o) => { pedido.push([u, JSON.parse(o.body)]); return { ok: recuperar !== false, status: recuperar === false ? 500 : 200 }; };
       w.supabase = { createClient: () => ({ auth: {
         getSession: () => bien({ session: dentro ? { user: { email: 'ana@centro.test' } } : null }),
+        signInWithPassword: async c => { hecho.push('clave'); if (c.password !== 'buena') return { error: { message: 'Invalid login credentials' } }; w.localStorage.getItem('simplia-panel-recordar-produccion') === '0' && hecho.push('sin recordar'); dentro = true; return { error: null }; },
         signOut: async () => { hecho.push('salir'); dentro = false; return { error: null }; },
         exchangeCodeForSession: async () => { hecho.push('google'); dentro = true; return { error: null }; },
         mfa: { getAuthenticatorAssuranceLevel: () => bien({ nextLevel: 'aal1', currentLevel: 'aal1' }) },
@@ -31,7 +33,7 @@ async function abrir({ busca = '?authorization_id=' + ID, detalles, sesion = tru
     } });
   const d = dom.window.document, $ = id => d.getElementById(id), rato = () => new Promise(r => setTimeout(r, 15));
   await rato();
-  return { va, hecho, $, guardada: () => dom.window.sessionStorage.getItem('simplia-conectar-pendiente'),
+  return { va, hecho, pedido, $, guardada: () => dom.window.sessionStorage.getItem('simplia-conectar-pendiente'),
     vista: () => ['espera', 'entrar', 'permiso', 'apps', 'fin'].find(v => !$('v-' + v).hidden), clic: async id => { $(id).click(); await rato(); } };
 }
 const pide = uri => ({ authorization_id: ID, redirect_uri: uri });
@@ -87,4 +89,17 @@ ok('otra cuenta y volver de Google');
 p = await abrir({ busca: '', guardada: ID, apps: [{ client: { id: 'c', name: '<img src=x onerror=irA(1)>Claude' }, granted_at: '2026-12-25T10:00:00Z' }] });
 assert.equal(p.vista(), 'apps'); assert.equal(p.guardada(), null, 'una petición vieja no vuelve a salir'); assert.ok(p.$('apps').textContent.includes('Se presenta como «<img')); assert.equal(p.$('apps').querySelector('img'), null); assert.deepEqual(p.va, []);
 ok('la lista de apps no se fía del nombre');
+// Entrar: lo mismo que la entrada del panel.
+p = await abrir({ sesion: false, detalles: pide('https://claude.ai/api/mcp/auth_callback') });
+assert.equal(p.vista(), 'entrar'); assert.equal(p.$('con-google').hidden, true, 'Google, cerrado como en el panel');
+await p.clic('vercontra'); assert.equal(p.$('clave').type, 'text'); await p.clic('vercontra'); assert.equal(p.$('clave').type, 'password');
+await p.clic('olvido'); assert.match(p.$('olvmsg').textContent, /Escribe arriba/); assert.deepEqual(p.pedido, []);
+p.$('correo').value = 'ana@centro.test'; await p.clic('olvido');
+assert.deepEqual(p.pedido, [['https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/recuperar', { email: 'ana@centro.test', base: 'https://panel.simpliaspain.com/' }]]); assert.match(p.$('olvmsg').textContent, /Si ana@centro.test tiene acceso/);
+assert.ok(html.match(/connect-src[^;]*/)[0].includes(new URL(p.pedido[0][0]).origin), 'la página deja llamar ahí');
+const entrar = async clave => { p.$('clave').value = clave; p.$('f-entrar').querySelector('.btn').click(); await new Promise(r => setTimeout(r, 15)); };
+await entrar('mala'); assert.equal(p.vista(), 'entrar'); assert.match(p.$('mal').textContent, /no son correctos/); assert.equal(p.$('mal').previousElementSibling.id, 'entrar-t', 'el error, debajo del título');
+p.$('recordar').checked = false; await entrar('buena'); assert.equal(p.vista(), 'permiso'); assert.ok(p.hecho.includes('sin recordar')); assert.equal(p.$('mal').hidden, true); assert.deepEqual(p.va, []);
+p = await abrir({ sesion: false, recuperar: false }); p.$('correo').value = 'ana@centro.test'; await p.clic('olvido'); assert.match(p.$('olvmsg').textContent, /No se ha podido pedir/);
+ok('entrar, ver la contraseña, recordarla y recuperarla');
 console.log('TODO BIEN');
