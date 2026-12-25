@@ -83,7 +83,9 @@ function servidor(o){
       case 'mt_equipo': return { ok: true, manda: true, hay: 1, max: 5, personas: [{ user_id: 'u1', nombre: 'Ana', email: 'ana@x.es', principal: true, yo: true, entro: true, rol: 'editar' }] };
       case 'mt_panel_avisos': return { ok: true, avisos: [], tipos: { lead_nuevo: { nombre: 'Leads nuevos' } }, quiere: {} };
       case 'mt_correo_panel_buzones': return { slug: o.slug, buzones: o.correo ? [{ id: 'b1', email: 'hola@x.es', estado: 'ok', modo: 'borrador', tiene_clave: true }] : [], tope: 50, usado_hoy: 3 };
-      case 'mt_correo_faltan': return o.correo ? { datos: [{ dato: '¿Hay parking?', veces: 2 }, { dato: '¿Tenéis buzón?', veces: 1 }] } : null;
+      // 25/12 (SQL 707): de todos los canales, también sin buzón. «siempre» guarda en su hoja; los demás, en la base.
+      case 'mt_correo_faltan': return { puede_marcar: true, datos: o.sinPreguntas ? [] : [{ dato: '¿Hay parking?', veces: 2, canales: ['correo', 'whatsapp'], contactos: ['34600000001'] }, { dato: '¿Tenéis buzón?', veces: 1, canales: ['web'], contactos: [] }] };
+      case 'mt_asistente_responder': return { ok: true, en_hoja: !!o.correo, publicado: true };
       case 'mt_correo_panel': return o.correo ? { hilos: [] } : null;
     }
   };
@@ -155,7 +157,7 @@ const LISTA = [
   ['en qué idioma contesta', /idioma en que le escriben/], ['qué hace el asistente fuera de horario', /a cualquier hora/],
   // correo
   ['cómo conecto mi correo', /contraseña/, SIN_CORREO], ['cómo archivo un correo', /tecla E/, SIN_CORREO], ['atajos de teclado', /pulsa \?/, SIN_CORREO], ['cómo mando un correo nuevo', /programa de correo/, SIN_CORREO], ['cambiar la firma', /La firma se añade sola/, SIN_CORREO],
-  ['dónde están las fotos', /✕/, SIN_CORREO], ['cómo contesto un correo', /Copiar respuesta/, SIN_CORREO], ['que los correos no se envíen solos', /Cómo salen las respuestas/, SIN_CORREO], ['responder lo que le falta al asistente', /Latido/, { siempre: /Hay 2 preguntas/ }],
+  ['dónde están las fotos', /✕/, SIN_CORREO], ['cómo contesto un correo', /Copiar respuesta/, SIN_CORREO], ['que los correos no se envíen solos', /Cómo salen las respuestas/, SIN_CORREO], ['responder lo que le falta al asistente', /Hay 2 preguntas/],
   ['cómo conecto idealista', /Portales/, { free: NO, individual: NO }], ['cómo conecto linkedin ads', EN_RAIZ ? /Zapier o Make/ : /info@simpliaspain/, { siempre: /Zapier o Make/, medida: /Zapier o Make/, chat: /Zapier o Make/ }], ['el tope diario del correo', EN_RAIZ ? /info@simpliaspain/ : /Plan y uso/, { free: NO, siempre: /su tope/, medida: /Aún no has conectado/, chat: /Aún no has conectado/ }], ['cómo conecto meta ads', /Meta Ads/, { free: NO, individual: NO }], ['conectar el formulario de mi web', /ormularios/, { free: NO }],
   // leads
   ['cómo añado un lead a mano', /entran solos/], ['cómo asigno un lead a un comercial', /Me lo quedo/], ['cómo cambio a alguien de etapa', /Mover a/], ['dónde apunto el siguiente paso', /Siguiente paso/], ['quiero borrar un contacto', /la borramos/],
@@ -306,6 +308,22 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   comprobar('el buscador solo ofrece el resumen por correo a quien lo tiene', /Resumen por correo/.test(busca('resumen')) === (nombre !== 'free'));
   comprobar('buscar «firma» ya no manda a un sitio que no existe', /Sin resultados/.test(busca('firma')));
 
+  // «Preguntas por responder»: con la etiqueta de cada canal, sin necesitar buzón, y diciendo la verdad al guardar
+  await p.pulsar('responder lo que le falta al asistente', 500);
+  const pant = () => p.$('#aj-preguntas')?.textContent || '';
+  comprobar('«Empezar» abre las dos preguntas', p.$$('#aj-preguntas [data-cqdato]').length === 2, pant().slice(0, 300));
+  comprobar('cada una dice de dónde viene', /Correo y WhatsApp · Preguntado 2 veces/.test(pant()) && /Chat web · Preguntado 1 vez/.test(pant()), pant().slice(0, 400));
+  p.ev("cqVer('¿Hay parking?')"); await espera(40);
+  comprobar('la de WhatsApp lleva a su conversación', p.$('#aj-preguntas [data-cq="wa"]')?.dataset.ref === '34600000001', pant().slice(0, 400));
+  comprobar('la respuesta admite 2.000 caracteres', p.$('#cq-r')?.getAttribute('maxlength') === '2000');
+  p.$('#cq-r').value = 'Sí, en el sótano.'; p.$('#cq-r').dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  p.$('#aj-preguntas [data-cq="guardar"]').click(); await espera(60);
+  const aviso = p.w.document.body.textContent;
+  comprobar('al guardar dice lo que ha pasado', (o.correo ? /Guardado, pendiente de pasar a la hoja/ : /Guardado\. Tu asistente lo sabrá en unos segundos/).test(aviso));
+  comprobar('la guarda y queda una', LLAMADAS.includes('mt_asistente_responder') && p.ev('cqPendientes().length') === 1, p.ev('cqPendientes().length'));
+  comprobar('sin aviso al momento, no promete segundos', /unos minutos/.test(p.ev("cqGuardada({ ok: true, en_hoja: false, publicado: false })")));
+  comprobar('si no se sabe qué ha pasado, no dice que ya lo sabe', /pendiente/.test(p.ev('cqGuardada(null)')));
+
   // Los botones, pulsados de verdad
   await p.pulsar('busca a Luis', 500); comprobar('«Abrir su ficha» abre la ficha', !!p.$('#crm-cajon.on') && /Luis Gómez/.test(p.$('#crm-cajon').textContent));
   comprobar('en Leads sigue contando igual', /4 leads abiertos/.test((await p.pregunta('cuántos leads tengo')).txt));
@@ -325,6 +343,13 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   comprobar('sin conexión, «cuántos leads» lo dice', /No he podido leer/.test((await c.pregunta('cuántos leads tengo')).txt));
   comprobar('sin conexión, «próxima visita» lo dice', /No he podido leer/.test((await c.pregunta('cuándo es la próxima visita')).txt));
   c.w.close();
+  const q0 = await abrir({ ...o, sinPreguntas: true }), r0 = await q0.pregunta('responder lo que le falta al asistente');
+  comprobar('sin preguntas pendientes lo dice y no ofrece empezar', /no hay ninguna pregunta/.test(r0.txt) && !r0.acc.length, r0.txt);
+  q0.w.close();
+  const q1 = await abrir({ ...o, cae: fn => fn === 'mt_correo_faltan' });
+  q1.ev("AJ_TAB = 'preguntas'; irA('ajustes')"); await espera(200);
+  comprobar('si no se pueden cargar las preguntas, lo dice', /No se han podido cargar/.test(q1.$('#aj-preguntas')?.textContent || ''), q1.$('#aj-preguntas')?.textContent);
+  q1.w.close();
   const e = await abrir({ ...o, cae: fn => fn === 'mt_mi_lista_espera' });
   comprobar('si falla la lista de espera, no dice que no la tiene', /No he podido leer/.test((await e.pregunta('quién está en lista de espera')).txt));
   e.w.close(); LLAMADAS.length = 0;

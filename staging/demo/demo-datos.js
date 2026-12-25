@@ -1022,10 +1022,10 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
   }
   // Lo que el asistente no encontró en la hoja al contestar.
   const FALTAN = [
-    { dato: 'Precio del parking por mes en Las Tablas', veces: 3, ultimo_en: iso(haceMin(196)), estado: null },
-    { dato: 'Si se admiten mascotas en los centros', veces: 2, ultimo_en: iso(diaH(2, 12, 30)), estado: null },
-    { dato: 'Horario de recepción los sábados', veces: 2, ultimo_en: iso(diaH(4, 10, 5)), estado: null },
-    { dato: 'Fianza del puesto fijo', veces: 1, ultimo_en: iso(diaH(6, 17, 40)), estado: null }
+    { dato: 'Precio del parking por mes en Las Tablas', veces: 3, ultimo_en: iso(haceMin(196)), estado: null, canales: ['correo', 'whatsapp'] },
+    { dato: 'Si se admiten mascotas en los centros', veces: 2, ultimo_en: iso(diaH(2, 12, 30)), estado: null, canales: ['web'] },
+    { dato: 'Horario de recepción los sábados', veces: 2, ultimo_en: iso(diaH(4, 10, 5)), estado: null, canales: ['whatsapp'] },
+    { dato: 'Fianza del puesto fijo', veces: 1, ultimo_en: iso(diaH(6, 17, 40)), estado: null, canales: ['portal'] }
   ].map(d => ({ ...d, hilos: [], marcado_en: null }));
   let CR_TOPE = 50;
   const ENVIOS = new Map();          // envío → { h, texto, sale, previo }
@@ -1454,7 +1454,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_integracion_probar: a => { const i = INTEG.find(x => x.id === a?.p_id); if (i) i.ultimo_ok = iso(Date.now()); return { ok: true }; },
     mt_integracion_clave: a => { let i = INTEG.find(x => x.tipo === a?.p_tipo); if (!i){ i = { id: 'k' + a.p_tipo, tipo: a.p_tipo, eventos: [], activo: true }; INTEG.push(i); } if (!i.secreto || a.p_nueva) i.secreto = intClave(); return { ok: true, clave: i.secreto }; },
     mt_integracion_pedir: a => { if (!INTEG.some(x => x.tipo === 'solicitud' && x.nombre.toLowerCase() === String(a?.p_sistema).toLowerCase())) INTEG.push({ id: 's' + Date.now(), tipo: 'solicitud', nombre: a.p_sistema, eventos: [], activo: true }); return { ok: true }; },
-    mt_asistente_responder: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = 'respondido'; d.marcado_en = iso(Date.now()); } return { ok: true }; },
+    mt_asistente_responder: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = 'respondido'; d.marcado_en = iso(Date.now()); } return { ok: true, en_hoja: false, publicado: true }; },
     mt_correo_falta_marcar: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = a.p_estado; d.marcado_en = iso(Date.now()); } return { ok: true }; },
     mt_correo_tope_cambiar: a => { CR_TOPE = Math.round(Number(a?.p_tope)) || CR_TOPE; return { ok: true }; },
     mt_correo_guardar_clave: () => ({ ok: true }),

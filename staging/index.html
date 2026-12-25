@@ -6532,7 +6532,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-24e · Integraciones: «Conectado» solo si ha pasado algo de verdad, y los pasos de Make y HubSpot corregidos';
+const VERSION = '2026-12-25b · Preguntas por responder: las de todos los canales, y dice cuándo lo sabe el asistente';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -21505,21 +21505,21 @@ async function pintarAjustes(silencioso){
     ...(wapSale() ? [['plantillas', 'Plantillas de WhatsApp']] : []),   // 22/12 · SQL 626: solo con WhatsApp por la app de Meta
     ...(conCorreo ? [['correo', 'Correo']] : cxP('correo')), ...(plEquipoSale() ? [['equipo', 'Tu equipo']] : []),
     ...cxP('clientes'), ...cxP('crm'), ['datos', 'Tus datos']];
-  if (!pestanas.some(([k]) => k === AJ_TAB) && !(AJ_TAB === 'preguntas' && conCorreo) && !(AJ_TAB.startsWith('cx-') && cxEnPantallas() && !cxFresco())
+  if (!pestanas.some(([k]) => k === AJ_TAB) && AJ_TAB !== 'preguntas' && !(AJ_TAB.startsWith('cx-') && cxEnPantallas() && !cxFresco())
       && !(AJ_TAB === 'plantillas' && WAP.pidiendo === TENANT?.slug)) AJ_TAB = 'general';   // 626: mientras se pregunta si sale, no se salta a General
   const ver = k => AJ_TAB === k;
   const correoListo = conCorreo && CO.real && CO.real.slug === crSlug();
   // 24/12: si ya se ha mirado y no hay buzón (o ha fallado), no se vuelve a pedir al repintar: era un bucle sin fin.
-  if (conCorreo && (ver('correo') || ver('preguntas')) && !correoListo
+  if (conCorreo && ver('correo') && !correoListo
       && !(CO.realPedidoPara === crSlug() && (CO.realEstado === 'cargando' || silencioso && ['sin', 'error'].includes(CO.realEstado)))){
     CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
     coCargarReal().then(() => { if (VISTA === 'ajustes') pintarAjustes(true); });
   }
   // En General solo se rellena su bloque: repintar todo borraría lo que se esté escribiendo.
-  if (conCorreo && ver('general') && !correoListo && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'cargando')){
+  if (conCorreo && (ver('general') || ver('preguntas')) && !correoListo && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'cargando')){
     CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
     coCargarReal().then(() => {
-      if (VISTA === 'ajustes') ajPuestaPintar();   // CRM 2026: las preguntas van en Puesta a punto
+      if (VISTA === 'ajustes') cqRepintar();   // con los correos ya cargados sale «Ver el correo de…»
     });
   }
   const prefAj = (k, t) => `<label class="co-interr"><input type="checkbox" data-crpref="${k}" ${crPref(k) ? 'checked' : ''}><span>${t}</span></label>`;
@@ -21709,6 +21709,7 @@ async function pintarAjustes(silencioso){
   $('#vista [data-ajvolver]')?.addEventListener('click', ajVolver);
   if (ver('avisos')) avpAjustesCargar();   // 21/12 · SQL 593
   if (ver('preguntas')){ if (CQ.slug !== crSlug()) Object.assign(CQ, { slug: crSlug(), en: null, hechas: 0, txt: new Map() }); AJ_ULT.puede = puedeEsc; cqPintar(); }
+  if (ver('general') || ver('preguntas')) cqCargar().then(() => { if (VISTA === 'ajustes') cqRepintar(); });   // 25/12 (707): aparte del correo
   if (ver('equipo')) plEquipo();   // 15/12: Tu equipo se trae al abrir su apartado
   if (ver('plantillas') && wapSale()){ if (WAP.abierto) wapFormVivo(); if (!WAP.lista && !WAP.err) wapCargar(); }   // 22/12 · SQL 626 (tras un error, solo con el botón)
   if (cxVer && PL.conex){ PL.cx = cxVer; cxDetPintar(); }
@@ -25226,11 +25227,12 @@ try { const m = localStorage.getItem('ag_modo'); if (['dia', 'semana', 'mes', 'l
 
 /* =====================================================================
    PREGUNTAS POR RESPONDER (24/12, usuario) · Configuración › Tu empresa
-   Lo que os preguntan por correo y el asistente no sabe, en su pantalla y por temas.
+   Lo que os preguntan y el asistente no sabe, en su pantalla y por temas: correo, portales,
+   WhatsApp y chat web (25/12, SQL 707), cada una con su etiqueta. No hace falta tener buzón.
    Se abre una, se contesta y se abre la siguiente. La respuesta va a mt_asistente_responder
-   (SQL 251); «No lo damos», a mt_correo_falta_marcar. Lo escrito a medias se queda en CQ.txt.
+   (SQL 251 y 707); «No lo damos», a mt_correo_falta_marcar. Lo escrito a medias se queda en CQ.txt.
    ===================================================================== */
-const CQ = { slug: null, en: null, hechas: 0, txt: new Map() };
+const CQ = { slug: null, en: null, hechas: 0, txt: new Map(), d: null, de: null, estado: '', pidiendo: null };
 const CQ_TEMAS = [
   ['Precios', /precio|tarifa|coste|cuesta|cuanto vale|descuento|oferta|promo|€|\beuros?\b|\bbonos?\b/],
   ['Contratos y pagos', /contrat|fianza|matricula|garantia|permanencia|preaviso|pag[oa]|factur|domicili|\biva\b|cancel|devol|document|\bdni\b|\bcif\b|cuota|anual/],
@@ -25240,9 +25242,27 @@ const CQ_TEMAS = [
 ];
 const cqTema = d => (CQ_TEMAS.find(([, re]) => re.test(coNorm(d))) || ['Otras'])[0];
 const cqTexto = d => { const t = String(d || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
-const cqPendientes = () => (CO.real?.mejorar?.datos || []).filter(d => !d.estado || d.estado === 'vuelve');
-// Las preguntas salen de los correos (mt_correo_faltan): sin buzón conectado no hay ninguna.
-const cqHay = () => correoPermitido() && !plCorreoDelPlan() && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'sin');
+const cqListo = () => CQ.de === crSlug() && !!CQ.d;
+const cqPendientes = () => (cqListo() ? CQ.d.datos || [] : []).filter(d => !d.estado || d.estado === 'vuelve');
+// Se piden aparte del correo: también las hay sin buzón. Devuelve false si no se han podido cargar.
+async function cqCargar(){
+  const slug = crSlug(); if (!slug) return false;
+  if (CQ.pidiendo?.slug === slug) return CQ.pidiendo.p;
+  if (CQ.de !== slug){ CQ.de = slug; CQ.d = null; }
+  if (!CQ.d) CQ.estado = 'cargando';
+  const p = supabase.rpc('mt_correo_faltan', { p_slug: slug }).then(r => r, error => ({ error })).then(({ data, error }) => {
+    if (CQ.pidiendo?.p === p) CQ.pidiendo = null;
+    if (crSlug() !== slug) return false;   // se ha cambiado de empresa mientras cargaba
+    if (error || !data){ if (!CQ.d) CQ.estado = 'error'; return false; }
+    CQ.d = data; CQ.estado = 'ok'; return true;
+  });
+  CQ.pidiendo = { slug, p };
+  return p;
+}
+const CQ_CANAL = { correo: 'Correo', portal: 'Portales', whatsapp: 'WhatsApp', web: 'Chat web' };
+const cqCanales = d => (Array.isArray(d.canales) ? d.canales : []).map(c => CQ_CANAL[c]).filter(Boolean).join(' y ');
+// Los ajustes del correo, para quien lo lleva desde Configuración y tiene buzón.
+const cqCorreo = () => correoPermitido() && !plCorreoDelPlan() && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'sin');
 // Por temas: primero el que más se pregunta y, dentro, la pregunta que más se repite.
 function cqGrupos(){
   const g = new Map(), veces = l => l.reduce((s, d) => s + Number(d.veces || 1), 0);
@@ -25253,22 +25273,28 @@ function cqGrupos(){
 const cqOrden = () => cqGrupos().flatMap(([, l]) => l.map(d => d.dato));
 function cqFilaHtml(d, ed){
   const on = CQ.en === d.dato, n = Number(d.veces) || 1, h = (d.hilos || []).map(crHiloDe).find(Boolean);
-  const sub = `${n === 1 ? 'Preguntado 1 vez' : `Preguntado ${nf.format(n)} veces`}${d.ultimo_en ? ' · ' + esc(avpFecha(d.ultimo_en)) : ''}`;
+  const wa = !h && (d.contactos || [])[0];
+  const sub = `${cqCanales(d) ? cqCanales(d) + ' · ' : ''}${n === 1 ? 'Preguntado 1 vez' : `Preguntado ${nf.format(n)} veces`}${d.ultimo_en ? ' · ' + esc(avpFecha(d.ultimo_en)) : ''}`;
   if (!ed) return `<li class="cq-f"><div class="cq-q"><b>${esc(cqTexto(d.dato))}</b><small>${sub}</small></div></li>`;
   return `<li class="cq-f${on ? ' on' : ''}" data-cqdato="${esc(d.dato)}">
     <button type="button" class="cq-q" data-cq="ver" aria-expanded="${on}"><b>${esc(cqTexto(d.dato))}</b><small>${sub}</small>${AJ_FLECHA}</button>
-    ${on ? `<div class="cq-r"><textarea id="cq-r" rows="3" placeholder="Escribe la respuesta como se la darías a un cliente" aria-label="Respuesta a: ${esc(cqTexto(d.dato))}">${esc(CQ.txt.get(d.dato) || '')}</textarea>
+    ${on ? `<div class="cq-r"><textarea id="cq-r" rows="3" maxlength="2000" placeholder="Escribe la respuesta como se la darías a un cliente" aria-label="Respuesta a: ${esc(cqTexto(d.dato))}">${esc(CQ.txt.get(d.dato) || '')}</textarea>
       <p class="cq-mal" role="alert" hidden></p>
       <div class="cq-bot"><button type="button" class="cbtn pri" data-cq="guardar">Guardar</button><button type="button" class="cbtn sec" data-cq="nodamos">No lo damos</button>
-        ${h ? `<button type="button" class="cq-ver" data-cq="correo" data-hilo="${esc(h.id)}">Ver el correo de ${esc(crPersona(h).nombre.split(/\s+/)[0])}</button>` : ''}</div></div>` : ''}</li>`;
+        ${h ? `<button type="button" class="cq-ver" data-cq="correo" data-hilo="${esc(h.id)}">Ver el correo de ${esc(crPersona(h).nombre.split(/\s+/)[0])}</button>` : wa ? `<button type="button" class="cq-ver" data-cq="wa" data-ref="${esc(wa)}">Ver la conversación</button>` : ''}</div></div>` : ''}</li>`;
 }
 function cqPintar(){
   const c = $('#aj-preguntas'); if (!c) return;
-  const listo = CO.real && CO.real.slug === crSlug() && CO.real.mejorar, g = listo ? cqGrupos() : [], ed = AJ_ULT.puede;
+  const listo = cqListo(), g = listo ? cqGrupos() : [], ed = AJ_ULT.puede;
   c.innerHTML = `<div class="cq-cab"><button type="button" class="cq-volver" data-cq="volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Tu empresa</button><h3>Preguntas por responder</h3></div>`
-    + (!listo ? `<div class="panel"><div class="vacio">${CO.realEstado === 'cargando' ? 'Cargando…' : 'No se han podido cargar. Vuelve a entrar en un momento.'}</div></div>`
+    + (!listo ? `<div class="panel"><div class="vacio">${CQ.estado === 'error' ? 'No se han podido cargar. Vuelve a entrar en un momento.' : 'Cargando…'}</div></div>`
       : !g.length ? `<div class="panel"><div class="vacio">${CQ.hechas ? `Todo respondido. ${CQ.hechas === 1 ? 'Has guardado 1 respuesta' : `Has guardado ${nf.format(CQ.hechas)} respuestas`}.` : 'No falta ninguna. Cuando os pregunten algo que tu asistente no sabe, saldrá aquí.'}</div></div>`
       : g.map(([t, l]) => `<section class="panel cq-g"><h4>${t}<span>${nf.format(l.length)}</span></h4><ul>${l.map(d => cqFilaHtml(d, ed)).join('')}</ul></section>`).join(''));
+}
+// Al llegar los datos: la línea de «Puesta a punto» y la pantalla, sin pisar lo que se esté escribiendo.
+function cqRepintar(){
+  ajPuestaPintar();
+  if ($('#aj-preguntas') && !document.activeElement?.closest?.('#aj-preguntas .cq-r')) cqPintar();
 }
 function cqVer(dato, foco = true){
   CQ.en = dato || null; cqPintar();
@@ -25278,12 +25304,15 @@ function cqVer(dato, foco = true){
 }
 // Abre la pantalla con la primera sin responder (desde «Pregúntame»).
 async function cqAbrir(){
-  if (!CO.real || CO.real.slug !== crSlug()) await coCargarReal().catch(() => false);
+  if (!await cqCargar() && !cqListo()) return coAviso('No se han podido cargar las preguntas. Inténtalo otra vez.');
   if (!cqPendientes().length) return coAviso('No falta ninguna respuesta.');
   AJ_TAB = 'preguntas'; AJ_LISTA = false;
   await (VISTA === 'ajustes' ? pintarAjustes(true) : irA('ajustes'));
   cqVer(cqOrden()[0]);
 }
+// 707: se dice lo que ha pasado de verdad. Con hoja de cálculo hay que pasarlo a mano; si no se ha podido avisar, lo coge el repaso de cada 10 minutos.
+const cqGuardada = d => d?.en_hoja !== false ? 'Guardado, pendiente de pasar a la hoja. Hasta entonces tu asistente no lo sabe.'
+  : d.publicado ? 'Guardado. Tu asistente lo sabrá en unos segundos, en todos los canales.' : 'Guardado. Tu asistente lo sabrá en unos minutos, en todos los canales.';
 // Guarda la respuesta (o «No lo damos») y abre la siguiente. false = no se ha guardado.
 async function cqGuardar(f, noDamos){
   const dato = f?.dataset.cqdato, d = cqPendientes().find(x => x.dato === dato); if (!d || f.dataset.enviando) return;
@@ -25293,12 +25322,12 @@ async function cqGuardar(f, noDamos){
   if (!noDamos && txt.length < 3) return mal('Escribe la respuesta.');
   f.dataset.enviando = '1'; f.querySelectorAll('button').forEach(b => { b.disabled = true; });
   const orden = cqOrden(), i = orden.indexOf(dato), slug = crSlug();
-  const { error } = await (noDamos ? supabase.rpc('mt_correo_falta_marcar', { p_slug: slug, p_dato: dato, p_estado: 'no_damos' })
+  const { data, error } = await (noDamos ? supabase.rpc('mt_correo_falta_marcar', { p_slug: slug, p_dato: dato, p_estado: 'no_damos' })
     : supabase.rpc('mt_asistente_responder', { p_slug: slug, p_dato: dato, p_respuesta: txt })).then(r => r, error => ({ error }));
   delete f.dataset.enviando; f.querySelectorAll('button').forEach(b => { b.disabled = false; });
   if (error) return mal('No se ha podido guardar: ' + (mensajeError(error) || 'inténtalo otra vez'));
   d.estado = noDamos ? 'no_damos' : 'respondido'; CQ.txt.delete(dato); if (!noDamos) CQ.hechas++;
-  crSonar('hecho'); coAviso(noDamos ? 'Apuntado: no lo dais.' : 'Se lo hemos pasado al asistente.');
+  crSonar('hecho'); coAviso(noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data), false, 5000);
   if ($('#aj-preguntas')) cqVer(orden[i + 1] || orden[i - 1] || null, !noDamos);
   return true;
 }
@@ -25308,6 +25337,7 @@ document.addEventListener('click', e => {
   if (k === 'volver') return ajAbrir('general');
   if (k === 'ver') return cqVer(CQ.en === f.dataset.cqdato ? null : f.dataset.cqdato);
   if (k === 'correo') return avpAbrirHilo('correo', b.dataset.hilo);
+  if (k === 'wa') return avIr({ ref: b.dataset.ref });
   if (k === 'guardar' || k === 'nodamos') return cqGuardar(f, k === 'nodamos');
 });
 document.addEventListener('input', e => { if (e.target?.id === 'cq-r') CQ.txt.set(e.target.closest('.cq-f').dataset.cqdato, e.target.value); });
@@ -25494,7 +25524,7 @@ const ASIS_TEMAS = [
   { t: 'Enviar un mensaje a mucha gente a la vez', re: /masiv|difusion|newsletter|(crear|hacer|mandar|enviar|lanzar).*campana|(escrib|envi|mand)\w* .*(a todos|a todas|a la vez|mucha gente)/, txt: `Desde el panel se escribe de uno en uno. Si quieres mandar algo a mucha gente, ${ASIS_ESCRIBE} y lo vemos.` },
   { t: 'Elegir qué avisos te llegan', re: /(quit|apag|menos|demasiad|muchos|tantos|elegir|silenci|parar|no quiero|dejar de).*(aviso|notificaci|alerta)|(aviso|notificaci|alerta).*(noche|a que hora|molest|silenci)|(no quiero|dejar de|menos|tantos|demasiados).*recibir.*correo|(recib|llegan).*(tantos|demasiados|muchos) correo/, si: () => !AVP.falta, no: 'Los correos a los que avisamos están en Configuración › Avisos › «Correos para avisos». El resumen por correo se apaga ahí mismo, en «Resumen por correo».',
     txt: () => `Está todo en Configuración › Avisos. En «A ti» eliges qué te llega al móvil y a qué horas no quieres avisos. En «A tu empresa», los correos a los que avisamos${asisResumen() ? ' y el resumen' : ''}.`, acc: () => asisAj('avisos') },
-  { t: 'Sonidos y avisos del correo', re: /sonido|campanilla|(aviso|notificaci).*correo nuevo/, si: cqHay, no: 'Los avisos nuevos salen en «Avisos», el botón de la campana.',
+  { t: 'Sonidos y avisos del correo', re: /sonido|campanilla|(aviso|notificaci).*correo nuevo/, si: cqCorreo, no: 'Los avisos nuevos salen en «Avisos», el botón de la campana.',
     txt: 'Está en Configuración › Avisos › «Con el panel abierto». Se guarda en este navegador, así que cada persona elige lo suyo.', acc: () => asisAj('avisos', 'Con el panel abierto') },
   { t: 'A qué correo llegan los avisos', re: /correo.*(llega|manda|envia|recib).*aviso|(aviso|notificaci).*(correo|quien)/, txt: 'Los correos a los que os avisamos están en Configuración › Avisos › «Correos para avisos».', acc: () => asisAj('avisos', 'Correos para avisos') },
   { t: 'Recibir avisos en el móvil', re: /(aviso|notificaci|alerta|push).*(movil|telefono|iphone|android)|(movil|telefono|iphone|android).*(aviso|notificaci|alerta)|no (me )?(suena|vibra)\b|no me avisa\b|(instal|poner|descarg|bajar|hay|tene).*(app|aplicacion|pantalla de inicio)|panel.*movil/,
@@ -25576,11 +25606,9 @@ const ASIS_TEMAS = [
 
   /* ---------- lo que contesta el asistente ---------- */
   { t: 'Responder lo que le falta al asistente', re: /(respond|contest|rellen|complet|ver).*(falta|preguntas? sin)|preguntas? (que no|sin)|(que|lo que) (le )?falta|no (sabe|supo|ha sabido)|puesta a punto/,
-    si: cqHay, no: () => asisVe('asistente') ? 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar». Añádelo en «Tu asistente» › «Lo que sabe».' : 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar».',
-    accNo: () => asisIr('latido', 'Ir al Latido').concat(asisVe('asistente') ? asisIr('asistente', 'Tu asistente') : []),
-    txt: () => { const n = CO.real?.slug === crSlug() ? cqPendientes().length : 0;
+    txt: () => { const n = cqPendientes().length; if (cqListo() && !n) return 'Ahora mismo no hay ninguna pregunta sin responder.';
       return `${n ? (n === 1 ? 'Hay 1 pregunta que el asistente no supo responder. ' : `Hay ${n} preguntas que el asistente no supo responder. `) : ''}Te las enseño una a una: escribes la respuesta y se guarda. También están en Configuración › Tu empresa.`; },
-    acc: () => [{ t: 'Empezar', hacer: { cuestionario: true } }] },
+    acc: () => cqListo() && !cqPendientes().length ? [] : [{ t: 'Empezar', hacer: { cuestionario: true } }] },
   { t: 'Tomar el control de un chat de la web', re: /tom\w* el control|(contest|respond|escrib|habl|entrar|interven).*(chat|web)|devolver al asistente/, va: 'chatweb',
     pasos: ['Entra en Chat web y abre la conversación.', 'Pulsa «Tomar el control» (o «Contestar», si esa persona ya se ha ido y dejó su correo).', 'Escribe abajo. El asistente se calla mientras tanto.', 'Al acabar, pulsa «Devolver al asistente». Si no lo haces, vuelve solo a los 10 minutos.'], acc: asisIr('chatweb', 'Ir a Chat web') },
   { t: 'Corregir una respuesta del asistente', re: /(contest|respond|dic|dicho|respuesta|sabe|informa).*(mal|error|incorrect|equivoc|mentira|falso)|corregir.*(respuesta|asistente|agente|contest)|(asistente|agente|bot|laura) (ha dicho|dijo|dice) .*(otro|otra|distint|no es)|se (ha )?(equivoc|invent)|ensenar.*(asistente|agente)/, g: 'alta',
@@ -25611,7 +25639,7 @@ const ASIS_TEMAS = [
   { t: 'Cambiar mi nombre o el nombre de la empresa', re: /(cambi|correg|mal).*(mi nombre|mi usuario|mi correo de acceso|nombre de (la|mi) empresa)/, txt: `Eso lo cambiamos nosotros: ${ASIS_ESCRIBE} con el dato nuevo.` },
   { t: 'Conectar tu correo', re: /(conect|vincul|configur|anad|otro|activ|cambi).*(correo|buzon|gmail)|(correo|buzon|gmail).*(conect|vincul|imap|smtp)|(cambi|poner|nueva).*(contrasena|clave).*(correo|buzon)|^(?!.*no (me )?(ha )?lleg).*((correo|buzon).*(contrasena|clave)|(contrasena|clave) (de|del|de mi) (correo|buzon))|imap|smtp|no (me )?(llega|entra)n? .*correo(?!.*(contrasena|clave|invitacion))/, va: 'correo', g: 'correo',
     pasos: () => [`Entra en ${asisCorreoDonde()}.`, 'Pon el correo y su contraseña y pulsa «Conectar». Si ya está conectado, ahí mismo cambias la contraseña, lo compruebas o lo desconectas.', 'Para añadir otro, pulsa «Conectar otro buzón». Si no sale, ya tienes todos los que incluye tu plan.', 'Con Gmail hace falta una «contraseña de aplicación».'], acc: asisCorreoAj },
-  { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: cqHay, no: () => plCorreoDelPlan() ? PL.ver ? 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.' : `Para saber tu tope o cambiarlo, ${ASIS_ESCRIBE}.` : 'Aún no has conectado tu correo. Cuando lo hagas, el tope sale en Configuración › Correo.',
+  { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: cqCorreo, no: () => plCorreoDelPlan() ? PL.ver ? 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.' : `Para saber tu tope o cambiarlo, ${ASIS_ESCRIBE}.` : 'Aún no has conectado tu correo. Cuando lo hagas, el tope sale en Configuración › Correo.',
     accNo: () => !plCorreoDelPlan() ? asisCorreoAj() : PL.ver ? asisIr('plan', 'Plan y uso') : [],
     txt: 'En Configuración › Correo ves cuántas respuestas ha preparado hoy el asistente y su tope. Al llegar, deja de escribir borradores hasta mañana.', acc: () => asisAj('correo') },
   { t: 'Cambiar las fotos o los documentos que adjunta', re: /(foto|documento|pdf|adjunt|dossier).*(respuesta|correo|asistente|cambi|anad|subir|quitar|borrar|manda|envia)|(cambi|anad|subir|quitar|borrar|donde).*(foto|documento|pdf|adjunt|dossier)/, va: 'correo',
@@ -25711,7 +25739,7 @@ const ASIS_ICO = {
 const asisIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ASIS_ICO[k]}</svg>`;
 const ASIS_OPCIONES = [['hoy', '¿Qué tengo para hoy?'], ['visita', '¿Cuándo es la próxima visita?'], ['valor', '¿Cuánto ha traído el asistente?'], ['falta', 'Responder lo que le falta al asistente'], ['guia', 'Ver las guías de ayuda'], ['ir', '¿Qué puedo hacer en esta pantalla?']];
 // Los planes públicos no tienen «Puesta a punto» con preguntas: ven las guías; las empresas de siempre, solo si llevan Correo (de ahí salen).
-const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver && cqHay() : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
+const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver || cqPendientes().length > 0 : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
 /* 09/12 (usuario): «Pregúntame» hace de ayuda. Si la pregunta es de un tema con guía en la web, ofrece abrirla;
    si es un «cómo hago…» (ASIS_TEMAS), da los pasos aquí. Las guías: web /ayuda/<slug> (las mismas de «Ver guía»). */
 const ASIS_GUIAS = !PLANES_ABIERTOS ? [] : [   // en producción no hay guías hasta que la web las tenga
@@ -25796,6 +25824,7 @@ function asisAbrir(si){
   if (si){
     asisAviso();
     if ($('#asis-hola')) $('#asis-hola').outerHTML = asisPortada();
+    if (!cqListo()) cqCargar();   // para decir cuántas preguntas hay sin responder
     waPausaCargar().catch(() => {});   // para decir cuánto se calla el asistente en esta empresa
     setTimeout(() => $('#asis-in')?.focus(), 60);
   }
@@ -26969,7 +26998,7 @@ function ajPuestaPintar(){
   const a = CFG.ajustes || AJ_ULT.a || {}, ed = AJ_ULT.puede;
   const mails = (Array.isArray(a.email_avisos) ? a.email_avisos : a.email_avisos ? [a.email_avisos] : []).map(String).filter(Boolean);
   const pars = ['ticket_medio_eur', 'minutos_por_conversacion', 'coste_hora_eur'].every(k => a[k] != null && a[k] !== '');
-  const n = cqHay() && CO.real?.slug === crSlug() ? cqPendientes().length : 0;
+  const n = cqPendientes().length;
   // Las preguntas tienen su pantalla: aquí, una línea (y solo si hay alguna).
   const linea = n ? `<button type="button" class="panel aj-linea" data-pp="preguntas"><b>${n === 1 ? '1 pregunta por responder' : nf.format(n) + ' preguntas por responder'}</b>${AJ_FLECHA}</button>` : '';
   if (AJ_INT_SLUG !== crSlug()){ AJ_INT = null; AJ_INT_SLUG = crSlug(); }   // otra empresa: se vuelve a mirar
@@ -27071,7 +27100,7 @@ function ajIrA(tab, sel){
 }
 function ajBuscarEnlazar(){
   const inp = $('#aj-buscar'), res = $('#aj-res'); if (!inp || !res) return;
-  const hay = new Set([...document.querySelectorAll('.aj2-menu [data-aj]')].map(b => b.dataset.aj).concat('conexiones', cqHay() ? 'preguntas' : []));
+  const hay = new Set([...document.querySelectorAll('.aj2-menu [data-aj]')].map(b => b.dataset.aj).concat('conexiones', 'preguntas'));
   // 15/12: en los planes, de lo que estaba en Conexiones solo sale lo que trae el plan, y se dice dónde está
   const cxId = sel => CX_IR[sel] || sel, cxVa = sel => !cxEnPantallas() || !!PL.conex && cxFilas().some(f => f.id === cxId(sel));
   const donde = (tab, sel) => sel === 'Horario de tu equipo' && plHorarioEnAgenda() ? 'Agenda' : tab !== 'conexiones' || !cxEnPantallas() ? ({ conexiones: 'Conexiones' })[tab] || document.querySelector(`.aj2-menu [data-aj="${tab}"] span`)?.textContent || 'Configuración'
