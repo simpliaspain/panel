@@ -139,13 +139,13 @@ async function permiso(session){
   const ya = !data.authorization_id && data.redirect_url, a = quienEs(ya || data.redirect_uri, !!ya);
   if (!a) return fin('No conocemos esta aplicación', 'Por seguridad solo se puede conectar Claude, ChatGPT, Cursor y las apps de tu ordenador. Si necesitas otra, escribe a info@simpliaspain.com.');
   $('app').textContent = a.nombre; $('destino').textContent = a.destino; $('cuenta').textContent = session.user.email;
-  $('aviso').textContent = a.local ? 'Es una app de tu ordenador: acepta solo si la acabas de abrir tú.' : `Acepta solo si acabas de pulsar tú «Conectar» en ${a.nombre}. Si has llegado por un enlace que te han mandado, cancela: podría conectar tus datos a la cuenta de otra persona.`;
+  $('aviso').textContent = a.local ? 'Es una app de tu ordenador: acepta solo si la acabas de abrir tú. Si has llegado por un enlace, cancela, y no mandes a nadie la dirección de esta página ni de la siguiente.' : `Acepta solo si acabas de pulsar tú «Conectar» en ${a.nombre}. Si has llegado por un enlace que te han mandado, cancela: podría conectar tus datos a la cuenta de otra persona.`;
   volverA = ya || '';   // ya le había dado permiso: aun así se pregunta, y si cancela no se le devuelve nada
   ver('permiso');
 }
 const olvidar = () => { try { sessionStorage.removeItem(PENDIENTE); } catch {} };
 const decidir = si => async () => {
-  if (volverA){ olvidar(); if (!si) return fin('No se ha conectado', 'Puedes cerrar esta página.'); fin('Listo, ya está conectado', 'Volviendo a tu asistente…'); location.href = volverA; return; }
+  if (volverA){ olvidar(); if (!si) return fin('No se ha conectado', 'Puedes cerrar esta página y cancelar en tu asistente.'); fin('Listo, ya está conectado', 'Volviendo a tu asistente…'); location.href = volverA; return; }
   const { data, error } = await sb.auth.oauth[si ? 'approveAuthorization' : 'denyAuthorization'](ID, { skipBrowserRedirect: true });
   if (error || !data?.redirect_url || !quienEs(data.redirect_url, true)) return fin('No se ha podido completar', 'Vuelve a tu asistente y pulsa otra vez «Conectar».');
   olvidar(); fin(si ? 'Listo, ya está conectado' : 'No se ha conectado', 'Volviendo a tu asistente…'); location.href = data.redirect_url;
@@ -189,7 +189,7 @@ $('google').onclick = e => ocupado(e.currentTarget, async () => {
       try { ID ||= sessionStorage.getItem(PENDIENTE); } catch {}
       history.replaceState(null, '', location.pathname + (ID ? '?authorization_id=' + encodeURIComponent(ID) : ''));
       if (error){ await seguir(); return fallo('No se ha podido entrar con Google. Inténtalo de nuevo.'); }
-    }
+    } else if (!ID) olvidar();   // viene a ver su lista: una petición vieja no pinta nada
     await seguir();
   } catch (e) { console.error(e); fin('No hay conexión', 'Recarga la página para intentarlo de nuevo.'); }
 })();

@@ -48,6 +48,7 @@ for (const [uri, nombre] of [
   assert.deepEqual(p.va, [], 'sin clic no va a ningún sitio');
   await p.clic('aceptar'); assert.deepEqual(p.va, [uri + '?code=abc&state=x%2Fy'], uri); assert.equal(p.guardada(), null);
 }
+assert.match((await abrir({ detalles: pide('http://localhost:1/') })).$('aviso').textContent, /no mandes a nadie/);
 ok('Claude, ChatGPT, Cursor y las apps del ordenador se pueden conectar');
 
 const MALAS = ['https://claude.com/redirect/https://atacante.example/c', 'https://claude.ai/', 'https://claude.ai/api/mcp/auth_callback/', 'https://claude.ai/api/mcp/auth_callback/../../../x', 'https://claude.ai:8443/api/mcp/auth_callback',
@@ -83,7 +84,7 @@ p = await abrir({ busca: '?code=g', sesion: false, guardada: ID, detalles: pide(
 assert.equal(p.vista(), 'permiso'); assert.deepEqual(p.hecho, ['google', 'mirar ' + ID]);
 ok('otra cuenta y volver de Google');
 
-p = await abrir({ busca: '', apps: [{ client: { id: 'c', name: '<img src=x onerror=irA(1)>Claude' }, granted_at: '2026-12-25T10:00:00Z' }] });
-assert.equal(p.vista(), 'apps'); assert.ok(p.$('apps').textContent.includes('Se presenta como «<img')); assert.equal(p.$('apps').querySelector('img'), null); assert.deepEqual(p.va, []);
+p = await abrir({ busca: '', guardada: ID, apps: [{ client: { id: 'c', name: '<img src=x onerror=irA(1)>Claude' }, granted_at: '2026-12-25T10:00:00Z' }] });
+assert.equal(p.vista(), 'apps'); assert.equal(p.guardada(), null, 'una petición vieja no vuelve a salir'); assert.ok(p.$('apps').textContent.includes('Se presenta como «<img')); assert.equal(p.$('apps').querySelector('img'), null); assert.deepEqual(p.va, []);
 ok('la lista de apps no se fía del nombre');
 console.log('TODO BIEN');
