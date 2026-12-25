@@ -208,7 +208,7 @@ function cliente(o = {}){
         email: 'ana@centro.es', empresa: 'Coworking Ana', titulo: 'Contrato de encargado del tratamiento', texto: 'Primera cláusula. Objeto del encargo.\nSegunda cláusula. Duración.' };
       case 'mt_cobro_info': return { plan, estado: o.estadoPlan || 'activo', con_cobro: st.conCobro, puede_cambiar: st.puede, tiene_portal: false, modo: 'prueba',
         plazas_lanzamiento: { usadas: 3, max: 15 }, precios: [{ clave: 'centro_mensual', tipo: 'plan', plan: 'centro', periodo: 'mensual', importe_eur: 39 },
-          { clave: 'red_mensual', tipo: 'plan', plan: 'red', periodo: 'mensual', importe_eur: 89 }], facturas: [] };
+          { clave: 'red_mensual', tipo: 'plan', plan: 'red', periodo: 'mensual', importe_eur: 89 }, ...(o.preciosMas || [])], facturas: [], ...(o.cobro || {}) };
     }
   }
   return { rpc, st };
@@ -1431,6 +1431,52 @@ await seccion('Plan y uso (Centro, con cobro): cambiar a Red lleva a pagar', asy
   p.w.close();
 });
 
+await seccion('709: gratis hasta el 1 de enero', async () => {
+  const PRIMER = '2027-01-01T08:00:00Z', anual = [{ clave: 'red_anual', tipo: 'plan', plan: 'red', periodo: 'anual', importe_eur: 1320 }];
+  const vent = p => p.w.document.querySelector('#plVent')?.textContent.replace(/\s+/g, ' ') || '';
+  // Aún en Free: la oferta, y antes de ir a Stripe, cuánto y cuándo
+  let p = await entrar(cliente({ estado: 'confirmada', conCobro: true, preciosMas: anual, cobro: { regalo: true, en_regalo: false, primer_cobro: PRIMER } }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  comprobar('se dice encima de las tarjetas', /Individual y Equipo, gratis hasta el 1 de enero/.test(p.$('#pl-situ').textContent), true);
+  INVOCADAS.length = 0;
+  await clic(p, p.$('[data-pl="mejorar"][data-q="red"]'), 120);
+  comprobar('antes de Stripe: hoy nada, y el 1 de enero el total con IVA', /Hoy no pagas nada/.test(vent(p)) && /El 1 de enero se cobran 107,69 €, IVA incluido, y después lo mismo cada mes/.test(vent(p)), true);
+  await clic(p, p.w.document.querySelector('#plVent [data-pv="cerrar"]'), 60);
+  comprobar('«Volver» no contrata nada', INVOCADAS.length, 0);
+  await clic(p, p.$('[data-pl="periodo"][data-p="anual"]'), 80); p.w.__FN = { data: { accion: 'nada', mensaje: 'x' }, error: null };
+  await clic(p, p.$('[data-pl="mejorar"][data-q="red"]'), 120);
+  comprobar('al año: una sola ventana, con el año entero y lo de no cancelar', /1\.597,20 €, IVA incluido, por el año entero/.test(vent(p)) && /no cancelar ni bajar/.test(vent(p)), true);
+  await clic(p, p.w.document.querySelector('#plVent [data-pv="si"]'), 200);
+  comprobar('y entonces va por planes-mejorar', INVOCADAS[0]?.[0] + '|' + INVOCADAS[0]?.[1].que + '|' + INVOCADAS[0]?.[1].periodo + '|' + INVOCADAS[0]?.[1].regalo, 'planes-mejorar|red|anual|true');
+  p.w.close();
+  // Ya lo tiene, en anual y sin haber pagado
+  p = await entrar(cliente({ plan: 'red', estado: 'confirmada', conCobro: true, preciosMas: anual, cobro: { con_suscripcion: true, periodo: 'anual', precio_eur: 1320, periodo_fin: PRIMER, regalo: false, en_regalo: true, primer_cobro: PRIMER } }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  const situ = p.$('#pl-situ').textContent;
+  comprobar('dice cuándo y cuánto se cobra', /Tu plan es gratis hasta el 1 de enero/.test(situ) && /1\.597,20 €, IVA incluido, por el año entero/.test(situ), true);
+  comprobar('el anual sin pagar se puede cancelar', p.$('#pl-pie [data-pg="baja"]')?.textContent, 'Darme de baja');
+  await clic(p, p.$('#pl-pie [data-pg="baja"]'), 60);
+  comprobar('y la baja dice que no se cobra nada', /no te cobramos nada/.test(vent(p)), true);
+  await clic(p, p.w.document.querySelector('#plVent [data-pv="cerrar"]'), 60);
+  p.w.__FN = { data: { accion: 'previa', tipo: 'regalo', plan: 'centro', periodo: 'mensual', creditos: null, primer_cobro: '2027-01-01', sobran: 2 }, error: null };
+  await clic(p, p.$('[data-pl="periodo"][data-p="mensual"]'), 80);
+  await clic(p, p.$('[data-pl="mejorar"][data-q="centro"]'), 200);
+  comprobar('cambiar de plan: hoy 0 € y el 1 de enero lo del nuevo', /Pagas hoy ?0 €/.test(vent(p)) && /El 1 de enero ?47,19 €/.test(vent(p)) && /2 personas/.test(vent(p)) && !/tarjeta/.test(vent(p)), true);
+  p.w.__FN = { data: { error: 'El periodo gratis ya ha terminado. Recarga la página para ver lo que pagarías hoy.' }, error: null };
+  await clic(p, p.w.document.querySelector('#plVent [data-pv="si"]'), 200);
+  comprobar('al confirmar dice que ha enseñado 0 €, y si ya no es gratis lo cuenta', INVOCADAS.at(-1)[1].regalo + '|' + /ya ha terminado/.test(vent(p)), 'true|true');
+  await clic(p, p.w.document.querySelector('#plVent [data-pv="cerrar"]'), 60);
+  p.w.__FN = { data: { accion: 'previa', tipo: 'regalo', plan: 'red', periodo: 'mensual', creditos: null, primer_cobro: '2027-01-01', sobran: 0 }, error: null };
+  await clic(p, p.$('#pl-situ [data-pg="mensual"]'), 200);
+  comprobar('y del anual se puede volver a pagar al mes', /Pasar a pago mensual/.test(vent(p)) && /El 1 de enero ?107,69 €/.test(vent(p)) + '|' + INVOCADAS.at(-1)[1].periodo, 'true|mensual');
+  p.w.close();
+  // Pasada la oferta, como siempre
+  p = await entrar(cliente({ estado: 'confirmada', conCobro: true, cobro: { regalo: false, en_regalo: false, primer_cobro: null } }));
+  await clic(p, p.$('nav button[data-v="plan"]'), 120);
+  comprobar('sin regalo no se dice nada', /gratis hasta/.test(p.$('#vista').textContent), false);
+  p.w.close();
+});
+
 await seccion('10d: títulos en negrita, «Política de privacidad» y Configuración del Free sin WhatsApp', async () => {
   const p = await entrar(cliente({ estado: 'confirmada' }));
   await clic(p, p.$('nav button[data-v="asistente"]'), 150);
@@ -1458,7 +1504,7 @@ await seccion('10d: Plan y uso con las tarjetas de la web (/planes-panel)', asyn
   const marco = p => {
     const f = p.$('#pl-marco'), llega = [];
     f.contentWindow.postMessage = (m, a) => llega.push([m, a]);
-    DE = p.w.location.origin;
+    DE = f.getAttribute('src').startsWith('http') ? WEB : p.w.location.origin;   // 25/12: con cobros, las tarjetas de verdad
     const dice = async (m, origin = DE, source = f.contentWindow) => { p.w.dispatchEvent(new p.w.MessageEvent('message', { data: { simpliaPlanes: 1, ...m }, origin, source })); await espera(60); };
     return { f, llega, dice };
   };
@@ -1466,7 +1512,7 @@ await seccion('10d: Plan y uso con las tarjetas de la web (/planes-panel)', asyn
     const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', conCobro: true }));
     await clic(p, p.$('nav button[data-v="plan"]'), 150);
     comprobar('lee planes.json de la web de staging', FETCH.some(([u]) => u === WEB + '/planes.json'), true);
-    comprobar('las tarjetas las pinta la web', p.$('#pl-marco')?.getAttribute('src') + '|' + p.$$('.pl-pcard').length, '/staging/planes/|0');
+    comprobar('las tarjetas las pinta la web', p.$('#pl-marco')?.getAttribute('src') + '|' + p.$$('.pl-pcard').length, WEB + '/planes-panel|0');   // 25/12: el precio que se ve es el que se cobra
     comprobar('y esa copia está en el repositorio, sin indexar', /<meta name="robots" content="noindex">/.test(fs.readFileSync(new URL('../staging/planes/index.html', import.meta.url), 'utf8')), true);
     const m = marco(p);
     await m.dice({ tipo: 'listo' }, 'https://otra.web');
@@ -1495,6 +1541,7 @@ await seccion('10d: Plan y uso con las tarjetas de la web (/planes-panel)', asyn
     const q = await entrar(cliente({ estado: 'confirmada' }));
     q.$('#vista').insertAdjacentHTML('beforeend', '<button type="button" id="prueba-irplan" data-pl="irplan" data-marca="red">Ver el plan Equipo</button>');
     await clic(q, q.$('#prueba-irplan'), 150);   // como el botón de «No está en tu plan»
+    comprobar('sin cobros, en staging siguen las de prueba', q.$('#pl-marco')?.getAttribute('src'), '/staging/planes/');
     const n = marco(q);
     await n.dice({ tipo: 'listo' });
     comprobar('«Ver el plan Equipo» lo marca', n.llega[0]?.[0].estado.marca, 'red');

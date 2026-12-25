@@ -1939,7 +1939,18 @@ function planPintar(){
   $('planLetra').textContent = !conCobro ? 'Puedes cambiar de plan o dejarlo cuando quieras desde tu panel.'
     : PLAN.periodo === 'anual' ? 'El pago lo hace Stripe. Pagas el año entero: hasta que acabe puedes subir de plan, pero no cancelarlo ni bajar.'
     : 'El pago lo hace Stripe. Puedes cambiar de plan o darte de baja cuando quieras desde tu panel.';
-  $('planPuestaCaja').classList.toggle('oculto', !conCobro);
+  // SQL 709 (25/12): gratis hasta el 1 de enero. Hoy se pone la forma de pago y el primer cobro es ese día.
+  const oferta = PLAN.oferta = !!(conCobro && co.regalo && co.primer_cobro && pr);
+  if (oferta){
+    const dia = new Date(co.primer_cobro).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }), ano = PLAN.periodo === 'anual';
+    const total = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' }).format(Math.round(Number(pr.importe_eur) * 121) / 100).replace(',00', '');
+    $('planPrecio').textContent = `Gratis hasta el ${dia}`;
+    $('planNota').textContent = `Ese día se cobran ${total}, IVA incluido${ano ? ', por el año entero' : ', y después lo mismo cada mes'}.` + ($('planNota').textContent ? ' ' + $('planNota').textContent : '');
+    $('bPagar').textContent = 'Poner mi forma de pago';
+    $('planLetra').textContent = 'Hoy no pagas nada: Stripe guarda tu forma de pago. Si te das de baja antes de ese día, no se cobra nada.' + (ano ? ' Una vez cobrado el año puedes subir de plan, pero no cancelarlo ni bajar.' : '');
+    $('planPuesta').checked = false;
+  }
+  $('planPuestaCaja').classList.toggle('oculto', !conCobro || !!oferta);   // la puesta en marcha, después y aparte
   $('planPuestaTexto').textContent = `Puesta en marcha con nosotros (${pm ? eur(pm.importe_eur) : '149 €'} + IVA, pago único). Lo dejamos todo listo contigo. Se suma al primer pago y no se devuelve.`;
 }
 async function verPlan(){
@@ -1960,7 +1971,7 @@ $('fPlan').addEventListener('submit', async (ev) => {
   ph('alta_plan_pagar', { que, periodo: PLAN.periodo, puesta, ...(que === 'centro' && PLAN.escalon ? { creditos: PLAN.escalon } : {}) });
   try {
     const r = await invocar('planes-mejorar', { body: { slug: SLUG, que, periodo: PLAN.periodo, peticion: idPeticion(),
-      ...(que === 'centro' && PLAN.escalon ? { creditos: PLAN.escalon } : {}), ...(puesta ? { puesta: true } : {}), ...(location.pathname.startsWith('/staging/') ? { entorno: 'staging' } : {}) } });
+      ...(que === 'centro' && PLAN.escalon ? { creditos: PLAN.escalon } : {}), ...(puesta ? { puesta: true } : {}), ...(PLAN.oferta ? { regalo: true } : {}), ...(location.pathname.startsWith('/staging/') ? { entorno: 'staging' } : {}) } });
     let d = r.data && typeof r.data === 'object' ? r.data : null;
     if (!d) { try { d = await r.error?.context?.json?.(); } catch {} }
     if (d && d.accion === 'pago' && d.url){ location.href = d.url; return; }
@@ -2516,7 +2527,7 @@ if (DEMO){
     mt_alta_web_estado: () => ({ ok: true, autoservicio: true, comprobada: false, dominio: dom(), mirando: false }),
     mt_alta_web_comprobar: () => ({ ok: true }),
     mt_alta_plazas: () => ({ ok: true, lanzamiento: true, libres: 9, max: 15 }),
-    mt_cobro_info: () => ({ plan: 'gratis', estado: 'gratis', con_cobro: !/lanzamiento/.test(location.search), plazas_lanzamiento: { usadas: 6, max: 15 },
+    mt_cobro_info: () => ({ plan: 'gratis', estado: 'gratis', con_cobro: !/lanzamiento/.test(location.search), ...(/regalo/.test(location.search) ? { regalo: true, primer_cobro: '2027-01-01T08:00:00Z' } : {}), plazas_lanzamiento: { usadas: 6, max: 15 },
       precios: [{ tipo: 'plan', plan: 'centro', periodo: 'mensual', creditos: 5000, importe_eur: 45 }, { tipo: 'plan', plan: 'centro', periodo: 'mensual', creditos: 10000, importe_eur: 75 },
         { tipo: 'plan', plan: 'centro', periodo: 'mensual', creditos: 15000, importe_eur: 99 }, { tipo: 'plan', plan: 'centro', periodo: 'anual', creditos: 5000, importe_eur: 450 },
         { tipo: 'plan', plan: 'centro', periodo: 'anual', creditos: 10000, importe_eur: 750 }, { tipo: 'plan', plan: 'centro', periodo: 'anual', creditos: 15000, importe_eur: 990 },
