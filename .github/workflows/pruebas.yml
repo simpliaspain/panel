@@ -8,7 +8,7 @@ name: Pruebas del panel
 on:
   push:
     branches: [main]
-    paths: ['index.html', '404.html', 'staging/**', 'maestro.html', 'comprobar.mjs', 'pruebas/**', 'herramientas/**', '.github/workflows/pruebas.yml']
+    paths: ['index.html', '404.html', 'conectar/**', 'staging/**', 'maestro.html', 'comprobar.mjs', 'pruebas/**', 'herramientas/**', '.github/workflows/pruebas.yml']
   pull_request:
   workflow_dispatch:
 
@@ -48,5 +48,7 @@ jobs:
         run: node "$D/refresco.mjs" index.html
       - name: Producción · correo (grupos, descargar adjuntos y abrir el siguiente)
         run: node "$D/correo-grupos.mjs" index.html && node "$D/correo-adjuntos.mjs" index.html && node "$D/correo-siguiente.mjs" index.html
+      - name: Conectar un asistente (a quién se puede dar permiso)
+        run: node pruebas/conectar.mjs
       - name: Herramientas de versiones (montar y version)
         run: node --test herramientas/pruebas/*.test.mjs

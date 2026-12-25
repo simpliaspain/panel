@@ -35,6 +35,7 @@ button:hover{background:var(--fondo)}button:disabled{opacity:.55;cursor:default}
 .p{background:var(--azul);border-color:var(--azul);color:#fff}.p:hover{background:var(--azul-h)}
 .bts{display:grid;gap:10px;margin-top:24px}.enl{border:0;background:none;color:#06C;padding:0;min-height:44px;font-weight:500;text-decoration:underline}
 :focus-visible{outline:3px solid #06C;outline-offset:2px}
+.ojo{color:var(--tinta);border:1px solid var(--borde);border-radius:10px;padding:11px 14px;margin-top:12px;font-size:14px}
 .mal{background:var(--rojo-f);color:var(--rojo);border-radius:10px;padding:11px 14px;margin-top:16px;font-size:15px}
 .app{display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--linea);padding:12px 0}.app span{font-size:14px;color:var(--suave);display:block}
 .o{text-align:center;font-size:14px;color:var(--suave);margin:16px 0 0}
@@ -66,7 +67,8 @@ button:hover{background:var(--fondo)}button:disabled{opacity:.55;cursor:default}
     <ul id="si"></ul>
     <h2>No podrá</h2>
     <ul id="no"></ul>
-    <p class="quien">Entras como <b id="cuenta"></b>. Al aceptar vuelves a <b id="destino"></b>. <span id="local" hidden>Es una app de tu ordenador: acepta solo si la acabas de abrir tú.</span></p>
+    <p class="quien">Entras como <b id="cuenta"></b>. Al aceptar vuelves a <b id="destino"></b>.</p>
+    <p class="ojo" id="aviso"></p>
     <p style="font-size:14px;margin-top:14px">Lo que consultes pasa por esa app y lo trata según sus condiciones. Lleva datos de tus leads: conéctala solo si tu empresa lo permite.</p>
     <div class="bts"><button class="p" id="aceptar">Permitir</button><button id="cancelar">Cancelar</button></div>
     <button class="enl" id="otra">Usar otra cuenta</button>
@@ -74,7 +76,7 @@ button:hover{background:var(--fondo)}button:disabled{opacity:.55;cursor:default}
 
   <section id="v-apps" hidden>
     <h1>Tus asistentes conectados</h1>
-    <p id="apps-sub">Quita los que ya no uses. Al quitarlos, dejan de ver tu panel en cuanto caduca su sesión (normalmente, en menos de una hora).</p>
+    <p id="apps-sub">Quita los que ya no uses o no reconozcas: el nombre lo elige cada app. Al quitarlos, dejan de ver tu panel en cuanto caduca su sesión (normalmente, en menos de una hora).</p>
     <div id="apps" style="margin-top:20px"></div>
   </section>
 
@@ -94,13 +96,16 @@ const guardar = { getItem: k => { try { return localStorage.getItem(k) ?? sessio
   removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} } };
 const sb = window.supabase.createClient(SUPA_URL, KEY, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: CLAVE_SESION, storage: guardar } });
 
-// A quién se puede dar permiso. El nombre lo ponemos nosotros por la dirección: el que manda la app se lo inventa quien quiera.
-const APPS = [[/^https:\/\/claude\.(ai|com)$/, 'Claude'], [/^https:\/\/(chatgpt\.com|chat\.openai\.com)$/, 'ChatGPT'], [/^cursor:/, 'Cursor'], [/^https:\/\/(insiders\.)?vscode\.dev$/, 'VS Code'],
-  [/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/, 'Una app de tu ordenador', true]];
-function quienEs(uri){
+// A quién se puede dar permiso: la dirección entera a la que vuelve, no solo la web. Cualquiera puede apuntar una app con
+// otra página de claude.com o chatgpt.com, y si esa página reenvía se lleva el permiso. El nombre lo ponemos nosotros: el
+// que manda la app se lo inventa quien quiera. VS Code vuelve al propio ordenador; vscode.dev no está porque reenvía.
+const APPS = [[/^https:\/\/claude\.(ai|com)\/api\/mcp\/auth_callback$/, 'Claude'], [/^https:\/\/chatgpt\.com\/(connector_platform_oauth_redirect|connector\/oauth\/[\w-]+)$/, 'ChatGPT'],
+  [/^cursor:\/\/anysphere\.cursor-mcp\/oauth\/callback$/, 'Cursor'], [/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\//, 'Una app de tu ordenador', true]];
+// «vuelta»: la dirección con la respuesta ya puesta (code, state…). La que apunta la app tiene que venir limpia.
+function quienEs(uri, vuelta){
   let u; try { u = new URL(uri); } catch { return null; }
-  if (u.username || u.password) return null;
-  const o = u.protocol === 'cursor:' ? 'cursor:' : u.origin, a = APPS.find(x => x[0].test(o));
+  if (u.username || u.password || u.hash || (u.search && !vuelta)) return null;
+  const a = APPS.find(x => x[0].test(u.href.split('?')[0]));
   return a ? { nombre: a[1], local: !!a[2], destino: u.protocol === 'cursor:' ? 'Cursor' : u.host } : null;
 }
 
@@ -127,24 +132,28 @@ async function seguir(){
   if (n && n.nextLevel === 'aal2' && n.currentLevel !== 'aal2'){ ver('entrar'); $('f-entrar').hidden = $('con-google').hidden = true; $('f-codigo').hidden = false; $('codigo').focus(); return; }
   return ID ? permiso(session) : apps();
 }
+let volverA = '';
 async function permiso(session){
   const { data, error } = await sb.auth.oauth.getAuthorizationDetails(ID);
   if (error || !data) return fin('Este permiso ya no vale', 'Ha caducado o ya se usó. Vuelve a tu asistente y pulsa otra vez «Conectar».');
-  const vuelta = data.redirect_uri || data.redirect_url, a = quienEs(vuelta);
-  if (!a) return fin('No conocemos esta aplicación', 'Por seguridad solo se puede conectar Claude, ChatGPT, Cursor, VS Code y las apps de tu ordenador. Si necesitas otra, escribe a info@simpliaspain.com.');
-  if (!data.authorization_id && data.redirect_url){ olvidar(); location.replace(data.redirect_url); return; }   // ya había dado permiso
-  $('app').textContent = a.nombre; $('destino').textContent = a.destino; $('local').hidden = !a.local; $('cuenta').textContent = session.user.email;
+  const ya = !data.authorization_id && data.redirect_url, a = quienEs(ya || data.redirect_uri, !!ya);
+  if (!a) return fin('No conocemos esta aplicación', 'Por seguridad solo se puede conectar Claude, ChatGPT, Cursor y las apps de tu ordenador. Si necesitas otra, escribe a info@simpliaspain.com.');
+  $('app').textContent = a.nombre; $('destino').textContent = a.destino; $('cuenta').textContent = session.user.email;
+  $('aviso').textContent = a.local ? 'Es una app de tu ordenador: acepta solo si la acabas de abrir tú.' : `Acepta solo si acabas de pulsar tú «Conectar» en ${a.nombre}. Si has llegado por un enlace que te han mandado, cancela: podría conectar tus datos a la cuenta de otra persona.`;
+  volverA = ya || '';   // ya le había dado permiso: aun así se pregunta, y si cancela no se le devuelve nada
   ver('permiso');
 }
 const olvidar = () => { try { sessionStorage.removeItem(PENDIENTE); } catch {} };
 const decidir = si => async () => {
+  if (volverA){ olvidar(); if (!si) return fin('No se ha conectado', 'Puedes cerrar esta página.'); fin('Listo, ya está conectado', 'Volviendo a tu asistente…'); location.href = volverA; return; }
   const { data, error } = await sb.auth.oauth[si ? 'approveAuthorization' : 'denyAuthorization'](ID, { skipBrowserRedirect: true });
-  if (error || !data?.redirect_url || !quienEs(data.redirect_url)) return fin('No se ha podido completar', 'Vuelve a tu asistente y pulsa otra vez «Conectar».');
+  if (error || !data?.redirect_url || !quienEs(data.redirect_url, true)) return fin('No se ha podido completar', 'Vuelve a tu asistente y pulsa otra vez «Conectar».');
   olvidar(); fin(si ? 'Listo, ya está conectado' : 'No se ha conectado', 'Volviendo a tu asistente…'); location.href = data.redirect_url;
 };
 $('aceptar').onclick = e => ocupado(e.currentTarget, decidir(true));
 $('cancelar').onclick = e => ocupado(e.currentTarget, decidir(false));
-$('otra').onclick = e => ocupado(e.currentTarget, async () => { await sb.auth.signOut({ scope: 'local' }); await seguir(); });
+$('otra').onclick = e => ocupado(e.currentTarget, async () => { await sb.auth.signOut({ scope: 'local' }); olvidar(); ID = null;
+  fin('Has salido de esta cuenta', 'Vuelve a tu asistente y pulsa otra vez «Conectar»: te pediremos con qué cuenta quieres entrar.'); });   // Supabase ata la petición a la primera cuenta que la abre
 
 async function apps(){
   const { data, error } = await sb.auth.oauth.listGrants(); ver('apps');
@@ -153,7 +162,7 @@ async function apps(){
   if (!data?.length){ $('apps-sub').textContent = 'Todavía no has conectado ninguno. Se conecta desde Claude o ChatGPT: te explicamos cómo en simpliaspain.com/mcp.'; return; }
   for (const g of data){
     const f = document.createElement('div'), t = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
-    f.className = 'app'; t.textContent = g.client?.name || 'Aplicación'; s.textContent = 'Desde el ' + new Date(g.granted_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); t.append(s);
+    f.className = 'app'; t.textContent = g.client?.name ? `Se presenta como «${g.client.name}»` : 'Aplicación sin nombre'; s.textContent = 'Desde el ' + new Date(g.granted_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); t.append(s);
     b.textContent = 'Quitar'; b.setAttribute('aria-label', 'Quitar ' + t.firstChild.textContent);
     b.onclick = () => ocupado(b, async () => { const r = await sb.auth.oauth.revokeGrant({ clientId: g.client.id }); if (r.error) return fallo('No se ha podido quitar. Inténtalo de nuevo.'); await apps(); });
     f.append(t, b); caja.append(f);
@@ -174,8 +183,9 @@ $('google').onclick = e => ocupado(e.currentTarget, async () => {
 
 (async () => {
   try {
-    if (q.get('code')){   // vuelta de Google
-      const { error } = await sb.auth.exchangeCodeForSession(q.get('code'));
+    const deGoogle = q.get('code') || q.get('error') || /[#&]error=/.test(location.hash);
+    if (deGoogle){   // vuelta de Google, también si se ha cancelado
+      const { error } = q.get('code') ? await sb.auth.exchangeCodeForSession(q.get('code')) : { error: true };
       try { ID ||= sessionStorage.getItem(PENDIENTE); } catch {}
       history.replaceState(null, '', location.pathname + (ID ? '?authorization_id=' + encodeURIComponent(ID) : ''));
       if (error){ await seguir(); return fallo('No se ha podido entrar con Google. Inténtalo de nuevo.'); }
