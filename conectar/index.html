@@ -5,7 +5,7 @@
 <!-- Conectar un asistente (Claude, ChatGPT…) con el panel (24/12/2026). Supabase trae aquí a la persona con
      ?authorization_id=… : entra con su cuenta, ve quién pide permiso y para qué, y decide. Sin ese dato, enseña
      las apps que ya tiene conectadas y deja quitarlas. Servidor: proyecto/mcp-simplia del repositorio de contexto. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://gwibsjohvfxasslcrxuq.supabase.co https://simpliaspain-n8n.mruvi8.easypanel.host; base-uri 'none'; form-action 'none'">
 <style id="sinmarco">html{display:none!important}</style>
 <script>if (window.self === window.top) document.getElementById('sinmarco').remove();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,74 +15,107 @@
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="/iconos/icono-96.png">
 <style>
-@font-face{font-family:Inter;src:url(/lib/inter/inter-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{--tinta:#0C0E12;--suave:#4D535B;--linea:#DFE0DC;--borde:#8A94A3;--azul:#0070E0;--azul-h:#005FC0;--aire:#E3EFFC;--fondo:#F6F7F5;--rojo:#B42318;--rojo-f:#FEF3F2}
+/* El mismo diseño que la entrada del panel (#login en index.html): colores, letra, tarjeta, campos y botones. Si cambia allí, cambia aquí. */
+@font-face{font-family:'Inter Variable';font-weight:100 900;font-display:swap;src:url(/lib/inter/inter-latin.woff2) format('woff2')}
+:root{--pulso:#0070E0;--pulso-texto:#0062C4;--tinta:#0C0F14;--suave:#434950;--gris:#62686F;--linea:#E6E7E3;--marco:#DFE0DC;--fondo:#F7F8F6}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--tinta);background:var(--fondo);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(24px,env(safe-area-inset-top)) 16px 40px}
-.marca{font-weight:700;font-size:20px;letter-spacing:-.02em;margin:0 0 24px}.marca b{color:#0080FF}
-main{width:100%;max-width:460px;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:clamp(22px,6vw,32px)}
-h1{font-size:25px;line-height:1.2;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
-p{color:var(--suave)}h1+p{margin-top:10px}
-h2{font-size:15px;font-weight:600;margin:22px 0 8px}
-ul{list-style:none;padding:0;display:grid;gap:8px}li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:15px}
-li svg{width:20px;height:20px;margin-top:2px}
-.quien{background:var(--fondo);border-radius:10px;padding:12px 14px;margin-top:18px;font-size:14px;color:var(--suave);overflow-wrap:anywhere}.quien b{color:var(--tinta);font-weight:600}
-label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
-input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--borde);border-radius:10px;min-height:46px}
-button{font:inherit;font-weight:600;min-height:46px;border-radius:10px;border:1px solid var(--linea);background:#fff;color:var(--tinta);padding:10px 16px;cursor:pointer}
-button:hover{background:var(--fondo)}button:disabled{opacity:.55;cursor:default}
-.p{background:var(--azul);border-color:var(--azul);color:#fff}.p:hover{background:var(--azul-h)}
-.bts{display:grid;gap:10px;margin-top:24px}.enl{border:0;background:none;color:#06C;padding:0;min-height:44px;font-weight:500;text-decoration:underline}
-:focus-visible{outline:3px solid #06C;outline-offset:2px}
-.ojo{color:var(--tinta);border:1px solid var(--borde);border-radius:10px;padding:11px 14px;margin-top:12px;font-size:14px}
-.mal{background:var(--rojo-f);color:var(--rojo);border-radius:10px;padding:11px 14px;margin-top:16px;font-size:15px}
-.app{display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--linea);padding:12px 0}.app span{font-size:14px;color:var(--suave);display:block}
-.o{text-align:center;font-size:14px;color:var(--suave);margin:16px 0 0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font:15px/1.5 'Inter Variable',system-ui,sans-serif;color:var(--tinta);background:#fff;-webkit-font-smoothing:antialiased;
+  min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(40px,env(safe-area-inset-top)) 24px 40px}
+.lwrap{display:grid;grid-template-columns:1fr 420px;gap:clamp(48px,7vw,110px);align-items:center;max-width:1060px;width:100%}
+.tit{font-size:clamp(36px,4.2vw,54px);line-height:1.2;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+.tit+p{margin-top:15px;max-width:34ch;color:var(--suave);line-height:1.6}
+main{min-width:0;border:1px solid var(--marco);border-radius:12px;padding:40px 32px}
+.marca{font-size:17px;line-height:20px;font-weight:700;letter-spacing:-.01em;text-align:center;margin-bottom:14px}.marca span{color:var(--pulso)}
+h1{font-size:24px;line-height:30px;letter-spacing:-.02em;font-weight:700;text-align:center;text-wrap:balance;margin-bottom:22px}
+.sub{color:var(--suave);text-align:center;margin:-10px 0 22px;overflow-wrap:anywhere}.sub b{color:var(--tinta);font-weight:600}
+.quien{font-size:14px}.quien b{display:inline-block;max-width:100%}.quien span{display:block}
+label,h2{display:block;font-size:13px;line-height:16px;font-weight:600;margin-bottom:8px}
+input{width:100%;font:inherit;line-height:normal;color:var(--tinta);background:#fff;padding:12px 16px;border:1.5px solid var(--linea);border-radius:8px;margin-bottom:16px;transition:border-color .15s ease}
+input:focus{border-color:var(--pulso)}
+.pwcaja{position:relative;margin-bottom:16px}.pwcaja input{padding-right:92px;margin:0}
+.vercontra{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--pulso-texto);font-size:14px;font-weight:600;padding:8px 10px;min-height:40px}
+.recordar{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--suave);min-height:40px;margin:-14px 0 6px;cursor:pointer}
+.recordar input{width:16px;height:16px;margin:0;padding:0;flex:none;accent-color:var(--pulso);cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+.btn{width:100%;background:var(--pulso);color:#fff;padding:14px 16px;min-height:51px;border-radius:8px;font-weight:700;margin-top:4px;transition:filter .15s ease}.btn:hover{filter:brightness(.94)}
+.btn.sec,.quitar{background:#fff;color:var(--tinta);border:1px solid var(--marco);margin-top:10px}.btn.sec:hover,.quitar:hover,.g-btn:hover{background:var(--fondo);filter:none}
+.quitar{flex:none;margin:0;border-radius:8px;font-size:14px;font-weight:600;padding:8px 14px;min-height:44px}
+.olvido{display:block;margin:14px auto 0;color:var(--pulso-texto);font-weight:600;text-decoration:underline;padding:8px;min-height:44px}
+.olvmsg{margin-top:6px;text-align:center}.olvmsg:empty{display:none}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:12px;border:1px solid var(--linea);font-weight:700;margin-bottom:16px}.g-btn svg{width:18px;height:18px}
+.g-o{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--gris);margin-bottom:16px}.g-o::before,.g-o::after{content:'';flex:1;height:1px;background:var(--linea)}
+:focus-visible{outline:2px solid var(--pulso);outline-offset:2px}
+.err{font-size:14px;color:#B42318;background:#FEF3F2;border:1px solid #F3B8B2;border-radius:8px;padding:12px 16px;margin-bottom:16px}
+ul{list-style:none;padding:0;display:grid;gap:6px;margin-bottom:18px}li{display:grid;grid-template-columns:18px 1fr;gap:10px;font-size:14px;color:var(--suave)}
+li svg{width:18px;height:18px;margin-top:1px}
+.ojo{font-size:14px;background:var(--fondo);border:1px solid var(--marco);border-radius:8px;padding:12px 16px;margin-bottom:12px}
+.nota{font-size:13px;color:var(--gris);margin-bottom:18px}
+.app{display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--linea);padding:12px 0;font-weight:600;overflow-wrap:anywhere}.app span{font-size:13px;font-weight:400;color:var(--gris);display:block}
+@media(max-width:900px){.lwrap{grid-template-columns:minmax(0,1fr);max-width:420px;gap:0}.izq{display:none}input{font-size:16px}}
+@media(max-width:360px){main{padding:32px 22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<p class="marca">Simplia<b>Spain</b></p>
+<div class="lwrap">
+<div class="izq">
+  <p class="tit">Tu panel en Claude y ChatGPT</p>
+  <p>Pregunta por tus leads y tus visitas sin abrir el panel.</p>
+</div>
 <main aria-live="polite">
-  <section id="v-espera"><p>Un momento…</p></section>
+  <div class="marca">Simplia<span>Spain</span></div>
+  <p class="err" id="mal" role="alert" hidden></p>
+  <section id="v-espera"><p class="sub" style="margin:0">Un momento…</p></section>
 
   <section id="v-entrar" hidden>
-    <h1>Entra con tu cuenta del panel</h1>
-    <p id="entrar-sub">Es la misma con la que entras en panel.simpliaspain.com.</p>
+    <h1 id="entrar-t">Entra con tu cuenta del panel</h1>
+    <div id="con-google" hidden>
+      <button type="button" class="g-btn" id="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar con Google</button>
+      <div class="g-o">o con tu correo</div>
+    </div>
     <form id="f-entrar">
-      <label for="correo">Correo</label><input id="correo" type="email" autocomplete="username" required>
-      <label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password" required>
-      <div class="bts"><button class="p">Entrar</button></div>
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" type="email" autocomplete="username" inputmode="email" placeholder="tu@empresa.com" required>
+      <label for="clave">Contraseña</label>
+      <div class="pwcaja"><input id="clave" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        <button type="button" class="vercontra" id="vercontra" aria-pressed="false" aria-controls="clave">Mostrar</button></div>
+      <label class="recordar" for="recordar" title="Desmárcala en un ordenador compartido: la sesión se cerrará al cerrar la pestaña."><input id="recordar" type="checkbox" checked> Mantener la sesión iniciada</label>
+      <button class="btn">Entrar</button>
+      <button type="button" class="olvido" id="olvido">¿Has olvidado la contraseña?</button>
+      <div class="olvmsg" id="olvmsg" role="status"></div>
     </form>
     <form id="f-codigo" hidden>
-      <label for="codigo">Código de tu app de verificación</label><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
-      <div class="bts"><button class="p">Comprobar</button></div>
+      <label for="codigo">Código de tu app de verificación</label>
+      <input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <button class="btn">Comprobar</button>
     </form>
-    <div id="con-google"><p class="o">o</p><div class="bts" style="margin-top:12px"><button type="button" id="google">Entrar con Google</button></div></div>
   </section>
 
   <section id="v-permiso" hidden>
-    <h1><span id="app"></span> quiere usar tu panel de Simplia</h1>
+    <h1><span id="app"></span> quiere usar tu panel</h1>
+    <p class="sub quien">Entras como <b id="cuenta"></b><span>Al aceptar vuelves a <b id="destino"></b></span></p>
     <h2>Podrá</h2>
     <ul id="si"></ul>
     <h2>No podrá</h2>
     <ul id="no"></ul>
-    <p class="quien">Entras como <b id="cuenta"></b>. Al aceptar vuelves a <b id="destino"></b>.</p>
     <p class="ojo" id="aviso"></p>
-    <p style="font-size:14px;margin-top:14px">Lo que consultes pasa por esa app y lo trata según sus condiciones. Lleva datos de tus leads: conéctala solo si tu empresa lo permite.</p>
-    <div class="bts"><button class="p" id="aceptar">Permitir</button><button id="cancelar">Cancelar</button></div>
-    <button class="enl" id="otra">Usar otra cuenta</button>
+    <p class="nota">Lo que consultes pasa por esa app y lo trata según sus condiciones. Lleva datos de tus leads: conéctala solo si tu empresa lo permite.</p>
+    <button class="btn" id="aceptar">Permitir</button>
+    <button class="btn sec" id="cancelar">Cancelar</button>
+    <button class="olvido" id="otra">Usar otra cuenta</button>
   </section>
 
   <section id="v-apps" hidden>
     <h1>Tus asistentes conectados</h1>
-    <p id="apps-sub">Quita los que ya no uses o no reconozcas: el nombre lo elige cada app. Al quitarlos, dejan de ver tu panel en cuanto caduca su sesión (normalmente, en menos de una hora).</p>
-    <div id="apps" style="margin-top:20px"></div>
+    <p class="sub" id="apps-sub">Quita los que ya no uses o no reconozcas: el nombre lo elige cada app. Al quitarlos, dejan de ver tu panel en cuanto caduca su sesión (normalmente, en menos de una hora).</p>
+    <div id="apps"></div>
   </section>
 
-  <section id="v-fin" hidden><h1 id="fin-t"></h1><p id="fin-p"></p></section>
-  <p class="mal" id="mal" role="alert" hidden></p>
+  <section id="v-fin" hidden><h1 id="fin-t"></h1><p class="sub" id="fin-p" style="margin-bottom:0"></p></section>
 </main>
+</div>
 
 <script src="/lib/supabase-js-2.117.3.js" integrity="sha256-1qXEQUpdTOZG2cHeIjqnBn0/9mTBU5T/63/P/HYzVKM="></script>
 <script>
@@ -90,9 +123,11 @@ button:hover{background:var(--fondo)}button:disabled{opacity:.55;cursor:default}
 const $ = id => document.getElementById(id);
 const SUPA_URL = 'https://gwibsjohvfxasslcrxuq.supabase.co', KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // La misma sesión que el panel: si ya está dentro, no vuelve a pedir la contraseña.
-const CLAVE_SESION = 'simplia-panel-sesion-produccion', PENDIENTE = 'simplia-conectar-pendiente';
+const CLAVE_SESION = 'simplia-panel-sesion-produccion', RECORDAR = 'simplia-panel-recordar-produccion', PENDIENTE = 'simplia-conectar-pendiente';
+const GOOGLE_ACTIVO = false;   // cerrado, como en la entrada del panel (GOOGLE_ACTIVO en index.html): abrir los dos a la vez
 const guardar = { getItem: k => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return null; } },
-  setItem: (k, v) => { try { (localStorage.getItem('simplia-panel-recordar-produccion') === '0' ? sessionStorage : localStorage).setItem(k, v); } catch {} },
+  // Como en el panel: se guarda en un sitio y se borra del otro, para no volver a encontrar la sesión de quien entró antes.
+  setItem: (k, v) => { try { const [si, no] = localStorage.getItem(RECORDAR) === '0' ? [sessionStorage, localStorage] : [localStorage, sessionStorage]; si.setItem(k, v); no.removeItem(k); } catch {} },
   removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} } };
 const sb = window.supabase.createClient(SUPA_URL, KEY, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: CLAVE_SESION, storage: guardar } });
 
@@ -110,11 +145,11 @@ function quienEs(uri, vuelta){
 }
 
 const VISTAS = ['espera', 'entrar', 'permiso', 'apps', 'fin'];
-const ver = v => { VISTAS.forEach(x => $('v-' + x).hidden = x !== v); fallo(''); };
+const ver = v => { VISTAS.forEach(x => $('v-' + x).hidden = x !== v); $('v-' + v).querySelector('h1')?.after($('mal')); fallo(''); };   // el error, debajo del título, como en el panel
 const fallo = t => { $('mal').textContent = t; $('mal').hidden = !t; };
 const fin = (t, p) => { ver('fin'); $('fin-t').textContent = t; $('fin-p').textContent = p; };
 const ocupado = async (b, fn) => { b.disabled = true; try { await fn(); } catch (e) { console.error(e); fallo('No hay conexión con el servidor. Inténtalo de nuevo.'); } finally { b.disabled = false; } };
-const icono = si => `<svg viewBox="0 0 20 20" fill="none" stroke="${si ? '#0070E0' : '#4D535B'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${si ? 'M4 10.5l4 4 8-9' : 'M5.5 5.5l9 9M14.5 5.5l-9 9'}"/></svg>`;
+const icono = si => `<svg viewBox="0 0 20 20" fill="none" stroke="${si ? '#0070E0' : '#62686F'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${si ? 'M4 10.5l4 4 8-9' : 'M5.5 5.5l9 9M14.5 5.5l-9 9'}"/></svg>`;
 const lista = (id, si, t) => $(id).innerHTML = t.map(x => `<li>${icono(si)}<span>${x}</span></li>`).join('');
 lista('si', true, ['Leer tus leads, conversaciones, visitas y notas', 'Cambiar la etapa de un lead y su siguiente paso', 'Añadir notas a su ficha']);
 lista('no', false, ['Enviar mensajes a nadie', 'Borrar datos', 'Tocar tu configuración, tu plan o tu equipo']);
@@ -126,10 +161,10 @@ if (ID) try { sessionStorage.setItem(PENDIENTE, ID); } catch {}
 
 async function seguir(){
   const { data: { session } } = await sb.auth.getSession();
-  if (!session){ $('f-entrar').hidden = $('con-google').hidden = false; $('f-codigo').hidden = true; ver('entrar'); return; }
+  if (!session){ $('entrar-t').textContent = 'Entra con tu cuenta del panel'; $('f-entrar').hidden = false; $('con-google').hidden = !GOOGLE_ACTIVO; $('f-codigo').hidden = true; ver('entrar'); return; }
   // Quien tenga segundo factor lo pone también aquí.
   const { data: n } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (n && n.nextLevel === 'aal2' && n.currentLevel !== 'aal2'){ ver('entrar'); $('f-entrar').hidden = $('con-google').hidden = true; $('f-codigo').hidden = false; $('codigo').focus(); return; }
+  if (n && n.nextLevel === 'aal2' && n.currentLevel !== 'aal2'){ ver('entrar'); $('entrar-t').textContent = 'Un paso más'; $('f-entrar').hidden = $('con-google').hidden = true; $('f-codigo').hidden = false; $('codigo').focus(); return; }
   return ID ? permiso(session) : apps();
 }
 let volverA = '';
@@ -163,17 +198,32 @@ async function apps(){
   for (const g of data){
     const f = document.createElement('div'), t = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
     f.className = 'app'; t.textContent = g.client?.name ? `Se presenta como «${g.client.name}»` : 'Aplicación sin nombre'; s.textContent = 'Desde el ' + new Date(g.granted_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); t.append(s);
-    b.textContent = 'Quitar'; b.setAttribute('aria-label', 'Quitar ' + t.firstChild.textContent);
+    b.className = 'quitar'; b.textContent = 'Quitar'; b.setAttribute('aria-label', 'Quitar ' + t.firstChild.textContent);
     b.onclick = () => ocupado(b, async () => { const r = await sb.auth.oauth.revokeGrant({ clientId: g.client.id }); if (r.error) return fallo('No se ha podido quitar. Inténtalo de nuevo.'); await apps(); });
     f.append(t, b); caja.append(f);
   }
 }
 
-$('f-entrar').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('button'), async () => {
+try { $('recordar').checked = localStorage.getItem(RECORDAR) !== '0'; } catch {}   // quien eligió no recordarla no tiene que volver a decirlo
+$('vercontra').onclick = e => { const ve = $('clave').type === 'password'; $('clave').type = ve ? 'text' : 'password'; e.currentTarget.textContent = ve ? 'Ocultar' : 'Mostrar'; e.currentTarget.setAttribute('aria-pressed', ve); };
+// El mismo flujo que la entrada del panel. La respuesta es siempre la misma, tenga cuenta el correo o no.
+$('olvido').onclick = async e => {
+  const b = e.currentTarget, m = $('olvmsg'), email = $('correo').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ m.textContent = 'Escribe arriba tu correo electrónico y vuelve a pulsar «¿Has olvidado la contraseña?».'; return $('correo').focus(); }
+  b.disabled = true; m.textContent = 'Un momento…';
+  try {
+    const r = await fetch('https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/recuperar', { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, base: location.origin + '/' }) });
+    if (!r.ok) throw new Error(r.status);
+    m.textContent = `Si ${email} tiene acceso al panel, en unos minutos te llegará un correo con un enlace para poner una contraseña nueva. Mira también en el correo no deseado. Después, vuelve a tu asistente y pulsa otra vez «Conectar».`;
+  } catch { m.textContent = 'No se ha podido pedir ahora. Revisa la conexión y vuelve a intentarlo en un momento.'; }
+  setTimeout(() => { b.disabled = false; }, 30000);
+};
+$('f-entrar').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('.btn'), async () => {
+  try { localStorage.setItem(RECORDAR, $('recordar').checked ? '1' : '0'); } catch {}   // antes de entrar: así la sesión se guarda ya donde toca
   const { error } = await sb.auth.signInWithPassword({ email: $('correo').value.trim(), password: $('clave').value });
   if (error) return fallo(/invalid/i.test(error.message) ? 'El correo o la contraseña no son correctos.' : 'No se ha podido entrar. Inténtalo de nuevo.');
   $('clave').value = ''; await seguir(); }); };
-$('f-codigo').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('button'), async () => {
+$('f-codigo').onsubmit = e => { e.preventDefault(); ocupado(e.submitter || e.target.querySelector('.btn'), async () => {
   const { data } = await sb.auth.mfa.listFactors(), f = data?.totp?.[0];
   const { error } = f ? await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: $('codigo').value.trim() }) : { error: true };
   $('codigo').value = ''; if (error) return fallo('Ese código no vale. Prueba con el siguiente.'); await seguir(); }); };
