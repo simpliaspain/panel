@@ -338,6 +338,12 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   const aviso = p.w.document.body.textContent;
   comprobar('al guardar dice lo que ha pasado', (o.correo ? /Guardado, pendiente de pasar a la hoja/ : /Guardado\. Tu asistente lo sabrá en unos segundos/).test(aviso));
   comprobar('la guarda y queda una', LLAMADAS.includes('mt_asistente_responder') && p.ev('cqPendientes().length') === 1, p.ev('cqPendientes().length'));
+  // Una lista pedida antes de guardar y que llega después no devuelve la pregunta a pendientes
+  p.ev("window.__rpc = supabase.rpc; window.__vieja = JSON.parse(JSON.stringify(CQ.d)); window.__quien = cqPendientes()[0].dato; supabase.rpc = (fn, x) => fn === 'mt_preguntas_por_responder' ? new Promise(r => { window.__tarde = r; }) : window.__rpc(fn, x); window.__carga = cqCargar(); cqVer(window.__quien)"); await espera(40);
+  p.$('#cq-r').value = 'Respuesta mientras carga.'; p.$('#cq-r').dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  p.$('#aj-preguntas [data-cq="guardar"]').click(); await espera(60); p.ev('window.__tarde({ data: window.__vieja, error: null })'); await espera(40);
+  comprobar('una lista que llega tarde no trae de vuelta lo ya contestado', p.ev('cqPendientes().some(d => d.dato === window.__quien)') === false && p.ev('cqListo()') === true, p.ev('JSON.stringify(cqPendientes())'));
+  p.ev('supabase.rpc = window.__rpc; CQ.d = window.__vieja; CQ.hechas--; cqPintar()');
   comprobar('si eligió no dar precios, se le dice', /no dar precios/.test(p.ev('cqGuardada({ ok: true, en_hoja: false, publicado: true, sin_precios: true })')));
   comprobar('sin aviso al momento, no promete segundos', /unos minutos/.test(p.ev("cqGuardada({ ok: true, en_hoja: false, publicado: false })")));
   comprobar('si no se sabe qué ha pasado, no dice que ya lo sabe', /pendiente/.test(p.ev('cqGuardada(null)')));

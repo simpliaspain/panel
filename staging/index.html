@@ -6541,7 +6541,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-25d · Planes: gratis hasta el 1 de enero para quien contrata antes, con la fecha y el importe del primer cobro';
+const VERSION = '2026-12-25g · Preguntas por responder: una pregunta ya contestada no vuelve a salir si la lista llega tarde';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -25321,8 +25321,9 @@ async function cqCargar(){
   if (CQ.de !== slug){ CQ.de = slug; CQ.d = null; }
   if (!CQ.d) CQ.estado = 'cargando';
   const p = supabase.rpc('mt_preguntas_por_responder', { p_slug: slug }).then(r => r, error => ({ error })).then(({ data, error }) => {
-    if (CQ.pidiendo?.p === p) CQ.pidiendo = null;
+    const vale = CQ.pidiendo?.p === p; if (vale) CQ.pidiendo = null;
     if (crSlug() !== slug) return false;   // se ha cambiado de empresa mientras cargaba
+    if (!vale) return cqListo();   // se pidió antes de guardar una respuesta: la traería otra vez como pendiente
     if (error || !data){ if (!CQ.d) CQ.estado = 'error'; return false; }
     CQ.d = data; CQ.estado = 'ok'; return true;
   });
@@ -25413,6 +25414,7 @@ async function cqGuardar(f, noDamos){
   if (crSlug() !== slug){ coAviso(fallo || (noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data)), false, 5000); return !fallo; }
   botones(false);
   if (fallo) return cqMal(dato, fallo);
+  CQ.pidiendo = null;   // la lista que venga de camino es de antes de guardar
   const viva = (CQ.d?.datos || []).find(x => x.dato === dato) || d;   // la lista ha podido llegar otra vez mientras tanto
   viva.estado = d.estado = noDamos ? 'no_damos' : 'respondido'; CQ.txt.delete(dato); CQ.preg.delete(dato); if (!noDamos) CQ.hechas++;
   crSonar('hecho'); coAviso(noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data), false, 5000);
@@ -25826,7 +25828,7 @@ const ASIS_ICO = {
 };
 const asisIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ASIS_ICO[k]}</svg>`;
 const ASIS_OPCIONES = [['hoy', '¿Qué tengo para hoy?'], ['visita', '¿Cuándo es la próxima visita?'], ['valor', '¿Cuánto ha traído el asistente?'], ['falta', 'Responder lo que le falta al asistente'], ['guia', 'Ver las guías de ayuda'], ['ir', '¿Qué puedo hacer en esta pantalla?']];
-// Los planes públicos no tienen «Puesta a punto» con preguntas: ven las guías; las empresas de siempre, solo si llevan Correo (de ahí salen).
+// Los planes públicos no tienen «Puesta a punto» con preguntas: ven las guías; las empresas de siempre, solo si les queda alguna por responder.
 const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver || cqPendientes().length > 0 : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
 /* 09/12 (usuario): «Pregúntame» hace de ayuda. Si la pregunta es de un tema con guía en la web, ofrece abrirla;
    si es un «cómo hago…» (ASIS_TEMAS), da los pasos aquí. Las guías: web /ayuda/<slug> (las mismas de «Ver guía»). */
