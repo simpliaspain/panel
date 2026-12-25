@@ -2319,7 +2319,6 @@
   .cr-link{background:none;border:0;padding:0;font:inherit;color:var(--pulso);cursor:pointer;text-decoration:underline}
   .co-carp .cr-nl{font-size:12px;font-weight:700;color:#fff;background:var(--pulso);border-radius:999px;padding:1px 7px;margin-left:auto}
   .co-carp .cr-nl + .cn{margin-left:6px}
-  .co-carp.cr-connl .co-cnomb{font-weight:700}
   .cr-cara{position:relative;overflow:hidden}
   .cr-cara img{position:absolute;inset:0;width:100%;height:100%;border-radius:999px;background:#fff;object-fit:contain;
                padding:18%;box-sizing:border-box;box-shadow:inset 0 0 0 1px var(--linea)}
@@ -2329,10 +2328,10 @@
      cabeceras en una sola línea, barra del correo arriba y letra del correo más pequeña. */
   .co-real .cr-carp{gap:10px;padding:7px 12px;font-size:14px;font-weight:500;color:var(--tinta)}
   .co-real .cr-carp .cr-ico{width:18px;height:18px;flex:none;color:var(--gris)}
-  .co-real .cr-carp.on{background:var(--aire);color:var(--profundo);font-weight:600}
+  /* 24/12 (usuario): el nombre, sin negrita aunque haya sin leer o esté elegida; lo dicen el número y el fondo. */
+  .co-real .cr-carp.on{background:var(--aire);color:var(--profundo)}
   .co-real .cr-carp.on .cr-ico{color:var(--pulso)}
   .co-real .cr-carp.sobre .cr-ico{color:#fff}
-  .co-real .cr-carp.cr-connl .co-cnomb{font-weight:700}
   .co-real .cr-carp .cr-nl{background:none;color:var(--pulso);padding:0;font-size:12px;font-weight:700;margin-left:auto;font-family:inherit}
   .co-real .cr-carp.sobre .cr-nl{color:#fff}
   .cr-cgrupo{margin:10px 4px 2px;padding:12px 8px 4px;border-top:1px solid var(--linea);font-size:12px;font-weight:700;
@@ -3299,12 +3298,21 @@ button.intg-t:active{transform:scale(.99)}
 .intg-volver svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .intg-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .intg-hero > .int-logo{width:64px;height:64px;border-radius:12px}
-.intg-tit{flex:1;min-width:0}
+.intg-tit{flex:1 1 150px;min-width:0}
 .intg-tit small{display:block;font-size:12px;font-weight:700;color:var(--gris);}
 .intg-tit h3{margin:2px 0 0;font-size:20px;letter-spacing:-.01em}
 .intg-q{max-width:62ch;margin:14px 0 4px;font-size:15px;line-height:1.55;color:var(--tinta-suave)}
 .intg-det .int-btns{margin-top:16px}
 .intg-det .btn.corto{margin:0}
+/* 24/12: dentro de la ficha, la tarjeta de la conexión va sin marco, nombre ni estado: ya están arriba */
+#vista .intg-det #cx-det{margin-top:16px}
+#vista .intg-det #cx-det > .panel{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.intg-det #cx-det .pl-concab > :is(h3,.pl-estado,.int-logo,.pl-conico){display:none}
+.intg-det #cx-det .pl-concab:has(> .cx-sw) > h3{display:block}
+.intg-det #cx-det .pl-concab:not(:has(> :is(.pl-verguia,.cx-sw))){display:none}
+.intg-det #cx-det .pl-concab:has(> .pl-verguia):not(:has(> .cx-sw)){float:right;margin:0 0 6px 18px}
+.intg-det #cx-det .pl-concab + .pco-buzon{border-top:0;margin-top:0;padding-top:0}
+.intg-det > .pl-meta{margin:16px 0 0;font-size:14px;max-width:640px}
 /* Portales en su pantalla: tarjetas con su logo */
 .int-tjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
 .int-tj{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border:1px solid var(--linea);border-radius:12px;background:var(--blanco)}
@@ -3946,8 +3954,6 @@ nav button[hidden]{display:none!important}
 .pl-volver{display:none;background:none;border:0;font:inherit;font-weight:700;color:var(--pulso-texto);padding:0 0 12px;cursor:pointer}
 
 /* Conexiones */
-.pl-cons{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 22px}
-.pl-conancha{grid-column:1/-1}
 .pl-concab{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .pl-concab h3{flex:1;margin:0}
 .pl-conico{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--aire);color:var(--profundo);flex:none}
@@ -3956,7 +3962,6 @@ nav button[hidden]{display:none!important}
 /* 05/12 (usuario: «recuadros mal ajustados y texto que se sale; más visual»): cabecera en rejilla (icono grande,
    título con todo el ancho, «Ver guía» arriba a la derecha y el estado debajo del título), tarjetas del mismo alto
    con los botones abajo, un color por canal y las que no van en el plan, apagadas y con candado. */
-.pl-cons{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:22px}
 /* 09/12 (usuario): «Hecho», «Bien» y los avisos en azul de marca, sin verde ni ámbar; el rojo, solo para errores.
    Latido y Correo no se tocan. */
 body:not([data-vista="latido"]):not([data-vista="correo"]) main{
@@ -3966,12 +3971,9 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) main{
    Latido y Correo, como estaban. */
 body:not([data-vista="latido"]):not([data-vista="correo"]) #vista :is(h1,h2,h3,p,li,small,b,span,dd,a,label){overflow-wrap:anywhere}
 body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{white-space:normal;max-width:100%;text-align:left}
-#vista :is(.pl-planes,.pl-cons,.pl-rejilla,.pl-chats) > *,#vista .pl-concab > *,#vista .crm-cab > *,#vista .cabpanel > *{min-width:0}
+#vista :is(.pl-planes,.pl-rejilla,.pl-chats) > *,#vista .pl-concab > *,#vista .crm-cab > *,#vista .cabpanel > *{min-width:0}
 /* 06s: el punto de «conectado» de arriba, en azul de marca */
 .vivo .dot{background:var(--pulso)}
-.pl-cons > .pl-con{margin:0;display:flex;flex-direction:column;min-width:0;padding:22px;transition:box-shadow .2s var(--ease-out),border-color .2s var(--ease-out)}
-.pl-cons > .pl-con:hover{border-color:var(--linea);box-shadow:var(--sombra-3)}
-.pl-cons > .pl-con > .acc:last-child{margin-top:auto;padding-top:14px}
 .pl-concab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ico tit guia" "ico est est";column-gap:12px;row-gap:4px;align-items:center;margin-bottom:14px}
 .pl-concab > .pl-conico{grid-area:ico;width:44px;height:44px;border-radius:12px}
 .pl-concab > .pl-conico svg{width:22px;height:22px}
@@ -3985,6 +3987,7 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .pl-centros li span{flex:1;min-width:0;display:flex;flex-direction:column}
 .pl-centros li small{font-size:13px;color:var(--gris)}
 .pl-centros li.apagado b{color:var(--gris)}
+.pl-centros li small.mal{color:var(--rojo-texto)}
 
 /* Plan y uso */
 .pl-pnombre{font-size:24px!important;letter-spacing:-.02em}
@@ -4387,8 +4390,6 @@ body.lateral #fallo{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 
 /* --- Conexiones: tarjetas iguales, iconos en un solo azul, lo avanzado plegado --- */
 body:not([data-vista="latido"]):not([data-vista="correo"]) .pl-con .pl-conico{background:var(--aire);color:var(--pulso)}
-.pl-cons > .pl-con{border:1px solid var(--pu-linea);border-radius:12px;box-shadow:none}
-.pl-cons > .pl-con:hover{box-shadow:none;border-color:var(--borde-fuerte)}
 /* --- Opciones de elegir una (WhatsApp, Tu equipo…): el círculo a su tamaño, junto a su texto, y la fila entera se pulsa --- */
 #vista .pp-opc input:is([type=radio],[type=checkbox]){width:18px;height:18px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--pulso)}
 #vista .pp-form .pp-opc{display:grid;gap:8px}
@@ -5020,9 +5021,7 @@ body nav.aj2-menu{border:0;background:none;padding:0;-webkit-mask-image:none;mas
 .pp-ico i{border:1.5px solid var(--borde-fuerte)}
 
 /* --- Conexiones --- */
-.pl-cons{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.pl-cons > .pl-con,.cx-lista{border-color:var(--marco)}
-.pl-cons > .pl-con:hover{border-color:var(--marco);box-shadow:none}
+.cx-lista{border-color:var(--marco)}
 .pco-pill,.pl-estado{font-weight:500;border-radius:6px;padding:2px 7px}
 #vista .btn:not(.ancho){font-size:14px;padding:0 16px;min-height:40px}
 
@@ -5122,7 +5121,6 @@ body nav.aj2-menu{border:0;background:none;padding:0;-webkit-mask-image:none;mas
 .tn-fila,.tn-cab{flex-wrap:wrap}
 .int-logo em{color:inherit}   /* la letra de reserva, si el logo no carga: salía azul sobre azul */
 .pl-enlace{font-size:14px}
-@media (min-width:1024px){.pl-cons:has(> .pl-conancha){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* quién lleva el lead: iniciales en gris */
 .crm-resp{background:var(--fondo-hueco);color:var(--tinta-suave)}
@@ -5370,6 +5368,7 @@ button.cq-q:hover b{color:var(--pulso-texto)}
 .cr-b.con{padding:0 12px;color:var(--azul-texto)}
 .cr-b.con:hover{background:var(--aire);color:var(--azul-texto)}
 .cr-selbar .cr-b{min-width:32px;height:32px}
+@media(min-width:821px){ .cr-barra .cr-b.solomov{display:none} }
 .cr-menuv{position:fixed;inset:0;z-index:1300}
 .cr-menu{position:fixed;width:280px;max-height:min(70vh,520px);overflow:auto;padding:6px;border:1px solid var(--marco);border-radius:12px;background:var(--blanco);box-shadow:0 12px 32px rgba(12,15,20,.14)}
 .cr-menut{padding:8px 10px 6px;font-size:12px;font-weight:700;color:var(--gris)}
@@ -5711,7 +5710,7 @@ html:has(#modal[style*="block"] .ch){overflow:hidden}
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=d612887013"></script>
+<script src="demo-datos.js?v=7f529ab73b"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -9545,10 +9544,6 @@ function plChatDetalle(c){
 // 03/12: debajo, lo que era Configuración › Integraciones (avisos, canales de entrada, calendario,
 // «Cuando alguien paga o firma» y «Tu software»). Lo pinta intPintar() del panel en #aj-int.
 const PL_INT_CAJA = '<div id="aj-int" class="int pl-int"><div class="esq esq-panel"></div></div>';
-async function plIntCargar(){
-  if (INT.datos && AJ_INT_SLUG === crSlug() && INT.estado === 'ok') intPintar();   // lo de antes, mientras llega lo nuevo
-  await intCargar();
-}
 // Llevar a un apartado de Conexiones (buscador de ajustes, Puesta a punto, Formularios).
 const CX_IR = { 'Canales de entrada': 'formularios', 'Calendario de visitas': 'agenda', Avisos: 'avisos' };
 async function plIrConexiones(sel){
@@ -9560,7 +9555,7 @@ async function plIrConexiones(sel){
   }
   // 18/12: en A medida las integraciones son una galería: se abre ya en lo pedido (su filtro o su detalle) y se lleva hasta ella
   const ir = !PL.ver && INT_IR[sel];
-  if (ir) Object.assign(INT, { slug: crSlug(), busca: '', form: null, ver: ir[0] === 'ver' ? ir[1] : null, filtro: ir[0] === 'filtro' ? ir[1] : INT.filtro });
+  if (ir){ intDe(crSlug()); Object.assign(INT, { busca: '', form: null, ver: ir[0] === 'ver' ? ir[1] : null, filtro: ir[0] === 'filtro' ? ir[1] : INT.filtro }); }
   await irA('conexiones');
   if (!sel) return;
   if (PL.ver) return cxElegir(CX_IR[sel] || sel);
@@ -9574,12 +9569,7 @@ async function plIrConexiones(sel){
    trae el plan y cómo está; a la derecha, lo que se pulsa. Lo que no va en el plan no sale. */
 async function plConexiones(silencioso){
   const turno = ++PL.turno, slug = PL.slug, cab = '<div class="crm-cab"><h2>Conexiones</h2></div>';
-  // Empresas sin plan público (A medida): solo las integraciones, como estaban en Configuración.
-  if (!PL.ver){
-    pintaEn(cab + '<div class="pl-cons">' + plCorreoTarjeta().replace('id="pco"', 'id="pco" data-am="1"') + plMetaTarjeta({ am: true }) + '</div>' + PL_INT_CAJA, silencioso);   // + «Conecta tu correo»
-    plSociosAm();   // 430: «Tus clientes» si su plan trae el pack y la lista no va por hoja (Coworking Demo)
-    return plIntCargar();
-  }
+  if (cxAm()) return plConexionesAm(cab, turno, silencioso);
   if (!silencioso) pintaEn(cab + esqueleto());
   const c = await cxCargar(slug);
   if (turno !== PL.turno || slug !== PL.slug || VISTA !== 'conexiones' || !c) return;
@@ -9589,6 +9579,22 @@ async function plConexiones(silencioso){
   pintaEn(`${cab}<div class="cx${PL.cxDet ? ' abierto' : ''}" id="cx"><div class="panel cx-lista" id="cx-lista">${cxListaHtml(filas)}</div>
     <div class="cx-lado"><button type="button" class="pp-volver cx-volver" data-pl="cxvolver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Conexiones</button><div id="cx-det"></div></div></div>`, silencioso);
   return cxDetPintar(silencioso);
+}
+/* 24/12: A medida (sin plan público), una sola galería. Cada ficha dice cómo está de verdad, con lo mismo que miran los planes,
+   y lleva dentro su conexión para hacerla sin pedirla. «Tus clientes» también, si lo lleva la empresa (430: no si su lista va
+   por hoja, como Coworking Demo). */
+const cxAm = () => !!PL.slug && !PL.ver;
+async function plConexionesAm(cab, turno, silencioso){
+  const slug = PL.slug, sigue = () => turno === PL.turno && slug === PL.slug && VISTA === 'conexiones';
+  const pinta = sil => { pintaEn(cab + PL_INT_CAJA, sil); intPintar(); };
+  const antes = !!PL.conex && PL.conexEn?.slug === slug && INT.slug === slug && INT.estado === 'ok';
+  if (!silencioso) antes ? pinta() : pintaEn(cab + PL_INT_CAJA);   // lo de antes, mientras llega lo nuevo
+  const c = await cxCargar(slug, silencioso);
+  if (!sigue() || !c) return;
+  if (!c.ok) return antes ? null : pintaEn(cab + plFallo(c), silencioso);
+  if (silencioso || !antes) return intNoPintar() ? intEstados() : pinta(true);
+  // Se está escribiendo algo: solo se ponen al día los estados
+  return intEscribiendo() ? intEstados() : intPintar();
 }
 // 15/12: lo que usan las tarjetas de conexión (en Conexiones de A medida o en la pantalla de cada canal)
 let CX_CARGA = 0;
@@ -9629,6 +9635,8 @@ let CX_T = 0;
 const cxTiene = id => !!$('#cx-det') && String(PL.cx || '').split('+').includes(id);
 const cxFresco = () => !!PL.conex && PL.conexEn?.slug === PL.slug && Date.now() - PL.conexEn.t < 300000;
 const cxDe = v => cxFilas().filter(f => CX_EN[v][0].split('+').includes(f.id));
+// ¿Está ya conectado? Los portales, aunque el correo falle: lo que ha llegado se tiene que poder ver.
+const cxYa = f => f.cl === 'ok' || f.id === 'portales' && !!f.cl;
 // Después de cambiar algo: Conexiones (A medida) o la tarjeta de la pantalla en la que se esté
 async function cxRefrescar(){
   if (VISTA === 'conexiones') return plConexiones(true);
@@ -9653,13 +9661,13 @@ async function cxIrA(v){
   }
   const f = cxDe(v);
   // Sin conectar: primero cómo conectarlo. La agenda, siempre como está (se abre con su botón).
-  if (v !== 'agenda' && f.length && !f.some(x => x.cl === 'ok')) return cxPintarEn(v);
+  if (v !== 'agenda' && f.length && !f.some(cxYa)) return cxPintarEn(v);
   return cxHost(v);
 }
 const cxBoton = v => cxEnPantallas() && PL.conex && cxDe(v).length
   ? `<button type="button" class="cbtn cx-ir" data-pl="cxabrir" data-v="${v}">${CX_EN[v][3]}</button>` : '';
 function cxPintarEn(v){
-  const [ids, titulo, volver] = CX_EN[v], hay = v === 'agenda' || cxDe(v).some(x => x.cl === 'ok');
+  const [ids, titulo, volver] = CX_EN[v], hay = v === 'agenda' || cxDe(v).some(cxYa);
   PL.cx = v === 'agenda' ? 'agenda' : (cxDe(v).map(f => f.id).join('+') || ids);
   pintaEn(`<div class="crm-cab"><h2>${titulo}</h2>${hay ? `<button type="button" class="cbtn" data-pl="cxcerrar" data-v="${v}">${volver}</button>` : ''}</div>
     <div class="cx-solo cx-en"><div id="cx-det"></div></div>`);
@@ -9688,33 +9696,50 @@ const cxIco = id => `<svg viewBox="0 0 24 24">${CX_ICO[id] || ''}</svg>`;
 function cxFilas(){
   const c = PL.conex, f = [];
   const pon = (id, g, t, [est, cl = '']) => f.push({ id, g, t, est, cl });
-  const ch = c.chat || {}, wa = c.whatsapp || {}, ag = c.agenda || {}, C = 'Canales', H = 'Herramientas';
-  const act = new Set(INT.datos?.entradas || []);
-  const pedidas = new Set((INT.datos?.integraciones || []).filter(i => i.tipo === 'solicitud').map(i => String(i.nombre || '').toLowerCase()));
-  const entradas = items => items.some(([k]) => act.has(k)) ? ['Activo', 'ok'] : items.some(([, n]) => pedidas.has(n.toLowerCase())) ? ['Pedido'] : ['Sin activar'];
-  if (ch.modulo) pon('chat', C, 'Chat web', !ch.hay ? ['Sin preparar'] : ch.interruptor === 'todos' ? (ch.detectado ? ['En tu web', 'ok'] : ['Falta ponerlo en tu web']) : ch.interruptor === 'pruebas' ? ['En pruebas'] : ['Apagado']);
-  if (wa.modulo) pon('wa', C, 'WhatsApp', wa.conectado ? [wa.numero ? telVer(wa.numero) : 'Conectado', 'ok'] : wa.pedido_en ? ['Pedido'] : ['Sin conectar']);
+  const wa = c.whatsapp || {}, ag = c.agenda || {}, C = 'Canales', H = 'Herramientas';
+  if (c.chat?.modulo) pon('chat', C, 'Chat web', cxChatEst());
+  if (wa.modulo) pon('wa', C, 'WhatsApp', cxWaEst());
   if (c.correo?.modulo) pon('correo', C, 'Correo', cxCorreoEst());
-  if (cxMod('formularios_web')) pon('formularios', C, 'Formularios', !PL.form?.claves?.length ? ['Sin conectar'] : PL.form.claves.some(x => x.leads) ? ['Conectado', 'ok'] : ['Falta probarlo']);
-  if (cxMod('formularios_ads') && PME.datos?.modulo !== false) pon('meta', C, 'Meta Ads', cxMetaEst());
-  if (cxMod('portales')) pon('portales', C, 'Portales', entradas(intGrupo('Portales')));
+  if (cxMod('formularios_web')) pon('formularios', C, 'Formularios', fwEstDe(PL.form?.claves || []));
+  if (cxMod('formularios_ads') && PME.datos?.modulo !== false) pon('meta', C, 'Meta Ads', intMetaEst());
+  if (cxMod('portales')) pon('portales', C, 'Portales', cxPortalesEst());
   if (ag.modulo) pon('agenda', H, 'Agenda de visitas', ag.usa_calcom ? ['Con Cal.com', 'ok'] : ag.modo === 'todos' ? ['Encendida', 'ok'] : ag.modo === 'pruebas' ? ['En pruebas'] : ['Apagada']);
   if (PL.socios){ const n = Number(PL.socios.socios?.total || 0); pon('clientes', H, 'Tus clientes', n ? [nf.format(n) + (n === 1 ? ' cliente' : ' clientes'), 'ok'] : ['Sin clientes']); }
   if (plCrmHtml(c, c.puede_cambiar)) pon('crm', H, 'CRM', PL.crm?.conexion || c.crm?.conectado ? ['Conectado', 'ok'] : PL.crm?.disponible ? ['Sin conectar'] : ['Muy pronto']);
   if (cxMod('integraciones')){
-    const n = (INT.datos?.integraciones || []).filter(i => INT_TIPOS[i.tipo] && i.activo).length;
-    pon('avisos', H, 'Avisos', n ? [n === 1 ? '1 aviso' : n + ' avisos', 'ok'] : ['Sin avisos']);
+    const xs = (INT.datos?.integraciones || []).filter(i => INT_TIPOS[i.tipo] && i.activo), n = xs.length;
+    pon('avisos', H, 'Avisos', !n ? ['Sin avisos'] : xs.some(intFalla) ? ['Falla', 'mal'] : !xs.some(i => i.ultimo_ok) ? ['Falta probarlo'] : [n === 1 ? '1 aviso' : n + ' avisos', 'ok']);
   }
   return f;
 }
+function cxChatEst(){
+  const ch = PL.conex?.chat || {};
+  return !ch.hay ? ['Sin preparar'] : ch.interruptor === 'todos' ? (ch.detectado ? ['En tu web', 'ok'] : ['Falta ponerlo en tu web']) : ch.interruptor === 'pruebas' ? ['En pruebas'] : ['Apagado'];
+}
+function cxWaEst(){
+  const wa = PL.conex?.whatsapp || {};
+  return wa.conectado ? [wa.numero ? telVer(wa.numero) : 'Conectado', 'ok'] : wa.pedido_en ? ['Pedido'] : ['Sin conectar'];
+}
+// 24/12 (SQL 698): los portales entran por el correo conectado. Con el buzón leyendo, están listos aunque aún no haya llegado ninguno.
+const CX_ESPERA = ['Comprobando…', 'Sin datos'];   // aún no se sabe: no se dice que falte nada
+const cxPortalAvisos = k => Number(INT.datos?.portales?.[k]?.n || 0);
+function cxPortalesEst(){
+  const [t, cl] = cxCorreoEst(), n = intGrupo('Portales').reduce((s, [k]) => s + cxPortalAvisos(k), 0);
+  return cl === 'mal' ? ['Revisa tu correo', 'mal'] : cl !== 'ok' ? [CX_ESPERA.includes(t) ? t : 'Necesita tu correo']
+    : [n ? nf.format(n) + (n === 1 ? ' aviso' : ' avisos') : 'Listo', 'ok'];
+}
 function cxCorreoEst(){
   const d = PCO.datos, bs = (d?.buzones || []).filter(b => b.tiene_clave);
-  if (!d?.ok) return PL.conex?.correo?.conectado ? ['Conectado', 'ok'] : ['Sin conectar'];
-  return !bs.length ? ['Sin conectar'] : bs.some(b => b.estado === 'error' || b.estado === 'bloqueado') ? ['Revisa la conexión', 'mal']
+  if (!d?.ok){   // no ha contestado su lectura: lo que diga la de Conexiones, que también sabe si el buzón falla
+    const c = PL.conex?.correo || {};
+    return !c.conectado ? [d ? 'Sin datos' : 'Sin conectar'] : c.estado === 'error' || c.estado === 'bloqueado' ? ['Revisa la conexión', 'mal'] : c.estado === 'comprobando' ? ['Comprobando…'] : ['Conectado', 'ok'];
+  }
+  return !bs.length ? ['Sin conectar'] : bs.every(b => b.estado === 'apagado') ? ['Apagado'] : bs.some(b => b.estado === 'error' || b.estado === 'bloqueado') ? ['Revisa la conexión', 'mal']
     : bs.some(b => b.estado === 'comprobando') ? ['Comprobando…'] : [bs.length === 1 ? bs[0].email : bs.length + ' buzones', 'ok'];
 }
 function cxMetaEst(){
   const ps = PME.datos?.paginas || [], ks = PME.datos?.claves || [];
+  if (PME.datos && !PME.datos.ok) return ['Sin datos'];
   return ps.some(p => p.estado === 'token_malo' || p.estado === 'sin_suscribir') ? ['Revisa la conexión', 'mal']
     : ps.some(p => p.estado === 'ok') || ks.length ? ['Conectado', 'ok'] : ['Sin conectar'];
 }
@@ -9723,7 +9748,11 @@ function cxListaHtml(filas){
     return x.length ? `<h4>${g}</h4>` + x.map(f => `<button type="button" class="cx-fila${f.id === PL.cx ? ' on' : ''}" data-pl="cx" data-c="${f.id}"${f.id === PL.cx ? ' aria-current="true"' : ''}>
       <span class="pl-conico" aria-hidden="true">${cxIco(f.id)}</span><b>${f.t}</b><small class="${f.cl}">${esc(f.est)}</small></button>`).join('') : ''; }).join('');
 }
-function cxListaPintar(){ const l = $('#cx-lista'); if (l && VISTA === 'conexiones' && PL.conex) l.innerHTML = cxListaHtml(cxFilas()); }
+function cxListaPintar(){
+  if (VISTA !== 'conexiones' || !PL.conex) return;
+  if (cxAm()) return intEstados();
+  const l = $('#cx-lista'); if (l) l.innerHTML = cxListaHtml(cxFilas());
+}
 function cxElegir(id){
   if (!$('#cx') || !PL.conex) return;
   if (!cxFilas().some(f => f.id === id)) return;
@@ -9756,17 +9785,20 @@ function cxDetHtml(id = PL.cx){
   const c = PL.conex, puede = c.puede_cambiar, ch = c.chat || {};
   switch (id){
     case 'chat': return cxPanel('Chat web', ch.detectado && ch.interruptor === 'todos' ? cxEst('En tu web', 'ok') : '',
-      !ch.hay ? '<p class="pl-meta">Escríbenos a info@simpliaspain.com y lo preparamos.</p>'
+      !ch.hay ? (cxAm() ? `<p class="pl-meta">Tu asistente contesta también a quien entra en tu web. Lo preparamos nosotros y luego solo pegas una línea.</p><div class="acc">${intPedirBtn('Chat web', 'Pedir el chat web', true)}</div>`
+        : '<p class="pl-meta">Escríbenos a info@simpliaspain.com y lo preparamos.</p>')
       : `<p class="pl-meta">${ch.detectado ? `Lo hemos visto en ${esc(String(ch.detectado.origen).replace(/^https?:\/\//, ''))} ${esc(desdeEntonces(ch.detectado.visto_en).txt)}.` : 'Pega una línea en tu web y tu asistente empieza a contestar.'}</p>
          <div class="acc"><button class="${ch.detectado ? 'cbtn' : 'btn corto'}" type="button" data-pl="irponer">${ch.detectado ? 'Ver la línea' : 'Ponlo en tu web'}</button></div>`, 'chat-web');
     case 'wa': return cxWaHtml();
     case 'correo': return pcoCaja(PCO.datos, c.correo);
     case 'formularios': return fwHtml();
+    // 24/12: en la galería (A medida), cada formulario en su ficha
+    case 'web': case 'google': case 'linkedin': case 'tiktok': case 'typeform': return PL.form?.ok ? fwCaja(id === 'google' ? 'google_ads' : id) : fwSin();
     case 'portales': return cxInt('portales');
     case 'meta': return pmeCaja(PME.datos);
-    case 'agenda': return plAgendaHtml(c.agenda, puede) + (c.agenda?.usa_calcom || (PL.agenda?.centros || []).length ? cxInt('calendario') : '');
+    case 'agenda': return plAgendaHtml(c.agenda, puede) + (!cxAm() && (c.agenda?.usa_calcom || (PL.agenda?.centros || []).length) ? cxInt('calendario') : '');   // en la galería, el calendario tiene su ficha
     case 'clientes': return plSociosHtml(puede);
-    case 'crm': return plCrmHtml(c, puede);
+    case 'crm': return cxAm() ? intCrmHtml(puede) : plCrmHtml(c, puede);
     case 'avisos': return cxInt('avisos');
   }
   return '';
@@ -9778,7 +9810,7 @@ function cxWaHtml(){
       : wa.pedido_en ? `<p class="pl-meta">Lo pediste el ${esc(plFecha(wa.pedido_en))}. Te escribimos para conectarlo.</p>
           ${PL.auto ? '<div class="acc"><button class="cbtn" type="button" data-pl="waver">Ver lo que enviaste</button></div>' : ''}`
       : `<p class="pl-meta">Lo conectamos nosotros con la cuenta de WhatsApp Business de tu empresa.</p>
-         ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : ''}`, 'whatsapp');
+         ${puede ? '<div class="acc"><button class="btn corto" type="button" data-pl="pedir" data-q="whatsapp">Quiero WhatsApp</button></div>' : '<p class="pl-meta">Lo pide quien administra la cuenta.</p>'}`, 'whatsapp');
 }
 // 06w: lo plegado sigue como lo dejó la persona al repintar. «toggle» no sube: se escucha en captura.
 document.addEventListener('toggle', e => { const d = e.target;
@@ -9800,7 +9832,8 @@ function plCrmHtml(c, puede){
 }
 function plAgendaHtml(ag, puede){
   if (ag.usa_calcom) return cxPanel('Agenda de visitas', cxEst('Con Cal.com', 'ok'), '<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p>', 'agenda');
-  const centros = PL.agenda?.centros || [], activos = centros.filter(x => x.activo).length;
+  if (!PL.agenda) return cxPanel('Agenda de visitas', cxEst('Sin datos'), '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>', 'agenda');
+  const centros = PL.agenda.centros || [], activos = centros.filter(x => x.activo).length;
   const tope = ag.tope_centros, lleno = tope != null && activos >= tope, encendida = ag.modo === 'todos';
   const estado = !puede || !activos ? cxEst(encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada', encendida ? 'ok' : '')
     : `<button class="cx-sw" type="button" role="switch" aria-checked="${encendida}" aria-label="${encendida ? 'Apagar' : 'Encender'} la agenda" data-pl="agenda" data-on="${encendida ? '0' : '1'}"><i></i></button>`;
@@ -9808,7 +9841,8 @@ function plAgendaHtml(ag, puede){
     ${plHorarioEnAgenda() ? `<div class="ag-eq"><span><b>Horario de tu equipo</b><small>${esc(horarioTexto(plHorEq()))}</small></span>
       ${puede ? '<button class="cbtn sec" type="button" data-pl="eqhor">Cambiar</button>' : ''}</div>` : ''}
     ${centros.length ? `<ul class="pl-centros">${centros.map(x => `<li class="${x.activo ? '' : 'apagado'}"><span><b>${esc(x.nombre)}</b>
-        <small>${esc([x.direccion, plHorarioResumen(x.horario), x.calendario ? 'calendario conectado' : '', x.activo ? '' : 'no da citas'].filter(Boolean).join(' · '))}</small></span>
+        <small>${esc([x.direccion, plHorarioResumen(x.horario), x.calendario && !x.calendario.error ? 'calendario conectado' : '', x.activo ? '' : 'no da citas'].filter(Boolean).join(' · '))}</small>
+        ${x.calendario?.error ? `<small class="mal">No podemos leer su calendario: ${esc(x.calendario.error)}. Vuelve a pegar su dirección en «Editar».</small>` : ''}</span>
         ${puede ? `<button class="cbtn sec" type="button" data-pl="centro" data-c="${esc(x.clave)}">Editar</button>` : ''}</li>`).join('')}</ul>` : ''}
     ${puede && !lleno && centros.length ? '<div class="acc"><button class="cbtn" type="button" data-pl="centro">Añadir centro</button></div>' : ''}
     ${puede && !lleno && !centros.length ? `<div class="ag-preg"><b>¿Ya usas un calendario para tus visitas?</b>
@@ -9830,34 +9864,58 @@ document.addEventListener('submit', function (e) {
   navigator.sendBeacon('${r.url}', d);
 }, true);
 <\/script>`;
+/* 24/12 (SQL 698): lo que no se conecta directamente entra con Zapier o Make y una clave propia de cada origen («via»).
+   d = de dónde salen; z y m = cómo se llama el primer paso en Zapier y en Make (comprobado el 24/12 en su documentación). */
+const FW_VIA = {
+  linkedin: { t: 'LinkedIn Ads', c: '#0A66C2', l: 'in', d: 'Quien rellena un formulario en tus anuncios de LinkedIn entra como lead y tu equipo recibe el aviso.', z: '«LinkedIn Ads» y «New Lead Gen Form Response (Sponsored content)»', m: '«LinkedIn Lead Forms» y «Watch Form Responses»' },
+  tiktok: { t: 'TikTok Ads', c: '#111111', l: 'T', d: 'Quien rellena un formulario en tus anuncios de TikTok entra como lead y tu equipo recibe el aviso.', z: '«TikTok Lead Generation» y «New Lead»', m: '«TikTok Lead Forms» y «Watch Leads» (TikTok te pide antes acceso a su API; con Zapier, no)' },
+  typeform: { t: 'Typeform', c: '#262627', l: 'T', d: 'Cada respuesta de tu formulario de Typeform entra como lead y tu equipo recibe el aviso.', z: '«Typeform» y «New Entry»', m: '«Typeform» y «Watch Responses»' }
+};
+// Las claves de una ficha. En la galería, las de LinkedIn, TikTok y Typeform van en la suya; en los planes, todas con las de la web.
+const fwClaves = k => (PL.form?.claves || []).filter(x => FW_VIA[k] ? x.via === k : (x.fuente || 'web') === k && !(x.via && cxAm()));
+// «En pruebas» (mt_meta_encender_formularios): en una cuenta a medida lo primero que entra lo revisamos nosotros. Se dice, como en Meta Ads.
+const fwEst = k => fwEstDe(fwClaves(k));
+const fwEstDe = ks => { const m = PL.form?.modo;
+  return !PL.form?.ok ? ['Sin datos'] : !ks.length ? ['Sin conectar'] : m === 'pruebas' ? ['En pruebas'] : m === 'apagado' ? ['Apagado']
+    : ks.some(x => x.leads) ? ['Conectado', 'ok'] : ['Falta probarlo']; };
+const fwNueva = () => PL.formNueva?.slug === PL.slug ? PL.formNueva : null;   // la clave recién creada, solo en su empresa
+const fwSin = () => cxPanel('Formularios', '', '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
 function fwCaja(k){
-  const d = PL.form, web = k === 'web', t = web ? 'Formulario de tu web' : 'Google Ads';
-  const ks = (d.claves || []).filter(x => (x.fuente || 'web') === k), n = PL.formNueva?.fuente === k ? PL.formNueva : null;
+  const d = PL.form, web = k === 'web', via = FW_VIA[k], t = via ? via.t : web ? 'Formulario de tu web' : 'Google Ads';
+  const ks = fwClaves(k), n = fwNueva()?.fuente === k ? PL.formNueva : null;
+  const modo = !ks.length ? '' : d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento, lo que entra por aquí nos llega a nosotros y no sale en tus leads. Te escribimos en cuanto te llegue a ti.</p>'
+    : d.modo === 'apagado' ? '<p class="pco-nota">Ahora mismo está apagado y no entra nada. Escríbenos a info@simpliaspain.com y lo encendemos.</p>' : '';
+  const llega = `<p class="pl-meta">${d.modo === 'pruebas' ? 'En unos segundos nos llega a nosotros. Aún no sale en tu panel.' : 'En unos segundos te llega el aviso y sale en «Formularios».'}</p>`;
   const paso = (i, tit, cuerpo = '') => `<div class="fw-paso"><i>${i}</i><b>${tit}</b>${cuerpo ? `<div>${cuerpo}</div>` : ''}</div>`;
   const dato = (id, et, val) => `<div class="fw-dato"><span>${et}</span><div><input id="${id}" readonly value="${esc(val)}" aria-label="${et}"><button class="cbtn" type="button" data-fw="copiar" data-c="${id}">Copiar</button></div></div>`;
-  const pasos = !n ? '' : web
+  const pasos = !n ? '' : via
+    ? paso(1, 'En Zapier o Make, empieza por tu formulario', `<p class="pl-meta">En Zapier elige ${via.z}. En Make, ${via.m}.</p>`)
+      + paso(2, 'Después, añade el envío a tu panel', `<p class="pl-meta">En Zapier, «Webhooks by Zapier» y «POST». En Make, «HTTP» y «Make a request», con el método POST y el contenido «application/x-www-form-urlencoded». Pega esta dirección:</p>` + dato('fw-url', 'URL', n.url))
+      + paso(3, 'Manda estos campos', `<p class="pl-meta"><b>clave</b> (la de abajo), <b>nombre</b>, <b>email</b>, <b>telefono</b> y <b>mensaje</b>. Escríbelos así, en minúsculas. Hace falta el correo o el teléfono. Lo demás que preguntes (empresa, cargo…), júntalo en «mensaje» para que salga en el aviso.</p>` + dato('fw-clave', 'Clave', n.clave))
+      + paso(4, 'Rellena tu formulario para probar', llega)
+    : web
     ? paso(1, 'Copia este código', `<pre class="fw-cod">${esc(fwCodigo(n))}</pre>
         <div class="acc"><button class="btn corto" type="button" data-fw="copiar">Copiar el código</button>
           <a class="cbtn" href="mailto:?subject=${encodeURIComponent('Conectar los formularios de nuestra web')}&body=${encodeURIComponent('Hola:\n\n¿Puedes pegar este código en nuestra web, justo antes de </body>, en todas las páginas? Con él, los formularios de contacto llegan también a nuestro panel.\n\n' + fwCodigo(n) + '\n\nGracias.')}">Enviárselo a quien lleva mi web</a></div>`)
       + paso(2, 'Pégalo en tu web, justo antes de &lt;/body&gt;', '<p class="pl-meta">Como la línea del chat. Vale para todos los formularios que ya tienes.</p>')
-      + paso(3, 'Rellena un formulario para probar', '<p class="pl-meta">En unos segundos te llega el aviso y sale en «Formularios».</p>')
+      + paso(3, 'Rellena un formulario para probar', llega)
     : paso(1, 'En Google Ads, abre tu anuncio con formulario', '<p class="pl-meta">Busca «Exportar clientes potenciales» y, dentro, «Integración con webhook».</p>')
       + paso(2, 'Pega estos dos datos', dato('fw-url', 'URL del webhook', n.url) + dato('fw-clave', 'Clave', n.clave))
       + paso(3, 'Pulsa «Enviar datos de prueba»', '<p class="pl-meta">Si Google dice que ha ido bien, ya está.</p>');
-  const lista = !ks.length ? '' : `<ul class="fw-lista">${ks.map(x => `<li><span><b>Clave acabada en ${esc(x.acaba_en || '…')}</b><small>${x.leads ? (x.leads === 1 ? '1 lead' : plMil(x.leads) + ' leads') + ', el último ' + esc(desdeEntonces(x.ultimo_lead_en).txt) : 'Aún no ha llegado ningún lead'}</small></span>
+  const lista = !ks.length ? '' : `<ul class="fw-lista">${ks.map(x => `<li><span><b>${!via && x.via ? esc(FW_VIA[x.via]?.t || x.via) + ' · c' : 'C'}lave acabada en ${esc(x.acaba_en || '…')}</b><small>${x.leads ? (x.leads === 1 ? '1 lead' : plMil(x.leads) + ' leads') + ', el último ' + esc(desdeEntonces(x.ultimo_lead_en).txt) : 'Aún no ha llegado ningún lead'}</small></span>
       ${d.puede ? `<div class="fw-acc"><button class="cbtn" type="button" data-fw="probar" data-id="${esc(x.canal_id)}">Mandar un lead de prueba</button>
         <button class="cbtn sec" type="button" data-fw="quitar" data-id="${esc(x.canal_id)}">Quitar</button></div>` : ''}</li>`).join('')}</ul>`;
   const boton = !d.puede ? (ks.length ? '' : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>') : n || ks.length >= 3 ? ''
     : ks.length ? `<div class="acc"><button class="cbtn" type="button" data-fw="crear" data-k="${k}">Conectar otro</button></div>`
-    : `<div class="acc"><button class="btn corto fw-con" type="button" data-fw="crear" data-k="${k}">Conectar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="fw-cuanto">3 pasos · unos 2 minutos</span></div>`;
-  return cxPanel(t, !ks.length ? (n ? '' : cxEst('Aún no conectado', 'nada')) : ks.some(x => x.leads) ? cxEst('Conectado', 'ok') : cxEst('Falta probarlo'), `<p class="pl-meta">${web ? 'Quien rellena un formulario en tu web entra como lead y tu equipo recibe el aviso.' : 'Los formularios de tus anuncios de Google entran como leads y tu equipo recibe el aviso.'}</p>${pasos}${
-    n ? '<p class="pv-nota" style="display:flex;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--tinta-suave)">' + PV_ICO.info + '<span>Cópialo ahora: por seguridad no lo volvemos a enseñar. Si lo pierdes, quita esta clave y crea otra.</span></p>' : ''}${lista}${boton}`, web ? 'formularios' : '', web ? intLogo('', 'W', 'web') : intLogo('#4285F4', 'G', 'google'));
+    : `<div class="acc"><button class="btn corto fw-con" type="button" data-fw="crear" data-k="${k}">Conectar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="fw-cuanto">${via ? 'Con tu cuenta de Zapier o Make' : '3 pasos · unos 2 minutos'}</span></div>`;
+  return cxPanel(t, !ks.length ? (n ? '' : cxEst('Aún no conectado', 'nada')) : cxEst(...fwEst(k)), `<p class="pl-meta">${via ? via.d : web ? 'Quien rellena un formulario en tu web entra como lead y tu equipo recibe el aviso.' : 'Los formularios de tus anuncios de Google entran como leads y tu equipo recibe el aviso.'}</p>${modo}${pasos}${
+    n ? '<p class="pv-nota" style="display:flex;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--tinta-suave)">' + PV_ICO.info + '<span>Cópialo ahora: por seguridad no lo volvemos a enseñar. Si lo pierdes, quita esta clave y crea otra.</span></p>' : ''}${lista}${boton}`, web ? 'formularios' : '', via ? intLogo(via.c, via.l, k) : web ? intLogo('', 'W', 'web') : intLogo('#4285F4', 'G', 'google'));
 }
 function fwHtml(){
-  if (!PL.form?.ok) return cxPanel('Formularios', '', '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
+  if (!PL.form?.ok) return fwSin();
   // 18/12: sin nada conectado, una entrada clara arriba (qué se consigue) en vez de tres cajas iguales
   const ads = cxMod('formularios_ads'), pm = PME.datos || {};
-  const nada = !(PL.form.claves || []).length && !PL.formNueva && !(pm.paginas || []).some(p => p.estado === 'ok') && !(pm.claves || []).length;
+  const nada = !(PL.form.claves || []).length && !fwNueva() && !(pm.paginas || []).some(p => p.estado === 'ok') && !(pm.claves || []).length;
   const hero = !nada ? '' : `<div class="fw-hero"><div class="fw-hero-logos" aria-hidden="true">${intLogo('', 'W', 'web')}${ads ? intLogo('#4285F4', 'G', 'google') + intLogo('#0866FF', 'M', 'meta') : ''}</div>
     <h3>Recibe aquí todos tus formularios</h3>
     <p>Cada persona que rellena un formulario de tu web${ads ? ' o de tus anuncios' : ''} entra en tu panel como lead, y tu equipo recibe el aviso al momento.</p></div>`;
@@ -9866,25 +9924,29 @@ function fwHtml(){
 async function fwCargar(){
   const slug = PL.slug, r = await plRpc('mt_panel_formulario_estado', { p_slug: slug });
   if (slug !== PL.slug) return;
-  PL.form = r; cxListaPintar();
-  if (cxTiene('formularios')) cxDetPintar();
+  if (r.ok || !fwNueva() || !PL.form?.ok) PL.form = r;   // con una clave recién creada en pantalla, un fallo al leer no la borra: no se vuelve a enseñar
+  cxListaPintar();
+  if (['formularios', 'web', 'google', ...Object.keys(FW_VIA)].some(cxTiene)) cxDetPintar();
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest?.('[data-fw]'); if (!b || b.disabled) return;
   const a = b.dataset.fw;
   if (a === 'copiar'){
     const i = b.dataset.c && document.getElementById(b.dataset.c), t = b.textContent;
-    try { await navigator.clipboard.writeText(i ? i.value : fwCodigo(PL.formNueva)); b.textContent = 'Copiado'; setTimeout(() => { if (b.isConnected) b.textContent = t; }, 1800); }
+    try { await navigator.clipboard.writeText(i ? i.value : fwCodigo(fwNueva())); b.textContent = 'Copiado'; setTimeout(() => { if (b.isConnected) b.textContent = t; }, 1800); }
     catch { if (i) i.select(); coAviso('Selecciónalo y cópialo con Ctrl+C.'); }
     return;
   }
   if (a === 'crear'){
     b.disabled = true;
-    const r = await plRpc('mt_panel_formulario_clave', { p_slug: PL.slug, p_fuente: b.dataset.k });
+    const slug = PL.slug, r = await plRpc('mt_panel_formulario_clave', { p_slug: slug, p_fuente: b.dataset.k });
     if (b.isConnected) b.disabled = false;
+    if (slug !== PL.slug) return;
     if (!r.ok) return coAviso(r.mensaje || 'No se ha podido conectar. Inténtalo en un momento.');
     ph('formulario_conectado', { fuente: b.dataset.k });
-    PL.formNueva = { fuente: b.dataset.k, clave: r.clave, url: r.url };
+    const k = b.dataset.k, via = !!FW_VIA[k];
+    PL.formNueva = { slug, fuente: k, clave: r.clave, url: r.url };
+    if (PL.form?.ok) PL.form = { ...PL.form, claves: [...(PL.form.claves || []), { canal_id: r.canal_id, fuente: via ? 'web' : k, via: via ? k : null, acaba_en: String(r.clave || '').slice(-4), leads: 0 }] };
     return fwCargar();
   }
   // 15/12 (parte C, SQL 580): un lead de prueba, como si alguien rellenara el formulario. Entra en Leads y avisa al equipo.
@@ -9894,6 +9956,7 @@ document.addEventListener('click', async e => {
     if (b.isConnected) b.disabled = false;
     if (!r.ok) return coAviso(r.mensaje || 'No se ha podido mandar la prueba. Inténtalo en un momento.');
     coAviso(r.repetido ? 'Ya habías mandado una prueba hace un momento: espera un minuto para mandar otra.'
+      : r.prueba ? 'Lead de prueba mandado. De momento nos llega a nosotros; aún no sale en tu panel.'
       : r.avisar ? 'Lead de prueba mandado. Ya está en Leads y el aviso le llegará a tu equipo en unos minutos.'
       : r.motivo === 'sin_destinatarios' ? 'Lead de prueba mandado y ya está en Leads. No hay a quién avisar: pon los correos de tu equipo en Configuración › Avisos.'
       : 'Lead de prueba mandado. Ya está en Leads.');
@@ -10170,7 +10233,7 @@ const PL_ERR_SOCIOS = { sin_acceso: 'No tienes acceso a este cliente.', sin_perm
 function plSociosHtml(puede){
   const s = PL.socios; if (!s || s.plan?.socios !== true) return '';
   const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
-  return `<div class="panel pl-con pl-conancha" data-canal="socios"><div class="pl-concab"><h3>Tus clientes</h3>
+  return `<div class="panel pl-con" data-canal="socios"><div class="pl-concab"><h3>Tus clientes</h3>
       ${n ? cxEst(nf.format(n) + (n === 1 ? ' cliente' : ' clientes'), 'ok') : ''}${plGuia('excel-clientes')}</div>
     <p class="pl-meta">${ult ? `Última carga el ${esc(plFecha(ult.en))}${ult.archivo ? ' · ' + esc(ult.archivo) : ''}.` : 'Sube a tus clientes con un Excel para felicitarles y pedirles una reseña.'}</p>
     <div class="acc">${puede ? `<button class="btn corto" type="button" data-pl="socios">Subir Excel</button>
@@ -10193,7 +10256,7 @@ function plSociosAjHtml(s, puede){
   const nota = !abierto ? '<p class="pl-aviso">De momento lo encendemos nosotros contigo: escríbenos a info@simpliaspain.com.</p>'
     : !puede ? '<p class="pl-meta">Solo quien administra la cuenta puede cambiar esto.</p>' : '';
   // WhatsApp: qué falta (si falta algo, solo correo)
-  const waFalta = [!wa.canal && 'conectar tu WhatsApp (en esta misma página)',
+  const waFalta = [!wa.canal && 'conectar tu WhatsApp',
     !(wa.plantilla && wa.aprobada) && 'que Meta apruebe el mensaje de cumpleaños (escríbenos y lo pedimos)'].filter(Boolean);
   const posibles = Number(so.whatsapp_posibles || 0);
   const whatsapp = waFalta.length
@@ -10245,7 +10308,8 @@ async function plSociosGuardar(b){
   if (!Object.keys(aj).length) return coAviso('No hay cambios que guardar.');
   PL.ocupado = true; b.disabled = true;
   try {
-    const r = await plRpc('mt_panel_socios_ajustes', { p_slug: PL.slug, p_ajustes: aj });
+    const slug = PL.slug, r = await plRpc('mt_panel_socios_ajustes', { p_slug: slug, p_ajustes: aj });
+    if (slug !== PL.slug) return;   // se ha cambiado de empresa mientras contestaba
     if (!r.ok){
       const txt = r.error === 'ajustes_no_validos' ? (r.errores || []).map(e => e.problema).join(' ')
         : r.error === 'autoservicio_apagado' ? 'De momento lo activamos nosotros: escríbenos a info@simpliaspain.com.'
@@ -10257,17 +10321,6 @@ async function plSociosGuardar(b){
     coAviso('Guardado.');
     cxRefrescar();
   } finally { PL.ocupado = false; if (b.isConnected) b.disabled = false; }
-}
-// Empresas A medida (sin plan público): la tarjeta, si su plan trae el pack y su lista no la lleva Simplia con una hoja.
-async function plSociosAm(){
-  const slug = PL.slug;
-  const so = await plRpc('mt_panel_socios_estado', { p_slug: slug });
-  if (PL.slug !== slug || VISTA !== 'conexiones' || PL.ver) return;
-  PL.socios = so.ok && so.plan?.socios === true && so.fuente !== 'hoja' ? so : null;
-  if (!PL.socios || $('#pl-socaj')) return;
-  let cons = $('#vista .pl-cons');
-  if (!cons){ cons = document.createElement('div'); cons.className = 'pl-cons'; $('#vista .crm-cab')?.after(cons); }
-  cons?.insertAdjacentHTML('beforeend', plSociosHtml(veEscritura()));
 }
 async function plSociosElegido(input){
   const f = input.files?.[0]; input.value = '';
@@ -10457,10 +10510,11 @@ const PL_PLAN_CAB = '<div class="crm-cab"><h2>Plan y uso</h2></div>';
    las pinta la web, en /planes-panel, con el mismo componente que /precios (web: components/precios/Planes.tsx). Aquí solo
    se le dice qué plan tiene el cliente, lo que le queda y qué botones puede pulsar; cobrar y cambiar sigue siendo cosa de
    plMejorar y plPortal. Si la página no responde, las tarjetas de antes (planes.json). */
-// 24/12 (usuario: precios nuevos «por ahora en staging»): aquí las tarjetas salen de staging/planes/, la copia de prueba que
-// monta la web (rama prueba-precios, vista-panel/). El panel real sigue leyendo /planes-panel de la web. Al llevar esto a la
-// raíz: PL_MARCO_DE = PL_PLANES_URL.replace('/planes.json', '') y PL_MARCO_URL = PL_MARCO_DE + '/planes-panel', como estaba.
-const PL_MARCO_DE = location.origin, PL_MARCO_URL = '/staging/planes/';
+// 24/12 (usuario: precios nuevos «por ahora en staging»): en staging las tarjetas salen de staging/planes/, la copia de prueba
+// que monta la web (rama prueba-precios, vista-panel/). La raíz lee /planes-panel de la web, con los precios de siempre.
+const PL_MARCO_PRUEBA = ENTORNO_SESION === 'staging';
+const PL_MARCO_DE = PL_MARCO_PRUEBA ? location.origin : PL_PLANES_URL.replace('/planes.json', '');
+const PL_MARCO_URL = PL_MARCO_PRUEBA ? '/staging/planes/' : PL_MARCO_DE + '/planes-panel';
 const PL_MARCO_ID = { gratis: 'gratis', centro: 'centro', red: 'red', a_medida: 'medida' };
 const plMarcoVa = () => !!PL_WEB && !(PL.marcoFallo && Date.now() - PL.marcoFallo < 5 * 60e3);
 function plPlanPintar(silencioso){
@@ -11146,7 +11200,7 @@ async function plCrmCargar(slug){
 
 function plCrmTarjeta({ puede, datos, est }){
   const d = datos, c = d?.conexion;
-  const caja = (estado, cuerpo) => `<div class="panel pl-con pl-conancha ccr" id="ccr"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ccrIco}</span><h3>CRM</h3>${estado}</div>${cuerpo}</div>`;
+  const caja = (estado, cuerpo) => `<div class="panel pl-con ccr" id="ccr"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ccrIco}</span><h3>CRM</h3>${estado}</div>${cuerpo}</div>`;
   if (!d) return caja(est('Sin datos'), '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
   if (!d.modulo) return '';
   if (!d.disponible) return caja(est('Muy pronto'), '<p class="pl-meta">Cada lead nuevo irá solo a tu CRM: HubSpot, Pipedrive, Zapier o Make.</p>');
@@ -11209,7 +11263,7 @@ function ccrVentana(tipo){
       <input id="ccr-token" type="password" autocomplete="off" spellcheck="false" maxlength="500" placeholder="${c?.token_pista ? '····' + esc(c.token_pista) : 'Pega aquí el token'}">
       <p class="pl-meta">${ayuda}</p>`;
   let cuerpo = '';
-  if (tipo === 'hubspot') cuerpo = token(`En HubSpot: <b>Configuración › Integraciones › Claves de servicio</b> (o «Aplicaciones privadas» si tu cuenta aún las tiene). Crea una clave con permisos para leer y escribir <b>contactos</b> y <b>negocios</b>, y cópiala.`)
+  if (tipo === 'hubspot') cuerpo = token(`En HubSpot: <b>Desarrollo › Claves › Claves de servicio</b> (si no lo ves, en Configuración › Integraciones). Crea una clave con estos cuatro permisos y cópiala: <b>crm.objects.contacts.read</b>, <b>crm.objects.contacts.write</b>, <b>crm.objects.deals.read</b> y <b>crm.objects.deals.write</b>.`)
     + `<label class="pl-casilla"><input type="checkbox" id="ccr-negocio" ${op.negocio ? 'checked' : ''}> Crear también un negocio por cada lead</label>
        <div id="ccr-op" ${op.negocio ? '' : 'hidden'}>${pipes.length ? selPipe(op.pipeline) : '<p class="pl-meta">Guarda el token y, cuando se haya comprobado, vuelve aquí para elegir la etapa del negocio.</p>'}</div>`;
   else if (tipo === 'pipedrive') cuerpo = token('En Pipedrive: tu nombre (arriba a la derecha) › <b>Preferencias personales › API</b>. Copia tu token personal.')
@@ -11254,7 +11308,8 @@ async function ccrGuardar(b){
     if (!$('#ccr-pipe')) { if (tipo === 'hubspot') datos.opciones.negocio = false; else if (datos.opciones.crear === 'trato') datos.opciones.crear = 'persona'; }
   }
   b.disabled = true;
-  const r = await plRpc('mt_crm_guardar', { p_slug: PL.slug, p_datos: datos });
+  const slug = PL.slug, r = await plRpc('mt_crm_guardar', { p_slug: slug, p_datos: datos });
+  if (slug !== PL.slug) return;   // se ha cambiado de empresa mientras contestaba
   if ($('#ccr-token')) $('#ccr-token').value = '';
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje && r.error === 'opciones_no_validas' ? r.mensaje : CCR_ERR[r.error] || r.mensaje || 'No se ha podido guardar.'); }
   PL.crm = r; cerrar();
@@ -11265,7 +11320,8 @@ async function ccrGuardar(b){
 }
 async function ccrProbar(b){
   if (b) b.disabled = true;
-  const r = await plRpc('mt_crm_probar', { p_slug: PL.slug });
+  const slug = PL.slug, r = await plRpc('mt_crm_probar', { p_slug: slug });
+  if (slug !== PL.slug) return;
   if (!r.ok){ if (b) b.disabled = false; return coAviso(CCR_ERR[r.error] || r.mensaje || 'No se ha podido probar.'); }
   coAviso('Enviando un lead de prueba…');
   const id = String(r.id);
@@ -11275,11 +11331,12 @@ async function ccrProbar(b){
 }
 // Pregunta cada 2 s (hasta 45 s) hasta que «listo» se cumple; luego avisa y repinta.
 async function ccrEsperar(listo, fallo, bienTxt){
-  const turno = ++CCR.esperando;
+  const turno = ++CCR.esperando, slug = PL.slug;
   for (let i = 0; i < 23; i++){
     await new Promise(r => setTimeout(r, 2000));
-    if (turno !== CCR.esperando) return;
-    const x = await plCrmCargar(PL.slug);
+    if (turno !== CCR.esperando || slug !== PL.slug) return;
+    const x = await plCrmCargar(slug);
+    if (slug !== PL.slug) return;
     if (!x) continue;
     PL.crm = x;
     if (listo(x)){ const f = fallo(x); coAviso(f ? 'No ha salido bien: ' + f : bienTxt); return ccrRepintar(); }
@@ -11288,6 +11345,7 @@ async function ccrEsperar(listo, fallo, bienTxt){
 }
 function ccrRepintar(){
   if (VISTA !== 'conexiones' && !cxTiene('crm')) return;
+  if (cxAm()){ if (cxTiene('crm')) cxDetPintar(); return cxListaPintar(); }
   const el = $('#ccr');
   if (!el) return cxListaPintar();
   const tmp = document.createElement('div');
@@ -11307,7 +11365,8 @@ async function plCrmClic(b){
   }
   if (a === 'crmsecreto'){
     if (!(await crPreguntar({ titulo: '¿Cambiar el secreto?', texto: 'Si tu sistema comprueba la firma, tendrás que poner el nuevo.', si: 'Cambiar el secreto', no: 'No, dejarlo' }))) return;
-    const r = await plRpc('mt_crm_secreto_nuevo', { p_slug: PL.slug });
+    const slug = PL.slug, r = await plRpc('mt_crm_secreto_nuevo', { p_slug: slug });
+    if (slug !== PL.slug) return;   // que el secreto de una empresa no se abra en otra
     if (!r.ok) return coAviso(CCR_ERR[r.error] || 'No se ha podido cambiar.');
     PL.crm = r; coAviso('Secreto nuevo.'); return ccrVentana('webhook');
   }
@@ -11342,8 +11401,7 @@ async function plCrmClic(b){
    SQL 337 (mt_panel_correo_*), flujo [MT] Correo · Probar (POST /webhook/mt/correo/probar).
    Guía: entregas/2026-12-03-correo-en-conexiones/GUIA.md (repositorio simpliaspain).
 
-   La pone insertar.mjs, que también cambia la tarjeta de antes por plCorreoTarjeta() y la enseña a las
-   empresas A medida (PL.ver = false) encima de las integraciones.
+   En los planes sale en Configuración › Correo; en A medida, dentro de su ficha de la galería.
    La contraseña nunca vuelve al navegador: se escribe, se manda a Vault y se borra del campo.
    Un buzón nuevo empieza observando (modo sombra): lee y prepara respuestas; no toca el buzón ni envía nada.
    ============================================================ */
@@ -11373,12 +11431,6 @@ const pcoFechaHora = t => t ? new Date(t).toLocaleString('es-ES', { day: 'numeri
 
 /* ---------- la tarjeta ---------- */
 // La pinta plConexHtml (planes públicos) o plConexiones (A medida). Sale con «Cargando…» y se rellena sola.
-function plCorreoTarjeta({ co } = {}){
-  if (PCO.slug !== PL.slug) PCO.datos = null;
-  PCO.slug = PL.slug;
-  setTimeout(() => pcoCargar(), 0);
-  return pcoCaja(PCO.datos, co);
-}
 async function pcoCargar(vuelta = 0){
   const turno = ++PCO.turno, slug = PL.slug;
   const r = await plRpc('mt_panel_correo_estado', { p_slug: slug });
@@ -11390,15 +11442,14 @@ async function pcoCargar(vuelta = 0){
   if (r.ok && vuelta < 15 && (r.buzones || []).some(b => b.estado === 'comprobando'))
     setTimeout(() => { if (turno === PCO.turno && $('#pco')) pcoCargar(vuelta + 1); }, 8000);
 }
+// Se está comprobando un buzón de esta empresa (PCO.ocupado = su slug; el de otra no estorba)
+const pcoOcupado = () => !!PCO.ocupado && PCO.ocupado === PL.slug;
 function pcoRepintar(){
   const el = $('#pco');
-  if (!el) return;
-  if (PCO.ocupado && el.querySelector('#pco-form')) return cxListaPintar();   // se está conectando desde el propio recuadro: que no se borre lo escrito
-  const d = PCO.datos;
-  if (d?.ok && !d.modulo && el.dataset.am) return el.remove();   // A medida sin el agente de correo: no se enseña
+  if (!el) return cxListaPintar();   // ya ha salido de la ficha: que la tarjeta y los portales digan lo nuevo
+  if (pcoOcupado() && el.querySelector('#pco-form')) return cxListaPintar();   // se está conectando desde el propio recuadro: que no se borre lo escrito
   const tmp = document.createElement('div');
-  tmp.innerHTML = pcoCaja(d);
-  if (el.dataset.am) tmp.firstElementChild.dataset.am = '1';
+  tmp.innerHTML = pcoCaja(PCO.datos);
   el.replaceWith(tmp.firstElementChild);
   cxListaPintar();
 }
@@ -11518,47 +11569,54 @@ function pcoNota(){
   ok.disabled = ms;
 }
 async function pcoGuardar(){
-  if (PCO.ocupado) return;
-  const f = $('#pco-form'), res = $('#pco-res'), ok = $('#pco-ok'), inp = $('#pco-clave');
+  if (pcoOcupado()) return coAviso('Aún estamos comprobando el buzón. Espera unos segundos.');
+  const slug = PL.slug, f = $('#pco-form'), res = $('#pco-res'), ok = $('#pco-ok'), inp = $('#pco-clave');
   const decir = (t, cl = '') => { res.hidden = false; res.className = 'pco-res ' + cl; res.textContent = t; };
+  // El motivo, donde esté mirando: si ha salido de la ficha o ha cerrado la ventana mientras se comprobaba, en un aviso
+  const enVentana = !!f.closest('#mbox'), aLaVista = () => f.isConnected && (!enVentana || $('#modal').style.display === 'block');
+  const fallo = t => aLaVista() ? decir(t, 'mal') : coAviso(t, false, 9000);
   const email = $('#pco-email').value.trim(), clave = inp.value;
   if (!email){ irAFalta($('#pco-email')); return decir('Escribe tu correo.', 'mal'); }
   const yaTiene = !!(PCO.datos?.buzones || []).find(x => x.id === f.dataset.id && x.tiene_clave);
   if (!clave && !yaTiene){ irAFalta(inp); return decir('Escribe la contraseña del buzón.', 'mal'); }
   if (!$('#pco-ih').value.trim()) pcoAutorrellenar();
-  PCO.ocupado = true; ok.disabled = true;
+  PCO.ocupado = slug; ok.disabled = true;
   try {
     decir('Guardando…');
     const r = await plRpc('mt_panel_correo_conectar', {
-      p_slug: PL.slug, p_email: email, p_clave: clave,
+      p_slug: slug, p_email: email, p_clave: clave,
       p_imap_host: $('#pco-ih').value.trim(), p_imap_puerto: Number($('#pco-ip').value) || 0,
       p_smtp_host: $('#pco-sh').value.trim(), p_smtp_puerto: Number($('#pco-sp').value) || 0,
       p_usuario: $('#pco-us').value.trim() || null });
     if (!r.ok){
-      if (['servidor', 'puerto', 'usuario'].includes(r.error)) $('#pco-serv').open = true;
-      return decir(r.mensaje || PCO_ERR[r.error] || 'No se ha podido guardar.', 'mal');
+      if (slug !== PL.slug) return;
+      if (f.isConnected && ['servidor', 'puerto', 'usuario'].includes(r.error)) $('#pco-serv').open = true;
+      return fallo(r.mensaje || PCO_ERR[r.error] || 'No se ha podido guardar.');
     }
     inp.value = ''; inp.placeholder = 'Guardada. Déjala vacía si no la cambias.';
-    f.dataset.id = r.buzon; $('#pco-email').readOnly = true;
+    f.dataset.id = r.buzon; if (f.isConnected) $('#pco-email').readOnly = true;
     decir('Comprobando la conexión con tu servidor de correo. Tarda unos segundos…');
-    const p = await pcoProbar(r.buzon);
+    const p = await pcoProbar(r.buzon, slug);
+    if (slug !== PL.slug) return;   // está ya en otra empresa: allí no se toca ni se dice nada
     await pcoCargar();
+    if (slug !== PL.slug) return;
     if (p.ok){
-      if (f.closest('#mbox')) cerrar();
+      if (enVentana && aLaVista()) cerrar();
       PCO.ocupado = false; pcoRepintar();
       return coAviso('Correo conectado. Tu asistente empieza observando: lee y prepara respuestas, sin tocar el buzón ni enviar nada.');
     }
-    if (p.codigo === 'servidor' || p.codigo === 'smtp_servidor') $('#pco-serv').open = true;
-    decir(p.mensaje || 'No se ha podido comprobar.', 'mal');
-  } finally { PCO.ocupado = false; if (ok.isConnected) pcoNota(); }
+    if (f.isConnected && (p.codigo === 'servidor' || p.codigo === 'smtp_servidor')) $('#pco-serv').open = true;
+    fallo(p.mensaje || 'No se ha podido comprobar.');
+    if (!aLaVista()){ PCO.ocupado = false; pcoRepintar(); }
+  } finally { if (PCO.ocupado === slug) PCO.ocupado = false; if (ok.isConnected) pcoNota(); }
 }
 // Pide la prueba a n8n con la sesión de quien está en el panel. Siempre devuelve { ok, codigo, mensaje }.
-async function pcoProbar(id){
+async function pcoProbar(id, slug = PL.slug){
   try {
     const { data } = await supabase.auth.getSession();
     const r = await fetchN8n(PCO_N8N, { method: 'POST',
       headers: { 'Authorization': 'Bearer ' + (data?.session?.access_token || ''), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug: PL.slug, buzon: id }) }, 90000);
+      body: JSON.stringify({ slug, buzon: id }) }, 90000);
     const j = await r.json().catch(() => null);
     if (j && typeof j === 'object') return { ok: j.ok === true, codigo: j.codigo || j.error, mensaje: j.mensaje || PCO_ERR[j.error] || null };
   } catch { /* abajo */ }
@@ -11572,12 +11630,13 @@ document.addEventListener('click', async e => {
   const a = b.dataset.pco, id = b.dataset.id || '';
   if (a === 'abrir') return pcoVentana(id);
   if (a === 'probar'){
-    if (PCO.ocupado) return;
-    PCO.ocupado = true; b.disabled = true; b.textContent = 'Comprobando…';
+    if (pcoOcupado()) return coAviso('Aún estamos comprobando el buzón. Espera unos segundos.');
+    const slug = PL.slug;
+    PCO.ocupado = slug; b.disabled = true; b.textContent = 'Comprobando…';
     try {
-      const p = await pcoProbar(id);
-      coAviso(p.ok ? 'Conectado.' : (p.mensaje || 'No se ha podido comprobar.'));
-    } finally { PCO.ocupado = false; pcoCargar(); }
+      const p = await pcoProbar(id, slug);
+      if (slug === PL.slug) coAviso(p.ok ? 'Conectado.' : (p.mensaje || 'No se ha podido comprobar.'));
+    } finally { if (PCO.ocupado === slug) PCO.ocupado = false; if (slug === PL.slug) pcoCargar(); }
     return;
   }
   if (a === 'quitar'){
@@ -11832,13 +11891,6 @@ const PME_ERR = {
 const pmeFecha = t => t ? new Date(t).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
 
 /* ---------- la tarjeta ---------- */
-function plMetaTarjeta({ am } = {}){
-  if (PME.slug !== PL.slug) PME.datos = null;
-  PME.slug = PL.slug;
-  setTimeout(() => pmeCargar(), 0);
-  const html = pmeCaja(PME.datos);
-  return am ? html.replace('id="pme"', 'id="pme" data-am="1"') : html;
-}
 async function pmeCargar(){
   const turno = ++PME.turno, slug = PL.slug;
   const r = await plRpc('mt_panel_meta_estado', { p_slug: slug });
@@ -11848,12 +11900,9 @@ async function pmeCargar(){
 }
 function pmeRepintar(){
   const el = $('#pme');
-  if (!el) return;
-  const d = PME.datos;
-  if (d?.ok && !d.modulo && el.dataset.am) return el.remove();   // A medida sin el módulo: no se enseña
+  if (!el) return cxListaPintar();
   const tmp = document.createElement('div');
-  tmp.innerHTML = pmeCaja(d);
-  if (el.dataset.am) tmp.firstElementChild.dataset.am = '1';
+  tmp.innerHTML = pmeCaja(PME.datos);
   el.replaceWith(tmp.firstElementChild);
   cxListaPintar();
 }
@@ -11867,7 +11916,7 @@ function pmeCaja(d){
   const ps = d.paginas || [], ks = d.claves || [], puede = d.puede;
   const mal = ps.some(p => p.estado === 'token_malo' || p.estado === 'sin_suscribir');
   const hay = ps.some(p => p.estado === 'ok') || ks.length;
-  const estado = mal ? est('Revisa la conexión', 'mal') : !hay ? est('Aún no conectado', 'nada') : d.modo === 'pruebas' ? est('En pruebas') : est('Conectado', 'ok');
+  const estado = mal ? est('Revisa la conexión', 'mal') : !hay ? est('Aún no conectado', 'nada') : est(...intMetaEst('meta', d));
   const ultimo = (t, n) => n ? `${n === 1 ? '1 lead' : n + ' leads'}, el último ${esc(desdeEntonces(t).txt)}.` : 'Aún no ha llegado ningún lead.';
 
   // Facebook: páginas conectadas y el botón (o «Muy pronto» mientras Meta no aprueba la app)
@@ -11893,7 +11942,8 @@ function pmeCaja(d){
       ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
   const mk = `<h4 class="pme-sub">${intLogo('', '', 'webhook')}Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave.' + PL_EN_GUIA + '</p>'}
     ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
-  const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento el aviso de cada lead nos llega a nosotros. Te escribimos en cuanto te lleguen a ti.</p>' : '';
+  const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento los leads nos llegan a nosotros y no salen en tu panel. Te escribimos en cuanto te lleguen a ti.</p>'
+    : hay && d.modo === 'apagado' ? '<p class="pco-nota">Ahora mismo está apagado y no entra nada. Escríbenos a info@simpliaspain.com y lo encendemos.</p>' : '';
   return caja(estado, `<p class="pl-meta">Los leads de tus anuncios de Facebook e Instagram entran en Canales › Formularios y avisan a tu equipo.</p>${pruebas}${fb}${mk}
     ${!puede ? '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>' : ''}`);
 }
@@ -11927,14 +11977,17 @@ document.addEventListener('click', async e => {
   }
   if (PME.ocupado) return;
   PME.ocupado = true; b.disabled = true;
+  const slug = PL.slug;
   try {
     if (a === 'facebook'){
-      const r = await plRpc('mt_panel_meta_inicio', { p_slug: PL.slug, p_volver: location.origin + location.pathname });
+      const r = await plRpc('mt_panel_meta_inicio', { p_slug: slug, p_volver: location.origin + location.pathname });
+      if (slug !== PL.slug) return;
       if (r.ok && /^https:\/\/www\.facebook\.com\//.test(r.url || '')){ location.href = r.url; return; }
       coAviso(r.mensaje || PME_ERR[r.error] || 'No se ha podido abrir Facebook.');
     }
     else if (a === 'clave'){
-      const r = await plRpc('mt_panel_meta_clave', { p_slug: PL.slug });
+      const r = await plRpc('mt_panel_meta_clave', { p_slug: slug });
+      if (slug !== PL.slug) return;   // que la clave de una empresa no se abra encima de otra
       if (r.ok) pmeVentanaClave(r);
       else coAviso(r.mensaje || PME_ERR[r.error] || 'No se ha podido crear la clave.');
     }
@@ -11956,7 +12009,7 @@ document.addEventListener('click', async e => {
 async function pmeVuelta(h){
   history.replaceState(null, '', location.pathname + location.search);
   if (!PL.slug) return false;
-  await plIrConexiones(PL.ver ? 'meta' : '');
+  await plIrConexiones('meta');
   coAviso(h === 'conexiones-meta-ok' ? 'Página conectada. Los leads nuevos de tus formularios entran solos.'
     : h === 'conexiones-meta-sin-paginas' ? 'Facebook no nos ha dado ninguna página. Vuelve a conectar y marca la página de tus anuncios.'
     : 'Has cancelado la conexión con Facebook. No se ha cambiado nada.');
@@ -12554,7 +12607,7 @@ document.addEventListener('click', async e => {
   if (a === 'cwenviar') return cwEnviar();
   if (a === 'chatvolver'){ PL.chatAbierto = null; return plChats(); }
   if (a === 'irplan'){ PL.planMarca = b.dataset.marca || null; return irA('plan'); }   // 06n: «Ver el plan Individual» lo marca
-  if (a === 'irconex') return irA('conexiones');
+  if (a === 'irconex') return b.dataset.c ? plIrConexiones(b.dataset.c) : irA('conexiones');
   if (a === 'irponer'){
     if (PL.auto) return plIrPublicar('poner');
     [PL.inst, PL.vista] = await Promise.all([plRpc('mt_chat_web_instalacion', { p_slug: PL.slug }), plRpc('mt_chat_web_vista_estado', { p_slug: PL.slug })]);
@@ -13032,12 +13085,14 @@ const CO_EN_PRODUCCION = location.hostname === 'panel.simpliaspain.com' && !loca
 const CO_MAQUETA = false;
 function correoPermitido(){
   if (!TENANT) return false;
-  if (plCorreoDelPlan()) return true;
+  if (correoPropio()) return true;
   if (CO_EN_PRODUCCION) return CO_EMPRESAS_CON_ACCESO.includes(TENANT.slug);
   return esSimplia() || CO_EMPRESAS_EN_PRUEBAS.includes(TENANT.slug);
 }
 // 556: quien paga un plan con el agente de correo entra en su Correo. Su buzón lo conecta en Conexiones.
 function plCorreoDelPlan(){ return PL.slug === TENANT?.slug && ['centro', 'red'].includes(PL.info?.plan) && !plFueraDelPlan('correo'); }
+// 24/12: y quien tiene A medida con el agente de correo, igual: lo conecta en su ficha de Conexiones (o en la propia pantalla de Correo).
+function correoPropio(){ return plCorreoDelPlan() || (!!TENANT && PL.slug === TENANT.slug && PL.info?.plan === 'a_medida' && cxMod('correo_ia')); }
 // Añadir y quitar usuarios: el administrador de la empresa (o el equipo de Simplia).
 const esAdminCorreo = () => esSimplia() || TENANT?.rol === 'admin';
 // Clientes que puede elegir el equipo de Simplia (en la versión real, mt_tenants).
@@ -13885,7 +13940,7 @@ function pintarCorreo(){
   // Datos reales (modo sombra) si el cliente tiene un buzón conectado. La
   // primera vez se piden y, mientras llegan, «Cargando…».
   if (CO.real && CO.real.slug === crSlug()) return coPintarReal();
-  if (CO.realPedidoPara !== crSlug() || (CO.realEstado !== 'cargando' && plCorreoDelPlan())){   // 556: si acaba de conectar el buzón, se vuelve a mirar
+  if (CO.realPedidoPara !== crSlug() || (CO.realEstado !== 'cargando' && correoPropio())){   // 556: si acaba de conectar el buzón, se vuelve a mirar
     CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
     coCargarReal().then(ok => { if (VISTA === 'correo') ok ? coPintarReal() : coPintarSinBuzon(); });
   }
@@ -14542,7 +14597,7 @@ async function coCargarReal(){
 // Sin buzón real (o cargando, o con error): un aviso, sin datos de ejemplo.
 function coPintarSinBuzon(){
   const e = CO.realEstado;
-  if (e === 'sin' && plCorreoDelPlan()) return pintarCorreoSinConectar();   // 556: lo conecta el cliente, aquí mismo
+  if (e === 'sin' && correoPropio() && crSlug() === PL.slug) return pintarCorreoSinConectar();   // 556: lo conecta el cliente, aquí mismo
   const texto = e === 'cargando' ? 'Cargando el correo…'
     : e === 'error' ? '<strong>No se ha podido cargar el correo.</strong><br>Vuelve a entrar en la pestaña en un momento.'
     : '<strong>Esta empresa aún no tiene un buzón de correo conectado.</strong><br>El asistente de correo lo conecta el equipo de Simplia. Cuando esté conectado, aquí verás cómo clasifica y cómo respondería cada correo, sin enviar nada.';
@@ -15082,7 +15137,7 @@ function crCarpetas(){
     grupo = c.grupo;
     if (c.grupo === 'Más' && !masAbierto) return cab;
     const todos = crEnCarpeta(c.id), nl = todos.filter(crNoLeido).length;
-    return `${cab}<button class="co-carp cr-carp ${on ? 'on' : ''} ${nl ? 'cr-connl' : ''}" data-cr="carp" data-id="${c.id}" ${c.id !== 'sin' && c.id !== 'todos' ? `data-crdrop="${c.id}"` : ''} ${on ? 'aria-current="true"' : ''}
+    return `${cab}<button class="co-carp cr-carp ${on ? 'on' : ''}" data-cr="carp" data-id="${c.id}" ${c.id !== 'sin' && c.id !== 'todos' ? `data-crdrop="${c.id}"` : ''} ${on ? 'aria-current="true"' : ''}
       ${i < 9 ? `aria-keyshortcuts="${i + 1}"` : ''} title="${todos.length} ${todos.length === 1 ? 'correo' : 'correos'}${nl ? `, ${nl} sin leer` : ''}">${crIco(c.ico)}<span class="co-cnomb">${esc(c.nombre)}</span>${nl ? `<span class="cr-nl">${nl}</span>` : ''}</button>`; }).join('');
 }
 // Botones del correo abierto (23/11).
@@ -15093,7 +15148,7 @@ function crAccionesHTML(h){
   // 24/12 (pedido del usuario): como en la Oficina. A la izquierda lo que se hace con el correo, con icono; a la
   // derecha, contestar. Lo que se usa poco va en «Más». En el móvil, la misma barra queda fija abajo.
   const b = (cr, ico, texto, tecla, mas = '') => `<button type="button" class="cr-b ${mas}" data-cr="${cr}" data-id="${id}" aria-label="${esc(texto)}" title="${esc(texto)}${tecla ? ` (${tecla})` : ''}">${crIco(ico)}</button>`;
-  const escribe = !ideal && crEscribePuede(h);
+  const escribe = !ideal && crEscribePuede(h), mas = crMasOps(h, true).length;
   return `<div class="cr-barra" role="toolbar" aria-label="Acciones del correo">
       <div class="cr-bg">
         ${fuera ? b('m-devolver', 'bandeja', 'Sacar de ' + crNombreCarpeta(mano, ideal))
@@ -15106,7 +15161,7 @@ function crAccionesHTML(h){
         ${escribe ? `<button type="button" class="cr-b con" data-cr="escribir" data-v="responder" data-id="${id}" title="Responder (R)">${crIco('responder')}<span>Responder</span></button>
         ${crVariosPara(h) ? b('escribir', 'todos', 'Responder a todos', 'A', 'escri').replace('data-cr="escribir"', 'data-cr="escribir" data-v="todos"') : ''}
         ${b('escribir', 'reenviar', 'Reenviar', 'F', 'escri').replace('data-cr="escribir"', 'data-cr="escribir" data-v="reenviar"')}` : ''}
-        ${b('mas-menu', 'mas', 'Más')}
+        ${mas ? b('mas-menu', 'mas', 'Más', '', crMasOps(h, false).length ? '' : 'solomov') : ''}
       </div>
     </div>`;
 }
@@ -15148,17 +15203,22 @@ function crMenuMover(el){
   crMenu(el, ids.length > 1 ? `Mover ${ids.length} correos a` : 'Mover a',
     [...(ult.length ? [{ grupo: 'Las últimas' }, ...ult.map(una), { grupo: 'Todas' }] : []), ...CR_CARPETAS.filter(vale).map(una)]);
 }
-function crMenuMas(el){
-  const h = crHiloDe(el.dataset.id); if (!h) return;
-  const mano = crMano(h), ideal = crEsIdealista(h), ops = [], r = crRespondido(h);
-  if (!ideal && crEscribePuede(h)){
+// 24/12 (usuario): en «Más», solo lo que no está ya a la vista. «Estrecho» = el móvil, donde Responder a todos y Reenviar
+// no caben en la barra. Los atajos tienen su «?» arriba. Sin nada que poner, el botón no sale.
+function crMasOps(h, estrecho){
+  const mano = crMano(h), ideal = crEsIdealista(h), ops = [];
+  if (estrecho && !ideal && crEscribePuede(h)){
     if (crVariosPara(h)) ops.push({ ico: 'todos', texto: 'Responder a todos', si: () => crEscribir('todos', h.id) });
     ops.push({ ico: 'reenviar', texto: 'Reenviar', si: () => crEscribir('reenviar', h.id) });
   }
-  if (!r) ops.push({ ico: 'leido', texto: 'Marcar como respondido', si: () => crRespondidoMarcar(h.id, true) });
-  else if (r.como !== 'correo') ops.push({ ico: 'leido', texto: 'Quitar «respondido»', si: () => crRespondidoMarcar(h.id, false) });
+  // En Portales y en un correo devuelto el botón está en la ficha (crRespondidoHTML), igual que «Deshacer».
+  if (!crRespondido(h) && !crEnIdealista() && !crDevuelto(h)) ops.push({ ico: 'leido', texto: 'Marcar como respondido', si: () => crRespondidoMarcar(h.id, true) });
   if (mano && !CR_FUERA.includes(mano) && !ideal) ops.push({ ico: 'bandeja', texto: `Devolver a «${crNombreCarpeta(crCarpetaIA(h))}»`, si: () => crMover([h.id], '') });
-  if (matchMedia('(hover:hover)').matches) ops.push({ ico: 'otros', texto: 'Atajos de teclado', si: crAyudaAtajos });
+  return ops;
+}
+function crMenuMas(el){
+  const h = crHiloDe(el.dataset.id); if (!h) return;
+  const ops = crMasOps(h, innerWidth <= 820); if (!ops.length) return;
   const mk = crMarcas();
   crMenu(el, 'Más', ops, h.activo ? (mk?.alBuzon ? 'Lo que leéis, archiváis o movéis cambia también en vuestro buzón.' : 'Lo que archiváis o movéis cambia también en vuestro buzón.')
     : mk?.alBuzon ? 'Lo que leéis cambia también en vuestro buzón. Las carpetas, solo en el panel.' : 'Los cambios de este correo se guardan solo en el panel.');
@@ -15870,7 +15930,7 @@ function crEscPintar(foco){
       ${x.tipo === 'nuevo' ? '' : `<p class="co-para">${x.tipo === 'reenviar' ? 'Debajo va el correo que reenvías.' : 'Debajo va el correo al que respondes.'}</p>`}
     </div>
     <div class="esc-pie"><button type="button" class="cbtn" data-esc="enviar" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'enviar' ? 'Enviando…' : 'Enviar'}</button>
-      ${pide ? `<button type="button" class="cbtn sec" data-esc="ia" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'ia' ? 'Redactando…' : 'Que lo redacte el asistente <span class="esc-cred">· 10 créditos</span>'}</button>` : ''}
+      ${pide ? `<button type="button" class="cbtn sec" data-esc="ia" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'ia' ? 'Redactando…' : 'Que lo redacte el asistente' + (PL.ver ? ' <span class="esc-cred">· 10 créditos</span>' : '')}</button>` : ''}
       <button type="button" class="cr-b esc-tirar" data-esc="tirar" ${x.ocupada ? 'disabled' : ''} aria-label="Descartar" title="Descartar">${crIco('papelera')}</button></div>`;
   if (foco){ const q = x.tipo === 'nuevo' || x.tipo === 'reenviar' ? '[data-ese="para"]' : '[data-ese="texto"]'; const el = v.querySelector(q); el?.focus({ preventScroll: true }); if (el?.tagName === 'TEXTAREA') el.setSelectionRange(0, 0); }
 }
@@ -16288,6 +16348,7 @@ function pintarIdealista(){
   CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
   coCargarReal().then(ok => { if (VISTA !== 'idealista') return; ok ? coPintarReal()
     : aviso(CO.realEstado === 'error' ? '<strong>No se ha podido cargar.</strong><br>Vuelve a entrar en la pestaña en un momento.'
+      : correoPropio() ? 'Los avisos de los portales llegan a tu correo. Conéctalo y salen aquí con la respuesta preparada.<div style="margin-top:16px"><button class="btn corto" type="button" data-pl="irconex" data-c="correo">Conectar mi correo</button></div>'
       : 'Esta empresa aún no tiene un buzón de correo conectado. Cuando lo esté, aquí saldrán los mensajes de idealista.'); });
 }
 function crPintarIdealista(){
@@ -16478,7 +16539,7 @@ async function crSondear(){
   try {
     // Aún no se ha cargado (no se ha entrado en Correo): se carga una vez, sin avisar de lo que ya había.
     if (!CO.real || CO.real.slug !== slug){
-      if (CO.realPedidoPara === slug && (CO.realEstado === 'cargando' || CO.realEstado === 'sin' && plCorreoDelPlan())) return;   // sin buzón aún: se mira al entrar
+      if (CO.realPedidoPara === slug && (CO.realEstado === 'cargando' || CO.realEstado === 'sin' && correoPropio())) return;   // sin buzón aún: se mira al entrar
       CO.realPedidoPara = slug; CO.realEstado = 'cargando';
       await coCargarReal();
       if (VISTA === 'correo') pintarCorreo(); else if (VISTA === 'idealista') pintarIdealista();
@@ -21448,8 +21509,9 @@ async function pintarAjustes(silencioso){
       && !(AJ_TAB === 'plantillas' && WAP.pidiendo === TENANT?.slug)) AJ_TAB = 'general';   // 626: mientras se pregunta si sale, no se salta a General
   const ver = k => AJ_TAB === k;
   const correoListo = conCorreo && CO.real && CO.real.slug === crSlug();
+  // 24/12: si ya se ha mirado y no hay buzón (o ha fallado), no se vuelve a pedir al repintar: era un bucle sin fin.
   if (conCorreo && (ver('correo') || ver('preguntas')) && !correoListo
-      && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'cargando')){
+      && !(CO.realPedidoPara === crSlug() && (CO.realEstado === 'cargando' || silencioso && ['sin', 'error'].includes(CO.realEstado)))){
     CO.realPedidoPara = crSlug(); CO.realEstado = 'cargando';
     coCargarReal().then(() => { if (VISTA === 'ajustes') pintarAjustes(true); });
   }
@@ -21481,7 +21543,8 @@ async function pintarAjustes(silencioso){
 
     ${ver('correo') ? `<div class="co-real aj-correo">${correoListo ? crConfiguracion()
         : `<div class="vacio">${CO.realEstado === 'error' ? 'No se ha podido cargar. Vuelve a entrar en este apartado en un momento.'
-          : CO.realEstado === 'cargando' ? 'Cargando…' : 'Esta empresa aún no tiene un buzón de correo conectado.'}</div>`}</div>` : ''}
+          : CO.realEstado === 'cargando' ? 'Cargando…' : correoPropio() ? 'Aún no has conectado tu correo.<div style="margin-top:16px"><button class="btn corto" type="button" data-pl="irconex" data-c="correo">Conectar mi correo</button></div>'
+          : 'Esta empresa aún no tiene un buzón de correo conectado.'}</div>`}</div>` : ''}
 
     ${ver('preguntas') ? '<div id="aj-preguntas"></div>' : ''}
 
@@ -25178,7 +25241,8 @@ const CQ_TEMAS = [
 const cqTema = d => (CQ_TEMAS.find(([, re]) => re.test(coNorm(d))) || ['Otras'])[0];
 const cqTexto = d => { const t = String(d || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 const cqPendientes = () => (CO.real?.mejorar?.datos || []).filter(d => !d.estado || d.estado === 'vuelve');
-const cqHay = () => correoPermitido() && !plCorreoDelPlan();   // las preguntas salen de los correos (mt_correo_faltan)
+// Las preguntas salen de los correos (mt_correo_faltan): sin buzón conectado no hay ninguna.
+const cqHay = () => correoPermitido() && !plCorreoDelPlan() && !(CO.realPedidoPara === crSlug() && CO.realEstado === 'sin');
 // Por temas: primero el que más se pregunta y, dentro, la pregunta que más se repite.
 function cqGrupos(){
   const g = new Map(), veces = l => l.reduce((s, d) => s + Number(d.veces || 1), 0);
@@ -25430,7 +25494,7 @@ const ASIS_TEMAS = [
   { t: 'Enviar un mensaje a mucha gente a la vez', re: /masiv|difusion|newsletter|(crear|hacer|mandar|enviar|lanzar).*campana|(escrib|envi|mand)\w* .*(a todos|a todas|a la vez|mucha gente)/, txt: `Desde el panel se escribe de uno en uno. Si quieres mandar algo a mucha gente, ${ASIS_ESCRIBE} y lo vemos.` },
   { t: 'Elegir qué avisos te llegan', re: /(quit|apag|menos|demasiad|muchos|tantos|elegir|silenci|parar|no quiero|dejar de).*(aviso|notificaci|alerta)|(aviso|notificaci|alerta).*(noche|a que hora|molest|silenci)|(no quiero|dejar de|menos|tantos|demasiados).*recibir.*correo|(recib|llegan).*(tantos|demasiados|muchos) correo/, si: () => !AVP.falta, no: 'Los correos a los que avisamos están en Configuración › Avisos › «Correos para avisos». El resumen por correo se apaga ahí mismo, en «Resumen por correo».',
     txt: () => `Está todo en Configuración › Avisos. En «A ti» eliges qué te llega al móvil y a qué horas no quieres avisos. En «A tu empresa», los correos a los que avisamos${asisResumen() ? ' y el resumen' : ''}.`, acc: () => asisAj('avisos') },
-  { t: 'Sonidos y avisos del correo', re: /sonido|campanilla|(aviso|notificaci).*correo nuevo/, si: () => correoPermitido() && !plCorreoDelPlan(), no: 'Los avisos nuevos salen en «Avisos», el botón de la campana.',
+  { t: 'Sonidos y avisos del correo', re: /sonido|campanilla|(aviso|notificaci).*correo nuevo/, si: cqHay, no: 'Los avisos nuevos salen en «Avisos», el botón de la campana.',
     txt: 'Está en Configuración › Avisos › «Con el panel abierto». Se guarda en este navegador, así que cada persona elige lo suyo.', acc: () => asisAj('avisos', 'Con el panel abierto') },
   { t: 'A qué correo llegan los avisos', re: /correo.*(llega|manda|envia|recib).*aviso|(aviso|notificaci).*(correo|quien)/, txt: 'Los correos a los que os avisamos están en Configuración › Avisos › «Correos para avisos».', acc: () => asisAj('avisos', 'Correos para avisos') },
   { t: 'Recibir avisos en el móvil', re: /(aviso|notificaci|alerta|push).*(movil|telefono|iphone|android)|(movil|telefono|iphone|android).*(aviso|notificaci|alerta)|no (me )?(suena|vibra)\b|no me avisa\b|(instal|poner|descarg|bajar|hay|tene).*(app|aplicacion|pantalla de inicio)|panel.*movil/,
@@ -25446,7 +25510,7 @@ const ASIS_TEMAS = [
   { t: 'Conectar Slack, Teams o Google Chat', re: /slack|teams|google chat|webhook|zapier|\bmake\b/, cx: 'avisos', nombre: 'Avisos a Slack, Teams y otros',
     pasos: () => [cxEnPantallas() ? 'Entra en Configuración › Avisos.' : 'Entra en Conexiones y elige Slack, Teams, Google Chat o Webhook.', 'Pulsa «Conectar» y pega la dirección que te da ese programa. Al lado pone dónde sacarla.', 'Pulsa «Enviar prueba» para comprobar que llega.'], acc: [{ t: 'Llévame', hacer: { conex: 'Avisos' } }] },
   { t: 'Conectar tu CRM', re: /\bcrm\b|hubspot|pipedrive|salesforce|zoho/, cx: 'crm', nombre: 'Conectar tu CRM',
-    txt: () => cxEnPantallas() ? 'Lo tienes en Configuración › CRM: ahí ves cómo está y qué se puede conectar.' : 'En Conexiones, busca tu CRM y pulsa «Pedir conexión». Lo conectamos nosotros y te escribimos.', acc: [{ t: 'Llévame', hacer: { conex: 'crm' } }] },
+    txt: () => cxEnPantallas() ? 'Lo tienes en Configuración › CRM: ahí ves cómo está y qué se puede conectar.' : 'En Conexiones, busca tu CRM y ábrelo. HubSpot y Pipedrive los conectas tú si ves el botón «Conectar»; los demás los pides y te escribimos.', acc: [{ t: 'Llévame', hacer: { conex: 'crm' } }] },
   { t: 'Conectar tu programa de gestión o facturación', re: /nexudus|officernd|office rnd|cobot|optix|spacebring|holded|gocardless|stripe|(conect|integr).*(programa|software|facturacion|gestion)/,
     si: () => asisVe('conexiones'), no: `Para conectar tu programa de gestión o de facturación, ${ASIS_ESCRIBE} y te decimos cómo.`,
     txt: 'En Conexiones está la lista de programas. Busca el tuyo y pulsa «Pedir conexión»: lo conectamos nosotros y te escribimos.', acc: asisIr('conexiones') },
@@ -25459,7 +25523,7 @@ const ASIS_TEMAS = [
   { t: 'Añadir una visita a tu calendario', re: /(anad|pasar|guardar|meter|poner|apuntar).*(visita|cita).*calendario/, va: 'agenda',
     pasos: ['Entra en Agenda y pulsa la visita.', 'Pulsa «Calendario» y se añade al tuyo.'], acc: asisIr('agenda') },
   { t: 'Conectar tu calendario de Google, Outlook o Apple', re: /(google|outlook|apple|icloud|ical).*calend|calend.*(google|outlook|apple|icloud|conect|sincroni)|(conect|sincroni|vincul).*(calendario|agenda)/, va: 'agenda', cx: 'agenda', nombre: 'Agenda de visitas', g: 'agenda',
-    pasos: () => !cxEnPantallas() ? ['Entra en Conexiones › Calendario de visitas.', 'Copia la dirección y añádela en Google Calendar, Outlook o Apple como calendario por URL.', 'Las visitas nuevas y los cambios te salen allí solos.']
+    pasos: () => !cxEnPantallas() ? ['Para ver las visitas en tu calendario: entra en Conexiones › Calendario de visitas, copia la dirección y añádela en Google Calendar, Outlook o Apple como calendario por URL.', 'Para que tu asistente dé cita en tus huecos libres: entra en Conexiones › Tu calendario y pulsa «Sí, conectar mi calendario».']
       : PL.conex?.agenda?.usa_calcom ? [`Tus visitas van con Cal.com. Para conectar o cambiar un calendario, ${ASIS_ESCRIBE}.`]
       : ['Entra en Agenda › «Conecta tu calendario o ajusta tus horarios».', 'Pulsa «Sí, conectar mi calendario» (o «Editar» en tu centro).', 'Pega la dirección secreta iCal. En «Dónde la encuentro» pone cómo sacarla en Google, Outlook e iCloud.', 'Pulsa «Guardar». Tu asistente mira tu calendario cada 15 minutos y solo da citas en tus huecos libres.'],
     acc: () => cxEnPantallas() ? [{ t: 'Llévame', hacer: { conex: 'agenda' } }] : [{ t: 'Llévame', hacer: { conex: 'Calendario de visitas' } }] },
@@ -25512,7 +25576,7 @@ const ASIS_TEMAS = [
 
   /* ---------- lo que contesta el asistente ---------- */
   { t: 'Responder lo que le falta al asistente', re: /(respond|contest|rellen|complet|ver).*(falta|preguntas? sin)|preguntas? (que no|sin)|(que|lo que) (le )?falta|no (sabe|supo|ha sabido)|puesta a punto/,
-    si: () => correoPermitido() && !plCorreoDelPlan(), no: () => asisVe('asistente') ? 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar». Añádelo en «Tu asistente» › «Lo que sabe».' : 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar».',
+    si: cqHay, no: () => asisVe('asistente') ? 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar». Añádelo en «Tu asistente» › «Lo que sabe».' : 'Lo que preguntan y tu asistente no sabe sale en el Latido, en «Lo que no supo contestar».',
     accNo: () => asisIr('latido', 'Ir al Latido').concat(asisVe('asistente') ? asisIr('asistente', 'Tu asistente') : []),
     txt: () => { const n = CO.real?.slug === crSlug() ? cqPendientes().length : 0;
       return `${n ? (n === 1 ? 'Hay 1 pregunta que el asistente no supo responder. ' : `Hay ${n} preguntas que el asistente no supo responder. `) : ''}Te las enseño una a una: escribes la respuesta y se guarda. También están en Configuración › Tu empresa.`; },
@@ -25547,7 +25611,8 @@ const ASIS_TEMAS = [
   { t: 'Cambiar mi nombre o el nombre de la empresa', re: /(cambi|correg|mal).*(mi nombre|mi usuario|mi correo de acceso|nombre de (la|mi) empresa)/, txt: `Eso lo cambiamos nosotros: ${ASIS_ESCRIBE} con el dato nuevo.` },
   { t: 'Conectar tu correo', re: /(conect|vincul|configur|anad|otro|activ|cambi).*(correo|buzon|gmail)|(correo|buzon|gmail).*(conect|vincul|imap|smtp)|(cambi|poner|nueva).*(contrasena|clave).*(correo|buzon)|^(?!.*no (me )?(ha )?lleg).*((correo|buzon).*(contrasena|clave)|(contrasena|clave) (de|del|de mi) (correo|buzon))|imap|smtp|no (me )?(llega|entra)n? .*correo(?!.*(contrasena|clave|invitacion))/, va: 'correo', g: 'correo',
     pasos: () => [`Entra en ${asisCorreoDonde()}.`, 'Pon el correo y su contraseña y pulsa «Conectar». Si ya está conectado, ahí mismo cambias la contraseña, lo compruebas o lo desconectas.', 'Para añadir otro, pulsa «Conectar otro buzón». Si no sale, ya tienes todos los que incluye tu plan.', 'Con Gmail hace falta una «contraseña de aplicación».'], acc: asisCorreoAj },
-  { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: () => !plCorreoDelPlan(), no: 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.', accNo: () => asisIr('plan', 'Plan y uso'),
+  { t: 'Tope diario del asistente de correo', re: /tope|limite.*(correo|borrador|respuesta)/, va: 'correo', si: cqHay, no: () => plCorreoDelPlan() ? PL.ver ? 'Lo que gasta el asistente de correo sale en «Plan y uso», con el resto de créditos.' : `Para saber tu tope o cambiarlo, ${ASIS_ESCRIBE}.` : 'Aún no has conectado tu correo. Cuando lo hagas, el tope sale en Configuración › Correo.',
+    accNo: () => !plCorreoDelPlan() ? asisCorreoAj() : PL.ver ? asisIr('plan', 'Plan y uso') : [],
     txt: 'En Configuración › Correo ves cuántas respuestas ha preparado hoy el asistente y su tope. Al llegar, deja de escribir borradores hasta mañana.', acc: () => asisAj('correo') },
   { t: 'Cambiar las fotos o los documentos que adjunta', re: /(foto|documento|pdf|adjunt|dossier).*(respuesta|correo|asistente|cambi|anad|subir|quitar|borrar|manda|envia)|(cambi|anad|subir|quitar|borrar|donde).*(foto|documento|pdf|adjunt|dossier)/, va: 'correo',
     txt: `En una respuesta, quita una foto con su ✕ (o selecciónala y pulsa Supr). Si te equivocas, pulsa «Deshacer».\nPara cambiar las fotos o los documentos que usa el asistente, ${ASIS_ESCRIBE}.`, acc: asisIr('correo', 'Ir a Correo') },
@@ -25568,6 +25633,9 @@ const ASIS_TEMAS = [
     txt: 'Los mensajes de idealista, Fotocasa y otros portales están en Portales, con la respuesta lista para copiar y pegar en el portal. Entran por tu buzón: con el correo conectado, salen solos.', acc: asisIr('idealista', 'Ir a Portales') },
   { t: 'Conectar los formularios de Meta Ads o Facebook', re: /meta ads|\bmeta\b|facebook|instagram|lead ads/, va: 'formularios', cx: 'meta', nombre: 'Formularios de Meta Ads', g: 'meta-ads',
     txt: () => `Se conectan en ${cxEnPantallas() ? 'Formularios › «Conectar formularios»' : 'Conexiones'}, en la tarjeta de Meta Ads. Quien rellene un anuncio entra como lead y sale en Formularios. Los mensajes directos de Instagram o Messenger no llegan al panel.`, acc: [{ t: 'Llévame', hacer: { conex: 'meta' } }] },
+  { t: 'Conectar LinkedIn Ads, TikTok Ads o Typeform', re: /linkedin|tik ?tok|typeform/,
+    si: () => cxAm(), no: `Para conectar LinkedIn Ads, TikTok Ads o Typeform, ${ASIS_ESCRIBE} y te decimos cómo.`,
+    pasos: ['Entra en Conexiones, filtra por «Formularios» y elige el tuyo.', 'Pulsa «Conectar» y copia la dirección y la clave.', 'En Zapier o Make, une tu formulario con esa dirección y manda los campos que pone.', 'Pulsa «Mandar un lead de prueba» para comprobarlo.'], acc: [{ t: 'Llévame', hacer: { conex: 'Canales de entrada' } }] },
   { t: 'Conectar el formulario de tu web o de Google Ads', re: /(conect|poner|activ|anad|enlaz|llegu).*(formulario|google ads)|google ads|formulario.*(conect|web|lleg)/, va: 'formularios', cx: 'formularios', nombre: 'Formularios',
     pasos: () => cxEnPantallas() ? ['Entra en Formularios › «Conectar formularios».', 'En «Formulario de tu web» o «Google Ads», pulsa «Conectar» y sigue los 3 pasos (unos 2 minutos).', 'Pulsa «Mandar un lead de prueba» para comprobarlo.'] : ['Entra en Conexiones y filtra por «Formularios».', 'Elige el tuyo y sigue lo que pone.'], acc: [{ t: 'Llévame', hacer: { conex: 'Canales de entrada' } }] },
   { t: 'Ver lo que llega por los formularios', re: /formulario|anuncio|campana de/, va: 'formularios', txt: 'En Formularios está lo que llega por tu web, Google Ads, Meta Ads y Facebook: qué preguntó, de qué campaña viene y botones para llamar o escribir.', acc: asisIr('formularios') },
@@ -25643,7 +25711,7 @@ const ASIS_ICO = {
 const asisIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ASIS_ICO[k]}</svg>`;
 const ASIS_OPCIONES = [['hoy', '¿Qué tengo para hoy?'], ['visita', '¿Cuándo es la próxima visita?'], ['valor', '¿Cuánto ha traído el asistente?'], ['falta', 'Responder lo que le falta al asistente'], ['guia', 'Ver las guías de ayuda'], ['ir', '¿Qué puedo hacer en esta pantalla?']];
 // Los planes públicos no tienen «Puesta a punto» con preguntas: ven las guías; las empresas de siempre, solo si llevan Correo (de ahí salen).
-const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver && correoPermitido() && !plCorreoDelPlan() : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
+const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver && cqHay() : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
 /* 09/12 (usuario): «Pregúntame» hace de ayuda. Si la pregunta es de un tema con guía en la web, ofrece abrirla;
    si es un «cómo hago…» (ASIS_TEMAS), da los pasos aquí. Las guías: web /ayuda/<slug> (las mismas de «Ver guía»). */
 const ASIS_GUIAS = !PLANES_ABIERTOS ? [] : [   // en producción no hay guías hasta que la web las tenga
@@ -26166,8 +26234,10 @@ async function asisLocal(q, original){
    2. La agenda como calendario para suscribirse (Google, Outlook, Apple).
    3. Entrada «cliente cerrado»: su facturación o su CRM avisan de quién ha
       pagado o firmado, y el lead pasa a «Cliente» con su cuota.
-   4. Su software (gestión del centro, facturación, CRM, portales): pedir
-      que lo conectemos.
+   4. Su software (gestión del centro, facturación, CRM): pedir que lo
+      conectemos. HubSpot y Pipedrive, solos si su CRM está abierto.
+   5. 24/12 (SQL 698): los canales, portales y formularios, con su estado
+      real y su conexión dentro de la ficha.
    Si el SQL 252 no está instalado, se dice y no se rompe nada.
    ===================================================================== */
 // Sin n8n (01/12, paso 3): el calendario y la entrada son funciones de Supabase; los avisos salen de la propia base (SQL 257).
@@ -26176,7 +26246,10 @@ const FUNCIONES = SUPA_URL + '/functions/v1/';
 const INT = { datos: null, estado: 'nada', form: null, claves: {}, slug: null, ver: null, filtro: null, busca: '' };
 // Desde el buscador de ajustes, la Puesta a punto y Formularios: dónde se abre la galería
 const INT_IR = { Avisos: ['filtro', 'Avisos'], 'Canales de entrada': ['filtro', 'Formularios'],
-  'Calendario de visitas': ['ver', 'calendario'], 'Cuando alguien paga o firma': ['ver', 'cobros'] };
+  'Calendario de visitas': ['ver', 'calendario'], 'Cuando alguien paga o firma': ['ver', 'cobros'],
+  // Los nombres de las conexiones de los planes (cxFilas): el ayudante y los botones de otras pantallas usan los mismos
+  chat: ['ver', 'e-chat'], wa: ['ver', 'e-whatsapp'], correo: ['ver', 'e-correo'], formularios: ['filtro', 'Formularios'], meta: ['ver', 'e-meta'],
+  portales: ['filtro', 'Portales'], agenda: ['ver', 'e-agenda'], crm: ['filtro', 'Tu software'], avisos: ['filtro', 'Avisos'], clientes: ['ver', 'e-clientes'] };
 const INT_TIPOS = {
   slack:       { t: 'Slack', c: '#4A154B', l: 'S', ayuda: 'En Slack: Aplicaciones › «Incoming Webhooks» › Añadir a un canal. Copia la dirección que empieza por https://hooks.slack.com/.' },
   teams:       { t: 'Microsoft Teams', c: '#5059C9', l: 'T', ayuda: 'En el canal de Teams: ⋯ › Flujos de trabajo › «Publicar en un canal cuando se recibe una solicitud de webhook». Copia la dirección que te da.' },
@@ -26196,20 +26269,27 @@ const INT_SOFTWARE = [
     ['Holded', '#FF5A5F', 'La factura del alta marca al cliente y su cuota, sin apuntarlo a mano.'],
     ['GoCardless', '#1C1B1A', 'La primera domiciliación cobrada cierra al cliente.']]],
   ['CRM', [
-    ['HubSpot', '#FF7A59', 'Cada lead y su etapa, sincronizados con vuestro CRM.'],
-    ['Pipedrive', '#1A1A1A', 'Leads como tratos en vuestro embudo de Pipedrive.']]],
+    ['HubSpot', '#FF7A59', 'Cada lead nuevo entra en tu HubSpot, con el resumen de la conversación.'],
+    ['Pipedrive', '#1A1A1A', 'Cada lead nuevo entra en tu Pipedrive, con el resumen de la conversación.']]],
 ];
-// Por dónde pueden entrar los leads. La demo los enseña todos activos; en un cliente, los que tenga (los demás, «Activar» = pedírnoslo).
+// Por dónde entran los leads: [clave, nombre, color, letra, para qué]. Las claves de los portales son las de mt_integraciones_leer (SQL 698).
 const INT_ENTRADAS = [
-  ['Mensajes', [['whatsapp', 'WhatsApp', '#0070E0', 'W', 'El asistente responde a cualquier hora.'],
-    ['correo', 'Correo', '#0070E0', '@', 'Lee el buzón conectado y deja la respuesta preparada.']]],
-  ['Portales', [['idealista', 'Idealista', '#0070E0', 'i', 'Los avisos de idealista que llegan al buzón: respuesta lista para pegar.'],
-    ['fotocasa', 'Fotocasa', '#E0004D', 'F', 'Los avisos de Fotocasa que llegan al buzón, igual que idealista.'],
-    ['habitaclia', 'Habitaclia', '#FF6B00', 'H', 'Los avisos de Habitaclia que llegan al buzón.']]],
-  ['Formularios', [['web', 'Formulario de tu web', '#0A1F4A', 'W', 'Cada formulario entra como lead y avisa al equipo.'],
-    ['google', 'Google Ads', '#4285F4', 'G', 'Los formularios de los anuncios de Google entran en el embudo.'],
-    ['meta', 'Meta Ads (Facebook e Instagram)', '#0866FF', 'M', 'Los formularios de los anuncios de Meta entran en el embudo.'],
-    ['facebook', 'Página de Facebook', '#1877F2', 'f', 'Los formularios de tu página de Facebook.']]]
+  ['Canales', [['chat', 'Chat de tu web', '#0070E0', 'C', 'Pegas una línea en tu web y tu asistente contesta a quien entra.'],
+    ['whatsapp', 'WhatsApp', '#0070E0', 'W', 'Tu asistente responde a cualquier hora.'],
+    ['correo', 'Correo', '#0070E0', '@', 'Tu asistente lee tu buzón y te deja la respuesta preparada.']]],
+  ['Portales', [['idealista', 'Idealista', '#0070E0', 'i', 'Los avisos de idealista, con la respuesta lista para pegar.'],
+    ['fotocasa', 'Fotocasa', '#E0004D', 'F', 'Los avisos de Fotocasa, con la respuesta preparada.'],
+    ['habitaclia', 'Habitaclia', '#FF6B00', 'H', 'Los avisos de Habitaclia, con la respuesta preparada.'],
+    ['pisoscom', 'pisos.com', '#0072C6', 'p', 'Los avisos de pisos.com, con la respuesta preparada.'],
+    ['milanuncios', 'Milanuncios', '#1DB954', 'm', 'Los avisos de Milanuncios, con la respuesta preparada.'],
+    ['workinspace', 'workin.space', '#3D5BF0', 'w', 'Las peticiones de workin.space, con la respuesta preparada.']]],
+  ['Formularios', [['web', 'Formulario de tu web', '#0A1F4A', 'W', 'Cada formulario de tu web entra como lead y avisa a tu equipo.'],
+    ['google', 'Google Ads', '#4285F4', 'G', 'Los formularios de tus anuncios de Google.'],
+    ['meta', 'Meta Ads (Facebook e Instagram)', '#0866FF', 'M', 'Los formularios de tus anuncios de Facebook e Instagram.'],
+    ['facebook', 'Página de Facebook', '#1877F2', 'f', 'Los formularios de tu página de Facebook.'],
+    ['linkedin', 'LinkedIn Ads', '#0A66C2', 'in', 'Los formularios de tus anuncios de LinkedIn, con Zapier o Make.'],
+    ['tiktok', 'TikTok Ads', '#111111', 'T', 'Los formularios de tus anuncios de TikTok, con Zapier o Make.'],
+    ['typeform', 'Typeform', '#262627', 'T', 'Las respuestas de tus formularios de Typeform, con Zapier o Make.']]]
 ];
 /* 18/12 (usuario: «súper feo, muchas opciones, difícil de encontrarlas y muy plano»): el logo de verdad de cada marca.
    Están en logos/ del propio panel (se bajaron una vez de la web de cada marca): al abrir el panel no se pide nada fuera.
@@ -26218,8 +26298,9 @@ const INT_LOGOS = (location.pathname.startsWith('/staging/') ? '/staging' : '') 
 const INT_LOGO_ARCH = { whatsapp: 'whatsapp.svg', idealista: 'idealista.png', fotocasa: 'fotocasa.png', habitaclia: 'habitaclia.png', google: 'googleads.svg',
   meta: 'meta.svg', facebook: 'facebook.png', slack: 'slack.svg', teams: 'teams.png', google_chat: 'googlechat.svg', zapier: 'zapier.png', make: 'make.png',
   nexudus: 'nexudus.png', officernd: 'officernd.png', cobot: 'cobot.png', optix: 'optix.png', spacebring: 'spacebring.png', stripe: 'stripe.png',
-  holded: 'holded.png', gocardless: 'gocardless.png', hubspot: 'hubspot.png', pipedrive: 'pipedrive.png' };
-const INT_ICO = { web: 'formularios', correo: 'correo', calendario: 'agenda', otro: 'software' };
+  holded: 'holded.png', gocardless: 'gocardless.png', hubspot: 'hubspot.png', pipedrive: 'pipedrive.png',
+  pisoscom: 'pisoscom.png', milanuncios: 'milanuncios.png', workinspace: 'workinspace.png', linkedin: 'linkedin.svg', tiktok: 'tiktok.svg', typeform: 'typeform.png' };
+const INT_ICO = { chat: 'chat', clientes: 'clientes', web: 'formularios', correo: 'correo', calendario: 'agenda', otro: 'software' };
 const INT_ICO_COBROS = '<svg viewBox="0 0 24 24"><path d="M17.5 6.6a7 7 0 1 0 0 10.8"/><path d="M4.5 10.5h9M4.5 13.5h9"/></svg>';
 // Para casar nombres con logos: sin mayúsculas, tildes ni espacios
 const intK = n => String(n || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
@@ -26236,63 +26317,179 @@ function intLogo(c, l, k){
 const intHace = d => d ? desdeEntonces(d).txt : '';
 // Ya no hace falta despertar a nadie: la base envía cada aviso en el momento en que se crea (SQL 257).
 function intDespertar(){}
+// Otra empresa: se vacía todo lo de la anterior, también sus claves y lo leído (24/12: por «Conectar mi correo» se veía lo de la otra)
+const intDe = slug => { if (INT.slug !== slug) Object.assign(INT, { slug, datos: null, estado: 'nada', ver: null, filtro: null, busca: '', form: null, claves: {}, accion: null }); };
 // Lo que hay conectado (sin pintar nada): lo usa también la lista de Conexiones.
 async function intLeer(){
   const slug = crSlug();
-  if (INT.slug !== slug) Object.assign(INT, { slug, ver: null, filtro: null, busca: '', form: null, claves: {} });
+  intDe(slug);
   const { data, error } = await supabase.rpc('mt_integraciones_leer', { p_slug: slug });
+  if (crSlug() !== slug) return;   // llegó tarde: ya se está en otra empresa
   if (error){
+    if (INT.datos) return;   // se queda lo último que se leyó
     INT.estado = /PGRST202|Could not find|does not exist/i.test(String(error.message || '') + (error.code || '')) ? 'sin' : 'error';
     INT.datos = null;
-  } else { INT.estado = 'ok'; INT.datos = data || { puede_editar: false, integraciones: [] }; AJ_INT = INT.datos.integraciones || []; AJ_INT_SLUG = crSlug(); }
+  } else { INT.estado = 'ok'; INT.datos = data || { puede_editar: false, integraciones: [] }; AJ_INT = INT.datos.integraciones || []; AJ_INT_SLUG = slug; }
 }
-async function intCargar(){
+// «suave»: no viene de pulsar nada aquí (la comprobación de una prueba, al rato). Lo que se esté escribiendo no se toca.
+async function intCargar(suave){
   if (!$('#aj-int')) return;
+  const slug = crSlug();
   await intLeer();
-  if (!$('#aj-int')) return;
-  intPintar(); cxListaPintar();
+  if (!$('#aj-int') || crSlug() !== slug) return;
+  if (suave === true ? intEscribiendo() : intNoPintar()) intEstados(); else intPintar();
+  cxListaPintar();
 }
 const intGrupo = g => INT_ENTRADAS.find(([n]) => n === g)?.[1] || [];
 // 18/12: la galería (A medida). Para qué sirve cada aviso y en qué grupos se ordena todo.
 const INT_AV_Q = { slack: 'Un mensaje en el canal de tu equipo con cada lead, visita o cliente nuevo.', teams: 'Los avisos de leads y visitas, en un canal de Teams.',
   google_chat: 'Los avisos de leads y visitas, en un espacio de Google Chat.', webhook: 'Cada aviso, firmado, a Zapier, Make o tu propio sistema.' };
 const INT_CATS = ['Canales', 'Portales', 'Formularios', 'Avisos', 'Calendario y cobros', 'Tu software'];
+// ¿Lo trae su plan? Lo que no, no sale (como en los planes).
+function intVa(k){
+  const c = PL.conex || {}, ads = cxMod('formularios_ads');
+  return !!{ chat: c.chat?.modulo, whatsapp: c.whatsapp?.modulo, correo: c.correo?.modulo, agenda: c.agenda?.modulo,
+    clientes: PL.socios && PL.socios.fuente !== 'hoja', web: cxMod('formularios_web'), typeform: cxMod('formularios_web'), google: ads, linkedin: ads, tiktok: ads,
+    meta: ads && PME.datos?.modulo !== false, facebook: ads && PME.datos?.modulo !== false,
+    ...Object.fromEntries(intGrupo('Portales').map(([p]) => [p, cxMod('portales')])) }[k];
+}
+// Qué conexión se hace dentro de cada ficha (la tarjeta que pinta cxDetHtml). '' = la pinta la galería.
+const INT_CX = { chat: 'chat', whatsapp: 'wa', correo: 'correo', agenda: 'agenda', meta: 'meta', facebook: 'meta', web: 'web', google: 'google', clientes: 'clientes',
+  linkedin: 'linkedin', tiktok: 'tiktok', typeform: 'typeform' };
+// HubSpot y Pipedrive: los conecta el cliente si «Conecta tu CRM» está abierto para él (mt_crm_ajustes); si no, se piden.
+const intCrm = it => it.tipo === 'software' && ['hubspot', 'pipedrive'].includes(it.logo) && PL.crm?.modulo && PL.crm?.disponible ? it.logo : '';
+const intCx = it => it.tipo === 'entrada' ? INT_CX[it.k] || '' : intCrm(it) ? 'crm' : '';
+const intCrmSin = it => it.tipo === 'software' && ['hubspot', 'pipedrive'].includes(it.logo) && cxMod('conecta_crm') && !PL.crm;   // no se ha podido leer
+const intPedida = n => (INT.datos?.integraciones || []).some(i => i.tipo === 'solicitud' && String(i.nombre || '').toLowerCase() === String(n).toLowerCase());
+const intFalla = i => i.ultimo_error && (!i.ultimo_ok || new Date(i.ultimo_error_en) > new Date(i.ultimo_ok));
+const intHayClave = t => !!INT.claves[t] || (INT.datos?.integraciones || []).some(i => i.tipo === t);
+// Pedírnoslo: «Pedido» si ya lo hizo; el botón grande en el detalle, el suave en las tarjetas
+const intPedirBtn = (n, txt = 'Pedir conexión', grande) => intPedida(n) ? '<span class="int-pedida">Pedido ✓ · te escribimos</span>'
+  : INT.datos?.puede_editar ? `<button class="${grande ? 'btn corto' : 'int-pedir'}" type="button" data-int="pedir" data-sis="${esc(n)}">${txt}</button>` : '<span class="intg-est">Lo pide quien administra la cuenta</span>';
+/* Cómo está cada ficha: [texto, clase]. 24/12 (usuario: «¿están preparadas para que las conecten solos?»): antes se miraba un dato
+   que la base nunca mandaba y todo salía «Sin activar». Ahora, lo mismo que en los planes, y los portales por lo que ha llegado. */
+function intEst(it){
+  const corto = ([t, cl = '']) => cl === 'ok' ? ['Conectado', 'ok'] : t === 'Pedido' ? [t, 'pedido'] : [t, cl];
+  if (it.tipo === 'aviso'){
+    const todos = (INT.datos?.integraciones || []).filter(i => i.tipo === it.k), xs = todos.filter(i => i.activo);
+    const n = xs.filter(i => i.ultimo_ok).length;   // «Conectado», cuando ha salido alguno
+    return !todos.length ? ['Sin conectar', ''] : !xs.length ? ['Apagado', ''] : xs.some(intFalla) ? ['Falla', 'mal'] : !n ? ['Falta probarlo', ''] : [n === 1 ? 'Conectado' : n + ' canales', 'ok'];
+  }
+  if (it.tipo === 'calendario') return [intHayClave('ical') ? 'Enlace creado' : 'Sin conectar', ''];   // no se sabe si alguien se ha suscrito
+  if (it.tipo === 'cobros') return !intHayClave('entrada') ? ['Sin conectar', ''] : (INT.datos?.integraciones || []).some(i => i.tipo === 'entrada' && i.ultimo_ok) ? ['Conectado', 'ok'] : ['Falta probarlo', ''];
+  if (it.tipo === 'software') return intCrm(it) ? intCrmEst(intCrm(it)) : intPedida(it.n) ? ['Pedida', 'pedido'] : [intCrmSin(it) ? 'Sin datos' : 'A petición', ''];
+  if (it.k === 'chat'){ const [t, cl = ''] = cxChatEst(); return !PL.conex?.chat?.hay && intPedida('Chat web') ? ['Pedido', 'pedido'] : [t, cl]; }
+  if (it.k === 'whatsapp') return corto(cxWaEst());
+  if (it.k === 'correo') return corto(cxCorreoEst());
+  if (it.k === 'meta' || it.k === 'facebook') return intMetaEst(it.k);
+  if (it.k === 'agenda') return intAgendaEst();
+  if (it.k === 'clientes'){ const n = Number(PL.socios?.socios?.total || 0); return n ? [nf.format(n) + (n === 1 ? ' cliente' : ' clientes'), 'ok'] : ['Sin clientes', '']; }
+  if (INT_CX[it.k]) return corto(fwEst(it.k === 'google' ? 'google_ads' : it.k));
+  const [t, cl] = cxCorreoEst(), n = cxPortalAvisos(it.k);
+  return cl === 'mal' && n ? ['Revisa tu correo', 'mal'] : cl !== 'ok' ? [CX_ESPERA.includes(t) ? t : 'Necesita tu correo', '']
+    : n ? [n === 1 ? '1 aviso recibido' : nf.format(n) + ' avisos recibidos', 'ok'] : ['Sin avisos aún', ''];
+}
+// Meta: «Conectado» cuando hay una página o ha llegado algo; con una clave sin usar, en pruebas o apagado, se dice.
+// La ficha de la página de Facebook solo cuenta las páginas: con una clave de Make no hay ninguna conectada.
+function intMetaEst(k = 'meta', d = PME.datos || {}){
+  const [t, cl = ''] = cxMetaEst(), pagina = (d.paginas || []).some(p => p.estado === 'ok');
+  return cl !== 'ok' ? [t, cl] : k === 'facebook' && !pagina ? ['Sin conectar', ''] : d.modo === 'pruebas' ? ['En pruebas', ''] : d.modo === 'apagado' ? ['Apagado', '']
+    : pagina || (d.claves || []).some(x => x.leads) ? ['Conectado', 'ok'] : ['Falta probarlo', ''];
+}
+function intAgendaEst(){
+  const ag = PL.conex?.agenda || {}, cs = (PL.agenda?.centros || []).filter(x => x.activo);
+  return ag.usa_calcom ? ['Con Cal.com', 'ok'] : !PL.agenda ? ['Sin datos', ''] : !cs.length ? ['Sin conectar', '']
+    : cs.some(x => x.calendario?.error) ? ['Revisa la conexión', 'mal'] : ag.modo === 'pruebas' ? ['En pruebas', '']
+    : ag.modo !== 'todos' ? ['Falta encender la agenda', ''] : [cs.some(x => x.calendario) ? 'Conectado' : 'Con tus horarios', 'ok'];
+}
+function intCrmEst(tipo){
+  const c = PL.crm?.conexion;
+  return c?.tipo !== tipo ? ['Sin conectar', ''] : Number(PL.crm.cuentas?.verificando || 0) > 0 ? ['Comprobando…', '']
+    : c.estado === 'token_rechazado' ? ['Hay que volver a conectar', 'mal'] : c.estado === 'fallando' ? ['Con fallos', 'mal']
+    : c.estado === 'sin_probar' ? ['Sin probar', ''] : c.activo ? ['Conectado', 'ok'] : ['Probado, sin enviar', ''];
+}
+// Solo hay un CRM a la vez: si ya hay otro, se dice y se enseña el que está.
+function intCrmHtml(puede){
+  const tipo = String(INT.ver || '').replace('s-', ''), n = CCR_NOMBRE[tipo] || 'tu CRM', c = PL.crm?.conexion;
+  if (c) return (c.tipo !== tipo ? `<p class="pl-meta">Tus leads van ahora a ${esc(CCR_NOMBRE[c.tipo] || 'otro CRM')}. Para usar ${esc(n)}, desconéctalo primero.</p>` : '') + plCrmTarjeta({ puede, datos: PL.crm, est: cxEst });
+  return `<p class="pl-meta">Cada lead que apunta tu asistente entra solo en ${esc(n)}, con el resumen de la conversación, lo que busca y el centro.</p>`
+    + (puede ? `<div class="acc"><button class="btn corto" type="button" data-pl="crmelegir" data-t="${esc(tipo)}">Conectar ${esc(n)}</button></div>` : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>');
+}
+// Un portal: no se conecta aparte, entra por el correo. Lo que haga falta, con su botón.
+function intPortalHtml(it){
+  const [et, cl] = cxCorreoEst(), p = INT.datos?.portales?.[it.k], n = Number(p?.n || 0), v = it.k === 'workinspace' ? 'correo' : 'idealista';
+  const buzon = (PCO.datos?.buzones || []).find(b => b.tiene_clave)?.email || PL.conex?.correo?.email;
+  const correo = t => `<div class="acc"><button class="btn corto" type="button" data-pl="irconex" data-c="correo">${t}</button></div>`;
+  const ver = n ? `<div class="acc"><button class="cbtn" type="button" data-int="ira" data-v="${v}">Ver los mensajes</button></div>` : '';
+  const llegados = n ? `${n === 1 ? 'Ha llegado 1 aviso' : `Han llegado ${nf.format(n)} avisos`} en los últimos 90 días, el último ${esc(desdeEntonces(p.ultimo).txt)}.` : '';
+  if (cl === 'mal') return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo y ahora no podemos leerlo. ${llegados}</p>${correo('Revisar mi correo')}${ver}`;
+  if (CX_ESPERA.includes(et)) return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo. ${et === 'Sin datos' ? 'Ahora no hemos podido mirarlo: vuelve a entrar en un momento.' : 'Lo estamos comprobando.'}</p>${ver}`;
+  if (et === 'Apagado') return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo, que ahora está apagado. ${llegados}</p>${correo('Ver mi correo')}${ver}`;
+  if (cl !== 'ok') return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo. Conéctalo y salen en tu panel con la respuesta preparada.</p>${correo('Conectar mi correo')}`;
+  return n ? `<p class="pl-meta">${llegados}</p>${ver}`
+    : `<p class="pl-meta">Todo listo, pero aún no ha llegado ninguno. Comprueba en ${esc(it.n)} que los avisos se mandan a ${buzon ? `<b>${esc(buzon)}</b>` : 'tu correo'}.</p>`;
+}
+// ¿Hay algo a medio escribir en la galería? Entonces no se vuelve a pintar entera.
+function intEscribiendo(){
+  const c = $('#aj-int'); if (!c) return false;
+  return !!INT.form || pcoOcupado() || [...c.querySelectorAll('input:not([readonly]):not([type=checkbox]):not([type=radio]):not([type=number]),textarea')]
+    .some(i => i === document.activeElement || i.id !== 'intg-q' && i.value !== i.defaultValue)
+    || [...c.querySelectorAll('#pl-socaj input[type=checkbox]')].some(i => i.checked !== i.defaultChecked);
+}
+/* Al acabar de guardar algo se vuelve a pintar, salvo que ya se esté escribiendo en otra ficha: INT.accion es la ficha del último
+   botón pulsado. Si es la misma, lo que hay en los campos es lo que se acaba de mandar y sí se pinta. */
+const intNoPintar = () => intEscribiendo() && INT.accion !== INT.ver;
+document.addEventListener('click', e => { if (e.target.closest?.('#aj-int button')) INT.accion = INT.ver; }, true);
+const intFunciona = it => ['ok', 'mal'].includes(intEst(it)[1]);
+// Cuántas hay conectadas: [el texto de arriba, el del filtro]
+const intCuenta = cat => { const n = cat.filter(intFunciona).length;
+  return [n ? `${n} ${n === 1 ? 'conectada' : 'conectadas'} de ${cat.length}` : `${cat.length} para elegir`, n ? `Conectadas · ${n}` : 'Conectadas']; };
+// Los estados de lo que se ve, sin repintar: los de las tarjetas o el de la ficha abierta.
+function intEstados(){
+  const caja = $('#aj-int'); if (!caja || !PL.conex) return;
+  const cat = intCatalogo(), pon = (el, [t, cl]) => { if (el){ el.className = 'intg-est ' + cl; el.textContent = t; } };
+  const it = cat.find(x => x.id === INT.ver), hero = caja.querySelector('.intg-hero .intg-est');
+  if (hero && it) return pon(hero, intEst(it));
+  caja.querySelectorAll('.intg-t[data-k]').forEach(b => { const x = cat.find(y => y.id === b.dataset.k); if (!x) return;
+    const e = intEst(x); pon(b.querySelector('.intg-est'), e); b.classList.toggle('on', e[1] === 'ok'); });
+  const [arriba, filtro] = intCuenta(cat), a = caja.querySelector('.intg-cab .pl-meta'), f = caja.querySelector('.intg-chip[data-f="conectadas"]');
+  if (a) a.textContent = arriba; if (f) f.textContent = filtro;
+}
 function intCatalogo(){
   const r = [];
-  INT_ENTRADAS.forEach(([g, xs]) => xs.forEach(([k, n, c, l, q]) => r.push({ id: 'e-' + k, k, n, c, l, q, logo: k, cat: g === 'Mensajes' ? 'Canales' : g, tipo: 'entrada' })));
+  INT_ENTRADAS.forEach(([g, xs]) => xs.filter(([k]) => intVa(k)).forEach(([k, n, c, l, q]) => r.push({ id: 'e-' + k, k, n, c, l, q, logo: k, cat: g, tipo: 'entrada' })));
+  if (intVa('agenda')) r.push({ id: 'e-agenda', k: 'agenda', n: 'Tu calendario', q: 'Tu asistente mira los huecos libres de tu Google Calendar, Outlook o Apple y da cita.', logo: 'calendario', cat: 'Calendario y cobros', tipo: 'entrada' });
   Object.entries(INT_TIPOS).forEach(([k, v]) => r.push({ id: 'a-' + k, k, n: v.t, c: v.c, l: v.l, q: INT_AV_Q[k] || '', logo: k, cat: 'Avisos', tipo: 'aviso' }));
   r.push({ id: 'calendario', n: 'Calendario de visitas', q: 'Las visitas, en el Google Calendar, Outlook o calendario de Apple de tu equipo.', logo: 'calendario', cat: 'Calendario y cobros', tipo: 'calendario' });
   r.push({ id: 'cobros', n: 'Cuando alguien paga o firma', q: 'Tu facturación o tu CRM nos avisan y el lead pasa solo a «Cliente» con su cuota.', logo: 'cobros', cat: 'Calendario y cobros', tipo: 'cobros' });
   INT_SOFTWARE.forEach(([g, xs]) => xs.forEach(([n, c, q]) =>   // solo A medida (con CRM)
     r.push({ id: 's-' + intK(n), n, c, l: n[0], q, logo: intK(n), cat: 'Tu software', sub: g, tipo: 'software' })));
+  if (intVa('clientes')) r.push({ id: 'e-clientes', k: 'clientes', n: 'Tus clientes', q: 'Subes tu Excel para felicitarles el cumpleaños y pedirles una reseña.', logo: 'clientes', cat: 'Tu software', tipo: 'entrada' });
   return r;
 }
 // Con data-partes (Conexiones, 11c: portales, avisos o calendario), solo esas; sin él (A medida), la galería.
 function intPintar(){
   const caja = $('#aj-int'); if (!caja) return;
+  if (INT.estado === 'error' && !caja.dataset.partes){ caja.innerHTML = plFallo(null, 'No se han podido cargar las integraciones.'); return; }
   if (INT.estado === 'sin' || INT.estado === 'error'){
     caja.innerHTML = `<div class="panel"><h3>Integraciones</h3><div class="vacio">${INT.estado === 'sin'
       ? 'Las integraciones aún no están activas. Avisa a SimpliaSpain para activarlas.'
       : 'No se han podido cargar. Vuelve a entrar en este apartado en un momento.'}</div></div>`;
     return;
   }
+  if (!caja.dataset.partes && !(PL.conex && PL.conexEn?.slug === PL.slug)) return;   // la galería espera a saber cómo está cada conexión
   const d = INT.datos || { integraciones: [] }, ed = !!d.puede_editar;
   const lista = (d.integraciones || []);
   const salida = lista.filter(i => INT_TIPOS[i.tipo]);
-  const pedidas = new Set(lista.filter(i => i.tipo === 'solicitud').map(i => String(i.nombre || '').toLowerCase()));
   const clave = t => INT.claves[t] || lista.find(i => i.tipo === t)?.secreto || '';
-  const falla = i => i.ultimo_error && (!i.ultimo_ok || new Date(i.ultimo_error_en) > new Date(i.ultimo_ok));
   const estado = i => !i.activo ? '<span class="int-est espera">Apagada</span>'
-    : falla(i) ? `<span class="int-est mal" data-tip="${esc(i.ultimo_error)}">Falla</span>`
+    : intFalla(i) ? `<span class="int-est mal" data-tip="${esc(i.ultimo_error)}">Falla</span>`
     : i.ultimo_ok ? `<span class="int-est bien" data-tip="Último envío ${esc(intHace(i.ultimo_ok))}">Funciona</span>`
     : '<span class="int-est espera">Sin envíos aún</span>';
   const evs = i => !i.eventos?.length ? 'Todos los avisos' : i.eventos.map(e => INT_EVENTOS.find(([k]) => k === e)?.[1] || e).join(', ');
   const icalUrl = clave('ical') ? FUNCIONES + 'agenda-ical/' + clave('ical') + '.ics' : '';
   const entradaUrl = clave('entrada') ? FUNCIONES + 'entrada-cliente/' + clave('entrada') : '';
-  const act = new Set(Array.isArray(d.entradas) ? d.entradas : ['whatsapp', ...(correoPermitido() ? ['correo', 'idealista', 'fotocasa', 'habitaclia'] : [])]);
-  // Pedírnoslo: «Pedido» si ya lo hizo; el botón grande en el detalle, el suave en las tarjetas
-  const pedirBtn = (n, txt = 'Pedir activación', grande) => pedidas.has(n.toLowerCase()) ? '<span class="int-pedida">Pedido ✓ · te escribimos</span>'
-    : ed ? `<button class="${grande ? 'btn corto' : 'int-pedir'}" type="button" data-int="pedir" data-sis="${esc(n)}">${txt}</button>` : '<span class="intg-est">Sin activar</span>';
+  const sinClave = t => `<p class="hint">${intHayClave(t) ? 'Ya está creado. Lo ve quien administra la cuenta.' : 'Aún no se ha creado.'}</p>`;
   const avisoFila = i => `<li class="int-fila">${intLogo(INT_TIPOS[i.tipo].c, INT_TIPOS[i.tipo].l, i.tipo)}
           <div class="int-q"><b>${esc(i.nombre || INT_TIPOS[i.tipo].t)}</b><span>${esc(evs(i))} · ${esc(i.url || '')}</span></div>
           ${estado(i)}${i.pendientes ? `<span class="int-est espera">${nf.format(i.pendientes)} en cola</span>` : ''}
@@ -26309,7 +26506,7 @@ function intPintar(){
           <a class="cbtn" target="_blank" rel="noopener noreferrer" href="https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(icalUrl)}&name=${encodeURIComponent('Visitas')}">Outlook</a>
           <a class="cbtn" href="${esc(icalUrl.replace(/^https:/, 'webcal:'))}">Apple Calendar</a>
           ${ed ? '<button class="cbtn sec" type="button" data-int="nueva-clave" data-tipo="ical" data-tip="Si alguien que no debe tiene el enlace">Cambiar el enlace</button>' : ''}</div>`
-      : ed ? '<div class="int-btns"><button class="btn corto" type="button" data-int="clave" data-tipo="ical">Crear el enlace del calendario</button></div>' : '<p class="hint">Aún no se ha creado.</p>';
+      : ed ? '<div class="int-btns"><button class="btn corto" type="button" data-int="clave" data-tipo="ical">Crear el enlace del calendario</button></div>' : sinClave('ical');
   const cobCuerpo = () => entradaUrl ? `<div class="int-copia"><input readonly value="${esc(entradaUrl)}" aria-label="Dirección de entrada"><button class="cbtn sec" type="button" data-intcopia>Copiar</button></div>
         <div class="int-cod">POST ${esc(entradaUrl.replace(/[0-9a-f]{40,}$/, '…'))}
 Content-Type: application/json
@@ -26318,14 +26515,16 @@ Content-Type: application/json
   "cuota_mes": 450, "meses": 12,       (opcionales)
   "que": "Despacho" }</div>
         ${ed ? '<div class="int-btns"><button class="cbtn sec" type="button" data-int="nueva-clave" data-tipo="entrada">Cambiar la clave</button></div>' : ''}`
-      : ed ? '<div class="int-btns"><button class="btn corto" type="button" data-int="clave" data-tipo="entrada">Crear la dirección de entrada</button></div>' : '<p class="hint">Aún no se ha creado.</p>';
+      : ed ? '<div class="int-btns"><button class="btn corto" type="button" data-int="clave" data-tipo="entrada">Crear la dirección de entrada</button></div>' : sinClave('entrada');
 
   // En la pantalla de cada cosa (planes): solo lo que se pide, con tarjetas
   if (caja.dataset.partes){
-    const tarjeta = ([k, n, c, l, q]) => `<div class="int-tj">${intLogo(c, l, k)}<div class="int-tj-tx"><b>${esc(n)}</b><span>${esc(q)}</span></div>
-      ${act.has(k) ? '<span class="intg-est ok">Activo</span>' : pedirBtn(n)}</div>`;
+    const tarjeta = ([k, n, c, l, q]) => { const [t, cl] = intEst({ tipo: 'entrada', k }); return `<div class="int-tj">${intLogo(c, l, k)}<div class="int-tj-tx"><b>${esc(n)}</b><span>${esc(q)}</span></div>
+      <span class="intg-est ${cl}">${esc(t)}</span></div>`; };
+    const [bt, buz] = cxCorreoEst(), sinSaber = bt === 'Sin datos';
     const partes = {
-      portales: () => cxPanel('Portales', '', `<p class="pl-meta">Los mensajes de los portales llegan a tu panel con la respuesta preparada.</p><div class="int-tjs">${intGrupo('Portales').map(tarjeta).join('')}</div>`),
+      portales: () => cxPanel('Portales', '', `<p class="pl-meta">Los avisos de los portales llegan a tu correo${buz === 'ok' ? ' y salen aquí con la respuesta preparada.' : buz === 'mal' ? ' y ahora no podemos leerlo.' : sinSaber ? '. Ahora no hemos podido mirarlo: vuelve a entrar en un momento.' : '. Conéctalo y salen aquí con la respuesta preparada.'}</p>
+        ${buz === 'ok' || sinSaber ? '' : `<div class="acc"><button class="btn corto" type="button" data-pl="irconex" data-c="correo">${buz === 'mal' ? 'Revisar mi correo' : 'Conectar mi correo'}</button></div>`}<div class="int-tjs">${intGrupo('Portales').map(tarjeta).join('')}</div>`),
       avisos: () => `<div class="panel">
         <div class="int-cab"><div><h3>Avisos</h3></div>
           ${ed && !INT.form ? '<button class="btn corto" type="button" data-int="nueva">Añadir</button>' : ''}</div>${avisosCuerpo()}</div>`,
@@ -26337,38 +26536,31 @@ Content-Type: application/json
 
   // A medida: la galería. Arriba buscar y filtrar; cada tarjeta abre su detalle en el mismo sitio.
   const cat = intCatalogo();
-  const est = it => {
-    if (it.tipo === 'entrada') return act.has(it.k) ? ['Activo', 'ok'] : pedidas.has(it.n.toLowerCase()) ? ['Pedido', 'pedido'] : ['Sin activar', ''];
-    if (it.tipo === 'aviso'){ const todos = salida.filter(i => i.tipo === it.k), xs = todos.filter(i => i.activo);
-      return !todos.length ? ['Sin conectar', ''] : !xs.length ? ['Apagado', ''] : xs.some(falla) ? ['Falla', 'mal'] : [xs.length === 1 ? 'Conectado' : xs.length + ' canales', 'ok']; }
-    if (it.tipo === 'calendario') return icalUrl ? ['Conectado', 'ok'] : ['Sin conectar', ''];
-    if (it.tipo === 'cobros') return entradaUrl ? ['Conectado', 'ok'] : ['Sin conectar', ''];
-    return pedidas.has(it.n.toLowerCase()) ? ['Pedida', 'pedido'] : ['Disponible', ''];
-  };
-  const funciona = it => ['ok', 'mal'].includes(est(it)[1]);
-  const on = cat.filter(funciona);
+  const funciona = intFunciona, on = cat.filter(funciona), [nArriba, nFiltro] = intCuenta(cat);
   if (INT.ver){
     const it = cat.find(x => x.id === INT.ver);
     if (it){
-      const [t, cl] = est(it);
-      const cuerpo = it.tipo === 'entrada' ? (act.has(it.k) ? `<p class="pl-meta">Está funcionando: lo que llega por ${esc(it.n)} entra en tu panel.</p>`
-          : `<p class="pl-meta">Lo activamos nosotros con tu cuenta. Pídelo y te escribimos para dejarlo listo.</p><div class="int-btns">${pedirBtn(it.n, 'Pedir activación', true)}</div>`)
+      const [t, cl] = intEst(it), cx = intCx(it);
+      const cuerpo = cx ? '<div id="cx-det"></div>'   // la misma tarjeta que en los planes (abajo, cxDetPintar)
+        : it.tipo === 'entrada' ? intPortalHtml(it)
         : it.tipo === 'aviso' ? `${ed && !INT.form ? `<div class="int-btns"><button class="btn corto" type="button" data-int="nueva" data-tipo="${esc(it.k)}">${salida.some(i => i.tipo === it.k) ? 'Añadir otro canal' : 'Conectar ' + esc(it.n.replace(/ \(.*\)$/, ''))}</button></div>` : ''}${avisosCuerpo(it.k)}`
         : it.tipo === 'calendario' ? calCuerpo()
         : it.tipo === 'cobros' ? cobCuerpo()
-        : `<p class="pl-meta">Lo conectamos nosotros con tu cuenta de ${esc(it.n)}. Pídelo y te escribimos para ver juntos qué datos se pasan.</p><div class="int-btns">${pedirBtn(it.n, 'Pedir conexión', true)}</div>`;
+        : intCrmSin(it) ? '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>'
+        : `<p class="pl-meta">Lo conectamos nosotros con tu cuenta de ${esc(it.n)}. Pídelo y te escribimos para ver juntos qué datos se pasan.</p><div class="int-btns">${intPedirBtn(it.n, 'Pedir conexión', true)}</div>`;
       caja.innerHTML = `<div class="panel intg-det">
         <button type="button" class="pp-volver intg-volver" data-int="volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Todas las integraciones</button>
         <div class="intg-hero">${intLogo(it.c, it.l, it.logo)}<div class="intg-tit"><small>${esc(it.sub || it.cat)}</small><h3>${esc(it.n)}</h3></div><span class="intg-est ${cl}">${esc(t)}</span></div>
-        <p class="intg-q">${esc(it.q)}</p>${cuerpo}</div>`;
+        ${cx || it.tipo === 'entrada' ? '' : `<p class="intg-q">${esc(it.q)}</p>`}${cuerpo}</div>`;
+      if (cx){ PL.cx = cx; cxDetPintar(); }
       return;
     }
     INT.ver = null;
   }
   const f = INT_CATS.includes(INT.filtro) || INT.filtro === 'conectadas' ? INT.filtro : 'todas';
-  const tarjeta = it => { const [t, cl] = est(it); return `<button type="button" class="intg-t${cl === 'ok' ? ' on' : ''}" data-int="ver" data-k="${esc(it.id)}">
+  const tarjeta = it => { const [t, cl] = intEst(it); return `<button type="button" class="intg-t${cl === 'ok' ? ' on' : ''}" data-int="ver" data-k="${esc(it.id)}">
       ${intLogo(it.c, it.l, it.logo)}<span class="intg-tx"><b>${esc(it.n)}</b><small>${esc(it.q)}</small></span><span class="intg-est ${cl}">${esc(t)}</span></button>`; };
-  const otro = ed ? `<div class="intg-t intg-otro">${intLogo('', '', 'otro')}<span class="intg-tx"><b>¿Usáis otro programa?</b><small>Dinos cuál y te contamos si lo podemos conectar.</small></span>
+  const otro = ed ? `<div class="intg-t intg-otro">${intLogo('', '', 'otro')}<span class="intg-tx"><b>¿Usas otro programa?</b><small>Dinos cuál y te contamos si lo podemos conectar.</small></span>
       <div class="int-copia"><input type="text" id="int-otro" maxlength="60" placeholder="Nombre del programa" aria-label="Otro programa"><button class="cbtn" type="button" data-int="pedir-otro">Pedir</button></div></div>` : '';
   // Lo que funciona, primero
   const rej = (xs, mas = '') => `<div class="intg-rej">${[...xs.filter(funciona), ...xs.filter(x => !funciona(x))].map(tarjeta).join('')}${mas}</div>`;
@@ -26383,9 +26575,9 @@ Content-Type: application/json
       return xs.length ? `<section class="intg-grupo"><h4>${esc(c)}</h4>${rej(xs, c === 'Tu software' ? otro : '')}</section>` : ''; }).join('');
   };
   INT.pintaCuerpo = () => { const el = $('#intg-cuerpo'); if (el) el.innerHTML = cuerpo(); };
-  const chips = [['todas', 'Todas'], ['conectadas', on.length ? `Conectadas · ${on.length}` : 'Conectadas'], ...INT_CATS.filter(c => cat.some(it => it.cat === c)).map(c => [c, c])];
+  const chips = [['todas', 'Todas'], ['conectadas', nFiltro], ...INT_CATS.filter(c => cat.some(it => it.cat === c)).map(c => [c, c])];
   caja.innerHTML = `<div class="intg">
-    <div class="intg-cab"><h3>Integraciones</h3><span class="pl-meta">${on.length ? `${on.length} conectadas de ${cat.length}` : `${cat.length} para elegir`}</span></div>
+    <div class="intg-cab"><h3>Integraciones</h3><span class="pl-meta">${nArriba}</span></div>
     <div class="intg-barra"><label class="intg-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" id="intg-q" placeholder="Busca idealista, Slack, Stripe…" aria-label="Buscar una integración" autocomplete="off" value="${esc(INT.busca || '')}"></label>
       <div class="intg-chips" role="group" aria-label="Filtrar las integraciones">${chips.map(([k, t]) => `<button type="button" class="intg-chip${f === k ? ' on' : ''}" data-int="filtro" data-f="${esc(k)}"${f === k ? ' data-on="1"' : ''} aria-pressed="${f === k}">${esc(t)}</button>`).join('')}</div></div>
@@ -26397,7 +26589,7 @@ function intFormHtml(){
     ${f.id || f.fijo ? '' : `<label>Dónde</label><div class="int-tipos">${Object.entries(INT_TIPOS).map(([k, v]) =>
       `<button type="button" class="int-tipo ${f.tipo === k ? 'on' : ''}" data-int="tipo" data-tipo="${k}" aria-pressed="${f.tipo === k}"><i style="--c:${v.c}"></i>${esc(v.t)}</button>`).join('')}</div>`}
     <p class="int-ayuda">${esc(INT_TIPOS[f.tipo].ayuda)}</p>
-    <label for="int-url">Dirección ${f.id ? '(vuelve a pegarla para cambiarla)' : ''}</label>
+    <label for="int-url">Dirección ${f.id ? '(vuelve a pegarla)' : ''}</label>
     <input type="url" id="int-url" inputmode="url" autocomplete="off" placeholder="https://…" value="">
     <label for="int-nom">Nombre (opcional)</label>
     <input type="text" id="int-nom" maxlength="60" placeholder="Por ejemplo: Canal de ventas" value="${esc(f.nombre || '')}">
@@ -26431,12 +26623,13 @@ document.addEventListener('click', async e => {
   };
   // 18/12: la galería. «ver» abre el detalle en el mismo sitio; «volver» deja el foco en la tarjeta de la que se vino.
   if (a === 'ver'){
-    INT.ver = b.dataset.k; INT.form = null; intPintar();
+    INT.ver = b.dataset.k; INT.form = null; PL.formNueva = null; intPintar();
     const c = $('#aj-int'); c?.scrollIntoView({ block: 'start', behavior: MOV_REDUCIDO.matches ? 'auto' : 'smooth' });
     return c?.querySelector('.intg-volver')?.focus({ preventScroll: true });
   }
   const enCaja = (d, v) => [...document.querySelectorAll(`#aj-int [data-${d}]`)].find(x => x.dataset[d] === v);
-  if (a === 'volver'){ const k = INT.ver; INT.ver = null; INT.form = null; intPintar(); return enCaja('k', k)?.focus(); }
+  if (a === 'volver'){ const k = INT.ver; INT.ver = null; INT.form = null; PL.formNueva = null; intPintar(); return enCaja('k', k)?.focus(); }
+  if (a === 'ira') return irA(b.dataset.v);
   if (a === 'filtro'){ INT.filtro = b.dataset.f; INT.busca = ''; intPintar(); return enCaja('f', INT.filtro)?.focus(); }
   // Desde el detalle de Slack, Teams…: ya se sabe dónde va (sin elegirlo otra vez)
   if (a === 'nueva'){ INT.form = { id: null, tipo: INT_TIPOS[b.dataset.tipo] ? b.dataset.tipo : 'slack', fijo: !!INT_TIPOS[b.dataset.tipo], eventos: [], nombre: '' }; intPintar(); return $('#int-url')?.focus(); }
@@ -26459,22 +26652,24 @@ document.addEventListener('click', async e => {
     return;
   }
   if (a === 'probar'){
-    if (await rpc('mt_integracion_probar', { p_slug: crSlug(), p_id: b.dataset.id }, 'Prueba enviada. En un minuto debería llegar; aquí verás si ha ido bien.')){ intDespertar(); setTimeout(intCargar, 2500); }
+    if (await rpc('mt_integracion_probar', { p_slug: crSlug(), p_id: b.dataset.id }, 'Prueba enviada. En un minuto debería llegar; aquí verás si ha ido bien.')){ intDespertar(); setTimeout(() => intCargar(true), 2500); }
     return;
   }
   if (a === 'clave' || a === 'nueva-clave'){
     if (a === 'nueva-clave' && !await crPreguntar({ titulo: 'Cambiar el enlace', texto: 'El enlace de ahora dejará de funcionar. Tendréis que volver a suscribiros o a poner el nuevo donde lo uséis.', si: 'Cambiarlo', no: 'Dejarlo' })) return;
     b.disabled = true;
-    const { data, error } = await supabase.rpc('mt_integracion_clave', { p_slug: crSlug(), p_tipo: b.dataset.tipo, p_nueva: a === 'nueva-clave' });
+    const slug = crSlug();
+    const { data, error } = await supabase.rpc('mt_integracion_clave', { p_slug: slug, p_tipo: b.dataset.tipo, p_nueva: a === 'nueva-clave' });
     b.disabled = false;
+    if (crSlug() !== slug) return;
     if (error) return mal(mensajeError(error) || 'No se ha podido crear.');
     INT.claves[b.dataset.tipo] = data?.clave || '';
     return intCargar();
   }
   if (a === 'pedir' || a === 'pedir-otro'){
     const sis = a === 'pedir' ? b.dataset.sis : ($('#int-otro')?.value || '').trim();
-    if (!sis) return mal('Escribe qué software usáis.');
-    if (await rpc('mt_integracion_pedir', { p_slug: crSlug(), p_sistema: sis, p_nota: null }, `Pedido: os escribimos para conectar ${sis}.`)){
+    if (!sis) return mal('Escribe qué programa usas.');
+    if (await rpc('mt_integracion_pedir', { p_slug: crSlug(), p_sistema: sis, p_nota: null }, `Pedido: te escribimos para conectar ${sis}.`)){
       await intCargar();
       if (INT.ver) $('#aj-int .intg-volver')?.focus({ preventScroll: true });   // el botón ya no está: que el foco no caiga al principio
     }

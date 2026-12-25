@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 19 · 24/12/2026
+Correo nuevo: barra con Archivar, Papelera, Mover, Responder a todos y Reenviar, escribir correos desde el panel, deshacer al archivar o borrar, y un solo recuadro cuando responde el agente. Las carpetas van sin negrita y el menú de los tres puntos solo lleva lo que no está a la vista. WhatsApp: la conversación ocupa la pantalla en el móvil, con respuestas rápidas y quién lleva cada chat. «Por hacer» sustituye a la campana, con las acciones dentro de cada aviso. En Configuración, todos los avisos en una pantalla y las preguntas por responder en la suya. Conexiones dice cómo está cada cosa y se conecta dentro de su ficha, y se puede añadir otro buzón si el plan lo permite.
+
 ## Panel 18 · 23/12/2026
 «Pregúntame» entiende más formas de preguntar: en los planes Individual, Equipo y A medida, lo que no reconoce lo interpreta una IA y te enseña el dato o los pasos. No cambia nada sin que lo confirmes.
 

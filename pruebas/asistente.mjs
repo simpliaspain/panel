@@ -77,7 +77,7 @@ function servidor(o){
       case 'mt_panel_socios_estado': return { ok: true, autoservicio: false, plan: { codigo: o.plan, socios: tiene('socios') }, socios: { total: 0 }, cargas: [] };
       case 'mt_panel_correo_estado': return { ok: true, modulo: tiene('correo_ia'), puede: true, buzones: [] };
       case 'mt_crm_estado': return { ok: true, modulo: o.plan === 'red', disponible: false };
-      case 'mt_integraciones_leer': return { puede_editar: true, entradas: [], integraciones: [] };
+      case 'mt_integraciones_leer': return { puede_editar: true, portales: {}, integraciones: [] };
       case 'mt_resumen_estado': return { ok: true, tipo: { gratis: null, centro: 'mensual' }[o.plan] === undefined ? 'diario' : { gratis: null, centro: 'mensual' }[o.plan], activo: true, cuando: 'Cada día', para: ['a@x.es'], puede_cambiar: true };
       case 'mt_panel_reenganche': return { ok: true, plan: true, puede: true, pasos: [3], desde: '09:00', hasta: '20:00', tope: 23 };
       case 'mt_equipo': return { ok: true, manda: true, hay: 1, max: 5, personas: [{ user_id: 'u1', nombre: 'Ana', email: 'ana@x.es', principal: true, yo: true, entro: true, rol: 'editar' }] };
@@ -123,7 +123,8 @@ async function abrir(o){
 /* ---------- las preguntas ----------
    [pregunta, qué tiene que decir, { perfil: qué dice ese }]. NO = que diga que no lo tiene, sin dar los pasos. */
 const NO = /Tu cuenta no tiene|va en el plan|aún no están en tu cuenta|escríbenos a info@/;
-const SIN_CORREO = { free: NO, medida: NO, chat: NO }, AUTO = re => ({ free: re, individual: re, equipo: re });
+// 24/12: A medida lleva Correo y Portales desde el principio (sin buzón, le dice cómo conectarlo). El Free, no.
+const SIN_CORREO = { free: NO }, AUTO = re => ({ free: re, individual: re, equipo: re });
 const LISTA = [
   ['hola', /Hola/], ['muchas gracias', /De nada/], ['qué puedes hacer', /lead/], ['¿Qué puedo hacer en esta pantalla?', /^Estás en Latido/],
   // con los datos de la cuenta
@@ -155,7 +156,7 @@ const LISTA = [
   // correo
   ['cómo conecto mi correo', /contraseña/, SIN_CORREO], ['cómo archivo un correo', /tecla E/, SIN_CORREO], ['atajos de teclado', /pulsa \?/, SIN_CORREO], ['cómo mando un correo nuevo', /programa de correo/, SIN_CORREO], ['cambiar la firma', /La firma se añade sola/, SIN_CORREO],
   ['dónde están las fotos', /✕/, SIN_CORREO], ['cómo contesto un correo', /Copiar respuesta/, SIN_CORREO], ['que los correos no se envíen solos', /Cómo salen las respuestas/, SIN_CORREO], ['responder lo que le falta al asistente', /Latido/, { siempre: /Hay 2 preguntas/ }],
-  ['cómo conecto idealista', /Portales/, { free: NO, individual: NO, medida: NO, chat: NO }], ['cómo conecto meta ads', /Meta Ads/, { free: NO, individual: NO }], ['conectar el formulario de mi web', /ormularios/, { free: NO }],
+  ['cómo conecto idealista', /Portales/, { free: NO, individual: NO }], ['cómo conecto linkedin ads', EN_RAIZ ? /Zapier o Make/ : /info@simpliaspain/, { siempre: /Zapier o Make/, medida: /Zapier o Make/, chat: /Zapier o Make/ }], ['el tope diario del correo', EN_RAIZ ? /info@simpliaspain/ : /Plan y uso/, { free: NO, siempre: /su tope/, medida: /Aún no has conectado/, chat: /Aún no has conectado/ }], ['cómo conecto meta ads', /Meta Ads/, { free: NO, individual: NO }], ['conectar el formulario de mi web', /ormularios/, { free: NO }],
   // leads
   ['cómo añado un lead a mano', /entran solos/], ['cómo asigno un lead a un comercial', /Me lo quedo/], ['cómo cambio a alguien de etapa', /Mover a/], ['dónde apunto el siguiente paso', /Siguiente paso/], ['quiero borrar un contacto', /la borramos/],
   ['cómo exporto los leads a excel', /Descargar mis datos/], ['de dónde vienen los leads', /De dónde vienen/], ['cómo se calculan mis números', /pago medio/],
@@ -292,6 +293,7 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   const botones = [...p.ev('ASIS_TEMAS.filter(t => (!t.cuando || t.cuando()) && (!t.va || asisVe(t.va)) && (!t.si || t.si())).flatMap(t => (asisV(t.acc) || []).filter(a => a.hacer.aj).map(a => [t.t || t.re.source, a.hacer.aj, a.hacer.sel]))')];
   for (const [t, tab, sel] of [...indice, ...botones]){
     if (sel === 'Horario de tu equipo' && p.ev('plHorarioEnAgenda()')) continue;   // en esos planes está en Agenda
+    if (sel === '#cr-tope' && !o.correo) continue;   // sin buzón conectado, ese apartado enseña cómo conectarlo
     if (nombre === 'free' && tab === 'whatsapp') continue;   // el Free no llega a ese botón: antes se le dice que no lo tiene
     comprobar(`${t}: existe el apartado «${tab}»`, esta(tab)); if (!esta(tab)) continue;
     p.$$('.resalta').forEach(x => x.classList.remove('resalta'));

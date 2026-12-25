@@ -153,6 +153,37 @@ await caso('Si no se puede guardar, vuelve a sin leer', async () => {
   comprobar('vuelve el número', num(p), '5'); p.w.close();
 });
 
+/* 24/12 (usuario): en los tres puntos, solo lo que no está ya a la vista; y las carpetas, sin negrita. */
+await caso('«Más» no repite lo que está a la vista', async () => {
+  const con = async (ancho, S = servidor(CINCO), vista = 'correo') => {
+    const p = await entrar(S, { ancho, vista });
+    p.ev("CO.real.buzones = [{ email: 'hola@centro.es', modo: 'borrador', activo: true }]; CO.crEscOk = CO.real.slug;");
+    p.mas = async () => { const b = p.w.document.querySelector('.co-det [data-cr="mas-menu"]'); if (!b) return 'sin botón'; b.click(); await espera(20);
+      const v = p.$('#crmenu'), r = v ? [...v.querySelectorAll('button[data-i]')].map(x => x.textContent.trim()) : []; v?.cerrar(); return r; };
+    p.barra = () => [...p.w.document.querySelectorAll('.co-det .cr-barra .cr-b')].map(x => x.getAttribute('aria-label') || x.textContent.trim());
+    return p;
+  };
+  let p = await con(1400); await p.abrir('a');
+  comprobar('en el ordenador, Reenviar está en la barra', p.barra().includes('Reenviar'), true);
+  comprobar('y dentro solo queda lo que no se ve fuera', await p.mas(), ['Marcar como respondido']);
+  // 24/12: en A medida no se gastan créditos; el botón solo los nombra con un plan público.
+  const redacta = async ver => { p.ev(`PL.ver = ${ver}; crHiloDe('a').mensajes[0].texto = 'Busco un despacho para cuatro personas en enero.'; CO.crEsc = null; crEscribir('responder', 'a')`); await espera(60);
+    const t = p.$('#crescr [data-esc="ia"]')?.textContent.trim(); p.ev('CO.crEsc = null; crEscPintar()'); return t; };
+  comprobar('sin plan público no habla de créditos; con él, sí', [await redacta(false), await redacta(true)], ['Que lo redacte el asistente', 'Que lo redacte el asistente · 10 créditos']);
+  p.ev('PL.ver = false');
+  comprobar('los atajos siguen en su «?»', !!p.$('.cr-ayuda[data-cr="atajos"]'), true);
+  await p.ev("crRespondidoMarcar('a', true)"); await espera(60);
+  comprobar('ya respondido: «Deshacer» a la vista', /Deshacer/.test(p.$('.cr-cestado')?.textContent || ''), true);
+  comprobar('y los tres puntos no salen en el ordenador', p.$('.co-det [data-cr="mas-menu"]')?.classList.contains('solomov'), true);
+  p.w.close();
+  p = await con(390); p.fila('a').click(); await espera(60);
+  comprobar('en el móvil, Reenviar no cabe fuera y va dentro', await p.mas(), ['Reenviar', 'Marcar como respondido']);
+  p.w.close();
+  const css = fuente.replace(/\r/g, '');
+  comprobar('el botón que solo tiene lo del móvil se esconde en el ordenador', css.includes('@media(min-width:821px){ .cr-barra .cr-b.solomov{display:none} }'), true);
+  comprobar('las carpetas no llevan negrita, con o sin correos sin leer', [/cr-connl/.test(css), /\.cr-carp\.on\{[^}]*font-weight/.test(css), /\.co-real \.cr-carp\{[^}]*font-weight:500/.test(css)], [false, false, true]);
+});
+
 /* 23/12 (SQL 653): lo leído llega al buzón solo donde está encendido, y el panel dice lo que pasa de verdad. */
 for (const encendido of [false, true]) await caso('Leído al buzón, ' + (encendido ? 'encendido' : 'apagado'), async () => {
   const S = servidor(CINCO); S.alBuzon = encendido; const p = await entrar(S); await p.abrir('a');

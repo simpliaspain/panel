@@ -79,8 +79,8 @@ llamada de ventas y para la pasada de pruebas del final.
 - **Cambiar de plan:** botones «Ver como» abajo a la derecha, o `?plan=equipo` (Equipo, 30.000 créditos, 62 %, con Meta
   Ads sin conectar y HubSpot con el token puesto y sin probar). `?plan=individual` es lo de serie.
 - **A medida (18/12):** `?plan=a_medida` (o «A medida» abajo) enseña Conexiones como un cliente A medida: la galería de
-  integraciones con buscador, filtros y logos. Individual trae los formularios sin conectar (la entrada nueva) y Equipo,
-  el de la web y el de Google Ads funcionando; Fotocasa y Habitaclia, sin activar.
+  integraciones con buscador, filtros y logos, y cada conexión dentro de su ficha. Individual trae los formularios sin conectar (la entrada nueva) y Equipo,
+  el de la web y el de Google Ads funcionando; de los portales, idealista y workin.space con avisos y los demás aún sin ninguno.
 - **Chat de la web:** tres conversaciones inventadas.
 - **Avisar de un fallo:** el botón de la izquierda abre el formulario; al enviar dice «Gracias» pero no manda nada.
 - **Entrada con Google:** `?entrada=1` enseña la pantalla de entrada (con el botón de Google). «Entrar con Google» y

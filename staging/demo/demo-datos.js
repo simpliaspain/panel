@@ -1441,8 +1441,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     },
     // CRM 2026 (local): el cuestionario de lo que le falta al asistente (SQL 251, sin instalar).
     mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
-      // En la demo, todos los canales de entrada activos (01/12: que se vean todas las opciones).
-      entradas: ['whatsapp', 'correo', 'idealista', 'fotocasa', 'habitaclia', 'web', 'google', 'meta', 'facebook'] }),
+      // 24/12 (SQL 698): los avisos de portales que han llegado por el correo.
+      portales: { idealista: { n: 38, ultimo: iso(Date.now() - 3 * HORA) }, fotocasa: { n: 11, ultimo: iso(Date.now() - 20 * HORA) }, habitaclia: { n: 4, ultimo: iso(Date.now() - 52 * HORA) } } }),
     mt_integracion_guardar: a => {
       if (!/^https:\/\//.test(a?.p_url || '') || (a.p_tipo === 'slack' && !/^https:\/\/hooks\.slack\.com\//.test(a.p_url)) || (a.p_tipo === 'google_chat' && !/^https:\/\/chat\.googleapis\.com\//.test(a.p_url)))
         return { __error: { message: 'La dirección no es válida. ' + (a?.p_tipo === 'slack' ? 'Para Slack tiene que empezar por https://hooks.slack.com/' : a?.p_tipo === 'google_chat' ? 'Para Google Chat tiene que empezar por https://chat.googleapis.com/' : 'Tiene que empezar por https:// y ser una dirección pública.') } };
@@ -1460,6 +1460,35 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_correo_guardar_clave: () => ({ ok: true }),
     mt_cuentas_panel: () => ({ cuentas: [], empresas: [] })
   };
+
+  /* 24/12: «Conexiones» en la demo pública, como una empresa A medida con todo conectado. Se puede abrir todo; conectar,
+     quitar o probar enseña un aviso y no cambia nada. La demo de staging pone encima las suyas (demo/planes/demo-planes.js). */
+  const demoAviso = que => () => ({ ok: false, error: 'demo', mensaje: `Demo: aquí ${que}. No se cambia nada.` });
+  Object.assign(R, {
+    mt_mis_conexiones: () => ({ ok: true, slug: SLUG, plan: 'a_medida', puede_cambiar: true, autoservicio: false,
+      chat: { modulo: true, hay: true, interruptor: 'todos', confirmada: true, detectado: { origen: 'https://coworkingdemo.es', visto_en: iso(AHORA - 2 * HORA) } },
+      whatsapp: { modulo: true, conectado: true, ycloud: true, numero: '34910123456', pedido_en: null },
+      correo: { modulo: true, conectado: true, email: BUZON_EMAIL, estado: 'ok', leido_en: iso(AHORA - 90000), pedido_en: null },
+      agenda: { centros: CENTROS.length, tope_centros: 10, usa_calcom: true, modulo: true, modo: 'todos' } }),
+    mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: [
+      { canal_id: 'fw1', fuente: 'web', via: null, acaba_en: '7c2e', leads: 23, ultimo_lead_en: iso(AHORA - 5 * HORA) },
+      { canal_id: 'fw2', fuente: 'google_ads', via: null, acaba_en: 'b91a', leads: 11, ultimo_lead_en: iso(AHORA - 14 * HORA) }] }),
+    mt_panel_correo_estado: () => ({ ok: true, modulo: true, puede: true, tope: null, buzones: [{ id: 'bz-demo-1', email: BUZON_EMAIL, estado: 'conectado', modo: 'borrador',
+      tiene_clave: true, mensaje: null, imap_host: 'mail.coworkingdemo.es', imap_puerto: 993, smtp_host: 'mail.coworkingdemo.es', smtp_puerto: 465, usuario: BUZON_EMAIL,
+      clave: { accion: 'guardada', en: iso(AHORA - 9 * 24 * HORA), por: YO }, leido_en: iso(Date.now() - 80000) }] }),
+    mt_panel_meta_estado: () => ({ ok: true, modulo: true, puede: true, modo: 'todos', facebook: true, paginas: [], claves: [] }),
+    // Sin «interruptor»: la pantalla Chat web no sale en esta demo; solo la línea, desde Conexiones.
+    mt_chat_web_instalacion: () => ({ ok: true, clave: 'cw_demo', linea: '<script src="https://www.simpliaspain.com/chat/v1.js" data-clave="cw_demo" async></script>',
+      detectado: { origen: 'https://coworkingdemo.es', visto_en: iso(AHORA - 2 * HORA) }, origenes: ['https://coworkingdemo.es'] }),
+    mt_conexion_pedir: demoAviso('se pediría esta conexión y te escribiríamos'),
+    mt_panel_formulario_clave: demoAviso('se crearía la clave de tu formulario'),
+    mt_panel_formulario_probar: demoAviso('se mandaría un lead de prueba'),
+    mt_panel_formulario_quitar: demoAviso('se quitaría la clave'),
+    mt_panel_correo_conectar: demoAviso('se conectaría tu buzón'),
+    mt_panel_correo_desconectar: demoAviso('se desconectaría el buzón'),
+    mt_panel_meta_inicio: demoAviso('se abriría Facebook para elegir la página de tus anuncios'),
+    mt_panel_meta_clave: demoAviso('se crearía la clave para Make o Zapier')
+  });
 
     /* ---------- 9 bis. Planes públicos (demo de staging, 04/12/2026) ----------
      Solo se mete en staging/demo/demo-datos.js (node demo/construir.mjs staging); la demo de producción no lo lleva.
@@ -1644,13 +1673,13 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       correo: { modulo: true, conectado: true, email: BUZON_EMAIL, estado: 'ok', leido_en: iso(AHORA - 90000), pedido_en: null },
       agenda: { centros: PX.centros.length, tope_centros: PEQUIPO ? 10 : 1, usa_calcom: false, modulo: true, modo: PX.agenda } }),
     mt_conexion_pedir: () => ({ ok: true, ya: false, pedido_en: iso(Date.now()) }),
-    // 18/12: unos canales activos y otros no, para que se vea «Pedir activación» (la demo de siempre los da todos activos)
+    // 24/12 (SQL 698): unos portales con avisos y otros aún sin ninguno
     mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
-      entradas: ['whatsapp', 'correo', 'idealista', 'web', ...(PEQUIPO ? ['google', 'meta'] : [])] }),
+      portales: { idealista: { n: 38, ultimo: iso(Date.now() - 3 * HORA) }, workinspace: { n: 2, ultimo: iso(Date.now() - 50 * HORA) } } }),
     // 18/12: formularios de la web y de Google Ads. La clave es de mentira: no recibe nada.
     mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: PX.form.map(k => ({ ...k })) }),
     mt_panel_formulario_clave: a => {
-      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', acaba_en: pHex(4), leads: 0, ultimo_lead_en: null });
+      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', via: ['linkedin', 'tiktok', 'typeform'].includes(a?.p_fuente) ? a.p_fuente : null, acaba_en: pHex(4), leads: 0, ultimo_lead_en: null });
       return { ok: true, clave: 'demo_' + pHex(32), url: 'https://panel.simpliaspain.com/demo/sin-envio' };
     },
     mt_panel_formulario_probar: a => {
