@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 22 · 25/12/2026
+La pantalla para usar tu panel desde Claude o ChatGPT enseña el logo de la app que vas a conectar, unido a Simplia.
+
 ## Panel 21 · 25/12/2026
 La pantalla para dar permiso a un asistente (/conectar/) tiene el mismo diseño que la entrada del panel, con ver, recordar y recuperar la contraseña. Entrar con Google sale solo cuando se abra en el panel. Lo demás del panel no cambia.
 
