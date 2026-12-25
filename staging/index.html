@@ -3304,6 +3304,9 @@ button.intg-t:active{transform:scale(.99)}
 .intg-q{max-width:62ch;margin:14px 0 4px;font-size:15px;line-height:1.55;color:var(--tinta-suave)}
 .intg-det .int-btns{margin-top:16px}
 .intg-det .btn.corto{margin:0}
+.intg-ayuda{align-items:center;padding-top:16px;border-top:1px solid var(--linea)}
+.intg-ayuda .pl-meta{margin:0}
+.intg-ayuda .int-pedir{width:auto}
 /* 24/12: dentro de la ficha, la tarjeta de la conexión va sin marco, nombre ni estado: ya están arriba */
 #vista .intg-det #cx-det{margin-top:16px}
 #vista .intg-det #cx-det > .panel{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
@@ -4169,11 +4172,12 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .fw-dato + .fw-dato{margin-top:12px}
 .fw-dato span{display:block;margin-bottom:5px;font-size:13px;font-weight:600}
 .fw-dato div{display:flex;gap:8px}
-#cx-det .fw-dato input{flex:1;min-width:0;min-height:42px;margin:0;padding:0 13px;border:1px solid var(--linea);border-radius:12px;background:var(--fondo);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--tinta)}
+#vista .intg-det .fw-dato input,#cx-det .fw-dato input{flex:1;min-width:0;min-height:42px;margin:0;padding:0 13px;border:1px solid var(--linea);border-radius:12px;background:var(--fondo);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--tinta)}
 .fw-lista{list-style:none;margin:14px 0 0;padding:0}
-.fw-lista li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--linea)}
-.fw-lista li > span{flex:1;min-width:0}
+.fw-lista li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--linea)}
+.fw-lista li > span{flex:1 1 200px;min-width:0}
 .fw-acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media (max-width:640px){.fw-acc{justify-content:flex-start}}
 .fw-lista b{display:block;font-size:14px}
 .fw-lista small{color:var(--gris);font-size:13px}
 .nav-cred{display:grid;gap:4px;width:100%;margin-top:auto;padding:10px 12px;border:0;background:none;text-align:left;font:inherit;font-size:12px;line-height:1.35;color:var(--gris,var(--gris));cursor:pointer;flex:1 1 100%}
@@ -6532,7 +6536,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-24e · Integraciones: «Conectado» solo si ha pasado algo de verdad, y los pasos de Make y HubSpot corregidos';
+const VERSION = '2026-12-25a · Integraciones: la clave se puede volver a ver, y OfficeRnD, Optix, Spacebring, Holded, Cobot y GoCardless los conecta el cliente';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -9852,7 +9856,7 @@ function plAgendaHtml(ag, puede){
         <button class="cbtn" type="button" data-pl="centro" data-modo="horas">No, poner mis horarios</button></div></div>` : ''}`, 'agenda');
 }
 /* ---------- Formularios de la web y de Google Ads (SQL 556): el cliente crea la clave y la pone él ----------
-   La clave entera solo se enseña al crearla (en la base queda su huella). */
+   25/12 (SQL 706): la clave se guarda cifrada y quien administra la vuelve a ver cuando quiera («Ver la clave»). */
 const fwCodigo = r => `<script>
 document.addEventListener('submit', function (e) {
   var f = e.target, d = new URLSearchParams({ clave: '${r.clave}' });
@@ -9879,18 +9883,20 @@ const fwEst = k => fwEstDe(fwClaves(k));
 const fwEstDe = ks => { const m = PL.form?.modo;
   return !PL.form?.ok ? ['Sin datos'] : !ks.length ? ['Sin conectar'] : m === 'pruebas' ? ['En pruebas'] : m === 'apagado' ? ['Apagado']
     : ks.some(x => x.leads) ? ['Conectado', 'ok'] : ['Falta probarlo']; };
-const fwNueva = () => PL.formNueva?.slug === PL.slug ? PL.formNueva : null;   // la clave recién creada, solo en su empresa
+const fwNueva = () => PL.formNueva?.slug === PL.slug ? PL.formNueva : null;   // la clave que se está viendo (recién creada o con «Ver la clave»), solo en su empresa
+// Los pasos numerados y el dato para copiar: también en las fichas de programas (intProgHtml)
+const fwPaso = (i, tit, cuerpo = '') => `<div class="fw-paso"><i>${i}</i><b>${tit}</b>${cuerpo ? `<div>${cuerpo}</div>` : ''}</div>`;
+const fwDato = (id, et, val) => `<div class="fw-dato"><span>${et}</span><div><input id="${id}" readonly value="${esc(val)}" aria-label="${et}"><button class="cbtn" type="button" data-fw="copiar" data-c="${id}">Copiar</button></div></div>`;
 const fwSin = () => cxPanel('Formularios', '', '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
 function fwCaja(k){
-  const d = PL.form, web = k === 'web', via = FW_VIA[k], t = via ? via.t : web ? 'Formulario de tu web' : 'Google Ads';
+  const d = PL.form, web = k === 'web', via = FW_VIA[k], nVia = FW_VIA[fwNueva()?.via], t = via ? via.t : web ? 'Formulario de tu web' : 'Google Ads';
   const ks = fwClaves(k), n = fwNueva()?.fuente === k ? PL.formNueva : null;
   const modo = !ks.length ? '' : d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento, lo que entra por aquí nos llega a nosotros y no sale en tus leads. Te escribimos en cuanto te llegue a ti.</p>'
     : d.modo === 'apagado' ? '<p class="pco-nota">Ahora mismo está apagado y no entra nada. Escríbenos a info@simpliaspain.com y lo encendemos.</p>' : '';
   const llega = `<p class="pl-meta">${d.modo === 'pruebas' ? 'En unos segundos nos llega a nosotros. Aún no sale en tu panel.' : 'En unos segundos te llega el aviso y sale en «Formularios».'}</p>`;
-  const paso = (i, tit, cuerpo = '') => `<div class="fw-paso"><i>${i}</i><b>${tit}</b>${cuerpo ? `<div>${cuerpo}</div>` : ''}</div>`;
-  const dato = (id, et, val) => `<div class="fw-dato"><span>${et}</span><div><input id="${id}" readonly value="${esc(val)}" aria-label="${et}"><button class="cbtn" type="button" data-fw="copiar" data-c="${id}">Copiar</button></div></div>`;
-  const pasos = !n ? '' : via
-    ? paso(1, 'En Zapier o Make, empieza por tu formulario', `<p class="pl-meta">En Zapier elige ${via.z}. En Make, ${via.m}.</p>`)
+  const paso = fwPaso, dato = fwDato;
+  const pasos = !n ? '' : via || nVia
+    ? paso(1, 'En Zapier o Make, empieza por tu formulario', `<p class="pl-meta">En Zapier elige ${(via || nVia).z}. En Make, ${(via || nVia).m}.</p>`)
       + paso(2, 'Después, añade el envío a tu panel', `<p class="pl-meta">En Zapier, «Webhooks by Zapier» y «POST». En Make, «HTTP» y «Make a request», con el método POST y el contenido «application/x-www-form-urlencoded». Pega esta dirección:</p>` + dato('fw-url', 'URL', n.url))
       + paso(3, 'Manda estos campos', `<p class="pl-meta"><b>clave</b> (la de abajo), <b>nombre</b>, <b>email</b>, <b>telefono</b> y <b>mensaje</b>. Escríbelos así, en minúsculas. Hace falta el correo o el teléfono. Lo demás que preguntes (empresa, cargo…), júntalo en «mensaje» para que salga en el aviso.</p>` + dato('fw-clave', 'Clave', n.clave))
       + paso(4, 'Rellena tu formulario para probar', llega)
@@ -9904,13 +9910,13 @@ function fwCaja(k){
       + paso(2, 'Pega estos dos datos', dato('fw-url', 'URL del webhook', n.url) + dato('fw-clave', 'Clave', n.clave))
       + paso(3, 'Pulsa «Enviar datos de prueba»', '<p class="pl-meta">Si Google dice que ha ido bien, ya está.</p>');
   const lista = !ks.length ? '' : `<ul class="fw-lista">${ks.map(x => `<li><span><b>${!via && x.via ? esc(FW_VIA[x.via]?.t || x.via) + ' · c' : 'C'}lave acabada en ${esc(x.acaba_en || '…')}</b><small>${x.leads ? (x.leads === 1 ? '1 lead' : plMil(x.leads) + ' leads') + ', el último ' + esc(desdeEntonces(x.ultimo_lead_en).txt) : 'Aún no ha llegado ningún lead'}</small></span>
-      ${d.puede ? `<div class="fw-acc"><button class="cbtn" type="button" data-fw="probar" data-id="${esc(x.canal_id)}">Mandar un lead de prueba</button>
+      ${d.puede ? `<div class="fw-acc">${n?.canal === x.canal_id ? '<button class="cbtn" type="button" data-fw="ocultar">Ocultar</button>'
+        : x.se_ve ? `<button class="cbtn" type="button" data-fw="ver" data-k="${k}" data-id="${esc(x.canal_id)}">Ver ${web && !x.via ? 'el código' : 'la clave'}</button>` : ''}<button class="cbtn" type="button" data-fw="probar" data-id="${esc(x.canal_id)}">Mandar un lead de prueba</button>
         <button class="cbtn sec" type="button" data-fw="quitar" data-id="${esc(x.canal_id)}">Quitar</button></div>` : ''}</li>`).join('')}</ul>`;
   const boton = !d.puede ? (ks.length ? '' : '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>') : n || ks.length >= 3 ? ''
     : ks.length ? `<div class="acc"><button class="cbtn" type="button" data-fw="crear" data-k="${k}">Conectar otro</button></div>`
     : `<div class="acc"><button class="btn corto fw-con" type="button" data-fw="crear" data-k="${k}">Conectar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span class="fw-cuanto">${via ? 'Con tu cuenta de Zapier o Make' : '3 pasos · unos 2 minutos'}</span></div>`;
-  return cxPanel(t, !ks.length ? (n ? '' : cxEst('Aún no conectado', 'nada')) : cxEst(...fwEst(k)), `<p class="pl-meta">${via ? via.d : web ? 'Quien rellena un formulario en tu web entra como lead y tu equipo recibe el aviso.' : 'Los formularios de tus anuncios de Google entran como leads y tu equipo recibe el aviso.'}</p>${modo}${pasos}${
-    n ? '<p class="pv-nota" style="display:flex;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--tinta-suave)">' + PV_ICO.info + '<span>Cópialo ahora: por seguridad no lo volvemos a enseñar. Si lo pierdes, quita esta clave y crea otra.</span></p>' : ''}${lista}${boton}`, web ? 'formularios' : '', via ? intLogo(via.c, via.l, k) : web ? intLogo('', 'W', 'web') : intLogo('#4285F4', 'G', 'google'));
+  return cxPanel(t, !ks.length ? (n ? '' : cxEst('Aún no conectado', 'nada')) : cxEst(...fwEst(k)), `<p class="pl-meta">${via ? via.d : web ? 'Quien rellena un formulario en tu web entra como lead y tu equipo recibe el aviso.' : 'Los formularios de tus anuncios de Google entran como leads y tu equipo recibe el aviso.'}</p>${modo}${pasos}${lista}${boton}`, web ? 'formularios' : '', via ? intLogo(via.c, via.l, k) : web ? intLogo('', 'W', 'web') : intLogo('#4285F4', 'G', 'google'));
 }
 function fwHtml(){
   if (!PL.form?.ok) return fwSin();
@@ -9925,7 +9931,7 @@ function fwHtml(){
 async function fwCargar(){
   const slug = PL.slug, r = await plRpc('mt_panel_formulario_estado', { p_slug: slug });
   if (slug !== PL.slug) return;
-  if (r.ok || !fwNueva() || !PL.form?.ok) PL.form = r;   // con una clave recién creada en pantalla, un fallo al leer no la borra: no se vuelve a enseñar
+  if (r.ok || !fwNueva() || !PL.form?.ok) PL.form = r;   // con una clave en pantalla, un fallo al leer no la borra
   cxListaPintar();
   if (['formularios', 'web', 'google', ...Object.keys(FW_VIA)].some(cxTiene)) cxDetPintar();
 }
@@ -9946,10 +9952,23 @@ document.addEventListener('click', async e => {
     if (!r.ok) return coAviso(r.mensaje || 'No se ha podido conectar. Inténtalo en un momento.');
     ph('formulario_conectado', { fuente: b.dataset.k });
     const k = b.dataset.k, via = !!FW_VIA[k];
-    PL.formNueva = { slug, fuente: k, clave: r.clave, url: r.url };
-    if (PL.form?.ok) PL.form = { ...PL.form, claves: [...(PL.form.claves || []), { canal_id: r.canal_id, fuente: via ? 'web' : k, via: via ? k : null, acaba_en: String(r.clave || '').slice(-4), leads: 0 }] };
+    PL.formNueva = { slug, fuente: k, canal: r.canal_id, clave: r.clave, url: r.url };
+    if (PL.form?.ok) PL.form = { ...PL.form, claves: [...(PL.form.claves || []), { canal_id: r.canal_id, fuente: via ? 'web' : k, via: via ? k : null, acaba_en: String(r.clave || '').slice(-4), se_ve: true, leads: 0 }] };
     return fwCargar();
   }
+  // 25/12 (SQL 706): los mismos pasos que al crearla, con su clave
+  if (a === 'ver'){
+    b.disabled = true;
+    const slug = PL.slug, r = await plRpc('mt_panel_formulario_ver', { p_slug: slug, p_canal: b.dataset.id });
+    if (b.isConnected) b.disabled = false;
+    if (slug !== PL.slug) return;
+    if (!r.ok || !r.clave) return coAviso(r.mensaje || 'No se ha podido ver la clave. Inténtalo en un momento.');
+    const x = (PL.form?.claves || []).find(y => y.canal_id === b.dataset.id);
+    // En los planes, lo de LinkedIn, TikTok y Typeform sale en la caja de la web: sus pasos son los suyos
+    PL.formNueva = { slug, fuente: b.dataset.k, via: b.dataset.k === 'web' && x?.via || null, canal: b.dataset.id, clave: r.clave, url: r.url };
+    return cxDetPintar();
+  }
+  if (a === 'ocultar'){ PL.formNueva = null; return cxDetPintar(); }
   // 15/12 (parte C, SQL 580): un lead de prueba, como si alguien rellenara el formulario. Entra en Leads y avisa al equipo.
   if (a === 'probar'){
     b.disabled = true;
@@ -11877,7 +11896,7 @@ document.addEventListener('click', async e => {
    mt_meta_ajustes.abierto / lista) y, mientras, una clave para Make o Zapier.
    SQL 370 (mt_panel_meta_*), flujo [MT] Meta Lead Ads. Guía: entregas/2026-12-03-meta-lead-ads/GUIA.md
    (repositorio simpliaspain). La pone insertar.mjs, también para A medida (PL.ver = false) si su plan lo trae.
-   La clave de Make se enseña una vez; el token de la página nunca llega al navegador (va a Vault).
+   La clave de Make se vuelve a ver con «Ver la clave» (25/12, SQL 706); el token de la página nunca llega al navegador (va a Vault).
    ============================================================ */
 const PME = { datos: null, slug: null, turno: 0, ocupado: false };
 const pmeIco = '<svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>';
@@ -11937,10 +11956,10 @@ function pmeCaja(d){
     : '<p class="pl-meta">Conectar con Facebook en un clic llega muy pronto. Mientras, conéctalo con Make o Zapier.</p>';
   const fb = `<h4 class="pme-sub">${intLogo('#1877F2', 'f', 'facebook')}Con Facebook</h4>${paginas || '<p class="pl-meta">Entras con tu Facebook, eliges la página de tus anuncios y los leads llegan solos. Nunca vemos tu contraseña.</p>'}${boton}`;
 
-  // Make o Zapier: claves (se enseñan una vez)
+  // Make o Zapier: claves
   const claves = ks.map(k => `<div class="pco-buzon"><div class="pco-cab"><b>Clave que acaba en ${esc(k.acaba_en || '…')}</b></div>
       <p class="pl-meta">${k.creada_en ? `Creada el ${esc(pmeFecha(k.creada_en))}. ` : ''}${ultimo(k.ultimo_lead_en, k.leads)}</p>
-      ${puede ? `<div class="acc"><button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
+      ${puede ? `<div class="acc">${k.se_ve ? `<button class="cbtn" type="button" data-pme="verclave" data-id="${esc(k.canal_id)}">Ver la clave</button>` : ''}<button class="cbtn" type="button" data-pme="quitarclave" data-id="${esc(k.canal_id)}">Quitar</button></div>` : ''}</div>`).join('');
   const mk = `<h4 class="pme-sub">${intLogo('', '', 'webhook')}Con Make o Zapier</h4>${claves || '<p class="pl-meta">Make o Zapier leen tus leads de Facebook y nos los mandan con una clave.' + PL_EN_GUIA + '</p>'}
     ${puede && ks.length < 3 ? `<div class="acc"><button class="${claves ? 'pl-enlace' : 'cbtn'}" type="button" data-pme="clave">${claves ? 'Crear otra clave' : 'Crear la clave'}</button></div>` : ''}`;
   const pruebas = hay && d.modo === 'pruebas' ? '<p class="pco-nota">Lo estamos revisando contigo: de momento los leads nos llegan a nosotros y no salen en tu panel. Te escribimos en cuanto te lleguen a ti.</p>'
@@ -11949,18 +11968,17 @@ function pmeCaja(d){
     ${!puede ? '<p class="pl-meta">Lo conecta quien administra la cuenta.</p>' : ''}`);
 }
 
-/* ---------- la clave de Make o Zapier (se enseña una vez) ---------- */
+/* ---------- la clave de Make o Zapier (al crearla y con «Ver la clave») ---------- */
 function pmeVentanaClave(r){
   const fila = (id, et, v) => `<label for="${id}">${et}</label><div class="pme-copia"><input id="${id}" readonly value="${esc(v)}" spellcheck="false">
     <button class="cbtn" type="button" data-pme="copiar" data-c="${id}">Copiar</button></div>`;
   $('#mbox').innerHTML = `<div class="cab"><h3 class="co-det" style="font-size:21px">Tu clave para Make o Zapier</h3>
       <button class="cerrar" type="button" data-pl="cerrar" aria-label="Cerrar">×</button></div>
     <div class="pl-modal pco-modal">
-      <p class="pco-nota mal">Cópiala ahora: por seguridad no se vuelve a enseñar. Si la pierdes, crea otra y quita esta.</p>
       ${fila('pme-url', 'Dirección (URL) a la que se envía', r.url)}
       ${fila('pme-clave', 'Clave (campo «clave»)', r.clave)}
       <p class="pl-meta">En Make o Zapier: una petición POST a esa dirección con los campos <b>clave</b>, <b>nombre</b>, <b>email</b>, <b>telefono</b> y, si quieres, <b>mensaje</b>.${PL_EN_GUIA}</p>
-      <div class="acc"><button class="btn corto" type="button" data-pl="cerrar">Ya la tengo</button></div>
+      <div class="acc"><button class="btn corto" type="button" data-pl="cerrar">Cerrar</button></div>
     </div>`;
   $('#modal').style.display = 'block';
 }
@@ -11991,6 +12009,12 @@ document.addEventListener('click', async e => {
       if (slug !== PL.slug) return;   // que la clave de una empresa no se abra encima de otra
       if (r.ok) pmeVentanaClave(r);
       else coAviso(r.mensaje || PME_ERR[r.error] || 'No se ha podido crear la clave.');
+    }
+    else if (a === 'verclave'){
+      const r = await plRpc('mt_panel_formulario_ver', { p_slug: slug, p_canal: id });
+      if (slug !== PL.slug) return;
+      if (r.ok && r.clave) pmeVentanaClave(r);
+      else coAviso(r.mensaje || PME_ERR[r.error] || 'No se ha podido ver la clave.');
     }
     else if (a === 'quitarclave'){
       if (!confirm('¿Quitar esta clave? Lo que Make o Zapier envíen con ella dejará de entrar. Los leads que ya llegaron se quedan.')) return;
@@ -25513,7 +25537,7 @@ const ASIS_TEMAS = [
     txt: () => cxEnPantallas() ? 'Lo tienes en Configuración › CRM: ahí ves cómo está y qué se puede conectar.' : 'En Conexiones, busca tu CRM y ábrelo. HubSpot y Pipedrive los conectas tú si ves el botón «Conectar»; los demás los pides y te escribimos.', acc: [{ t: 'Llévame', hacer: { conex: 'crm' } }] },
   { t: 'Conectar tu programa de gestión o facturación', re: /nexudus|officernd|office rnd|cobot|optix|spacebring|holded|gocardless|stripe|(conect|integr).*(programa|software|facturacion|gestion)/,
     si: () => asisVe('conexiones'), no: `Para conectar tu programa de gestión o de facturación, ${ASIS_ESCRIBE} y te decimos cómo.`,
-    txt: 'En Conexiones está la lista de programas. Busca el tuyo y pulsa «Pedir conexión»: lo conectamos nosotros y te escribimos.', acc: asisIr('conexiones') },
+    txt: 'En Conexiones, busca tu programa y ábrelo. OfficeRnD, Optix, Spacebring, Cobot, Holded y GoCardless los conectas tú con Zapier (OfficeRnD y Holded, también con Make): ahí tienes los pasos. En los demás, pulsa «Pedir conexión» y te escribimos.', acc: asisIr('conexiones') },
 
   /* ---------- contratos ---------- */
   { t: 'Revisar y firmar una oficina virtual', cuando: () => asisVe('contratos'), re: /oficinas? virtual|domicilia(cion|r)|(aprob|revis|firm|rechaz).*(solicitud|contrato|\bdni\b|garantia)|(donde|ver|como).*\bcontratos\b/,
@@ -26234,8 +26258,9 @@ async function asisLocal(q, original){
    2. La agenda como calendario para suscribirse (Google, Outlook, Apple).
    3. Entrada «cliente cerrado»: su facturación o su CRM avisan de quién ha
       pagado o firmado, y el lead pasa a «Cliente» con su cuota.
-   4. Su software (gestión del centro, facturación, CRM): pedir que lo
-      conectemos. HubSpot y Pipedrive, solos si su CRM está abierto.
+   4. Su software (gestión del centro, facturación, CRM). HubSpot y
+      Pipedrive, solos si su CRM está abierto; los de INT_PROG (25/12,
+      SQL 706), con Zapier o Make; el resto, pedir que lo conectemos.
    5. 24/12 (SQL 698): los canales, portales y formularios, con su estado
       real y su conexión dentro de la ficha.
    Si el SQL 252 no está instalado, se dice y no se rompe nada.
@@ -26259,19 +26284,32 @@ const INT_TIPOS = {
 const INT_EVENTOS = [['lead_nuevo', 'Lead nuevo'], ['visita_reservada', 'Visita reservada'], ['visita_cancelada', 'Visita cancelada'], ['cliente_cerrado', 'Cliente cerrado']];
 const INT_SOFTWARE = [
   ['Gestión del centro', [
-    ['Nexudus', '#E5004C', 'Disponibilidad y precios reales de despachos y puestos, alta del lead y reserva de salas.'],
-    ['OfficeRnD', '#2D3E50', 'Disponibilidad real, alta del lead como miembro y reserva de salas.'],
-    ['Cobot', '#F2994A', 'Planes y huecos libres; el lead entra como interesado.'],
-    ['Optix', '#3B82F6', 'Disponibilidad y reservas de salas desde el asistente.'],
-    ['Spacebring', '#7C3AED', 'Disponibilidad y alta de miembros.']]],
+    ['Nexudus', '#E5004C', 'Tus leads y tus clientes, en Nexudus sin copiarlos a mano.'],
+    ['OfficeRnD', '#2D3E50', 'Cada lead nuevo entra solo en tu OfficeRnD.'],
+    ['Cobot', '#F2994A', 'Quien se hace miembro en Cobot pasa solo a «Cliente».'],
+    ['Optix', '#3B82F6', 'Cada lead nuevo entra solo en tu Optix.'],
+    ['Spacebring', '#7C3AED', 'Quien pasa a «Cliente» queda dado de alta en Spacebring.']]],
   ['Facturación y cobros', [
-    ['Stripe', '#635BFF', 'Quien paga la primera cuota pasa solo a «Cliente» con su cuota real.'],
-    ['Holded', '#FF5A5F', 'La factura del alta marca al cliente y su cuota, sin apuntarlo a mano.'],
-    ['GoCardless', '#1C1B1A', 'La primera domiciliación cobrada cierra al cliente.']]],
+    ['Stripe', '#635BFF', 'Quien paga la primera cuota pasa solo a «Cliente», con su cuota.'],
+    ['Holded', '#FF5A5F', 'Quien pasa a «Cliente» entra solo en Holded como contacto.'],
+    ['GoCardless', '#1C1B1A', 'Quien te firma la domiciliación pasa solo a «Cliente».']]],
   ['CRM', [
     ['HubSpot', '#FF7A59', 'Cada lead nuevo entra en tu HubSpot, con el resumen de la conversación.'],
     ['Pipedrive', '#1A1A1A', 'Cada lead nuevo entra en tu Pipedrive, con el resumen de la conversación.']]],
 ];
+/* 25/12 (usuario: «que se puedan hacer solos»): los programas que conecta el cliente con su Zapier o su Make (SQL 706).
+   ev = el aviso que les mandamos (webhook propio); sin ev, son ellos los que nos avisan (dirección de entrada propia).
+   z y m = el paso en Zapier y en Make; m vacío = en Make no está. Nombres comprobados el 25/12 en la documentación de cada uno.
+   El correo es lo único con lo que se casa al lead: Optix y Spacebring no admiten a nadie sin él. */
+const INT_PROG = {
+  officernd: { ev: 'lead_nuevo', z: '«OfficeRnD» y «Create Opportunity»', m: '«OfficeRnD Flex» y «Create a member»', campos: 'Elige tu organización y tu centro, y pon el nombre, el correo y el teléfono en sus casillas.' },
+  optix: { ev: 'lead_nuevo', z: '«Optix» y «Add User to Optix»', pide: 1,
+    campos: 'Pon el correo, el nombre y el teléfono en sus casillas. En «is_lead» elige que sí, y en «notify_user_by_email» que no, para que Optix no le escriba.' },
+  spacebring: { ev: 'cliente_cerrado', z: '«Spacebring» y «Invite Member»', pide: 1, campos: 'Pon el correo y el nombre en sus casillas. Spacebring puede mandarle su invitación: haz la primera prueba con tu propio correo.' },
+  holded: { ev: 'cliente_cerrado', z: '«Holded» y «Create Contact»', m: '«Holded» y «Create a Contact»', campos: 'Pon el nombre, el correo y el teléfono en sus casillas.' },
+  cobot: { antes: ['Conecta Cobot con tu Zapier', 'En Cobot, entra en Setup › Zapier y sigue los pasos.'], z: '«Cobot» y «Membership Confirmed»', quien: 'se haga miembro' },
+  gocardless: { z: '«GoCardless» y «Mandate Activated»', busca: ['Busca quién es', 'Añade la búsqueda «Customer» de GoCardless y dale el cliente («customer») del paso anterior. De ahí sale su correo.'], quien: 'te firme la domiciliación' }
+};
 // Por dónde entran los leads: [clave, nombre, color, letra, para qué]. Las claves de los portales son las de mt_integraciones_leer (SQL 698).
 const INT_ENTRADAS = [
   ['Canales', [['chat', 'Chat de tu web', '#0070E0', 'C', 'Pegas una línea en tu web y tu asistente contesta a quien entra.'],
@@ -26362,7 +26400,14 @@ const intCx = it => it.tipo === 'entrada' ? INT_CX[it.k] || '' : intCrm(it) ? 'c
 const intCrmSin = it => it.tipo === 'software' && ['hubspot', 'pipedrive'].includes(it.logo) && cxMod('conecta_crm') && !PL.crm;   // no se ha podido leer
 const intPedida = n => (INT.datos?.integraciones || []).some(i => i.tipo === 'solicitud' && String(i.nombre || '').toLowerCase() === String(n).toLowerCase());
 const intFalla = i => i.ultimo_error && (!i.ultimo_ok || new Date(i.ultimo_error_en) > new Date(i.ultimo_ok));
-const intHayClave = t => !!INT.claves[t] || (INT.datos?.integraciones || []).some(i => i.tipo === t);
+const intHayClave = t => !!INT.claves[t] || (INT.datos?.integraciones || []).some(i => i.tipo === t && !i.programa);
+// Lo de un programa: su fila en la base (webhook o entrada propios), si ya está conectado
+const intProg = it => it.tipo === 'software' ? INT_PROG[it.logo] : null;
+const intProgFila = it => (INT.datos?.integraciones || []).find(i => i.programa === it.logo);
+function intProgEst(it){
+  const i = intProgFila(it);
+  return !i ? intPedida(it.n) ? ['Pedida', 'pedido'] : ['Sin conectar', ''] : !i.activo ? ['Apagado', ''] : intFalla(i) ? ['Falla', 'mal'] : i.ultimo_ok ? ['Conectado', 'ok'] : ['Falta probarlo', ''];
+}
 // Pedírnoslo: «Pedido» si ya lo hizo; el botón grande en el detalle, el suave en las tarjetas
 const intPedirBtn = (n, txt = 'Pedir conexión', grande) => intPedida(n) ? '<span class="int-pedida">Pedido ✓ · te escribimos</span>'
   : INT.datos?.puede_editar ? `<button class="${grande ? 'btn corto' : 'int-pedir'}" type="button" data-int="pedir" data-sis="${esc(n)}">${txt}</button>` : '<span class="intg-est">Lo pide quien administra la cuenta</span>';
@@ -26371,12 +26416,13 @@ const intPedirBtn = (n, txt = 'Pedir conexión', grande) => intPedida(n) ? '<spa
 function intEst(it){
   const corto = ([t, cl = '']) => cl === 'ok' ? ['Conectado', 'ok'] : t === 'Pedido' ? [t, 'pedido'] : [t, cl];
   if (it.tipo === 'aviso'){
-    const todos = (INT.datos?.integraciones || []).filter(i => i.tipo === it.k), xs = todos.filter(i => i.activo);
+    const todos = (INT.datos?.integraciones || []).filter(i => i.tipo === it.k && !i.programa), xs = todos.filter(i => i.activo);
     const n = xs.filter(i => i.ultimo_ok).length;   // «Conectado», cuando ha salido alguno
     return !todos.length ? ['Sin conectar', ''] : !xs.length ? ['Apagado', ''] : xs.some(intFalla) ? ['Falla', 'mal'] : !n ? ['Falta probarlo', ''] : [n === 1 ? 'Conectado' : n + ' canales', 'ok'];
   }
   if (it.tipo === 'calendario') return [intHayClave('ical') ? 'Enlace creado' : 'Sin conectar', ''];   // no se sabe si alguien se ha suscrito
-  if (it.tipo === 'cobros') return !intHayClave('entrada') ? ['Sin conectar', ''] : (INT.datos?.integraciones || []).some(i => i.tipo === 'entrada' && i.ultimo_ok) ? ['Conectado', 'ok'] : ['Falta probarlo', ''];
+  if (it.tipo === 'cobros') return !intHayClave('entrada') ? ['Sin conectar', ''] : (INT.datos?.integraciones || []).some(i => i.tipo === 'entrada' && !i.programa && i.ultimo_ok) ? ['Conectado', 'ok'] : ['Falta probarlo', ''];
+  if (intProg(it)) return intProgEst(it);
   if (it.tipo === 'software') return intCrm(it) ? intCrmEst(intCrm(it)) : intPedida(it.n) ? ['Pedida', 'pedido'] : [intCrmSin(it) ? 'Sin datos' : 'A petición', ''];
   if (it.k === 'chat'){ const [t, cl = ''] = cxChatEst(); return !PL.conex?.chat?.hay && intPedida('Chat web') ? ['Pedido', 'pedido'] : [t, cl]; }
   if (it.k === 'whatsapp') return corto(cxWaEst());
@@ -26480,8 +26526,8 @@ function intPintar(){
   if (!caja.dataset.partes && !(PL.conex && PL.conexEn?.slug === PL.slug)) return;   // la galería espera a saber cómo está cada conexión
   const d = INT.datos || { integraciones: [] }, ed = !!d.puede_editar;
   const lista = (d.integraciones || []);
-  const salida = lista.filter(i => INT_TIPOS[i.tipo]);
-  const clave = t => INT.claves[t] || lista.find(i => i.tipo === t)?.secreto || '';
+  const salida = lista.filter(i => INT_TIPOS[i.tipo] && !i.programa);   // los de un programa salen en su ficha
+  const clave = t => INT.claves[t] || lista.find(i => i.tipo === t && !i.programa)?.secreto || '';
   const estado = i => !i.activo ? '<span class="int-est espera">Apagada</span>'
     : intFalla(i) ? `<span class="int-est mal" data-tip="${esc(i.ultimo_error)}">Falla</span>`
     : i.ultimo_ok ? `<span class="int-est bien" data-tip="Último envío ${esc(intHace(i.ultimo_ok))}">Funciona</span>`
@@ -26546,6 +26592,7 @@ Content-Type: application/json
         : it.tipo === 'aviso' ? `${ed && !INT.form ? `<div class="int-btns"><button class="btn corto" type="button" data-int="nueva" data-tipo="${esc(it.k)}">${salida.some(i => i.tipo === it.k) ? 'Añadir otro canal' : 'Conectar ' + esc(it.n.replace(/ \(.*\)$/, ''))}</button></div>` : ''}${avisosCuerpo(it.k)}`
         : it.tipo === 'calendario' ? calCuerpo()
         : it.tipo === 'cobros' ? cobCuerpo()
+        : intProg(it) ? intProgHtml(it, ed)
         : intCrmSin(it) ? '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>'
         : `<p class="pl-meta">Lo conectamos nosotros con tu cuenta de ${esc(it.n)}. Pídelo y te escribimos para ver juntos qué datos se pasan.</p><div class="int-btns">${intPedirBtn(it.n, 'Pedir conexión', true)}</div>`;
       caja.innerHTML = `<div class="panel intg-det">
@@ -26582,6 +26629,40 @@ Content-Type: application/json
       <input type="search" id="intg-q" placeholder="Busca idealista, Slack, Stripe…" aria-label="Buscar una integración" autocomplete="off" value="${esc(INT.busca || '')}"></label>
       <div class="intg-chips" role="group" aria-label="Filtrar las integraciones">${chips.map(([k, t]) => `<button type="button" class="intg-chip${f === k ? ' on' : ''}" data-int="filtro" data-f="${esc(k)}"${f === k ? ' data-on="1"' : ''} aria-pressed="${f === k}">${esc(t)}</button>`).join('')}</div></div>
     <div id="intg-cuerpo">${cuerpo()}</div></div>`;
+}
+// La ficha de un programa: los pasos, con lo que hay que copiar o pegar en su sitio.
+function intProgHtml(it, ed){
+  const g = INT_PROG[it.logo], i = intProgFila(it), n = esc(it.n), p = t => `<p class="pl-meta">${t}</p>`;
+  const ayuda = `<div class="int-btns intg-ayuda"><span class="pl-meta">¿Prefieres que lo hagamos nosotros?</span>${intPedirBtn(it.n, 'Pedir ayuda')}</div>`;
+  const cuenta = g.m ? 'Necesitas una cuenta de Make, o de Zapier con un plan de pago (usa webhooks).' : 'Necesitas una cuenta de Zapier con un plan de pago (usa webhooks).';
+  const quitar = !i || !ed ? '' : `<button class="cbtn sec" type="button" data-int="borrar" data-id="${esc(i.id)}">Quitar</button>`;
+  const fila = (txt, btns) => `<ul class="fw-lista"><li><span><b>${txt}</b>${i.ultimo_error && intFalla(i) ? `<small>El último envío falló (${esc(i.ultimo_error)}). Mira en Zapier o Make si sigue encendido.</small>` : ''}</span>${ed ? `<div class="fw-acc">${btns}${quitar}</div>` : ''}</li></ul>`;
+  if (!i && !ed) return p('Lo conecta quien administra la cuenta.');
+  if (g.ev){
+    const cada = g.ev === 'lead_nuevo' ? 'cada lead nuevo' : 'cada lead que pase a «Cliente»';
+    if (!i) return p(cuenta)
+      + fwPaso(1, `Empieza en Zapier${g.m ? ' o Make' : ''}`, p(`En Zapier, crea un Zap que empiece por «Webhooks by Zapier» y «Catch Hook».${g.m ? ' En Make, un escenario que empiece por «Webhooks» y «Custom webhook».' : ''} Te da una dirección.`))
+      + fwPaso(2, 'Pega aquí esa dirección', `<div class="fw-dato"><div><input type="url" id="int-prog-url" inputmode="url" autocomplete="off" placeholder="https://…" aria-label="Dirección de Zapier${g.m ? ' o Make' : ''}"><button class="btn corto" type="button" data-int="prog-guardar" data-prog="${it.logo}">Conectar</button></div></div><p class="cq-mal" id="int-mal" hidden></p>`)
+      + ayuda;
+    return fila(i.ultimo_ok ? 'Último envío: ' + esc(intHace(i.ultimo_ok)) : 'Aún no se ha enviado nada', `<button class="cbtn" type="button" data-int="probar" data-id="${esc(i.id)}">Enviar prueba</button>`)
+      + (!ed ? '' : fwPaso(1, 'Pulsa «Enviar prueba»', p(`Llega a Zapier${g.m ? ' o Make' : ''} un lead de ejemplo, «Prueba SimpliaSpain». En Zapier, pulsa «Test trigger» para verlo.`))
+      + fwPaso(2, `Añade el paso de ${n}`, p(`En Zapier elige ${g.z}.${g.m ? ` En Make, ${g.m}.` : ''} ${g.campos} Salen de «datos»: nombre, email y telefono.`)
+        + (g.pide ? p(`${n} no admite a nadie sin correo. Pon antes un filtro («Filter») para que solo siga si hay email.`) : ''))
+      + fwPaso(3, 'Enciéndelo', p(`Desde ahí, ${cada} entra solo en ${n}.`)) + ayuda);
+  }
+  const url = i?.secreto ? FUNCIONES + 'entrada-cliente/' + i.secreto : '';
+  if (!i) return p(cuenta) + `<div class="int-btns"><button class="btn corto" type="button" data-int="clave" data-tipo="entrada" data-prog="${it.logo}">Conectar ${n}</button></div>` + ayuda;
+  const r = Number(i.recibidos || 0), l = Number(i.con_lead || 0);
+  const estado = fila(!r ? 'Aún no ha llegado ningún aviso' : `${r === 1 ? 'Ha llegado 1 aviso' : `Han llegado ${nf.format(r)} avisos`}, ${l === 1 ? '1 de un lead tuyo' : nf.format(l) + ' de leads tuyos'}. El último, ${esc(intHace(i.ultimo_ok))}`,
+    `<button class="cbtn" type="button" data-int="nueva-clave" data-tipo="entrada" data-prog="${it.logo}">Cambiar la dirección</button>`);
+  if (!url) return estado;
+  const pasos = [g.antes && [g.antes[0], p(g.antes[1])],
+    ['Crea un Zap en Zapier', p(`Que empiece por ${g.z}.`)],
+    g.busca && [g.busca[0], p(g.busca[1])],
+    ['Añade el aviso a tu panel', p('Elige «Webhooks by Zapier» y «POST». En «Payload Type», pon «json», y en «URL» pega esta dirección:') + fwDato('int-prog-dir', 'URL', url)],
+    ['Manda su correo', p('En «Data», escribe <b>email</b> en la primera casilla y elige el correo de la persona en la segunda.')],
+    ['Enciéndelo', p(`Cuando alguien ${g.quien}, pasa a «Cliente» si ya era un lead tuyo. Si no lo era, no se toca nada.`)]].filter(Boolean);
+  return estado + pasos.map(([t, c], k) => fwPaso(k + 1, t, c)).join('') + ayuda;
 }
 function intFormHtml(){
   const f = INT.form;
@@ -26646,8 +26727,21 @@ document.addEventListener('click', async e => {
     if (ok){ INT.form = null; await intCargar(); }
     return;
   }
+  if (a === 'prog-guardar'){
+    const k = b.dataset.prog, it = intCatalogo().find(x => x.id === 's-' + k), url = ($('#int-prog-url')?.value || '').trim();
+    if (!/^https:\/\//i.test(url)) return mal('Pega la dirección completa: empieza por https://');
+    if (await rpc('mt_integracion_guardar', { p_slug: crSlug(), p_id: null, p_tipo: 'webhook', p_url: url, p_eventos: [INT_PROG[k].ev], p_activo: true, p_nombre: it?.n || k, p_programa: k },
+      'Guardado. Ahora pulsa «Enviar prueba».')){
+      ph('programa_conectado', { programa: k });
+      await intCargar();
+      if (INT.ver === 's-' + k) $('#aj-int [data-int="probar"]')?.focus({ preventScroll: true });
+    }
+    return;
+  }
   if (a === 'borrar'){
-    const si = await crPreguntar({ titulo: 'Quitar este aviso', texto: 'Dejará de llegar ahí. Puedes volver a añadirlo cuando quieras.', si: 'Quitar', no: 'Dejarlo' });
+    const deProg = lista.find(x => x.id === b.dataset.id)?.programa;
+    const si = await crPreguntar(deProg ? { titulo: 'Quitar esta conexión', texto: 'Dejará de funcionar lo que tengas montado en Zapier o Make. Lo que ya ha pasado se queda como está.', si: 'Quitar', no: 'Dejarla' }
+      : { titulo: 'Quitar este aviso', texto: 'Dejará de llegar ahí. Puedes volver a añadirlo cuando quieras.', si: 'Quitar', no: 'Dejarlo' });
     if (si && await rpc('mt_integracion_borrar', { p_slug: crSlug(), p_id: b.dataset.id }, 'Quitado.')) await intCargar();
     return;
   }
@@ -26656,14 +26750,16 @@ document.addEventListener('click', async e => {
     return;
   }
   if (a === 'clave' || a === 'nueva-clave'){
-    if (a === 'nueva-clave' && !await crPreguntar({ titulo: 'Cambiar el enlace', texto: 'El enlace de ahora dejará de funcionar. Tendréis que volver a suscribiros o a poner el nuevo donde lo uséis.', si: 'Cambiarlo', no: 'Dejarlo' })) return;
+    const prog = b.dataset.prog || null;
+    if (a === 'nueva-clave' && !await crPreguntar(prog ? { titulo: 'Cambiar la dirección', texto: 'La de ahora dejará de funcionar. Tendrás que pegar la nueva en Zapier.', si: 'Cambiarla', no: 'Dejarla' }
+      : { titulo: 'Cambiar el enlace', texto: 'El enlace de ahora dejará de funcionar. Tendréis que volver a suscribiros o a poner el nuevo donde lo uséis.', si: 'Cambiarlo', no: 'Dejarlo' })) return;
     b.disabled = true;
     const slug = crSlug();
-    const { data, error } = await supabase.rpc('mt_integracion_clave', { p_slug: slug, p_tipo: b.dataset.tipo, p_nueva: a === 'nueva-clave' });
+    const { data, error } = await supabase.rpc('mt_integracion_clave', { p_slug: slug, p_tipo: b.dataset.tipo, p_nueva: a === 'nueva-clave', ...(prog && { p_programa: prog }) });
     b.disabled = false;
     if (crSlug() !== slug) return;
     if (error) return mal(mensajeError(error) || 'No se ha podido crear.');
-    INT.claves[b.dataset.tipo] = data?.clave || '';
+    if (!prog) INT.claves[b.dataset.tipo] = data?.clave || '';
     return intCargar();
   }
   if (a === 'pedir' || a === 'pedir-otro'){

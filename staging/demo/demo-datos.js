@@ -1447,12 +1447,12 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       if (!/^https:\/\//.test(a?.p_url || '') || (a.p_tipo === 'slack' && !/^https:\/\/hooks\.slack\.com\//.test(a.p_url)) || (a.p_tipo === 'google_chat' && !/^https:\/\/chat\.googleapis\.com\//.test(a.p_url)))
         return { __error: { message: 'La dirección no es válida. ' + (a?.p_tipo === 'slack' ? 'Para Slack tiene que empezar por https://hooks.slack.com/' : a?.p_tipo === 'google_chat' ? 'Para Google Chat tiene que empezar por https://chat.googleapis.com/' : 'Tiene que empezar por https:// y ser una dirección pública.') } };
       if (a.p_id){ const i = INTEG.find(x => x.id === a.p_id); Object.assign(i, { url: a.p_url, eventos: a.p_eventos || [], nombre: a.p_nombre || i.nombre, ultimo_error: null }); return { ok: true, id: i.id }; }
-      const i = { id: 'i' + (INTEG.length + 1) + Date.now(), tipo: a.p_tipo, nombre: a.p_nombre || null, url: a.p_url, eventos: a.p_eventos || [], activo: true, pendientes: 0, secreto: a.p_tipo === 'webhook' ? intClave() : undefined };
+      const i = { id: 'i' + (INTEG.length + 1) + Date.now(), tipo: a.p_tipo, nombre: a.p_nombre || null, url: a.p_url, eventos: a.p_eventos || [], activo: true, pendientes: 0, secreto: a.p_tipo === 'webhook' ? intClave() : undefined, programa: a.p_programa || null };
       INTEG.push(i); return { ok: true, id: i.id };
     },
     mt_integracion_borrar: a => { const n = INTEG.findIndex(x => x.id === a?.p_id); if (n >= 0) INTEG.splice(n, 1); return { ok: n >= 0 }; },
     mt_integracion_probar: a => { const i = INTEG.find(x => x.id === a?.p_id); if (i) i.ultimo_ok = iso(Date.now()); return { ok: true }; },
-    mt_integracion_clave: a => { let i = INTEG.find(x => x.tipo === a?.p_tipo); if (!i){ i = { id: 'k' + a.p_tipo, tipo: a.p_tipo, eventos: [], activo: true }; INTEG.push(i); } if (!i.secreto || a.p_nueva) i.secreto = intClave(); return { ok: true, clave: i.secreto }; },
+    mt_integracion_clave: a => { const pr = a?.p_programa || null; let i = INTEG.find(x => x.tipo === a?.p_tipo && (x.programa || null) === pr); if (!i){ i = { id: 'k' + a.p_tipo + (pr || ''), tipo: a.p_tipo, programa: pr, recibidos: 0, con_lead: 0, eventos: [], activo: true }; INTEG.push(i); } if (!i.secreto || a.p_nueva) i.secreto = intClave(); return { ok: true, clave: i.secreto }; },
     mt_integracion_pedir: a => { if (!INTEG.some(x => x.tipo === 'solicitud' && x.nombre.toLowerCase() === String(a?.p_sistema).toLowerCase())) INTEG.push({ id: 's' + Date.now(), tipo: 'solicitud', nombre: a.p_sistema, eventos: [], activo: true }); return { ok: true }; },
     mt_asistente_responder: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = 'respondido'; d.marcado_en = iso(Date.now()); } return { ok: true }; },
     mt_correo_falta_marcar: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = a.p_estado; d.marcado_en = iso(Date.now()); } return { ok: true }; },
@@ -1483,6 +1483,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_conexion_pedir: demoAviso('se pediría esta conexión y te escribiríamos'),
     mt_panel_formulario_clave: demoAviso('se crearía la clave de tu formulario'),
     mt_panel_formulario_probar: demoAviso('se mandaría un lead de prueba'),
+    mt_panel_formulario_ver: demoAviso('se vería la clave de tu formulario'),
     mt_panel_formulario_quitar: demoAviso('se quitaría la clave'),
     mt_panel_correo_conectar: demoAviso('se conectaría tu buzón'),
     mt_panel_correo_desconectar: demoAviso('se desconectaría el buzón'),
@@ -1523,8 +1524,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     pedidas: 0, nCrm: 0, nClave: 0,
     claves: [], paginas: [],
     // 18/12: los formularios de la web y de Google Ads (SQL 556). Individual, sin conectar; Equipo, funcionando.
-    form: PEQUIPO ? [{ canal_id: 'fw1', fuente: 'web', acaba_en: '7c2e', leads: 23, ultimo_lead_en: iso(AHORA - 5 * HORA) },
-      { canal_id: 'fw2', fuente: 'google_ads', acaba_en: 'b91a', leads: 11, ultimo_lead_en: iso(AHORA - 14 * HORA) }] : [], nForm: 2,
+    form: PEQUIPO ? [{ canal_id: 'fw1', fuente: 'web', clave: 'demo_5f0c19ab82d34e6790bb41c8e2a67c2e', acaba_en: '7c2e', leads: 23, ultimo_lead_en: iso(AHORA - 5 * HORA) },
+      { canal_id: 'fw2', fuente: 'google_ads', clave: 'demo_c1874d2e96fa40b3857e60d2f5a3b91a', acaba_en: 'b91a', leads: 11, ultimo_lead_en: iso(AHORA - 14 * HORA) }] : [], nForm: 2,
     crm: PEQUIPO ? { tipo: 'hubspot', estado: 'sin_probar', activo: false, cuenta: null, token_pista: '4f2a', url: null, secreto: null, detalle: null,
       opciones: { negocio: false }, catalogo: { pipelines: [] } } : null,
     envios: [],
@@ -1677,11 +1678,14 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
       portales: { idealista: { n: 38, ultimo: iso(Date.now() - 3 * HORA) }, workinspace: { n: 2, ultimo: iso(Date.now() - 50 * HORA) } } }),
     // 18/12: formularios de la web y de Google Ads. La clave es de mentira: no recibe nada.
-    mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: PX.form.map(k => ({ ...k })) }),
+    mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: PX.form.map(({ clave, ...k }) => ({ ...k, se_ve: !!clave })) }),
     mt_panel_formulario_clave: a => {
-      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', via: ['linkedin', 'tiktok', 'typeform'].includes(a?.p_fuente) ? a.p_fuente : null, acaba_en: pHex(4), leads: 0, ultimo_lead_en: null });
-      return { ok: true, clave: 'demo_' + pHex(32), url: 'https://panel.simpliaspain.com/demo/sin-envio' };
+      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', via: ['linkedin', 'tiktok', 'typeform'].includes(a?.p_fuente) ? a.p_fuente : null, clave: 'demo_' + pHex(32), leads: 0, ultimo_lead_en: null });
+      const k = PX.form[PX.form.length - 1]; k.acaba_en = k.clave.slice(-4);
+      return { ok: true, canal_id: k.canal_id, clave: k.clave, url: 'https://panel.simpliaspain.com/demo/sin-envio' };
     },
+    // 25/12 (SQL 706): la clave se puede volver a ver
+    mt_panel_formulario_ver: a => { const k = PX.form.find(x => x.canal_id === a?.p_canal); return k?.clave ? { ok: true, canal_id: k.canal_id, clave: k.clave, url: 'https://panel.simpliaspain.com/demo/sin-envio' } : { ok: false, mensaje: 'Esta clave no se puede ver.' }; },
     mt_panel_formulario_probar: a => {
       const k = PX.form.find(x => x.canal_id === a?.p_canal); if (k){ k.leads++; k.ultimo_lead_en = iso(Date.now()); }
       return { ok: true, avisar: true };

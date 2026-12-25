@@ -31,8 +31,8 @@
     pedidas: 0, nCrm: 0, nClave: 0,
     claves: [], paginas: [],
     // 18/12: los formularios de la web y de Google Ads (SQL 556). Individual, sin conectar; Equipo, funcionando.
-    form: PEQUIPO ? [{ canal_id: 'fw1', fuente: 'web', acaba_en: '7c2e', leads: 23, ultimo_lead_en: iso(AHORA - 5 * HORA) },
-      { canal_id: 'fw2', fuente: 'google_ads', acaba_en: 'b91a', leads: 11, ultimo_lead_en: iso(AHORA - 14 * HORA) }] : [], nForm: 2,
+    form: PEQUIPO ? [{ canal_id: 'fw1', fuente: 'web', clave: 'demo_5f0c19ab82d34e6790bb41c8e2a67c2e', acaba_en: '7c2e', leads: 23, ultimo_lead_en: iso(AHORA - 5 * HORA) },
+      { canal_id: 'fw2', fuente: 'google_ads', clave: 'demo_c1874d2e96fa40b3857e60d2f5a3b91a', acaba_en: 'b91a', leads: 11, ultimo_lead_en: iso(AHORA - 14 * HORA) }] : [], nForm: 2,
     crm: PEQUIPO ? { tipo: 'hubspot', estado: 'sin_probar', activo: false, cuenta: null, token_pista: '4f2a', url: null, secreto: null, detalle: null,
       opciones: { negocio: false }, catalogo: { pipelines: [] } } : null,
     envios: [],
@@ -185,11 +185,14 @@
     mt_integraciones_leer: () => ({ puede_editar: true, integraciones: INTEG.map(i => ({ ...i, url: intCorta(i.url) })),
       portales: { idealista: { n: 38, ultimo: iso(Date.now() - 3 * HORA) }, workinspace: { n: 2, ultimo: iso(Date.now() - 50 * HORA) } } }),
     // 18/12: formularios de la web y de Google Ads. La clave es de mentira: no recibe nada.
-    mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: PX.form.map(k => ({ ...k })) }),
+    mt_panel_formulario_estado: () => ({ ok: true, puede: true, claves: PX.form.map(({ clave, ...k }) => ({ ...k, se_ve: !!clave })) }),
     mt_panel_formulario_clave: a => {
-      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', via: ['linkedin', 'tiktok', 'typeform'].includes(a?.p_fuente) ? a.p_fuente : null, acaba_en: pHex(4), leads: 0, ultimo_lead_en: null });
-      return { ok: true, clave: 'demo_' + pHex(32), url: 'https://panel.simpliaspain.com/demo/sin-envio' };
+      PX.form.push({ canal_id: 'fw' + (++PX.nForm), fuente: a?.p_fuente === 'google_ads' ? 'google_ads' : 'web', via: ['linkedin', 'tiktok', 'typeform'].includes(a?.p_fuente) ? a.p_fuente : null, clave: 'demo_' + pHex(32), leads: 0, ultimo_lead_en: null });
+      const k = PX.form[PX.form.length - 1]; k.acaba_en = k.clave.slice(-4);
+      return { ok: true, canal_id: k.canal_id, clave: k.clave, url: 'https://panel.simpliaspain.com/demo/sin-envio' };
     },
+    // 25/12 (SQL 706): la clave se puede volver a ver
+    mt_panel_formulario_ver: a => { const k = PX.form.find(x => x.canal_id === a?.p_canal); return k?.clave ? { ok: true, canal_id: k.canal_id, clave: k.clave, url: 'https://panel.simpliaspain.com/demo/sin-envio' } : { ok: false, mensaje: 'Esta clave no se puede ver.' }; },
     mt_panel_formulario_probar: a => {
       const k = PX.form.find(x => x.canal_id === a?.p_canal); if (k){ k.leads++; k.ultimo_lead_en = iso(Date.now()); }
       return { ok: true, avisar: true };

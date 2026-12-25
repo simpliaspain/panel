@@ -180,10 +180,20 @@ function cliente(o = {}){
       // 24/12 (SQL 698): una clave por origen; «via» es de dónde viene lo que llega por Zapier o Make
       case 'mt_panel_formulario_estado': return { ok: true, puede: st.puede, modo: o.modoForm || 'todos', claves: (st.claves || o.claves || []).map(x => ({ ...x })) };
       case 'mt_panel_formulario_clave': { const v = ['linkedin', 'tiktok', 'typeform'].includes(a.p_fuente) ? a.p_fuente : null;
-        (st.claves ||= [...(o.claves || [])]).push({ canal_id: 'k-' + a.p_fuente, fuente: v ? 'web' : a.p_fuente, via: v, acaba_en: 'zz99', leads: 0 });
+        (st.claves ||= [...(o.claves || [])]).push({ canal_id: 'k-' + a.p_fuente, fuente: v ? 'web' : a.p_fuente, via: v, acaba_en: 'zz99', se_ve: true, leads: 0 });
         return { ok: true, fuente: a.p_fuente, clave: 'cl-' + a.p_fuente, url: 'https://x.es/formulario', canal_id: 'k-' + a.p_fuente }; }
+      // 25/12 (SQL 706): volver a ver la clave, y los programas (st.progs: las filas con «programa»)
+      case 'mt_panel_formulario_ver': return st.verFalla ? { ok: false, error: 'antigua', mensaje: 'Esta clave es de antes.' }
+        : { ok: true, canal_id: a.p_canal, clave: 'otra-vez-' + a.p_canal, url: 'https://x.es/formulario' };
+      case 'mt_integracion_guardar': if (a.p_programa) (st.progs ||= [...(o.progs || [])]).push({ id: 'g-' + a.p_programa, tipo: 'webhook', programa: a.p_programa, nombre: a.p_nombre, url: a.p_url, eventos: a.p_eventos, activo: true, secreto: 's' }); return { ok: true, id: 'g-' + a.p_programa };
+      case 'mt_integracion_clave': { const de = a.p_programa || ''; st.progs ||= [...(o.progs || [])]; let i = st.progs.find(x => x.tipo === a.p_tipo && (x.programa || '') === de);
+        if (!i) st.progs.push(i = { id: 'k-' + a.p_tipo + de, tipo: a.p_tipo, programa: a.p_programa || null, activo: true, eventos: [], recibidos: 0, con_lead: 0 });
+        if (!i.secreto || a.p_nueva) i.secreto = (a.p_nueva ? 'f' : 'e').repeat(64); return { ok: true, clave: i.secreto }; }
+      case 'mt_integracion_borrar': st.progs = (st.progs || o.progs || []).filter(x => x.id !== a.p_id); return { ok: true };
+      case 'mt_integracion_probar': return { ok: true, evento: 1 };
       case 'mt_integraciones_leer': if (st.intFalla) return null; return { puede_editar: st.puede, portales: o.portales || {}, integraciones: [
         { id: 'i1', tipo: 'slack', nombre: 'Canal de ventas', url: 'https://hooks.slack.com/x', activo: true, eventos: [], ultimo_ok: ahora() },
+        ...(st.progs || o.progs || []).map(x => ({ ...x })),
         ...(st.pedidas || []).map(n => ({ id: 'p' + n, tipo: 'solicitud', nombre: n }))] };
       case 'mt_integracion_pedir': (st.pedidas ||= []).push(a.p_sistema); return { ok: true };
       case 'mt_resumen_servicio': return [{ ajustes: {}, puede_escribir: st.puede }];
@@ -345,6 +355,8 @@ await seccion('24/12 · Galería sin nada conectado: ninguna ficha miente', asyn
   comprobar('las de siempre', ['e-whatsapp', 'e-correo', 'e-web', 'e-google', 'e-agenda', 'calendario'].map(k => estDe(p, k)).join(), Array(6).fill('Sin conectar|').join());
   comprobar('los portales dicen qué les falta', estDe(p, 'e-idealista') + estDe(p, 'e-workinspace'), 'Necesita tu correo|Necesita tu correo|');
   comprobar('lo que hacemos nosotros, a petición', ['s-nexudus', 's-stripe', 's-hubspot'].map(k => estDe(p, k)).join(), 'A petición|,A petición|,A petición|');
+  comprobar('y los que conecta el cliente, sin conectar', ['officernd', 'cobot', 'optix', 'spacebring', 'holded', 'gocardless'].map(k => estDe(p, 's-' + k)).join(), Array(6).fill('Sin conectar|').join());
+  comprobar('ninguna promete precios ni disponibilidad en directo', /disponibilidad|huecos libres|precios reales/i.test(p.$$('#aj-int .intg-t[data-k^="s-"]').map(x => x.textContent).join(' ')), false);
   comprobar('las nuevas, con su logo', ['pisoscom.png', 'milanuncios.png', 'workinspace.png', 'linkedin.svg', 'tiktok.svg', 'typeform.png'].every(f => !!p.$(`#aj-int img[src$="/logos/${f}"]`) && fs.existsSync(INDEX.replace(/index\.html$/, 'logos/' + f))), true);
   await abrir(p, 'e-pisoscom');
   comprobar('un portal lleva a conectar el correo', /Conéctalo/.test(p.$('.intg-det').textContent) + '|' + !!p.$('.intg-det [data-int="pedir"]'), 'true|false');
@@ -389,11 +401,81 @@ await seccion('24/12 · Galería con cosas conectadas', async () => {
   comprobar('y el último paso dice dónde sale', /te llega el aviso y sale en «Formularios»/.test(guia()), true);
   comprobar('y ya sale «Falta probarlo»', heroDe(p), 'Falta probarlo');
   await clic(p, p.$('#aj-int [data-int="volver"]')); await abrir(p, 'e-linkedin');
-  comprobar('la clave no se vuelve a enseñar', !!p.$('#fw-clave') + '|' + /zz99/.test(p.$('#cx-det').textContent), 'false|true');
+  comprobar('al volver, la clave no está a la vista', !!p.$('#fw-clave') + '|' + /zz99/.test(p.$('#cx-det').textContent), 'false|true');
+  await clic(p, p.$('#cx-det [data-fw="ver"]'), 100);
+  comprobar('«Ver la clave»: los mismos pasos con la clave', llamo('mt_panel_formulario_ver').map(x => x[1].p_canal).join() + '|' + p.$$('#cx-det .fw-paso').length + '|' + p.$('#fw-clave')?.value, 'k-linkedin|4|otra-vez-k-linkedin');
+  await clic(p, p.$('#cx-det [data-fw="ocultar"]'), 60);
+  comprobar('y «Ocultar» la quita', !!p.$('#fw-clave') + '|' + !!p.$('#cx-det [data-fw="ver"]'), 'false|true');
+  await abrir(p, 'e-typeform');
+  comprobar('una clave antigua, sin «Ver la clave»', !!p.$('#cx-det [data-fw="ver"]') + '|' + /por seguridad/.test(p.$('#cx-det').textContent), 'false|false');
   p.w.close();
   const m = await galeria({ buzones: [{ ...BUZON, estado: 'error', mensaje: 'No entra' }], portales: { idealista: { n: 3, ultimo: ahora() } } });
   comprobar('si el buzón falla, lo dicen él y el portal que usa', estDe(m, 'e-correo') + ',' + estDe(m, 'e-idealista') + ',' + estDe(m, 'e-fotocasa'), 'Revisa la conexión|mal,Revisa tu correo|mal,Necesita tu correo|');
   m.w.close();
+});
+
+await seccion('25/12 · Programas que conecta el cliente: les mandamos cada lead (OfficeRnD, Optix, Spacebring, Holded)', async () => {
+  const p = await galeria({}), det = () => p.$('.intg-det').textContent.replace(/\s+/g, ' ');
+  await abrir(p, 's-officernd');
+  comprobar('sin conectar: dos pasos, con Zapier y con Make', p.$$('.intg-det .fw-paso').length + '|' + /Catch Hook/.test(det()) + '|' + /Custom webhook/.test(det()) + '|' + /undefined|null/.test(det()), '2|true|true|false');
+  escribir(p.w, p.$('#int-prog-url'), 'hooks.zapier.com/x'); await clic(p, p.$('[data-int="prog-guardar"]'), 60);
+  comprobar('una dirección a medias no se guarda y se dice', llamo('mt_integracion_guardar').length + '|' + /empieza por https/.test(p.$('#int-mal').textContent) + '|' + p.$('#int-mal').hidden, '0|true|false');
+  escribir(p.w, p.$('#int-prog-url'), ' https://hooks.zapier.com/hooks/catch/1/a '); await clic(p, p.$('[data-int="prog-guardar"]'), 250);
+  comprobar('se guarda como suyo y solo con los leads nuevos', JSON.stringify(llamo('mt_integracion_guardar')[0]?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_id: null, p_tipo: 'webhook', p_url: 'https://hooks.zapier.com/hooks/catch/1/a', p_eventos: ['lead_nuevo'], p_activo: true, p_nombre: 'OfficeRnD', p_programa: 'officernd' }));
+  comprobar('y siguen los pasos: probar, añadir el programa y encender', heroDe(p) + '|' + p.$$('.intg-det .fw-paso').length + '|' + /«OfficeRnD» y «Create Opportunity»/.test(det()) + '|' + /«OfficeRnD Flex» y «Create a member»/.test(det()), 'Falta probarlo|3|true|true');
+  await clic(p, p.$('.intg-det [data-int="probar"]'), 80);
+  comprobar('«Enviar prueba» va a esa conexión', llamo('mt_integracion_probar').map(x => x[1].p_id).join(), 'g-officernd');
+  await abrir(p, 'a-webhook');
+  comprobar('no sale mezclado en «Webhook»', heroDe(p) + '|' + p.$$('.intg-det .int-fila').length, 'Sin conectar|0');
+  await abrir(p, 's-officernd');
+  await clic(p, p.$('.intg-det [data-int="borrar"]'), 150);
+  await clic(p, [...p.w.document.querySelectorAll('button')].find(x => x.textContent.trim() === 'Quitar' && !x.dataset.int), 250);
+  comprobar('«Quitar» lo quita', llamo('mt_integracion_borrar').map(x => x[1].p_id).join() + '|' + heroDe(p), 'g-officernd|Sin conectar');
+  p.w.close();
+  for (const [k, ev, re] of [['optix', 'lead_nuevo', /is_lead.*notify_user_by_email.*filtro/], ['spacebring', 'cliente_cerrado', /Invite Member.*tu propio correo.*filtro/], ['holded', 'cliente_cerrado', /Create Contact.*Create a Contact.*«Cliente»/]]){
+    const o = await galeria({});
+    await abrir(o, 's-' + k);
+    const sinMake = !/Make/.test(o.$('.intg-det').textContent);
+    escribir(o.w, o.$('#int-prog-url'), 'https://hooks.zapier.com/hooks/catch/1/a'); await clic(o, o.$('[data-int="prog-guardar"]'), 250);
+    const t = o.$('.intg-det').textContent.replace(/\s+/g, ' ');
+    comprobar(`${k}: su aviso, sus pasos y Make solo si existe`, llamo('mt_integracion_guardar')[0]?.[1].p_eventos.join() + '|' + re.test(t) + '|' + sinMake + '|' + /undefined|null/.test(t), `${ev}|true|${k !== 'holded'}|false`);
+    o.w.close();
+  }
+});
+
+await seccion('25/12 · Programas que nos avisan a nosotros (Cobot y GoCardless)', async () => {
+  const p = await galeria({}), det = () => p.$('.intg-det').textContent.replace(/\s+/g, ' ');
+  await abrir(p, 's-cobot');
+  await clic(p, p.$('.intg-det [data-int="clave"]'), 250);
+  comprobar('Cobot pide su propia dirección', JSON.stringify(llamo('mt_integracion_clave')[0]?.[1]), JSON.stringify({ p_slug: 'gratis-es', p_tipo: 'entrada', p_nueva: false, p_programa: 'cobot' }));
+  comprobar('y la enseña en su paso', /entrada-cliente\/e{64}$/.test(p.$('#int-prog-dir')?.value || '') + '|' + p.$$('.intg-det .fw-paso').length + '|' + /«Membership Confirmed»/.test(det()) + '|' + /undefined|null/.test(det()), 'true|5|true|false');
+  comprobar('falta probarlo', heroDe(p) + '|' + /Aún no ha llegado ningún aviso/.test(det()), 'Falta probarlo|true');
+  await abrir(p, 'cobros');
+  comprobar('«Cuando alguien paga o firma» sigue aparte', heroDe(p) + '|' + /e{64}/.test(p.$('#aj-int').innerHTML), 'Sin conectar|false');
+  await abrir(p, 's-gocardless');
+  await clic(p, p.$('.intg-det [data-int="clave"]'), 250);
+  comprobar('GoCardless: domiciliación activada y buscar al cliente', /«Mandate Activated»/.test(det()) + '|' + /búsqueda «Customer»/.test(det()) + '|' + p.$$('.intg-det .fw-paso').length, 'true|true|5');
+  p.w.close();
+  const v = await galeria({ puede: false, progs: [{ id: 'k1', tipo: 'entrada', programa: 'cobot', activo: true, eventos: [], recibidos: 5, con_lead: 1, ultimo_ok: ahora() }] });
+  comprobar('con avisos llegados: «Conectado»', estDe(v, 's-cobot'), 'Conectado|ok');
+  await abrir(v, 's-cobot');
+  comprobar('quien solo mira ve cuántos, sin dirección ni botones', /Han llegado 5 avisos, 1 de un lead tuyo/.test(v.$('.intg-det').textContent) + '|' + !!v.$('#int-prog-dir') + '|' + v.$$('.intg-det .fw-acc, .intg-det .int-btns').length, 'true|false|0');
+  await abrir(v, 's-optix');
+  comprobar('y lo que no está, lo conecta quien administra', /Lo conecta quien administra/.test(v.$('.intg-det').textContent) + '|' + !!v.$('#int-prog-url'), 'true|false');
+  v.w.close();
+  const m = await galeria({ progs: [{ id: 'g1', tipo: 'webhook', programa: 'holded', activo: true, eventos: ['cliente_cerrado'], url: 'https://hook…', ultimo_error: 'HTTP 410', ultimo_error_en: ahora() }] });
+  await abrir(m, 's-holded');
+  comprobar('si falla, lo dice con el motivo', heroDe(m) + '|' + /HTTP 410.*sigue encendido/.test(m.$('.intg-det').textContent), 'Falla|true');
+  m.w.close();
+});
+
+await seccion('25/12 · Meta Ads: «Ver la clave»', async () => {
+  const p = await galeria({ meta: { ok: true, modulo: true, puede: true, facebook: true, modo: 'todos', paginas: [], claves: [{ canal_id: 'm1', acaba_en: 'aaaa', se_ve: true, leads: 0 }, { canal_id: 'm2', acaba_en: 'bbbb', se_ve: false, leads: 3, ultimo_lead_en: ahora() }] } });
+  await abrir(p, 'e-meta');
+  comprobar('solo en la que se puede ver', p.$$('#pme [data-pme="verclave"]').map(x => x.dataset.id).join(), 'm1');
+  await clic(p, p.$('#pme [data-pme="verclave"]'), 120);
+  comprobar('abre la ventana con la clave, sin «cópiala ahora»', p.$('#pme-clave')?.value + '|' + /por seguridad/.test(p.$('#mbox').textContent), 'otra-vez-m1|false');
+  p.w.close();
 });
 
 await seccion('24/12 · Galería: HubSpot y Pipedrive, solo si están abiertos', async () => {

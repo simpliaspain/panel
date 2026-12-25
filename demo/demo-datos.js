@@ -1447,12 +1447,12 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       if (!/^https:\/\//.test(a?.p_url || '') || (a.p_tipo === 'slack' && !/^https:\/\/hooks\.slack\.com\//.test(a.p_url)) || (a.p_tipo === 'google_chat' && !/^https:\/\/chat\.googleapis\.com\//.test(a.p_url)))
         return { __error: { message: 'La dirección no es válida. ' + (a?.p_tipo === 'slack' ? 'Para Slack tiene que empezar por https://hooks.slack.com/' : a?.p_tipo === 'google_chat' ? 'Para Google Chat tiene que empezar por https://chat.googleapis.com/' : 'Tiene que empezar por https:// y ser una dirección pública.') } };
       if (a.p_id){ const i = INTEG.find(x => x.id === a.p_id); Object.assign(i, { url: a.p_url, eventos: a.p_eventos || [], nombre: a.p_nombre || i.nombre, ultimo_error: null }); return { ok: true, id: i.id }; }
-      const i = { id: 'i' + (INTEG.length + 1) + Date.now(), tipo: a.p_tipo, nombre: a.p_nombre || null, url: a.p_url, eventos: a.p_eventos || [], activo: true, pendientes: 0, secreto: a.p_tipo === 'webhook' ? intClave() : undefined };
+      const i = { id: 'i' + (INTEG.length + 1) + Date.now(), tipo: a.p_tipo, nombre: a.p_nombre || null, url: a.p_url, eventos: a.p_eventos || [], activo: true, pendientes: 0, secreto: a.p_tipo === 'webhook' ? intClave() : undefined, programa: a.p_programa || null };
       INTEG.push(i); return { ok: true, id: i.id };
     },
     mt_integracion_borrar: a => { const n = INTEG.findIndex(x => x.id === a?.p_id); if (n >= 0) INTEG.splice(n, 1); return { ok: n >= 0 }; },
     mt_integracion_probar: a => { const i = INTEG.find(x => x.id === a?.p_id); if (i) i.ultimo_ok = iso(Date.now()); return { ok: true }; },
-    mt_integracion_clave: a => { let i = INTEG.find(x => x.tipo === a?.p_tipo); if (!i){ i = { id: 'k' + a.p_tipo, tipo: a.p_tipo, eventos: [], activo: true }; INTEG.push(i); } if (!i.secreto || a.p_nueva) i.secreto = intClave(); return { ok: true, clave: i.secreto }; },
+    mt_integracion_clave: a => { const pr = a?.p_programa || null; let i = INTEG.find(x => x.tipo === a?.p_tipo && (x.programa || null) === pr); if (!i){ i = { id: 'k' + a.p_tipo + (pr || ''), tipo: a.p_tipo, programa: pr, recibidos: 0, con_lead: 0, eventos: [], activo: true }; INTEG.push(i); } if (!i.secreto || a.p_nueva) i.secreto = intClave(); return { ok: true, clave: i.secreto }; },
     mt_integracion_pedir: a => { if (!INTEG.some(x => x.tipo === 'solicitud' && x.nombre.toLowerCase() === String(a?.p_sistema).toLowerCase())) INTEG.push({ id: 's' + Date.now(), tipo: 'solicitud', nombre: a.p_sistema, eventos: [], activo: true }); return { ok: true }; },
     mt_asistente_responder: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = 'respondido'; d.marcado_en = iso(Date.now()); } return { ok: true }; },
     mt_correo_falta_marcar: a => { const d = FALTAN.find(x => x.dato === a?.p_dato); if (d) { d.estado = a.p_estado; d.marcado_en = iso(Date.now()); } return { ok: true }; },
@@ -1483,6 +1483,7 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     mt_conexion_pedir: demoAviso('se pediría esta conexión y te escribiríamos'),
     mt_panel_formulario_clave: demoAviso('se crearía la clave de tu formulario'),
     mt_panel_formulario_probar: demoAviso('se mandaría un lead de prueba'),
+    mt_panel_formulario_ver: demoAviso('se vería la clave de tu formulario'),
     mt_panel_formulario_quitar: demoAviso('se quitaría la clave'),
     mt_panel_correo_conectar: demoAviso('se conectaría tu buzón'),
     mt_panel_correo_desconectar: demoAviso('se desconectaría el buzón'),
