@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 20 · 25/12/2026
+Pantalla para dar permiso a un asistente (Claude, ChatGPT…) y para quitarlo, en /conectar/. Todavía no se puede conectar ninguno: se abrirá más adelante. Lo demás del panel no cambia.
+
 ## Panel 19 · 24/12/2026
 Correo nuevo: barra con Archivar, Papelera, Mover, Responder a todos y Reenviar, escribir correos desde el panel, deshacer al archivar o borrar, y un solo recuadro cuando responde el agente. Las carpetas van sin negrita y el menú de los tres puntos solo lleva lo que no está a la vista. WhatsApp: la conversación ocupa la pantalla en el móvil, con respuestas rápidas y quién lleva cada chat. «Por hacer» sustituye a la campana, con las acciones dentro de cada aviso. En Configuración, todos los avisos en una pantalla y las preguntas por responder en la suya. Conexiones dice cómo está cada cosa y se conecta dentro de su ficha, y se puede añadir otro buzón si el plan lo permite.
 
