@@ -26420,7 +26420,7 @@ function intLogo(c, l, k){
 const intHace = d => d ? desdeEntonces(d).txt : '';
 // Ya no hace falta despertar a nadie: la base envía cada aviso en el momento en que se crea (SQL 257).
 // Otra empresa: se vacía todo lo de la anterior, también sus claves y lo leído (24/12: por «Conectar mi correo» se veía lo de la otra)
-const intDe = slug => { if (INT.slug !== slug) Object.assign(INT, { slug, datos: null, estado: 'nada', ver: null, filtro: null, busca: '', form: null, claves: {}, accion: null }); };
+const intDe = slug => { if (INT.slug !== slug) Object.assign(INT, { slug, datos: null, estado: 'nada', ver: null, filtro: null, busca: '', form: null, claves: {}, accion: null, prueba: null }); };
 // Lo que hay conectado (sin pintar nada): lo usa también la lista de Conexiones.
 async function intLeer(){
   const slug = crSlug();
@@ -26436,22 +26436,29 @@ async function intLeer(){
 // «suave»: no viene de pulsar nada aquí (la comprobación de una prueba, al rato). Lo que se esté escribiendo no se toca.
 // Lo que contesta el otro lado se apunta al minuto: se mira hasta saberlo (unos dos minutos), si se sigue en esta pantalla.
 const INT_MIRA = [2500, 15000, 25000, 25000, 30000, 30000];
-function intVigilar(id, k = 0){
+// Solo se vuelve a pintar la ficha desde la que se envió: en otra se puede estar cambiando algo.
+const intSitio = () => [VISTA, PL.cx, INT.ver].join('|');
+function intVigilar(id, k = 0, sitio = intSitio()){
   const slug = crSlug();
   clearTimeout(INT.mira);
   INT.mira = setTimeout(async () => {
-    if (crSlug() !== slug || !$('#aj-int')) return;
-    await intCargar(true);
+    if (crSlug() !== slug) return;
+    if (!$('#aj-int')){ INT.prueba = null; return; }
+    await intCargar(true, sitio);
+    if (crSlug() !== slug) return;
     const i = (INT.datos?.integraciones || []).find(x => x.id === id);
-    if (crSlug() === slug && i?.pendientes && !intFalla(i) && INT_MIRA[k + 1]) intVigilar(id, k + 1);
+    if (i && (intProbando(i) || i.pendientes) && INT_MIRA[k + 1]) return intVigilar(id, k + 1, sitio);
+    if (!i || !intProbando(i)){ INT.prueba = null; return; }
+    INT.prueba = null;   // no se ha sabido a tiempo: se queda lo último que se sabía
+    if ($('#aj-int')) intSitio() !== sitio || intEscribiendo() ? intEstados() : intPintar();
   }, INT_MIRA[k]);
 }
-async function intCargar(suave){
+async function intCargar(suave, sitio){
   if (!$('#aj-int')) return;
   const slug = crSlug();
   await intLeer();
   if (!$('#aj-int') || crSlug() !== slug) return;
-  if (suave === true ? intEscribiendo() : intNoPintar()) intEstados(); else intPintar();
+  if (suave === true ? intEscribiendo() || sitio && sitio !== intSitio() : intNoPintar()) intEstados(); else intPintar();
   cxListaPintar();
 }
 const intGrupo = g => INT_ENTRADAS.find(([n]) => n === g)?.[1] || [];
@@ -26476,14 +26483,16 @@ const intCx = it => it.tipo === 'entrada' ? INT_CX[it.k] || '' : intCrm(it) ? 'c
 const intCrmSin = it => it.tipo === 'software' && ['hubspot', 'pipedrive'].includes(it.logo) && cxMod('conecta_crm') && !PL.crm;   // no se ha podido leer
 const intPedida = n => (INT.datos?.integraciones || []).some(i => i.tipo === 'solicitud' && String(i.nombre || '').toLowerCase() === String(n).toLowerCase());
 const intFalla = i => i.ultimo_error && (!i.ultimo_ok || new Date(i.ultimo_error_en) > new Date(i.ultimo_ok));
+// La prueba que se acaba de enviar, mientras no se apunte nada nuevo: el fallo de antes ya no dice cómo está ahora.
+const intProbando = i => INT.prueba?.id === i.id && INT.prueba.ok === (i.ultimo_ok || null) && INT.prueba.err === (i.ultimo_error_en || null);
 const intHayClave = t => !!INT.claves[t] || (INT.datos?.integraciones || []).some(i => i.tipo === t && !i.programa);
 // Lo de un programa: su fila en la base (webhook o entrada propios), si ya está conectado
 const intProg = it => it.tipo === 'software' ? INT_PROG[it.logo] : null;
 const intProgFila = it => (INT.datos?.integraciones || []).find(i => i.programa === it.logo);
 function intProgEst(it){
   const i = intProgFila(it);
-  return !i ? intPedida(it.n) ? ['Pedida', 'pedido'] : ['Sin conectar', ''] : !i.activo ? ['Apagado', ''] : intFalla(i) ? ['Falla', 'mal'] : Number(i.recibidos) ? ['Conectado', 'ok']
-    : i.pendientes ? ['Enviando…', ''] : i.ultimo_ok ? ['Prueba recibida', ''] : ['Falta probarlo', ''];   // con solo la prueba, aún no hay nada montado
+  return !i ? intPedida(it.n) ? ['Pedida', 'pedido'] : ['Sin conectar', ''] : !i.activo ? ['Apagado', ''] : intFalla(i) ? intProbando(i) ? ['Enviando…', ''] : ['Falla', 'mal'] : Number(i.recibidos) ? ['Conectado', 'ok']
+    : i.pendientes || intProbando(i) ? ['Enviando…', ''] : i.ultimo_ok ? ['Prueba recibida', ''] : ['Falta probarlo', ''];   // con solo la prueba, aún no hay nada montado
 }
 // Pedírnoslo: «Pedido» si ya lo hizo; el botón grande en el detalle, el suave en las tarjetas
 const intPedirBtn = (n, txt = 'Pedir conexión', grande) => intPedida(n) ? '<span class="int-pedida">Pedido ✓ · te escribimos</span>'
@@ -26495,7 +26504,7 @@ function intEst(it){
   if (it.tipo === 'aviso'){
     const todos = (INT.datos?.integraciones || []).filter(i => i.tipo === it.k && !i.programa), xs = todos.filter(i => i.activo);
     const n = xs.filter(i => i.ultimo_ok).length;   // «Conectado», cuando ha salido alguno
-    return !todos.length ? ['Sin conectar', ''] : !xs.length ? ['Apagado', ''] : xs.some(intFalla) ? ['Falla', 'mal'] : !n ? ['Falta probarlo', ''] : [n === 1 ? 'Conectado' : n + ' canales', 'ok'];
+    return !todos.length ? ['Sin conectar', ''] : !xs.length ? ['Apagado', ''] : xs.some(i => intFalla(i) && !intProbando(i)) ? ['Falla', 'mal'] : xs.some(intFalla) ? ['Enviando…', ''] : !n ? ['Falta probarlo', ''] : [n === 1 ? 'Conectado' : n + ' canales', 'ok'];
   }
   if (it.tipo === 'calendario') return [intHayClave('ical') ? 'Enlace creado' : 'Sin conectar', ''];   // no se sabe si alguien se ha suscrito
   if (it.tipo === 'cobros') return !intHayClave('entrada') ? ['Sin conectar', ''] : (INT.datos?.integraciones || []).some(i => i.tipo === 'entrada' && !i.programa && i.ultimo_ok) ? ['Conectado', 'ok'] : ['Falta probarlo', ''];
@@ -26614,6 +26623,7 @@ function intPinta(caja){
   const salida = lista.filter(i => INT_TIPOS[i.tipo] && !i.programa);   // los de un programa salen en su ficha
   const clave = t => INT.claves[t] || lista.find(i => i.tipo === t && !i.programa)?.secreto || '';
   const estado = i => !i.activo ? '<span class="int-est espera">Apagada</span>'
+    : intFalla(i) && intProbando(i) ? '<span class="int-est espera">Enviando…</span>'
     : intFalla(i) ? `<span class="int-est mal" data-tip="${esc(i.ultimo_error)}">Falla</span>`
     : i.ultimo_ok ? `<span class="int-est bien" data-tip="Último envío ${esc(intHace(i.ultimo_ok))}">Funciona</span>`
     : '<span class="int-est espera">Sin envíos aún</span>';
@@ -26721,7 +26731,7 @@ function intProgHtml(it, ed){
   const ayuda = `<div class="int-btns intg-ayuda"><span class="pl-meta">¿Prefieres que lo hagamos nosotros?</span>${intPedirBtn(it.n, 'Pedir ayuda')}</div>`;
   const cuenta = g.m ? 'Necesitas una cuenta de Make, o de Zapier con un plan de pago (usa webhooks).' : 'Necesitas una cuenta de Zapier con un plan de pago (usa webhooks).';
   const quitar = !i || !ed ? '' : `<button class="cbtn sec" type="button" data-int="borrar" data-id="${esc(i.id)}">Quitar</button>`;
-  const fila = (txt, btns) => `<ul class="fw-lista"><li><span><b>${txt}</b>${i.ultimo_error && intFalla(i) ? `<small>El último envío falló (${esc(i.ultimo_error)}). Mira en Zapier o Make si sigue encendido.</small>` : ''}</span>${ed ? `<div class="fw-acc">${btns}${quitar}</div>` : ''}</li></ul>`;
+  const fila = (txt, btns) => `<ul class="fw-lista"><li><span><b>${txt}</b>${intFalla(i) && !intProbando(i) ? `<small>El último envío falló (${esc(i.ultimo_error)}). Mira en Zapier o Make si sigue encendido.</small>` : ''}</span>${ed ? `<div class="fw-acc">${btns}${quitar}</div>` : ''}</li></ul>`;
   if (!i && !ed) return p('Lo conecta quien administra la cuenta.');
   if (g.ev){
     const cada = g.ev === 'cliente_cerrado' ? 'cada lead que pase a «Cliente»' : 'cada lead que te deje su correo, aunque lo dé más tarde,';
@@ -26730,8 +26740,8 @@ function intProgHtml(it, ed){
       + fwPaso(2, 'Pega aquí esa dirección', `<div class="fw-dato"><div><input type="url" id="int-prog-url" inputmode="url" autocomplete="off" placeholder="https://…" aria-label="Dirección de Zapier${g.m ? ' o Make' : ''}"><button class="btn corto" type="button" data-int="prog-guardar" data-prog="${it.logo}">Conectar</button></div></div><p class="cq-mal" id="int-mal" hidden></p>`)
       + ayuda;
     const k = Number(i.recibidos || 0);
-    return fila(k ? `${k === 1 ? 'Se ha enviado 1 lead' : `Se han enviado ${nf.format(k)} leads`}. El último envío, ${esc(intHace(i.ultimo_ok))}`
-      : i.pendientes && !intFalla(i) ? 'Enviando la prueba… Tarda un minuto' : i.ultimo_ok ? 'La prueba ha llegado. Sigue con el paso 2' : 'Aún no se ha enviado nada', `<button class="cbtn" type="button" data-int="probar" data-id="${esc(i.id)}">Enviar prueba</button>`)
+    return fila(intProbando(i) || i.pendientes && !k && !intFalla(i) ? 'Enviando la prueba… Tarda un minuto' : k ? `${k === 1 ? 'Se ha enviado 1 lead' : `Se han enviado ${nf.format(k)} leads`}. El último envío, ${esc(intHace(i.ultimo_ok))}`
+      : i.ultimo_ok ? 'La prueba ha llegado. Sigue con el paso 2' : 'Aún no se ha enviado nada', `<button class="cbtn" type="button" data-int="probar" data-id="${esc(i.id)}">Enviar prueba</button>`)
       + (!ed ? '' : fwPaso(1, 'Pulsa «Enviar prueba»', p(`Llega a Zapier${g.m ? ' o Make' : ''} un lead de ejemplo, «Prueba SimpliaSpain». En Zapier, pulsa «Test trigger» para verlo.`))
       + fwPaso(2, `Añade el paso de ${n}`, p(`En Zapier elige ${g.z}.${g.m ? ` En Make, ${g.m}.` : ''} ${g.campos} Salen de «datos»: nombre, email y telefono.`)
         + (g.pide ? p(`${n} no admite a nadie sin correo. Pon antes un filtro («Filter») para que solo siga si hay email.`) : ''))
@@ -26842,8 +26852,11 @@ document.addEventListener('click', async e => {
     return;
   }
   if (a === 'probar'){
-    if (await rpc('mt_integracion_probar', { p_slug: crSlug(), p_id: b.dataset.id }, 'Prueba enviada. En un minuto debería llegar; aquí verás si ha ido bien.'))intVigilar(b.dataset.id);
-    return;
+    const slug = crSlug(), sitio = intSitio(), i = lista.find(x => x.id === b.dataset.id), antes = { id: b.dataset.id, ok: i?.ultimo_ok || null, err: i?.ultimo_error_en || null };
+    if (!await rpc('mt_integracion_probar', { p_slug: slug, p_id: b.dataset.id }, 'Prueba enviada. En un minuto debería llegar; aquí verás si ha ido bien.') || crSlug() !== slug) return;
+    INT.prueba = antes;
+    if ($('#aj-int')) intSitio() !== sitio || intEscribiendo() ? intEstados() : intPintar();
+    return intVigilar(b.dataset.id, 0, sitio);
   }
   if (a === 'clave' || a === 'nueva-clave'){
     const prog = b.dataset.prog || null;

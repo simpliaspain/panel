@@ -449,6 +449,23 @@ await seccion('25/12 · Programas que conecta el cliente: les mandamos cada lead
   comprobar('ni cuenta entre las conectadas', estDe(p, 's-officernd'), 'Prueba recibida|');
   Object.assign(p.st.progs[0], { recibidos: 1 }); await p.ev('intCargar()'); await espera(60); await abrir(p, 's-officernd');
   comprobar('con el primer lead de verdad, «Conectado»', heroDe(p) + '|' + /Se ha enviado 1 lead/.test(det()), 'Conectado|true');
+  // Falló, se arregla y se prueba otra vez: el fallo de antes no manda mientras llega lo nuevo
+  Object.assign(p.st.progs[0], { recibidos: 0, ultimo_ok: null, ultimo_error: 'HTTP 410', ultimo_error_en: ahora() }); await p.ev('intCargar()'); await espera(60);
+  comprobar('si el último envío falló, «Falla» y por qué', heroDe(p) + '|' + /El último envío falló \(HTTP 410\)/.test(det()), 'Falla|true');
+  await clic(p, p.$('.intg-det [data-int="probar"]'), 150);
+  comprobar('al probar otra vez, «Enviando…», sin el fallo de antes', heroDe(p) + '|' + /Enviando la prueba/.test(det()) + '|' + /falló/.test(det()), 'Enviando…|true|false');
+  Object.assign(p.st.progs[0], { pendientes: 0, ultimo_ok: new Date(Date.now() + 1000).toISOString() }); await espera(200);
+  comprobar('y cuando llega, se ve sin recargar', heroDe(p) + '|' + /La prueba ha llegado/.test(det()), 'Prueba recibida|true');
+  await clic(p, p.$('.intg-det [data-int="probar"]'), 100);
+  Object.assign(p.st.progs[0], { pendientes: 1, ultimo_error: 'HTTP 404', ultimo_error_en: new Date(Date.now() + 2000).toISOString() }); await espera(200);
+  comprobar('si vuelve a fallar, también se dice', heroDe(p) + '|' + /HTTP 404/.test(det()), 'Falla|true');
+  await espera(400);
+  Object.assign(p.st.progs[0], { pendientes: 0 }); await clic(p, p.$('.intg-det [data-int="probar"]'), 60); p.st.progs[0].pendientes = 0; await espera(700);
+  comprobar('y si no se sabe nada en dos minutos, no se queda en «Enviando…»', heroDe(p), 'Falla');
+  // Mientras se espera, en otra ficha no se toca nada
+  await clic(p, p.$('.intg-det [data-int="probar"]'), 20); await abrir(p, 's-holded');
+  p.$('.intg-det').dataset.marca = 'la misma'; await espera(500);
+  comprobar('esperando la prueba, la ficha que se abre después no se repinta', p.$('.intg-det')?.dataset.marca, 'la misma');
   await abrir(p, 'a-webhook');
   comprobar('no sale mezclado en «Webhook»', heroDe(p) + '|' + p.$$('.intg-det .int-fila').length, 'Sin conectar|0');
   await abrir(p, 's-officernd');
