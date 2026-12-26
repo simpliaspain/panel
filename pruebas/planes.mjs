@@ -177,6 +177,9 @@ function cliente(o = {}){
       case 'mt_crm_estado': return { ok: true, modulo: ['red', 'a_medida'].includes(plan), disponible: !!o.crmAbierto, conexion: st.crm || null, cuentas: {}, envios: [] };
       case 'mt_crm_guardar': st.crm = { tipo: a.p_datos.tipo, estado: 'sin_probar', activo: false, cuenta: 'Mi cuenta', opciones: {} }; return rpc('mt_crm_estado');
       case 'mt_crm_quitar': st.crm = null; return { ok: true };
+      case 'mt_crm_releer': return { ok: true, leyendo: false };
+      case 'mt_crm_probar': return { ok: false, error: 'demasiadas_pruebas' };
+      case 'mt_crm_secreto_nuevo': return rpc('mt_crm_estado');
       // 24/12 (SQL 698): una clave por origen; «via» es de dónde viene lo que llega por Zapier o Make
       case 'mt_panel_formulario_estado': return { ok: true, puede: st.puede, modo: o.modoForm || 'todos', claves: (st.claves || o.claves || []).map(x => ({ ...x })) };
       case 'mt_panel_formulario_clave': { const v = ['linkedin', 'tiktok', 'typeform'].includes(a.p_fuente) ? a.p_fuente : null;
@@ -2305,6 +2308,132 @@ await seccion('Configuración › Avisos: Resumen por correo (SQL 531)', async (
   p = await prueba(null, true);
   comprobar('sin resumen en su plan no sale nada', p.$('#aj-resumen')?.textContent.trim(), '');
   p.w.close();
+});
+
+/* 26/12 (SQL 713): los fallos de la pantalla del CRM (20 a 28 y 30). «crmDe» imita la base: d es lo que devuelve
+   mt_crm_estado y fns cambia lo que contesta cada función. */
+const ETAPAS = [{ id: 'p1', nombre: 'Ventas', etapas: [{ id: 'e1', nombre: 'Nuevo' }, { id: 'e2', nombre: 'Visita' }] }, { id: 'p2', nombre: 'Socios', etapas: [{ id: 'e9', nombre: 'Interés' }] }];
+const crmCon = (mas = {}) => ({ tipo: 'hubspot', activo: true, en_pausa: false, estado: 'ok', probado: true, cuenta: 'Mi HubSpot', token_pista: 'ab12', opciones: { negocio: true, pipeline: 'p1', etapa: 'e2' }, catalogo: { pipelines: ETAPAS }, catalogo_en: '2026-12-26T10:00:00Z', ...mas });
+const crmDe = (conexion, mas = {}, fns = {}, op = {}) => {
+  const c = cliente({ plan: 'red', estado: 'confirmada', ...op }), base = c.rpc;
+  c.d = { ok: true, modulo: true, disponible: true, puede_cambiar: true, conexion, cuentas: {}, envios: [], ...mas };
+  c.rpc = async (fn, a) => {
+    if (fns[fn]){ LLAMADAS.push([fn, a]); return fns[fn](a, c); }
+    return fn === 'mt_crm_estado' ? structuredClone(c.d) : fn === 'mt_crm_releer' ? { ok: true, leyendo: false } : base(fn, a);
+  };
+  return c;
+};
+const verCrm = async (...x) => { const c = crmDe(...x), p = await entrar(c, { extraJs: 'window.__PL = PL; window.__CRMX = async () => { PL.crm = await plCrmCargar(PL.slug); ccrRepintar(); };' }); await cx(p, 'crm'); p.c = c; p.t = () => p.$('#ccr')?.textContent.replace(/\s+/g, ' ') || ''; p.estado = () => { const e = p.$('#ccr .pl-concab .pl-estado'); return e?.textContent + '|' + (e?.className.replace('pl-estado', '').trim() || ''); }; return p; };
+const aviso26 = p => [...p.w.document.querySelectorAll('body *')].filter(x => !x.children.length).map(x => x.textContent).join(' ');
+
+await seccion('26/12 · CRM: el estado dice la verdad (20, 23)', async () => {
+  const casos = [
+    [crmCon(), {}, 'Enviando leads|ok'], [crmCon(), { fallidos: 2 }, 'Con fallos|mal'], [crmCon(), { reintentando: 1 }, 'Reintentando|'],
+    [crmCon({ estado: 'fallando', detalle: 'HTTP 500' }), {}, 'Con fallos|mal'], [crmCon({ estado: 'token_rechazado' }), {}, 'Hay que volver a conectar|mal'],
+    [crmCon({ activo: false, en_pausa: true }), {}, 'En pausa|'], [crmCon({ activo: false }), {}, 'Probado, sin enviar|'],
+    [crmCon({ activo: false, probado: false }), {}, 'Sin probar|'], [crmCon({ activo: false, estado: 'sin_probar', probado: false }), {}, 'Sin probar|'],
+    [crmCon({ opciones: { negocio: false, etapa_falta: true } }), {}, 'Falta elegir la etapa|mal'], [crmCon({ espera_hasta: '2026-12-26T18:00:00Z' }), {}, 'Esperando a HubSpot|']];
+  const p = await verCrm(crmCon());
+  for (const [con, cuentas, sale] of casos){
+    p.c.d.conexion = con; p.c.d.cuentas = cuentas;
+    await p.w.__CRMX(); await espera(20);
+    comprobar(sale.split('|')[0], p.estado() + '|' + p.ev("cxFilas().find(f => f.id === 'crm').est").replace(/<[^>]*>/g, ''), sale + '|' + sale.split('|')[0]);
+  }
+  p.w.close();
+  const s = await verCrm(crmCon({ activo: false, probado: false }));
+  comprobar('sin haber enviado la prueba, ni «salió bien» ni «Enviar mis leads»', /salió bien/.test(s.t()) + '|' + !!s.$('#ccr [data-pl="crmactivo"]'), 'false|false');
+  s.w.close();
+  const fallidos = [1, 2].map(i => ({ id: i, tipo: 'lead', estado: 'fallido', nombre: 'Viejo ' + i, error: 'HubSpot dice que no', creado_en: '2026-12-01T10:00:00Z', intentos: 6 }));
+  const buenos = Array.from({ length: 14 }, (_, i) => ({ id: 50 + i, tipo: 'lead', estado: 'enviado', nombre: 'Bueno', creado_en: '2026-12-20T10:00:00Z', intentos: 1 }));
+  const f = await verCrm(crmCon(), { cuentas: { fallidos: 2, enviados_30d: 14 }, envios: [{ id: 90, tipo: 'lead', estado: 'descartado', error: 'lead_borrado', nombre: 'Ido', creado_en: '2026-12-25T10:00:00Z' }, ...buenos, ...fallidos] });
+  comprobar('los fallidos se ven aunque haya muchos después, con su porqué', /Viejo 1/.test(f.t()) && /Viejo 2/.test(f.t()) && /HubSpot dice que no/.test(f.t()), true);
+  comprobar('y lo no enviado dice por qué', /se borró el lead/.test(f.t()), true);
+  f.w.close();
+});
+
+await seccion('26/12 · CRM: guardar y probar (21, 22, 25)', async () => {
+  let malo = true;
+  const p = await verCrm(null, {}, {
+    mt_crm_guardar: (a, c) => { if (malo) return { ok: false, error: 'token_no_valido' };
+      c.d.conexion = crmCon({ activo: false, estado: 'sin_probar', probado: false, catalogo: null, opciones: a.p_datos.opciones }); c.d.cuentas = { verificando: 1 }; return structuredClone(c.d); },
+    mt_crm_probar: (a, c) => { c.d.conexion = { ...c.d.conexion, estado: 'ok', probado: true }; c.d.cuentas = {}; c.d.envios = [{ id: 7, tipo: 'prueba', estado: 'enviado', nombre: 'Prueba SimpliaSpain', creado_en: ahora(), intentos: 1 }]; return { ok: true, id: 7 }; } });
+  await clic(p, p.$('#ccr [data-pl="crmelegir"][data-t="hubspot"]'), 80);
+  p.$('#ccr-token').value = 'pat-de-prueba-123456'; p.$('#ccr-negocio').click();
+  await clic(p, p.$('#mbox [data-pl="crmguardar"]'), 80);
+  comprobar('21: si falla, la clave pegada y la casilla siguen', p.$('#ccr-token').value + '|' + p.$('#ccr-negocio').checked + '|' + p.$('#mbox [data-pl="crmguardar"]').disabled, 'pat-de-prueba-123456|true|false');
+  malo = false;
+  await clic(p, p.$('#mbox [data-pl="crmguardar"]'), 80);
+  comprobar('mientras, «Comprobando…»', p.estado(), 'Comprobando…|');
+  p.c.d.conexion = { ...p.c.d.conexion, estado: 'sin_probar', catalogo: { pipelines: ETAPAS } }; p.c.d.cuentas = {};
+  await espera(2300);
+  comprobar('22: se vuelve a abrir con el negocio marcado y las etapas', p.$('#modal').style.display + '|' + p.$('#ccr-negocio')?.checked + '|' + p.$('#ccr-etapa')?.options.length, 'block|true|2');
+  p.$('#ccr-etapa').value = 'e2';
+  await clic(p, p.$('#mbox [data-pl="crmguardar"]'), 80);
+  comprobar('se guarda con su etapa', JSON.stringify(llamo('mt_crm_guardar').pop()[1].p_datos.opciones), JSON.stringify({ negocio: true, pipeline: 'p1', etapa: 'e2' }));
+  comprobar('25: y prueba siempre', llamo('mt_crm_probar').length, 1);
+  await espera(2300);
+  comprobar('20: ahora sí', p.estado() + '|' + /La prueba salió bien/.test(p.t()) + '|' + !!p.$('#ccr [data-pl="crmactivo"][data-on="1"]'), 'Probado, sin enviar||true|true');
+  p.w.close();
+  const w = await verCrm(null, {}, { mt_crm_guardar: (a, c) => { c.d.conexion = crmCon({ tipo: 'webhook', url: a.p_datos.url, secreto: 'sss', activo: false, estado: 'sin_probar', probado: false, opciones: {}, catalogo: null }); return structuredClone(c.d); },
+    mt_crm_probar: () => ({ ok: false, error: 'demasiadas_pruebas' }) });
+  await clic(w, w.$('#ccr [data-pl="crmelegir"][data-t="webhook"]'), 80);
+  w.$('#ccr-url').value = 'https://hooks.zapier.com/x'; await clic(w, w.$('#mbox [data-pl="crmguardar"]'), 100);
+  comprobar('25: un webhook guardado no sale «Sin conectar», aunque la prueba no salga', w.estado() + '|' + w.$('#modal').style.display, 'Sin probar||none');
+  // 28
+  w.c.d.conexion.secreto = 'nuevo';
+  await clic(w, w.$('#ccr [data-pl="crmelegir"]'), 80);
+  w.$('#ccr-url').value = 'https://hook.make.com/otra';
+  await clic(w, w.$('#mbox [data-pl="crmsecreto"]'), 60);
+  comprobar('28: pregunta antes', !!w.$('#crpreg'), true);
+  await clic(w, w.$('#crpreg [data-si]'), 100);
+  comprobar('28: con el secreto nuevo, la dirección escrita sigue', w.$('#ccr-url').value, 'https://hook.make.com/otra');
+  w.w.close();
+});
+
+await seccion('26/12 · CRM: reintentar, «Comprobando…» y otra empresa (24, 26, 27)', async () => {
+  const malo = { id: 5, tipo: 'lead', estado: 'fallido', nombre: 'Luis', error: 'dato malo', creado_en: ahora(), intentos: 6 };
+  const p = await verCrm(crmCon(), { cuentas: { fallidos: 1 }, envios: [malo] }, { mt_crm_reintentar: (a, c) => { c.d.envios = [{ ...malo, estado: 'pendiente', intentos: 0 }]; return { ok: true, reintentados: 1 }; } });
+  await clic(p, p.$('#ccr [data-pl="crmreintentar"]'), 100);
+  comprobar('24: no canta victoria', /Reintento hecho|Enviado\./.test(aviso26(p)), false);
+  p.c.d.envios = [{ ...malo, error: 'sigue sin valer' }]; await espera(2300);
+  comprobar('24: si vuelve a fallar, lo dice', /No ha salido bien: sigue sin valer/.test(aviso26(p)), true);
+  p.w.close();
+  const q = await verCrm(crmCon({ activo: false, probado: false }), { cuentas: { verificando: 1 } });
+  comprobar('26: se entra comprobando', q.estado(), 'Comprobando…|');
+  q.c.d.cuentas = {}; await espera(3400);
+  comprobar('26: y se pone al día sola', q.estado(), 'Sin probar|');
+  q.w.close();
+  let suelta; const r = await verCrm(crmCon(), {}, { mt_crm_guardar: () => new Promise(f => { suelta = f; }) });
+  await clic(r, r.$('#ccr [data-pl="crmactivo"][data-on="0"]'), 30);
+  Object.assign(r.w.__PL, { slug: 'otra-empresa', crm: null }); suelta({ ok: true, conexion: crmCon({ cuenta: 'La de antes' }) }); await espera(60);
+  comprobar('27: la respuesta de una empresa no se queda en la otra', r.w.__PL.crm === null, true);
+  r.w.close();
+});
+
+await seccion('26/12 · CRM: pausa, sin plan, solo mirar y el enlace del correo (2, 30, 31, 33)', async () => {
+  const p = await verCrm(crmCon({ activo: false, en_pausa: true }), { cuentas: { esperando_token: 3 } });
+  comprobar('en pausa dice cuántos hay guardados', /Hay 3 leads sin enviar\. Salen solos al pulsar «Enviar mis leads»/.test(p.t()), true);
+  await clic(p, p.$('#ccr [data-pl="crmquitar"]'), 60);
+  comprobar('y al desconectar, qué pasa con ellos', /Hay 3 leads sin enviar: se guardan y salen si vuelves/.test(p.$('#crpreg')?.textContent || ''), true);
+  p.w.close();
+  const s = await verCrm(null, { cuentas: { esperando_token: 1 } });
+  comprobar('sin conexión también', /Hay 1 lead sin enviar\. Sale solo cuando conectes/.test(s.t()), true);
+  s.w.close();
+  const b = await entrar(crmDe(crmCon({ activo: false }), { modulo: false, disponible: false, motivo: 'plan_sin_crm' }, {}, { plan: 'centro' }));
+  await b.ev("plIrConexiones('crm')"); await espera(200);
+  comprobar('31: sin el plan, se ve y solo se puede quitar', b.$$('#ccr [data-pl]').map(x => x.dataset.pl).join() + '|' + /Tu plan ya no incluye el CRM/.test(b.$('#ccr')?.textContent), 'crmquitar|true');
+  b.w.close();
+  const v = await verCrm(crmCon({ tipo: 'webhook', url: 'hooks.zapier.com', opciones: {}, catalogo: null }), {}, {}, { puede: false });
+  comprobar('33: quien solo mira ve el dominio y ningún botón', /Webhook a hooks\.zapier\.com/.test(v.t()) + '|' + v.$$('#ccr [data-pl]').length, 'true|0');
+  v.w.close();
+  const e = await entrar(crmDe(crmCon()));
+  e.w.location.hash = '#crm'; const hecho = await e.ev('plVueltaPago()'); await espera(200);
+  comprobar('30: …/#crm abre el CRM en Configuración', hecho + '|' + !!e.$('#ccr') + '|' + e.w.location.hash, 'true|true|');
+  e.w.close();
+  const a = await entrar(crmDe(crmCon({ tipo: 'pipedrive', opciones: { crear: 'lead' } }), {}, {}, { plan: 'a_medida', auto: false }));
+  a.w.location.hash = '#crm'; await a.ev('plVueltaPago()'); await espera(300);
+  comprobar('30: y en A medida, la ficha de su CRM', heroDe(a) + '|' + !!a.$('#ccr'), 'Conectado|true');
+  a.w.close();
 });
 
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);

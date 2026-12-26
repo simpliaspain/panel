@@ -1581,9 +1581,9 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       // Con IVA (21 %). La primera lleva también la puesta en marcha (149 €).
       facturas: PEQUIPO ? [pFactura(8, 3, 157.3), pFactura(38, 2, 157.3), pFactura(68, 1, 337.59)] : [pFactura(8, 3, 66.55), pFactura(38, 2, 66.55), pFactura(68, 1, 246.84)] };
   }
-  const pCrmEstado = () => !PEQUIPO ? { ok: true, modulo: false, disponible: true } : {
+  const pCrmEstado = () => !PEQUIPO ? { ok: true, modulo: false, disponible: false, motivo: 'plan_sin_crm' } : {
     ok: true, modulo: true, disponible: true, conexion: PX.crm ? { ...PX.crm } : null,
-    cuentas: { verificando: 0, enviados_30d: PX.envios.filter(e => e.estado === 'enviado').length, en_cola: 0, fallidos: 0, esperando_token: 0 },
+    cuentas: { verificando: 0, enviados_30d: PX.envios.filter(e => e.tipo === 'lead' && e.estado === 'enviado').length, en_cola: 0, fallidos: 0, esperando_token: 0 },
     envios: PX.envios.map(e => ({ ...e })) };
   const pPipes = [{ id: 'p1', nombre: 'Ventas', etapas: [{ id: 'e1', nombre: 'Lead nuevo' }, { id: 'e2', nombre: 'Visita agendada' }, { id: 'e3', nombre: 'Propuesta' }] }];
   const pHex = n => Array.from({ length: n }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
@@ -1737,20 +1737,23 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       const d = a?.p_datos || {};
       if (d.tipo) {
         const antes = PX.crm && PX.crm.tipo === d.tipo ? PX.crm : null;
-        PX.crm = { tipo: d.tipo, estado: d.tipo === 'webhook' ? 'sin_probar' : 'ok', activo: false, detalle: null, opciones: d.opciones || {}, url: d.url || antes?.url || null,
+        PX.crm = { tipo: d.tipo, estado: 'sin_probar', probado: false, activo: !d.token && !d.url && !!antes?.activo, en_pausa: false, detalle: null, opciones: d.opciones || {}, url: d.url || antes?.url || null,
           cuenta: d.tipo === 'webhook' ? null : 'Coworking Demo (' + (d.tipo === 'hubspot' ? 'HubSpot' : 'Pipedrive') + ')',
           token_pista: d.token ? d.token.slice(-4) : antes?.token_pista || null, secreto: d.tipo === 'webhook' ? (antes?.secreto || pHex(64)) : null,
           catalogo: d.tipo === 'webhook' ? { pipelines: [] } : { pipelines: pPipes } };
       }
-      if ('activo' in d && PX.crm) PX.crm.activo = !!d.activo;
+      // Cambiar solo las opciones no apaga ni obliga a volver a probar
+      if (PX.crm?.activo && d.tipo) Object.assign(PX.crm, { estado: 'ok', probado: true });
+      if ('activo' in d && PX.crm) { PX.crm.en_pausa = !d.activo; PX.crm.activo = !!d.activo; }
       return pCrmEstado();
     },
     mt_crm_probar: () => {
-      if (PX.crm) PX.crm.estado = 'ok';
+      if (PX.crm) Object.assign(PX.crm, { estado: 'ok', probado: true });
       const id = ++PX.nCrm;
       PX.envios.unshift({ id, tipo: 'prueba', nombre: 'Prueba SimpliaSpain', creado_en: iso(Date.now()), estado: 'enviado', intentos: 1, error: null });
       return { ok: true, id };
     },
+    mt_crm_releer: () => ({ ok: true, leyendo: false }),
     mt_crm_quitar: () => { PX.crm = null; PX.envios = []; return { ok: true }; },
     mt_crm_secreto_nuevo: () => { if (PX.crm) PX.crm.secreto = pHex(64); return pCrmEstado(); },
     mt_crm_reintentar: () => ({ ok: true, reintentados: 0 }),
