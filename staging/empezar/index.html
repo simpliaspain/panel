@@ -674,7 +674,10 @@ const N8N_ENLACE = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/al
 // SQL 410: de vuelta de Google, Turnstile también. n8n comprueba el token y da un ticket de un solo uso.
 const N8N_GOOGLE = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/alta/google';
 // Google: se enciende cuando estén el cliente OAuth, el proveedor en Supabase y Turnstile (GUIA.md).
-const CON_GOOGLE = true;   // 03/12, staging: Turnstile también en este camino (SQL 410). En la raíz, false hasta subirlo
+// 26/12: en producción el alta abre solo el plan Free con correo. Google, los planes de pago y PostHog, solo en staging y en local
+// hasta que se abran los cobros (como PLANES_ABIERTOS en el panel). Para abrirlos: TODO_ABIERTO = true.
+const TODO_ABIERTO = location.pathname.startsWith('/staging') || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const CON_GOOGLE = TODO_ABIERTO;   // Turnstile también en este camino (SQL 410)
 // Cifras del código del correo. Supabase › Authentication › Email › «Email OTP Length» tiene que estar en 6.
 const LARGO_CODIGO = 6;
 // Cuenta atrás para pedir otro código (segundos): la primera vez, la segunda y de ahí en adelante.
@@ -850,7 +853,8 @@ let ELEGIDO = null;
   const q = new URLSearchParams(location.search);
   const plan = String(q.get('plan') || '').toLowerCase();
   const cr = parseInt(q.get('creditos') || '', 10);
-  if (['free', 'individual', 'equipo'].includes(plan)){
+  if (!TODO_ABIERTO){ try { localStorage.removeItem('simplia-plan-elegido'); } catch {} }   // sin cobros, todos empiezan en Free
+  else if (['free', 'individual', 'equipo'].includes(plan)){
     ELEGIDO = { plan, creditos: plan === 'individual' && ESCALONES.includes(cr) ? cr : null, anual: plan !== 'free' && q.get('periodo') === 'anual', t: Date.now() };
     try { localStorage.setItem('simplia-plan-elegido', JSON.stringify(ELEGIDO)); } catch {}
   } else {
@@ -916,7 +920,7 @@ function tokenTurnstile(){
 // Guía: entregas/2026-12-03-posthog/GUIA.md (repositorio simpliaspain).
 const POSTHOG_KEY = 'phc_oGhJZyaPrD8YWSF5gvCQpFnVMx58euMwy5fbCFvJhgHD';   // phc_… (pública); la pone poner-clave-posthog.mjs al publicar
 const PH = { listo: false, cargando: false, puede: false, cola: [], vistos: new Set() };
-const phActiva = () => !DEMO && /^phc_/.test(POSTHOG_KEY);
+const phActiva = () => TODO_ABIERTO && !DEMO && /^phc_/.test(POSTHOG_KEY);
 function phCookie(){
   const m = document.cookie.match(/(?:^|;\s*)sx_analitica=(si|no)\.(\d+)/);
   return m && Date.now() - Number(m[2]) < 730 * 864e5 ? m[1] : null;
@@ -2421,7 +2425,7 @@ async function verListo(e){
       el('div', { class: 'botones', style: 'margin-top:14px' }, el('a', { class: 'btn claro', href: (STAGING ? '/staging/' : '/') + '#plan', text: 'Ir a «Plan y uso»' })));
   } else if (e.plan && e.plan.estado === 'lanzamiento'){
     caja.append(el('h2', { class: 't', text: 'Plaza de lanzamiento' }), el('p', { class: 'nota', text: `Tienes el plan ${plan === 'red' ? 'Equipo' : 'Individual'} sin pagar mientras dure el lanzamiento.` }));
-  } else if (pl && pl.lanzamiento && pl.libres > 0){
+  } else if (TODO_ABIERTO && pl && pl.lanzamiento && pl.libres > 0){
     caja.append(el('h2', { class: 't', text: 'Plazas de lanzamiento' }),
       el('p', { class: 'nota', text: `Quedan ${pl.libres} de ${pl.max}. Pide el plan Individual o Equipo sin pagar mientras dure el lanzamiento.` }),
       el('div', { class: 'botones', style: 'margin-top:14px' },

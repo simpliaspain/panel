@@ -6544,7 +6544,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-26e · Mensajes en positivo: qué se puede hacer y dónde pedirlo';
+const VERSION = '2026-12-26h · Alta gratis abierta en producción';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6567,9 +6567,10 @@ console.info('Panel SimpliaSpain · versión', VERSION);
 const ENTORNO_SESION = location.pathname.startsWith('/staging') ? 'staging' : 'produccion';
 // 22/12: el mismo archivo va a staging y a la raíz. Los planes (Free, Individual, Equipo), el alta, las guías y entrar
 // con Google siguen cerrados en producción hasta que lo diga el usuario. Para abrirlos: PLANES_ABIERTOS = true
-// (y antes PL_PLANES_URL y PL_AYUDA_BASE a www; ver docs/panel-recorrido-staging.md).
+// 26/12: el alta gratis (Free) va aparte y sí está abierta en la raíz: ALTA_ABIERTA. Para cerrarla otra vez: ALTA_ABIERTA = PLANES_ABIERTOS.
 const PLANES_ABIERTOS = !(location.hostname === 'panel.simpliaspain.com' && !location.pathname.startsWith('/staging'));
-if (!PLANES_ABIERTOS) document.getElementById('lpie')?.remove();   // «¿Aún no tienes cuenta?»
+const ALTA_ABIERTA = true;
+if (!ALTA_ABIERTA) document.getElementById('lpie')?.remove();   // «¿Aún no tienes cuenta?»
 const CLAVE_SESION = 'simplia-panel-sesion-' + ENTORNO_SESION;
 const CLAVE_RECORDAR = 'simplia-panel-recordar-' + ENTORNO_SESION;
 function recordarSesion(){
@@ -8165,8 +8166,8 @@ const PL_RASGOS = {
              'Devolución del primer mes si no trae ningún lead', 'Modelos de IA actualizados']
 };
 // Guías de ayuda (03/12, decisión del usuario): una página por guía en la web y un «Ver guía» en cada pantalla.
-// Mientras la ayuda no esté en www, apunta a la web de staging. El día que esté: 'https://www.simpliaspain.com/ayuda/'.
-const PL_AYUDA_BASE = 'https://main.simpliaspain-web.pages.dev/ayuda/';
+// 26/12: cada entorno lee su web (staging, la de pruebas; la raíz, www).
+const PL_AYUDA_BASE = (ENTORNO_SESION === 'staging' ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com') + '/ayuda/';
 const PL_EN_GUIA = PLANES_ABIERTOS ? ' En la guía tienes los pasos.' : '';
 const plGuia = g => !PLANES_ABIERTOS ? '' : `<a class="pl-verguia" href="${PL_AYUDA_BASE}${g}" target="_blank" rel="noopener">Ver guía</a>`;
 const plNombrePlan = (codigo, nombre) => PL_PLAN[codigo] || nombre || codigo;
@@ -8223,11 +8224,15 @@ async function plPreparar(){
   const pide = Promise.all([plan, plRpc('mt_alta_estado', { p_slug: slug }), plan.then(x => x.plan === 'a_medida' && plChatAMedida(slug))]).then(([pl, al, cw]) => {
     if (PL.slug !== slug || TENANT?.slug !== slug) return;
     PL.info = pl.ok ? pl : null;
-    PL.alta = PLANES_ABIERTOS && al.ok && al.autoservicio ? al : null;
+    // 26/12: en la raíz, solo las altas por su cuenta (Free). Las A medida, aunque tengan alta (SQL 720), siguen igual que siempre.
+    const medida = (PL.info?.plan || al.plan?.plan) === 'a_medida';
+    PL.alta = (PLANES_ABIERTOS || ALTA_ABIERTA && !medida) && al.ok && al.autoservicio ? al : null;
+    const sinEl = VISTA === 'asistente' && !PL.auto;   // con la red lenta ya se pintó «Escríbenos…» sin saber que sí la tiene
     PL.auto = !!PL.alta;
     PL.ver = PL.auto || PLANES_ABIERTOS && ['gratis', 'centro', 'red'].includes(PL.info?.plan);
     PL.cw = !!cw;
     plMenu(); asisAviso();
+    if (sinEl && PL.auto) plPintar('asistente');
     if (PL.cw && VISTA === 'chatweb') plPintar('chatweb');   // se abrió desde un aviso antes de saberlo
     if (VISTA === 'ajustes' && !AJ_SUCIO) pintarAjustes(true);   // 15/12: «Tu equipo» de Configuración depende del plan, que llega ahora
     if (PL.ver && ['impago', 'lanzamiento'].includes(PL.info?.estado)) plCobroMirar();   // 555: la franja de «No hemos podido cobrarte»
@@ -10508,9 +10513,9 @@ async function plXlsxFilas(buf, hojaNombres){
 /* 06p (09/12, usuario): «Plan y uso» como /precios y al día con ella. Los planes (cifras, textos e iconos) salen de
    /planes.json, que la web genera en cada despliegue desde planes.ts y precios-textos.ts: un solo sitio para los dos.
    Lo que se cobra sigue saliendo de Stripe (mt_cobro_info) y lo que trae cada plan, de mt_planes.
-   Mientras los planes no estén en www (esperan al CIF), se lee la web de staging; el día que estén: 'https://www.simpliaspain.com/planes.json'.
+   26/12: cada entorno lee su web: staging, la de pruebas; la raíz, www.
    Si no carga, las tarjetas de antes. */
-const PL_PLANES_URL = 'https://main.simpliaspain-web.pages.dev/planes.json';
+const PL_PLANES_URL = (ENTORNO_SESION === 'staging' ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com') + '/planes.json';
 let PL_WEB = null, PL_WEB_EN = 0;
 async function plPlanesWeb(){
   if (Date.now() - PL_WEB_EN < 10 * 60e3) return PL_WEB;   // también tras un fallo (PL_WEB null): no se pide sin parar
@@ -19251,7 +19256,7 @@ async function arrancar(){
     $('#vista').innerHTML = `<div class="panel"><div class="vacio">
       <strong>${esc(USUARIO_EMAIL || 'Tu cuenta')} todavía no tiene ningún centro.</strong><br>
       Si te ha invitado tu equipo, sal y entra con el correo de la invitación.
-      ${PLANES_ABIERTOS ? 'Si quieres poner un asistente en tu centro, <a href="empezar/">empieza aquí</a>.' : 'Si crees que es un error, escríbenos a info@simpliaspain.com.'}
+      ${ALTA_ABIERTA ? 'Si quieres poner un asistente en tu centro, <a href="empezar/">empieza aquí</a>.' : 'Si crees que es un error, escríbenos a info@simpliaspain.com.'}
       <div style="margin-top:16px"><button class="btn corto" id="sincli-salir" type="button">Salir</button></div></div></div>`;
     $('#sincli-salir')?.addEventListener('click', () => $('#salir').click());
     // 555: al bajar de plan, las personas que sobran dejan de entrar (y vuelven al subir).

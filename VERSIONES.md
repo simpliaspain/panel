@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 25 · 26/12/2026
+Ya puedes crear tu cuenta gratis en panel.simpliaspain.com/empezar/ y tener un asistente en tu web. Escribes la dirección de tu web, el asistente la lee y lo pruebas antes de ponerlo. Tu cuenta incluye Tu asistente, Chat web, Leads y Plan y uso. Los planes de pago todavía no se pueden contratar. Si ya eras cliente, tu panel sigue igual.
+
 ## Panel 24 · 26/12/2026
 El panel te dice qué puedes hacer y dónde pedirlo cuando algo todavía no está en marcha. Integraciones enseña el estado real de cada conexión, te deja volver a ver la clave que creaste y suma seis programas: OfficeRnD, Optix, Spacebring, Holded, Cobot y GoCardless. Si pausas el envío a tu CRM, los leads se guardan hasta que lo reactives, y ves el motivo de cada envío que no ha salido.
 

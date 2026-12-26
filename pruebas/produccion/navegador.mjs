@@ -2093,24 +2093,65 @@ await seccion('Revisión 22/12 · el segundo factor', async () => {
   p.w.close();
 });
 
-// 22/12: el mismo archivo va a la raíz con los planes cerrados. Aunque la base diga que una empresa tiene un plan público
-// o que está de alta, en producción no sale nada de los planes, ni guías, ni alta, ni Google.
-await seccion('Producción · los planes, cerrados', async () => {
-  for (const plan of ['gratis', 'centro', 'red']){
-    const p = await entrarCliente(1400, (n, a) => n === 'mt_mi_plan' ? { ok: true, plan, creditos: 1000, creditos_usados: 1 }
-      : n === 'mt_alta_estado' ? { ok: true, autoservicio: true, estado: 'confirmada' } : rpcCliente(n, a));
-    await espera(60);
-    const sale = ['asistente', 'chatweb', 'plan'].filter(v => !p.$(`nav button[data-v="${v}"]`).hidden).join();
-    comprobar(`${plan}: ${EN_RAIZ ? 'no sale nada de los planes' : 'en staging sí sale «Plan y uso»'}`, EN_RAIZ ? sale : /plan/.test(sale), EN_RAIZ ? '' : true);
-    if (EN_RAIZ){
-      comprobar(`${plan}: ni los créditos en el menú`, p.$('#navcred')?.hidden ?? true, true);
-      comprobar(`${plan}: ni guías, alta o Google`, [p.ev("plGuia('alta')"), !!p.$('#lpie'), p.$('#g-entrar').hidden].join(), ',false,true');
-      comprobar(`${plan}: y WhatsApp y Leads siguen`, ['convs', 'embudo'].every(v => !p.$(`nav button[data-v="${v}"]`).hidden), true);
-      comprobar(`${plan}: los precios de prueba, solo en staging`, p.ev("typeof plMarcoUrl === 'function' ? plMarcoUrl() : PL_MARCO_URL"), 'https://main.simpliaspain-web.pages.dev/planes-panel');
-      await ir(p, 'plan'); comprobar(`${plan}: aunque se fuerce la pantalla`, /¿Quieres esta pantalla/.test(leerTexto(p, '#vista')), true);
-    }
+// 26/12: en la raíz solo está abierta el alta gratis (ALTA_ABIERTA). Los pagos, las guías y Google siguen cerrados.
+// Quien no se dio de alta por su cuenta (planes puestos a mano, A medida) no nota nada.
+await seccion('Producción · solo el alta gratis', async () => {
+  const con = (plan, alta) => entrarCliente(1400, (n, a) => n === 'mt_mi_plan' ? { ok: true, plan, creditos: 100, creditos_usados: 1, puede_cambiar: true }
+    : n === 'mt_cobro_info' ? { ok: true, plan, con_cobro: false, puede_cambiar: true } : n === 'mt_alta_estado' ? alta : rpcCliente(n, a));
+  const sale = p => ['asistente', 'chatweb', 'plan'].filter(v => !p.$(`nav button[data-v="${v}"]`).hidden).join();
+  let p = await con('gratis', { ok: true, autoservicio: true, estado: 'confirmada', plan: { plan: 'gratis' } }); await espera(60);
+  comprobar('quien crea su cuenta: su asistente, el chat y su plan', sale(p), 'asistente,chatweb,plan');
+  comprobar('y Leads; WhatsApp no, que va con un plan de pago', ['convs', 'embudo'].filter(v => !p.$(`nav button[data-v="${v}"]`).hidden).join(), 'embudo');
+  comprobar('se puede crear cuenta desde la entrada', p.$('#lpie a')?.getAttribute('href'), 'empezar/');
+  if (EN_RAIZ){
+    comprobar('ni guías ni Google', [p.ev("plGuia('alta')"), p.$('#g-entrar').hidden].join(), ',true');
+    comprobar('sin aviso de cookies', p.ev('phActiva()'), false);
+    comprobar('los precios, la ayuda y las tarjetas, de www', p.ev("[PL_PLANES_URL, PL_AYUDA_BASE, plMarcoUrl()].join()"), 'https://www.simpliaspain.com/planes.json,https://www.simpliaspain.com/ayuda/,https://www.simpliaspain.com/planes-panel');
+    const web = { planes: ['individual', 'equipo'].map(id => ({ id, nombre: id })), plazas_lanzamiento: { max: 0 }, lanzamiento: { max: 0 } };
+    comprobar('no se puede pagar: los botones salen apagados', p.ev(`(() => { const t = PL_WEB; PL_WEB = ${JSON.stringify(web)}; PL.cobro = { ok: true, plan: 'gratis', con_cobro: false, puede_cambiar: true, plazas_lanzamiento: { usadas: 0, max: 0 } };
+      const b = ['centro', 'red'].map(c => plBotonPlan({ codigo: c, nombre: c }, 'gratis', true)); PL_WEB = t; return b.length === 2 && b.every(x => x && x.off === true); })()`), true);
+  }
+  for (const v of ['asistente', 'chatweb', 'plan']){ INVOCADAS.length = 0; await ir(p, v); comprobar(`${v} se abre entera`, /\$\{|undefined|NaN|\/staging\//.test(p.$('#vista').innerHTML) || !leerTexto(p, '#vista').trim(), false); comprobar(`${v} no llama a pagos`, INVOCADAS.some(x => /^planes-/.test(x[0])), false); }
+  p.w.close();
+  let suelta; const tarda = new Promise(r => { suelta = r; });
+  p = await con('gratis', tarda); await ir(p, 'asistente'); await espera(80);
+  const antes = /Escríbenos/.test(leerTexto(p, '#vista')); suelta({ ok: true, autoservicio: true, estado: 'confirmada', plan: { plan: 'gratis' } }); await espera(120);
+  comprobar('con la red lenta, «Escríbenos» se cambia por su asistente al llegar', [antes, /Escríbenos para/.test(leerTexto(p, '#vista')), sale(p)].join(), 'true,false,asistente,chatweb,plan');
+  p.w.close();
+  if (!EN_RAIZ) return;
+  for (const [quien, plan, alta] of [['un plan puesto a mano', 'centro', { ok: false }], ['Free sin alta propia', 'gratis', { ok: true, autoservicio: false }], ['A medida', 'a_medida', { ok: true, autoservicio: true, estado: 'confirmada', plan: { plan: 'a_medida' } }]]){
+    p = await con(plan, alta); await espera(60);
+    comprobar(`${quien}: igual que siempre, nada de los planes`, sale(p), '');
+    comprobar(`${quien}: ni los créditos en el menú`, p.$('#navcred')?.hidden ?? true, true);
+    await ir(p, 'plan'); comprobar(`${quien}: aunque se fuerce la pantalla`, /¿Quieres esta pantalla/.test(leerTexto(p, '#vista')), true);
     p.w.close();
   }
+});
+
+// 26/12: la página de alta (empezar/) es la misma en staging y en la raíz; en la raíz solo ofrece Free.
+await seccion('La página de alta', async () => {
+  const mira = (ruta, archivo) => {
+    const html = fs.readFileSync(archivo, 'utf8').replace(/<script[^>]+src=[^>]*><\/script>/g, '').replace('<script type="module">', '<script>');
+    const d = new JSDOM(html, { url: 'https://panel.simpliaspain.com' + ruta, runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(w){
+      w.scrollTo = () => {}; w.matchMedia = () => ({ matches: false, addEventListener(){}, addListener(){} });
+      w.fetch = async () => ({ ok: false, status: 0, json: async () => ({}) });
+      w.supabase = { createClient: () => ({ auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }), signOut: async () => ({}) }, rpc: async () => ({ data: null, error: null }) }) };
+      w.localStorage.setItem('simplia-plan-elegido', '{"plan":"equipo"}');
+    } });
+    d.window.addEventListener('error', e => comprobar('sin errores en ' + ruta, e.message, ''));
+    return d.window;
+  };
+  comprobar('«Enséñaselo a tu equipo» tiene su página en la raíz', fs.existsSync('vista/index.html') && fs.readFileSync('vista/index.html', 'utf8') === fs.readFileSync('staging/vista/index.html', 'utf8'), true);
+  comprobar('es la misma página en los dos sitios', fs.readFileSync('empezar/index.html', 'utf8') === fs.readFileSync('staging/empezar/index.html', 'utf8'), true);
+  let w = mira('/empezar/?web=ejemplo.es&plan=equipo', 'empezar/index.html'); await espera(120);
+  comprobar('en la raíz: ni Google, ni planes de pago, ni cookies', w.eval("[CON_GOOGLE, !!ELEGIDO, PAGA(), phActiva()].join()"), 'false,false,false,false');
+  comprobar('y olvida un plan de pago elegido antes', w.localStorage.getItem('simplia-plan-elegido'), null);
+  comprobar('guarda la web del enlace', /ejemplo\.es/.test(w.localStorage.getItem('simplia-alta-web') || w.sessionStorage.getItem('simplia-alta-web') || ''), true);
+  comprobar('los textos legales, de www', w.eval('WEB_LEGAL'), 'https://www.simpliaspain.com');
+  w.close();
+  w = mira('/staging/empezar/?plan=equipo', 'staging/empezar/index.html'); await espera(120);
+  comprobar('en staging, todo como estaba', w.eval("[CON_GOOGLE, !!ELEGIDO, phActiva()].join()"), 'true,true,true');
+  w.close();
 });
 
 // 22/12: la función «enviar-whatsapp» puede no estar publicada (404): «Enviar» abre WhatsApp con el texto, como antes.
