@@ -313,7 +313,7 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   await p.pulsar('responder lo que le falta al asistente', 500);
   const pant = () => p.$('#aj-preguntas')?.textContent || '';
   comprobar('«Empezar» abre las dos preguntas', p.$$('#aj-preguntas [data-cqdato]').length === 2, pant().slice(0, 300));
-  const num = () => { const b = p.$('.aj2-menu [data-aj="preguntas"] [data-cqn]'); return b && (b.hidden ? 'oculto' : b.textContent); };
+  const num = () => { const b = p.$('.aj2-menu [data-aj="preguntas"] [data-cqn]'); return b && (b.hidden ? 'oculto' : b.querySelector('i').textContent); };
   comprobar('está en el menú de Configuración, encendida y con el número', p.$('.aj2-menu [data-aj].on')?.dataset.aj === 'preguntas' && num() === '2', num());
   p.ev("window.__d = CQ.d; CQ.d = { ...CQ.d, datos: [] }; cqRepintar()"); comprobar('sin ninguna, sigue en el menú y sin número', num() === 'oculto', num());
   p.ev('CQ.d = window.__d; cqRepintar()');
@@ -344,6 +344,17 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   const aviso = p.w.document.body.textContent;
   comprobar('al guardar dice lo que ha pasado', (o.correo ? /Guardado, pendiente de pasar a la hoja/ : /Guardado\. Tu asistente lo sabrá en unos segundos/).test(aviso));
   comprobar('la guarda y queda una', LLAMADAS.includes('mt_asistente_responder') && p.ev('cqPendientes().length') === 1 && num() === '1', num());
+  // Con una cuenta de Simplia, la empresa elegida en Correo puede ser otra: aquí manda la que se ve
+  p.ev("window.__rpc = supabase.rpc; window.__sl = []; window.__cli = CO.cliente; window.__rol = TENANT.rol; TENANT.rol = 'operador'; CO.cliente = 'oficina-de-otro'; supabase.rpc = (fn, x) => { if (/preguntas_por_responder|asistente_responder|falta_marcar/.test(fn)) window.__sl.push(x.p_slug); return window.__rpc(fn, x); }; CQ.d = null; window.__c = cqCargar()"); await espera(60);
+  comprobar('las preguntas son de la empresa abierta, no de la elegida en Correo', p.ev('crSlug()') === 'oficina-de-otro' && p.ev('window.__sl.length') === 1 && p.ev('window.__sl[0] === TENANT.slug'), p.ev('JSON.stringify(window.__sl)'));
+  p.ev("window.__q = cqPendientes()[0]?.dato; cqVer(window.__q); CQ.txt.set(window.__q, 'Respuesta de prueba.'); cqGuardar(cqFila(window.__q))"); await espera(60);
+  comprobar('y la respuesta se guarda en ella', p.ev('window.__sl.length') === 2 && p.ev('window.__sl[1] === TENANT.slug'), p.ev('JSON.stringify(window.__sl)'));
+  p.ev("supabase.rpc = window.__rpc; TENANT.rol = window.__rol; CO.cliente = window.__cli; CQ.hechas--; CQ.d = null; cqCargar()"); await espera(60); p.ev('cqPintar()');
+  // Si se guarda y se pasa a otro apartado, el número baja igual
+  p.ev("window.__n = cqPendientes().length; window.__q = cqPendientes()[0].dato; cqVer(window.__q); CQ.txt.set(window.__q, 'Otra respuesta.'); supabase.rpc = (fn, x) => fn === 'mt_asistente_responder' ? new Promise(r => { window.__suelta = r; }) : fn === 'mt_preguntas_por_responder' ? new Promise(() => {}) : window.__rpc(fn, x); cqGuardar(cqFila(window.__q))"); await espera(20);
+  p.$('.aj2-menu [data-aj="avisos"]').click(); await espera(120); p.ev("window.__suelta({ data: { ok: true, en_hoja: false, publicado: true }, error: null })"); await espera(40);
+  comprobar('al guardar y cambiar de apartado, el número baja', num() === (p.ev('window.__n') > 1 ? String(p.ev('window.__n') - 1) : 'oculto'), num());
+  p.ev("supabase.rpc = window.__rpc; CQ.pidiendo = null; CQ.hechas--; CQ.d = null"); p.$('.aj2-menu [data-aj="preguntas"]').click(); await espera(150);
   // Una lista pedida antes de guardar y que llega después no devuelve la pregunta a pendientes
   p.ev("window.__rpc = supabase.rpc; window.__vieja = JSON.parse(JSON.stringify(CQ.d)); window.__quien = cqPendientes()[0].dato; supabase.rpc = (fn, x) => fn === 'mt_preguntas_por_responder' ? new Promise(r => { window.__tarde = r; }) : window.__rpc(fn, x); window.__carga = cqCargar(); cqVer(window.__quien)"); await espera(40);
   p.$('#cq-r').value = 'Respuesta mientras carga.'; p.$('#cq-r').dispatchEvent(new p.w.Event('input', { bubbles: true }));

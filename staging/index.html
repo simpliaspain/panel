@@ -5208,6 +5208,8 @@ body nav.aj2-menu{border:0;background:none;padding:0;-webkit-mask-image:none;mas
 /* Preguntas por responder */
 .cq-cab{margin:0 0 16px}
 .aj2-menu .rg b[data-cqn]{flex:none;box-sizing:border-box;min-width:20px;margin-left:auto;padding:0 6px;border-radius:10px;background:var(--pulso);color:#fff;font-size:12px;font-weight:650;line-height:20px;text-align:center}
+.aj2-menu .rg b[data-cqn] i{font-style:normal}
+.aj2-menu .rg b[data-cqn] small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .aj2-menu .rg b[data-cqn][hidden]{display:none}
 .cq-cab h3{margin:0;font-size:20px;letter-spacing:-.02em;line-height:1.25}
 .aj2-cont .panel.cq-g{padding:6px 0 0;overflow:hidden}
@@ -6540,7 +6542,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-26b · Preguntas por responder, siempre en el menú de Configuración y con el número de las que faltan';
+const VERSION = '2026-12-26c · Preguntas por responder: siempre las de la empresa que tienes abierta, y el número al día';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -19393,6 +19395,7 @@ async function refrescar(){
   else {
     if (VISTA === 'ajustes' && AJ_TAB === 'plantillas' && wapSale()){ WAP.lista = null; WAP.err = null; }   // 626: refrescar también trae las plantillas
     await pintarAjustes(true);
+    if (VISTA === 'ajustes') cqCargar().then(cqRepintar);   // y el número de «Preguntas por responder»
   }
   b?.classList.remove('girando');
 }
@@ -21782,7 +21785,7 @@ async function pintarAjustes(silencioso){
     b.addEventListener('click', () => ajAbrir(b.dataset.aj)));
   $('#vista [data-ajvolver]')?.addEventListener('click', ajVolver);
   if (ver('avisos')) avpAjustesCargar();   // 21/12 · SQL 593
-  if (ver('preguntas')){ if (CQ.slug !== crSlug()) Object.assign(CQ, { slug: crSlug(), en: null, hechas: 0, txt: new Map(), preg: new Map(), mal: new Map() }); AJ_ULT.puede = puedeEsc; cqPintar(); }
+  if (ver('preguntas')){ if (CQ.slug !== cqSlug()) Object.assign(CQ, { slug: cqSlug(), en: null, hechas: 0, txt: new Map(), preg: new Map(), mal: new Map() }); AJ_ULT.puede = puedeEsc; cqPintar(); }
   cqContar();
   if (ver('general') || ver('preguntas') || !cqListo()) cqCargar().then(() => { if (VISTA === 'ajustes') cqRepintar(); });   // 25/12 (707): aparte del correo
   if (ver('equipo')) plEquipo();   // 15/12: Tu equipo se trae al abrir su apartado
@@ -25317,17 +25320,19 @@ const CQ_TEMAS = [
 ];
 const cqTema = d => (CQ_TEMAS.find(([, re]) => re.test(coNorm(d))) || ['Otras'])[0];
 const cqTexto = d => { const t = String(d?.pregunta || d?.dato || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
-const cqListo = () => CQ.de === crSlug() && !!CQ.d;
+// Siempre la empresa que se ve en el panel. crSlug() es la elegida en Correo: con una cuenta de Simplia puede ser otra.
+const cqSlug = () => TENANT?.slug;
+const cqListo = () => CQ.de === cqSlug() && !!CQ.d;
 const cqPendientes = () => (cqListo() ? CQ.d.datos || [] : []).filter(d => !d.estado || d.estado === 'vuelve');
 // mt_preguntas_por_responder (707): se piden aparte del correo, también las hay sin buzón. Devuelve false si no se han podido cargar.
 async function cqCargar(){
-  const slug = crSlug(); if (!slug) return false;
+  const slug = cqSlug(); if (!slug) return false;
   if (CQ.pidiendo?.slug === slug) return CQ.pidiendo.p;
   if (CQ.de !== slug){ CQ.de = slug; CQ.d = null; }
   if (!CQ.d) CQ.estado = 'cargando';
   const p = supabase.rpc('mt_preguntas_por_responder', { p_slug: slug }).then(r => r, error => ({ error })).then(({ data, error }) => {
     const vale = CQ.pidiendo?.p === p; if (vale) CQ.pidiendo = null;
-    if (crSlug() !== slug) return false;   // se ha cambiado de empresa mientras cargaba
+    if (cqSlug() !== slug) return false;   // se ha cambiado de empresa mientras cargaba
     if (!vale) return cqListo();   // se pidió antes de guardar una respuesta: la traería otra vez como pendiente
     if (error || !data){ if (!CQ.d) CQ.estado = 'error'; return false; }
     CQ.d = data; CQ.estado = 'ok'; return true;
@@ -25349,7 +25354,7 @@ function cqGrupos(){
 const cqOrden = () => cqGrupos().flatMap(([, l]) => l.map(d => d.dato));
 function cqFilaHtml(d, ed){
   const on = CQ.en === d.dato, n = Number(d.veces) || 1, h = (d.hilos || []).map(crHiloDe).find(Boolean);
-  const wa = !h && (d.contactos || [])[0], mal = CQ.mal.get(d.dato) || '', env = CQ.enviando.has(crSlug() + '|' + d.dato) ? ' disabled' : '';
+  const wa = !h && (d.contactos || [])[0], mal = CQ.mal.get(d.dato) || '', env = CQ.enviando.has(cqSlug() + '|' + d.dato) ? ' disabled' : '';
   const sub = `${cqCanales(d) ? cqCanales(d) + ' · ' : ''}${n === 1 ? 'Preguntado 1 vez' : `Preguntado ${nf.format(n)} veces`}${d.ultimo_en ? ' · ' + esc(avpFecha(d.ultimo_en)) : ''}`;
   if (!ed) return `<li class="cq-f"><div class="cq-q"><b>${esc(cqTexto(d))}</b><small>${sub}</small></div></li>`;
   return `<li class="cq-f${on ? ' on' : ''}" data-cqdato="${esc(d.dato)}">
@@ -25363,7 +25368,7 @@ function cqFilaHtml(d, ed){
 // El número en el menú de Configuración: las que faltan, o nada.
 function cqContar(){
   const b = document.querySelector('.aj2-menu [data-cqn]'), n = cqPendientes().length; if (!b) return;
-  b.hidden = !n; b.textContent = n > 99 ? '99+' : n || ''; b.setAttribute('aria-label', n === 1 ? '1 pendiente' : nf.format(n) + ' pendientes');
+  b.hidden = !n; b.innerHTML = n ? `<i aria-hidden="true">${n > 99 ? '99+' : n}</i><small>${n === 1 ? '1 pendiente' : nf.format(n) + ' pendientes'}</small>` : '';
 }
 function cqPintar(){
   cqContar();
@@ -25408,7 +25413,7 @@ function cqMal(dato, t){
   return false;
 }
 async function cqGuardar(f, noDamos){
-  const slug = crSlug(), dato = f?.dataset.cqdato, d = cqPendientes().find(x => x.dato === dato), clave = slug + '|' + dato;
+  const slug = cqSlug(), dato = f?.dataset.cqdato, d = cqPendientes().find(x => x.dato === dato), clave = slug + '|' + dato;
   if (!d || CQ.enviando.has(clave)) return;
   const txt = (CQ.txt.get(dato) || '').trim(), preg = (CQ.preg.get(dato) ?? cqTexto(d)).trim();
   if (crSoloMirar()) return cqMal(dato, SOLO_MIRAR_AVISO);
@@ -25422,12 +25427,12 @@ async function cqGuardar(f, noDamos){
   CQ.enviando.delete(clave);
   const fallo = error && 'No se ha podido guardar: ' + (mensajeError(error) || 'inténtalo otra vez');
   // Se ha cambiado de empresa mientras guardaba: se dice y no se toca nada de la otra.
-  if (crSlug() !== slug){ coAviso(fallo || (noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data)), false, 5000); return !fallo; }
+  if (cqSlug() !== slug){ coAviso(fallo || (noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data)), false, 5000); return !fallo; }
   botones(false);
   if (fallo) return cqMal(dato, fallo);
   CQ.pidiendo = null;   // la lista que venga de camino es de antes de guardar
   const viva = (CQ.d?.datos || []).find(x => x.dato === dato) || d;   // la lista ha podido llegar otra vez mientras tanto
-  viva.estado = d.estado = noDamos ? 'no_damos' : 'respondido'; CQ.txt.delete(dato); CQ.preg.delete(dato); if (!noDamos) CQ.hechas++;
+  viva.estado = d.estado = noDamos ? 'no_damos' : 'respondido'; CQ.txt.delete(dato); CQ.preg.delete(dato); if (!noDamos) CQ.hechas++; cqContar();
   crSonar('hecho'); coAviso(noDamos ? 'Apuntado: no lo dais.' : cqGuardada(data), false, 5000);
   if ($('#aj-preguntas')) cqVer(orden[i + 1] || orden[i - 1] || null, !noDamos);
   return true;
@@ -25838,7 +25843,7 @@ const ASIS_ICO = {
 };
 const asisIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ASIS_ICO[k]}</svg>`;
 const ASIS_OPCIONES = [['hoy', '¿Qué tengo para hoy?'], ['visita', '¿Cuándo es la próxima visita?'], ['valor', '¿Cuánto ha traído el asistente?'], ['falta', 'Responder lo que le falta al asistente'], ['guia', 'Ver las guías de ayuda'], ['ir', '¿Qué puedo hacer en esta pantalla?']];
-// Los planes públicos no tienen «Puesta a punto» con preguntas: ven las guías; las empresas de siempre, solo si les queda alguna por responder.
+// «Responder lo que le falta»: en los planes públicos, solo si queda alguna pregunta. Las guías, solo en los planes públicos.
 const asisOpciones = () => ASIS_OPCIONES.filter(([k]) => k === 'falta' ? !PL.ver || cqPendientes().length > 0 : k === 'guia' ? PLANES_ABIERTOS && PL.ver : k === 'visita' ? asisVe('agenda') : true);
 /* 09/12 (usuario): «Pregúntame» hace de ayuda. Si la pregunta es de un tema con guía en la web, ofrece abrirla;
    si es un «cómo hago…» (ASIS_TEMAS), da los pasos aquí. Las guías: web /ayuda/<slug> (las mismas de «Ver guía»). */
