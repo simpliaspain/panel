@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 23 · 26/12/2026
+Preguntas por responder tiene su sitio en Configuración, con el número de las que faltan. Salen las de correo, portales, WhatsApp y el chat de tu web. Puedes cambiar la pregunta antes de guardar, y el panel te dice si tu asistente ya sabe la respuesta o si queda pendiente de pasar a la hoja.
+
 ## Panel 22 · 25/12/2026
 La pantalla para usar tu panel desde Claude o ChatGPT enseña el logo de la app que vas a conectar, unido a Simplia.
 
