@@ -313,6 +313,12 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   await p.pulsar('responder lo que le falta al asistente', 500);
   const pant = () => p.$('#aj-preguntas')?.textContent || '';
   comprobar('«Empezar» abre las dos preguntas', p.$$('#aj-preguntas [data-cqdato]').length === 2, pant().slice(0, 300));
+  const num = () => { const b = p.$('.aj2-menu [data-aj="preguntas"] [data-cqn]'); return b && (b.hidden ? 'oculto' : b.textContent); };
+  comprobar('está en el menú de Configuración, encendida y con el número', p.$('.aj2-menu [data-aj].on')?.dataset.aj === 'preguntas' && num() === '2', num());
+  p.ev("window.__d = CQ.d; CQ.d = { ...CQ.d, datos: [] }; cqRepintar()"); comprobar('sin ninguna, sigue en el menú y sin número', num() === 'oculto', num());
+  p.ev('CQ.d = window.__d; cqRepintar()');
+  p.$('.aj2-menu [data-aj="avisos"]').click(); await espera(120); comprobar('el número se ve desde los demás apartados', num() === '2' && p.ev('AJ_TAB') === 'avisos', num());
+  p.$('.aj2-menu [data-aj="preguntas"]').click(); await espera(120);
   comprobar('cada una dice de dónde viene', /Correo y WhatsApp · Preguntado 2 veces/.test(pant()) && /Chat web · Preguntado 1 vez/.test(pant()), pant().slice(0, 400));
   p.ev("cqVer('¿Hay parking?')"); await espera(40);
   comprobar('la de WhatsApp lleva a su conversación', p.$('#aj-preguntas [data-cq="wa"]')?.dataset.ref === '34600000001', pant().slice(0, 400));
@@ -337,7 +343,7 @@ for (const [nombre, o] of Object.entries(PERFILES)){
   p.$('#aj-preguntas [data-cq="guardar"]').click(); await espera(60);
   const aviso = p.w.document.body.textContent;
   comprobar('al guardar dice lo que ha pasado', (o.correo ? /Guardado, pendiente de pasar a la hoja/ : /Guardado\. Tu asistente lo sabrá en unos segundos/).test(aviso));
-  comprobar('la guarda y queda una', LLAMADAS.includes('mt_asistente_responder') && p.ev('cqPendientes().length') === 1, p.ev('cqPendientes().length'));
+  comprobar('la guarda y queda una', LLAMADAS.includes('mt_asistente_responder') && p.ev('cqPendientes().length') === 1 && num() === '1', num());
   // Una lista pedida antes de guardar y que llega después no devuelve la pregunta a pendientes
   p.ev("window.__rpc = supabase.rpc; window.__vieja = JSON.parse(JSON.stringify(CQ.d)); window.__quien = cqPendientes()[0].dato; supabase.rpc = (fn, x) => fn === 'mt_preguntas_por_responder' ? new Promise(r => { window.__tarde = r; }) : window.__rpc(fn, x); window.__carga = cqCargar(); cqVer(window.__quien)"); await espera(40);
   p.$('#cq-r').value = 'Respuesta mientras carga.'; p.$('#cq-r').dispatchEvent(new p.w.Event('input', { bubbles: true }));
