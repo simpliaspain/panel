@@ -125,7 +125,7 @@ async function abrir(o){
 
 /* ---------- las preguntas ----------
    [pregunta, qué tiene que decir, { perfil: qué dice ese }]. NO = que diga que no lo tiene, sin dar los pasos. */
-const NO = /Tu cuenta no tiene|va en el plan|aún no están en tu cuenta|escríbenos a info@/;
+const NO = /Tu cuenta no tiene|va en el plan|[Ee]scríbenos a info@/;
 // 24/12: A medida lleva Correo y Portales desde el principio (sin buzón, le dice cómo conectarlo). El Free, no.
 const SIN_CORREO = { free: NO }, AUTO = re => ({ free: re, individual: re, equipo: re });
 const LISTA = [
@@ -149,7 +149,7 @@ const LISTA = [
   ['como conecto google calendar', /calendario/, { free: NO, individual: /dirección secreta iCal/, equipo: /dirección secreta iCal/ }], ['quiero añadir la visita a mi calendario', /pulsa la visita/], ['cómo cancelo una visita', /Reagendar/],
   ['no vino a la visita', /Notas/], ['cómo apunto una visita a mano', /no se apuntan visitas a mano/], ['cambiar el horario del equipo', /«Horario de tu equipo»/], ['cómo añado otro centro', /centro/, { free: NO }],
   // WhatsApp
-  ['como creo una plantilla de whatsapp', /plantillas de WhatsApp aún no/], ['por qué no me deja enviar un wasap', /24 horas/, { free: NO }], ['han pasado 24 horas y no puedo escribir', /24 horas/, { free: NO }],
+  ['como creo una plantilla de whatsapp', /plantillas de WhatsApp\? Escríbenos/], ['por qué no me deja enviar un wasap', /24 horas/, { free: NO }], ['han pasado 24 horas y no puedo escribir', /24 horas/, { free: NO }],
   ['cuanto tiempo se calla el asistente cuando escribo yo', /durante 2 horas/, { free: NO }], ['cómo cambio cuándo reengancha el asistente', /Si deja de contestar/, { free: NO }], ['quiero parar al asistente con un cliente', /Reactivar/, { free: NO }],
   ['el asistente no contesta', /vuelve solo/], ['cómo escribo a un lead por whatsapp', /respuesta rápida/, { free: NO }],
   // lo que dice el asistente

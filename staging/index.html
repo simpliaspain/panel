@@ -6544,7 +6544,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-26d · CRM: la pausa guarda los leads, el estado dice la verdad y se ve por qué algo no se envió';
+const VERSION = '2026-12-26e · Mensajes en positivo: qué se puede hacer y dónde pedirlo';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -6744,13 +6744,13 @@ const esDeRed = r => !!r?.error && sxEsDeRed(r);   // pieza común (compartido/l
 // enseña tal cual: no le dice nada a quien usa el panel. Los mensajes
 // que ya escribe la base en castellano («Estás en modo lectura…») sí.
 function mensajeError(error){
-  if (!error) return 'Ha ocurrido un error.';
+  if (!error) return 'Prueba otra vez en un momento. Si sigue igual, escríbenos.';
   const m = String(error.message || '');
   if (esDeRed({ error })) return 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.';
   if (error.code === 'tiempo')
     return 'El servidor no ha contestado a tiempo. Si estabas guardando algo, recarga para ver si llegó antes de repetirlo.';
   if (/permission denied/i.test(m)) return 'Con esta cuenta no se puede hacer este cambio.';
-  return m || 'Ha ocurrido un error.';
+  return m || 'Prueba otra vez en un momento. Si sigue igual, escríbenos.';
 }
 // 21/12: el corte y el reintento son la pieza común sxLlamar (compartido/llamadas.js), la misma de la
 // Oficina. Corta de verdad la llamada (abortSignal) en vez de dejarla colgada, y repite UNA vez a los
@@ -8459,7 +8459,7 @@ addEventListener('beforeunload', e => { if (plEnAsis() && plHayCambios()){ e.pre
 function plPintar(v, silencioso){
   if (!PL.slug || (v === 'asistente' ? !PL.auto : v === 'conexiones' ? false : v === 'chatweb' ? !(PL.ver || PL.cw) : !PL.ver)){
     const t = { asistente: 'Tu asistente', chatweb: 'Chat de la web', conexiones: 'Conexiones', equipo: 'Tu equipo', plan: 'Plan y uso' }[v];
-    return pintaEn(`<div class="crm-cab"><h2>${t}</h2></div><div class="panel"><div class="vacio">Esta pantalla no está en tu cuenta.</div></div>`);
+    return pintaEn(`<div class="crm-cab"><h2>${t}</h2></div><div class="panel"><div class="vacio">¿Quieres esta pantalla? Escríbenos a info@simpliaspain.com.</div></div>`);
   }
   if (v === 'asistente') return plAsistente(silencioso);
   if (v === 'chatweb'){
@@ -9748,7 +9748,7 @@ function cxWaEst(){
   return wa.conectado ? [wa.numero ? telVer(wa.numero) : 'Conectado', 'ok'] : wa.pedido_en ? ['Pedido'] : ['Sin conectar'];
 }
 // 24/12 (SQL 698): los portales entran por el correo conectado. Con el buzón leyendo, están listos aunque aún no haya llegado ninguno.
-const CX_ESPERA = ['Comprobando…', 'Sin datos'];   // aún no se sabe: no se dice que falte nada
+const CX_ESPERA = ['Comprobando…', 'Recarga para verlo'];   // aún no se sabe: no se dice que falte nada
 const cxPortalAvisos = k => Number(INT.datos?.portales?.[k]?.n || 0);
 function cxPortalesEst(){
   const [t, cl] = cxCorreoEst(), n = intGrupo('Portales').reduce((s, [k]) => s + cxPortalAvisos(k), 0);
@@ -9759,14 +9759,14 @@ function cxCorreoEst(){
   const d = PCO.datos, bs = (d?.buzones || []).filter(b => b.tiene_clave);
   if (!d?.ok){   // no ha contestado su lectura: lo que diga la de Conexiones, que también sabe si el buzón falla
     const c = PL.conex?.correo || {};
-    return !c.conectado ? [d ? 'Sin datos' : 'Sin conectar'] : c.estado === 'error' || c.estado === 'bloqueado' ? ['Revisa la conexión', 'mal'] : c.estado === 'comprobando' ? ['Comprobando…'] : ['Conectado', 'ok'];
+    return !c.conectado ? [d ? 'Recarga para verlo' : 'Sin conectar'] : c.estado === 'error' || c.estado === 'bloqueado' ? ['Revisa la conexión', 'mal'] : c.estado === 'comprobando' ? ['Comprobando…'] : ['Conectado', 'ok'];
   }
   return !bs.length ? ['Sin conectar'] : bs.every(b => b.estado === 'apagado') ? ['Apagado'] : bs.some(b => b.estado === 'error' || b.estado === 'bloqueado') ? ['Revisa la conexión', 'mal']
     : bs.some(b => b.estado === 'comprobando') ? ['Comprobando…'] : [bs.length === 1 ? bs[0].email : bs.length + ' buzones', 'ok'];
 }
 function cxMetaEst(){
   const ps = PME.datos?.paginas || [], ks = PME.datos?.claves || [];
-  if (PME.datos && !PME.datos.ok) return ['Sin datos'];
+  if (PME.datos && !PME.datos.ok) return ['Recarga para verlo'];
   return ps.some(p => p.estado === 'token_malo' || p.estado === 'sin_suscribir') ? ['Revisa la conexión', 'mal']
     : ps.some(p => p.estado === 'ok') || ks.length ? ['Conectado', 'ok'] : ['Sin conectar'];
 }
@@ -9859,7 +9859,7 @@ function plCrmHtml(c, puede){
 }
 function plAgendaHtml(ag, puede){
   if (ag.usa_calcom) return cxPanel('Agenda de visitas', cxEst('Con Cal.com', 'ok'), '<p class="pl-meta">Tus visitas van con Cal.com. Si quieres cambiar algo, escríbenos.</p>', 'agenda');
-  if (!PL.agenda) return cxPanel('Agenda de visitas', cxEst('Sin datos'), '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>', 'agenda');
+  if (!PL.agenda) return cxPanel('Agenda de visitas', cxEst('Recarga para verlo'), '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>', 'agenda');
   const centros = PL.agenda.centros || [], activos = centros.filter(x => x.activo).length;
   const tope = ag.tope_centros, lleno = tope != null && activos >= tope, encendida = ag.modo === 'todos';
   const estado = !puede || !activos ? cxEst(encendida ? 'Encendida' : ag.modo === 'pruebas' ? 'En pruebas' : 'Apagada', encendida ? 'ok' : '')
@@ -9903,7 +9903,7 @@ const fwClaves = k => (PL.form?.claves || []).filter(x => FW_VIA[k] ? x.via === 
 // «En pruebas» (mt_meta_encender_formularios): en una cuenta a medida lo primero que entra lo revisamos nosotros. Se dice, como en Meta Ads.
 const fwEst = k => fwEstDe(fwClaves(k));
 const fwEstDe = ks => { const m = PL.form?.modo;
-  return !PL.form?.ok ? ['Sin datos'] : !ks.length ? ['Sin conectar'] : m === 'pruebas' ? ['En pruebas'] : m === 'apagado' ? ['Apagado']
+  return !PL.form?.ok ? ['Recarga para verlo'] : !ks.length ? ['Sin conectar'] : m === 'pruebas' ? ['En pruebas'] : m === 'apagado' ? ['Apagado']
     : ks.some(x => x.leads) ? ['Conectado', 'ok'] : ['Falta probarlo']; };
 const fwNueva = () => PL.formNueva?.slug === PL.slug ? PL.formNueva : null;   // la clave que se está viendo (recién creada o con «Ver la clave»), solo en su empresa
 // Los pasos numerados y el dato para copiar: también en las fichas de programas (intProgHtml)
@@ -10281,7 +10281,7 @@ async function plDatosDescargar(b){
 const PL_SOCIOS_PLANTILLA = '/plantillas/clientes.xlsx';   // copia de entregas/2026-12-02-socios-planes/plantilla-clientes.xlsx (hoja «Clientes», 03/12)
 const PL_SOCIOS_MAX = 5000;
 const PL_ERR_SOCIOS = { sin_acceso: 'No tienes acceso a este cliente.', sin_permiso: 'Con esta cuenta no se pueden subir clientes.',
-  plan_sin_socios: 'Tu plan no incluye «Tus clientes».', sin_filas: 'El archivo no tiene ningún cliente.' };
+  plan_sin_socios: '«Tus clientes» está disponible en otro plan.', sin_filas: 'El archivo no tiene ningún cliente.' };
 function plSociosHtml(puede){
   const s = PL.socios; if (!s || s.plan?.socios !== true) return '';
   const n = Number(s.socios?.total || 0), ult = (s.cargas || [])[0];
@@ -11265,7 +11265,7 @@ document.addEventListener('click', e => {
 const CCR_NOMBRE = { hubspot: 'HubSpot', pipedrive: 'Pipedrive', webhook: 'Webhook' };
 const CCR_ERR = {
   sin_acceso: 'No tienes acceso a este cliente.', sin_permiso: 'Con esta cuenta no se puede cambiar la conexión.',
-  plan_sin_crm: 'Tu plan no incluye «Conecta tu CRM».', cerrado: 'Aún no está disponible para tu cuenta.',
+  plan_sin_crm: '«Conecta tu CRM» está disponible en otro plan.', cerrado: 'Para activarlo, escríbenos.',
   tipo_no_valido: 'Elige HubSpot, Pipedrive o webhook.', falta_token: 'Pega la clave.',
   token_no_valido: 'Esa clave no parece buena. Cópiala otra vez, entera y sin espacios.',
   url_no_valida: 'La dirección tiene que empezar por https:// y ser la que te da Zapier, Make o tu CRM.',
@@ -11304,7 +11304,7 @@ function ccrEstado(d){
 function plCrmTarjeta({ puede, datos, est }){
   const d = datos, c = d?.conexion, k = d?.cuentas || {}, n = x => Number(x || 0);
   const caja = (estado, cuerpo) => `<div class="panel pl-con ccr" id="ccr"><div class="pl-concab"><span class="pl-conico" aria-hidden="true">${ccrIco}</span><h3>CRM</h3>${estado}</div>${cuerpo}</div>`;
-  if (!d) return caja(est('Sin datos'), '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
+  if (!d) return caja(est('Recarga para verlo'), '<p class="pl-meta">No se ha podido cargar. Vuelve a entrar en un momento.</p>');
   if (!c && !d.modulo) return '';
   if (!c && !d.disponible) return caja(est('Muy pronto'), '<p class="pl-meta">Cada lead nuevo irá solo a tu CRM: HubSpot, Pipedrive, Zapier o Make.</p>');
   const guardados = n(k.esperando_token), saldran = guardados === 1 ? 'Sale solo' : 'Salen solos';
@@ -11594,7 +11594,7 @@ const pcoIco = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14
 const PCO_ERR = {
   sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.', sin_acceso: 'No tienes acceso a esta empresa.',
   sin_permiso: 'Solo quien administra la cuenta puede conectar el correo.', plan: 'El agente de correo va en los planes Individual y Equipo.',
-  buzon: 'Ese buzón ya no está. Recarga la página.', tope: 'Tu plan no incluye más buzones.', demasiados: 'Has hecho muchas comprobaciones seguidas. Espera unos minutos.',
+  buzon: 'Ese buzón ya no está. Recarga la página.', tope: 'Para conectar más buzones, escríbenos.', demasiados: 'Has hecho muchas comprobaciones seguidas. Espera unos minutos.',
   red: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.'
 };
 // Proveedores: lo que se rellena en «Datos del servidor». «d» es el dominio del correo.
@@ -11643,7 +11643,7 @@ function pcoCaja(d, co){
   if (!d){
     return caja('', '<p class="pl-meta">Cargando…</p>');
   }
-  if (!d.ok) return caja(est('Sin datos'), `<p class="pl-meta">${esc(d.mensaje || PCO_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
+  if (!d.ok) return caja(est('Recarga para verlo'), `<p class="pl-meta">${esc(d.mensaje || PCO_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
   if (!d.modulo) return caja('', '<p class="pl-meta">El agente de correo va en los planes Individual y Equipo.</p>');
   const bs = d.buzones || [], puede = d.puede;
   const conClave = bs.filter(b => b.tiene_clave);
@@ -11865,7 +11865,7 @@ const PCA = { datos: null, slug: null, en: 0, cargando: false };
 const PCA_ERR = {
   sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.', sin_acceso: 'No tienes acceso a esta empresa.',
   sin_permiso: 'Solo quien administra la cuenta puede cambiar esto.', plan: 'El envío automático va en los planes Individual y Equipo.',
-  cerrado: 'El envío automático todavía no está disponible para tu cuenta.', conexion: 'Antes, el buzón tiene que estar conectado y leyendo sin errores.',
+  cerrado: 'Para activar el envío automático, escríbenos.', conexion: 'Antes, el buzón tiene que estar conectado y leyendo sin errores.',
   sombra: 'Este buzón está observando. Cuando empiece a preparar respuestas podrás elegir cómo salen.', buzon: 'Ese buzón ya no está. Recarga la página.',
   seguimientos: 'Elige 0, 1 o 2 seguimientos.', dias: 'Los días tienen que ir de 1 a 30.', modo: 'Ese modo no existe.', red: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.'
 };
@@ -12067,7 +12067,7 @@ const PME_PLAN = 'Los formularios de Meta Ads van en el plan Equipo.';
 const PME_ERR = {
   sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.', sin_acceso: 'No tienes acceso a esta empresa.',
   sin_permiso: 'Solo quien administra la cuenta puede hacer esto.', plan: PME_PLAN,
-  cerrado: 'Conectar con Facebook aún no está disponible. Mientras, usa Make o Zapier.',
+  cerrado: 'De momento, conéctalo con Make o Zapier.',
   volver: 'Abre el panel desde panel.simpliaspain.com y vuelve a probar.',
   red: 'No hay conexión con el servidor. Inténtalo de nuevo en un momento.'
 };
@@ -12094,7 +12094,7 @@ function pmeCaja(d){
   const guia = typeof plGuia === 'function' ? plGuia('meta-ads') : '';
   const caja = (estado, cuerpo) => `<div class="panel pl-con pme" id="pme"><div class="pl-concab">${intLogo('#0866FF', 'M', 'meta')}<h3>Meta Ads</h3>${estado}${guia}</div>${cuerpo}</div>`;
   if (!d) return caja('', '<p class="pl-meta">Cargando…</p>');
-  if (!d.ok) return caja(est('Sin datos'), `<p class="pl-meta">${esc(d.mensaje || PME_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
+  if (!d.ok) return caja(est('Recarga para verlo'), `<p class="pl-meta">${esc(d.mensaje || PME_ERR[d.error] || 'No se ha podido cargar. Vuelve a entrar en un momento.')}</p>`);
   if (!d.modulo) return caja('', `<p class="pl-meta">${PME_PLAN}</p>`);
   const ps = d.paginas || [], ks = d.claves || [], puede = d.puede;
   const mal = ps.some(p => p.estado === 'token_malo' || p.estado === 'sin_suscribir');
@@ -19666,7 +19666,7 @@ const LECTURAS_LATIDO = {
   porHora:'el cardiograma', lat:'el tiempo de respuesta',
   reciente:'las últimas conversaciones', lugares:'servicios y zonas',
   patron:'cuándo escriben', numeros:'tus números',
-  demanda:'lo que no se pudo dar'
+  demanda:'lo que han pedido'
 };
 
 /* ---------- vista: latido ---------- */
@@ -25744,7 +25744,7 @@ const ASIS_TEMAS = [
     txt: 'Está en Configuración › Avisos › «Con el panel abierto». Se guarda en este navegador, así que cada persona elige lo suyo.', acc: () => asisAj('avisos', 'Con el panel abierto') },
   { t: 'A qué correo llegan los avisos', re: /correo.*(llega|manda|envia|recib).*aviso|(aviso|notificaci).*(correo|quien)/, txt: 'Los correos a los que os avisamos están en Configuración › Avisos › «Correos para avisos».', acc: () => asisAj('avisos', 'Correos para avisos') },
   { t: 'Recibir avisos en el móvil', re: /(aviso|notificaci|alerta|push).*(movil|telefono|iphone|android)|(movil|telefono|iphone|android).*(aviso|notificaci|alerta)|no (me )?(suena|vibra)\b|no me avisa\b|(instal|poner|descarg|bajar|hay|tene).*(app|aplicacion|pantalla de inicio)|panel.*movil/,
-    si: () => !AVP.falta, no: `Los avisos al móvil aún no están en tu cuenta. Si los quieres, ${ASIS_ESCRIBE}.`,
+    si: () => !AVP.falta, no: `¿Quieres avisos en el móvil? ${ASIS_ESCRIBE[0].toUpperCase() + ASIS_ESCRIBE.slice(1)}.`,
     pasos: ['Abre el panel en el móvil. En iPhone, primero: Safari › Compartir › «Añadir a pantalla de inicio», y entra desde ese icono.', 'Ve a Configuración › Avisos y pulsa «Recibir avisos en este móvil».', 'Pulsa «Mandarme un aviso de prueba» para comprobarlo.', 'Debajo eliges qué te llega y a qué horas no quieres avisos.'],
     fin: 'Si no llegan, mira que no estén bloqueados en los ajustes del móvil (en iPhone: Ajustes › Notificaciones › Simplia).', acc: () => asisAj('avisos', '#aj-movil') },
   { t: 'Ver los avisos de la campana', re: /campana|donde.*(aviso|notificaci)|(ver|borrar|leer).*(los |mis )?(avisos|notificaci)/, si: () => !AVP.falta, no: 'Los correos a los que avisamos están en Configuración › Avisos › «Correos para avisos».',
@@ -25775,7 +25775,7 @@ const ASIS_TEMAS = [
     acc: () => cxEnPantallas() ? [{ t: 'Llévame', hacer: { conex: 'agenda' } }] : [{ t: 'Llévame', hacer: { conex: 'Calendario de visitas' } }] },
   { t: 'Cancelar o cambiar una visita', re: /(cancel|anul|cambi|reagend|reprogram|mover|modific|borr|retras|aplaz).*(visita|cita)/, va: 'agenda',
     pasos: ['Entra en Agenda y pulsa la visita.', 'Si es para otro día, pulsa «Reagendar» (sale si la reserva tiene enlace para cambiarla).', 'Si no va a venir, escríbele o llámale desde ahí mismo.'],
-    fin: `Cancelar no se puede desde el panel. Si hay que quitar una visita, ${ASIS_ESCRIBE}.`, acc: asisIr('agenda') },
+    fin: `Para quitar una visita, ${ASIS_ESCRIBE}.`, acc: asisIr('agenda') },
   { t: 'Si alguien no vino a la visita', re: /no (vino|ha venido|se presento|aparecio|asistio)|\bvino\b|no show|plant(on|ado)/, va: 'embudo',
     pasos: ['Entra en Leads y abre su ficha.', 'Apúntalo en «Notas»: se guarda solo.', 'En «Siguiente paso» pon qué harás y cuándo, por ejemplo proponerle otro día.'], acc: asisIr('embudo') },
   { t: 'Apuntar una visita a mano', re: /(crear|anad|apunt|reserv|meter|poner|nueva|agendar|dar de alta).*(visita|cita)/, va: 'agenda',
@@ -25793,7 +25793,7 @@ const ASIS_TEMAS = [
   /* ---------- WhatsApp ---------- */
   { t: 'Plantilla de Excel para subir clientes', re: /excel.*client|(subir|import|carg).*(client|excel)|plantilla.*(excel|client)|cumplean|felicit|resena/, cx: 'clientes', nombre: 'Tus clientes', g: 'excel-clientes',
     pasos: () => [cxEnPantallas() ? 'Entra en Configuración › Tus clientes.' : 'Entra en Conexiones › «Tus clientes».', 'Pulsa «Descargar plantilla» y rellénala.', 'Pulsa «Subir Excel». Debajo están las felicitaciones de cumpleaños y las reseñas.'], acc: [{ t: 'Llévame', hacer: { conex: 'clientes' } }] },
-  { t: 'Crear una plantilla de WhatsApp', re: /plantilla/, si: () => wapSale(), no: `Las plantillas de WhatsApp aún no están en tu cuenta. Si las necesitas, ${ASIS_ESCRIBE}.`,
+  { t: 'Crear una plantilla de WhatsApp', re: /plantilla/, si: () => wapSale(), no: `¿Quieres usar plantillas de WhatsApp? ${ASIS_ESCRIBE[0].toUpperCase() + ASIS_ESCRIBE.slice(1)}.`,
     pasos: ['Entra en Configuración › «Plantillas de WhatsApp» y pulsa «Nueva plantilla».', 'Pon el nombre, elige Utilidad o Marketing y escribe el texto. Con «Añadir variable» metes el nombre u otro dato.', 'Pon un ejemplo de cada variable y pulsa «Enviar a Meta».'],
     fin: 'Meta la revisa antes de aprobarla. De momento no se pueden cambiar ni borrar desde el panel.', acc: () => asisAj('plantillas') },
   { t: 'Por qué no me deja escribir por WhatsApp', re: /24 ?h|veinticuatro|no (me )?(deja|puedo|se puede).*(enviar|escrib|contest|mandar|responder)|no se (envia|manda)|no (le |les )?(llega|recibe)n? .*(respuesta|mensaje|whatsapp)/, va: 'convs',
@@ -26216,7 +26216,7 @@ async function asisLeadsDe(f){
   if (!(await asisCargar())) return ASIS_SIN_DATOS;
   const ir = asisIr('embudo', 'Ir a Leads'), todas = crmPersonas(), vista = CRM_VISTAS.some(([k]) => k === f.vista) ? f.vista : 'todos';
   if (vista === 'espera'){ const n = esperando().length, mas = f.centro || f.servicio || f.canal || f.etapa || f.desde || f.hasta; return ESPERA === null ? ASIS.esperaMal ? ASIS_SIN_DATOS : { txt: 'Tu cuenta no tiene lista de espera.' } : { txt: n ? `${mas ? 'La lista de espera no la separo por eso. En total, hay' : 'Hay'} ${asisN(n, 'persona', 'personas')} esperando un despacho libre.` : 'Ahora no hay nadie esperando un despacho libre.', acc: [asisLeads('espera', 'Ver «En espera»')] }; }
-  if (!crmVistaSale(vista)) return { txt: 'Esa vista no está en tu cuenta. En Leads puedes usar «Para hoy» y «Nuevos».', acc: ir };
+  if (!crmVistaSale(vista)) return { txt: 'En Leads puedes usar «Para hoy» y «Nuevos».', acc: ir };
   // Se sabe qué día llegó cada uno, no qué día se cerró o se perdió
   const cierre = ['ganado', 'perdido'].includes(f.etapa) && !!(f.desde || f.hasta); if (cierre) f = { ...f, desde: '', hasta: '' };
   // Lo que se pide con palabras se busca entre los valores que hay de verdad en Leads
@@ -26436,7 +26436,7 @@ async function asisLocal(q, original){
         const p = crmPersonas();
         if (lista === 'espera'){ const n = esperando().length;
           return ESPERA === null ? ASIS.esperaMal ? ASIS_SIN_DATOS : { txt: 'Tu cuenta no tiene lista de espera.' } : { txt: `${n ? `Hay ${asisN(n, 'persona', 'personas')} esperando un despacho libre.` : 'Ahora no hay nadie esperando un despacho libre.'} El asistente les avisa cuando queda uno.`, acc: [asisLeads('espera', 'Ver «En espera»')] }; }
-        if (lista && lista !== 'hoy' && lista !== 'nuevos' && !crmVistaSale(lista)) return { txt: 'Esa vista no está en tu cuenta. En Leads puedes usar «Para hoy» y «Nuevos».', acc: asisIr('embudo', 'Ir a Leads') };
+        if (lista && lista !== 'hoy' && lista !== 'nuevos' && !crmVistaSale(lista)) return { txt: 'En Leads puedes usar «Para hoy» y «Nuevos».', acc: asisIr('embudo', 'Ir a Leads') };
         if (lista === 'hoy'){
           const h = asisDeVista('hoy'), at = SG.ok ? asisDeVista('atrasados') : [];
           return { txt: !h.length && !at.length ? 'Hoy no tienes ningún seguimiento ni visita pendiente.' : (h.length ? `Tienes ${asisN(h.length, 'persona', 'personas')} para hoy: ${asisNombres(h)}.` : 'Para hoy no tienes nada.') + (at.length ? `\nY ${asisN(at.length, 'atrasada', 'atrasadas')}: ${asisNombres(at)}.` : ''),
@@ -26666,7 +26666,7 @@ function intEst(it){
   if (it.tipo === 'calendario') return [intHayClave('ical') ? 'Enlace creado' : 'Sin conectar', ''];   // no se sabe si alguien se ha suscrito
   if (it.tipo === 'cobros') return !intHayClave('entrada') ? ['Sin conectar', ''] : (INT.datos?.integraciones || []).some(i => i.tipo === 'entrada' && !i.programa && i.ultimo_ok) ? ['Conectado', 'ok'] : ['Falta probarlo', ''];
   if (intProg(it)) return intProgEst(it);
-  if (it.tipo === 'software') return intCrm(it) ? intCrmEst(intCrm(it)) : intPedida(it.n) ? ['Pedida', 'pedido'] : [intCrmSin(it) ? 'Sin datos' : 'A petición', ''];
+  if (it.tipo === 'software') return intCrm(it) ? intCrmEst(intCrm(it)) : intPedida(it.n) ? ['Pedida', 'pedido'] : [intCrmSin(it) ? 'Recarga para verlo' : 'A petición', ''];
   if (it.k === 'chat'){ const [t, cl = ''] = cxChatEst(); return !PL.conex?.chat?.hay && intPedida('Chat web') ? ['Pedido', 'pedido'] : [t, cl]; }
   if (it.k === 'whatsapp') return corto(cxWaEst());
   if (it.k === 'correo') return corto(cxCorreoEst());
@@ -26687,7 +26687,7 @@ function intMetaEst(k = 'meta', d = PME.datos || {}){
 }
 function intAgendaEst(){
   const ag = PL.conex?.agenda || {}, cs = (PL.agenda?.centros || []).filter(x => x.activo);
-  return ag.usa_calcom ? ['Con Cal.com', 'ok'] : !PL.agenda ? ['Sin datos', ''] : !cs.length ? ['Sin conectar', '']
+  return ag.usa_calcom ? ['Con Cal.com', 'ok'] : !PL.agenda ? ['Recarga para verlo', ''] : !cs.length ? ['Sin conectar', '']
     : cs.some(x => x.calendario?.error) ? ['Revisa la conexión', 'mal'] : ag.modo === 'pruebas' ? ['En pruebas', '']
     : ag.modo !== 'todos' ? ['Falta encender la agenda', ''] : [cs.some(x => x.calendario) ? 'Conectado' : 'Con tus horarios', 'ok'];
 }
@@ -26711,7 +26711,7 @@ function intPortalHtml(it){
   const ver = n ? `<div class="acc"><button class="cbtn" type="button" data-int="ira" data-v="${v}">Ver los mensajes</button></div>` : '';
   const llegados = n ? `${n === 1 ? 'Ha llegado 1 aviso' : `Han llegado ${nf.format(n)} avisos`} en los últimos 90 días, el último ${esc(desdeEntonces(p.ultimo).txt)}.` : '';
   if (cl === 'mal') return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo y ahora no podemos leerlo. ${llegados}</p>${correo('Revisar mi correo')}${ver}`;
-  if (CX_ESPERA.includes(et)) return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo. ${et === 'Sin datos' ? 'Ahora no hemos podido mirarlo: vuelve a entrar en un momento.' : 'Lo estamos comprobando.'}</p>${ver}`;
+  if (CX_ESPERA.includes(et)) return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo. ${et === 'Recarga para verlo' ? 'Ahora no hemos podido mirarlo: vuelve a entrar en un momento.' : 'Lo estamos comprobando.'}</p>${ver}`;
   if (et === 'Apagado') return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo, que ahora está apagado. ${llegados}</p>${correo('Ver mi correo')}${ver}`;
   if (cl !== 'ok') return `<p class="pl-meta">Los avisos de ${esc(it.n)} llegan a tu correo. Conéctalo y salen en tu panel con la respuesta preparada.</p>${correo('Conectar mi correo')}`;
   return n ? `<p class="pl-meta">${llegados}</p>${ver}`
@@ -26818,7 +26818,7 @@ Content-Type: application/json
   if (caja.dataset.partes){
     const tarjeta = ([k, n, c, l, q]) => { const [t, cl] = intEst({ tipo: 'entrada', k }); return `<div class="int-tj">${intLogo(c, l, k)}<div class="int-tj-tx"><b>${esc(n)}</b><span>${esc(q)}</span></div>
       <span class="intg-est ${cl}">${esc(t)}</span></div>`; };
-    const [bt, buz] = cxCorreoEst(), sinSaber = bt === 'Sin datos';
+    const [bt, buz] = cxCorreoEst(), sinSaber = bt === 'Recarga para verlo';
     const partes = {
       portales: () => cxPanel('Portales', '', `<p class="pl-meta">Los avisos de los portales llegan a tu correo${buz === 'ok' ? ' y salen aquí con la respuesta preparada.' : buz === 'mal' ? ' y ahora no podemos leerlo.' : sinSaber ? '. Ahora no hemos podido mirarlo: vuelve a entrar en un momento.' : '. Conéctalo y salen aquí con la respuesta preparada.'}</p>
         ${buz === 'ok' || sinSaber ? '' : `<div class="acc"><button class="btn corto" type="button" data-pl="irconex" data-c="correo">${buz === 'mal' ? 'Revisar mi correo' : 'Conectar mi correo'}</button></div>`}<div class="int-tjs">${intGrupo('Portales').map(tarjeta).join('')}</div>`),
@@ -26941,7 +26941,7 @@ document.addEventListener('input', e => {
   const hay = !!intBusca(INT.busca);
   document.querySelectorAll('#aj-int .intg-chip').forEach(c => { const on = !hay && c.dataset.on === '1'; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
 });
-const intError = (e, fn) => sinFuncion(e, fn) ? 'Aún no está disponible. Escríbenos a info@simpliaspain.com y lo miramos.' : mensajeError(e);
+const intError = (e, fn) => sinFuncion(e, fn) ? 'Escríbenos a info@simpliaspain.com y lo miramos.' : mensajeError(e);
 // Tras pulsar, el botón puede ya no estar: el foco va al primero de estos que haya, no al principio de la página
 function intFoco(...cuales){
   if (document.activeElement && document.activeElement !== document.body) return;

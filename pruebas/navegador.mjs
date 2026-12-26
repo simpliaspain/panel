@@ -2107,7 +2107,7 @@ await seccion('Producción · los planes, cerrados', async () => {
       comprobar(`${plan}: ni guías, alta o Google`, [p.ev("plGuia('alta')"), !!p.$('#lpie'), p.$('#g-entrar').hidden].join(), ',false,true');
       comprobar(`${plan}: y WhatsApp y Leads siguen`, ['convs', 'embudo'].every(v => !p.$(`nav button[data-v="${v}"]`).hidden), true);
       comprobar(`${plan}: los precios de prueba, solo en staging`, p.ev("typeof plMarcoUrl === 'function' ? plMarcoUrl() : PL_MARCO_URL"), 'https://main.simpliaspain-web.pages.dev/planes-panel');
-      await ir(p, 'plan'); comprobar(`${plan}: aunque se fuerce la pantalla`, /no está en tu cuenta/.test(leerTexto(p, '#vista')), true);
+      await ir(p, 'plan'); comprobar(`${plan}: aunque se fuerce la pantalla`, /¿Quieres esta pantalla/.test(leerTexto(p, '#vista')), true);
     }
     p.w.close();
   }
