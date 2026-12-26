@@ -870,6 +870,9 @@ let ELEGIDO = null;
   const w = String(new URLSearchParams(location.search).get('web') || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').slice(0, 300);
   if (/^[^\s/<>"']+\.[a-z]{2,}([/?#][^\s<>"']*)?$/i.test(w)){ try { localStorage.setItem('simplia-alta-web', JSON.stringify({ web: w, t: Date.now() })); } catch {} }
 }
+// Los enlaces cortos del correo en frío (simplia-spain.com/<empresa>) llegan como ?de=<empresa>: su web la dice la base (SQL 724).
+// Se lee ya, antes de que se limpie la dirección.
+const DE_ENLACE = String(new URLSearchParams(location.search).get('de') || '').trim().toLowerCase();
 const NOMBRE_ELEGIDO = { free: 'Free', individual: 'Individual', equipo: 'Equipo' };
 const milesEs = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 if (CON_GOOGLE) $('conGoogle').classList.remove('oculto');
@@ -2587,9 +2590,22 @@ $('fInicio').addEventListener('submit', (ev) => {
   ph('alta_web_escrita'); verCuenta(web);
 });
 $('bSinWeb').addEventListener('click', () => { try { localStorage.removeItem('simplia-alta-web'); } catch {} $('web0').value = ''; ph('alta_web_no_tiene'); verCuenta(''); });
+// Sin esperar a nadie: si tarda, falla o ya ha escrito algo, el campo se queda como está.
+async function webDelEnlace(){
+  if (!/^[a-z0-9-]{1,40}$/.test(DE_ENLACE) || webGuardada()?.ok) return;
+  const r = await rpc('mt_alta_venta', { p_slug: DE_ENLACE });
+  const web = String(r.web || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (!r.ok || !WEB_VALE.test(web) || WEB_TOCADA) return;
+  try { localStorage.setItem('simplia-alta-web', JSON.stringify({ web, t: Date.now() })); } catch {}
+  $('web0').value = web;
+}
+let WEB_TOCADA = false;
+$('web0').addEventListener('input', () => { WEB_TOCADA = true; });
+$('bSinWeb').addEventListener('click', () => { WEB_TOCADA = true; });
 function arrancarSinSesion(){
   $('salir').classList.add('oculto'); cargarContrato(); phUnaVez('alta_vista');
   const g = webGuardada(); if (g) $('web0').value = g.web;
+  webDelEnlace();
   $('inicioGratis').classList.toggle('oculto', PAGA());
   ver('pInicio');
 }
