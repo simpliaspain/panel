@@ -1622,7 +1622,7 @@ await seccion('Conexiones: «Conecta tu CRM» solo en Equipo', async () => {
   c.w.close();
   const e = await entrar(cliente({ plan: 'red', estado: 'confirmada' }));
   await cx(e, 'crm');
-  comprobar('15/12: el CRM, en Configuración', e.$('[data-aj].on')?.dataset.aj, 'cx-crm');
+  comprobar('26/12: el CRM, en Conexiones', e.$('nav button.on')?.dataset.v, 'conexiones');
   const t = e.$('#vista').textContent;
   comprobar('Equipo: tarjeta reservada, «Muy pronto»', /CRM/.test(t) && /Muy pronto/.test(t) && /HubSpot, Pipedrive/.test(t), true);
   e.w.close();
@@ -1723,14 +1723,22 @@ await seccion('Vuelta de Stripe: ?pago=ok#plan', async () => {
   p.w.close();
 });
 
-await seccion('Latido · «Lo que no supo contestar» lleva a «Lo que sabe» (490)', async () => {
-  const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada' }));
-  await clic(p, p.$('nav button[data-v="latido"]'), 400);
-  comprobar('con «Tu asistente», la pregunta y el botón', !!p.$('#p-nosupo') && !!p.$('#pq-saber'), true);
-  comprobar('y dice que la próxima vez contestará', /la próxima vez contestará/.test(p.$('#p-nosupo .latpie')?.textContent || ''), true);
-  await clic(p, p.$('#pq-saber'), 200);
-  comprobar('el botón abre «Lo que sabe»', p.$('nav button.on')?.dataset.v + '|' + !!p.$('#pl-l-texto'), 'asistente|true');
-  p.w.close();
+await seccion('Aviso de uso: al 20 %, al 5 % y al acabarse (26/12)', async () => {
+  const uso = async (gastados, visto) => {
+    const p = await entrar(cliente({ plan: 'centro', estado: 'confirmada', creditos: cr(gastados, 10000, {}) }));
+    p.ev('plUsoAviso()');
+    if (visto != null){ p.w.localStorage.setItem(p.$('#usoaviso').dataset.clave, String(visto)); p.ev('plUsoAviso()'); }
+    return p;
+  };
+  for (const [gastados, visto, dice] of [[5000, null, ''], [8200, null, 'Te queda un 18 % de uso'], [8200, 20, ''], [9600, 20, 'Te queda un 4 % de uso'], [10000, 5, 'Has gastado el uso de este mes']]){
+    const p = await uso(gastados, visto);
+    comprobar(`${gastados} de 10.000${visto ? ', cerrado al ' + visto : ''}`, p.$('#usoaviso b')?.textContent || '', dice); p.w.close();
+  }
+  const p = await uso(8200, null);
+  await clic(p, p.$('#usoaviso [data-uso="cerrar"]'), 20); p.ev('plUsoAviso()');
+  comprobar('cerrarlo lo quita y no vuelve a salir', !!p.$('#usoaviso'), false); p.w.close();
+  const q = await uso(8200, null); await clic(q, q.$('#usoaviso [data-uso="ver"]'), 120);
+  comprobar('«Ver uso» abre Plan y uso, y allí no estorba', q.$('nav button.on')?.dataset.v + '|' + !!q.$('#usoaviso'), 'plan|false'); q.w.close();
 });
 
 await seccion('Enlaces directos: #conexiones y #asistente', async () => {

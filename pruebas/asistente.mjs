@@ -88,6 +88,7 @@ function servidor(o){
       case 'mt_preguntas_por_responder': return { puede_marcar: true, datos: o.sinPreguntas ? [] : [{ dato: '¿Hay parking?', veces: 2, canales: ['correo', 'whatsapp'], contactos: ['34600000001'] }, { dato: '¿Tenéis buzón?', veces: 1, canales: ['web'], contactos: [] }] };
       case 'mt_asistente_responder': return { ok: true, en_hoja: !!o.correo, publicado: true };
       case 'mt_correo_panel': return o.correo ? { hilos: [] } : null;
+      case 'mt_mi_cuenta': return { ok: true, nombre: 'Ana', email: 'ana@centro.es', foto: null };
     }
   };
 }

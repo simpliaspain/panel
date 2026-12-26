@@ -1045,7 +1045,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     correo_equipo: { accion: true, nombre: 'Correos para una persona del equipo' }, correo_dudoso: { accion: true, nombre: 'Correos que no se sabe si salieron' },
     traspaso: { accion: true, nombre: 'Alguien quiere hablar con una persona' }, buzon_caido: { accion: true, nombre: 'Buzón de correo desconectado' },
     lead_nuevo: { accion: false, nombre: 'Leads nuevos (los atiende el asistente)' }, mensaje_nuevo: { accion: false, nombre: 'Mensajes nuevos (los contesta el asistente)' } };
-  const AV_FUERA = new Set(), AV_LUEGO = new Map(), AV_IDS = new Map(), AV_PREFS = { push: {}, silencio_desde: null, silencio_hasta: null };
+  const AV_FUERA = new Set(), AV_LUEGO = new Map(), AV_IDS = new Map(), AV_PREFS = { push: {}, silencio_desde: null, silencio_hasta: null, horas: null };
+  const YO_CUENTA = { nombre: 'Marta Vidal', email: 'direccion@coworkingdemo.es', foto: fotoDe('Marta Vidal', 100) };
   function avisosDemo() {
     const l = [], pon = (clave, tipo, titulo, texto, ir_a, en) => {
       if (!AV_IDS.has(clave)) AV_IDS.set(clave, AV_IDS.size + 1);
@@ -1363,6 +1364,15 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       buzones: [{ id: BUZON_ID, email: BUZON_EMAIL, host: 'mail.coworkingdemo.es', modo: 'borrador', estado: 'ok', tiene_clave: true,
         leido_en: iso(Date.now() - (Math.floor(Date.now() / 1000) % 75) * 1000 - 5000), ultimo_error: null, ultimo_error_ia: null, ultimo_error_ia_en: null,
         desde: iso(AHORA - 75 * DIA), carpetas_entrada: ['INBOX'], carpetas_enviados: ['Enviados'] }] }),
+    // «Tu cuenta» (SQL 717) y las direcciones al escribir un correo (SQL 719).
+    mt_mi_cuenta: () => ({ ok: true, ...YO_CUENTA }),
+    mt_mi_cuenta_guardar: a => { Object.assign(YO_CUENTA, a?.p || {}); return { ok: true, ...YO_CUENTA }; },
+    mt_correo_direcciones: a => {
+      const q = String(a?.p_q || '').trim().toLowerCase(), vistas = new Set(), sale = [];
+      for (const p of LEADS) if (p.email && !vistas.has(p.email) && `${p.nombre || ''} ${p.email}`.toLowerCase().includes(q)) { vistas.add(p.email); sale.push({ email: p.email, nombre: p.nombre || null, via: 'lead' }); }
+      for (const h of HILOS) if (h.email && !vistas.has(h.email) && `${h.nombre || ''} ${h.email}`.toLowerCase().includes(q)) { vistas.add(h.email); sale.push({ email: h.email, nombre: h.nombre || null, via: 'correo' }); }
+      return sale.slice(0, a?.p_limite || 8);
+    },
     // «Por hacer» (SQL 593 y 695): sale de los correos y de quien pide una persona; lo que se quita o se deja para luego, solo aquí.
     mt_panel_avisos_lista: () => {
       const todos = avisosDemo(), vivo = todos.filter(x => !AV_FUERA.has(x.id));
@@ -1581,9 +1591,9 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       // Con IVA (21 %). La primera lleva también la puesta en marcha (149 €).
       facturas: PEQUIPO ? [pFactura(8, 3, 157.3), pFactura(38, 2, 157.3), pFactura(68, 1, 337.59)] : [pFactura(8, 3, 66.55), pFactura(38, 2, 66.55), pFactura(68, 1, 246.84)] };
   }
-  const pCrmEstado = () => !PEQUIPO ? { ok: true, modulo: false, disponible: false, motivo: 'plan_sin_crm' } : {
+  const pCrmEstado = () => !PEQUIPO ? { ok: true, modulo: false, disponible: true } : {
     ok: true, modulo: true, disponible: true, conexion: PX.crm ? { ...PX.crm } : null,
-    cuentas: { verificando: 0, enviados_30d: PX.envios.filter(e => e.tipo === 'lead' && e.estado === 'enviado').length, en_cola: 0, fallidos: 0, esperando_token: 0 },
+    cuentas: { verificando: 0, enviados_30d: PX.envios.filter(e => e.estado === 'enviado').length, en_cola: 0, fallidos: 0, esperando_token: 0 },
     envios: PX.envios.map(e => ({ ...e })) };
   const pPipes = [{ id: 'p1', nombre: 'Ventas', etapas: [{ id: 'e1', nombre: 'Lead nuevo' }, { id: 'e2', nombre: 'Visita agendada' }, { id: 'e3', nombre: 'Propuesta' }] }];
   const pHex = n => Array.from({ length: n }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
@@ -1737,23 +1747,20 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       const d = a?.p_datos || {};
       if (d.tipo) {
         const antes = PX.crm && PX.crm.tipo === d.tipo ? PX.crm : null;
-        PX.crm = { tipo: d.tipo, estado: 'sin_probar', probado: false, activo: !d.token && !d.url && !!antes?.activo, en_pausa: false, detalle: null, opciones: d.opciones || {}, url: d.url || antes?.url || null,
+        PX.crm = { tipo: d.tipo, estado: d.tipo === 'webhook' ? 'sin_probar' : 'ok', activo: false, detalle: null, opciones: d.opciones || {}, url: d.url || antes?.url || null,
           cuenta: d.tipo === 'webhook' ? null : 'Coworking Demo (' + (d.tipo === 'hubspot' ? 'HubSpot' : 'Pipedrive') + ')',
           token_pista: d.token ? d.token.slice(-4) : antes?.token_pista || null, secreto: d.tipo === 'webhook' ? (antes?.secreto || pHex(64)) : null,
           catalogo: d.tipo === 'webhook' ? { pipelines: [] } : { pipelines: pPipes } };
       }
-      // Cambiar solo las opciones no apaga ni obliga a volver a probar
-      if (PX.crm?.activo && d.tipo) Object.assign(PX.crm, { estado: 'ok', probado: true });
-      if ('activo' in d && PX.crm) { PX.crm.en_pausa = !d.activo; PX.crm.activo = !!d.activo; }
+      if ('activo' in d && PX.crm) PX.crm.activo = !!d.activo;
       return pCrmEstado();
     },
     mt_crm_probar: () => {
-      if (PX.crm) Object.assign(PX.crm, { estado: 'ok', probado: true });
+      if (PX.crm) PX.crm.estado = 'ok';
       const id = ++PX.nCrm;
       PX.envios.unshift({ id, tipo: 'prueba', nombre: 'Prueba SimpliaSpain', creado_en: iso(Date.now()), estado: 'enviado', intentos: 1, error: null });
       return { ok: true, id };
     },
-    mt_crm_releer: () => ({ ok: true, leyendo: false }),
     mt_crm_quitar: () => { PX.crm = null; PX.envios = []; return { ok: true }; },
     mt_crm_secreto_nuevo: () => { if (PX.crm) PX.crm.secreto = pHex(64); return pCrmEstado(); },
     mt_crm_reintentar: () => ({ ok: true, reintentados: 0 }),

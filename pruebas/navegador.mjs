@@ -695,26 +695,20 @@ for (const ancho of [390, 1400]){
 await seccion('Latido · De qué te preguntan (SQL 490)', async () => {
   sinFallos();
   let p = await entrarCliente(1400, rpcLatido);
-  comprobar('sale la fila, debajo de lo demás', !!p.$('#f-preguntan #p-temasq') && !!p.$('#f-preguntan #p-nosupo'), true);
+  comprobar('sale la fila, y sin «Lo que no supo contestar» (26/12)', !!p.$('#p-temasq') && !p.$('#p-nosupo') && !/no supo contestar|No se les pudo dar/i.test(textoDe(p, '#vista')), true);
   comprobar('los temas con su cifra sobre las conversaciones', /Precios\s*(Ver\s*)?2 de 3/.test(textoDe(p, '#p-temasq')), true);
   comprobar('un tema sin conversaciones no sale', /Parking/.test(textoDe(p, '#p-temasq')), false);
-  comprobar('las preguntas, con cuántas veces y su tema',
-    /«¿Tenéis parking para motos\?»\s*Parking[^]*?2 veces/.test(textoDe(p, '#p-nosupo')), true);
-  comprobar('sin «Tu asistente», sin el botón a «Lo que sabe»', !!p.$('#pq-saber'), false);
   // 22/12 (usuario): el Latido limpio enseña todos los bloques, en el orden de siempre y sin botón de más o menos datos
-  const orden = ['.kpis', '.lat-graf', '#psen', '#p-servicio', '#p-ubicacion', '#p-numeros', '#p-temasq', '#p-nosupo', '.mapa', '.feed'].map(s => p.$('.lat ' + s)).filter(Boolean);
+  const orden = ['.kpis', '.lat-graf', '#psen', '#p-servicio', '#p-ubicacion', '#p-numeros', '#p-temasq', '.mapa', '.feed'].map(s => p.$('.lat ' + s)).filter(Boolean);
   comprobar('los bloques, en su orden de siempre', orden.length >= 6 && orden.every((e, i) => !i || !!(orden[i - 1].compareDocumentPosition(e) & 4)), true);
   comprobar('sin elegir entre más y menos datos', !!p.$('#lat-mas'), false);
-  p.$('#p-nosupo .dem-quien')?.click();
-  await espera(TIC);
-  comprobar('pulsar a quien preguntó abre su conversación', p.$('#modal')?.style.display, 'block');
   p.w.close();
 
   sinFallos(); FALLO.tipo = 'error'; FALLO.fns.add('mt_mis_temas');
   p = await entrarCliente(390, rpcLatido);
   comprobar('si no llega, el Latido se pinta igual', latidoPintado(p), true);
-  comprobar('y los dos bloques lo dicen con su título',
-    /De qué te preguntan\s*No ha llegado este dato.*Lo que no supo contestar\s*No ha llegado este dato/.test(textoDe(p, '#vista')), true);
+  comprobar('y el bloque lo dice con su título',
+    /De qué te preguntan\s*No ha llegado este dato/.test(textoDe(p, '#vista')), true);
   p.w.close();
   sinFallos();
 });
@@ -1437,7 +1431,7 @@ await seccion('Conversación · escribirle por WhatsApp o por correo', async () 
 await seccion('Entrada · sin la línea de versión', async () => {
   // Sobre el texto del archivo: la entrada es HTML fijo.
   const h = fs.readFileSync(INDEX, 'utf8');
-  const login = h.slice(h.indexOf('<section id="login">'), h.indexOf('</section>', h.indexOf('<section id="login">')));
+  const login = h.slice(h.indexOf('<section id="login"'), h.indexOf('</section>', h.indexOf('<section id="login"')));
   comprobar('bajo «Entrar al panel» ya no sale la versión',
     !/id="lver"/.test(h) && !/'Versión ' \+ VERSION/.test(h) && login.length > 0, true);
 });
@@ -1847,7 +1841,7 @@ await seccion('Cliente · campana de avisos (SQL 593)', async () => {
   comprobar('y la lista se cierra', !!p.$('#avp-caja'), false);
   AVISOS.lista.push({ id: 14, tipo: 'traspaso', titulo: 'Quiere hablar con una persona', texto: 'Persona 9 · WhatsApp', ir_a: { v: 'convs', ref: PERSONAS[2].user_ref }, cuantos: 1, renovado_en: ahora() });
   p.w.__canal.aviso({ payload: { id: 14, tipo: 'traspaso', abierto: true } }); await espera(600);
-  comprobar('un aviso nuevo por el canal sube el número', leerTexto(p, '#avisos-n'), '3');
+  comprobar('el de lead, que solo informa, se ha quitado al abrirlo; el nuevo sube el número', leerTexto(p, '#avisos-n') + '|' + AVISOS.borrados.includes(12), '2|true');
   p.$('#avisos').click(); await espera(40);
   p.$('main')?.click(); await espera(40);
   comprobar('un clic fuera cierra la lista', !!p.$('#avp-caja'), false);
@@ -1915,7 +1909,8 @@ await seccion('Cliente · barra de pestañas del móvil y «Más»', async () =>
   comprobar('la barra se pinta y marca el body', p.w.document.body.classList.contains('contab'), true);
   comprobar('abajo van como mucho cuatro apartados y «Más»',
     abajo().length >= 1 && abajo().length <= 4 && !!p.$('#tabbar [data-tbmas]'), true);
-  comprobar('el primero es Inicio (el Latido)', abajo()[0] === 'latido' && p.$('#tabbar [data-tbv="latido"] .tb-t')?.textContent === 'Inicio', true);
+  comprobar('el primero es Latido', abajo()[0] === 'latido' && p.$('#tabbar [data-tbv="latido"] .tb-t')?.textContent === 'Latido', true);
+  comprobar('en el orden pedido: Latido, Correo, WhatsApp, Leads (los que tenga)', abajo().slice(0, visibles.includes('correo') ? 4 : 3).join(), ['latido', 'correo', 'convs', 'embudo'].filter(v => visibles.includes(v)).join());
   comprobar('solo apartados que tiene la empresa', abajo().every(v => visibles.includes(v)), true);
   comprobar('el abierto va marcado', p.$('#tabbar [data-tbv="latido"]').classList.contains('on'), true);
   p.$('#tabbar [data-tbv="convs"]')?.click(); await espera(80);
@@ -1937,6 +1932,59 @@ await seccion('Cliente · barra de pestañas del móvil y «Más»', async () =>
     comprobar('si la empresa no tiene Agenda, entra la siguiente', !abajo().includes('agenda') && abajo().length === Math.min(4, visibles.length - 1), true);
     agenda.hidden = false; }
   await espera(30); p.w.close();
+});
+
+/* ---------- 26/12 · entrada en dos pasos, Tu cuenta, horas de los avisos y mensajes corregidos ---------- */
+await seccion('Entrada · en dos pasos (26/12)', async () => {
+  const p = montar(INDEX, 1400, rpcCliente); leaflet(p.w); await espera(40);
+  const paso = () => p.$('#login').dataset.paso;
+  comprobar('empieza por Google o el correo', paso(), '1');
+  p.$('#en-seguir').click(); comprobar('sin un correo bueno no sigue, y lo dice', paso() + '|' + /Escribe tu correo completo/.test(p.$('#err').textContent), '1|true');
+  p.$('#em').value = 'nadie@no-existe.es'; p.$('#en-seguir').click();
+  comprobar('con cualquier correo pasa a la contraseña (no dice quién tiene cuenta)', paso() + '|' + p.$('#en-quien').textContent, '2|nadie@no-existe.es');
+  p.$('#en-volver').click(); comprobar('se puede cambiar de correo', paso() + '|' + p.$('#em').value, '1|nadie@no-existe.es');
+  p.$('#em').dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'Enter' })); comprobar('Intro también sigue', paso(), '2');
+  p.$('#pw').value = 'mal'; p.$('#entrar').click(); await espera(40);
+  comprobar('el botón «Entrar al panel» entra (aquí, con la contraseña mal)', p.w.__entradas + '|' + /Correo o contraseña incorrectos/.test(p.$('#err').textContent), '1|true');
+  p.$('#pw').value = 'buena'; p.$('#entrar').click(); await espera(120);
+  comprobar('con la buena, dentro', p.$('#login').style.display + '|' + p.$('#app').style.display, 'none|block');
+  comprobar('sin «Servicio disponible»', /Servicio disponible/i.test(p.$('#login').textContent), false);
+  p.w.close();
+});
+
+await seccion('Cliente · Tu cuenta (SQL 717)', async () => {
+  let YO1 = { ok: true, nombre: 'Ana <b>Ruiz</b>', email: 'ana@centro.es', foto: null }; const mandado = [];
+  const rpc = (fn, a) => fn === 'mt_mi_cuenta' ? { ...YO1 } : fn === 'mt_mi_cuenta_guardar' ? (mandado.push(a.p), YO1 = { ...YO1, ...a.p }) : rpcAvisos(fn, a);
+  const p = await entrarCliente(1400, rpc); await ir(p, 'ajustes'); p.$('[data-aj="cuenta"]').click(); await espera(80);
+  const n = () => p.$('#aj-cuenta input[type="text"], #aj-cuenta input:not([type])'), form = f => p.$('#aj-cuenta form[data-yo="' + f + '"]') || p.$('#aj-cuenta [data-yo="' + f + '"]')?.closest('form');
+  comprobar('enseña el nombre tal cual, como texto', n()?.value + '|' + !!p.$('#aj-cuenta b b'), 'Ana <b>Ruiz</b>|false');
+  comprobar('y el correo', p.$('#aj-cuenta').innerHTML.includes('ana@centro.es'), true);
+  n().value = 'Ana Ruiz'; n().dispatchEvent(new p.w.Event('input', { bubbles: true }));
+  form('perfil').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(60);
+  comprobar('guardar manda solo el nombre', JSON.stringify(mandado), '[{"nombre":"Ana Ruiz"}]');
+  p.$('#aj-cuenta [data-yo="clave"]').click(); await espera(30);
+  const claves = [...p.w.document.querySelectorAll('#aj-cuenta input[type="password"]')];
+  comprobar('cambiar la contraseña pide la de ahora y la nueva', claves.length >= 2, true);
+  const cambios = []; p.w.supabase.auth.updateUser = async o => { cambios.push(o); return { data: {}, error: null }; };
+  const manda = async (...v) => { [...p.w.document.querySelectorAll('#aj-cuenta input[type="password"]')].forEach((c, i) => { c.value = v[i] ?? v[1]; c.dispatchEvent(new p.w.Event('input', { bubbles: true })); });
+    form('clavef').dispatchEvent(new p.w.Event('submit', { bubbles: true, cancelable: true })); await espera(80); };
+  await manda('mal', 'Nueva-clave-2026');
+  comprobar('con la de ahora mal, no cambia nada y lo dice', cambios.length + '|' + /contraseña de ahora/i.test(p.$('#aj-cuenta').textContent), '0|true');
+  await manda('buena', 'Nueva-clave-2026');
+  comprobar('con la buena, cambia', JSON.stringify(cambios), '[{"password":"Nueva-clave-2026"}]');
+  p.w.close();
+});
+
+await seccion('Cliente · avisos a unas horas y mensajes corregidos (SQL 716)', async () => {
+  AVISOS.falta = false; AVISOS.lista = []; AVISOS.prefs.length = 0;
+  const p = await entrarCliente(1400, rpcAvisos); await ir(p, 'ajustes'); p.$('[data-aj="avisos"]').click(); await espera(150);
+  const modo = v => p.$('input[name="avp-modo"][value="' + v + '"]'), cambia = el => el.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+  comprobar('de entrada, al momento', modo('ya')?.checked, true);
+  modo('horas').checked = true; cambia(modo('horas')); await espera(80);
+  comprobar('a unas horas: propone 9, 13 y 18', JSON.stringify(AVISOS.prefs.at(-1)?.horas), '[9,13,18]');
+  comprobar('las horas del modo «al momento» se vacían', (modo('ya').checked = true, cambia(modo('ya')), await espera(80), (AVISOS.prefs.at(-1)?.horas || []).length), 0);
+  comprobar('una edición de WhatsApp no sale en clave', p.ev("limpiaMensaje('[Mensaje de tipo edit]') + '|' + limpiaMensaje('[Mensaje de tipo cosa_rara]').includes('[Mensaje') + '|' + limpiaMensaje('[Mensaje corregido] Somos 8') + '|' + msjEditado('[Mensaje corregido] Somos 8')"), 'Mensaje editado|false|Somos 8|true');
+  p.w.close();
 });
 
 /* ---------- 21/12 · Configuración en el móvil, como en el iPhone ---------- */
@@ -2241,11 +2289,10 @@ await seccion('Contratos: menú, enlace de los correos y navegación', async () 
     p.boton = p.$('nav button[data-v="contratos"]'); p.hechos = hechos; return p;
   };
   let p = await nuevo(); await hasta(() => !p.boton.hidden);
-  comprobar('quien puede la ve en el menú, con lo que espera', [p.boton.hidden, p.$('#navcontratos').textContent].join(), 'false,3');
+  comprobar('quien puede la ve en el menú, sin número (26/12: va en «Por hacer»)', [p.boton.hidden, !!p.boton.querySelector('.navn')].join(), 'false,false');
   p.boton.click(); await p.lista();
   comprobar('abre la lista de su empresa', [p.hechos.join('|'), p.op.slug].join(), 'lista true,oficinasya');
-  p.op.toca(2); comprobar('el número baja al resolver una', p.$('#navcontratos').textContent, '2');
-  p.op.toca(0); comprobar('sin nada pendiente no hay número', p.$('#navcontratos').hidden, true);
+  p.op.toca(2);
   p.op.ir(ID); comprobar('abrir una se apunta en el historial', p.w.history.state.ct, ID);
   p.w.history.back(); await espera(120);
   comprobar('atrás vuelve a la lista sin salir', [p.hechos.at(-1), p.ev('VISTA')].join(), 'lista true,contratos');

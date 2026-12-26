@@ -28,7 +28,7 @@ async function archivo(ruta) {
       document.querySelector('#ya').onclick = () => location.reload(); return;
     }
   }
-  const c = window.montarContratos(document, { slug: direccion().slug, rpc, archivo, empresa: (nombre, titulo) => { document.querySelector('#empresa').textContent = nombre; document.title = titulo; },
+  const c = window.montarContratos(document, { slug: direccion().slug, rpc, archivo, borrarArchivos: async (rutas) => { try { await sb.storage.from('contratacion-docs').remove(rutas); } catch { /* se reintenta al abrir la lista */ } }, empresa: (nombre, titulo) => { document.querySelector('#empresa').textContent = nombre; document.title = titulo; },
     ir: (id, slug) => history.pushState(null, '', '?' + [slug && 'c=' + encodeURIComponent(slug), id && 'id=' + id].filter(Boolean).join('&')) });
   const segun = () => { const d = direccion(); return d.id ? c.ver(d.id, '', true) : c.lista(true); };
   window.addEventListener('popstate', segun); segun();

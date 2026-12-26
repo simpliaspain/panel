@@ -344,6 +344,34 @@ await caso('No se marca como leído lo que se abre solo', async () => {
   p.w.close();
 });
 
+await caso('Sugerencias de direcciones al escribir (SQL 719)', async () => {
+  const S = servidor(CINCO), rpc = S.rpc, pedido = [];
+  S.rpc = async (fn, a) => { if (fn === 'mt_correo_direcciones'){ pedido.push(a.p_q); return [{ email: 'olga@ejemplo.es', nombre: 'Olga <i>Vera</i>', via: 'lead' }, { email: 'olmo@ejemplo.es', nombre: '', via: 'correo' }]; } return rpc(fn, a); };
+  const p = await entrar(S); await p.ev("CO.crEscOk = CO.real.slug, crEscribir('nuevo')"); await espera(40);
+  const para = p.$('#crescr [role="combobox"]');
+  comprobar('se abre la ventana con su «Para»', !!para, true);
+  para.focus(); para.value = 'ya@puesto.es, ol'; para.dispatchEvent(new p.w.Event('input', { bubbles: true })); await espera(500);
+  comprobar('busca lo que se está escribiendo, no lo de antes', pedido.at(-1), 'ol');
+  comprobar('salen las dos, como texto', [p.w.document.querySelectorAll('.esc-sug [role="option"]').length, !!p.$('.esc-sug i')], [2, false]);
+  para.value = 'ya@puesto.es, olga@otra'; para.dispatchEvent(new p.w.Event('input', { bubbles: true })); para.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+  comprobar('con la lista de antes en pantalla, Tab no cambia lo escrito', para.value, 'ya@puesto.es, olga@otra');
+  para.value = 'ya@puesto.es, ol'; para.dispatchEvent(new p.w.Event('input', { bubbles: true })); await espera(500);
+  para.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+  para.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await espera(20);
+  comprobar('elegir conserva la que ya estaba', /^ya@puesto\.es,\s*ol(ga|mo)@ejemplo\.es/.test(para.value), true);
+  p.$('#crescr [data-esc="grande"]').click(); comprobar('se puede ampliar', p.$('#crescr').classList.contains('grande'), true);
+  p.$('#crescr [data-esc="grande"]').click(); comprobar('y volver', p.$('#crescr').classList.contains('grande'), false);
+  p.w.close();
+});
+
+await caso('Más sitio para leer', async () => {
+  const S = servidor(CINCO), p = await entrar(S); await p.abrir('b');
+  const b = () => p.$('#cocuerpo [data-cr="amplio"]');
+  b().click(); await espera(30); comprobar('se amplía y el correo sigue abierto', [!!p.$('.cr-amplio'), p.abierto()], [true, 'b']);
+  b().click(); await espera(30); comprobar('y se vuelve', [!!p.$('.cr-amplio'), p.abierto()], [false, 'b']);
+  p.w.close();
+});
+
 await caso('Portales (idealista)', async () => {
   const S = servidor(CINCO, { portal: true }), p = await entrar(S, { vista: 'idealista' });
   comprobar('salen los cinco', p.lista(), CINCO);

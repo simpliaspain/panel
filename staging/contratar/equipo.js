@@ -1,6 +1,6 @@
 // Contratar una oficina virtual: la pantalla del equipo («Contratos» en el panel). Primero lo que les toca, luego quién se ha quedado a medias y en qué paso.
 // Se monta dentro de lo que se le dé: el panel la pone en su sección y revisar.html, sola. No sabe de sesiones ni de direcciones: se lo dan en «op».
-//   montarContratos(raiz, { slug, fija, rpc(f, args), archivo(ruta), ir(id | null, empresa), empresa(nombre, titulo), toca(n), candado }) → { lista, ver, refrescar, quitar }
+//   montarContratos(raiz, { slug, fija, rpc(f, args), archivo(ruta), ir(id | null, empresa), empresa(nombre, titulo), toca(n), candado, borrarArchivos(rutas) }) → { lista, ver, refrescar, quitar }
 'use strict';
 (() => {
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -12,14 +12,15 @@ const enCuatro = (s) => String(s || '').replace(/(.{4})/g, '$1 ').trim(), plural
 
 const HOY = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format();   // 2026-12-23
 
+const VOLVER = '<button class="volver" id="volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Contratos</button>';   // el mismo botón que en el resto del panel
 const ACEPTA = 'aceptacion';   // el cliente ha pedido empezar el día que se acepte su contrato
 const PASO = { quien: 'eligiendo quién contrata', datos: 'en sus datos', dni: 'en la foto del DNI', papeles: 'en los papeles de la empresa', cuenta: 'en el IBAN', repaso: 'en el repaso final' };
 const ESTADO = { borrador: 'Rellenando', preparando_firma: 'Preparando el contrato', firma: 'Sin firmar', pago: 'Sin pagar', revision: 'Por revisar', cambios: 'Corrigiendo', aprobada: 'Falta vuestra firma', activa: 'Activa', rechazada: 'Rechazada', caducada: 'Caducada' };
 const chapa = (e, llamar) => `<span class="es ${llamar ? 'r' : ['revision', 'aprobada'].includes(e) ? 't' : ''}">${llamar ? 'Llámale' : ESTADO[e] || esc(e)}</span>`;
-const HIST = { abierta: 'Empieza la solicitud', avisos_whatsapp: 'Quiere los avisos por WhatsApp', avisos_correo: 'Quiere los avisos por correo', enviada: 'Envía los datos', firma_lista: 'Contrato listo para firmar', firmado: 'Firma', pago_avisado: 'Dice que ha pagado la garantía', vista: 'Ha visto los datos', aprobada: 'Aprobada', cambios: 'Se piden cambios', papeles_corregidos: 'Corrige los papeles', rechazada: 'Rechazada', activa: 'Contrato activo', caducada: 'Caducada', cliente_no_firma: 'El cliente no ha querido firmar', sociedad_no_firma: 'La sociedad ha rechazado firmar', corrige_sin_firmar: 'Corrige sus datos antes de firmar', correo_cambiado: 'Cambia su correo', reintento: 'Se vuelve a intentar lo que había fallado', no_avisar: 'Pide que no le recordéis más' };
+const HIST = { abierta: 'Empieza la solicitud', avisos_whatsapp: 'Quiere los avisos por WhatsApp', avisos_correo: 'Quiere los avisos por correo', enviada: 'Envía los datos', firma_lista: 'Contrato listo para firmar', firmado: 'Firma', pago_avisado: 'Dice que ha pagado la garantía', vista: 'Ha visto los datos', aprobada: 'Aprobada', cambios: 'Se piden cambios', papeles_corregidos: 'Corrige los papeles', rechazada: 'Rechazada', activa: 'Contrato activo', caducada: 'Caducada', cliente_no_firma: 'El cliente no ha querido firmar', sociedad_no_firma: 'La sociedad ha rechazado firmar', corrige_sin_firmar: 'Corrige sus datos antes de firmar', correo_cambiado: 'Cambia su correo', reintento: 'Se vuelve a intentar lo que había fallado', no_avisar: 'Pide que no le recordéis más', eliminada: 'Eliminada' };
 const TAREA = { enlace: 'el correo con su enlace', crear_firma: 'el contrato para firmar', correo_firma: 'el correo para firmar', correo_firma2: 'el correo al segundo firmante', datos_pago: 'el correo para pagar', aviso_revision: 'el aviso de revisión', correo_cambios: 'el correo con los cambios', correo_rechazo: 'el correo de rechazo', firma_sociedad: 'el aviso para firmar', bienvenida: 'el correo de bienvenida', aviso_centro: 'el aviso al centro', aviso_administracion: 'el aviso a administración', recordatorio: 'un recordatorio por correo', recordatorio_equipo: 'un recordatorio al equipo', archivar_firma: 'la anulación del contrato anterior', aviso_no_firma: 'un aviso al equipo', aviso_sociedad_no_firma: 'un aviso al equipo', aviso_caducada: 'un aviso al equipo', aviso_llamar: 'el aviso de llamarle', devolver_garantia: 'el aviso para devolver la garantía', recibido: 'el correo de «lo hemos recibido»', wa_recordatorio: 'un recordatorio por WhatsApp', wa_recibido: 'el WhatsApp de «lo hemos recibido»', wa_bienvenida: 'el WhatsApp de bienvenida', wa_equipo: 'el WhatsApp al equipo', mirar_firma: 'la comprobación de la firma' };
 const fallo = (m) => ({ sin_permiso: 'No tienes permiso para ver esto. Hace falta ser administrador de la empresa.', red: 'No hay conexión. Inténtalo otra vez.',
-  faltan_comprobaciones: 'Marca todas las comprobaciones.', falta_texto: 'Escribe el motivo.', ha_cambiado: 'El cliente la ha vuelto a enviar mientras la mirabas. Repásala otra vez antes de decidir.', sin_firma: 'No hay un contrato firmado en vigor. Pide cambios para que firme otro.' })[m] || 'No se ha podido hacer. Recarga la página.';
+  faltan_comprobaciones: 'Marca todas las comprobaciones.', falta_texto: 'Escribe el motivo.', ha_cambiado: 'El cliente la ha vuelto a enviar mientras la mirabas. Repásala otra vez antes de decidir.', eliminada: 'Esta contratación ya está eliminada.', en_curso: 'Ya ha firmado o ha pagado. Recházala antes de eliminarla, así recibe el aviso.', sin_firma: 'No hay un contrato firmado en vigor. Pide cambios para que firme otro.' })[m] || 'No se ha podido hacer. Recarga la página.';
 // Abre el WhatsApp de quien está delante de la pantalla, con el saludo puesto.
 const hablar = (f, empresa, cl = 'cl') => (f.movil ? `<a class="btn p ${cl}" href="https://wa.me/${esc(f.movil)}?text=${encodeURIComponent(`Hola${f.persona ? ', ' + f.persona : ''}. Te escribo de ${empresa} por tu oficina virtual${f.centro ? ' en ' + f.centro : ''}.`)}" target="_blank" rel="noopener">WhatsApp</a>` : '')
   + (f.telefono ? `<a class="btn p cl" href="tel:${esc(String(f.telefono).replace(/[^\d+]/g, ''))}">Llamar</a>` : '') + (!f.telefono && f.email ? `<a class="btn p cl" href="mailto:${esc(f.email)}">Correo</a>` : '');
@@ -42,11 +43,11 @@ const detalle = (f) => {
 async function verLista(sinHistoria, callada) {
   if (!callada) { deshaz(); if (!sinHistoria) op.ir?.(null, slug); } const v = vista;
   const r = await rpc('mt_contrataciones_lista', { p_slug: slug }); if (v !== vista || (callada && (!r?.ok || JSON.stringify(r) === pintado))) return; if (!r?.ok) return mensaje(porque(r?.motivo));
-  enLista = true; pintado = JSON.stringify(r); op.empresa?.(r.empresa, 'Oficinas virtuales'); const fs = r.filas, de = (g) => fs.filter((f) => !g || f.grupo === g), t = de('toca').length, m = de('medias').length, e = r.embudo;
+  if (r.por_borrar?.length) op.borrarArchivos?.(r.por_borrar);   // archivos de las eliminadas que no se pudieron borrar entonces
+  enLista = true; pintado = JSON.stringify(r); op.empresa?.(r.empresa, 'Oficinas virtuales'); const fs = r.filas, de = (g) => fs.filter((f) => !g || f.grupo === g), t = de('toca').length, m = de('medias').length;
   op.toca?.(t); if (filtro === null) filtro = t ? 'toca' : m ? 'medias' : '';
   const pinta = () => {
-    main.innerHTML = `<div class="eq${callada ? '' : ' pant'}"><div class="fc"><div><h1>${t ? `<em>${plural(t, 'contratación', 'contrataciones')}</em> ${t === 1 ? 'os espera' : 'os esperan'}.` : 'Nada pendiente por vuestra parte.'}</h1><p class="sub">${m ? `${plural(m, 'persona se ha quedado', 'personas se han quedado')} a medias.` : 'Nadie se ha quedado a medias.'}</p></div>${r.url ? '<button class="btn cl p" id="copia">Copiar enlace para un cliente</button>' : r.modo === 'pruebas' ? '<span class="es">En pruebas</span>' : ''}</div>
-    <div class="em" role="group" aria-label="Este mes">${[[e.entran, 'entran'], [e.datos, 'datos'], [e.firman, 'firman'], [e.pagan, 'pagan'], [e.activas, 'activas']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div><p class="nota" style="margin-top:8px">Las que han empezado este mes y hasta dónde han llegado.</p>
+    main.innerHTML = `<div class="eq${callada ? '' : ' pant'}"><div class="fc"><div><h1>${t ? `<em>${plural(t, 'contratación', 'contrataciones')}</em> ${t === 1 ? 'os espera' : 'os esperan'}.` : 'Nada pendiente por vuestra parte.'}</h1></div>${r.url ? '<button class="btn cl p" id="copia">Copiar enlace para un cliente</button>' : r.modo === 'pruebas' ? '<span class="es">En pruebas</span>' : ''}</div>
     <div class="ta">${GRUPO.map(([g, l]) => `<button data-g="${g}" aria-pressed="${filtro === g}">${l}<b>${de(g).length}</b></button>`).join('')}</div>
     ${de(filtro).map((f) => `<div class="re"><div><button class="ab" data-id="${esc(f.id)}">${esc(f.nombre)}</button><span class="nota">${esc(f.centro)}</span></div><div>${chapa(f.estado, f.llamar)}<div class="nota" style="margin-top:4px">${esc(detalle(f))}</div></div>
       <div class="ac">${f.grupo === 'toca' ? `<button class="btn p" data-id="${esc(f.id)}">${f.estado === 'aprobada' ? 'Firmar' : 'Revisar'}</button>` : f.grupo === 'medias' ? hablar(f, r.empresa, f.llamar ? '' : 'cl') : `<button class="btn cl p" data-id="${esc(f.id)}">Ver</button>`}</div></div>`).join('') || `<p class="nota" style="padding:28px 0">${filtro === 'toca' ? 'No hay nada que revisar.' : 'No hay ninguna.'}</p>`}</div>`;
@@ -59,7 +60,7 @@ async function verLista(sinHistoria, callada) {
 // ---------- una contratación ----------
 async function verUna(id, nota, sinHistoria) {
   deshaz(); const v = vista; if (!sinHistoria) op.ir?.(id, slug);
-  const c = await rpc('mt_contratacion_ver', { p_id: id }); if (v !== vista) return; if (!c?.ok) return mensaje(porque(c?.motivo), '<button class="en" id="volver">Volver a la lista</button>'), void ($('#volver').onclick = () => verLista());
+  const c = await rpc('mt_contratacion_ver', { p_id: id }); if (v !== vista) return; if (!c?.ok) return mensaje(porque(c?.motivo), VOLVER), void ($('#volver').onclick = () => verLista());
   if (op.fija && c.slug !== slug) return verLista();   // la empresa la elige quien la monta (el panel): nada de otra
   slug = c.slug || slug;
   const d = c.datos || {}, k = c.contrato || {}, emp = d.tipo === 'empresa', fs = (d.firmantes || []).slice(0, emp ? 2 : 1), quien = (emp && d.empresa?.razon_social) || fs[0]?.nombre || c.email, falta = c.falta_segundo ? fs[1] : fs[0], persona = String(falta?.nombre || '').split(' ')[0];   // a quién se espera
@@ -73,8 +74,9 @@ async function verUna(id, nota, sinHistoria) {
   const cks = !aprueba ? [] : [...fs.flatMap((p) => [['papeles', p.nombre, fs.length > 1 ? 'Es el nombre de su DNI' : 'Es el nombre del DNI'], ['papeles', p.nif, fs.length > 1 ? `Es el número del DNI de ${p.nombre.split(' ')[0]}` : 'Es el número del DNI']]),
     ...(emp ? [['papeles', `${d.empresa.razon_social}, ${d.empresa.cif}`, `Coincide con sus papeles: ${otros.join(', ')}`]] : otros.length ? [['papeles', otros.join(', '), 'Se lee bien y coincide']] : []),
     ['dinero', `${euros(k.garantia)} recibidos`, `En la cuenta de ${k.sociedad} que acaba en ${k.cuenta_fin}, con el concepto ${c.numero}`], ['titular', `Los manda ${quien}`, 'La cuenta de origen está a su nombre']];
-  main.innerHTML = `<div class="eq pant"><button class="en" id="volver">Volver a la lista</button>${nota ? `<div class="aviso rojo" role="alert">${esc(nota)}</div>` : ''}
-  <div class="fc" style="margin-top:10px"><div><h1>${esc(quien)}</h1><p class="sub">${[c.centro || k.centro_nombre, inicio && (inicio === ACEPTA ? 'empieza el día que firméis vosotros' : 'desde el ' + fecha(inicio))].filter(Boolean).map(esc).join(', ')}${c.numero ? `. Contrato ${esc(c.numero)}` : ''}</p></div>${chapa(c.estado)}</div>
+  main.innerHTML = `<div class="eq pant">${VOLVER}${nota ? `<div class="aviso rojo" role="alert">${esc(nota)}</div>` : ''}
+  <div class="fc" style="margin-top:10px"><div><h1>${esc(quien)}</h1><p class="sub">${[c.centro || k.centro_nombre, inicio && (inicio === ACEPTA ? 'empieza el día que firméis vosotros' : 'desde el ' + fecha(inicio))].filter(Boolean).map(esc).join(', ')}${c.numero ? `. Contrato ${esc(c.numero)}` : ''}</p></div><div class="ch2">${chapa(c.estado)}${puede && c.eliminar ? '<button class="at" id="eliminar" aria-expanded="false">Eliminar</button>' : ''}</div></div>
+  <div id="borra" class="aviso borra" role="group" aria-label="Eliminar" hidden></div>
   ${c.prueba ? '<div class="aviso">Es una prueba. No es un contrato de verdad.</div>' : ''}${tarde ? `<div class="aviso">Pidió empezar el ${fecha(inicio)} y ese día ya ha pasado. El contrato lleva esa fecha.${c.estado === 'aprobada' ? '' : ' Si queréis otra, pídele que corrija sus datos.'}</div>` : ''}
   ${(c.fallos || []).length ? `<div class="aviso rojo">No ha salido ${[...new Set(c.fallos.map((x) => TAREA[x.tipo] || x.tipo))].map(esc).join(', ni ')}. Simplia ya está avisada.${puede ? '<br><button class="en" id="repetir">Volver a intentarlo</button>' : ''}</div>` : ''}
   ${c.cerrada_motivo ? `<div class="aviso">${esc(c.cerrada_motivo)}</div>` : ''}${c.cambios_texto && ['cambios', 'pago'].includes(c.estado) ? `<div class="aviso di"><b>Le habéis pedido</b>\n${esc(c.cambios_texto)}</div>` : ''}
@@ -83,6 +85,25 @@ async function verUna(id, nota, sinHistoria) {
     ${c.historial.some((h) => h.que === 'vista') ? `<details class="nota" style="margin-top:20px"><summary style="cursor:pointer">Quién ha mirado estos datos</summary>${c.historial.filter((h) => h.que === 'vista').reverse().map((h) => `<div>${esc(h.quien || 'Alguien del equipo')}, ${cuando(h.cuando)}</div>`).join('')}</details>` : ''}</div></div></div>`;
   window.scrollTo(0, 0); $('#volver').onclick = () => verLista(); op.empresa?.(c.empresa, `${quien} · Oficinas virtuales`);
   if ($('#repetir')) $('#repetir').onclick = async (e) => { e.target.disabled = true; const r = await rpc('mt_contratacion_repetir', { p_id: id }); verUna(id, r?.ok ? '' : porque(r?.motivo), true); };
+
+  // --- eliminar: siempre con un segundo paso que dice qué va a pasar ---
+  if ($('#eliminar')) $('#eliminar').onclick = () => {
+    const z = $('#borra'), b = $('#eliminar'), cierra = () => { z.hidden = true; b.setAttribute('aria-expanded', 'false'); b.focus(); };
+    if (!z.hidden) return cierra();
+    const no = c.eliminar === 'en_curso', vivo = !['activa', 'rechazada', 'caducada'].includes(c.estado);
+    z.innerHTML = `<b>${no ? 'Todavía no se puede eliminar' : `¿Eliminar la contratación de ${esc(quien)}?`}</b><p>${no ? fallo('en_curso')
+      : c.eliminar === 'archivar' ? 'Sale de la lista. El contrato y sus papeles se conservan: si los necesitas, pídenoslos.' : `Se borran sus datos y sus papeles, y no se puede deshacer.${vivo ? ' Su enlace deja de funcionar.' : ''}`}</p>
+      <div class="pie" style="margin-top:14px">${no ? '' : '<button class="btn p bo" id="borrar-si">Eliminar</button>'}<button class="${no ? 'btn cl p' : 'at'}" id="borrar-no">${no ? 'Entendido' : 'Cancelar'}</button></div><p class="mal" id="borrar-mal" role="alert"></p>`;
+    z.hidden = false; b.setAttribute('aria-expanded', 'true'); $('#borrar-no').focus(); $('#borrar-no').onclick = cierra;
+    if (!no) $('#borrar-si').onclick = async (e) => {
+      e.target.disabled = true; $('#borrar-mal').textContent = ''; const r = await rpc('mt_contratacion_eliminar', { p_id: id, p_version: c.version });
+      if (r?.ok && r.archivos?.length) op.borrarArchivos?.(r.archivos);
+      if (v !== vista) return;
+      if (r?.ok || r?.motivo === 'eliminada') return verLista();
+      if (['ha_cambiado', 'en_curso'].includes(r?.motivo)) return verUna(id, r.motivo === 'en_curso' ? fallo('en_curso') : 'Ha cambiado mientras la mirabas. Repásala antes de eliminarla.', true);
+      e.target.disabled = false; $('#borrar-mal').textContent = porque(r?.motivo);
+    };
+  };
 
   // --- los papeles, al lado de lo que hay que comprobar ---
   const datos = () => (k.precio_mes ? `<div class="caja">${f('Centro', esc(k.centro_nombre))}${f('Sociedad', esc(k.sociedad))}${f('Empieza', k.fecha_inicio === ACEPTA ? 'El día que firméis vosotros' : fecha(k.fecha_inicio))}${f('Cuota', euros(k.precio_mes) + ' al mes + IVA')}${f('Garantía', euros(k.garantia))}${f('Firmado por', Object.entries(c.firmado || {}).map(([r, t]) => `${r === 'Sociedad' ? 'La sociedad' : esc(fs[r === 'Cliente 2' ? 1 : 0]?.nombre || r)}, ${cuando(t)}`).join('<br>'))}</div>` : '')

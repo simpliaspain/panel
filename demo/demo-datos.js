@@ -1045,7 +1045,8 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
     correo_equipo: { accion: true, nombre: 'Correos para una persona del equipo' }, correo_dudoso: { accion: true, nombre: 'Correos que no se sabe si salieron' },
     traspaso: { accion: true, nombre: 'Alguien quiere hablar con una persona' }, buzon_caido: { accion: true, nombre: 'Buzón de correo desconectado' },
     lead_nuevo: { accion: false, nombre: 'Leads nuevos (los atiende el asistente)' }, mensaje_nuevo: { accion: false, nombre: 'Mensajes nuevos (los contesta el asistente)' } };
-  const AV_FUERA = new Set(), AV_LUEGO = new Map(), AV_IDS = new Map(), AV_PREFS = { push: {}, silencio_desde: null, silencio_hasta: null };
+  const AV_FUERA = new Set(), AV_LUEGO = new Map(), AV_IDS = new Map(), AV_PREFS = { push: {}, silencio_desde: null, silencio_hasta: null, horas: null };
+  const YO_CUENTA = { nombre: 'Marta Vidal', email: 'direccion@coworkingdemo.es', foto: fotoDe('Marta Vidal', 100) };
   function avisosDemo() {
     const l = [], pon = (clave, tipo, titulo, texto, ir_a, en) => {
       if (!AV_IDS.has(clave)) AV_IDS.set(clave, AV_IDS.size + 1);
@@ -1363,6 +1364,15 @@ ${bloques.map(([t, x]) => `<tr><td style="padding:16px 28px"><div style="border-
       buzones: [{ id: BUZON_ID, email: BUZON_EMAIL, host: 'mail.coworkingdemo.es', modo: 'borrador', estado: 'ok', tiene_clave: true,
         leido_en: iso(Date.now() - (Math.floor(Date.now() / 1000) % 75) * 1000 - 5000), ultimo_error: null, ultimo_error_ia: null, ultimo_error_ia_en: null,
         desde: iso(AHORA - 75 * DIA), carpetas_entrada: ['INBOX'], carpetas_enviados: ['Enviados'] }] }),
+    // «Tu cuenta» (SQL 717) y las direcciones al escribir un correo (SQL 719).
+    mt_mi_cuenta: () => ({ ok: true, ...YO_CUENTA }),
+    mt_mi_cuenta_guardar: a => { Object.assign(YO_CUENTA, a?.p || {}); return { ok: true, ...YO_CUENTA }; },
+    mt_correo_direcciones: a => {
+      const q = String(a?.p_q || '').trim().toLowerCase(), vistas = new Set(), sale = [];
+      for (const p of LEADS) if (p.email && !vistas.has(p.email) && `${p.nombre || ''} ${p.email}`.toLowerCase().includes(q)) { vistas.add(p.email); sale.push({ email: p.email, nombre: p.nombre || null, via: 'lead' }); }
+      for (const h of HILOS) if (h.email && !vistas.has(h.email) && `${h.nombre || ''} ${h.email}`.toLowerCase().includes(q)) { vistas.add(h.email); sale.push({ email: h.email, nombre: h.nombre || null, via: 'correo' }); }
+      return sale.slice(0, a?.p_limite || 8);
+    },
     // «Por hacer» (SQL 593 y 695): sale de los correos y de quien pide una persona; lo que se quita o se deja para luego, solo aquí.
     mt_panel_avisos_lista: () => {
       const todos = avisosDemo(), vivo = todos.filter(x => !AV_FUERA.has(x.id));

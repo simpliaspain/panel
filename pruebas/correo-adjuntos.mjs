@@ -6,15 +6,17 @@ const s = fs.readFileSync(process.argv[2] || 'staging/index.html', 'utf8').repla
 const trozo = (de, a) => { const i = s.indexOf(de), j = s.indexOf(a, i); assert.ok(i >= 0 && j > i, 'no encuentro: ' + de); return s.slice(i, j); };
 const pieza = (n) => trozo(`/* >>> COMPARTIDO ${n} `, `/* <<< COMPARTIDO ${n} */`);
 const codigo = pieza('adjuntos') + trozo('const crEsImagen =', 'const crImagenesDe =') + trozo('const CR_ADJ_MAX =', 'async function crCargarAdjuntos(){') + trozo('const CR_FOTO_TIPO =', 'function crCerrarVisor(){') + `
-return { crBajarFoto, crFotoVisor, CR_FOTO_TIPO, crAdjOtros, crAdjParaZip, crTamano, crAdjuntosMsg, crBajarAdjunto, crBajarTodos, crTraerAdjunto };`;
+return { crBajarFoto, crFotoVisor, CR_FOTO_TIPO, crAdjOtros, crAdjParaZip, crTamano, crAdjuntosMsg, crBajarAdjunto, crBajarTodos, crTraerAdjunto, crVerPdf };`;
 
 // Lo mínimo de alrededor: el panel, la sesión, n8n (simulado), los avisos y «Guardar como».
+const puestos = [];   // lo que se añade a la página
 const avisos = [], guardados = [], pedidos = [], nombresDe = [];   // nombresDe: con qué nombre se guarda cada archivo
 let respuesta = () => ({ ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('%PDF-prueba').buffer });
 let pregunta = true;
 const entorno = {
   CO: { real: { hilos: [] } }, window: { URL: { createObjectURL: (b) => { guardados.push(b); return 'blob:x'; }, revokeObjectURL() {} } },
-  document: { createElement: () => ({ click() { nombresDe.push(this.download); }, remove() {} }), body: { append() {} } },
+  document: { createElement: () => ({ click() { nombresDe.push(this.download); }, remove() {}, setAttribute() {}, addEventListener() {}, focus() {}, querySelector: () => ({ focus() {} }) }), body: { append: (e) => puestos.push(e) }, addEventListener() {}, getElementById: () => null },
+  navigator: { pdfViewerEnabled: true }, matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {},
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } },
   N8N_ADJUNTO: 'https://n8n.example/webhook/mt/correo/adjunto',
   fetchN8n: async (url, op, ms) => { pedidos.push({ url, auth: op.headers.Authorization, ms }); return respuesta(); },
@@ -108,3 +110,11 @@ console.log('OK  cada archivo y cada foto, con su nombre y su extensión');
 const trampa = P.crAdjuntosMsg({ id: 'y', adjuntos: [{ nombre: 'foto.exe', tipo: 'image/png', bytes: 90000 }, { nombre: 'factura.exe*', tipo: 'application/pdf', bytes: 900 }] });
 assert.ok(!trampa.includes('<figure') && (trampa.match(/cr-adjb peligro/g) || []).length === 2, 'un programa disfrazado de foto o de PDF va a la lista con su aviso');
 console.log('OK  un programa disfrazado de foto o de PDF avisa');
+// 26/12: «Ver» un PDF dentro del panel; lo que dice ser PDF y no lo es, se descarga y se avisa.
+respuesta = () => ({ ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('%PDF-1.7 prueba').buffer });
+await P.crVerPdf('m8', 2, boton());
+assert.equal(guardados.at(-1).type, 'application/pdf'); assert.equal(puestos.at(-1).id, 'crpdf'); assert.match(puestos.at(-1).innerHTML, /<iframe title="Año \(1\)\.pdf" src="blob:x">/);
+respuesta = () => ({ ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('<script>1</script>').buffer });
+await P.crVerPdf('m8', 2, boton());
+assert.equal(guardados.at(-1).type, 'application/octet-stream'); assert.notEqual(puestos.at(-1).id, 'crpdf'); assert.match(avisos.at(-1), /no se puede ver aquí: se ha descargado/);
+console.log('OK  ver un PDF: dentro del panel; lo que no es un PDF se descarga y se dice');
