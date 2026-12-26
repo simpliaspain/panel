@@ -1,0 +1,62 @@
+# =====================================================================
+#  AVISO EN SLACK CUANDO FALLA ALGO IMPORTANTE (26/12/2026)
+#
+#  Sustituye a los correos «Run failed» de GitHub, que llegaban por todo y
+#  nadie leía. Solo avisa de los workflows de la lista «workflows»: van por
+#  su nombre (la línea «name:» de cada uno). Si se cambia un nombre, hay
+#  que cambiarlo también aquí o dejará de avisar.
+#  El mismo archivo está en simpliaspain-contexto, websimpliaspain y panel;
+#  solo cambia la lista.
+#
+#  Secreto: SLACK_AVISOS_URL (enlace «Incoming Webhook» del canal de avisos).
+#  Probar: Actions → «Aviso en Slack» → Run workflow.
+#  Límite: si se acaban los minutos de Actions, esto tampoco corre.
+# =====================================================================
+name: Aviso en Slack
+
+on:
+  workflow_run:
+    workflows:
+      - Publicar el panel
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  actions: read
+
+jobs:
+  avisar:
+    # Si el job se salta, no gasta minutos. Nunca por una pull request ni por
+    # una copia del repositorio de otra persona.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion) &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Avisar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_AVISOS_URL: ${{ secrets.SLACK_AVISOS_URL }}
+          REPO: ${{ github.repository }}
+          NOMBRE: ${{ github.event.workflow_run.name }}
+          RAMA: ${{ github.event.workflow_run.head_branch }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ENLACE: ${{ github.event.workflow_run.html_url }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SLACK_AVISOS_URL" ]; then echo "::error::Falta el secreto SLACK_AVISOS_URL: no se ha avisado."; exit 1; fi
+          if [ -z "$RUN" ]; then
+            TITULO="Prueba del aviso de GitHub (${REPO#*/}). No ha fallado nada."; DONDE=""; ENLACE="https://github.com/$REPO/actions"
+          else
+            TITULO="Ha fallado: $NOMBRE"
+            # Qué paso ha fallado. Si GitHub no lo dice, se avisa igual sin ello.
+            PASO=$(gh api "repos/$REPO/actions/runs/$RUN/jobs" --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .name + ([.steps[]? | select(.conclusion == "failure") | " · " + .name] | first // "")] | join("; ")' 2>/dev/null) || PASO=""
+            DONDE="${REPO#*/}, rama $RAMA${PASO:+. Paso: $PASO}"
+          fi
+          jq -n --arg t "$TITULO" --arg d "$DONDE" --arg e "$ENLACE" '
+            def limpio: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+            {text: ("*" + ($t | limpio) + "*" + (if $d == "" then "" else "\n" + ($d | limpio | .[0:600]) end) + "\n<" + $e + "|Ver en GitHub>")}' > aviso.json
+          curl -fsS -m 20 --retry 3 --retry-all-errors -H 'Content-Type: application/json' --data @aviso.json "$SLACK_AVISOS_URL"
