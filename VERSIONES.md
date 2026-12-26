@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 26 · 26/12/2026
+La página de alta gratis abre con la web de tu empresa ya escrita si llegas desde el enlace de nuestro correo.
+
 ## Panel 25 · 26/12/2026
 Ya puedes crear tu cuenta gratis en panel.simpliaspain.com/empezar/ y tener un asistente en tu web. Escribes la dirección de tu web, el asistente la lee y lo pruebas antes de ponerlo. Tu cuenta incluye Tu asistente, Chat web, Leads y Plan y uso. Los planes de pago todavía no se pueden contratar. Si ya eras cliente, tu panel sigue igual.
 
