@@ -364,6 +364,52 @@ await caso('Sugerencias de direcciones al escribir (SQL 719)', async () => {
   p.w.close();
 });
 
+await caso('Copia oculta y archivos propios (SQL 721)', async () => {
+  const S = servidor(CINCO), rpc = S.rpc, enviado = [], subido = []; let falla = false, suelta = null;
+  S.rpc = async (fn, a) => { if (fn === 'mt_correo_direcciones') return [{ email: 'olga@ejemplo.es', nombre: 'Olga', via: 'lead' }]; return rpc(fn, a); };
+  const p = await entrar(S), avisos = () => p.$('#cotoast')?.textContent || '';
+  p.w.supabase.auth.getSession = async () => ({ data: { session: { user: { id: 'yo-1' } } }, error: null });
+  p.w.supabase.storage = { from: b => ({ upload: async (ruta, f, o) => { subido.push([b, ruta, f.name, o.contentType]); if (suelta) await suelta; return falla ? { error: { message: 'x' } } : { data: {}, error: null }; } }) };
+  p.w.fetch = async (u, o) => { if (o?.body) enviado.push(JSON.parse(o.body)); return { ok: true, status: 200, json: async () => ({ ok: true, envio: 'e1', sale_en: new Date(Date.now() + 9e3).toISOString() }), text: async () => '' }; };
+  const File = p.w.File, meter = async (...l) => { p.w.__l = l; p.ev('crEscAdjuntar(window.__l)'); await espera(30); };
+  await p.ev("CO.crEscOk = CO.real.slug, crEscribir('nuevo')"); await espera(40);
+  p.$('#crescr [data-esc="cco"]').click(); const cco = p.$('#crescr [data-ese="cco"]');
+  comprobar('sale el campo «Copia oculta» y se va su botón', [!!cco, !!p.$('#crescr [data-esc="cco"]'), !!p.$('#crescr [data-esc="cc"]')], [true, false, true]);
+  cco.focus(); cco.value = 'ol'; cco.dispatchEvent(new p.w.Event('input', { bubbles: true })); await espera(500);
+  comprobar('también sugiere direcciones', p.w.document.querySelectorAll('.esc-sug [role="option"]').length, 1);
+  const pon = (k, v) => { const c = p.$(`#crescr [data-ese="${k}"]`); c.value = v; c.dispatchEvent(new p.w.Event('input', { bubbles: true })); return c; };
+  pon('para', 'ana@ejemplo.es'); pon('cco', 'jefa@centro.es'); pon('asunto', 'Contrato'); const texto = pon('texto', 'Te lo mando.'); texto.focus();
+  let abre; suelta = new Promise(r => { abre = r; });
+  await meter(new File(['hola'], 'contrato.pdf', { type: 'application/pdf' }));
+  comprobar('mientras sube se ve, y no quita el cursor de donde estaba', [p.$('.esc-a.sube')?.textContent.includes('contrato.pdf'), p.w.document.activeElement === texto], [true, true]);
+  p.$('#crescr [data-esc="enviar"]').click(); await espera(30); comprobar('no se envía a medias', [enviado.length, /terminen de subir/.test(avisos())], [0, true]);
+  comprobar('lo que está subiendo no se guarda como subido', p.ev('crEscLeer(CO.crEsc.clave).adjuntos.length'), 0);
+  abre(); suelta = null; await espera(30);
+  comprobar('sube a su carpeta, sin el nombre en la ruta', [subido[0][0], /^oficinasya\/yo-1\/[0-9a-f-]{36}$/.test(subido[0][1]), subido[0][3], !!p.$('.esc-a.sube')], ['correo-salida', true, 'application/pdf', false]);
+  comprobar('y ya queda guardado por si recarga', p.ev('crEscLeer(CO.crEsc.clave).adjuntos[0].nombre'), 'contrato.pdf');
+  await meter(new File([], 'vacio.pdf')); comprobar('un archivo vacío no entra', [subido.length, /vacío/.test(avisos())], [1, true]);
+  await meter(new File(['x'], 'instalar.exe')); comprobar('un programa tampoco', [subido.length, /rechazan/.test(avisos())], [1, true]);
+  await meter(new File([new Uint8Array(10 * 1048576)], 'video.mov')); comprobar('ni lo que pasa de 10 MB en total', [subido.length, /10 MB/.test(avisos())], [1, true]);
+  falla = true; await meter(new File(['x'], 'plano.png', { type: 'image/png' })); comprobar('si falla la subida se avisa y se quita', [p.w.document.querySelectorAll('.esc-a').length, /No se ha podido adjuntar «plano.png»/.test(avisos())], [1, true]);
+  pon('cco', 'jefa'); p.$('#crescr [data-esc="enviar"]').click(); await espera(30); comprobar('una dirección mal en la copia oculta no sale', enviado.length, 0);
+  pon('cco', 'jefa@centro.es'); p.$('#crescr [data-esc="enviar"]').click(); await espera(60);
+  const d = enviado[0] || {};
+  comprobar('viaja la copia oculta y el archivo', [d.cc, d.cco, d.adjuntos], [[], ['jefa@centro.es'], [{ ruta: subido[0][1], nombre: 'contrato.pdf', tipo: 'application/pdf' }]]);
+  // Cerrar y volver a abrir mientras sube: se ve, no deja enviar sin él y al acabar va en el correo.
+  falla = false; await espera(20); p.ev("CO.crEsc = null, crEscribir('nuevo')"); await espera(30);
+  pon('para', 'ana@ejemplo.es'); pon('asunto', 'Plano'); pon('texto', 'Aquí va.');
+  suelta = new Promise(r => { abre = r; }); await meter(new File(['hola'], 'plano.pdf', { type: 'application/pdf' }), new File(['x'], 'sobra.pdf', { type: 'application/pdf' }));
+  const reabrir = async () => { p.ev("crEscSoltar(), crEscribir('nuevo')"); await espera(30); }, nEnv = enviado.length;
+  await reabrir(); comprobar('al reabrir se ve lo que sigue subiendo', p.w.document.querySelectorAll('.esc-a.sube').length, 2);
+  p.$('#crescr [data-esc="enviar"]').click(); await espera(30); comprobar('y no se envía sin ello', enviado.length, nEnv);
+  p.w.document.querySelectorAll('#crescr [data-esc="quitar"]')[1].click(); p.ev('crEscSoltar()'); abre(); suelta = null; await espera(40);
+  await reabrir(); comprobar('acaba con la ventana cerrada: queda adjunto, y el que se quitó no vuelve', [...p.w.document.querySelectorAll('.esc-a')].map(a => a.textContent.trim()), ['plano.pdf×']);
+  suelta = new Promise(() => {}); await meter(new File(['x'], 'foto.png', { type: 'image/png' }));
+  p.ev('crEscSoltar(), CR_ESC_SUBE.clear()'); await reabrir();   // como si se recargara la página
+  comprobar('si se recargó a medias, lo dice', /No terminó de subir: «foto.png»/.test(p.$('#crescr .co-alerta')?.textContent || ''), true);
+  p.w.close();
+});
+
 await caso('Más sitio para leer', async () => {
   const S = servidor(CINCO), p = await entrar(S); await p.abrir('b');
   const b = () => p.$('#cocuerpo [data-cr="amplio"]');

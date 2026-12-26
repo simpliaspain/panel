@@ -5398,11 +5398,16 @@ button.cq-q:hover b{color:var(--pulso-texto)}
 .esc-sug b{font-weight:600;color:var(--tinta)}
 .esc-sug b,.esc-sug small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .esc-sug small{font-size:13px;color:var(--gris)}
-.esc-cc{align-self:flex-end;margin:8px 0;font-size:13px}
+.esc-ccs{display:flex;justify-content:flex-end;gap:16px}
+.esc-cc{margin:8px 0;font-size:13px}
+.esc-l span{line-height:1.2}
 .esc-asunto{margin:0;padding:12px 0;border-bottom:1px solid var(--linea);font-size:14px;font-weight:600}
 .esc-cuerpo .co-alerta{margin:12px 0 0}
 .esc-cuerpo textarea{flex:1 0 180px;margin:12px 0;padding:0;border:0;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.55;color:var(--tinta);box-shadow:none;outline:0}
 .esc-adj{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.esc-adj:empty{display:none}
+.esc-a.sube > span{color:var(--gris)}
+#crescr.soltar .esc-cuerpo{outline:2px dashed var(--pulso);outline-offset:-8px}
 .esc-a{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 4px 4px 10px;border:1px solid var(--linea);border-radius:8px;font-size:13px}
 .esc-a .cr-ico{width:14px;height:14px;flex:none}
 .esc-a > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5816,7 +5821,7 @@ body.lateral nav button:has(+ .nav-aparte){margin-bottom:12px}
      antes venía de esm.sh y, si ese servidor servía otra cosa, se llevaba la sesión.
      Para subir de versión: npm pack @supabase/supabase-js@X, copiar dist/umd/supabase.js
      a la carpeta lib (supabase-js-X.js), poner aquí su sha256 y pasar las pruebas. -->
-<script src="demo-datos.js?v=4ff288dfac"></script>
+<script src="demo-datos.js?v=0740d4db9d"></script>
 <script type="module">
 const { createClient } = window.__DEMO;   // demo: sin servidor (demo-datos.js)
 /* >>> COMPARTIDO · piezas comunes con la Oficina. Fuente: compartido/ del repositorio de contexto. Se copian con «node compartido/copiar.mjs»: no se editan aquí. */
@@ -6660,9 +6665,10 @@ console.info('Panel SimpliaSpain · versión', VERSION);
 const ENTORNO_SESION = location.pathname.startsWith('/staging') ? 'staging' : 'produccion';
 // 22/12: el mismo archivo va a staging y a la raíz. Los planes (Free, Individual, Equipo), el alta, las guías y entrar
 // con Google siguen cerrados en producción hasta que lo diga el usuario. Para abrirlos: PLANES_ABIERTOS = true
-// (y antes PL_PLANES_URL y PL_AYUDA_BASE a www; ver docs/panel-recorrido-staging.md).
+// 26/12: el alta gratis (Free) va aparte y sí está abierta en la raíz: ALTA_ABIERTA. Para cerrarla otra vez: ALTA_ABIERTA = PLANES_ABIERTOS.
 const PLANES_ABIERTOS = !(location.hostname === 'panel.simpliaspain.com' && !location.pathname.startsWith('/staging'));
-if (!PLANES_ABIERTOS) document.getElementById('lpie')?.remove();   // «¿Aún no tienes cuenta?»
+const ALTA_ABIERTA = true;
+if (!ALTA_ABIERTA) document.getElementById('lpie')?.remove();   // «¿Aún no tienes cuenta?»
 const CLAVE_SESION = 'simplia-panel-sesion-' + ENTORNO_SESION;
 const CLAVE_RECORDAR = 'simplia-panel-recordar-' + ENTORNO_SESION;
 function recordarSesion(){
@@ -8313,8 +8319,8 @@ const PL_RASGOS = {
              'Devolución del primer mes si no trae ningún lead', 'Modelos de IA actualizados']
 };
 // Guías de ayuda (03/12, decisión del usuario): una página por guía en la web y un «Ver guía» en cada pantalla.
-// Mientras la ayuda no esté en www, apunta a la web de staging. El día que esté: 'https://www.simpliaspain.com/ayuda/'.
-const PL_AYUDA_BASE = 'https://main.simpliaspain-web.pages.dev/ayuda/';
+// 26/12: cada entorno lee su web (staging, la de pruebas; la raíz, www).
+const PL_AYUDA_BASE = (ENTORNO_SESION === 'staging' ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com') + '/ayuda/';
 const PL_EN_GUIA = PLANES_ABIERTOS ? ' En la guía tienes los pasos.' : '';
 const plGuia = g => !PLANES_ABIERTOS ? '' : `<a class="pl-verguia" href="${PL_AYUDA_BASE}${g}" target="_blank" rel="noopener">Ver guía</a>`;
 const plNombrePlan = (codigo, nombre) => PL_PLAN[codigo] || nombre || codigo;
@@ -8373,7 +8379,7 @@ async function plPreparar(){
     PL.info = pl.ok ? pl : null;
     // 720 (26/12): una A medida creada desde Cuentas tiene «Tu asistente» y Chat web, y lo demás como cualquier A medida (PL.ver, no)
     const medida = al.ok && al.autoservicio && (PL.info?.plan || al.plan?.plan) === 'a_medida';
-    PL.alta = (PLANES_ABIERTOS || medida) && al.ok && al.autoservicio ? al : null;
+    PL.alta = (PLANES_ABIERTOS || ALTA_ABIERTA || medida) && al.ok && al.autoservicio ? al : null;
     const sinEl = VISTA === 'asistente' && !PL.auto;   // 720: con la red lenta ya se pintó «Escríbenos…» sin saber que sí la tiene
     PL.auto = !!PL.alta;
     PL.ver = PL.auto && !medida || PLANES_ABIERTOS && ['gratis', 'centro', 'red'].includes(PL.info?.plan);
@@ -10718,9 +10724,9 @@ async function plXlsxFilas(buf, hojaNombres){
 /* 06p (09/12, usuario): «Plan y uso» como /precios y al día con ella. Los planes (cifras, textos e iconos) salen de
    /planes.json, que la web genera en cada despliegue desde planes.ts y precios-textos.ts: un solo sitio para los dos.
    Lo que se cobra sigue saliendo de Stripe (mt_cobro_info) y lo que trae cada plan, de mt_planes.
-   Mientras los planes no estén en www (esperan al CIF), se lee la web de staging; el día que estén: 'https://www.simpliaspain.com/planes.json'.
+   26/12: cada entorno lee su web: staging, la de pruebas; la raíz, www.
    Si no carga, las tarjetas de antes. */
-const PL_PLANES_URL = 'https://main.simpliaspain-web.pages.dev/planes.json';
+const PL_PLANES_URL = (ENTORNO_SESION === 'staging' ? 'https://main.simpliaspain-web.pages.dev' : 'https://www.simpliaspain.com') + '/planes.json';
 let PL_WEB = null, PL_WEB_EN = 0;
 async function plPlanesWeb(){
   if (Date.now() - PL_WEB_EN < 10 * 60e3) return PL_WEB;   // también tras un fallo (PL_WEB null): no se pide sin parar
@@ -16373,11 +16379,13 @@ const crEscRaiz = slug => `simplia:correo:nuevo:${USUARIO_EMAIL}:${slug}:`;
 const crEscClave = (slug, tipo, hilo) => `${crEscRaiz(slug)}${tipo}:${hilo || ''}`;
 const crEscAparte = slug => `${crEscRaiz(slug)}aparte:${crypto.randomUUID()}`;   // el que volvió y espera en la tira
 const crEscCaja = () => { try { return recordarSesion() && ALMACEN_SESION.getItem(CLAVE_SESION) ? localStorage : sessionStorage; } catch { return sessionStorage; } };
-const crEscHay = x => !!(x.texto.trim() || (['nuevo', 'reenviar'].includes(x.tipo) && x.para.trim()) || (x.tipo === 'nuevo' && x.asunto.trim()));
+const crEscHay = x => !!(x.texto.trim() || (['nuevo', 'reenviar'].includes(x.tipo) && x.para.trim()) || (x.tipo === 'nuevo' && x.asunto.trim()) || x.adjuntos.some(a => a.ruta || a.sube) || crEscSuben(x.clave).length);
+// Lo que está subiendo de cada correo, aunque se cierre la ventana: al volver a abrirlo se ve, y no se envía sin ello.
+const CR_ESC_SUBE = new Map(), crEscSuben = clave => CR_ESC_SUBE.get(clave) || [];
 function crEscGuardar(x = CO.crEsc){
   if (!x) return;
   if (!crEscHay(x)) return sxQuitarCopia(crEscCaja(), x.clave);
-  sxGuardarCopia(crEscCaja(), x.clave, { ...x, ocupada: undefined, f: Date.now() });
+  sxGuardarCopia(crEscCaja(), x.clave, { ...x, adjuntos: x.adjuntos.filter(a => !a.sube), suben: crEscSuben(x.clave).map(a => a.nombre), ocupada: undefined, f: Date.now() });
 }
 const crEscLeer = k => sxLeerCopia(crEscCaja(), k, { dias: 7, valida: x => typeof x.texto === 'string' && !!x.peticion });
 // Los que volvieron y esperan en la tira (menos el que está abierto).
@@ -16388,7 +16396,13 @@ function crEscApartes(slug){
 }
 // Deja lo que hay abierto guardado y libera la ventana. El que se está enviando sigue su camino solo.
 function crEscSoltar(){ const x = CO.crEsc; if (!x) return; clearTimeout(crEscGuardar.t); if (x.ocupada !== 'enviar') crEscGuardar(x); CO.crEsc = null; }
-function crEscAbrir(x){ crEscSoltar(); CO.crEsc = x; crEscGuardar(x); crEscPintar(true); }
+function crEscAbrir(x){
+  crEscSoltar(); CO.crEsc = x;
+  const vivos = crEscSuben(x.clave), cortados = (x.suben || []).filter(n => !vivos.some(a => a.nombre === n) && !x.adjuntos.some(a => a.nombre === n)); delete x.suben;
+  for (const a of vivos) if (!x.adjuntos.includes(a)) x.adjuntos.push(a);
+  if (cortados.length) x.error = `No terminó de subir: ${cortados.map(n => `«${n}»`).join(', ')}. Adjúntalo otra vez.`;   // se recargó la página a medias
+  crEscGuardar(x); crEscPintar(true);
+}
 // Vuelve un correo que no ha salido: a la ventana si está libre; si no, a la tira.
 function crEscVuelve(x, err){
   Object.assign(x, { ocupada: '', error: err || '', peticion: crypto.randomUUID(), duda: false, clave: crEscAparte(x.slug) });
@@ -16412,7 +16426,7 @@ function crEscribir(tipo, id){
   const m = h ? crUltimoSerio(h) : {}, d = h && tipo !== 'reenviar' ? crDestinos(h, tipo === 'todos') : { para: [], cc: [] };
   const sin = String(m.asunto || h?.asunto || '').replace(/^\s*((re|rv|fw|fwd|rm)\s*:\s*)+/i, '').trim();
   const x = copia ? { ...copia, slug, clave } : { slug, clave, tipo, hilo: h?.id || null, mensaje: m.id || null, buzon: h?.buzon || crBuzonesEscribe()[0]?.email || '',
-    para: d.para.join(', '), cc: d.cc.join(', '), verCc: d.cc.length > 0, asunto: tipo === 'nuevo' ? '' : (tipo === 'reenviar' ? 'Fwd: ' : 'Re: ') + sin, texto: '', ia: false,
+    para: d.para.join(', '), cc: d.cc.join(', '), verCc: d.cc.length > 0, cco: '', verCco: false, asunto: tipo === 'nuevo' ? '' : (tipo === 'reenviar' ? 'Fwd: ' : 'Re: ') + sin, texto: '', ia: false,
     peticion: crypto.randomUUID(), duda: false,
     adjuntos: tipo === 'reenviar' ? (m.adjuntos || []).map((a, n) => ({ mensaje: m.id, n, nombre: a.nombre || 'adjunto', bytes: a.bytes || 0, en_linea: !!a.en_linea })).filter(a => !a.en_linea) : [] };
   if (x.duda) x.error = 'No sabemos si este correo llegó a salir. Pulsa Enviar: si ya salió, no se repite.';
@@ -16429,20 +16443,75 @@ function crEscPintar(foco){
     <div class="esc-cuerpo">
       ${bz.length > 1 && x.tipo === 'nuevo' ? `<label class="esc-l"><span>De</span><select data-ese="buzon">${bz.map(b => `<option ${b.email === x.buzon ? 'selected' : ''}>${esc(b.email)}</option>`).join('')}</select></label>` : ''}
       <label class="esc-l"><span>Para</span><input data-ese="para" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="esc-sug" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.para)}" ${x.ocupada ? 'readonly' : ''}></label>
-      ${x.verCc ? `<label class="esc-l"><span>Copia</span><input data-ese="cc" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="esc-sug" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.cc)}" ${x.ocupada ? 'readonly' : ''}></label>`
-        : '<button type="button" class="cr-link esc-cc" data-esc="cc">Añadir copia</button>'}
+      ${[['cc', 'Copia', x.verCc], ['cco', 'Copia oculta', x.verCco]].map(([k, n, ver]) => ver ? `<label class="esc-l"><span>${n}</span><input data-ese="${k}" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="esc-sug" inputmode="email" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x[k] || '')}" ${x.ocupada ? 'readonly' : ''}></label>` : '').join('')}
+      ${x.verCc && x.verCco ? '' : `<div class="esc-ccs">${x.verCc ? '' : '<button type="button" class="cr-link esc-cc" data-esc="cc">Añadir copia</button>'}${x.verCco ? '' : '<button type="button" class="cr-link esc-cc" data-esc="cco">Copia oculta</button>'}</div>`}
       ${x.tipo === 'nuevo' ? `<label class="esc-l"><span>Asunto</span><input data-ese="asunto" type="text" maxlength="300" value="${esc(x.asunto)}" ${x.ocupada ? 'readonly' : ''}></label>` : `<p class="esc-asunto">${esc(x.asunto)}</p>`}
       ${x.error ? `<div class="co-alerta" role="alert">${esc(x.error)}</div>` : ''}
       <textarea data-ese="texto" aria-label="Texto del correo" placeholder="${x.ocupada === 'ia' ? 'Redactando…' : 'Escribe aquí'}" ${x.ocupada ? 'readonly' : ''}>${esc(x.texto)}</textarea>
-      ${x.adjuntos.length ? `<div class="esc-adj">${x.adjuntos.map((a, i) => `<span class="esc-a">${crIco('clip')}<span>${esc(a.nombre)}</span><button type="button" data-esc="quitar" data-i="${i}" aria-label="Quitar ${esc(a.nombre)}">×</button></span>`).join('')}</div>` : ''}
+      <div class="esc-adj" aria-live="polite">${crEscAdjHTML(x)}</div>
       ${crEscFirma(x.ia)}
       ${x.tipo === 'nuevo' ? '' : `<p class="co-para">${x.tipo === 'reenviar' ? 'Debajo va el correo que reenvías.' : 'Debajo va el correo al que respondes.'}</p>`}
     </div>
     <div class="esc-pie"><button type="button" class="cbtn" data-esc="enviar" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'enviar' ? 'Enviando…' : 'Enviar'}</button>
       ${pide ? `<button type="button" class="cbtn sec" data-esc="ia" ${x.ocupada ? 'disabled' : ''}>${x.ocupada === 'ia' ? 'Redactando…' : 'Que lo redacte el asistente' + (PL.ver ? ' <span class="esc-cred">· 10 créditos</span>' : '')}</button>` : ''}
+      <button type="button" class="cr-b" data-esc="adjuntar" ${x.ocupada ? 'disabled' : ''} aria-label="Adjuntar archivos" title="Adjuntar archivos">${crIco('clip')}</button><input type="file" id="esc-archivos" multiple hidden>
       <button type="button" class="cr-b esc-tirar" data-esc="tirar" ${x.ocupada ? 'disabled' : ''} aria-label="Descartar" title="Descartar">${crIco('papelera')}</button></div>`;
   if (foco){ const q = x.tipo === 'nuevo' || x.tipo === 'reenviar' ? '[data-ese="para"]' : '[data-ese="texto"]'; const el = v.querySelector(q); el?.focus({ preventScroll: true }); if (el?.tagName === 'TEXTAREA') el.setSelectionRange(0, 0); }
 }
+// Los adjuntos (26/12, SQL 721): los del correo original al reenviar ({ mensaje, n }) y los propios, que se suben al elegirlos
+// ({ ruta } cuando ya están; { sube } mientras suben). Se pintan aparte para no mover el cursor de quien escribe.
+const crEscAdjHTML = x => x.adjuntos.map((a, i) => `<span class="esc-a${a.sube ? ' sube' : ''}">${crIco('clip')}<span>${a.sube ? 'Subiendo ' : ''}${esc(a.nombre)}</span><button type="button" data-esc="quitar" data-i="${i}" aria-label="Quitar ${esc(a.nombre)}">×</button></span>`).join('');
+const crEscAdjPintar = () => { const c = $('#crescr .esc-adj'); if (c && CO.crEsc) c.innerHTML = crEscAdjHTML(CO.crEsc); };
+const crEscPeso = l => l.reduce((n, a) => n + Number(a.bytes || 0) / (a.ruta || a.sube ? 1 : 1.4), 0);   // los del original vienen en base64
+const CR_ESC_TOPE = 10 * 1048576;
+function crEscAdjuntar(archivos){
+  const x = CO.crEsc; if (!x || x.ocupada) return;
+  let peso = crEscPeso(x.adjuntos), aviso = '';
+  for (const f of archivos){
+    const nombre = sxNombreArchivo(f.name || (/^image\//.test(f.type) ? 'imagen.' + f.type.slice(6).replace(/\W.*/, '') : 'archivo'));
+    if (!f.size){ aviso = `«${nombre}» está vacío o es una carpeta.`; continue; }
+    if (sxPeligroso(nombre)){ aviso = `«${nombre}» es de un tipo que los correos rechazan. Mándalo en PDF o dentro de un enlace.`; continue; }
+    if (x.adjuntos.length >= 20){ aviso = 'Como mucho, 20 adjuntos por correo.'; break; }
+    if (peso + f.size > CR_ESC_TOPE){ aviso = `Con «${nombre}», los adjuntos pasan de 10 MB. Mándalo en un enlace.`; continue; }
+    peso += f.size;
+    const a = { nombre, tipo: f.type || 'application/octet-stream', bytes: f.size, sube: crypto.randomUUID() };
+    x.adjuntos.push(a); CR_ESC_SUBE.set(x.clave, [...crEscSuben(x.clave), a]); crEscSubir(x, a, f);
+  }
+  if (aviso){ crSonar('error'); coAviso(aviso, false, 8000); }
+  crEscGuardar(x); crEscAdjPintar();
+}
+const crEscYaNoSube = (clave, a) => { const q = a ? crEscSuben(clave).filter(y => y !== a) : []; if (q.length) CR_ESC_SUBE.set(clave, q); else CR_ESC_SUBE.delete(clave); };
+async function crEscSubir(x, a, f){
+  let mal = null, ruta = '';
+  try {
+    const { data } = await supabase.auth.getSession(), yo = data?.session?.user?.id; if (!yo) throw new Error('sesión');
+    ruta = `${x.slug}/${yo}/${a.sube}`;
+    const r = await supabase.storage.from('correo-salida').upload(ruta, f, { contentType: a.tipo, upsert: false });
+    if (r.error) throw r.error;
+  } catch (e){ mal = e || true; }
+  // Si mientras subía se cerró y se volvió a abrir, manda lo que hay ahora; si se quitó o se descartó, no se recupera.
+  if (!crEscSuben(x.clave).includes(a)) return;
+  crEscYaNoSube(x.clave, a);
+  const abierto = CO.crEsc?.clave === x.clave ? CO.crEsc : null, copia = abierto ? null : crEscLeer(x.clave), v = abierto || (copia ? { ...copia, clave: x.clave } : x), i = v.adjuntos.findIndex(y => y.sube === a.sube);
+  if (mal){
+    if (i >= 0) v.adjuntos.splice(i, 1);
+    crSonar('error'); coAviso(`No se ha podido adjuntar «${a.nombre}». ${navigator.onLine === false ? 'Mira tu conexión y ' : ''}${navigator.onLine === false ? 'prueba' : 'Prueba'} otra vez.`, false, 9000);
+  } else {
+    const listo = { ruta, nombre: a.nombre, tipo: a.tipo, bytes: a.bytes };
+    if (i >= 0) v.adjuntos[i] = listo; else v.adjuntos.push(listo);
+  }
+  crEscGuardar(v); if (abierto) crEscAdjPintar();
+}
+// Elegirlos, soltarlos encima o pegarlos (una captura).
+document.addEventListener('change', e => { if (e.target?.id === 'esc-archivos'){ crEscAdjuntar([...e.target.files]); e.target.value = ''; } });
+document.addEventListener('paste', e => { const l = e.target?.closest?.('#crescr') ? [...(e.clipboardData?.files || [])] : []; if (l.length && !e.clipboardData.getData('text/plain')){ e.preventDefault(); crEscAdjuntar(l); } });
+for (const que of ['dragover', 'dragleave', 'drop']) document.addEventListener(que, e => {
+  const v = $('#crescr'); if (!v) return;
+  if (que === 'dragleave'){ if (!v.contains(e.relatedTarget)) v.classList.remove('soltar'); return; }
+  if (!v.contains(e.target) || ![...(e.dataTransfer?.types || [])].includes('Files')) return;
+  e.preventDefault(); v.classList.toggle('soltar', que === 'dragover');
+  if (que === 'drop') crEscAdjuntar([...e.dataTransfer.files]);
+});
 // La firma, sin la línea de la IA si el texto lo ha escrito una persona.
 const crEscFirma = ia => ia ? crFirmaHTML() : crFirmaHTML().replace(/<div class="cr-fia">[\s\S]*?<\/div>/, '');
 function crEscCerrar(){
@@ -16459,16 +16528,17 @@ function crEscMal(x, txt, foco){
 }
 async function crEscEnviar(){
   const x = CO.crEsc; if (!x || x.ocupada) return;
-  const para = crListaMail(x.para), cc = x.verCc ? crListaMail(x.cc) : [], mal = [...para, ...cc].find(e => !CR_EMAIL.test(e));
+  const para = crListaMail(x.para), cc = x.verCc ? crListaMail(x.cc) : [], cco = x.verCco ? crListaMail(x.cco) : [], todos = para.length + cc.length + cco.length, mal = [...para, ...cc, ...cco].find(e => !CR_EMAIL.test(e));
   if (!para.length) return crEscMal(x, 'Falta a quién se lo envías.', '[data-ese="para"]');
-  if (mal) return crEscMal(x, `«${mal}» no parece una dirección de correo.`, cc.includes(mal) ? '[data-ese="cc"]' : '[data-ese="para"]');
-  if (para.length + cc.length > 20) return crEscMal(x, 'Como mucho, 20 personas por correo.', '[data-ese="para"]');
+  if (mal) return crEscMal(x, `«${mal}» no parece una dirección de correo.`, `[data-ese="${para.includes(mal) ? 'para' : cc.includes(mal) ? 'cc' : 'cco'}"]`);
+  if (todos > 20) return crEscMal(x, 'Como mucho, 20 personas por correo.', '[data-ese="para"]');
   if (x.tipo === 'nuevo' && !x.asunto.trim()) return crEscMal(x, 'Falta el asunto.', '[data-ese="asunto"]');
   if (!x.texto.trim() && x.tipo !== 'reenviar') return crEscMal(x, 'El correo está vacío.');
-  if (x.adjuntos.reduce((n, a) => n + Number(a.bytes || 0), 0) > 10 * 1048576 * 1.4) return crEscMal(x, 'Los adjuntos pasan de 10 MB. Quita alguno.');   // «bytes» es dentro del correo (base64)
+  if (x.adjuntos.some(a => a.sube)) return coAviso('Espera a que terminen de subir los archivos.');
+  if (crEscPeso(x.adjuntos) > CR_ESC_TOPE) return crEscMal(x, 'Los adjuntos pasan de 10 MB. Quita alguno.');
   Object.assign(x, { error: '', ocupada: 'enviar', duda: true }); crEscGuardar(x); crEscPintar();
-  const p = { slug: x.slug, buzon: x.buzon, tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, para, cc,
-    asunto: x.asunto.trim(), texto: x.texto.trim(), ia: !!x.ia, adjuntos: x.adjuntos.map(({ mensaje, n, nombre }) => ({ mensaje, n, nombre })), peticion: x.peticion };
+  const p = { slug: x.slug, buzon: x.buzon, tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, para, cc, cco,
+    asunto: x.asunto.trim(), texto: x.texto.trim(), ia: !!x.ia, adjuntos: x.adjuntos.map(({ ruta, tipo, mensaje, n, nombre }) => ruta ? { ruta, nombre, tipo } : { mensaje, n, nombre }), peticion: x.peticion };
   let r, j;
   try {
     const { data } = await supabase.auth.getSession();
@@ -16489,7 +16559,7 @@ async function crEscEnviar(){
   // Ya lo tiene el servidor: aquí no queda copia, para que al volver a abrir no salga otro igual.
   sxQuitarCopia(crEscCaja(), x.clave); x.ocupada = ''; x.duda = false;
   if (CO.crEsc === x){ CO.crEsc = null; crEscPintar(); }
-  const id = 'esc-' + j.envio, quien = para[0] + (para.length + cc.length > 1 ? ` y ${para.length + cc.length - 1} más` : '');
+  const id = 'esc-' + j.envio, quien = para[0] + (todos > 1 ? ` y ${todos - 1} más` : '');
   let parado = false;
   crEnvioAviso(id, `Se envía a ${quien} en ${Math.max(1, Math.round((Number(j.ms) || 10000) / 1000))} segundos`, async b => {
     if (b) b.disabled = true;
@@ -16551,7 +16621,7 @@ async function crEscIA(){
   crEscGuardar(x);
   if (CO.crEsc === x) crEscPintar(true); else if (bien) coAviso('El asistente ya ha redactado la respuesta. Ábrela otra vez para verla.', false, 6000);
 }
-// 26/12 (usuario): al escribir en «Para» o «Copia» salen los leads, los contactos y con quien ya te has escrito (SQL 719).
+// 26/12 (usuario): al escribir en «Para» o «Copia» salen los leads, los contactos y con quien ya te has escrito (SQL 719). También en «Copia oculta».
 const SUG = { l: [], i: -1, t: 0, turno: 0, sabe: new Map() };
 const sugCaja = () => $('#esc-sug');
 function sugCerrar(){
@@ -16581,7 +16651,7 @@ function sugPedir(c){
   }, 150);
 }
 function sugPintar(c, l, q){
-  const x = CO.crEsc, ya = new Set([...crListaMail(x?.para), ...crListaMail(x?.cc)].map(e => e.toLowerCase()));
+  const x = CO.crEsc, ya = new Set([...crListaMail(x?.para), ...crListaMail(x?.cc), ...crListaMail(x?.cco)].map(e => e.toLowerCase()));
   l = l.filter(d => d?.email && !ya.has(String(d.email).toLowerCase()));
   if (!l.length) return sugCerrar();
   // Con una dirección entera ya escrita no se marca ninguna: Intro o Tab no pueden cambiarla por otra.
@@ -16624,7 +16694,7 @@ document.addEventListener('focusout', e => { if (e.target?.matches?.('#crescr [r
 document.addEventListener('input', e => {
   const k = e.target?.dataset?.ese, x = CO.crEsc; if (!k || !x || x.ocupada) return;
   x[k] = e.target.value;
-  if (k === 'para' || k === 'cc') sugPedir(e.target);
+  if (['para', 'cc', 'cco'].includes(k)) sugPedir(e.target);
   clearTimeout(crEscGuardar.t); crEscGuardar.t = setTimeout(() => crEscGuardar(x), 400);
 });
 document.addEventListener('keydown', e => {
@@ -16639,13 +16709,14 @@ document.addEventListener('click', async e => {
   if (que === 'cerrar') return crEscCerrar();
   if (que === 'grande'){ $('#crescr').classList.toggle('grande'); crEscPintar(); return $('#crescr .esc-grande')?.focus(); }   // siempre se abre pequeña
   if (x.ocupada) return;
-  if (que === 'cc'){ x.verCc = true; crEscPintar(); return $('#crescr [data-ese="cc"]')?.focus(); }
-  if (que === 'quitar'){ x.adjuntos.splice(Number(b.dataset.i), 1); crEscGuardar(); return crEscPintar(); }
+  if (que === 'cc' || que === 'cco'){ x[que === 'cc' ? 'verCc' : 'verCco'] = true; crEscPintar(); return $(`#crescr [data-ese="${que}"]`)?.focus(); }
+  if (que === 'adjuntar') return $('#esc-archivos').click();
+  if (que === 'quitar'){ const [a] = x.adjuntos.splice(Number(b.dataset.i), 1); if (a?.sube) crEscYaNoSube(x.clave, a); crEscGuardar(); return crEscAdjPintar(); }
   if (que === 'enviar') return crEscEnviar();
   if (que === 'ia') return crEscIA();
   if (que === 'tirar'){
     if (crEscHay(x) && !await crPreguntar({ titulo: '¿Descartar este correo?', texto: 'Se pierde lo que has escrito.', si: 'Sí, descartarlo', no: 'No, seguir' })) return;
-    clearTimeout(crEscGuardar.t); sxQuitarCopia(crEscCaja(), x.clave);
+    crEscYaNoSube(x.clave); clearTimeout(crEscGuardar.t); sxQuitarCopia(crEscCaja(), x.clave);
     if (CO.crEsc === x){ CO.crEsc = null; crEscPintar(); }
     if (crEnLista()) crRepintar();
   }
@@ -16681,7 +16752,7 @@ async function crNoSalioAbrir(envio){
     if (crPreguntar.ultimo === 'guardar'){ quitar(); return crRepintar(); }
   }
   quitar();
-  crEscAbrir({ slug, clave: crEscAparte(slug), tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, buzon: x.buzon, para: (x.para || []).join(', '), cc: (x.cc || []).join(', '), verCc: !!(x.cc || []).length,
+  crEscAbrir({ slug, clave: crEscAparte(slug), tipo: x.tipo, hilo: x.hilo, mensaje: x.mensaje, buzon: x.buzon, para: (x.para || []).join(', '), cc: (x.cc || []).join(', '), verCc: !!(x.cc || []).length, cco: (x.cco || []).join(', '), verCco: !!(x.cco || []).length,
     asunto: x.asunto || '', texto: x.texto || '', ia: !!x.ia, adjuntos: x.adjuntos || [], error: x.que === 'dudoso' ? '' : x.error || '', peticion: crypto.randomUUID(), duda: false });
   crRepintar();
 }
@@ -19686,7 +19757,7 @@ async function arrancar(){
     $('#vista').innerHTML = `<div class="panel"><div class="vacio">
       <strong>${esc(USUARIO_EMAIL || 'Tu cuenta')} todavía no tiene ningún centro.</strong><br>
       Si te ha invitado tu equipo, sal y entra con el correo de la invitación.
-      ${PLANES_ABIERTOS ? 'Si quieres poner un asistente en tu centro, <a href="empezar/">empieza aquí</a>.' : 'Si crees que es un error, escríbenos a info@simpliaspain.com.'}
+      ${ALTA_ABIERTA ? 'Si quieres poner un asistente en tu centro, <a href="empezar/">empieza aquí</a>.' : 'Si crees que es un error, escríbenos a info@simpliaspain.com.'}
       <div style="margin-top:16px"><button class="btn corto" id="sincli-salir" type="button">Salir</button></div></div></div>`;
     $('#sincli-salir')?.addEventListener('click', () => $('#salir').click());
     // 555: al bajar de plan, las personas que sobran dejan de entrar (y vuelven al subir).

@@ -578,6 +578,7 @@
       { id: 'm3', tipo: 'documento', mime: 'application/pdf', nombre: 'CIF de la empresa.pdf', bytes: 348000, ruta: 'demo/cif.pdf', estado: 'listo', recibido_en: t(3) }];
   };
   const almacen = () => ({
+    upload: async () => { await new Promise(r => setTimeout(r, 700)); return { data: {}, error: null }; },   // adjuntos al escribir un correo: no salen del navegador
     createSignedUrls: async rutas => ({ data: rutas.map(path => ({ path, signedUrl: /jpg$/.test(path) ? 'https://picsum.photos/id/180/600/420' : /wav$/.test(path) ? 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=' : 'about:blank' })), error: null })
   });
   // «Enviar» desde la conversación: tarda un poco, se apunta y el asistente se calla cuatro horas con esa persona.
