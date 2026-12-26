@@ -478,7 +478,7 @@ await seccion('25/12 · Programas que conecta el cliente: les mandamos cada lead
   comprobar('sin que el foco caiga al principio', p.$('#aj-int').contains(p.w.document.activeElement), true);
   p.st.sin706 = true;
   escribir(p.w, p.$('#int-prog-url'), 'https://hooks.zapier.com/hooks/catch/1/a'); await clic(p, p.$('[data-int="prog-guardar"]'), 150);
-  comprobar('si la base aún no lo trae, se entiende y no se pierde lo escrito', p.$('#int-mal').textContent + '|' + p.$('#int-prog-url').value, 'Aún no está disponible. Escríbenos a info@simpliaspain.com y lo miramos.|https://hooks.zapier.com/hooks/catch/1/a');
+  comprobar('si la base aún no lo trae, se entiende y no se pierde lo escrito', p.$('#int-mal').textContent + '|' + p.$('#int-prog-url').value, 'Escríbenos a info@simpliaspain.com y lo miramos.|https://hooks.zapier.com/hooks/catch/1/a');
   p.w.close();
   for (const [k, ev, re] of [['optix', 'lead_con_correo', /is_lead.*notify_user_by_email.*aunque lo dé más tarde/], ['spacebring', 'cliente_cerrado', /Invite Member.*tu propio correo.*filtro/], ['holded', 'cliente_cerrado', /Create Contact.*Create a Contact.*«Cliente»/]]){
     const o = await galeria({});
@@ -725,7 +725,7 @@ await seccion('24/12 · Galería: lo que falla o no se puede leer, se dice', asy
   const caidas = ['mt_agenda_config', 'mt_panel_correo_estado', 'mt_panel_meta_estado', 'mt_crm_estado', 'mt_panel_formulario_estado'];
   c.rpc = (fn, a) => caidas.includes(fn) ? { falla: 'timeout' } : base(fn, a);
   const p = await entrar(c); await clic(p, p.$('nav button[data-v="conexiones"]'), 250);
-  comprobar('sin respuesta del servidor: «Sin datos», no «Sin conectar»', ['e-agenda', 'e-correo', 'e-meta', 's-hubspot', 'e-web', 'e-idealista'].map(k => estDe(p, k)).join(), Array(6).fill('Sin datos|').join());
+  comprobar('sin respuesta del servidor: «Recarga para verlo», no «Sin conectar»', ['e-agenda', 'e-correo', 'e-meta', 's-hubspot', 'e-web', 'e-idealista'].map(k => estDe(p, k)).join(), Array(6).fill('Recarga para verlo|').join());
   await abrir(p, 'e-agenda');
   comprobar('la agenda no ofrece crearla de nuevo', /No se ha podido cargar/.test(p.$('#cx-det').textContent) + '|' + !!p.$('#cx-det [data-pl="centro"]'), 'true|false');
   p.w.close();
@@ -1609,9 +1609,7 @@ await seccion('Plan y uso con créditos de IA (360): barra, equivalencia y desgl
   comprobar('la barra no se sale', g.$('.pl-puso .pl-barra-uso i').style.width, '100%');
   g.w.close();
   const o = await entrar(cliente({ plan: 'a_medida', estado: 'confirmada', creditos: cr(11257, null, { conversaciones: { veces: 89, creditos: 8900 }, correo: { veces: 218, clasificados: 177, creditos: 2357 } }) }));
-  await clic(o, o.$('nav button[data-v="plan"]'), 120);
-  const to = o.$('.pl-pcard.on .pl-puso')?.textContent || '';
-  comprobar('06t: A medida sin límite: lo gastado, sin «te quedan»', /11\.257 créditos/.test(to) && /sin límite/.test(to) && !/Te quedan/.test(to), true);
+  comprobar('720: A medida con alta: con «Tu asistente» y sin «Plan y uso»', [o.$('nav button[data-v="asistente"]')?.hidden, o.$('nav button[data-v="plan"]')?.hidden].join(), 'false,true');
   o.w.close();
 });
 
@@ -2442,6 +2440,69 @@ await seccion('26/12 · CRM: pausa, sin plan, solo mirar y el enlace del correo 
   a.w.location.hash = '#crm'; await a.ev('plVueltaPago()'); await espera(300);
   comprobar('30: y en A medida, la ficha de su CRM', heroDe(a) + '|' + !!a.$('#ccr'), 'Conectado|true');
   a.w.close();
+});
+
+// 26/12 (SQL 720): dar de alta una empresa a medida desde el panel, sin Altas y sin Claude
+await seccion('720 · Nueva empresa a medida: crearla, montarla y encenderla', async () => {
+  const mk = (o = {}) => {
+    const c = cliente({ plan: 'a_medida', estado: 'revisar', operador: true, ...o }), base = c.rpc;
+    const s = c.s = { en: 'gratis-es', nueva: !!o.nueva, abierto: false, marcha: false, conf: false, falta: false };
+    c.rpc = async (fn, a) => {
+      if (fn === 'mt_ver_como'){ s.en = a.p_slug; s.abierto = a.p_modo === 'escritura'; LLAMADAS.push([fn, a]); return true; }
+      if (fn === 'mt_mi_config') return [{ ...base(fn, a)[0], rol: o.operador === false ? 'admin' : 'operador', slug: s.en, nombre: s.en === 'gratis-es' ? 'Simplia' : 'Coworking Sol', puede_escribir: o.operador === false || s.abierto }];
+      if (fn === 'mt_cuentas_panel') return { cuentas: [], empresas: [] };
+      if (fn === 'mt_mis_clientes') return [{ slug: 'simplia', nombre: 'Simplia' }, { slug: 'oficinasya', nombre: 'Oficinas YA!' }, { slug: 'coworking-sol', nombre: 'Coworking Sol' }];
+      if (fn === 'mt_mi_plan') return { ...base(fn, a), slug: s.en, modulos: ['chat_web', 'panel', 'whatsapp', 'leads', 'correo_ia', 'usuarios'] };
+      if (fn === 'mt_empresa_nueva'){ LLAMADAS.push([fn, a]);
+        if (a.p_nombre === 'Repetida') return { ok: false, error: 'nombre_repetido', mensaje: 'Ya hay una empresa con ese nombre.' };
+        s.nueva = true; return { ok: true, slug: 'coworking-sol', nombre: a.p_nombre, estado: 'leyendo' }; }
+      const alta = () => s.en === 'gratis-es' ? { ok: true, autoservicio: false, slug: s.en } : { ...base('mt_alta_estado', a), slug: s.en, estado: s.conf ? 'confirmada' : 'revisar', chat: { ...base('mt_alta_estado', a).chat, en_marcha: s.marcha } };
+      if (fn === 'mt_alta_estado') return alta();
+      if (fn === 'mt_empresa_encender'){ LLAMADAS.push([fn, a]);
+        if (a.p_encender && s.falta) return { ok: false, error: 'faltan_datos', motivos_no: ['Tu asistente aún no sabe nada de tu centro.'] };
+        s.marcha = a.p_encender; if (a.p_encender) s.conf = true; return { ...alta(), ok: true }; }
+      return base(fn, a);
+    };
+    return c;
+  };
+  const poner = (p, n, w, m) => { p.$('#cunnombre').value = n; p.$('#cunweb').value = w; p.$('#cuncorreo').value = m; };
+  const aviso = p => p.$('#cotoast')?.textContent || '';
+  const c = mk(), p = await entrar(c, { extraJs: 'window.__ = { equipo: () => plEquipoSale(), correo: () => coClientes().map(k => k.slug).sort().join() };' }), t = () => p.$('#vista').textContent, pill = () => p.$('#vista .pl-estado')?.textContent;
+  await p.ev('pintarCuentas(true)'); await espera(80);
+  comprobar('en «Cuentas» está «Nueva empresa»', [...p.$$('#cunueva label')].map(x => x.textContent).join('|') + '|' + p.$('#cuncrear').textContent, 'Nombre|Web (si tiene)|Correo que recibe los leads|Crear');
+  await clic(p, p.$('#cuncrear'), 60);
+  comprobar('sin nombre no se crea', llamo('mt_empresa_nueva').length + '|' + /nombre de la empresa/.test(aviso(p)), '0|true');
+  poner(p, 'Coworking Sol', '', 'sin arroba'); await clic(p, p.$('#cuncrear'), 60);
+  comprobar('ni con un correo que no vale', llamo('mt_empresa_nueva').length + '|' + /correo válido/.test(aviso(p)), '0|true');
+  poner(p, 'Repetida', 'sol.es', 'a@sol.es'); await clic(p, p.$('#cuncrear'), 80);
+  comprobar('si la base dice que no, lo cuenta y no se pierde lo escrito', aviso(p).includes('Ya hay una empresa') + '|' + p.$('#cunweb').value + '|' + p.$('#cuncrear').disabled + '|' + p.$('#cuncrear').textContent, 'true|sol.es|false|Crear');
+  LLAMADAS = [];
+  poner(p, ' Coworking Sol ', 'sol.es', 'a@sol.es'); await clic(p, p.$('#cuncrear'), 700);
+  comprobar('la crea con lo escrito', JSON.stringify(llamo('mt_empresa_nueva').map(l => l[1])), '[{"p_nombre":"Coworking Sol","p_web":"sol.es","p_email":"a@sol.es"}]');
+  comprobar('y entra en ella para hacer cambios', LLAMADAS.filter(l => l[0] === 'mt_ver_como').map(l => l[1].p_slug + ':' + l[1].p_modo).join(), 'coworking-sol:lectura,coworking-sol:escritura');
+  comprobar('en «Tu asistente», apagada', p.$('nav button.on')?.dataset.v + '|' + /Está apagado/.test(t()) + '|' + !!p.$('[data-pl="encender"]') + '|' + !!p.$('[data-pl="apagar"]'), 'asistente|true|true|false');
+  comprobar('sin hablar de créditos', /crédito/.test(t()), false);
+  comprobar('el menú tiene Tu asistente, Chat web y Tu equipo', ['asistente', 'chatweb', 'conexiones'].map(v => !!p.$(`nav button[data-v="${v}"]`)).join() + '|' + p.w.__.equipo(), 'true,true,true|true');
+  comprobar('y el correo de esa empresa se puede elegir', p.w.__.correo(), 'coworking-sol,oficinasya,simplia');
+  // Encender
+  c.s.falta = true; await clic(p, p.$('[data-pl="encender"]'), 200);
+  comprobar('si le falta algo, dice qué y sigue apagada', /Aún no se puede encender\. Tu asistente aún no sabe nada/.test(aviso(p)) + '|' + !!p.$('[data-pl="encender"]'), 'true|true');
+  c.s.falta = false; await clic(p, p.$('[data-pl="encender"]'), 300);
+  comprobar('«Encender» la pone en marcha', pill() + '|' + !!p.$('[data-pl="encender"]') + '|' + !!p.$('[data-pl="apagar"]'), 'En marcha|false|true');
+  // Apagar, con pregunta
+  await clic(p, p.$('[data-pl="apagar"]'), 100); await escape(p); await espera(80);
+  comprobar('«Apagar» pregunta antes; si te echas atrás, sigue', llamo('mt_empresa_encender').filter(l => !l[1].p_encender).length + '|' + pill(), '0|En marcha');
+  await clic(p, p.$('[data-pl="apagar"]'), 100); await clic(p, p.$('[data-pv="si"]'), 300);
+  comprobar('al confirmarlo se apaga y se puede volver a encender', llamo('mt_empresa_encender').pop()[1].p_encender + '|' + pill() + '|' + !!p.$('[data-pl="encender"]'), 'false|Apagado|true');
+  // Conexiones, como cualquier A medida
+  await clic(p, p.$('nav button[data-v="conexiones"]'), 300);
+  comprobar('«Conexiones» es la galería de siempre', !!p.$('#intg-q'), true);
+  p.w.close();
+  // El cliente de esa empresa: sin botones de encender
+  const k = mk({ operador: false, nueva: true }); k.s.en = 'coworking-sol';
+  const q = await entrar(k); await clic(q, q.$('nav button[data-v="asistente"]'), 300);
+  comprobar('el cliente ve su asistente, pero no lo enciende ni lo apaga', !!q.$('#pl-texto') + '|' + q.$$('[data-pl="encender"],[data-pl="apagar"],[data-pl="confirmar"]').length, 'true|0');
+  q.w.close();
 });
 
 console.log(`\n  ${OK} comprobaciones pasadas, ${MAL} fallos\n`);

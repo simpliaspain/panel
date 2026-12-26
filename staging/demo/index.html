@@ -1957,7 +1957,8 @@
   #opcuentas{margin-left:auto}
   /* ---------- CUENTAS DEL PANEL (equipo de Simplia, 16/11) ---------- */
   .cu-form{display:grid;grid-template-columns:2fr 1.5fr 1fr auto;gap:10px;align-items:end}
-  @media(max-width:900px){.cu-form{grid-template-columns:1fr}}
+  .cu-form.cu-tres{grid-template-columns:1fr 1fr 1fr auto}
+  @media(max-width:900px){.cu-form,.cu-form.cu-tres{grid-template-columns:1fr}}
   .cu-form input,.cu-form select{margin:0}
   .cu-envia{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tinta-suave);margin-top:10px;font-weight:500}
   .cu-envia input{width:16px;height:16px;margin:0;accent-color:var(--pulso)}
@@ -5123,6 +5124,7 @@ body nav.aj2-menu{border:0;background:none;padding:0;-webkit-mask-image:none;mas
 /* Safari en iPhone amplía la página si el campo tiene letra menor de 16 px */
 @media (pointer:coarse){
   input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea{font-size:16px!important}
+  .pl-txt-f,.cr-bocaja::after{font-size:16px!important}   /* sus copias, igual: con otra letra los títulos se veían dobles y la respuesta, cortada (26/12) */
   .sel{min-height:44px}
 }
 /* Leads en portátiles: caben todas las columnas (la última se quedaba fuera sin poder llegar a ella) */
@@ -8369,11 +8371,15 @@ async function plPreparar(){
   const pide = Promise.all([plan, plRpc('mt_alta_estado', { p_slug: slug }), plan.then(x => x.plan === 'a_medida' && plChatAMedida(slug))]).then(([pl, al, cw]) => {
     if (PL.slug !== slug || TENANT?.slug !== slug) return;
     PL.info = pl.ok ? pl : null;
-    PL.alta = PLANES_ABIERTOS && al.ok && al.autoservicio ? al : null;
+    // 720 (26/12): una A medida creada desde Cuentas tiene «Tu asistente» y Chat web, y lo demás como cualquier A medida (PL.ver, no)
+    const medida = al.ok && al.autoservicio && (PL.info?.plan || al.plan?.plan) === 'a_medida';
+    PL.alta = (PLANES_ABIERTOS || medida) && al.ok && al.autoservicio ? al : null;
+    const sinEl = VISTA === 'asistente' && !PL.auto;   // 720: con la red lenta ya se pintó «Escríbenos…» sin saber que sí la tiene
     PL.auto = !!PL.alta;
-    PL.ver = PL.auto || PLANES_ABIERTOS && ['gratis', 'centro', 'red'].includes(PL.info?.plan);
-    PL.cw = !!cw;
+    PL.ver = PL.auto && !medida || PLANES_ABIERTOS && ['gratis', 'centro', 'red'].includes(PL.info?.plan);
+    PL.cw = !!cw || medida;
     plMenu(); asisAviso();
+    if (sinEl && PL.auto) plPintar('asistente');
     if (PL.cw && VISTA === 'chatweb') plPintar('chatweb');   // se abrió desde un aviso antes de saberlo
     if (VISTA === 'ajustes' && !AJ_SUCIO) pintarAjustes(true);   // 15/12: «Tu equipo» de Configuración depende del plan, que llega ahora
     if (PL.ver && ['impago', 'lanzamiento'].includes(PL.info?.estado)) plCobroMirar();   // 555: la franja de «No hemos podido cobrarte»
@@ -8655,6 +8661,9 @@ function plTic(){
    están en Chat web › «Probar y publicar» (plIrPublicar, PL.cwTab), con el mismo código (plParte() = 'publicar').
    ============================================================ */
 // 556: «En marcha» solo si el chat contesta de verdad
+// 720: las A medida que se montan desde el panel. Las enciende y las apaga el equipo de Simplia; no gastan créditos.
+const plMedida = () => !!PL.auto && !PL.ver;
+const plMedidaOn = () => PL.alta?.estado === 'confirmada' && PL.alta.chat?.en_marcha === true;
 const plEstadoPill = () => { const conf = PL.alta?.estado === 'confirmada', si = conf && PL.alta.chat?.en_marcha !== false;
   if (PL.alta?.estado === 'leyendo') return '';
   return PL.alta ? `<span class="pl-estado ${si ? 'az' : ''}">${si ? 'En marcha' : conf ? (PL.alta.chat?.interruptor === 'pruebas' ? 'En pruebas' : 'Apagado') : 'Sin poner en marcha'}</span>` : ''; };
@@ -8668,7 +8677,7 @@ const plEnAsis = () => VISTA === 'asistente' || (VISTA === 'chatweb' && PL.cwTab
 const plCwCab = () => `<div class="crm-cab pl-cab"><h2>Chat de la web</h2>${PL.auto ? plEstadoPill() : ''}${plGuia('chat-web')}</div>
   ${PL.auto ? `<div class="crm-vistas pl-cwtabs" role="tablist" aria-label="Chat de la web">${[['chats', 'Conversaciones'], ['publicar', 'Probar y publicar']].map(([k, t]) =>
     `<button type="button" class="crm-vista ${(PL.cwTab || 'chats') === k ? 'on' : ''}" role="tab" aria-selected="${(PL.cwTab || 'chats') === k}" data-pl="cwtab" data-c="${k}">${t}</button>`).join('')}</div>` : ''}`;
-const plCabAsistente = () => plParte() === 'publicar' ? plCwCab() : `<div class="crm-cab pl-cab"><h2>Tu asistente</h2>${plEstadoPill()}${plGuia('alta')}</div>`;
+const plCabAsistente = () => plParte() === 'publicar' ? plCwCab() : `<div class="crm-cab pl-cab"><h2>Tu asistente</h2>${plEstadoPill()}${plMedida() && opVeTodo() && plMedidaOn() ? '<button class="cbtn sec" type="button" data-pl="apagar">Apagar</button>' : ''}${plGuia('alta')}</div>`;
 // Va a «Chat web» › «Probar y publicar» (q: «poner» o «habla», para bajar a esa parte)
 function plIrPublicar(q){
   PL.cwTab = 'publicar'; PL.ir = q || null;
@@ -8910,8 +8919,9 @@ function plWebFila(mal){
         <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="tucentro.es" maxlength="300" aria-label="Tu web nueva">
         <button class="cbtn sec" type="button" data-pl="webno">Cancelar</button><button class="btn corto" type="submit" data-pp="web">Leer esta web</button></form>
       <p class="pp-err" id="pp-web-err" role="alert"></p>
-      <p class="pl-meta">El chat pasará a funcionar solo en la web nueva. Lo que has escrito tú se queda. Gasta ${plMil(a.lectura_creditos || 100)} créditos, solo si podemos leerla.</p></div>` : ''}</section>`;
+      <p class="pl-meta">El chat pasará a funcionar solo en la web nueva. Lo que has escrito tú se queda.${plLeerGasta()}</p></div>` : ''}</section>`;
 }
+const plLeerGasta = () => plMedida() ? '' : ` Gasta ${plMil(PL.alta?.lectura_creditos || 100)} créditos, solo si podemos leerla.`;
 function plWebPintar(){ const v = $('#pl-estweb'); if (v) v.outerHTML = plEstWeb(); }
 async function plWebCambiar(abre){
   if (abre && !(await plGuardarAntes('cambiar de web'))) return;
@@ -8938,7 +8948,7 @@ function plWebCaja(){
   const puede = veEscritura();
   const previa = plWebDelEnlace();
   return `<div class="panel pp-web" id="pl-estweb"><h3>Pon tu web</h3>
-    <p class="pl-meta">La leemos y en un par de minutos tu asistente se sabe tus servicios, precios y horarios. Gasta ${plMil(PL.alta?.lectura_creditos || 100)} créditos, solo si podemos leerla.</p>
+    <p class="pl-meta">La leemos y en un par de minutos tu asistente se sabe tus servicios, precios y horarios.${plLeerGasta()}</p>
     ${puede ? `<form class="pp-fila" data-pp="webform" novalidate>
       <input id="pp-web" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="tucentro.es" maxlength="300" aria-label="Web de tu centro"${previa ? ` value="${esc(previa)}"` : ''}>
       <button class="btn corto" type="submit" data-pp="web">Leer mi web</button></form>
@@ -8951,7 +8961,7 @@ async function plReleer(b){
   // (El trato y el aspecto no los toca la lectura: se quedan como estén.)
   if (!(await plGuardarAntes('volver a leer tu web'))) return;
   if (Number(PL.alta?.lecturas_quedan ?? 1) <= 0) return coAviso('Hoy ya hemos leído tu web 5 veces. Mañana puedes otra vez.', false, 6000);
-  if (!(await pvPregunta({ titulo: 'Volver a leer tu web', si: 'Volver a leer', texto: [`Gasta ${plMil(PL.alta?.lectura_creditos || 100)} créditos, solo si podemos leerla. Tarda un par de minutos.`, 'Lo que has cambiado a mano se queda.'] }))) return;
+  if (!(await pvPregunta({ titulo: 'Volver a leer tu web', si: 'Volver a leer', texto: [`${plLeerGasta()} Tarda un par de minutos.`.trim(), 'Lo que has cambiado a mano se queda.'] }))) return;
   b.disabled = true;
   const r = await plRpc('mt_alta_releer', { p_slug: PL.slug, p_excluir: [...(PL.excluir || [])] });
   if (!r.ok){ b.disabled = false; return coAviso(r.mensaje || 'No se ha podido volver a leer tu web.'); }
@@ -8981,7 +8991,8 @@ function plPasoSabe(){
   const r = PL.rev;
   if (!r?.ok) return plFallo(r);
   // Casi nunca sale: se enciende solo al leer la web o al guardar (SQL 537)
-  const marcha = PL.alta?.estado !== 'confirmada' && r.puede_confirmar && veEscritura()
+  const marcha = plMedida() ? opVeTodo() && !plMedidaOn() ? `<div class="pl-marcha" id="pl-marcha"><p>Está apagado: no contesta a nadie.</p><button class="cbtn" type="button" data-pl="parte" data-c="probar">Probarlo</button><button class="btn corto" type="button" data-pl="encender">Encender</button></div>` : ''
+    : PL.alta?.estado !== 'confirmada' && r.puede_confirmar && veEscritura()
     ? `<div class="pl-marcha" id="pl-marcha"><p>${PL.alta?.lectura?.ok ? 'Tu asistente ya se sabe tu web. Pregúntale algo.' : 'Tu asistente aún no contesta a nadie.'}</p><button class="cbtn" type="button" data-pl="confirmar">Ponerlo en marcha</button><button class="btn corto" type="button" data-pl="parte" data-c="probar">Probarlo</button></div>` : '';
   return marcha + plFichaHtml() + plTextoHtml();
 }
@@ -9145,6 +9156,23 @@ function plIrAFalta(){
   irAFalta($('#pl-texto'));
   return 'Tu asistente aún no sabe nada de tu centro. Escríbelo en «Lo que sabe».';
 }
+// 720: Encender y Apagar una A medida (mt_empresa_encender). Si le falta algo, la base dice qué.
+async function plEncender(b, on){
+  if (!on && !(await pvPregunta({ titulo: 'Apagar el asistente', si: 'Apagar', texto: [`${TENANT?.nombre || 'Esta empresa'} se queda sin asistente: no contestará a nadie hasta que lo enciendas.`] }))) return;
+  const slug = PL.slug;
+  b.disabled = true;
+  try {
+    if (on && !(await plGuardarSabe())) return;
+    const r = await plRpc('mt_empresa_encender', { p_slug: slug, p_encender: on });
+    if (PL.slug !== slug) return;
+    if (!r.ok){
+      if (r.error === 'faltan_datos'){ irAFalta($('#pl-texto')); return coAviso('Aún no se puede encender. ' + (r.motivos_no || []).join(' '), false, 8000); }
+      return coAviso(r.mensaje || 'No se ha podido cambiar. Inténtalo de nuevo.');
+    }
+    PL.alta = r; plRepintar();
+    coAviso(on ? 'Encendido: ya contesta.' : 'Apagado: ya no contesta.');
+  } finally { if (b.isConnected) b.disabled = false; }
+}
 async function plConfirmar(b){
   b.disabled = true;
   try {
@@ -9235,7 +9263,7 @@ async function plLookGuardar(){
 /* ---------- Ajústalo (al lado): la conversación de prueba ---------- */
 // Solo se dice cuando quedan pocas
 // 15/12 (SQL 571): probar gasta créditos; se dice debajo del chat
-const plQuedanTxt = () => !PL.prueba || PL.prueba.quedan > 5 ? `Cada conversación de prueba gasta ${Number(PL.prueba?.creditos ?? 15)} créditos.` : PL.prueba.quedan > 0 ? `Te quedan ${PL.prueba.quedan} ${PL.prueba.quedan === 1 ? 'prueba' : 'pruebas'} hoy.` : 'Por hoy ya has hecho todas las pruebas. Mañana puedes seguir.';
+const plQuedanTxt = () => !PL.prueba || PL.prueba.quedan > 5 ? plMedida() ? '' : `Cada conversación de prueba gasta ${Number(PL.prueba?.creditos ?? 15)} créditos.` : PL.prueba.quedan > 0 ? `Te quedan ${PL.prueba.quedan} ${PL.prueba.quedan === 1 ? 'prueba' : 'pruebas'} hoy.` : 'Por hoy ya has hecho todas las pruebas. Mañana puedes seguir.';
 function plVistaChat(){
   const caja = $('#pl-vista'); if (!caja || !PL.aspEdit) return;
   const e = PL.aspEdit, a = PL.asp, msgs = PL.prueba?.msgs || [];
@@ -9540,7 +9568,7 @@ function plVistaPreviaHtml(){
   const v = PL.vista;
   if (!v?.ok) return '';
   return `<div class="panel pl-vprev" id="pl-vprev"><div class="cabpanel"><h3>Enséñaselo a tu equipo</h3></div>
-      <p class="pl-meta">Un enlace que abre tu chat tal cual, sin ponerlo en tu web. Cuenta como prueba: entra en las ${v.tope || 20} pruebas al día y no gasta créditos de tu plan.</p>
+      <p class="pl-meta">Un enlace que abre tu chat tal cual, sin ponerlo en tu web. Cuenta como prueba: entra en las ${v.tope || 20} pruebas al día${plMedida() ? '' : ' y no gasta créditos de tu plan'}.</p>
       <div class="acc"><button class="btn corto" type="button" data-pl="vistacopiar" ${!v.activa && !v.puede_cambiar ? 'disabled' : ''}>Copiar enlace de vista previa</button>
         ${v.activa ? `<a class="cbtn" href="${esc(plVistaUrl(v.token))}" target="_blank" rel="noopener">Abrir</a>` : ''}
         ${v.activa && v.puede_cambiar ? '<button class="cbtn" type="button" data-pl="vistacambiar" data-c="regenerar">Cambiar el enlace</button><button class="cbtn" type="button" data-pl="vistacambiar" data-c="apagar">Desactivar</button>' : ''}</div>
@@ -12518,7 +12546,7 @@ async function plWaEnviar(b){
 const N8N_EQUIPO = 'https://simpliaspain-n8n.mruvi8.easypanel.host/webhook/mt/panel/equipo';
 // 15/12 (usuario): ya no es una pantalla del menú; es el apartado «Tu equipo» de Configuración (#aj-equipo).
 // Sale en los planes que lo traen (Equipo y A medida), igual que antes el botón del menú.
-const plEquipoSale = () => !!PL.slug && PL.ver && ['red', 'a_medida'].includes(PL.info?.plan);
+const plEquipoSale = () => !!PL.slug && (PL.ver || PL.auto) && ['red', 'a_medida'].includes(PL.info?.plan);
 const plEquipoAqui = () => VISTA === 'ajustes' && AJ_TAB === 'equipo' ? document.getElementById('aj-equipo') : null;
 function plEquipoPintar(){ const el = plEquipoAqui(); if (el && PL.eq) el.innerHTML = plEquipoHtml(); }
 async function plEquipo(){
@@ -12952,6 +12980,7 @@ document.addEventListener('click', async e => {
   if (a === 'guardar') return plBotonGuardar();
   if (a === 'datover') return plDatoVer(b.dataset.c);
   if (a === 'confirmar') return plConfirmar(b);
+  if (a === 'encender' || a === 'apagar') return plEncender(b, a === 'encender');
   if (a === 'color'){ PL.aspEdit.color = b.dataset.c; PL.aspSucio = true; plGuardaPintar(); return plLookPintar(); }
   if (a === 'parte') return plIrParte(b.dataset.c);
   if (a === 'cwtab') return plCwTab(b.dataset.c);
@@ -13467,10 +13496,13 @@ function correoPropio(){ return plCorreoDelPlan() || (!!TENANT && PL.slug === TE
 const esAdminCorreo = () => esSimplia() || TENANT?.rol === 'admin';
 // Clientes que puede elegir el equipo de Simplia (en la versión real, mt_tenants).
 // 30/11 (auditoría, fase 6): las empresas del selector del Correo (equipo de Simplia)
-// salen de las listas de acceso de arriba y sus nombres de mt_mis_clientes; para dar
-// correo a un cliente nuevo basta con añadir su slug a CO_EMPRESAS_CON_ACCESO.
+// salen de las listas de acceso de arriba y sus nombres de mt_mis_clientes. Un cliente
+// nuevo no se añade a ninguna lista: tiene correo si su plan lo trae (coClientes).
 // Mientras llega la lista, la de siempre.
 let CO_CLIENTES = [{ slug:'ejemplo', nombre:'Coworking Demo' }, { slug:'simplia', nombre:'Simplia Spain' }];
+// 26/12: el correo va con el plan (correoPropio), así que la empresa en la que se está sale siempre en el selector.
+const coClientes = () => TENANT && correoPropio() && !CO_CLIENTES.some(k => k.slug === TENANT.slug)
+  ? [...CO_CLIENTES, { slug: TENANT.slug, nombre: TENANT.nombre || TENANT.slug }] : CO_CLIENTES;
 async function coCargarClientes(){
   try {
     const { data, error } = await supabase.rpc('mt_mis_clientes');
@@ -14346,7 +14378,7 @@ function pintarCorreo(){
               <span class="co-ptip" role="tooltip"><b>${esc(u.nombre)}</b>
                 ${coQueHace(u.email).map(t => `<span>${esc(t)}</span>`).join('')}</span></span>`).join('')}</span>` : ''}
           ${esSimplia() && !OP.activo ? `<label class="co-chip co-cliente" title="Equipo de Simplia: ves todos los clientes">Cliente
-            <select data-co="cliente" aria-label="Cliente">${CO_CLIENTES.map(k => `<option value="${k.slug}" ${k.slug===CO.cliente?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></label>` : ''}
+            <select data-co="cliente" aria-label="Cliente">${coClientes().map(k => `<option value="${k.slug}" ${k.slug===CO.cliente?'selected':''}>${esc(k.nombre)}</option>`).join('')}</select></label>` : ''}
           ${propio ? `<div class="co-popw">
             <button class="co-chip" data-co="pop" aria-expanded="${CO.pop}" aria-haspopup="true">Buzones: ${esc(nomBuzones)} ▾</button>
             ${CO.pop ? `<div class="co-pop" role="group" aria-label="Buzones que se ven">
@@ -14715,7 +14747,7 @@ async function crCargarFotos(){
    el texto. El asistente ya no firma; la firma la pone el sistema al enviar
    (la misma que nucleo.firmaCorreo de [MT] Correo). A las respuestas
    antiguas se les quita su línea de IA y su «Equipo de …» del final. */
-const crEmpresa = () => CO_CLIENTES.find(k => k.slug === crSlug())?.nombre || TENANT?.nombre || 'la empresa';
+const crEmpresa = () => coClientes().find(k => k.slug === crSlug())?.nombre || TENANT?.nombre || 'la empresa';
 const crFirma = () => `Equipo de ${crEmpresa()}\nRespuesta preparada por el asistente de IA de ${crEmpresa()}`;
 function crCuerpo(t){
   const lineas = String(t || '').split('\n').filter(l => !/(agente|asistente) de (la )?IA|\bIA de la empresa\b/i.test(l));
@@ -15079,7 +15111,7 @@ function coPintarSinBuzon(){
         <h2 class="tit">Correo</h2>
         <div class="co-ctrl">
           ${esSimplia() && !OP.activo ? `<label class="co-chip co-cliente" title="Equipo de Simplia: ves todos los clientes">Cliente
-            <select data-cr="cliente" aria-label="Cliente">${CO_CLIENTES.map(k => `<option value="${k.slug}" ${k.slug === crSlug() ? 'selected' : ''}>${esc(k.nombre)}</option>`).join('')}</select></label>` : ''}
+            <select data-cr="cliente" aria-label="Cliente">${coClientes().map(k => `<option value="${k.slug}" ${k.slug === crSlug() ? 'selected' : ''}>${esc(k.nombre)}</option>`).join('')}</select></label>` : ''}
         </div>
       </div>
       <div class="panel"><div class="vacio">${texto}</div></div>
@@ -16912,7 +16944,7 @@ function crPintarIdealista(){
       ${esSimplia() && !OP.activo ? `<div class="co-top">
         <div class="co-ctrl">
           <label class="co-chip co-cliente" title="Equipo de Simplia: ves todos los clientes">Cliente
-            <select data-cr="cliente" aria-label="Cliente">${CO_CLIENTES.map(k => `<option value="${k.slug}" ${k.slug === crSlug() ? 'selected' : ''}>${esc(k.nombre)}</option>`).join('')}</select></label>
+            <select data-cr="cliente" aria-label="Cliente">${coClientes().map(k => `<option value="${k.slug}" ${k.slug === crSlug() ? 'selected' : ''}>${esc(k.nombre)}</option>`).join('')}</select></label>
         </div>
       </div>` : ''}
       <div id="cocuerpo" class="co-cuerpo">${crBandeja()}</div>
@@ -16956,7 +16988,7 @@ function coPintarReal(){
           ${crVe() ? '<button type="button" class="cbtn sec" data-cr="pegar">Pegar un correo</button>' : ''}
           <button type="button" class="cr-ayuda" data-cr="atajos" title="Atajos de teclado (?)" aria-label="Atajos de teclado">?</button>
           ${esSimplia() && !OP.activo ? `<label class="co-chip co-cliente" title="Equipo de Simplia: ves todos los clientes">Cliente
-            <select data-cr="cliente" aria-label="Cliente">${CO_CLIENTES.map(k => `<option value="${k.slug}" ${k.slug === crSlug() ? 'selected' : ''}>${esc(k.nombre)}</option>`).join('')}</select></label>` : ''}
+            <select data-cr="cliente" aria-label="Cliente">${coClientes().map(k => `<option value="${k.slug}" ${k.slug === crSlug() ? 'selected' : ''}>${esc(k.nombre)}</option>`).join('')}</select></label>` : ''}
         </div>
       </div>
       <div id="cocuerpo" class="co-cuerpo">${enBandeja ? crBandeja() : crConfiguracion()}</div>
@@ -19385,11 +19417,11 @@ async function opElegir(){
     <div class="opelegir">
       <h2>¿Con qué empresa quieres entrar?</h2>
       <p>Verás su panel tal como lo ve el cliente. Entras en modo «Solo mirar»: para hacer cambios, abre el candado de arriba.
-        También puedes <button type="button" class="opcambiar" id="opircuentas">gestionar las cuentas</button> (crear cuentas de clientes y del equipo).</p>
+        También puedes <button type="button" class="opcambiar" id="opircuentas">gestionar las cuentas</button> (empresas nuevas y quién entra en cada una).</p>
       <div class="oplista">${(data || []).map(e => `
         <button type="button" class="opemp" data-opslug="${esc(e.slug)}">
           <b>${esc(e.nombre || e.slug)}</b>
-          <small>${e.activo ? 'Activa' : 'Inactiva'} · ${Number(e.personas || 0)} personas · ${Number(e.mensajes || 0)} mensajes</small>
+          <small>${esc(e.slug)} · ${e.activo ? 'Activa' : 'Inactiva'} · ${Number(e.personas || 0)} personas · ${Number(e.mensajes || 0)} mensajes</small>
           <small>${esc(hace(e.ultimo))}</small>
         </button>`).join('') || '<div class="vacio">No hay empresas.</div>'}</div>
     </div>`;
@@ -19447,6 +19479,7 @@ function cuPintar(){
   const opcEmp = (d.empresas || []).map(e => `<option value="${esc(e.slug)}">${esc(e.nombre || e.slug)}${e.activo ? '' : ' (inactiva)'}</option>`).join('');
   const hace = t => t ? new Date(t).toLocaleDateString('es-ES', { day:'numeric', month:'short', year:'numeric' }) : 'nunca';
   const u = CU.ultimo;
+  const escrito = ['cunnombre', 'cunweb', 'cuncorreo'].map(id => [id, $('#' + id)?.value]).filter(x => x[1]);   // buscar o dar acceso repinta
   $('#vista').innerHTML = `
     ${$('#opfranja')?.hidden ? volverBtn('Elegir empresa', 'id="cuvolver"') : ''}
     <div class="cabpanel"><h2 class="tit">Cuentas del panel</h2>
@@ -19465,6 +19498,15 @@ function cuPintar(){
              <div class="cu-enlace"><input id="cuenlace" readonly value="${esc(u.enlace || '')}"><button class="cbtn" id="cucopiar" type="button">Copiar</button></div>`
           : esc(u.error || 'No se ha podido.')}</div>` : ''}
     </div>
+    <form class="panel" id="cunueva" novalidate>
+      <h3 style="font-size:16px;margin-bottom:10px">Nueva empresa a medida</h3>
+      <div class="cu-form cu-tres">
+        <div><label for="cunnombre">Nombre</label><input id="cunnombre" type="text" autocomplete="off" maxlength="120" placeholder="Coworking Sol"></div>
+        <div><label for="cunweb">Web (si tiene)</label><input id="cunweb" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="coworkingsol.es"></div>
+        <div><label for="cuncorreo">Correo que recibe los leads</label><input id="cuncorreo" type="email" autocomplete="off" maxlength="254" placeholder="nombre@empresa.com"></div>
+        <button class="btn corto" id="cuncrear" type="submit">Crear</button>
+      </div>
+    </form>
     <div class="panel">
       <div class="cu-cab" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <h3 style="font-size:16px">Cuentas (${cuentas.length})</h3>
@@ -19489,6 +19531,8 @@ function cuPintar(){
   $('#cuvolver')?.addEventListener('click', () => opElegir());
   const emp = $('#cuemp'), rolw = $('#curolw');
   emp.onchange = () => { rolw.style.visibility = emp.value === '__operador' ? 'hidden' : 'visible'; };
+  escrito.forEach(([id, t]) => { $('#' + id).value = t; });
+  $('#cunueva').onsubmit = e => { e.preventDefault(); cuNueva(); };
   $('#cufiltro').oninput = e => { CU.filtro = e.target.value; const pos = e.target.selectionStart; cuPintar(); const i = $('#cufiltro'); i.focus(); i.setSelectionRange(pos, pos); };
   $('#cucopiar')?.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('#cuenlace').value); coAviso('Enlace copiado.'); }
@@ -19526,6 +19570,29 @@ function cuPintar(){
   }));
 }
 
+/* 720 (26/12, usuario: «dar de alta a un cliente yo, sin Claude»): la empresa nace «A medida» y apagada (mt_empresa_nueva) y se
+   entra en ella con el candado abierto, en «Tu asistente»: lo demás se monta en las pantallas de siempre. */
+async function cuNueva(){
+  const b = $('#cuncrear'), n = $('#cunnombre'), w = $('#cunweb'), m = $('#cuncorreo');
+  if (b.disabled) return;
+  if (n.value.trim().length < 2){ irAFalta(n); return coAviso('Escribe el nombre de la empresa.'); }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim())){ irAFalta(m); return coAviso('Escribe un correo válido.'); }
+  b.disabled = true; b.textContent = 'Creando…';
+  const r = await plRpc('mt_empresa_nueva', { p_nombre: n.value.trim(), p_web: w.value.trim() || null, p_email: m.value.trim() });
+  if (!r.ok){
+    if (b.isConnected){ b.disabled = false; b.textContent = 'Crear'; }
+    const el = ['nombre', 'nombre_repetido'].includes(r.error) ? n : r.error === 'correo' ? m : String(r.error).startsWith('web') ? w : null;
+    if (el?.isConnected) irAFalta(el);
+    return coAviso(r.mensaje || 'No se ha podido crear. Inténtalo de nuevo.');
+  }
+  CU.datos = null;
+  if (!$('#cunueva')) return coAviso(`«${r.nombre}» creada y apagada. Entra en ella desde «Elegir empresa».`, false, 7000);   // se fue a otra pantalla: no se le mueve
+  [n, w, m, $('#cunnombre'), $('#cunweb'), $('#cuncorreo')].forEach(x => { x.value = ''; });
+  if (await opEntrar(r.slug) === false) return pintarCuentas(true);   // creada, pero no se ha podido entrar: sale en la lista
+  if (!OP.abierto) await opCandado();
+  if (VISTA !== 'asistente') await irA('asistente');
+  coAviso(`«${r.nombre}» creada. Está apagada hasta que pulses «Encender».`, false, 7000);
+}
 async function opEntrar(slug){
   const { data, error } = await supabase.rpc('mt_ver_como', { p_slug: slug, p_modo: 'lectura' });
   if (error || data !== true){ coAviso('No se ha podido entrar en esa empresa' + (error ? ': ' + mensajeError(error) : '.')); return false; }
@@ -26200,7 +26267,7 @@ const ASIS_TEMAS = [
   { t: 'Que el asistente no dé precios', re: /no (de|diga|dar|decir)\b.*precio|(quitar|ocultar|esconder).*precio/, si: () => asisVe('asistente'), no: `Eso lo ajustamos nosotros: ${ASIS_ESCRIBE} y lo cambiamos.`,
     pasos: ['Entra en Tu asistente.', 'Debajo de «Lo que sabe», enciende «Que no dé precios» y guarda.'], fin: 'Desde entonces pide los datos a quien pregunta y le contestas tú.', acc: asisIr('asistente') },
   { t: 'Volver a leer tu web', re: /(leer|releer|lee|actualiz).*web|(cambi).*(mi|la|tu|de) web|he cambiado (mi|la) web/, si: () => asisVe('asistente'), no: `Tu asistente no se actualiza desde el panel: ${ASIS_ESCRIBE} con lo que ha cambiado.`, g: 'alta',
-    pasos: ['Entra en Tu asistente.', 'Pulsa «Volver a leer» (o «Cambiar mi web», si es otra dirección).'], fin: () => `Gasta ${plMil(PL.alta?.lectura_creditos || 100)} créditos y tarda un par de minutos. Hay 5 lecturas al día.`, acc: asisIr('asistente') },
+    pasos: ['Entra en Tu asistente.', 'Pulsa «Volver a leer» (o «Cambiar mi web», si es otra dirección).'], fin: () => `${plLeerGasta()} Tarda un par de minutos. Hay 5 lecturas al día.`.trim(), acc: asisIr('asistente') },
   { t: 'Cambiar los precios o lo que sabe el asistente', re: /(cambi|actualiz|modific|anad|poner|edit|correg|subir|bajar).*(precio|tarifa|servicio|informacion|datos del centro|lo que sabe|direccion|oferta|promocion)|lo que sabe|(que|donde) sabe (el|mi)|(dar|dale|anadir) informacion|entrenar/, si: () => asisVe('asistente'),
     no: `Los precios y los datos que da tu asistente los cambiamos nosotros: ${ASIS_ESCRIBE} con el cambio.`, g: 'alta',
     pasos: ['Entra en Tu asistente.', 'Cambia los datos del centro o el texto de «Lo que sabe»: qué ofreces, precios, ubicaciones y lo que más te preguntan.', 'Pulsa «Guardar» abajo. Puedes probarlo en Chat web › «Probar y publicar».'], acc: asisIr('asistente') },
