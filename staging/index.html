@@ -4094,6 +4094,8 @@ body:not([data-vista="latido"]):not([data-vista="correo"]) #vista .pl-estado{whi
 .pv-cta > div + div{border-top:1px solid var(--linea)}
 .pv-cta dt{flex:none;margin:0;font-size:14px;color:var(--tinta-suave)}
 .pv-cta dd{margin:0;font-size:14px;font-weight:600;color:var(--tinta);text-align:right;font-variant-numeric:tabular-nums}
+.pv-cta dd small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--gris)}
+.pv-cta dd button{display:block;margin:2px 0 0 auto;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--azul-texto);cursor:pointer}
 .pv-cta .hoy{align-items:center;padding:14px 0}
 .pv-cta .hoy dt{color:var(--tinta);font-weight:600}
 .pv-cta .hoy dd{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
@@ -6541,7 +6543,7 @@ const KEY = 'sb_publishable_FAdZnCbOMYQTDJY-5ysSBg_FryJ_Z81';
 // unos minutos: sin esto no hay forma de saber si lo que se está
 // probando es lo último que se subió. Se cambia en cada entrega.
 // Solo la fecha y el último cambio: el historial está en git y en CAMBIOS.md.
-const VERSION = '2026-12-25g · Preguntas por responder: una pregunta ya contestada no vuelve a salir si la lista llega tarde';
+const VERSION = '2026-12-26a · Planes: al cambiar de plan se ve el precio sin IVA, el total y con qué tarjeta se cobrará';
 console.info('Panel SimpliaSpain · versión', VERSION);
 
 /* ---------- sesión guardada ----------
@@ -10921,7 +10923,7 @@ async function plMejorar(b){
     const cuota = plCuota(que, PL.periodo, plEscalon()), dia = plDia(co.primer_cobro), ano = PL.periodo === 'anual';
     if (!cuota) return coAviso('No se ha podido ver el precio. Recarga la página y vuelve a probar.');
     if (!(await pvPregunta({ titulo: `${PL_PLAN[que]}, gratis hasta el ${dia}`, si: 'Poner mi forma de pago', texto: ['Hoy no pagas nada y tu plan empieza ya.',
-      `El ${dia} se cobran ${plConIva(cuota)}, IVA incluido${ano ? ', por el año entero' : ', y después lo mismo cada mes'}.`,
+      `El ${dia} se cobran ${plMasIva(cuota)}${ano ? ' por el año entero' : ', y después lo mismo cada mes'}.`,
       ano ? 'Si te das de baja antes, no pagas nada. Una vez cobrado el año puedes subir de plan, pero no cancelar ni bajar.' : 'Si te das de baja antes, no pagas nada.'] }))) return;
   }
   // Antes de pagar un año por primera vez: que se sepa que no hay vuelta atrás
@@ -10990,6 +10992,7 @@ const plPagaAnual = () => !!(PL.cobro?.con_suscripcion && PL.cobro.periodo === '
 // SQL 709 (25/12): gratis hasta el 1 de enero. plOferta: aún puede cogerlo. en_regalo: ya tiene el plan y no ha pagado nada.
 const plOferta = () => { const c = PL.cobro || {}; return !!(c.con_cobro && c.regalo && c.primer_cobro && !c.con_suscripcion); };
 const plConIva = n => plEur2(Math.round(Number(n) * 121) / 100);
+const plMasIva = n => `${plEur2(n)} + IVA (${plConIva(n)} en total)`;   // 26/12 (usuario): el precio del plan, y lo que saldrá del banco al lado
 const plCuota = (plan, periodo, cr) => Number((PL.cobro?.precios || []).find(x => x.tipo === 'plan' && x.plan === plan && x.periodo === periodo && (plan !== 'centro' || x.creditos == null || Number(x.creditos) === Number(cr)))?.importe_eur) || 0;
 // Mientras hay un pago a medias no se cambia de plan: primero eso.
 const plPagoPendiente = () => { const c = PL.cobro || {}; return c.estado === 'impago' || !!c.deuda || !!c.pago_en_camino; };
@@ -11035,7 +11038,7 @@ function plSituHtml(){
   if (c.estado === 'activo' && c.cancela_al_final && c.periodo_fin)
     fila('dia', `Tu plan acaba el ${plDia(c.periodo_fin)}`, 'Ese día tu cuenta pasa a Free. No se borra nada.', ['seguir', 'Seguir con mi plan']);
   if (c.en_regalo && !c.cancela_al_final)
-    fila('dia', `Tu plan es gratis hasta el ${plDia(c.primer_cobro)}`, `Ese día se cobran ${plConIva(c.precio_eur)}, IVA incluido${c.periodo === 'anual' ? ', por el año entero' : ''}. Si te das de baja antes, no pagas nada.`,
+    fila('dia', `Tu plan es gratis hasta el ${plDia(c.primer_cobro)}`, `Ese día se cobran ${plMasIva(c.precio_eur)}${c.periodo === 'anual' ? ' por el año entero' : ''}. Si te das de baja antes, no pagas nada.`,
       c.periodo === 'anual' ? ['mensual', 'Pagar al mes', true] : null);
   else if (plOferta() && manda && !pago && !c.deuda)
     fila('dia', `Individual y Equipo, gratis hasta el ${plDia(c.primer_cobro)}`, 'Pones tu forma de pago hoy y el primer cobro es ese día. Si te das de baja antes, no pagas nada.');
@@ -11122,7 +11125,7 @@ async function plCambioEsperar(v, d){
     const c = await plCobroMirar();
     if (c && c.plan === d.plan && c.estado === 'activo' && (!d.periodo || c.periodo === d.periodo) && (!d.creditos || Number(c.creditos_escalon) === Number(d.creditos))){
       await plPlanAlDia();
-      return pvFin(v, { titulo: `Ya tienes ${plPlanLargo(d.plan, d.creditos)}`, texto: c.en_regalo ? `Gratis hasta el ${plDia(c.primer_cobro)}.` : d.periodo === 'anual' ? `Pagado hasta el ${plDia(c.periodo_fin)}.` : '' });
+      return pvFin(v, { titulo: `Ya tienes ${plPlanLargo(d.plan, d.creditos)}`, texto: c.en_regalo ? `Gratis hasta el ${plDia(c.primer_cobro)}. Ese día se cobran ${plMasIva(c.precio_eur)}.` : d.periodo === 'anual' ? `Pagado hasta el ${plDia(c.periodo_fin)}.` : '' });
     }
   }
   pvFin(v, { tono: 'az', ico: 'banco', titulo: hecho, texto: d.regalo ? 'Lo verás aquí en unos minutos.' : 'Tu plan se activa en unos minutos. No hace falta que pagues otra vez.' });
@@ -11147,7 +11150,10 @@ async function plCambio(que, periodo){
   let ocupado;
   if (d.tipo === 'regalo'){   // 709
     const s = Number(d.sobran || 0), dia = plDia(d.primer_cobro + 'T12:00:00');
-    v.innerHTML = pvCab(titulo) + `<div class="pv-cuerpo">${de}<dl class="pv-cta"><div class="hoy"><dt>Pagas hoy</dt><dd>0 €</dd></div>${pr ? `<div><dt>El ${esc(dia)}</dt><dd>${esc(plConIva(pr.importe_eur))}<small>IVA incluido${anual ? ', por el año entero' : ''}</small></dd></div>` : ''}</dl>
+    // 26/12 (usuario): no se pasa por Stripe porque ya hay forma de pago; se dice cuál es y se puede poner otra
+    const cual = d.tarjeta ? `${String(d.tarjeta.marca || 'tarjeta').replace(/^./, x => x.toUpperCase())} acabada en ${d.tarjeta.ultimos}` : d.cuenta ? `Acabada en ${d.cuenta}` : '';
+    const con = cual ? `<div><dt>${d.tarjeta ? 'Con tu tarjeta' : 'En tu cuenta'}</dt><dd>${esc(cual)}${co.tiene_portal ? '<button type="button" data-pv="otra">Usar otra</button>' : ''}</dd></div>` : '';
+    v.innerHTML = pvCab(titulo) + `<div class="pv-cuerpo">${de}<dl class="pv-cta"><div class="hoy"><dt>Pagas hoy</dt><dd>0 €</dd></div>${pr ? `<div><dt>El ${esc(dia)}</dt><dd>${esc(plEur2(pr.importe_eur))} + IVA<small>${esc(plConIva(pr.importe_eur))} en total${anual ? ', por el año entero' : ', y lo mismo cada mes'}</small></dd></div>` : ''}${con}</dl>
       ${s ? nota(s === 1 ? '1 persona de tu equipo dejará de poder entrar. Si vuelves a Equipo, entra otra vez.' : `${s} personas de tu equipo dejarán de poder entrar. Si vuelves a Equipo, entran otra vez.`) : ''}
       ${d.quita_baja ? nota('Habías pedido la baja: si cambias de plan, se anula.') : ''}</div>`
       + pvPie(pvVolver() + '<button class="btn" type="button" data-pv="si">Cambiar de plan</button>');
@@ -11173,6 +11179,7 @@ async function plCambio(que, periodo){
       + pvPie(pvVolver() + `<button class="btn" type="button" data-pv="si">Pagar ${esc(plEur2(d.hoy_eur))}</button>`);
     ocupado = 'Confirmando el pago…';
   }
+  v.querySelector('[data-pv="otra"]')?.addEventListener('click', () => { v.close(); plPortal(); });   // cerrada: un aviso se ve y no se puede cambiar de plan a la vez
   const hace = v.querySelector('[data-pv="si"]');
   hace.addEventListener('click', async () => {
     pvOcupada(v, hace, ocupado);

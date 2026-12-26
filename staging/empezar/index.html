@@ -1943,9 +1943,10 @@ function planPintar(){
   const oferta = PLAN.oferta = !!(conCobro && co.regalo && co.primer_cobro && pr);
   if (oferta){
     const dia = new Date(co.primer_cobro).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }), ano = PLAN.periodo === 'anual';
-    const total = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' }).format(Math.round(Number(pr.importe_eur) * 121) / 100).replace(',00', '');
+    const eur = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' }).format(n).replace(',00', '');
+    const total = `${eur(Number(pr.importe_eur))} + IVA (${eur(Math.round(Number(pr.importe_eur) * 121) / 100)} en total)`;
     $('planPrecio').textContent = `Gratis hasta el ${dia}`;
-    $('planNota').textContent = `Ese día se cobran ${total}, IVA incluido${ano ? ', por el año entero' : ', y después lo mismo cada mes'}.` + ($('planNota').textContent ? ' ' + $('planNota').textContent : '');
+    $('planNota').textContent = `Ese día se cobran ${total}${ano ? ' por el año entero' : ', y después lo mismo cada mes'}.` + ($('planNota').textContent ? ' ' + $('planNota').textContent : '');
     $('bPagar').textContent = 'Poner mi forma de pago';
     $('planLetra').textContent = 'Hoy no pagas nada: Stripe guarda tu forma de pago. Si te das de baja antes de ese día, no se cobra nada.' + (ano ? ' Una vez cobrado el año puedes subir de plan, pero no cancelarlo ni bajar.' : '');
     $('planPuesta').checked = false;
