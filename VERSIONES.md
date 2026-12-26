@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Qué cambia para quien usa el panel, en español sencillo. Sin nombres de clientes ni datos internos.
 
+## Panel 24 · 26/12/2026
+El panel te dice qué puedes hacer y dónde pedirlo cuando algo todavía no está en marcha. Integraciones enseña el estado real de cada conexión, te deja volver a ver la clave que creaste y suma seis programas: OfficeRnD, Optix, Spacebring, Holded, Cobot y GoCardless. Si pausas el envío a tu CRM, los leads se guardan hasta que lo reactives, y ves el motivo de cada envío que no ha salido.
+
 ## Panel 23 · 26/12/2026
 Preguntas por responder tiene su sitio en Configuración, con el número de las que faltan. Salen las de correo, portales, WhatsApp y el chat de tu web. Puedes cambiar la pregunta antes de guardar, y el panel te dice si tu asistente ya sabe la respuesta o si queda pendiente de pasar a la hoja.
 
